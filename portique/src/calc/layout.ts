@@ -28,25 +28,20 @@ export const Z = {
 export const CARRIAGE = { width: 156, height: 88 } as const
 /** Moteurs, à gauche du montant ; `front` et `frontPen` : place (z) de leur face, calée pour que l'axe ne touche pas le rail et que la poulie tienne devant. */
 export const MOTOR = { ...NEMA17, x: -42, front: 46, frontPen: 74 } as const
-/** Chariot des feutres : plaque en alu du kit de roues, 127 × 88 × 3 mm, couchée. */
+/** Chariot du feutre : plaque en alu du kit de roues, 127 × 88 × 3 mm, couchée. */
 export const PEN_PLATE = { width: 127, height: 88 } as const
 /** Feutre : rayon, longueur, course du servo. Son tube, comme celui de la V1. */
 export const PEN = { radius: 8.25, tube: 10.4, length: 114, lift: 5 } as const
-/** Porte-feutres : centre de la croix, à droite de la plaque ; du centre à chaque feutre ; du centre au bout des servos ; hauteur (z) des pignons. */
-export const CROSS = { x: 92.5, arm: 16.5, reach: 55, z: 92 } as const
-/** Les quatre feutres en croix, depuis le milieu du chariot (y vers le bas). `turn` : quarts de tour de leur mécanisme ; `axis` : leur lettre dans le G-code. */
-export const PENS = [
-  { x: CROSS.x - CROSS.arm, y: 0, turn: 2, axis: 'Z' },
-  { x: CROSS.x, y: -CROSS.arm, turn: 1, axis: 'A' },
-  { x: CROSS.x + CROSS.arm, y: 0, turn: 0, axis: 'B' },
-  { x: CROSS.x, y: CROSS.arm, turn: 3, axis: 'C' },
-] as const
+/** Le feutre, depuis le milieu du chariot : juste à droite de la plaque. `reach` : du feutre au bord droit de ses planches ; `z` : hauteur du pignon ; `turn` : quarts de tour du mécanisme, qui passe au-dessus de la plaque ; `axis` : sa lettre dans le G-code. */
+export const HOLDER = { x: 76, reach: 16, z: 92, turn: 2, axis: 'Z' } as const
+/** Changement de couleur : le chariot vient à cette hauteur au-dessus du sol (mm), à portée de main. */
+export const CHANGE_HEIGHT = 1300
 export const WHEEL = { radius: 12, width: 10.2 } as const
 /** Contrepoids : acier rond, à gauche du montant. */
-export const WEIGHT = { x: -88, z: 82, radius: 12.5, length: 130 } as const
+export const WEIGHT = { x: -88, z: 82, radius: 12.5, length: 80 } as const
 /** Fil tendu entre les deux chariots des rails, derrière le contrepoids : il l'empêche de se balancer. Profondeur (z), et places sous l'axe de chaque rail. */
 export const LEAD = { z: 62, top: 15, bottom: 34 } as const
-/** Pièce ronde et fixe où glisse la cordelette, portée par le chariot du haut : rayon au fond de la gorge, et des joues. Un brin tombe sur le chariot des feutres, l'autre au milieu du contrepoids. */
+/** Pièce ronde et fixe où glisse la cordelette, portée par le chariot du haut : rayon au fond de la gorge, et des joues. Un brin tombe sur le chariot du feutre, l'autre au milieu du contrepoids. */
 export const SHEAVE = { x: -71.5, radius: 16.5, flange: 19.5, y: 60, depth: 9 } as const
 /** Milieu de la carte, à droite du montant. */
 export const BOARD_X = 70
@@ -71,9 +66,9 @@ export interface Layout {
   mast: { y: number; length: number }
   /** Axes du renvoi et de la poulie de la courroie du feutre. */
   belt: { top: number; bottom: number }
-  /** Où va le milieu du chariot des feutres. */
+  /** Où va le milieu du chariot du feutre. */
   travel: { x: number; y: number; width: number; height: number }
-  /** Zone que les quatre feutres atteignent tous. */
+  /** Zone que le feutre atteint. */
   area: { x: number; y: number; width: number; height: number }
 }
 
@@ -81,7 +76,7 @@ export const layout = (width: number, height: number, bar: number = BAR): Layout
   const rail = { x: RAIL_GAP, length: width - 2 * RAIL_GAP, top: TOP, bottom: height - FLOOR }
   const half = CARRIAGE.width / 2
   const first = rail.x + RAIL_END + half
-  const last = Math.min(rail.x + rail.length - RAIL_END - half, width - CROSS.x - CROSS.reach - 2.5)
+  const last = Math.min(rail.x + rail.length - RAIL_END - half, width - HOLDER.x - HOLDER.reach - 2.5)
   const reach = 21 + CLEAR + PEN_PLATE.height / 2
   const y = rail.top + reach
   const travel = { x: first, y, width: last - first, height: rail.bottom - reach - y }
@@ -92,14 +87,17 @@ export const layout = (width: number, height: number, bar: number = BAR): Layout
     mast: { y: 30, length: height - 130 },
     belt: { top: 60, bottom: height - 75 },
     travel,
-    area: { x: first + CROSS.x + CROSS.arm, y: y + CROSS.arm, width: travel.width - 2 * CROSS.arm, height: travel.height - 2 * CROSS.arm },
+    area: { x: first + HOLDER.x, y, width: travel.width, height: travel.height },
   }
 }
 
-/** Haut du contrepoids quand le chariot des feutres est à la hauteur `y` : l'un monte, l'autre descend. */
+/** Hauteur (y) du chariot pour changer de feutre. */
+export const changeY = (l: Layout) => Math.max(l.travel.y, Math.min(l.travel.y + l.travel.height, l.wall.height - CHANGE_HEIGHT))
+
+/** Haut du contrepoids quand le chariot du feutre est à la hauteur `y` : l'un monte, l'autre descend. */
 export const weightTop = (l: Layout, y: number) => SHEAVE.y + 40 + (l.travel.y + l.travel.height - y)
 
-/** Hauteur de l'anneau de la cordelette, au-dessus du milieu du chariot des feutres. */
+/** Hauteur de l'anneau de la cordelette, au-dessus du milieu du chariot du feutre. */
 export const CORD_EYE = 36
 /** Fil de guidage, d'un chariot à l'autre. */
 export const leadLength = (l: Layout) => l.rail.bottom + LEAD.bottom - l.rail.top - LEAD.top

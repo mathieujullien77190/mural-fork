@@ -60,9 +60,9 @@ Les chemins de cette partie partent de `courroies/`.
 
 - Repère du mur (mm) : x droite, y vers le bas depuis le plafond, z vers soi (0 = le mur).
 - Ce qui n'a pas été essayé en vrai doit rester annoncé comme tel dans les textes.
-- L'avertissement du servo (prise TTL, 12/24 V) vaut aussi ici. Les 4 servos vont sur EXP1, avec leur propre module 5 V.
+- L'avertissement du servo (prise TTL, 12/24 V) vaut aussi ici. Signal du servo sur EXP1 (`gpio.25`), 5 V et masse sur la prise Probe.
 - Bois : pas d'empilement profond (plus de 4 couches). Ce qui s'éloigne du mur se fait en plaques debout, perpendiculaires, crantées dans les plaques à plat (`upright3` dans `machine.ts`).
-- Quatre feutres en croix (`PENS`, `CROSS` dans `layout.ts`). `travel` : course du milieu du chariot ; `area` : zone que les quatre atteignent.
+- Un seul feutre (`HOLDER` dans `layout.ts`), changé à la main : le G-code s'arrête (`M0`) à chaque couleur. `travel` : course du milieu du chariot ; `area` : zone que le feutre atteint. La version à quatre feutres en croix est dans l'historique (`fcd71d8`).
 
 - `scripts/collisions.mjs` construit la vraie machine 3D et cherche les pièces qui se traversent. Un nouveau contact voulu s'ajoute à `ALLOWED`.
 

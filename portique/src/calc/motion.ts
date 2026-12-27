@@ -1,6 +1,6 @@
 import { PULLEY } from '#lib/hardware'
 import { thin, type Path, type Point } from '#lib/path'
-import { PENS } from './layout.ts'
+import { HOLDER } from './layout.ts'
 
 /** Réglages de la machine : les mêmes que `firmware/config.yaml` (contrôlé par `npm run check`). */
 export const MACHINE = {
@@ -16,6 +16,8 @@ export const MACHINE = {
   junction: 0.05,
   /** Monter ou descendre le feutre (s). */
   penTime: 0.35,
+  /** Changer de feutre à la main (s) : supposé. */
+  changeTime: 60,
 } as const
 
 /** Durée de chaque segment d'une ligne parcourue d'un trait : départ et arrivée à l'arrêt, ralentie dans les virages comme par le programme. */
@@ -39,15 +41,15 @@ export const durations = (pts: Point[], speed: number): number[] => {
   })
 }
 
-/** Trajet du milieu du chariot des feutres ; `pen` : le feutre qui sert pour arriver à chaque point. */
+/** Trajet du milieu du chariot du feutre ; `pen` : couleur en place pour arriver à chaque point. */
 export interface GantryPath extends Path {
   pen: number[]
 }
 
-/** Enchaîne les traits depuis le point de départ, puis y revient. `pens` : feutre de chaque trait. */
-export const buildPath = (strokes: Point[][], pens: number[], home: Point): GantryPath => {
-  const p: GantryPath = { x: [home[0]], y: [home[1]], time: [0], down: [false], ink: 0, pen: [0] }
-  let pen = 0
+/** Enchaîne les traits depuis le point de départ, puis y revient. `pens` : couleur de chaque trait ; `changeAt` : hauteur (y) où le chariot attend qu'on change de feutre. */
+export const buildPath = (strokes: Point[][], pens: number[], home: Point, changeAt: number): GantryPath => {
+  const p: GantryPath = { x: [home[0]], y: [home[1]], time: [0], down: [false], ink: 0, pen: [pens[0] ?? 0] }
+  let pen = pens[0] ?? 0
   const push = ([x, y]: Point, dt: number, down: boolean) => {
     p.x.push(x)
     p.y.push(y)
@@ -63,8 +65,12 @@ export const buildPath = (strokes: Point[][], pens: number[], home: Point): Gant
     if (stroke.length < 2) return
     const line = thin(stroke)
     if (line.length < 2) return
-    pen = pens[k]
-    const pts = line.map(([x, y]): Point => [x - PENS[pen].x, y - PENS[pen].y])
+    if (pens[k] !== pen) {
+      move([here()[0], changeAt])
+      push(here(), MACHINE.changeTime, false)
+      pen = pens[k]
+    }
+    const pts = line.map(([x, y]): Point => [x - HOLDER.x, y])
     move(pts[0])
     push(pts[0], MACHINE.penTime, false)
     durations(pts, MACHINE.drawSpeed).forEach((dt, i) => {

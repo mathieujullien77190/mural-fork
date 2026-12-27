@@ -1,4 +1,4 @@
-import { HEAD_SUNK, HOLE, holeCount, joinerCount, JOINER, jointsOf, lengths, PENS, type Layout } from './layout.ts'
+import { HEAD_SUNK, HOLE, holeCount, joinerCount, JOINER, jointsOf, lengths, type Layout } from './layout.ts'
 
 /** Un lot de vis : ce qu'il traverse (mm), sa longueur, et ce qu'il doit trouver au bout. */
 interface Lot {
@@ -14,25 +14,25 @@ interface Lot {
 /** Prise dans le filetage : au moins, au plus (fond du trou ou de la rainure). */
 export const GRIP = { 'écrou freiné': [5, 9], écrou: [2.4, 9], 'écrou de rainure': [2.9, 5.6], moteur: [2.5, 4.5] } as const
 
-/** Toutes les vis à acheter. Celles des raccords et des servos sont fournies avec eux. */
+/** Toutes les vis à acheter. Celles des raccords et du servo sont fournies avec eux. */
 export const screwLots = (l: Layout): Lot[] => {
   const lots: Lot[] = [
   { use: 'Roues des deux rails, tête côté mur', size: 'M5', length: 40, head: 'bombée', count: 8, through: 32.1, into: 'écrou freiné' },
-    { use: 'Roues du chariot des feutres, tête côté mur', size: 'M5', length: 40, head: 'bombée', count: 4, through: 33.1, into: 'écrou freiné' },
+    { use: 'Roues du chariot du feutre, tête côté mur', size: 'M5', length: 40, head: 'bombée', count: 4, through: 33.1, into: 'écrou freiné' },
   { use: 'Montant sur ses deux chariots', size: 'M5', length: 10, head: 'bombée', count: 8, through: 6, into: 'écrou de rainure' },
   { use: 'Carte sur le montant', size: 'M5', length: 10, head: 'bombée', count: 2, through: 6.5, into: 'écrou de rainure' },
   { use: 'Potence du câble', size: 'M5', length: 10, head: 'bombée', count: 2, through: 6, into: 'écrou de rainure' },
   { use: 'Plaques de bois derrière le montant', size: 'M5', length: 12, head: 'bombée', count: 4 * jointsOf(lengths(l).mast).length, through: 9, into: 'écrou de rainure' },
   { use: 'Attaches des courroies, au bout des rails', size: 'M5', length: 16, head: 'bombée', count: 4, through: 12, into: 'écrou de rainure' },
-  { use: 'Support du moteur des feutres, avec entretoises de 14 mm', size: 'M5', length: 20, head: 'bombée', count: 4, through: 17, into: 'écrou de rainure' },
+  { use: 'Support du moteur du feutre, avec entretoises de 14 mm', size: 'M5', length: 20, head: 'bombée', count: 4, through: 17, into: 'écrou de rainure' },
   { use: 'Moteurs des rails, tête noyée de 2 mm dans la plaque', size: 'M3', length: 16, head: 'fraisée', count: 8, through: 13, into: 'moteur' },
-  { use: 'Moteur des feutres', size: 'M3', length: 6, head: 'cylindrique', count: 4, through: 3, into: 'moteur' },
+  { use: 'Moteur du feutre', size: 'M3', length: 6, head: 'cylindrique', count: 4, through: 3, into: 'moteur' },
   { use: 'Galets des courroies, écrou noyé dans la cale', size: 'M3', length: 20, head: 'cylindrique', count: 4, through: 16, into: 'écrou' },
   { use: 'Renvoi du haut, à travers le montant, tête noyée derrière', size: 'M3', length: 35, head: 'fraisée', count: 1, through: 29, into: 'écrou' },
   { use: 'Carte sur son support', size: 'M3', length: 12, head: 'cylindrique', count: 4, through: 8, into: 'écrou' },
-  { use: 'Porte-feutres sur la plaque des feutres', size: 'M3', length: 12, head: 'cylindrique', count: 4, through: 6, into: 'écrou' },
-  { use: 'Les deux planches du porte-feutres, avec entretoises de 22 mm', size: 'M3', length: 35, head: 'cylindrique', count: 4, through: 28, into: 'écrou' },
-  { use: 'Pince de la courroie des feutres', size: 'M3', length: 16, head: 'cylindrique', count: 2, through: 12, into: 'écrou' },
+  { use: 'Porte-feutre sur la plaque du feutre', size: 'M3', length: 12, head: 'cylindrique', count: 4, through: 6, into: 'écrou' },
+  { use: 'Les deux planches du porte-feutre, avec entretoises de 22 mm', size: 'M3', length: 35, head: 'cylindrique', count: 4, through: 28, into: 'écrou' },
+  { use: 'Pince de la courroie du feutre', size: 'M3', length: 16, head: 'cylindrique', count: 2, through: 12, into: 'écrou' },
 ]
   return lots.filter((s) => s.count > 0)
 }
@@ -70,7 +70,7 @@ ${sorted.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}
 |---|---|---|
 ${lots.map((s) => `| ${s.use} | ${s.size} × ${s.length}, tête ${s.head}, dans ${s.into === 'moteur' ? 'le moteur' : `un ${s.into}`} | ${s.count} |`).join('\n')}
 
-Les ${PENS.length} servos et les raccords ont leurs vis. Les contacts : 2 petites vis M2 × 12 chacun, à vérifier sur les trous du modèle reçu.`
+Le servo et les raccords ont leurs vis. Les contacts : 2 petites vis M2 × 12 chacun, à vérifier sur les trous du modèle reçu.`
 }
 
 /** Coupe d'un rail à l'endroit d'une vis, en SVG. */

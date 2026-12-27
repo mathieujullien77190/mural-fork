@@ -6,7 +6,7 @@ import { takeFrom, type CadMesh } from '#lib/cad'
 import { createStudio } from '#lib/three'
 import { cm } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { CROSS, OUTLET, PEN, PENS, type Layout, HOLE, plugPlaces } from './calc/layout.ts'
+import { HOLDER, OUTLET, PEN, type Layout, HOLE, plugPlaces } from './calc/layout.ts'
 import type { GantryPath } from './calc/motion.ts'
 import { createMachine, type Machine, type Part, type Unit } from './machine.ts'
 
@@ -106,7 +106,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     root.add(wall, next, floor)
     machine = createMachine(l, take)
     machine.hide(hiddenParts, hiddenUnits)
-    machine.paint(colors)
+    machine.paint(colors[0])
     root.add(machine.group)
     const { x, y, width: aw, height: ah } = l.area
     const zone = new LineSegments2(new LineSegmentsGeometry().setPositions([x, -y, 1, x + aw, -y, 1, x + aw, -y, 1, x + aw, -y - ah, 1, x + aw, -y - ah, 1, x, -y - ah, 1, x, -y - ah, 1, x, -y, 1]), zoneLine)
@@ -123,7 +123,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     sun.position.set(-w * 0.25, h * 0.75, 2600)
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 200, far: 6000 })
     sun.shadow.camera.updateProjectionMatrix()
-    machine.move(l.travel.x, l.travel.y, PENS.map(() => PEN.lift))
+    machine.move(l.travel.x, l.travel.y, PEN.lift)
     aim(view)
   }
 
@@ -144,8 +144,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     count = [0]
     for (let i = 1; i < p.x.length; i++) {
       if (p.down[i]) {
-        const { x: dx, y: dy } = PENS[p.pen[i]]
-        pos.push(p.x[i - 1] + dx, -p.y[i - 1] - dy, 0.8, p.x[i] + dx, -p.y[i] - dy, 0.8)
+        pos.push(p.x[i - 1] + HOLDER.x, -p.y[i - 1], 0.8, p.x[i] + HOLDER.x, -p.y[i], 0.8)
         tint.push(...rgb[p.pen[i]], ...rgb[p.pen[i]])
       }
       count.push(pos.length / 6)
@@ -157,23 +156,23 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     root.add(ink)
   }
 
-  /** Place le chariot des feutres ; `pen` : celui qui est posé, ou -1 ; `index` : dernier point atteint du trajet. */
-  const move = (x: number, y: number, pen: number, index = -1) => {
-    machine?.move(x, y, PENS.map((_, i) => (i === pen ? 0 : PEN.lift)))
+  /** Place le chariot du feutre ; `down` : feutre posé ; `pen` : couleur en place ; `index` : dernier point atteint du trajet. */
+  const move = (x: number, y: number, down: boolean, pen: number, index = -1) => {
+    machine?.move(x, y, down ? 0 : PEN.lift)
+    machine?.paint(colors[pen])
     if (ink && index >= 0) {
       ink.geometry.instanceCount = count[index]
       ink.visible = count[index] > 0
     }
-    live.visible = Boolean(path && pen >= 0 && index >= 0)
+    live.visible = Boolean(path && down && index >= 0)
     if (path && live.visible) {
-      const { x: dx, y: dy } = PENS[pen]
       const c = new THREE.Color(colors[pen])
       for (const name of ['instanceColorStart', 'instanceColorEnd']) (live.geometry.attributes[name] as THREE.InterleavedBufferAttribute).setXYZ(0, c.r, c.g, c.b)
       ;(live.geometry.attributes.instanceColorStart as THREE.InterleavedBufferAttribute).data.needsUpdate = true
       const start = live.geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute
-      start.setXYZ(0, path.x[index] + dx, -path.y[index] - dy, 0.8)
+      start.setXYZ(0, path.x[index] + HOLDER.x, -path.y[index], 0.8)
       const end = live.geometry.attributes.instanceEnd as THREE.InterleavedBufferAttribute
-      end.setXYZ(0, x + dx, -y - dy, 0.8)
+      end.setXYZ(0, x + HOLDER.x, -y, 0.8)
       start.data.needsUpdate = true
     }
     redraw()
@@ -182,7 +181,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const anchor = (): THREE.Vector3 | null => {
     if (!machine || !layout || view === 'wall') return null
     const v = new THREE.Vector3()
-    if (view === 'pen') return machine.pen.localToWorld(v.set(CROSS.x, 0, 70))
+    if (view === 'pen') return machine.pen.localToWorld(v.set(HOLDER.x, 0, 70))
     if (view === 'weight') return machine.weight.getWorldPosition(v)
     machine.carriage.getWorldPosition(v)
     v.y -= view === 'top' ? layout.rail.top : layout.rail.bottom
@@ -275,10 +274,10 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     pick,
     showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(hiddenUnits, u.key, on),
-    /** Couleurs des quatre feutres ; le trajet doit être reposé ensuite. */
+    /** Les quatre couleurs ; le trajet doit être reposé ensuite. */
     setColors: (list: string[]) => {
       colors = list
-      machine?.paint(list)
+      machine?.paint(list[0])
       redraw()
     },
     showZone: (on: boolean) => {

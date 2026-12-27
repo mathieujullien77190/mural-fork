@@ -12,7 +12,7 @@ export const summary = (l: Layout): string => {
   const rows = [...new Set([...cut.top, ...cut.bottom])].sort((a, b) => b - a).map((v) => `| ${nb(v)} mm | ${wallHoles(v).map((h) => `${nb(h.at)} ${h.row > 0 ? 'H' : 'B'}`).join(', ')} |`).join('\n')
   return `| Pour un mur de ${nb(l.wall.width / 10)} × ${nb(l.wall.height / 10)} cm | |
 |---|---|
-| Zone que les quatre feutres atteignent | **${nb(l.area.width / 10)} × ${nb(l.area.height / 10)} cm** |
+| Zone que le feutre atteint | **${nb(l.area.width / 10)} × ${nb(l.area.height / 10)} cm** |
 | Bords non dessinés | gauche ${nb(l.area.x / 10)} cm, droite ${nb((l.wall.width - l.area.x - l.area.width) / 10)} cm, haut ${nb(l.area.y / 10)} cm, bas ${nb((l.wall.height - l.area.y - l.area.height) / 10)} cm |
 | Rail du haut | ${nb(l.rail.length)} mm, de gauche à droite : ${sum(cut.top)} |
 | Rail du bas | ${nb(l.rail.length)} mm, de gauche à droite : ${sum(cut.bottom)} |
@@ -28,7 +28,7 @@ ${l.bar === BAR ? `| Profilé à commander, coupé sur mesure | **${orderOf(l).m
 | Vis du rail la plus chargée, au pire | ${nb(f.screw, 1)} kg, soit ${nb(f.stress)} N/mm² dans la vis |
 | Rail du haut courbé entre deux vis | ${nb(f.dip, 2)} mm |
 | Moteurs du montant | ${percent(f.effortX)} de leur force au démarrage |
-| Moteur des feutres | ${percent(f.effortY)}, dont ${nb(f.cord, 1)} N pour faire glisser la cordelette |
+| Moteur du feutre | ${percent(f.effortY)}, dont ${nb(f.cord, 1)} N pour faire glisser la cordelette |
 | Montant courbé par l’appui du feutre, au milieu | ${nb(f.sag, 1)} mm |
 | Montant courbé au démarrage, au milieu | ${nb(f.sway, 1)} mm |
 

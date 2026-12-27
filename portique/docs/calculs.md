@@ -12,19 +12,18 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 
 | | V1, robot à courroies | V2, portique |
 |---|---|---|
-| Plus grand dessin sur 300 × 280 cm | environ 200 cm de large | 269 × 241 cm |
+| Plus grand dessin sur 300 × 280 cm | environ 200 cm de large | 274 × 244 cm |
 | Position | Pend, et penche sur les côtés | Tenu en haut et en bas, ne penche pas |
 | Précision | Varie selon l'endroit | La même partout |
 | Au mur | 2 clous | 2 rails de 3 m, à demeure |
-| Couleurs | 1 feutre, à changer à la main | 4 feutres, changés seuls |
-| Prix | Déjà commandé | Environ 280 à 300 € de plus, et la livraison du profilé |
+| Couleurs | 1 feutre, à changer à la main | Pareil : la machine s'arrête à chaque couleur |
+| Prix | Déjà commandé | Environ 250 à 270 € de plus, et la livraison du profilé |
 
 ## Pourquoi pas tout le mur
 
-- **À gauche**, il faut loger le moteur, la plaque et le bout du rail : 24 cm perdus, car les feutres sont à droite du montant.
+- **À gauche**, il faut loger le moteur, la plaque et le bout du rail : 20 cm perdus, car le feutre est à droite du montant. À droite, 5 cm.
 - **En haut et en bas**, le chariot du feutre s'arrête contre les moteurs des rails.
-- **Les quatre feutres** ne sont pas au même endroit : on ne compte que ce que tous atteignent. La croix coûte 3 cm dans chaque sens.
-- Les bandes qui restent se finissent à la main, ou en retournant le chariot des feutres pour l'autre côté.
+- Les bandes qui restent se finissent à la main, ou en retournant le chariot du feutre pour l'autre côté.
 
 ## D'où viennent les chiffres
 
@@ -35,30 +34,30 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 
 ## Le poids
 
-Les moteurs ne **portent** pas le montant : il est posé sur les roues du rail du haut. Ils ne font que le pousser de côté. Les feutres, eux, sont équilibrés par le contrepoids.
+Les moteurs ne **portent** pas le montant : il est posé sur les roues du rail du haut. Ils ne font que le pousser de côté. Le feutre, lui, est équilibré par le contrepoids.
 
 Tout le poids arrive donc sur les vis du rail du haut. Le calcul prend le pire cas : une seule vis porte tout ce qui roule. Même là, elle reste sous la limite de l'acier ordinaire. La **cheville**, elle, dépend du mur : compare la charge écrite sur sa boîte à celle du tableau.
 
 ## Aller plus vite ?
 
-Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 510 m de trait). Rien n'a été essayé en vrai :
+Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 520 m de trait, 3 changements de feutre d'une minute compris). Rien n'a été essayé en vrai :
 
 | Trait | Feutre levé | Accélération | Lever du feutre | Durée | Montant courbé au démarrage |
 |---|---|---|---|---|---|
-| **100 mm/s** | **200 mm/s** | **500 mm/s²** | **0,35 s** | **3 h 15** | **0,1 mm** |
-| 100 mm/s | 200 mm/s | 500 mm/s² | 0,15 s | 2 h 40 | 0,1 mm |
-| 200 mm/s | 400 mm/s | 500 mm/s² | 0,35 s | 2 h 45 | 0,1 mm |
-| 200 mm/s | 400 mm/s | 2000 mm/s² | 0,35 s | 2 h 05 | 0,5 mm |
-| 200 mm/s | 400 mm/s | 2000 mm/s² | 0,15 s | 1 h 35 | 0,5 mm |
+| **100 mm/s** | **200 mm/s** | **500 mm/s²** | **0,35 s** | **3 h 20** | **0,1 mm** |
+| 100 mm/s | 200 mm/s | 500 mm/s² | 0,15 s | 2 h 45 | 0,1 mm |
+| 200 mm/s | 400 mm/s | 500 mm/s² | 0,35 s | 2 h 50 | 0,1 mm |
+| 200 mm/s | 400 mm/s | 2000 mm/s² | 0,35 s | 2 h 10 | 0,4 mm |
+| 200 mm/s | 400 mm/s | 2000 mm/s² | 0,15 s | 1 h 40 | 0,4 mm |
 
 - **Lever moins haut** : le feutre monte de 5 mm. Avec 2 mm, le servo a moins de chemin. Il faut un mur bien plat.
-- **Le moteur des feutres est le premier à la peine** : 64 % de sa force, dont plus d'un tiers pour la cordelette qui frotte. Avec une poulie sur roulement, il tomberait à 39 %.
-- **Les moteurs du montant** ont de la marge : 24 %, et 44 % à 2000 mm/s².
+- **Le moteur du feutre est le premier à la peine** : 53 % de sa force, dont plus d'un quart pour la cordelette qui frotte. Avec une poulie sur roulement, il tomberait à 38 %.
+- **Les moteurs du montant** ont de la marge : 24 %, et 41 % à 2000 mm/s².
 - **À 400 mm/s**, le couple des moteurs baisse, et ce calcul n'en tient pas compte. C'est là que des moteurs plus forts pourraient servir.
 - Le jeu des roues et l'élasticité des courroies ne sont pas comptés : c'est eux qui feront trembler le trait en premier.
 
 ## Les vraies inconnues
 
-1. **La planéité du mur.** Le montant reste droit, pas le mur. Au-delà de quelques millimètres de creux, le feutre ne touche plus : c'est au ressort de rattraper. À mesurer avec une grande règle avant tout achat.
+1. **La planéité du mur.** Le montant reste droit, pas le mur. L'élastique du feutre doit rattraper des écarts d'environ **3 mm**. Au-delà, il ne touche plus dans un creux ; sur une bosse de plus de **5 mm**, il frotte même levé. Avant tout achat, pose une grande règle bien droite du haut en bas, tous les 50 cm, et mesure les jours. Un mur penché n'est pas un problème : ce sont les creux et les bosses qui comptent.
 2. **Les joints des rails**, seulement avec des barres courtes. Une marche de 0,2 mm se voit dans le trait.
 3. **Le bruit et les vibrations** à 200 mm/s. On peut toujours ralentir.

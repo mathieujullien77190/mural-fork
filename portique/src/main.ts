@@ -9,7 +9,7 @@ import config from '../firmware/config.yaml?raw'
 import { COLORS } from './calc/colors.ts'
 import { screwTable, seatDrawing } from './calc/screws.ts'
 import { summary } from './calc/summary.ts'
-import { BAR, BARS, cutPlan, joinerCount, layout, MIN_WALL, orderOf, PENS, type Layout } from './calc/layout.ts'
+import { BAR, BARS, cutPlan, HOLDER, joinerCount, layout, MIN_WALL, orderOf, type Layout } from './calc/layout.ts'
 import { partsOf, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 import { createSim } from './sim.ts'
@@ -30,38 +30,29 @@ let page = ''
 
 // ---- déplacer la machine à la main ----
 const [sx, sy] = [$<HTMLInputElement>('#x'), $<HTMLInputElement>('#y')]
-/** Feutre posé, ou -1 ; et celui que les réglettes placent. */
-let [down, aimed] = [-1, 0]
+let down = false
 const cm = (v: number) => `${number(v)} cm`
 const place = () => {
   const [x, y] = [wall.area.x + (Number(sx.value) / 1000) * wall.area.width, wall.area.y + (Number(sy.value) / 1000) * wall.area.height]
   $('#x-out').textContent = `${cm(x)} du bord gauche`
   $('#y-out').textContent = `${cm(wall.wall.height - y)} du sol`
-  scene.move(x - PENS[aimed].x, y - PENS[aimed].y, down)
+  scene.move(x - HOLDER.x, y, down, 0)
 }
 sx.addEventListener('input', place)
 sy.addEventListener('input', place)
-const pens = PENS.map((_, i) => {
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.textContent = `Feutre ${i + 1}`
-  b.setAttribute('aria-pressed', 'false')
-  b.addEventListener('click', () => {
-    down = down === i ? -1 : i
-    aimed = i
-    pens.forEach((p, k) => p.setAttribute('aria-pressed', String(k === down)))
-    place()
-  })
-  return b
+const pen = $<HTMLButtonElement>('#pen')
+pen.addEventListener('click', () => {
+  down = !down
+  pen.setAttribute('aria-pressed', String(down))
+  place()
 })
-$('#pens').append('Poser :', ...pens)
 $('#colors').append(
   'Couleurs :',
   ...COLORS.map((color, i) => {
     const input = document.createElement('input')
     input.type = 'color'
     input.value = color
-    input.setAttribute('aria-label', `Couleur du feutre ${i + 1}`)
+    input.setAttribute('aria-label', `Couleur ${i + 1}`)
     input.addEventListener('change', () => {
       colors = colors.map((c, k) => (k === i ? input.value : c))
       scene.setColors(colors)
@@ -91,7 +82,7 @@ const setWall = () => {
   $('#wall-note').className = ok ? 'hint' : 'warn'
   if (!ok) return void ($('#wall-note').textContent = 'Mur entre 100 × 120 cm et 1000 × 500 cm.')
   wall = layout(width, height, Number(bar.value))
-  $('#wall-note').textContent = `Les quatre feutres atteignent ${cm(wall.area.width)} × ${cm(wall.area.height)}. ${wall.bar === BAR ? orderOf(wall).reduce((n, [, v]) => n + v, 0) : cutPlan(wall).length} barres, ${joinerCount(wall) ? `${joinerCount(wall)} raccords` : 'aucun raccord'}.`
+  $('#wall-note').textContent = `Le feutre atteint ${cm(wall.area.width)} × ${cm(wall.area.height)}. ${wall.bar === BAR ? orderOf(wall).reduce((n, [, v]) => n + v, 0) : cutPlan(wall).length} barres, ${joinerCount(wall) ? `${joinerCount(wall)} raccords` : 'aucun raccord'}.`
   scene.setWall(wall)
   scene.showZone(zone.checked)
   scene.showWall($<HTMLInputElement>('#solid').checked)

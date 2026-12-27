@@ -4,7 +4,7 @@ import { BOARD, PULLEY } from '#lib/hardware'
 import { beltStrip, beltVertices, boardPrint, driver, marker, material, outward, pulley, RUBBER, woodMaterials } from '#lib/three'
 import { nb } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, CROSS, HEAD_SUNK, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PENS, PEN_PLATE, SHEAVE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
+import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
 
 /** Ce qu'on peut cliquer : un nom et une fiche. */
 export interface Part {
@@ -27,19 +27,19 @@ export const partsOf = (l: Layout): Part[] => ([
   { id: 'eclisse', group: 'Profilés', label: 'Plaques derrière le montant', info: 'Bois de 9 mm : 3 couches de 3 mm collées, ou du contreplaqué épais. Une par joint. Elle raidit le montant, que le mur ne soutient pas : aussi raide que 3 mm d’acier.' },
   { id: 'chariot-haut', group: 'Chariots', label: 'Chariot du haut', info: 'Plaque de bois de 6 mm (2 couches de 3 mm, ou du contreplaqué épais) et 4 roues, qui roulent dans les rainures du rail. Le montant y est suspendu.' },
   { id: 'chariot-bas', group: 'Chariots', label: 'Chariot du bas', info: 'Le même. Il porte aussi le moteur du feutre et la carte.' },
-  { id: 'chariot-feutre', group: 'Chariots', label: 'Chariot des feutres', info: 'Plaque en alu du kit de roues (127 × 88 × 3 mm, comprise dans l’achat) et 4 roues, qui montent et descendent le long du montant. Deux planches de 3 mm guident les quatre tubes.' },
+  { id: 'chariot-feutre', group: 'Chariots', label: 'Chariot du feutre', info: 'Plaque en alu du kit de roues (127 × 88 × 3 mm, comprise dans l’achat) et 4 roues, qui montent et descendent le long du montant. Deux planches de 3 mm guident le feutre.' },
   { id: 'moteur-haut', group: 'Moteurs et courroies', label: 'Moteur du montant, haut', info: 'NEMA 17, prise X-Motor. Il avance avec le chariot, le long d’une courroie qui ne bouge pas.' },
   { id: 'moteur-bas', group: 'Moteurs et courroies', label: 'Moteur du montant, bas', info: 'NEMA 17, prise Z-Motor. Il tourne avec celui du haut, pour que le montant reste droit.' },
   { id: 'moteur-feutre', group: 'Moteurs et courroies', label: 'Moteur du feutre', info: 'NEMA 17, prise Y1. En bas, près de la carte : ses fils sont courts et le montant reste léger.' },
   { id: 'courroies', group: 'Moteurs et courroies', label: 'Courroies des rails', info: `GT2 de 6 mm, une par rail, ${nb(beltCuts(l).rail)} mm. Fixées aux deux bouts : c’est le moteur qui grimpe dessus.` },
   { id: 'courroie-feutre', group: 'Moteurs et courroies', label: 'Courroie du feutre', info: `GT2 de 6 mm en boucle le long du montant, ${nb(beltCuts(l).mast)} mm. Le chariot du feutre est pincé sur un seul des deux brins.` },
-  { id: 'feutre', group: 'Chariots', label: 'Feutres', info: 'Quatre, en croix, chacun dans ses anneaux de bois. Deux petits groupes d’anneaux coulissent dans les planches, reliés par la crémaillère debout. Un élastique pousse le feutre vers le mur dans son tube, pour suivre les bosses. Un seul est posé à la fois.' },
-  { id: 'pignons', group: 'Chariots', label: 'Pignons et crémaillères', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère. Debout, elle est crantée dans deux anneaux à patte, qui servent aussi de butées. Course de 5 mm.' },
-  { id: 'servo', group: 'Électronique', label: 'Servos', info: 'Quatre, un par feutre, disposés en moulin autour de la croix. Signaux sur la prise EXP1, 5 V par un module à part.' },
-  { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 500 g : le poids du chariot des feutres. Il monte quand les feutres descendent : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
-  { id: 'renvoi', group: 'Chariots', label: 'Pièce ronde et cordelette', info: `Pièce ronde en bois, fixe et sans axe : trois disques collés, emboîtés sur le bras. La cordelette glisse dans sa gorge, bien poncée et cirée. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot des feutres, l’autre sur le contrepoids.` },
-  { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Dessous, le module qui fabrique le 5 V des servos. Le tout voyage avec le montant.' },
-  { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Tout passe devant : les câbles du moteur du haut et des servos montent, tendus entre deux bras, devant les feutres. Celui des servos pend ensuite à une potence.' },
+  { id: 'feutre', group: 'Chariots', label: 'Feutre', info: 'Un seul, changé à la main à chaque couleur : la machine s’arrête et attend. Il sort par l’avant ; ses anneaux de bois restent en place. Deux petits groupes d’anneaux coulissent dans les planches, reliés par la crémaillère debout. Un élastique le pousse vers le mur, pour suivre les bosses.' },
+  { id: 'pignons', group: 'Chariots', label: 'Pignon et crémaillère', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère. Debout, elle est crantée dans deux anneaux à patte, qui servent aussi de butées. Course de 5 mm.' },
+  { id: 'servo', group: 'Électronique', label: 'Servo', info: 'Il lève et pose le feutre. Signal sur la prise EXP1, 5 V sur la prise Probe. Jamais sur la broche V de la prise TTL : elle sort du 12/24 V.' },
+  { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 300 g : le poids du chariot du feutre. Il monte quand le feutre descend : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
+  { id: 'renvoi', group: 'Chariots', label: 'Pièce ronde et cordelette', info: `Pièce ronde en bois, fixe et sans axe : trois disques collés, emboîtés sur le bras. La cordelette glisse dans sa gorge, bien poncée et cirée. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot du feutre, l’autre sur le contrepoids.` },
+  { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Elle voyage avec le montant.' },
+  { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Tout passe devant : les câbles du moteur du haut et du servo montent, tendus entre deux bras, devant le feutre. Celui du servo pend ensuite à une potence.' },
   { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois : un par rail, à gauche, et un en haut du montant. La machine y trouve son zéro, et y redresse le montant.' },
 ] satisfies Part[]).filter(({ id }) => (id !== 'raccords' || joinerCount(l) > 0) && (id !== 'eclisse' || lengths(l).mast.length > 1))
 
@@ -96,7 +96,7 @@ const R = PULLEY.radius
 /** Repères de la CAO : axe et face du moteur, milieu du roulement, milieu de la carte et du servo. */
 const CAD = { motor: [-44.75, 54, -42.72], bearing: [-44.8, 41, -31.9], board: [0, 6, 30.8], servo: [22, 15.5, -23.7], pen: -42.72 } as const
 
-/** Planche avant du porte-feutres (z). */
+/** Planche avant du porte-feutre (z). */
 export const GUIDE = 100
 
 /** Porte-feutre coulissant, feutre posé : début (z) et longueur de la crémaillère, entre deux groupes d'anneaux. */
@@ -327,7 +327,6 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const boardY = l.wall.height - 95
   const boardZ = 66
   put(carriage, 'carte', 'Support', plank(BOARD.width + 4, BOARD.height + 34, 3), BOARD_X, boardY + 15, 62)
-  put(carriage, 'carte', 'Module 5 V', box(46, 22, 14, material('noir-moteur')), BOARD_X, boardY + 52, 70.5)
   put(carriage, 'carte', 'Cale', plank(30, 12, 3.5), 34, boardY - 25, 58.75)
   const onBoard = (o: THREE.Object3D) => {
     o.position.sub(new THREE.Vector3(...CAD.board))
@@ -344,11 +343,11 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(pen, 'chariot-feutre', 'Plaque', box(PEN_PLATE.width, PEN_PLATE.height, 3, MAT.black), 0, 0, between(Z.platePen))
   wheels(pen, 'chariot-feutre', [[-30, -30], [30, -30], [-30, 30], [30, 30]], 0, between(Z.mast), front, 40)
   put(pen, 'chariot-feutre', 'Pince de courroie', plank(14, 26, 9), 8, 0, 67.5)
-  // deux planches guident les tubes ; celle de derrière est vissée sur la plaque
-  const holes = PENS.map((p): [number, number, number] => [p.x - CROSS.x, p.y, PEN.tube + 0.2])
-  put(pen, 'chariot-feutre', 'Planche arrière', plank(109, 88, 3, holes), CROSS.x, 0, front + 1.5)
-  put(pen, 'chariot-feutre', 'Planche avant', plank(60, 60, 3, holes), CROSS.x, 0, GUIDE + 1.5)
-  for (const [x, y] of [[-17, -17], [17, -17], [-17, 17], [17, 17]]) put(pen, 'chariot-feutre', 'Entretoise', rod(3, GUIDE - front - 3, MAT.steel), CROSS.x + x, y, (GUIDE + front + 3) / 2)
+  // deux planches guident le feutre ; celle de derrière est vissée sur la plaque, celle de devant s'arrête avant le pignon
+  const hole = (from: number): [number, number, number][] => [[HOLDER.x - from, 0, PEN.tube + 0.2]]
+  put(pen, 'chariot-feutre', 'Planche arrière', plank(54, 88, 3, hole(65)), 65, 0, front + 1.5)
+  put(pen, 'chariot-feutre', 'Planche avant', plank(31, 50, 3, hole(HOLDER.x)), HOLDER.x, 0, GUIDE + 1.5)
+  for (const [x, y] of [[-9, -18], [9, -18], [-9, 18], [9, 18]]) put(pen, 'chariot-feutre', 'Entretoise', rod(3, GUIDE - front - 3, MAT.steel), HOLDER.x + x, y, (GUIDE + front + 3) / 2)
   /** Dents : 24 au module 1, comme sur la V1 : 12 mm de rayon. */
   const pinion = () => {
     const pts = Array.from({ length: 96 }, (_, i) => {
@@ -371,42 +370,34 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     ring.holes.push(new THREE.Path().absarc(0, 0, PEN.radius + 0.12, 0, 2 * Math.PI, true))
     return new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: d, bevelEnabled: false, curveSegments: 40 }), [wood.face, wood.edge])
   }
-  const slides: THREE.Group[] = []
-  const gears: THREE.Mesh[] = []
-  const markers: THREE.Object3D[] = []
-  PENS.forEach((p, i) => {
-    // mécanisme dessiné vers la droite, puis tourné : les quatre font un moulin
-    const mount = new THREE.Group()
-    mount.position.set(p.x, -p.y, 0)
-    mount.rotation.z = (p.turn * Math.PI) / 2
-    const slide = new THREE.Group()
-    mount.add(slide)
-    pen.add(mount)
-    slides.push(slide)
-    markers.push(put(slide, 'feutre', `Feutre ${i + 1}`, outward(marker(COLORS[i], false))))
-    markers[i].position.y = CAD.pen
-    // feutre posé : chaque groupe d'anneaux dépasse sa planche de la course, pour y rester engagé une fois levé
-    unit('feutre', `Anneaux ${i + 1}`, () => {
-      put(slide, 'feutre', '', rings(SLIDE.rings), 0, 0, SLIDE.from - SLIDE.rings)
-      put(slide, 'feutre', '', rings(SLIDE.rings), 0, 0, SLIDE.from + SLIDE.gap)
-    })
-    unit('pignons', `Crémaillère ${i + 1}`, () => {
-      put(slide, 'pignons', '', rack(), 0, 0, SLIDE.from)
-      put(slide, 'pignons', '', rings(3, true), 0, 0, SLIDE.from)
-      put(slide, 'pignons', '', rings(3, true), 0, 0, SLIDE.from + SLIDE.gap - 3)
-    })
-    gears.push(put(mount, 'pignons', `Pignon ${i + 1}`, pinion(), 27.65, 0, CROSS.z))
-    put(mount, 'servo', `Servo ${i + 1}`, module('servo', CAD.servo), CAD.servo[0], CAD.servo[2] - CAD.pen, CROSS.z)
-    put(mount, 'chariot-feutre', `Cale du servo ${i + 1}`, plank(20, 20, 7.6), CAD.servo[0], 22, front + 6.8)
+  // mécanisme dessiné vers la droite, puis tourné
+  const mount = new THREE.Group()
+  mount.position.set(HOLDER.x, 0, 0)
+  mount.rotation.z = (HOLDER.turn * Math.PI) / 2
+  const slide = new THREE.Group()
+  mount.add(slide)
+  pen.add(mount)
+  const felt = put(slide, 'feutre', 'Feutre', outward(marker(COLORS[0], false)))
+  felt.position.y = CAD.pen
+  // feutre posé : chaque groupe d'anneaux dépasse sa planche de la course, pour y rester engagé une fois levé
+  unit('feutre', 'Anneaux', () => {
+    put(slide, 'feutre', '', rings(SLIDE.rings), 0, 0, SLIDE.from - SLIDE.rings)
+    put(slide, 'feutre', '', rings(SLIDE.rings), 0, 0, SLIDE.from + SLIDE.gap)
   })
-  /** Couleurs des feutres. */
-  const paint = (colors: string[]) =>
-    markers.forEach((m, i) =>
-      m.traverse((o) => {
-        // le corps est blanc : seuls la pointe et les bagues prennent la couleur
-        if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && o.material.name === 'encre') o.material.color.set(colors[i])
-      }),
-    )
+  unit('pignons', 'Crémaillère', () => {
+    put(slide, 'pignons', '', rack(), 0, 0, SLIDE.from)
+    put(slide, 'pignons', '', rings(3, true), 0, 0, SLIDE.from)
+    put(slide, 'pignons', '', rings(3, true), 0, 0, SLIDE.from + SLIDE.gap - 3)
+  })
+  const wheel = put(mount, 'pignons', 'Pignon', pinion(), 27.65, 0, HOLDER.z)
+  put(mount, 'servo', 'Servo', module('servo', CAD.servo), CAD.servo[0], CAD.servo[2] - CAD.pen, HOLDER.z)
+  put(mount, 'chariot-feutre', 'Cale du servo', plank(20, 20, 7.6), CAD.servo[0], 22, front + 6.8)
+  /** Couleur du feutre en place. */
+  const paint = (color: string) =>
+    felt.traverse((o) => {
+      // le corps est blanc : seuls la pointe et les bagues prennent la couleur
+      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && o.material.name === 'encre') o.material.color.set(color)
+    })
 
   // ---- contrepoids ----
   /** Anneau, à plat face à soi. */
@@ -449,7 +440,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     put(carriage, 'renvoi', '', upright3([[root0, -18], [behind, -14], [behind, -9], [tip, -9], [tip, 9], [behind, 9], [behind, 14], [root0, 18], [root0, 15], [back, 15], [back, 7], [root0, 7], [root0, -7], [back, -7], [back, -15], [root0, -15]], 6), SHEAVE.x, SHEAVE.y)
     put(carriage, 'renvoi', '', shelf([[-78, root0], [-64.5, root0], [-64.5, behind], [-78, behind]], [], 6), WEIGHT.x, SHEAVE.y, WEIGHT.z)
   })
-  // anneau vissé dans la plaque des feutres, au droit du brin
+  // anneau vissé dans la plaque du feutre, au droit du brin
   unit('renvoi', 'Anneau du chariot', () => {
     put(pen, 'renvoi', '', rod(2, WEIGHT.z - Z.platePen[1] - 3, MAT.steel), SHEAVE.x + SHEAVE.radius, -CORD_EYE, (WEIGHT.z + Z.platePen[1] - 3) / 2)
     put(pen, 'renvoi', '', ring(), SHEAVE.x + SHEAVE.radius, -CORD_EYE, WEIGHT.z).rotation.y = Math.PI / 2
@@ -463,7 +454,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   current = null
 
   // ---- contact du haut, prise et câbles ----
-  put(carriage, 'contacts', 'Contact des feutres', box(20, 10, 29, MAT.black), 34, l.travel.y - PEN_PLATE.height / 2 - 14, 51.5)
+  put(carriage, 'contacts', 'Contact du feutre', box(20, 10, 29, MAT.black), 34, l.travel.y - PEN_PLATE.height / 2 - 14, 51.5)
   const [plugX, plugY] = [l.wall.width + OUTLET.x, l.wall.height - OUTLET.height]
   put(group, 'cables', 'Prise de courant', box(80, 80, 8, MAT.white), plugX, plugY, 4)
   put(group, 'cables', 'Chargeur', box(34, 34, 40, MAT.black), plugX, plugY, 28)
@@ -473,9 +464,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     return new THREE.TubeGeometry(curve, curve.pts.length - 1, r, 12)
   }
   const power = put(group, 'cables', 'Câble d’alimentation', new THREE.Mesh(new THREE.BufferGeometry(), MAT.black))
-  // les deux câbles qui montent sont tendus devant tout le reste, entre un bras en bas et un en haut ; celui des servos pend ensuite à la potence
-  const HANG = { x: CROSS.x + 32, y: 44, z: 142 }
-  put(carriage, 'montant', 'Potence du câble', plank(130, 20, 6), 60, 40, 60)
+  // les deux câbles qui montent sont tendus devant tout le reste, entre un bras en bas et un en haut ; celui du servo pend ensuite à la potence
+  const HANG = { x: HOLDER.x + 30, y: 44, z: 142 }
+  put(carriage, 'montant', 'Potence du câble', plank(114, 20, 6), 52, 40, 60)
   const RISE = { x: 30, low: boardY + 52 }
   const arm = () => upright3([[63, -10], [HANG.z - 4, -5], [HANG.z + 4, 0], [HANG.z, 6], [63, 10], [63, 7], [56.95, 7], [56.95, 2], [63, 2], [63, -2], [56.95, -2], [56.95, -7], [63, -7]], 6)
   put(carriage, 'montant', 'Bras de la potence', arm(), HANG.x - 3, 40)
@@ -483,18 +474,16 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(carriage, 'carte', 'Bras du bas des câbles', upright3([[63.5, -10], [HANG.z, -6], [HANG.z + 4, 0], [HANG.z - 4, 5], [63.5, 10], [63.5, 7], [60.45, 7], [60.45, 2], [63.5, 2], [63.5, -2], [60.45, -2], [60.45, -7], [63.5, -7]], 6), RISE.x, RISE.low)
   const [ma, mb] = [RISE.x - 6, RISE.x + 6]
   put(carriage, 'cables', 'Câble du moteur du haut', new THREE.Mesh(tube([[BOARD_X - 34, boardY - 30, 84], [BOARD_X - 34, boardY - 30, 110], [ma, RISE.low - 20, HANG.z], [ma, 32, HANG.z], [ma, 26, 80], [-34, 26, 80], [-34, 94, 80], [MOTOR.x, 94, 66]], 2.5), MAT.black))
-  put(carriage, 'cables', 'Câble des servos, montée', new THREE.Mesh(tube([[BOARD_X - 20, boardY + 30, 84], [BOARD_X - 20, boardY + 30, 110], [mb, RISE.low - 20, HANG.z], [mb, 32, HANG.z], [HANG.x + 4, 32, HANG.z], [HANG.x + 4, HANG.y + 20, HANG.z]], 2), MAT.black))
-  const servo = put(carriage, 'cables', 'Câble des servos, boucle', new THREE.Mesh(new THREE.BufferGeometry(), MAT.black))
+  put(carriage, 'cables', 'Câble du servo, montée', new THREE.Mesh(tube([[BOARD_X - 20, boardY + 30, 84], [BOARD_X - 20, boardY + 30, 110], [mb, RISE.low - 20, HANG.z], [mb, 32, HANG.z], [HANG.x + 4, 32, HANG.z], [HANG.x + 4, HANG.y + 20, HANG.z]], 2), MAT.black))
+  const servo = put(carriage, 'cables', 'Câble du servo, boucle', new THREE.Mesh(new THREE.BufferGeometry(), MAT.black))
   const loop = l.travel.y + l.travel.height + 140 - HANG.y
 
-  /** Met la machine en place : milieu du chariot des feutres en (cx, y), et de combien chaque feutre est levé. */
-  const move = (cx: number, y: number, lifts: number[]) => {
+  /** Met la machine en place : milieu du chariot du feutre en (cx, y), et de combien le feutre est levé. */
+  const move = (cx: number, y: number, lift: number) => {
     carriage.position.x = cx
     pen.position.y = -y
-    lifts.forEach((lift, i) => {
-      slides[i].position.z = lift
-      gears[i].rotation.y = -lift / 12
-    })
+    slide.position.z = lift
+    wheel.rotation.y = -lift / 12
     const top = weightTop(l, y)
     weight.position.set(WEIGHT.x, -top, WEIGHT.z)
     ;[y - CORD_EYE - 3, top - 12].forEach((end, i) => {
@@ -509,11 +498,11 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const [from, to, floor] = [plugX, cx + BOARD_X - 32, l.wall.height - 22]
     power.geometry.dispose()
     power.geometry = tube([[from, plugY + 17, 34], [from, plugY + 60, 34], [from, floor, 110], [to, floor, 110], [to, boardY + 62, 73], [to, boardY + 38, 73]], 2.2, 30)
-    // boucle pendue : deux brins droits et un demi-tour en bas ; elle finit sur la planche avant, entre deux feutres
-    const [outer, inner, end] = [HANG.x + 4, CROSS.x - 2, y + CROSS.reach + 30]
+    // boucle pendue : deux brins droits et un demi-tour en bas ; elle finit sur la planche avant, à droite du feutre
+    const [outer, inner, end] = [HANG.x + 4, HOLDER.x + 10, y + 85]
     const low = (HANG.y + end + loop) / 2
     servo.geometry.dispose()
-    servo.geometry = tube([[outer, HANG.y + 20, HANG.z], [outer, low, HANG.z], [inner, low, HANG.z], [inner, end, HANG.z], [inner, y + 62, 116], [CROSS.x + 25, y + 34, 116], [CROSS.x + 25, y + 26, 116], [CROSS.x + 25, y + 26, GUIDE + 3]], 2, (outer - inner) / 2)
+    servo.geometry = tube([[outer, HANG.y + 20, HANG.z], [outer, low, HANG.z], [inner, low, HANG.z], [inner, end, HANG.z], [inner, y + 60, 116], [HOLDER.x + 12, y + 34, 114], [HOLDER.x + 12, y + 8, 114], [HOLDER.x + 12, y + 8, GUIDE + 3]], 2, (outer - inner) / 2)
   }
 
   /** Où regarder pour voir une pièce de près : son centre, et sa taille. */

@@ -25,7 +25,7 @@ axes:
     steps_per_mm: 50.000
     max_rate_mm_per_min: 12000.000
     acceleration_mm_per_sec2: 500.000
-    max_travel_mm: 2722.000
+    max_travel_mm: 2744.000
     soft_limits: true
     homing:
       cycle: 2
@@ -51,7 +51,7 @@ axes:
         step_pin: I2SO.3
         direction_pin: I2SO.4
 
-  # Les feutres, de haut en bas. Zero en haut, puis negatif.
+  # Le feutre, de haut en bas. Zero en haut, puis negatif.
   y:
     steps_per_mm: 50.000
     max_rate_mm_per_min: 12000.000
@@ -75,8 +75,8 @@ axes:
         step_pin: I2SO.5
         direction_pin: I2SO.6
 
-  # Les quatre servos, un par axe : 0 feutre pose, 5 feutre leve. Ils se levent avant tout le reste.
-  # Signaux sur la prise EXP1. FluidNC n'a que quatre sorties de ce genre : toutes sont prises.
+  # Le servo : 0 feutre pose, 5 feutre leve. Il se leve avant tout le reste.
+  # Signal sur la prise EXP1.
   z:
     steps_per_mm: 100.000
     max_rate_mm_per_min: 1000.000
@@ -91,57 +91,6 @@ axes:
       rc_servo:
         pwm_hz: 50
         output_pin: gpio.25
-        min_pulse_us: 1000
-        max_pulse_us: 2000
-
-  a:
-    steps_per_mm: 100.000
-    max_rate_mm_per_min: 1000.000
-    acceleration_mm_per_sec2: 500.000
-    max_travel_mm: 5.000
-    soft_limits: true
-    homing:
-      cycle: 1
-      positive_direction: true
-      mpos_mm: 5.000
-    motor0:
-      rc_servo:
-        pwm_hz: 50
-        output_pin: gpio.26
-        min_pulse_us: 1000
-        max_pulse_us: 2000
-
-  b:
-    steps_per_mm: 100.000
-    max_rate_mm_per_min: 1000.000
-    acceleration_mm_per_sec2: 500.000
-    max_travel_mm: 5.000
-    soft_limits: true
-    homing:
-      cycle: 1
-      positive_direction: true
-      mpos_mm: 5.000
-    motor0:
-      rc_servo:
-        pwm_hz: 50
-        output_pin: gpio.27
-        min_pulse_us: 1000
-        max_pulse_us: 2000
-
-  c:
-    steps_per_mm: 100.000
-    max_rate_mm_per_min: 1000.000
-    acceleration_mm_per_sec2: 500.000
-    max_travel_mm: 5.000
-    soft_limits: true
-    homing:
-      cycle: 1
-      positive_direction: true
-      mpos_mm: 5.000
-    motor0:
-      rc_servo:
-        pwm_hz: 50
-        output_pin: gpio.33
         min_pulse_us: 1000
         max_pulse_us: 2000
 

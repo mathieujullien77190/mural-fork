@@ -43,32 +43,32 @@ Pour le montant, visse en plus une **plaque de bois de 9 mm**, longue de 20 cm, 
 4. Visse celui du bas, **bien parallèle** : mesure l'écart à gauche, au milieu et à droite. 1 mm de différence au plus.
 5. Cale derrière le rail là où le mur creuse. Le rail doit être droit, pas suivre le mur.
 
-En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du haut porte environ 9 kg.
+En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du haut porte environ 7 kg.
 
 ## 4. Les chariots et le montant
 
-1. Prépare les deux plaques en bois de **6 mm** des rails : 2 couches de 3 mm collées, ou une plaque épaisse. Perce les trous des 4 roues d'un coup, plaques empilées : ils tombent pareil. Celle des feutres est la plaque en alu du kit.
+1. Prépare les deux plaques en bois de **6 mm** des rails : 2 couches de 3 mm collées, ou une plaque épaisse. Perce les trous des 4 roues d'un coup, plaques empilées : ils tombent pareil. Celle du feutre est la plaque en alu du kit.
 2. Monte les roues. Celles du bas sont sur des excentriques : tourne-les jusqu'à ce que le chariot ne joue plus, sans forcer.
 3. Pose les deux chariots sur leur rail, puis visse le montant dessus.
 4. Pousse le montant à la main d'un bout à l'autre. Il doit rouler sans point dur, surtout au passage des joints.
 
-## 5. Les feutres et leur contrepoids
+## 5. Le feutre et son contrepoids
 
-1. Pour chaque feutre : enfonce la crémaillère, debout, dans les deux anneaux à patte. Colle **3 anneaux** de chaque côté, sur le feutre emballé dans du papier cuisson pour les garder en ligne. Un groupe traverse la planche arrière, l'autre la planche avant : passe-les **pendant** le montage des planches.
-2. Visse la planche arrière sur la plaque en alu des feutres, puis la planche avant avec ses entretoises. Les anneaux coulissent sans forcer dans les deux.
-3. Mets chaque servo sur sa cale et son pignon dans la crémaillère. Rien ne tourne autour : chaque servo pousse et tire **son** feutre, tout droit.
+1. Enfonce la crémaillère, debout, dans les deux anneaux à patte. Colle **3 anneaux** de chaque côté. Garde-les en ligne sur un feutre emballé dans du papier cuisson : le feutre, lui, **ne se colle pas**. Un groupe traverse la planche arrière, l'autre la planche avant : passe-les **pendant** le montage des planches.
+2. Visse la planche arrière sur la plaque en alu du feutre, puis la planche avant avec ses entretoises. Les anneaux coulissent sans forcer dans les deux.
+3. Mets le servo sur sa cale et son pignon dans la crémaillère.
 4. **Pièce ronde du haut** : croise les deux plaques debout du bras, puis enfonce leurs crans dans la plaque du chariot et colle. Enfile au bout les trois disques de 3 mm, un de 33 mm entre deux de 39 mm. Ni vis ni axe : rien ne tourne, c'est la cordelette qui glisse. Ponce la gorge très lisse et passe de la **bougie** dedans.
 5. **Contrepoids** : perce et taraude le bout de l'acier rond en M5, puis visse un anneau. Enfile dessus ses deux planchettes de guidage. Passe un fil dans leur petit trou et **tends-le** entre les bras des deux chariots des rails, avec un **gros nœud au-dessus du bras du haut** et un autre sous celui du bas. Le poids pend à plus de 2 m : sans ce fil, il se balance et cogne les moteurs.
 6. **Cordelette** : un bout sur l'anneau du chariot, passe dans la gorge, l'autre bout sur l'anneau du poids. Vérifie que le chariot touche le bas avant que le poids touche la pièce ronde. Regarde l'usure de temps en temps : elle frotte toujours au même endroit.
 7. **Équilibre** : lâché n'importe où, le chariot ne doit ni monter ni descendre. À la main, il doit demander la **même force dans les deux sens** : sinon, ajuste le poids.
-8. Glisse chaque feutre dans ses anneaux, avec un élastique qui le pousse vers le mur. Il doit suivre des bosses de 3 mm.
-9. Un feutre posé, les trois autres doivent rester à 5 mm du mur.
+8. Glisse le feutre dans ses anneaux par l'avant, avec un élastique qui le pousse vers le mur. Il doit suivre des bosses de 3 mm.
+9. **Change-le dix fois de suite.** Il doit entrer et sortir à la main, sans jeu sur les côtés : c'est ce qui garde les couleurs alignées. Prends quatre feutres du **même modèle**.
 
 ## 6. Moteurs, courroies, câbles
 
 1. Fixe les moteurs, puis tends les courroies : elles sonnent un peu quand tu les pinces.
-2. Enfonce et colle les deux bras des câbles, un en haut et un en bas. **Tends entre eux**, devant les feutres, le câble du moteur du haut et celui des servos, avec un collier à chaque bras.
-3. Fixe la potence en haut du montant et laisse **pendre le câble des servos devant**. Déplace le chariot des feutres de haut en bas : le câble ne doit rien accrocher.
+2. Enfonce et colle les deux bras des câbles, un en haut et un en bas. **Tends entre eux**, devant le feutre, le câble du moteur du haut et celui du servo, avec un collier à chaque bras.
+3. Fixe la potence en haut du montant et laisse **pendre le câble du servo devant**. Déplace le chariot du feutre de haut en bas : le câble ne doit rien accrocher.
 4. Branche en suivant la page **Câblage**, courant coupé.
 
 ## 7. Premier essai

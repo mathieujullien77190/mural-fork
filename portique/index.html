@@ -23,14 +23,14 @@
         <p id="wall-note" class="hint" role="status"></p>
         <div id="free">
           <label>Montant, de gauche à droite <output id="x-out"></output><input id="x" type="range" min="0" max="1000" value="620" /></label>
-          <label>Feutres, de haut en bas <output id="y-out"></output><input id="y" type="range" min="0" max="1000" value="420" /></label>
-          <div id="pens" class="row" role="group" aria-label="Poser un feutre"></div>
+          <label>Feutre, de haut en bas <output id="y-out"></output><input id="y" type="range" min="0" max="1000" value="420" /></label>
+          <div class="row"><button type="button" id="pen" aria-pressed="false">Poser le feutre</button></div>
         </div>
         <div id="sim" hidden></div>
         <div id="colors" class="row"></div>
         <div class="row" role="group" aria-label="Point de vue">
           <button type="button" data-view="wall">Tout le mur</button>
-          <button type="button" data-view="pen">Feutres</button>
+          <button type="button" data-view="pen">Feutre</button>
           <button type="button" data-view="top">Haut</button>
           <button type="button" data-view="bottom">Bas</button>
           <button type="button" data-view="weight">Contrepoids</button>

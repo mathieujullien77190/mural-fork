@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { BOARD, PULLEY } from '#lib/hardware'
 import { forces } from '../src/calc/forces.ts'
 import { toMachine, writeGcode } from '../src/calc/gcode.ts'
-import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, CROSS, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, MOTOR, orderOf, OUTLET, PEN, PENS, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
+import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, changeY, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLDER, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, MOTOR, orderOf, OUTLET, PEN, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
 import { pathAt } from '#lib/path'
 import { buildPath, durations, MACHINE } from '../src/calc/motion.ts'
 import { choosePens, COLORS, nearest } from '../src/calc/colors.ts'
@@ -33,12 +33,12 @@ for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 25
   const onRail = first - half >= l.rail.x + 40 && last + half <= l.rail.x + l.rail.length - 40
   const motors = t.y - PEN_PLATE.height / 2 > l.rail.top + MOTOR.size / 2 && t.y + t.height + PEN_PLATE.height / 2 < l.rail.bottom - MOTOR.size / 2
   const heavy = weightTop(l, t.y + t.height) > 70 && weightTop(l, t.y) + WEIGHT.length < h
-  const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + CROSS.x + CROSS.reach < w && first - 106 > 0 && last + BOARD_X + BOARD.width / 2 < w
+  const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + HOLDER.x + HOLDER.reach < w && first - 106 > 0 && last + BOARD_X + BOARD.width / 2 < w
   // sur toute la course, le poids reste sous la pièce ronde et entre les deux bras de son fil
   const [up, low] = [weightTop(l, t.y + t.height), weightTop(l, t.y) + WEIGHT.length]
   check('  contrepoids : guidé de haut en bas, jamais dans la pièce ronde', up - 13 > SHEAVE.y + SHEAVE.flange && up > l.rail.top + LEAD.top + 5 && low < l.rail.bottom + LEAD.bottom - 5, `cordelette de ${cordLength(l)} mm, fil de ${leadLength(l)} mm`)
-  // chaque feutre atteint les quatre coins de la zone annoncée
-  const reach = PENS.every((p) => [a.x, a.x + a.width].every((x) => x - p.x >= first && x - p.x <= last) && [a.y, a.y + a.height].every((y) => y - p.y >= t.y && y - p.y <= t.y + t.height))
+  // le feutre atteint les quatre coins de la zone annoncée
+  const reach = [a.x, a.x + a.width].every((x) => x - HOLDER.x >= first && x - HOLDER.x <= last) && [a.y, a.y + a.height].every((y) => y >= t.y && y <= t.y + t.height)
   check(`mur de ${w / 10} × ${h / 10} cm : rien ne se touche en bout de course`, onRail && motors && heavy && inside && reach, `zone ${a.width} × ${a.height} mm`)
   for (const bar of BARS) {
     const b = layout(w, h, bar)
@@ -76,7 +76,7 @@ for (const [i, [w, h, bar]] of machines.entries()) {
 // ---- 2. efforts ----
 const l = layout(3000, 2800)
 const f = forces(l)
-// celui des feutres fait aussi glisser la cordelette : on lui laisse un quart de marge
+// celui du feutre fait aussi glisser la cordelette : on lui laisse un quart de marge
 check('moteurs : assez de force en mouvement', f.effortX < 0.5 && f.effortY < 0.75, `${Math.round(f.effortX * 100)} % et ${Math.round(f.effortY * 100)} %`)
 check('poids : la vis la plus chargée et le rail tiennent', f.stress < 235 && f.dip < 0.2, `${f.screw.toFixed(1)} kg et ${Math.round(f.stress)} N/mm² sur une vis, rail courbé de ${f.dip.toFixed(2)} mm`)
 check('montant assez raide', f.sag < 2 && f.sway < 2, `${f.sag.toFixed(1)} mm à l'appui, ${f.sway.toFixed(1)} mm au démarrage`)
@@ -97,12 +97,15 @@ const corner = durations([[0, 0], [500, 0], [500, 500]], 100).reduce((n, v) => n
 check('durée : un angle droit ralentit', corner > 10.3 && corner < 10.4, `${corner.toFixed(2)} s`)
 const square = [[500, 500], [700, 500], [700, 700], [500, 700], [500, 500]]
 const home = [l.travel.x, l.travel.y]
-const trip = buildPath([square, [[600, 600], [650, 600]]], [0, 2], home)
+const trip = buildPath([square, [[600, 600], [650, 600]]], [0, 2], home, changeY(l))
 check('trajet : longueur tracée et retour au départ', near(trip.ink, 850) && trip.x.at(-1) === home[0] && trip.y.at(-1) === home[1], `${trip.time.at(-1).toFixed(0)} s`)
 check('trajet : le temps avance toujours', trip.time.every((t, i) => !i || t > trip.time[i - 1]))
-const mid = pathAt(trip, trip.time.at(-1) / 2)
-const at = PENS[trip.pen[mid.index + 1]]
-check('trajet : feutre sur le dessin à mi-temps', mid.x + at.x >= 500 && mid.x + at.x <= 700 && mid.y + at.y >= 500 && mid.y + at.y <= 700)
+const mid = pathAt(trip, trip.time[trip.down.indexOf(true)] + 1)
+check('trajet : feutre posé sur le dessin', mid.down && mid.x + HOLDER.x >= 500 && mid.x + HOLDER.x <= 700 && mid.y >= 500 && mid.y <= 700)
+{
+  const wait = trip.time.findIndex((t, i) => i && t - trip.time[i - 1] >= MACHINE.changeTime)
+  check('trajet : le chariot attend à portée de main à chaque couleur', trip.y[wait] === changeY(l) && !trip.down[wait] && trip.pen[wait] === 0 && trip.pen[wait + 1] === 2)
+}
 
 // ---- 4. G-code : les vrais dessins, dans les limites de la machine ----
 const config = read('../firmware/config.yaml')
@@ -113,40 +116,41 @@ for (const name of ['montagne', 'monde', 'monde-gris']) {
   const fit = fitDrawing(l, d.ratio)
   const d2 = { ratio: d.ratio, strokes: d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [s[2 * i] / 10000, s[2 * i + 1] / 10000])) }
   const strokes = d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [fit.x + (s[2 * i] / 10000) * fit.width, fit.y + (s[2 * i + 1] / 10000) * fit.width]))
-  // les quatre feutres servent tous
-  const pens = choosePens(d2, 'bandes', COLORS)
-  const code = writeGcode(l, strokes, pens)
+  // les quatre couleurs servent toutes
+  // une couleur après l'autre, comme dans la page « Simulation »
+  const order = choosePens(d2, 'bandes', COLORS).map((pen, i) => ({ pen, i })).sort((a, b) => a.pen - b.pen)
+  const pens = order.map((o) => o.pen)
+  const code = writeGcode(l, order.map((o) => strokes[o.i]), pens)
   const [xs, ys] = ['X', 'Y'].map((c) => [...code.matchAll(new RegExp(`${c}(-?[\\d.]+)`, 'g'))].map((m) => Number(m[1])))
   const inside = Math.min(...xs) >= 0 && Math.max(...xs) <= value('x', 'max_travel_mm') && Math.max(...ys) <= 0 && Math.min(...ys) >= -value('y', 'max_travel_mm')
   // feutre levé avant chaque déplacement, posé avant chaque trait
-  const down = new Set(PENS.map((p) => p.axis)) // au départ, on ne sait pas : tous à lever
-  const used = new Set()
+  let up = false // au départ, on ne sait pas : à lever
   const lines = code.split('\n')
   const safe = lines.every((s) => {
-    const servo = s.match(/^G0 ([ZABC])(\d+)$/)
-    if (servo?.[2] === String(PEN.lift)) down.delete(servo[1])
-    else if (servo) down.add(servo[1]) && used.add(servo[1])
-    return s.startsWith('G0 X') ? !down.size : s.startsWith('G1') ? down.size === 1 : true
+    const servo = s.match(/^G0 Z(\d+)$/)
+    if (servo) up = servo[1] === String(PEN.lift)
+    return /^(G0 [XY]|M0)/.test(s) ? up : s.startsWith('G1') ? !up : true
   })
-  check(`G-code « ${name} » : dans les limites, un seul feutre posé à la fois, aucun entre les traits`, inside && safe && used.size === PENS.length && !/NaN|undefined|e-/.test(code), `${Math.round(fit.width / 10)} × ${Math.round(fit.height / 10)} cm, ${lines.length} lignes`)
+  const changes = lines.filter((s) => s === 'M0').length
+  check(`G-code « ${name} » : dans les limites, feutre levé entre les traits, une pause par couleur`, inside && safe && changes === COLORS.length && !/NaN|undefined|e-/.test(code), `${Math.round(fit.width / 10)} × ${Math.round(fit.height / 10)} cm, ${lines.length} lignes`)
 }
-check('zéro de la machine en haut à gauche', PENS.every((p, i) => toMachine(l, [home[0] + p.x, home[1] + p.y], i).every((v) => near(v, 0))))
+check('zéro de la machine en haut à gauche', toMachine(l, [home[0] + HOLDER.x, home[1]]).every((v) => near(v, 0)))
 
 // ---- 5. réglages et textes ----
 const steps = MACHINE.stepsPerTurn / MACHINE.perTurn
 check('config.yaml : pas, vitesse et accélération', ['x', 'y'].every((n) => value(n, 'steps_per_mm') === steps && value(n, 'max_rate_mm_per_min') === MACHINE.moveSpeed * 60 && value(n, 'acceleration_mm_per_sec2') === MACHINE.acceleration))
-check('config.yaml : courses du mur de 300 × 280 cm', value('x', 'max_travel_mm') === l.travel.width && value('y', 'max_travel_mm') === l.travel.height && PENS.every((p) => value(p.axis.toLowerCase(), 'max_travel_mm') === PEN.lift))
+check('config.yaml : courses du mur de 300 × 280 cm', value('x', 'max_travel_mm') === l.travel.width && value('y', 'max_travel_mm') === l.travel.height && value(HOLDER.axis.toLowerCase(), 'max_travel_mm') === PEN.lift)
 check('config.yaml : virages', Number(config.match(/junction_deviation_mm: ([\d.]+)/)?.[1]) === MACHINE.junction)
 const pins = [...config.matchAll(/_pin: ((?:gpio|I2SO)\.\d+)/g)].map((m) => m[1])
 check('config.yaml : aucune broche prise deux fois', new Set(pins).size === pins.length, `${pins.length} broches`)
 const wiring = read('../docs/cablage.md')
-check('câblage : mêmes broches que config.yaml, avertissement du servo présent', ['gpio.36', 'gpio.34', 'gpio.35', 'gpio.25', 'gpio.26', 'gpio.27', 'gpio.33'].every((p) => wiring.includes(p) && pins.includes(p)) && wiring.includes('12/24 V'))
+check('câblage : mêmes broches que config.yaml, avertissement du servo présent', ['gpio.36', 'gpio.34', 'gpio.35', 'gpio.25'].every((p) => wiring.includes(p) && pins.includes(p)) && wiring.includes('12/24 V'))
 const software = read('../docs/logiciel.md')
 check('logiciel : mêmes nombres que config.yaml', software.includes(`${l.travel.width} et ${l.travel.height}`) && software.includes(`| \`steps_per_mm\` | ${steps} |`) && software.includes(`| ${MACHINE.drawSpeed} mm/s |`))
 const shop = read('../docs/achats.md')
 const rows = [...shop.split('## Déjà là')[0].matchAll(/^\| (?!\*).*\| ([\d,]+) € \|$/gm)].map((m) => Number(m[1].replace(',', '.')))
 const sum = rows.reduce((n, v) => n + v, 0)
-check('achats : le total est juste', rows.length === 5 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
+check('achats : le total est juste', rows.length === 4 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
 const belts = beltCuts(l)
 const metres = (v) => (Math.ceil(v / 10) / 100).toLocaleString('fr-FR')
 {

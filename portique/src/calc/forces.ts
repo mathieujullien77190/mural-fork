@@ -9,8 +9,8 @@ export const MASS = {
   motor: 0.2,
   carriage: 0.25,
   board: 0.1,
-  /** Chariot des quatre feutres complet, égal au contrepoids. */
-  pen: 0.5,
+  /** Chariot du feutre complet, égal au contrepoids. */
+  pen: 0.3,
 } as const
 /** Part du couple de maintien qu'on garde en mouvement. */
 const MOVING = 0.5

@@ -25,8 +25,8 @@ export const findCollisions = async (l) => {
   const outside = []
   for (const fx of [0, 0.5, 1])
     for (const fy of [0, 0.25, 0.48, 0.5, 0.52, 0.75, 1]) // au milieu : le contrepoids croise le feutre
-      for (const lifts of [[5, 5, 5, 5], [0, 5, 5, 5], [5, 0, 5, 0]]) {
-        machine.move(x + fx * width, y + fy * height, lifts)
+      for (const lift of [5, 0]) {
+        machine.move(x + fx * width, y + fy * height, lift)
         machine.group.updateMatrixWorld(true)
         const list = []
         const wires = []
@@ -56,21 +56,19 @@ export const findCollisions = async (l) => {
         for (let i = 0; i < list.length; i++)
           for (let j = i + 1; j < list.length; j++) {
             const key = [list[i][0], list[j][0]].sort().join('|')
-            // deux feutres ou deux servos ne se touchent pas non plus
-            const twins = list[i][0] === list[j][0] && ['feutre', 'servo'].includes(list[i][0]) && list[i][2].match(/\d/)[0] !== list[j][2].match(/\d/)[0]
             // un feutre est rond : sa boîte a des coins vides
             const round = [list[i], list[j]].find((e) => e[0] === 'feutre')
             const other = round === list[i] ? list[j] : list[i]
-            // un feutre et son propre servo : placés comme dans la V1, seul un coin vide de la boîte dépasse
-            const own = round && other[0] === 'servo' && round[2].match(/\d/)[0] === other[2].match(/\d/)[0]
+            // le feutre et son servo : placés comme dans la V1, seul un coin vide de la boîte dépasse
+            const own = round && other[0] === 'servo'
             if (own) continue
             if (round) {
               const c = round[1].getCenter(new THREE.Vector3())
               const r = round[1].getSize(new THREE.Vector3()).x / 2
-              const gap = other[0] === 'feutre' ? Math.hypot(c.x - other[1].getCenter(new THREE.Vector3()).x, c.y - other[1].getCenter(new THREE.Vector3()).y) - other[1].getSize(new THREE.Vector3()).x / 2 : Math.hypot(c.x - THREE.MathUtils.clamp(c.x, other[1].min.x, other[1].max.x), c.y - THREE.MathUtils.clamp(c.y, other[1].min.y, other[1].max.y))
+              const gap = Math.hypot(c.x - THREE.MathUtils.clamp(c.x, other[1].min.x, other[1].max.x), c.y - THREE.MathUtils.clamp(c.y, other[1].min.y, other[1].max.y))
               if (gap > r) continue
             }
-            if ((list[i][0] === list[j][0] && !twins) || ALLOWED.has(key) || !list[i][1].intersectsBox(list[j][1])) continue
+            if (list[i][0] === list[j][0] || ALLOWED.has(key) || !list[i][1].intersectsBox(list[j][1])) continue
             const s = list[i][1].clone().intersect(list[j][1]).getSize(new THREE.Vector3())
             found.set(key, [s.x, s.y, s.z].map((v) => v.toFixed(1)).join(' × '))
           }
