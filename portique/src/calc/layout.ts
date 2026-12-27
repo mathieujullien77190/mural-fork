@@ -5,9 +5,10 @@
 
 import { NEMA17 } from '#lib/hardware'
 
-/** Profilé V 20 × 40 : longueurs de barre du commerce, et celle de la liste d'achats. */
-export const BARS = [500, 1000, 1500, 2000] as const
-export const BAR = 2000
+/** Profilé V 20 × 40, coupé sur mesure par le vendeur : plus long morceau livré. C'est le choix de la liste d'achats. */
+export const BAR = 4180
+/** Longueurs de barre possibles : celles des lots, bout à bout, et le sur-mesure. */
+export const BARS = [500, 1000, 1500, 2000, BAR] as const
 /** Pas de morceau plus court : il faut la place des raccords. */
 const SHORTEST = 150
 /** Trait de scie (mm). */
@@ -182,6 +183,12 @@ export const plugPlaces = (l: Layout): { x: number; y: number }[] => {
 
 /** Prise de courant : à droite du mur dessiné, et hauteur au-dessus du sol. */
 export const OUTLET = { x: 130, height: 250 } as const
+
+/** Morceaux à commander sur mesure, les plus longs d'abord : [longueur, nombre]. */
+export const orderOf = (l: Layout): [number, number][] => {
+  const all = Object.values(lengths(l)).flat().sort((a, b) => b - a)
+  return [...new Set(all)].map((v) => [v, all.filter((o) => o === v).length])
+}
 
 /** Plan de coupe : ce qu'on prend dans chaque barre (les plus longs morceaux d'abord). */
 export const cutPlan = (l: Layout): number[][] => {

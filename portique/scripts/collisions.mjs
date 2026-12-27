@@ -1,5 +1,6 @@
 // Construit la vraie machine 3D, l'emmène dans les coins de sa zone, et cherche les pièces qui se traversent (boîtes englobantes).
 import { readFileSync } from 'node:fs'
+import { parentPort, workerData } from 'node:worker_threads'
 import * as THREE from 'three'
 
 // les textures se dessinent dans un canevas : ici, un faux suffit
@@ -9,6 +10,7 @@ globalThis.self ??= globalThis
 
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { createMachine } = await import('../src/machine.ts')
+const { layout } = await import('../src/calc/layout.ts')
 
 /** Contacts voulus : roue et rainure, axe et trou, courroie et poulie, pièce et son support. */
 const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-feutre|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur'])
@@ -75,3 +77,6 @@ export const findCollisions = async (l) => {
       }
   return { collisions: [...found].map(([k, v]) => `${k} (${v} mm)`), outside: [...new Set(outside)] }
 }
+
+// lancé par `check.mjs` dans un processus léger : mesures du mur et longueur des barres
+if (workerData?.collisions) parentPort.postMessage(await findCollisions(layout(...workerData.collisions)))

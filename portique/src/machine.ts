@@ -18,8 +18,8 @@ export interface Unit {
   key: string
   label: string
 }
-export const partsOf = (l: Layout): Part[] => [
-  { id: 'rail-haut', group: 'Profilés', label: 'Rail du haut', info: `Profilé V 20 × 40, ${nb(l.rail.length)} mm, en ${lengths(l).top.length} morceaux bout à bout. Vissé dans le mur, il porte tout le poids.` },
+export const partsOf = (l: Layout): Part[] => ([
+  { id: 'rail-haut', group: 'Profilés', label: 'Rail du haut', info: `Profilé V 20 × 40, ${nb(l.rail.length)} mm, ${lengths(l).top.length > 1 ? `en ${lengths(l).top.length} morceaux bout à bout` : 'd’une seule pièce'}. Vissé dans le mur, il porte tout le poids.` },
   { id: 'rail-bas', group: 'Profilés', label: 'Rail du bas', info: `Même profilé, même longueur, axe à ${nb(l.wall.height - l.rail.bottom)} mm du sol. Il guide le bas du montant : sans lui, 1 mm de jeu en haut donnerait plusieurs centimètres en bas.` },
   { id: 'montant', group: 'Profilés', label: 'Montant', info: `Le même profilé, debout, ${nb(l.mast.length)} mm. Il roule de gauche à droite, tenu par les deux rails.` },
   { id: 'raccords', group: 'Profilés', label: 'Raccords des barres', info: `${joinerCount(l)} raccords d’acier de ${JOINER.length} mm, deux par joint, glissés dans les rainures de face et bloqués par 4 petites vis. Jamais dans les rainures où passent les roues.` },
@@ -41,7 +41,7 @@ export const partsOf = (l: Layout): Part[] => [
   { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Dessous, le module qui fabrique le 5 V des servos. Le tout voyage avec le montant.' },
   { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Tout passe devant : les câbles du moteur du haut et des servos montent, tendus entre deux bras, devant les feutres. Celui des servos pend ensuite à une potence.' },
   { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois : un par rail, à gauche, et un en haut du montant. La machine y trouve son zéro, et y redresse le montant.' },
-]
+] satisfies Part[]).filter(({ id }) => (id !== 'raccords' || joinerCount(l) > 0) && (id !== 'eclisse' || lengths(l).mast.length > 1))
 
 const wood = woodMaterials()
 const MAT = {

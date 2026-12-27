@@ -9,7 +9,7 @@ import config from '../firmware/config.yaml?raw'
 import { COLORS } from './calc/colors.ts'
 import { screwTable, seatDrawing } from './calc/screws.ts'
 import { summary } from './calc/summary.ts'
-import { BARS, cutPlan, joinerCount, layout, MIN_WALL, PENS, type Layout } from './calc/layout.ts'
+import { BAR, BARS, cutPlan, joinerCount, layout, MIN_WALL, orderOf, PENS, type Layout } from './calc/layout.ts'
 import { partsOf, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 import { createSim } from './sim.ts'
@@ -24,7 +24,7 @@ const scene = createScene($('#view'), modules)
 let colors = COLORS
 const sim = createSim($('#sim'), $('#view'), scene, () => colors)
 /** Barres courtes au départ : on voit bien comment elles s'enchaînent. */
-const FIRST_BAR = 1000
+const FIRST_BAR = BAR
 let wall: Layout = layout(3000, 2800, FIRST_BAR)
 let page = ''
 
@@ -83,7 +83,7 @@ const hide = (u: Unit) => {
 
 // ---- mur ----
 const bar = $<HTMLSelectElement>('#bar')
-bar.append(...BARS.map((v) => new Option(`${number(v)} cm, bout à bout`, String(v), v === FIRST_BAR, v === FIRST_BAR)))
+bar.append(...BARS.map((v) => new Option(v === BAR ? `sur mesure, jusqu’à ${number(v)} cm` : `${number(v)} cm, bout à bout`, String(v), v === FIRST_BAR, v === FIRST_BAR)))
 const [w, h, zone] = [$<HTMLInputElement>('#wall-w'), $<HTMLInputElement>('#wall-h'), $<HTMLInputElement>('#zone')]
 const setWall = () => {
   const [width, height] = [Number(w.value) * 10, Number(h.value) * 10]
@@ -91,7 +91,7 @@ const setWall = () => {
   $('#wall-note').className = ok ? 'hint' : 'warn'
   if (!ok) return void ($('#wall-note').textContent = 'Mur entre 100 × 120 cm et 1000 × 500 cm.')
   wall = layout(width, height, Number(bar.value))
-  $('#wall-note').textContent = `Les quatre feutres atteignent ${cm(wall.area.width)} × ${cm(wall.area.height)}. ${cutPlan(wall).length} barres, ${joinerCount(wall)} raccords.`
+  $('#wall-note').textContent = `Les quatre feutres atteignent ${cm(wall.area.width)} × ${cm(wall.area.height)}. ${wall.bar === BAR ? orderOf(wall).reduce((n, [, v]) => n + v, 0) : cutPlan(wall).length} barres, ${joinerCount(wall) ? `${joinerCount(wall)} raccords` : 'aucun raccord'}.`
   scene.setWall(wall)
   scene.showZone(zone.checked)
   scene.showWall($<HTMLInputElement>('#solid').checked)

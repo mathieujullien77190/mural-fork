@@ -17,7 +17,7 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 | Précision | Varie selon l'endroit | La même partout |
 | Au mur | 2 clous | 2 rails de 3 m, à demeure |
 | Couleurs | 1 feutre, à changer à la main | 4 feutres, changés seuls |
-| Prix | Déjà commandé | Environ 305 à 325 € de plus |
+| Prix | Déjà commandé | Environ 280 à 300 € de plus, et la livraison du profilé |
 
 ## Pourquoi pas tout le mur
 
@@ -28,9 +28,9 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 
 ## D'où viennent les chiffres
 
-- **Poids** : le profilé est compté à 1,2 kg par mètre, le poids du lot vendu. Le reste est estimé.
+- **Poids** : le profilé est compté à 0,8 kg par mètre, le poids donné par le vendeur. Le reste est estimé.
 - **Moteurs** : même couple que pour la V1. On ne compte que la moitié en mouvement, et 6 N de frottement supposé.
-- **Flexion** : le montant est calculé d'un seul morceau. Le joint le rend plus souple : d'où la plaque de bois de 9 mm, aussi raide que 3 mm d'acier.
+- **Flexion** : le montant est calculé d'un seul morceau. Avec des barres courtes, chaque joint le rend plus souple : d'où une plaque de bois de 9 mm derrière.
 - **Durée d'un dessin** : accélérations et virages compris, comme les calcule FluidNC.
 
 ## Le poids
@@ -45,10 +45,10 @@ Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 480 
 
 | Trait | Feutre levé | Accélération | Durée | Montant courbé au démarrage |
 |---|---|---|---|---|
-| **100 mm/s** | **200 mm/s** | **500 mm/s²** | **3 h 10** | **1,3 mm** |
-| 200 mm/s | 400 mm/s | 500 mm/s² | 2 h 40 | 1,3 mm |
-| 200 mm/s | 400 mm/s | 1000 mm/s² | 2 h 20 | 2,5 mm |
-| 200 mm/s | 400 mm/s | 2000 mm/s² | 2 h 05 | 5,1 mm |
+| **100 mm/s** | **200 mm/s** | **500 mm/s²** | **3 h 10** | **1,0 mm** |
+| 200 mm/s | 400 mm/s | 500 mm/s² | 2 h 40 | 1,0 mm |
+| 200 mm/s | 400 mm/s | 1000 mm/s² | 2 h 20 | 2,0 mm |
+| 200 mm/s | 400 mm/s | 2000 mm/s² | 2 h 05 | 4,0 mm |
 
 - **De plus gros moteurs n'apportent presque rien.** Ceux du montant sont au quart de leur force. C'est le montant qui plie : plus on accélère, plus le trait tremble.
 - **Lever et poser le feutre** prend environ 1 h sur ce dessin : 5 000 traits, deux fois 0,35 s. Des servos plus vifs, ou un dessin avec moins de traits, font gagner autant que de doubler les vitesses.
@@ -57,5 +57,5 @@ Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 480 
 ## Les vraies inconnues
 
 1. **La planéité du mur.** Le montant reste droit, pas le mur. Au-delà de quelques millimètres de creux, le feutre ne touche plus : c'est au ressort de rattraper. À mesurer avec une grande règle avant tout achat.
-2. **Les joints des rails.** Une marche de 0,2 mm se voit dans le trait.
+2. **Les joints des rails**, seulement avec des barres courtes. Une marche de 0,2 mm se voit dans le trait.
 3. **Le bruit et les vibrations** à 200 mm/s. On peut toujours ralentir.

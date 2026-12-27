@@ -4,8 +4,8 @@ import { MACHINE } from './motion.ts'
 
 /** Masses estimées (kg), à peser au montage. */
 export const MASS = {
-  /** Profilé, par mètre : poids du lot vendu, petites pièces comprises. Pessimiste. */
-  barPerMetre: 1.2,
+  /** Profilé, par mètre : 2,38 kg pour 2,98 m chez le vendeur. */
+  barPerMetre: 0.8,
   motor: 0.2,
   carriage: 0.25,
   board: 0.1,

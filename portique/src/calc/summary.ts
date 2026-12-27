@@ -1,7 +1,7 @@
 import { nb } from '#lib/ui'
 import { forces } from './forces.ts'
 import { screwTable } from './screws.ts'
-import { beltCuts, cordLength, cutPlan, HOLE, holeCount, joinerCount, leadLength, lengths, type Layout, wallHoles } from './layout.ts'
+import { BAR, beltCuts, cordLength, cutPlan, HOLE, holeCount, joinerCount, leadLength, lengths, orderOf, type Layout, wallHoles } from './layout.ts'
 
 const percent = (v: number) => `${nb(v * 100)} %`
 
@@ -18,8 +18,8 @@ export const summary = (l: Layout): string => {
 | Rail du bas | ${nb(l.rail.length)} mm, de gauche à droite : ${sum(cut.bottom)} |
 | Axe des rails | à ${nb(l.rail.top)} mm du plafond, et à ${nb(l.wall.height - l.rail.bottom)} mm du sol |
 | Montant | ${nb(l.mast.length)} mm, de haut en bas : ${sum(cut.mast)} |
-| Barres de ${nb(l.bar / 1000, 1)} m | **${plan.length}** |
-| Raccords droits | ${joinerCount(l)}, deux par joint |
+${l.bar === BAR ? `| Profilé à commander, coupé sur mesure | **${orderOf(l).map(([v, n]) => `${n} × ${nb(v)} mm`).join(', ')}** |` : `| Barres de ${nb(l.bar / 1000, 1)} m | **${plan.length}** |`}
+| Raccords droits | ${joinerCount(l) ? `${joinerCount(l)}, deux par joint` : 'aucun'} |
 | Courroies | 2 × ${nb(belts.rail)} mm, et 1 × ${nb(belts.mast)} mm |
 | Cordelette du contrepoids | ${nb(cordLength(l))} mm, nœuds compris |
 | Fil tendu qui guide le contrepoids | ${nb(leadLength(l) + 300)} mm, nœuds compris |
@@ -32,7 +32,7 @@ export const summary = (l: Layout): string => {
 | Montant courbé par l’appui du feutre, au milieu | ${nb(f.sag, 1)} mm |
 | Montant courbé au démarrage, au milieu | ${nb(f.sway, 1)} mm |
 
-**Plan de coupe :** ${plan.map((b, i) => `barre ${i + 1} : ${b.map((v) => nb(v)).join(' + ')}`).join(' ; ')}. Le trait de scie est compté.
+${l.bar === BAR ? '' : `**Plan de coupe :** ${plan.map((b, i) => `barre ${i + 1} : ${b.map((v) => nb(v)).join(' + ')}`).join(' ; ')}. Le trait de scie est compté.`}
 
 ## Trous à percer dans les rails
 

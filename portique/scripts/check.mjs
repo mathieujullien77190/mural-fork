@@ -3,12 +3,14 @@ import { readFileSync } from 'node:fs'
 import { BOARD, PULLEY } from '#lib/hardware'
 import { forces } from '../src/calc/forces.ts'
 import { toMachine, writeGcode } from '../src/calc/gcode.ts'
-import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, CROSS, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, MOTOR, OUTLET, PEN, PENS, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
+import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, CROSS, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, MOTOR, orderOf, OUTLET, PEN, PENS, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
 import { pathAt } from '#lib/path'
 import { buildPath, durations, MACHINE } from '../src/calc/motion.ts'
 import { choosePens, COLORS, nearest } from '../src/calc/colors.ts'
 import { GRIP, screwLots, screwTable } from '../src/calc/screws.ts'
-import { findCollisions } from './collisions.mjs'
+import { Worker } from 'node:worker_threads'
+// donne aussi le faux canevas qu'attend machine.ts
+import './collisions.mjs'
 
 const { GUIDE, IDLER, SLIDE } = await import('../src/machine.ts') // après collisions.mjs, qui prépare le faux canevas
 
@@ -60,8 +62,14 @@ check('axes des moteurs : ils ne touchent ni le rail ni le montant', MOTOR.front
   check('roues : elles restent entre le mur et la plaque', (Z.rail[0] + Z.rail[1]) / 2 - WHEEL.width / 2 > 0)
 }
 
-for (const [w, h, bar] of [[3000, 2800, 1000], [3000, 2800, BAR], [MIN_WALL.width, MIN_WALL.height, 500]]) {
-  const { collisions, outside } = await findCollisions(layout(w, h, bar))
+// une machine par processus léger : les quatre en même temps
+const machines = [[3000, 2800, 1000], [3000, 2800, 2000], [3000, 2800, BAR], [MIN_WALL.width, MIN_WALL.height, 500]]
+const results = await Promise.all(machines.map((size) => new Promise((resolve, reject) => {
+  const worker = new Worker(new URL('./collisions.mjs', import.meta.url), { workerData: { collisions: size } })
+  worker.once('message', resolve).once('error', reject).once('exit', (code) => reject(new Error(`contrôle 3D arrêté : ${code}`)))
+})))
+for (const [i, [w, h, bar]] of machines.entries()) {
+  const { collisions, outside } = results[i]
   check(`machine 3D, mur de ${w / 10} × ${h / 10} cm, barres de ${bar / 10} cm : aucune pièce ne se traverse, rien hors du mur`, !collisions.length && !outside.length, [...collisions, ...outside].join(' ; '))
 }
 
@@ -138,7 +146,7 @@ check('logiciel : mêmes nombres que config.yaml', software.includes(`${l.travel
 const shop = read('../docs/achats.md')
 const rows = [...shop.split('## Déjà là')[0].matchAll(/^\| (?!\*).*\| ([\d,]+) € \|$/gm)].map((m) => Number(m[1].replace(',', '.')))
 const sum = rows.reduce((n, v) => n + v, 0)
-check('achats : le total est juste', rows.length === 6 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
+check('achats : le total est juste', rows.length === 5 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
 const belts = beltCuts(l)
 const metres = (v) => (Math.ceil(v / 10) / 100).toLocaleString('fr-FR')
 {
@@ -162,7 +170,7 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
 }
 check('galets : la tête de leur vis passe sous le rail', IDLER.y - 2.75 > 10)
 check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', COLORS) === 1 && nearest('#ff0000', COLORS) === 2 && nearest('#000000', COLORS) === 0 && nearest('#00aa44', COLORS) === 3)
-check('achats : barres et courroies', shop.includes(`barres de 2 m | ${cutPlan(l).length} |`) && shop.includes(`Raccords droits pour profilé | ${joinerCount(l)} |`) && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
+check('achats : barres et courroies', shop.includes(`| ${orderOf(l).map(([v, n]) => `${n} × ${v} mm`).join(' et ')} |`) && joinerCount(l) === 0 && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
 const size = `${Math.round(l.area.width / 10)} × ${Math.round(l.area.height / 10)} cm`
 check('taille annoncée : la même partout', [read('../docs/calculs.md'), read('../../index.html')].every((t) => t.includes(size)), size)
 

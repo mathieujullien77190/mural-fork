@@ -19,6 +19,8 @@
 
 ## 2. Mettre les barres bout à bout
 
+**Rien à faire si chaque barre est d'une seule pièce**, ce que prévoit la liste d'achats. Cette étape ne sert qu'avec des barres plus courtes que le mur.
+
 À faire au sol, sur une surface bien plate. Le plan de coupe suit la longueur de barre choisie dans la **Vue 3D**.
 
 1. **Bouts d'usine face à face** : ils sont plus droits que ta coupe. Garde les bouts coupés pour les bords du mur, chaque fois que c'est possible.
