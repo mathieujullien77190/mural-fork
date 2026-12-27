@@ -10,7 +10,7 @@ import { choosePens, COLORS, nearest } from '../src/calc/colors.ts'
 import { GRIP, screwLots, screwTable } from '../src/calc/screws.ts'
 import { findCollisions } from './collisions.mjs'
 
-const { IDLER } = await import('../src/machine.ts') // après collisions.mjs, qui prépare le faux canevas
+const { GUIDE, IDLER, SLIDE } = await import('../src/machine.ts') // après collisions.mjs, qui prépare le faux canevas
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 let bad = 0
@@ -46,7 +46,7 @@ for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 25
     const right = near(sum(cut.top), l.rail.length) && near(sum(cut.bottom), l.rail.length) && near(sum(cut.mast), l.mast.length) && near(sum(plan.flat()), 2 * l.rail.length + l.mast.length)
     // les roues d'un chariot sont à 110 mm l'une de l'autre
     const apart = jointsOf(cut.top).every((t) => jointsOf(cut.bottom).every((u) => Math.abs(t - u) > 122))
-    const holes = [...cut.top, ...cut.bottom].every((v) => wallHoles(v).every(({ at }, i, all) => at - 6 > JOINER.length / 2 && v - at - 6 > JOINER.length / 2 && (!i || (at - all[i - 1].at <= 501 && at > all[i - 1].at + 12))))
+    const holes = [...cut.top, ...cut.bottom].every((v) => wallHoles(v).every(({ at }, i, all) => at - 6 > JOINER.length / 2 && v - at - 6 > JOINER.length / 2 && (!i || (at - all[i - 1].at <= HOLE.every + 1 && at > all[i - 1].at + 12))))
     check(`  barres de ${bar / 10} cm : coupes justes, joints décalés, trous hors des raccords`, right && apart && holes && plan.every((p) => sum(p) <= bar), `${plan.length} barres, ${joinerCount(b)} raccords`)
   }
 }
@@ -70,6 +70,7 @@ const l = layout(3000, 2800)
 const f = forces(l)
 // celui des feutres fait aussi glisser la cordelette : on lui laisse un quart de marge
 check('moteurs : assez de force en mouvement', f.effortX < 0.5 && f.effortY < 0.75, `${Math.round(f.effortX * 100)} % et ${Math.round(f.effortY * 100)} %`)
+check('poids : la vis la plus chargée et le rail tiennent', f.stress < 235 && f.dip < 0.2, `${f.screw.toFixed(1)} kg et ${Math.round(f.stress)} N/mm² sur une vis, rail courbé de ${f.dip.toFixed(2)} mm`)
 check('montant assez raide', f.sag < 2 && f.sway < 2, `${f.sag.toFixed(1)} mm à l'appui, ${f.sway.toFixed(1)} mm au démarrage`)
 
 {
@@ -141,9 +142,10 @@ check('achats : le total est juste', rows.length === 6 && shop.includes(`**${fr(
 const belts = beltCuts(l)
 const metres = (v) => (Math.ceil(v / 10) / 100).toLocaleString('fr-FR')
 {
-  // tête cachée sous la face du rail, posée sur le bord du petit trou ; la vis entre assez dans sa cheville
   const inWall = HOLE.screw - (20 - HEAD_SUNK)
-  check('vis du mur : tête sous la face du rail, trou à sa taille, cheville remplie', HEAD_SUNK > 2 && HOLE.head === 10 && HEAD_SUNK + HOLE.head / 2 - HOLE.through / 2 <= HOLE.floor + 0.05 && inWall >= HOLE.plug, `tête à ${HEAD_SUNK.toFixed(1)} mm sous la face, ${inWall.toFixed(1)} mm dans le mur`)
+  // demi-largeur libre dans la rainure, à la hauteur du dessus de la tête (pente de 2,6 mm pour 3,3)
+  const free = HOLE.flat / 2 + ((HOLE.floor - HEAD_SUNK) * 2.6) / 3.3
+  check('vis du mur : la tête passe dans la rainure sans toucher les pentes, cheville remplie', HOLE.head < HOLE.mouth && HOLE.through < HOLE.flat && HOLE.head / 2 + 0.5 < free && HEAD_SUNK > 2 && inWall >= HOLE.plug + 5, `${(free - HOLE.head / 2).toFixed(1)} mm de chaque côté, ${inWall.toFixed(1)} mm dans le mur`)
 }
 for (const s of screwLots(l)) {
   const grip = s.length - s.through
@@ -151,7 +153,13 @@ for (const s of screwLots(l)) {
   if (grip < least || grip > most) check(`vis « ${s.use} » : ${s.size} × ${s.length}`, false, `${grip} mm de prise, il en faut ${least} à ${most}`)
 }
 check('vis : chacune prend assez, sans buter au fond', screwLots(l).every((s) => s.length - s.through >= GRIP[s.into][0] && s.length - s.through <= GRIP[s.into][1]), `${screwLots(l).reduce((n, s) => n + s.count, 0)} vis, ${screwLots(l).length} usages`)
-check('achats : tableau des vis', shop.includes('<!-- vis -->') && /8 × 40/.test(screwTable(l)) && !/undefined|NaN/.test(screwTable(l)))
+check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.test(screwTable(l)) && !/undefined|NaN/.test(screwTable(l)))
+{
+  // levé ou posé, chaque groupe d'anneaux remplit toute l'épaisseur de sa planche (3 mm), et la patte bute sans forcer
+  const [rear, front] = [[SLIDE.from - SLIDE.rings, SLIDE.from], [SLIDE.from + SLIDE.gap, SLIDE.from + SLIDE.gap + SLIDE.rings]]
+  const holds = ([a, b], [c, d]) => a + PEN.lift <= c && b >= d
+  check('feutres : guidés aux deux bouts, posés comme levés', holds(rear, [Z.platePen[1], Z.platePen[1] + 3]) && holds(front, [GUIDE, GUIDE + 3]) && SLIDE.from >= Z.platePen[1] + 3 && SLIDE.from + SLIDE.gap + PEN.lift <= GUIDE)
+}
 check('galets : la tête de leur vis passe sous le rail', IDLER.y - 2.75 > 10)
 check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', COLORS) === 1 && nearest('#ff0000', COLORS) === 2 && nearest('#000000', COLORS) === 0 && nearest('#00aa44', COLORS) === 3)
 check('achats : barres et courroies', shop.includes(`barres de 2 m | ${cutPlan(l).length} |`) && shop.includes(`Raccords droits pour profilé | ${joinerCount(l)} |`) && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)

@@ -33,6 +33,27 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 - **Flexion** : le montant est calculé d'un seul morceau. Le joint le rend plus souple : d'où la plaque de bois de 9 mm, aussi raide que 3 mm d'acier.
 - **Durée d'un dessin** : accélérations et virages compris, comme les calcule FluidNC.
 
+## Le poids
+
+Les moteurs ne **portent** pas le montant : il est posé sur les roues du rail du haut. Ils ne font que le pousser de côté. Les feutres, eux, sont équilibrés par le contrepoids.
+
+Tout le poids arrive donc sur les vis du rail du haut. Le calcul prend le pire cas : une seule vis porte tout ce qui roule. Même là, elle reste sous la limite de l'acier ordinaire. La **cheville**, elle, dépend du mur : compare la charge écrite sur sa boîte à celle du tableau.
+
+## Aller plus vite ?
+
+Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 480 m de trait) :
+
+| Trait | Feutre levé | Accélération | Durée | Montant courbé au démarrage |
+|---|---|---|---|---|
+| **100 mm/s** | **200 mm/s** | **500 mm/s²** | **3 h 10** | **1,3 mm** |
+| 200 mm/s | 400 mm/s | 500 mm/s² | 2 h 40 | 1,3 mm |
+| 200 mm/s | 400 mm/s | 1000 mm/s² | 2 h 20 | 2,5 mm |
+| 200 mm/s | 400 mm/s | 2000 mm/s² | 2 h 05 | 5,1 mm |
+
+- **De plus gros moteurs n'apportent presque rien.** Ceux du montant sont au quart de leur force. C'est le montant qui plie : plus on accélère, plus le trait tremble.
+- **Lever et poser le feutre** prend environ 1 h sur ce dessin : 5 000 traits, deux fois 0,35 s. Des servos plus vifs, ou un dessin avec moins de traits, font gagner autant que de doubler les vitesses.
+- À 400 mm/s, le couple des moteurs baisse, et le feutre peut manquer d'encre : à essayer, pas à supposer.
+
 ## Les vraies inconnues
 
 1. **La planéité du mur.** Le montant reste droit, pas le mur. Au-delà de quelques millimètres de creux, le feutre ne touche plus : c'est au ressort de rattraper. À mesurer avec une grande règle avant tout achat.

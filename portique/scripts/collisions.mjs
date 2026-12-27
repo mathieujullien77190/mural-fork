@@ -27,6 +27,7 @@ export const findCollisions = async (l) => {
         machine.move(x + fx * width, y + fy * height, lifts)
         machine.group.updateMatrixWorld(true)
         const list = []
+        const wires = []
         machine.group.traverse((o) => {
           if (!o.isMesh || o.userData.print) return
           const id = o.userData.part.id
@@ -36,8 +37,20 @@ export const findCollisions = async (l) => {
           const partial = Number.isFinite(o.geometry.drawRange.count)
           // les vis entrent dans le mur ; la prise est sur le mur voisin
           if (!partial && id !== 'vis-mur' && id !== 'cables' && (b.min.x < -1 || b.max.x > l.wall.width + 1 || b.min.y < -l.wall.height - 1 || b.max.y > 1 || b.min.z < -0.5)) outside.push(`${id} hors du mur`)
+          if (id === 'cables' && o.userData.unit.label.startsWith('Câble')) wires.push(o)
           if (id !== 'cables' && !partial) list.push([id, b.expandByScalar(-TOUCH), o.userData.unit.label])
         })
+        // câbles : aucun point dans une pièce, sauf le moteur où il se branche ; les bras en biais ont une boîte trop grande
+        const v = new THREE.Vector3()
+        for (const o of wires) {
+          const own = new THREE.Box3().setFromObject(o, true)
+          const near = list.filter(([id, b, label]) => id !== 'moteur-haut' && !label.startsWith('Bras') && b.intersectsBox(own))
+          const p = o.geometry.attributes.position
+          for (let i = 0; i < p.count && near.length; i++) {
+            v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)
+            for (const [id, b, label] of near) if (b.containsPoint(v)) found.set(`${o.userData.unit.label} | ${id} ${label}`, `${(v.x - x - fx * width).toFixed(0)}, ${(-v.y).toFixed(0)}, ${v.z.toFixed(0)}`)
+          }
+        }
         for (let i = 0; i < list.length; i++)
           for (let j = i + 1; j < list.length; j++) {
             const key = [list[i][0], list[j][0]].sort().join('|')

@@ -1,5 +1,5 @@
 import { NEMA17, PULLEY } from '#lib/hardware'
-import type { Layout } from './layout.ts'
+import { HOLE, type Layout } from './layout.ts'
 import { MACHINE } from './motion.ts'
 
 /** Masses estimées (kg), à peser au montage. */
@@ -23,6 +23,8 @@ const PUSH = 1
 /** Alu (N/mm²) et raideur du profilé 20 × 40 (mm⁴), dans son sens faible : valeur basse. */
 const YOUNG = 69000
 const INERTIA = 6000
+/** Diamètre au fond du filet d'une vis de 3 mm : supposé. */
+const CORE = 2
 
 /** Poids, efforts et flexion pour ce mur. */
 export const forces = (l: Layout) => {
@@ -37,7 +39,14 @@ export const forces = (l: Layout) => {
   // au démarrage : le montant se courbe sous son propre élan et celui du feutre
   const line = (MASS.barPerMetre * a) / 1000
   const sway = (5 * line * span ** 4) / (384 * YOUNG * INERTIA) + (2 * MASS.pen * a * span ** 3) / (48 * YOUNG * INERTIA)
+  // au pire, une seule vis porte tout ce qui roule, et son bout de rail ; elle plie dans le vide de la rainure arrière
+  const screw = moving + (MASS.barPerMetre * HOLE.every) / 1000
   return {
+    /** Charge de la vis la plus chargée (kg), et sa contrainte (N/mm²). */
+    screw,
+    stress: ((screw * 9.81 * HOLE.floor) / 2 / ((Math.PI * CORE ** 3) / 32)),
+    /** Rail courbé entre deux vis, au passage du montant (mm). */
+    dip: (screw * 9.81 * HOLE.every ** 3) / (48 * YOUNG * INERTIA),
     moving,
     /** Ce que les vis du rail du haut portent, rail compris. */
     hung: moving + (MASS.barPerMetre * l.rail.length) / 1000,

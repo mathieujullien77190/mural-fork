@@ -25,7 +25,6 @@ export const screwLots = (l: Layout): Lot[] => {
   { use: 'Plaques de bois derrière le montant', size: 'M5', length: 12, head: 'bombée', count: 4 * jointsOf(lengths(l).mast).length, through: 9, into: 'écrou de rainure' },
   { use: 'Attaches des courroies, au bout des rails', size: 'M5', length: 16, head: 'bombée', count: 4, through: 12, into: 'écrou de rainure' },
   { use: 'Support du moteur des feutres, avec entretoises de 14 mm', size: 'M5', length: 20, head: 'bombée', count: 4, through: 17, into: 'écrou de rainure' },
-  { use: 'Pièce ronde du contrepoids, avec une rondelle', size: 'M5', length: 65, head: 'bombée', count: 1, through: 56.5, into: 'écrou freiné' },
   { use: 'Moteurs des rails, tête noyée de 2 mm dans la plaque', size: 'M3', length: 16, head: 'fraisée', count: 8, through: 13, into: 'moteur' },
   { use: 'Moteur des feutres', size: 'M3', length: 6, head: 'cylindrique', count: 4, through: 3, into: 'moteur' },
   { use: 'Galets des courroies, écrou noyé dans la cale', size: 'M3', length: 20, head: 'cylindrique', count: 4, through: 16, into: 'écrou' },
@@ -49,16 +48,14 @@ export const screwTable = (l: Layout): string => {
   const sorted = [...total].filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b, 'fr', { numeric: true }))
   return `### Dans le mur : ${n} vis et ${n} chevilles
 
-Vis à **tête fraisée de 10 mm**, sans rondelle : la tête remplit le trou du rail. Elle traverse le rail, et **${String(Math.round(HOLE.screw - (20 - HEAD_SUNK))).replace('.', ',')} mm** entrent dans le mur. Pour le rail : forets à métal ordinaires de **5,5 mm** et **10 mm**.
+Vis à bois **3 × ${HOLE.screw}**, tête fraisée de **6 mm au plus** : elle entre dans la rainure sans toucher les pentes. Une vis de 3,5 a déjà une tête trop large. **${String(Math.round(HOLE.screw - (20 - HEAD_SUNK)))} mm** entrent dans le mur. Un seul trou dans le rail : foret à métal de **3,2 mm**.
 
 | Ton mur | Cheville | Vis | Trou dans le mur |
 |---|---|---|---|
-| Béton, brique pleine | nylon **8 × 40** | **5 × ${HOLE.screw}**, tête fraisée | 8 mm, profond de 55 mm |
-| Brique creuse, parpaing | universelle, qui se noue, **8 × 40** | **5 × ${HOLE.screw}**, tête fraisée | 8 mm, sans percussion |
-| Placo de 13 mm | métallique à expansion **M5 × 52** | **M5 × 70**, tête fraisée, à la place de la sienne | écrit sur la boîte |
-| Montant en bois | aucune | **5 × ${HOLE.screw}**, tête fraisée | avant-trou de 3 mm |
-
-En placo, pose et serre d'abord la cheville avec **sa** vis et sa pince, puis remplace la vis.
+| Béton, brique pleine | nylon **${HOLE.plugWidth} × ${HOLE.plug}** | **3 × ${HOLE.screw}** | ${HOLE.plugWidth} mm, profond de 40 mm |
+| Brique creuse, parpaing | universelle **${HOLE.plugWidth} × ${HOLE.plug}** | **3 × ${HOLE.screw}** | ${HOLE.plugWidth} mm, sans percussion |
+| Montant en bois | aucune | **3 × ${HOLE.screw}** | avant-trou de 2 mm |
+| Placo seul | **ne va pas** : les chevilles à expansion demandent une vis plus grosse | | à revoir avant de percer |
 
 ### Pour la machine
 
@@ -76,22 +73,17 @@ ${lots.map((s) => `| ${s.use} | ${s.size} × ${s.length}, tête ${s.head}, dans 
 Les ${PENS.length} servos et les raccords ont leurs vis. Les contacts : 2 petites vis M2 × 12 chacun, à vérifier sur les trous du modèle reçu.`
 }
 
-/** Coupe d'un rail à l'endroit d'une vis, en SVG : sans le second trou, et avec. */
+/** Coupe d'un rail à l'endroit d'une vis, en SVG. */
 export const seatDrawing = (): string => {
-  const k = 7 // px par mm
-  /** Profilé vu de bout, au droit d'une rainure : le mur à gauche, la face à droite. */
-  const profile = (drilled: boolean) => {
-    const slot = [[0, 4.6], [1.6, 3.1], [1.6, 5.5], [2.6, 5.5], [HOLE.floor, 2.9]]
-    const face = drilled ? [[0, 5], [1.6, 5], [1.6, 5.5], [2.6, 5.5], [3.23, 5], [HOLE.depth, 5], [HEAD_SUNK + 2.25, 2.75], [HOLE.floor, 2.75]] : slot
-    const right = [...face.map(([d, w]) => [20 - d, -w]), ...face.slice().reverse().map(([d, w]) => [20 - d, w])]
-    const left = [...slot.map(([d, w]) => [d, w]), ...slot.slice().reverse().map(([d, w]) => [d, -w])]
-    return `M${[[0, -10], [20, -10], ...right, [20, 10], [0, 10], ...left].map(([x, y]) => `${x * k} ${y * k}`).join('L')}Z`
-  }
+  const k = 9 // px par mm
+  const slot = [[0, 4.6], [1.6, HOLE.mouth / 2], [1.6, 5.5], [2.6, 5.5], [HOLE.floor, HOLE.flat / 2]]
+  const line = (pts: number[][]) => pts.map(([x, y]) => `${x * k} ${y * k}`).join('L')
+  const right = [...slot.map(([d, w]) => [20 - d, -w]), ...slot.slice().reverse().map(([d, w]) => [20 - d, w])]
+  const left = [...slot.map(([d, w]) => [d, w]), ...slot.slice().reverse().map(([d, w]) => [d, -w])]
   const box = (x: number, y: number, w: number, h: number, fill: string) => `<rect x="${x * k}" y="${y * k}" width="${w * k}" height="${h * k}" fill="${fill}"/>`
-  const text = (x: number, y: number, s: string) => `<text x="${x * k}" y="${y * k}" text-anchor="middle" font-size="13" fill="currentColor">${s}</text>`
-  /** Vis, dessus de la tête en z. */
-  const screw = (z: number) => `<path d="M${[[z, -4.9], [z, 4.9], [z - 2.5, 2.4], [-14, 2.4], [-14, -2.4], [z - 2.5, -2.4]].map(([x, y]) => `${x * k} ${y * k}`).join('L')}Z" fill="#59626a"/>`
-  const view = (at: number, drilled: boolean, title: string) =>
-    `<g transform="translate(${at} 125)">${box(-14, -13, 14, 26, '#ddd5c8')}<path d="${profile(drilled)}" fill="#b9c3ca" stroke="#59626a"/>${box(0, -HOLE.through / 2, 20 - HOLE.floor, HOLE.through, '#fff')}${box(-14, -4, 14, 8, '#c43a2f')}${screw(drilled ? 20 - HEAD_SUNK : 21.4)}${text(3, -14.4, title)}${text(-7, 15, 'mur')}${text(10, 15, 'rail')}</g>`
-  return `<svg viewBox="0 0 640 250" role="img" aria-label="Coupe du rail : sans le trou de 10 mm, la tête de vis reste coincée à l’entrée de la rainure et dépasse ; avec, elle descend et se centre dans le cône" style="width:100%;max-width:640px">${view(115, false, 'Petit trou seul : la tête coince et dépasse')}${view(430, true, 'Avec le trou de 10 mm : elle se centre')}</svg>`
+  const text = (x: number, y: number, s: string, anchor = 'middle') => `<text x="${x * k}" y="${y * k}" text-anchor="${anchor}" font-size="14" fill="currentColor">${s}</text>`
+  const [z, r] = [20 - HEAD_SUNK, HOLE.head / 2]
+  const tip = z - HOLE.screw
+  const wall = -38
+  return `<svg viewBox="0 0 640 260" role="img" aria-label="Coupe : la tête de 6 mm entre dans la rainure et se pose au bord du trou, sans toucher les pentes" style="width:100%;max-width:640px"><g transform="translate(355 122)">${box(wall, -12, -wall, 24, '#ddd5c8')}${box(-HOLE.plug, -HOLE.plugWidth / 2, HOLE.plug, HOLE.plugWidth, '#c43a2f')}<path d="M${line([[0, -10], [20, -10], ...right, [20, 10], [0, 10], ...left])}Z" fill="#b9c3ca" stroke="#59626a"/>${box(HOLE.floor, -HOLE.through / 2, 20 - 2 * HOLE.floor, HOLE.through, '#fff')}<path d="M${line([[z, -r], [z, r], [z - r + 1.45, 1.45], [tip + 4, 1.3], [tip, 0], [tip + 4, -1.3], [z - r + 1.45, -1.45]])}Z" fill="#59626a"/>${text(wall / 2, 14.2, `mur, cheville ${HOLE.plugWidth} × ${HOLE.plug}`)}${text(10, 12.2, 'rail')}${text(21, 0.5, 'tête de 6 mm', 'start')}</g></svg>`
 }

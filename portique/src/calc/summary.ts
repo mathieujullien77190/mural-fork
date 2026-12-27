@@ -25,6 +25,8 @@ export const summary = (l: Layout): string => {
 | Fil tendu qui guide le contrepoids | ${nb(leadLength(l) + 300)} mm, nœuds compris |
 | Ce qui roule | environ ${nb(f.moving, 1)} kg |
 | Ce que le mur porte en haut | environ ${nb(f.hung, 1)} kg |
+| Vis du rail la plus chargée, au pire | ${nb(f.screw, 1)} kg, soit ${nb(f.stress)} N/mm² dans la vis |
+| Rail du haut courbé entre deux vis | ${nb(f.dip, 2)} mm |
 | Moteurs du montant | ${percent(f.effortX)} de leur force au démarrage |
 | Moteur des feutres | ${percent(f.effortY)}, dont ${nb(f.cord, 1)} N pour faire glisser la cordelette |
 | Montant courbé par l’appui du feutre, au milieu | ${nb(f.sag, 1)} mm |

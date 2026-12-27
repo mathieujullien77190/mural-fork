@@ -16,7 +16,7 @@ Prix relevés sur Amazon le 27 décembre 2026, pour un mur de 300 × 280 cm.
 | Servos MF90 | 4, dont 1 en trop dans la V1 | [lot de 2](https://www.amazon.fr/dp/B0C1NCVS6J), en prendre 2 | 19,98 € |
 | **Total** | | | **255,06 €** |
 
-**Pas encore choisis**, compte 50 à 70 € de plus : la visserie ci-dessous, un module abaisseur 5 V de 3 A, 6 m de câble souple à 6 fils pour les servos, un câble à 4 fils pour le moteur du haut, acier rond de 25 mm, 8 m de cordelette tressée de 2 mm qui ne s'allonge pas, 2 anneaux à visser M5, contreplaqué, forets à métal de 5,5 et 10 mm.
+**Pas encore choisis**, compte 50 à 70 € de plus : la visserie ci-dessous, un module abaisseur 5 V de 3 A, 6 m de câble souple à 6 fils pour les servos, un câble à 4 fils pour le moteur du haut, acier rond de 25 mm, 8 m de cordelette tressée de 2 mm qui ne s'allonge pas, 2 anneaux à visser M5, contreplaqué, foret à métal de 3,2 mm.
 
 ## Vis, écrous et chevilles
 

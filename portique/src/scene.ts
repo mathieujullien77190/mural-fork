@@ -6,7 +6,7 @@ import { takeFrom, type CadMesh } from '#lib/cad'
 import { createStudio } from '#lib/three'
 import { cm } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { CROSS, OUTLET, PEN, PENS, type Layout } from './calc/layout.ts'
+import { CROSS, OUTLET, PEN, PENS, type Layout, HOLE, plugPlaces } from './calc/layout.ts'
 import type { GantryPath } from './calc/motion.ts'
 import { createMachine, type Machine, type Part, type Unit } from './machine.ts'
 
@@ -91,8 +91,11 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const { width: w, height: h } = l.wall
     root.position.set(-w / 2, h / 2, 0)
     const plaster = new THREE.MeshStandardMaterial({ color: 0xf0ede7, roughness: 0.95 })
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 100), plaster)
-    wall.position.set(w / 2, -h / 2, -50)
+    // percé à chaque cheville, de la largeur de sa collerette : deux faces au même endroit scintilleraient
+    const outline = new THREE.Shape([[0, 0], [w, 0], [w, -h], [0, -h]].map(([x, y]) => new THREE.Vector2(x, y)))
+    outline.holes = plugPlaces(l).map(({ x, y }) => new THREE.Path().absarc(x, -y, HOLE.plugWidth / 2 + 0.65, 0, 2 * Math.PI, true))
+    const wall = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 100, bevelEnabled: false, curveSegments: 24 }), plaster)
+    wall.position.z = -100
     const floor = new THREE.Mesh(new THREE.BoxGeometry(w + 1600, 40, 1800), new THREE.MeshStandardMaterial({ color: 0xb08a5e, roughness: 0.75 }))
     floor.position.set(w / 2, -h - 20, 800)
     // un bout du mur voisin, plus sombre, pour la prise : hors de la zone dessinée

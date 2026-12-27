@@ -4,19 +4,18 @@
 
 ## 1. Percer les rails
 
-**Rien n'est prévu dans le rail** pour le visser au mur : sa rainure est plus étroite qu'une tête de vis. On perce donc deux trous **ronds**, l'un dans l'autre, avec des forets ordinaires. Le grand fait la largeur de la tête.
+**Rien n'est prévu dans le rail** pour le visser au mur : on le perce. On prend une vis dont la tête tient **dans la rainure, sans toucher ses pentes** : un seul petit trou suffit.
 
 <!-- coupe -->
 
 À la perceuse à colonne, **avant** l'assemblage. Les places sont dans **Mesures et calculs** : elles évitent les raccords.
 
 1. Bride la barre à plat, rainures de face vers le haut, contre une **butée** : toutes les barres sont alors percées sur la même ligne.
-2. Perce de part en part à **5,5 mm**, au milieu de la rainure, lentement, avec une goutte d'huile.
-3. Sans rien débrider, reprends le même trou au foret de **10 mm**, jusqu'à ce que ses **bords** soient à **4,5 mm** sous la face. Règle la butée de profondeur une fois pour toutes. La pointe du foret laisse un cône : c'est lui qui centre la tête.
-4. Pose la vis : sa tête doit descendre **3 à 4 mm sous la face**. La poulie passe à moins de 1 mm devant le rail.
-5. Ébavure tout, surtout **dans les rainures du dessus et du dessous** : un copeau y abîme les roues.
+2. Perce de part en part à **3,2 mm**, au milieu de la rainure, lentement, avec une goutte d'huile.
+3. Pose une vis 3 × 50 : sa tête descend dans la rainure et touche le bord du trou. Elle ne doit **pas coincer sur les pentes** ni dépasser de la face.
+4. Ébavure tout, surtout **dans les rainures du dessus et du dessous** : un copeau y abîme les roues.
 
-**Et pour que ce soit droit ?** La tête fraisée place le rail pile en face de la vis. Tout dépend donc des trous du **mur** : on les perce **à travers le rail déjà aligné**, comme expliqué à l'étape 3.
+**Et pour que ce soit droit ?** Tout dépend des trous du **mur** : on les marque **à travers le rail déjà aligné**, comme expliqué à l'étape 3.
 
 ## 2. Mettre les barres bout à bout
 
@@ -53,20 +52,20 @@ En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du h
 
 ## 5. Les feutres et leur contrepoids
 
-1. Colle les quatre tubes en anneaux de bois, puis leur crémaillère, comme pour la V1.
-2. Visse la planche arrière sur la plaque en alu des feutres, puis la planche avant avec ses entretoises. Les tubes coulissent sans forcer dans les deux.
+1. Pour chaque feutre : enfonce la crémaillère, debout, dans les deux anneaux à patte. Colle **3 anneaux** de chaque côté, sur le feutre emballé dans du papier cuisson pour les garder en ligne. Un groupe traverse la planche arrière, l'autre la planche avant : passe-les **pendant** le montage des planches.
+2. Visse la planche arrière sur la plaque en alu des feutres, puis la planche avant avec ses entretoises. Les anneaux coulissent sans forcer dans les deux.
 3. Mets chaque servo sur sa cale et son pignon dans la crémaillère. Rien ne tourne autour : chaque servo pousse et tire **son** feutre, tout droit.
-4. **Pièce ronde du haut** : colle trois disques de bois de 3 mm, un de 33 mm entre deux de 39 mm. Ponce la gorge très lisse et passe de la **bougie** dedans. Serre-la sur son bras avec une vis M5 × 65 : elle ne tourne pas, c'est la cordelette qui glisse.
-5. **Contrepoids** : perce et taraude le bout de l'acier rond en M5, puis visse un anneau. Enfile dessus ses deux planchettes de guidage. Passe un fil dans leur petit trou et **tends-le** entre les deux chariots des rails. Le poids pend à plus de 2 m : sans ce fil, il se balance et cogne les moteurs.
+4. **Pièce ronde du haut** : croise les deux plaques debout du bras, puis enfonce leurs crans dans la plaque du chariot et colle. Enfile au bout les trois disques de 3 mm, un de 33 mm entre deux de 39 mm. Ni vis ni axe : rien ne tourne, c'est la cordelette qui glisse. Ponce la gorge très lisse et passe de la **bougie** dedans.
+5. **Contrepoids** : perce et taraude le bout de l'acier rond en M5, puis visse un anneau. Enfile dessus ses deux planchettes de guidage. Passe un fil dans leur petit trou et **tends-le** entre les bras des deux chariots des rails, avec un **gros nœud au-dessus du bras du haut** et un autre sous celui du bas. Le poids pend à plus de 2 m : sans ce fil, il se balance et cogne les moteurs.
 6. **Cordelette** : un bout sur l'anneau du chariot, passe dans la gorge, l'autre bout sur l'anneau du poids. Vérifie que le chariot touche le bas avant que le poids touche la pièce ronde. Regarde l'usure de temps en temps : elle frotte toujours au même endroit.
 7. **Équilibre** : lâché n'importe où, le chariot ne doit ni monter ni descendre. À la main, il doit demander la **même force dans les deux sens** : sinon, ajuste le poids.
-8. Glisse chaque feutre dans son tube, avec un élastique qui le pousse vers le mur. Il doit suivre des bosses de 3 mm.
+8. Glisse chaque feutre dans ses anneaux, avec un élastique qui le pousse vers le mur. Il doit suivre des bosses de 3 mm.
 9. Un feutre posé, les trois autres doivent rester à 5 mm du mur.
 
 ## 6. Moteurs, courroies, câbles
 
 1. Fixe les moteurs, puis tends les courroies : elles sonnent un peu quand tu les pinces.
-2. Passe le câble du moteur du haut derrière le montant.
+2. Enfonce et colle les deux bras des câbles, un en haut et un en bas. **Tends entre eux**, devant les feutres, le câble du moteur du haut et celui des servos, avec un collier à chaque bras.
 3. Fixe la potence en haut du montant et laisse **pendre le câble des servos devant**. Déplace le chariot des feutres de haut en bas : le câble ne doit rien accrocher.
 4. Branche en suivant la page **Câblage**, courant coupé.
 

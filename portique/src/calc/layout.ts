@@ -149,25 +149,36 @@ export const JOINER = { length: 100, perJoint: 2 } as const
 export const joinerCount = (l: Layout) => JOINER.perJoint * Object.values(lengths(l)).reduce((n, p) => n + p.length - 1, 0)
 
 /**
- * Trou de fixation dans un rail, au milieu d'une rainure de face : deux trous ronds, aux forets ordinaires. Rien n'est prévu
- * dans le profilé, et le fond de la rainure est trop étroit pour une tête de vis.
- * `through` : passage de la vis ; `head` : second trou, de la largeur de la tête fraisée ; `depth` : profondeur de ses bords,
- * d'où part le cône laissé par la pointe du foret (118°) ; `floor` : fond de la rainure.
+ * Trou de fixation dans un rail, au milieu d'une rainure de face : un seul trou rond. La tête fraisée passe par l'entrée de la
+ * rainure et se pose au bord du trou, sans toucher les pentes.
+ * `through` : passage de la vis de 3 mm ; `head` : sa tête ; `mouth` : entrée de la rainure ; `floor` et `flat` : profondeur
+ * et largeur de son fond ; `every` : écart entre deux vis, au plus ; `plug`, `plugWidth` : cheville.
  */
-export const HOLE = { through: 5.5, head: 10, depth: 4.5, floor: 5.9, screw: 60, plug: 40 } as const
-/** Pente du cône d'un foret ordinaire. */
-const DRILL_TIP = 1 / Math.tan((59 * Math.PI) / 180)
-/** Haut de la tête fraisée (90°) sous la face du rail : elle porte sur le bord du petit trou. */
-export const HEAD_SUNK = HOLE.depth + (HOLE.head / 2 - HOLE.through / 2) * (DRILL_TIP - 1)
+export const HOLE = { through: 3.2, head: 6, mouth: 6.2, floor: 5.9, flat: 5.8, screw: 50, plug: 25, plugWidth: 5, every: 300 } as const
+/** Dessus de la tête (cône à 90°) sous la face du rail. */
+export const HEAD_SUNK = HOLE.floor - (HOLE.head - HOLE.through) / 2
 /** Du bout de la barre au premier trou : à côté du raccord, qui entre de 50 mm. */
 const HOLE_END = 65
 /** Places des trous dans un morceau de rail, depuis son bout gauche ; une fois dans la rainure du haut (1), une fois dans celle du bas (-1). */
 export const wallHoles = (length: number): { at: number; row: 1 | -1 }[] => {
   const span = length - 2 * HOLE_END
-  const n = Math.max(1, Math.ceil(span / 500))
+  const n = Math.max(1, Math.ceil(span / HOLE.every))
   return Array.from({ length: n + 1 }, (_, i) => ({ at: Math.round(HOLE_END + (span * i) / n), row: i % 2 ? -1 : 1 }))
 }
 export const holeCount = (l: Layout) => [...lengths(l).top, ...lengths(l).bottom].reduce((n, v) => n + wallHoles(v).length, 0)
+
+/** Places des chevilles dans le mur. */
+export const plugPlaces = (l: Layout): { x: number; y: number }[] => {
+  const cut = lengths(l)
+  return ([[l.rail.top, cut.top], [l.rail.bottom, cut.bottom]] as const).flatMap(([y, parts]) => {
+    let x = l.rail.x
+    return parts.flatMap((length) => {
+      const from = x
+      x += length
+      return wallHoles(length).map(({ at, row }) => ({ x: from + at, y: y - row * 10 }))
+    })
+  })
+}
 
 /** Prise de courant : à droite du mur dessiné, et hauteur au-dessus du sol. */
 export const OUTLET = { x: 130, height: 250 } as const

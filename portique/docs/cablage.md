@@ -35,8 +35,9 @@ Un servo bloqué peut demander plus d'un demi-ampère. Le 5 V de la carte fait d
 ## Le trajet des câbles
 
 - La carte est en bas, sur le montant : seul le câble d'alimentation traîne au sol.
-- Le câble du moteur du haut monte derrière le montant et ne bouge pas.
-- Le câble des servos a 6 fils : 5 V, masse et 4 signaux. Il monte derrière le montant, passe au-dessus, puis **pend devant**, accroché à une potence. C'est le seul qui plie sans arrêt : prends-le souple.
+- **Tout passe devant**, rien derrière le montant ni les rails.
+- Le câble du moteur du haut monte **devant les feutres**, tendu entre deux bras de bois. Il ne bouge pas.
+- Le câble des servos a 6 fils : 5 V, masse et 4 signaux. Il monte à côté du premier, attaché aux mêmes bras, puis **pend devant**, accroché à une potence. C'est le seul qui plie sans arrêt : prends-le souple.
 - Il fait environ 6 m. Prends du 0,5 mm² pour le 5 V et la masse : plus fin, les servos manqueraient de tension.
 
 ## À vérifier
