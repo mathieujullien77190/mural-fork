@@ -14,6 +14,8 @@ export const MASS = {
 } as const
 /** Part du couple de maintien qu'on garde en mouvement. */
 const MOVING = 0.5
+/** Glissement de la cordelette sur la pièce ronde, bois ciré : supposé. */
+const SLIDE = 0.2
 /** Frottement des roues, supposé (N). */
 const FRICTION = 6
 /** Appui du feutre sur le mur (N). */
@@ -28,6 +30,8 @@ export const forces = (l: Layout) => {
   const moving = bar + 3 * MASS.motor + 2 * MASS.carriage + MASS.board + 2 * MASS.pen
   const a = MACHINE.acceleration / 1000
   const pull = NEMA17.torque / PULLEY.radius
+  // demi-tour sur une pièce fixe : un brin tire plus que l'autre
+  const cord = MASS.pen * 9.81 * (Math.exp(SLIDE * Math.PI) - 1)
   const span = l.rail.bottom - l.rail.top
   const sag = (PUSH * span ** 3) / (48 * YOUNG * INERTIA)
   // au démarrage : le montant se courbe sous son propre élan et celui du feutre
@@ -38,9 +42,11 @@ export const forces = (l: Layout) => {
     /** Ce que les vis du rail du haut portent, rail compris. */
     hung: moving + (MASS.barPerMetre * l.rail.length) / 1000,
     pull,
+    /** Force perdue par la cordelette qui glisse. */
+    cord,
     /** Part de la force disponible en mouvement : deux moteurs pour le montant, un pour le feutre. */
     effortX: (moving * a + FRICTION) / (2 * pull * MOVING),
-    effortY: (2 * MASS.pen * a + FRICTION) / (pull * MOVING),
+    effortY: (2 * MASS.pen * a + FRICTION + cord) / (pull * MOVING),
     /** Contrepoids absent : force pour tenir le feutre. */
     unbalanced: MASS.pen * 9.81,
     sag,

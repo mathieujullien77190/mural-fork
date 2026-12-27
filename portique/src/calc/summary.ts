@@ -26,7 +26,7 @@ export const summary = (l: Layout): string => {
 | Ce qui roule | environ ${nb(f.moving, 1)} kg |
 | Ce que le mur porte en haut | environ ${nb(f.hung, 1)} kg |
 | Moteurs du montant | ${percent(f.effortX)} de leur force au démarrage |
-| Moteur des feutres | ${percent(f.effortY)} |
+| Moteur des feutres | ${percent(f.effortY)}, dont ${nb(f.cord, 1)} N pour faire glisser la cordelette |
 | Montant courbé par l’appui du feutre, au milieu | ${nb(f.sag, 1)} mm |
 | Montant courbé au démarrage, au milieu | ${nb(f.sway, 1)} mm |
 

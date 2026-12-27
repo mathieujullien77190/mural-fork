@@ -56,10 +56,10 @@ En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du h
 1. Colle les quatre tubes en anneaux de bois, puis leur crémaillère, comme pour la V1.
 2. Visse la planche arrière sur la plaque en alu des feutres, puis la planche avant avec ses entretoises. Les tubes coulissent sans forcer dans les deux.
 3. Mets chaque servo sur sa cale et son pignon dans la crémaillère. Rien ne tourne autour : chaque servo pousse et tire **son** feutre, tout droit.
-4. **Poulie du haut** : colle trois disques de bois de 3 mm, un de 33 mm entre deux de 39 mm. Enfonce au milieu un roulement 625, repris dans une roue en trop du kit. Monte-la sur son bras avec une vis M5 × 65 : elle doit tourner librement.
+4. **Pièce ronde du haut** : colle trois disques de bois de 3 mm, un de 33 mm entre deux de 39 mm. Ponce la gorge très lisse et passe de la **bougie** dedans. Serre-la sur son bras avec une vis M5 × 65 : elle ne tourne pas, c'est la cordelette qui glisse.
 5. **Contrepoids** : perce et taraude le bout de l'acier rond en M5, puis visse un anneau. Enfile dessus ses deux planchettes de guidage. Passe un fil dans leur petit trou et **tends-le** entre les deux chariots des rails. Le poids pend à plus de 2 m : sans ce fil, il se balance et cogne les moteurs.
-6. **Cordelette** : un bout sur l'anneau du chariot, passe dans la gorge, l'autre bout sur l'anneau du poids. Vérifie que le chariot touche le bas avant que le poids touche la poulie.
-7. **Équilibre** : lâché n'importe où, le chariot ne doit ni monter ni descendre. Ajuste le poids.
+6. **Cordelette** : un bout sur l'anneau du chariot, passe dans la gorge, l'autre bout sur l'anneau du poids. Vérifie que le chariot touche le bas avant que le poids touche la pièce ronde. Regarde l'usure de temps en temps : elle frotte toujours au même endroit.
+7. **Équilibre** : lâché n'importe où, le chariot ne doit ni monter ni descendre. À la main, il doit demander la **même force dans les deux sens** : sinon, ajuste le poids.
 8. Glisse chaque feutre dans son tube, avec un élastique qui le pousse vers le mur. Il doit suivre des bosses de 3 mm.
 9. Un feutre posé, les trois autres doivent rester à 5 mm du mur.
 

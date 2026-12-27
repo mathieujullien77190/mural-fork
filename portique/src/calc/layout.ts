@@ -45,7 +45,7 @@ export const WHEEL = { radius: 12, width: 10.2 } as const
 export const WEIGHT = { x: -88, z: 82, radius: 12.5, length: 130 } as const
 /** Fil tendu entre les deux chariots des rails, derrière le contrepoids : il l'empêche de se balancer. Profondeur (z), et places sous l'axe de chaque rail. */
 export const LEAD = { z: 62, top: 15, bottom: 34 } as const
-/** Poulie de la cordelette, portée par le chariot du haut : rayon au fond de la gorge, et des joues. Un brin tombe sur le chariot des feutres, l'autre au milieu du contrepoids. */
+/** Pièce ronde et fixe où glisse la cordelette, portée par le chariot du haut : rayon au fond de la gorge, et des joues. Un brin tombe sur le chariot des feutres, l'autre au milieu du contrepoids. */
 export const SHEAVE = { x: -71.5, radius: 16.5, flange: 19.5, y: 60, depth: 9 } as const
 /** Milieu de la carte, à droite du montant. */
 export const BOARD_X = 70

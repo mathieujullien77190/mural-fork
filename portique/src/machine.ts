@@ -38,7 +38,7 @@ export const partsOf = (l: Layout): Part[] => [
   { id: 'pignons', group: 'Chariots', label: 'Pignons et crémaillères', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère collée au tube. Course de 5 mm.' },
   { id: 'servo', group: 'Électronique', label: 'Servos', info: 'Quatre, un par feutre, disposés en moulin autour de la croix. Signaux sur la prise EXP1, 5 V par un module à part.' },
   { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 500 g : le poids du chariot des feutres. Il monte quand les feutres descendent : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
-  { id: 'renvoi', group: 'Chariots', label: 'Poulie et cordelette', info: `Poulie en bois à gorge : trois disques collés, sur un roulement repris à une roue en trop. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot des feutres, l’autre sur le contrepoids.` },
+  { id: 'renvoi', group: 'Chariots', label: 'Pièce ronde et cordelette', info: `Pièce ronde en bois, fixe : trois disques collés, une gorge bien poncée et cirée. La cordelette glisse dedans, rien ne tourne. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot des feutres, l’autre sur le contrepoids.` },
   { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Dessous, le module qui fabrique le 5 V des servos. Le tout voyage avec le montant.' },
   { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Le câble des servos monte derrière le montant, passe au-dessus, puis pend devant, accroché à une potence : il ne frotte ni le mur, ni les rails.' },
   { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois : un par rail, à gauche, et un en haut du montant. La machine y trouve son zéro, et y redresse le montant.' },
@@ -402,25 +402,23 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   for (const y of [high, low]) put(carriage, 'contrepoids', 'Bras du fil tendu', shelf([[-78, 37], [-64, 37], [-64, 48], [-82, 68], [-94, 68], [-94, 56]], [[WEIGHT.x, LEAD.z, 1.1]], 9), WEIGHT.x, y, WEIGHT.z)
   put(carriage, 'contrepoids', 'Fil tendu', new THREE.Mesh(new THREE.CylinderGeometry(1, 1, leadLength(l) + 16, 10), MAT.cord), WEIGHT.x, (high + low) / 2, LEAD.z)
 
-  // poulie à gorge : disque de fond entre deux joues, ajourés, sur un roulement 625
+  // pièce ronde fixe : disque de fond entre deux joues, serrés contre le bras ; la cordelette glisse dans la gorge
   const sheave = new THREE.Group()
   for (const [r, z] of [[SHEAVE.flange, -3], [SHEAVE.radius, 0], [SHEAVE.flange, 3]]) {
     const disc = new THREE.Shape().absarc(0, 0, r, 0, 2 * Math.PI, false)
-    disc.holes = [new THREE.Path().absarc(0, 0, 8, 0, 2 * Math.PI, true)]
-    for (let i = 0; i < 6; i++) disc.holes.push(new THREE.Path().absarc(12 * Math.cos((i * Math.PI) / 3), 12 * Math.sin((i * Math.PI) / 3), 2.3, 0, 2 * Math.PI, true))
+    disc.holes = [new THREE.Path().absarc(0, 0, 2.6, 0, 2 * Math.PI, true)]
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(disc, { depth: 2.98, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -1.49), [wood.face, wood.edge])
     m.position.z = z
     sheave.add(m)
   }
-  sheave.add(new THREE.Mesh(new THREE.LatheGeometry([[2.5, -2.5], [8, -2.5], [8, 2.5], [2.5, 2.5], [2.5, -2.5]].map(([r, y]) => new THREE.Vector2(r, y)), 40).rotateX(Math.PI / 2), MAT.steel))
-  put(carriage, 'renvoi', 'Poulie', sheave, SHEAVE.x, SHEAVE.y, WEIGHT.z)
-  const behind = WEIGHT.z - SHEAVE.depth / 2 - 1
-  put(carriage, 'renvoi', 'Bras de la poulie', plank(14, 36, behind - Z.plateX[1], [[SHEAVE.x + 71, 0, 2.6]]), -71, SHEAVE.y, (behind + Z.plateX[1]) / 2)
-  unit('renvoi', 'Axe de la poulie', () => {
+  put(carriage, 'renvoi', 'Pièce ronde', sheave, SHEAVE.x, SHEAVE.y, WEIGHT.z)
+  const behind = WEIGHT.z - SHEAVE.depth / 2
+  put(carriage, 'renvoi', 'Bras de la pièce ronde', plank(14, 36, behind - Z.plateX[1], [[SHEAVE.x + 71, 0, 2.6]]), -71, SHEAVE.y, (behind + Z.plateX[1]) / 2)
+  unit('renvoi', 'Vis de la pièce ronde', () => {
     put(carriage, 'renvoi', '', rod(4.7, 2.7, MAT.steel), SHEAVE.x, SHEAVE.y, Z.plateX[0] - 1.35)
     put(carriage, 'renvoi', '', rod(2.5, 65, MAT.steel), SHEAVE.x, SHEAVE.y, Z.plateX[0] + 32.5)
-    for (const z of [behind + 1.75, WEIGHT.z + 3.75]) put(carriage, 'renvoi', '', rod(4, 2.5, MAT.steel), SHEAVE.x, SHEAVE.y, z)
-    put(carriage, 'renvoi', '', rod(4.4, 5, MAT.steel), SHEAVE.x, SHEAVE.y, WEIGHT.z + 7.5)
+    put(carriage, 'renvoi', '', rod(5, 1, MAT.steel), SHEAVE.x, SHEAVE.y, WEIGHT.z + SHEAVE.depth / 2 + 0.5)
+    put(carriage, 'renvoi', '', rod(4.4, 5, MAT.steel), SHEAVE.x, SHEAVE.y, WEIGHT.z + SHEAVE.depth / 2 + 3.5)
   })
   // anneau vissé dans la plaque des feutres, au droit du brin
   unit('renvoi', 'Anneau du chariot', () => {
@@ -466,8 +464,6 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       cord[i].position.y = -(end + SHEAVE.y) / 2
       knots[i].position.y = -(end - 5)
     })
-    // le brin des feutres descend : la poulie tourne vers la droite
-    sheave.rotation.z = -y / SHEAVE.radius
     for (const { geometry, side } of strips) {
       const inner = cx + MOTOR.x + side * IDLER.x
       geometry.setDrawRange(0, beltVertices(Math.max(0, side < 0 ? inner - first : last - inner)))

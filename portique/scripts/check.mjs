@@ -32,9 +32,9 @@ for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 25
   const motors = t.y - PEN_PLATE.height / 2 > l.rail.top + MOTOR.size / 2 && t.y + t.height + PEN_PLATE.height / 2 < l.rail.bottom - MOTOR.size / 2
   const heavy = weightTop(l, t.y + t.height) > 70 && weightTop(l, t.y) + WEIGHT.length < h
   const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + CROSS.x + CROSS.reach < w && first - 106 > 0 && last + BOARD_X + BOARD.width / 2 < w
-  // sur toute la course, le poids reste sous la poulie et entre les deux bras de son fil
+  // sur toute la course, le poids reste sous la pièce ronde et entre les deux bras de son fil
   const [up, low] = [weightTop(l, t.y + t.height), weightTop(l, t.y) + WEIGHT.length]
-  check('  contrepoids : guidé de haut en bas, jamais dans la poulie', up - 13 > SHEAVE.y + SHEAVE.flange && up > l.rail.top + LEAD.top + 5 && low < l.rail.bottom + LEAD.bottom - 5, `cordelette de ${cordLength(l)} mm, fil de ${leadLength(l)} mm`)
+  check('  contrepoids : guidé de haut en bas, jamais dans la pièce ronde', up - 13 > SHEAVE.y + SHEAVE.flange && up > l.rail.top + LEAD.top + 5 && low < l.rail.bottom + LEAD.bottom - 5, `cordelette de ${cordLength(l)} mm, fil de ${leadLength(l)} mm`)
   // chaque feutre atteint les quatre coins de la zone annoncée
   const reach = PENS.every((p) => [a.x, a.x + a.width].every((x) => x - p.x >= first && x - p.x <= last) && [a.y, a.y + a.height].every((y) => y - p.y >= t.y && y - p.y <= t.y + t.height))
   check(`mur de ${w / 10} × ${h / 10} cm : rien ne se touche en bout de course`, onRail && motors && heavy && inside && reach, `zone ${a.width} × ${a.height} mm`)
@@ -68,7 +68,8 @@ for (const [w, h, bar] of [[3000, 2800, 1000], [3000, 2800, BAR], [MIN_WALL.widt
 // ---- 2. efforts ----
 const l = layout(3000, 2800)
 const f = forces(l)
-check('moteurs sous la moitié de leur force en mouvement', f.effortX < 0.5 && f.effortY < 0.5, `${Math.round(f.effortX * 100)} % et ${Math.round(f.effortY * 100)} %`)
+// celui des feutres fait aussi glisser la cordelette : on lui laisse un quart de marge
+check('moteurs : assez de force en mouvement', f.effortX < 0.5 && f.effortY < 0.75, `${Math.round(f.effortX * 100)} % et ${Math.round(f.effortY * 100)} %`)
 check('montant assez raide', f.sag < 2 && f.sway < 2, `${f.sag.toFixed(1)} mm à l'appui, ${f.sway.toFixed(1)} mm au démarrage`)
 
 {

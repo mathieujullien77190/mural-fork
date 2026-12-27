@@ -25,7 +25,7 @@ export const screwLots = (l: Layout): Lot[] => {
   { use: 'Plaques de bois derrière le montant', size: 'M5', length: 12, head: 'bombée', count: 4 * jointsOf(lengths(l).mast).length, through: 9, into: 'écrou de rainure' },
   { use: 'Attaches des courroies, au bout des rails', size: 'M5', length: 16, head: 'bombée', count: 4, through: 12, into: 'écrou de rainure' },
   { use: 'Support du moteur des feutres, avec entretoises de 14 mm', size: 'M5', length: 20, head: 'bombée', count: 4, through: 17, into: 'écrou de rainure' },
-  { use: 'Axe de la poulie du contrepoids', size: 'M5', length: 65, head: 'bombée', count: 1, through: 56.5, into: 'écrou freiné' },
+  { use: 'Pièce ronde du contrepoids, avec une rondelle', size: 'M5', length: 65, head: 'bombée', count: 1, through: 56.5, into: 'écrou freiné' },
   { use: 'Moteurs des rails, tête noyée de 2 mm dans la plaque', size: 'M3', length: 16, head: 'fraisée', count: 8, through: 13, into: 'moteur' },
   { use: 'Moteur des feutres', size: 'M3', length: 6, head: 'cylindrique', count: 4, through: 3, into: 'moteur' },
   { use: 'Galets des courroies, écrou noyé dans la cale', size: 'M3', length: 20, head: 'cylindrique', count: 4, through: 16, into: 'écrou' },
