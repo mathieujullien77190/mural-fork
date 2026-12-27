@@ -4,16 +4,19 @@
 
 ## 1. Percer les rails
 
+**Rien n'est prévu dans le rail** pour le visser au mur : sa rainure est plus étroite qu'une tête de vis. On perce donc deux trous **ronds**, l'un dans l'autre, avec des forets ordinaires. Le grand fait la largeur de la tête.
+
+<!-- coupe -->
+
 À la perceuse à colonne, **avant** l'assemblage. Les places sont dans **Mesures et calculs** : elles évitent les raccords.
 
-1. Bride la barre à plat, **rainures de face vers le haut**, appuyée sur une cale en bois.
-2. Marque le trou au fond de la rainure : la mèche s'y centre presque toute seule.
-3. Perce de part en part à **5,5 mm**, lentement, avec une goutte d'huile.
-4. Ouvre seulement les lèvres de la rainure à **12 mm**, sur 3 mm de profondeur. La tête de vis descend alors jusqu'au fond.
+1. Bride la barre à plat, rainures de face vers le haut, contre une **butée** : toutes les barres sont alors percées sur la même ligne.
+2. Perce de part en part à **5,5 mm**, au milieu de la rainure, lentement, avec une goutte d'huile.
+3. Sans rien débrider, reprends le même trou au foret de **10 mm**, jusqu'à ce que ses **bords** soient à **4,5 mm** sous la face. Règle la butée de profondeur une fois pour toutes. La pointe du foret laisse un cône : c'est lui qui centre la tête.
+4. Pose la vis : sa tête doit descendre **3 à 4 mm sous la face**. La poulie passe à moins de 1 mm devant le rail.
 5. Ébavure tout, surtout **dans les rainures du dessus et du dessous** : un copeau y abîme les roues.
-6. Pose une vis : sa tête doit rester **sous la face du rail**. La poulie passe à moins de 1 mm devant.
 
-Vis, chevilles et mèches : page **Achats**. Tête de 10 mm de large au plus. Pas de tête fraisée : le fond de la rainure est plat.
+**Et pour que ce soit droit ?** La tête fraisée place le rail pile en face de la vis. Tout dépend donc des trous du **mur** : on les perce **à travers le rail déjà aligné**, comme expliqué à l'étape 3.
 
 ## 2. Mettre les barres bout à bout
 
@@ -35,7 +38,7 @@ Pour le montant, visse en plus une **plaque de bois de 9 mm**, longue de 20 cm, 
 
 1. Cherche les tuyaux et les fils dans le mur **avant de percer**.
 2. Trace deux lignes de niveau : l'axe du haut et l'axe du bas. Le plafond et le sol ne sont pas une référence, ils penchent souvent.
-3. Pose le rail du haut sur sa ligne et sers-t'en de **gabarit** : marque chaque trou à travers. Retire-le, perce le mur, mets les chevilles, puis visse.
+3. Rail du haut : perce le mur et pose la cheville **à un seul bout**, puis visse sans serrer. Mets le rail droit au niveau laser ou au fil tendu, et fais de même à l'autre bout. Marque alors tous les autres trous **à travers le rail**, retire-le, perce, mets les chevilles, puis visse tout. Serre à la fin, en vérifiant la ligne.
 4. Visse celui du bas, **bien parallèle** : mesure l'écart à gauche, au milieu et à droite. 1 mm de différence au plus.
 5. Cale derrière le rail là où le mur creuse. Le rail doit être droit, pas suivre le mur.
 
@@ -53,10 +56,12 @@ En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du h
 1. Colle les quatre tubes en anneaux de bois, puis leur crémaillère, comme pour la V1.
 2. Visse la planche arrière sur la plaque en alu des feutres, puis la planche avant avec ses entretoises. Les tubes coulissent sans forcer dans les deux.
 3. Mets chaque servo sur sa cale et son pignon dans la crémaillère. Rien ne tourne autour : chaque servo pousse et tire **son** feutre, tout droit.
-4. Mets le chariot sur le montant, puis la cordelette et le contrepoids.
-5. **Équilibre** : lâché n'importe où, le chariot ne doit ni monter ni descendre. Ajuste le poids.
-6. Glisse chaque feutre dans son tube, avec un élastique qui le pousse vers le mur. Il doit suivre des bosses de 3 mm.
-7. Un feutre posé, les trois autres doivent rester à 5 mm du mur.
+4. **Poulie du haut** : colle trois disques de bois de 3 mm, un de 33 mm entre deux de 39 mm. Enfonce au milieu un roulement 625, repris dans une roue en trop du kit. Monte-la sur son bras avec une vis M5 × 65 : elle doit tourner librement.
+5. **Contrepoids** : perce et taraude le bout de l'acier rond en M5, puis visse un anneau. Enfile dessus ses deux planchettes de guidage. Passe un fil dans leur petit trou et **tends-le** entre les deux chariots des rails. Le poids pend à plus de 2 m : sans ce fil, il se balance et cogne les moteurs.
+6. **Cordelette** : un bout sur l'anneau du chariot, passe dans la gorge, l'autre bout sur l'anneau du poids. Vérifie que le chariot touche le bas avant que le poids touche la poulie.
+7. **Équilibre** : lâché n'importe où, le chariot ne doit ni monter ni descendre. Ajuste le poids.
+8. Glisse chaque feutre dans son tube, avec un élastique qui le pousse vers le mur. Il doit suivre des bosses de 3 mm.
+9. Un feutre posé, les trois autres doivent rester à 5 mm du mur.
 
 ## 6. Moteurs, courroies, câbles
 

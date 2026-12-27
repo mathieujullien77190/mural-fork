@@ -1,7 +1,7 @@
 import { nb } from '#lib/ui'
 import { forces } from './forces.ts'
 import { screwTable } from './screws.ts'
-import { beltCuts, cutPlan, HOLE, holeCount, joinerCount, lengths, type Layout, wallHoles } from './layout.ts'
+import { beltCuts, cordLength, cutPlan, HOLE, holeCount, joinerCount, leadLength, lengths, type Layout, wallHoles } from './layout.ts'
 
 const percent = (v: number) => `${nb(v * 100)} %`
 
@@ -21,6 +21,8 @@ export const summary = (l: Layout): string => {
 | Barres de ${nb(l.bar / 1000, 1)} m | **${plan.length}** |
 | Raccords droits | ${joinerCount(l)}, deux par joint |
 | Courroies | 2 × ${nb(belts.rail)} mm, et 1 × ${nb(belts.mast)} mm |
+| Cordelette du contrepoids | ${nb(cordLength(l))} mm, nœuds compris |
+| Fil tendu qui guide le contrepoids | ${nb(leadLength(l) + 300)} mm, nœuds compris |
 | Ce qui roule | environ ${nb(f.moving, 1)} kg |
 | Ce que le mur porte en haut | environ ${nb(f.hung, 1)} kg |
 | Moteurs du montant | ${percent(f.effortX)} de leur force au démarrage |

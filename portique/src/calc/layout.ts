@@ -42,9 +42,11 @@ export const PENS = [
 ] as const
 export const WHEEL = { radius: 12, width: 10.2 } as const
 /** Contrepoids : acier rond, à gauche du montant. */
-export const WEIGHT = { x: -82, z: 82, radius: 12.5, length: 130 } as const
-/** Renvoi de la cordelette du contrepoids, porté par le chariot du haut. */
-export const SHEAVE = { x: -68.5, radius: 13.5, y: 60 } as const
+export const WEIGHT = { x: -88, z: 82, radius: 12.5, length: 130 } as const
+/** Fil tendu entre les deux chariots des rails, derrière le contrepoids : il l'empêche de se balancer. Profondeur (z), et places sous l'axe de chaque rail. */
+export const LEAD = { z: 62, top: 15, bottom: 34 } as const
+/** Poulie de la cordelette, portée par le chariot du haut : rayon au fond de la gorge, et des joues. Un brin tombe sur le chariot des feutres, l'autre au milieu du contrepoids. */
+export const SHEAVE = { x: -71.5, radius: 16.5, flange: 19.5, y: 60, depth: 9 } as const
 /** Milieu de la carte, à droite du montant. */
 export const BOARD_X = 70
 
@@ -94,7 +96,14 @@ export const layout = (width: number, height: number, bar: number = BAR): Layout
 }
 
 /** Haut du contrepoids quand le chariot des feutres est à la hauteur `y` : l'un monte, l'autre descend. */
-export const weightTop = (l: Layout, y: number) => SHEAVE.y + 25 + (l.travel.y + l.travel.height - y)
+export const weightTop = (l: Layout, y: number) => SHEAVE.y + 40 + (l.travel.y + l.travel.height - y)
+
+/** Hauteur de l'anneau de la cordelette, au-dessus du milieu du chariot des feutres. */
+export const CORD_EYE = 36
+/** Fil de guidage, d'un chariot à l'autre. */
+export const leadLength = (l: Layout) => l.rail.bottom + LEAD.bottom - l.rail.top - LEAD.top
+/** Cordelette à couper, nœuds compris. */
+export const cordLength = (l: Layout) => Math.ceil((l.travel.y - CORD_EYE - SHEAVE.y + Math.PI * SHEAVE.radius + weightTop(l, l.travel.y) - SHEAVE.y + 300) / 10) * 10
 
 /** Plus grand dessin qui tient, centré. `ratio` : hauteur ÷ largeur. */
 export const fitDrawing = (l: Layout, ratio: number, wanted = Infinity) => {
@@ -139,8 +148,17 @@ export const SPLINT = { width: 36, length: 200, depth: 9 } as const
 export const JOINER = { length: 100, perJoint: 2 } as const
 export const joinerCount = (l: Layout) => JOINER.perJoint * Object.values(lengths(l)).reduce((n, p) => n + p.length - 1, 0)
 
-/** Trou de fixation dans un rail, au fond d'une rainure de face : passage de la vis, lèvres ouvertes pour la tête, fond de la rainure sous la face. Vis à tête ronde de 10 mm au plus. */
-export const HOLE = { through: 5.5, head: 12, floor: 5.9, screw: 60 } as const
+/**
+ * Trou de fixation dans un rail, au milieu d'une rainure de face : deux trous ronds, aux forets ordinaires. Rien n'est prévu
+ * dans le profilé, et le fond de la rainure est trop étroit pour une tête de vis.
+ * `through` : passage de la vis ; `head` : second trou, de la largeur de la tête fraisée ; `depth` : profondeur de ses bords,
+ * d'où part le cône laissé par la pointe du foret (118°) ; `floor` : fond de la rainure.
+ */
+export const HOLE = { through: 5.5, head: 10, depth: 4.5, floor: 5.9, screw: 60, plug: 40 } as const
+/** Pente du cône d'un foret ordinaire. */
+const DRILL_TIP = 1 / Math.tan((59 * Math.PI) / 180)
+/** Haut de la tête fraisée (90°) sous la face du rail : elle porte sur le bord du petit trou. */
+export const HEAD_SUNK = HOLE.depth + (HOLE.head / 2 - HOLE.through / 2) * (DRILL_TIP - 1)
 /** Du bout de la barre au premier trou : à côté du raccord, qui entre de 50 mm. */
 const HOLE_END = 65
 /** Places des trous dans un morceau de rail, depuis son bout gauche ; une fois dans la rainure du haut (1), une fois dans celle du bas (-1). */

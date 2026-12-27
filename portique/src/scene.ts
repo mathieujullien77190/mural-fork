@@ -99,6 +99,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const next = new THREE.Mesh(new THREE.BoxGeometry(2 * OUTLET.x, h, 100), new THREE.MeshStandardMaterial({ color: 0xd3cdc2, roughness: 0.95 }))
     next.position.set(w + OUTLET.x, -h / 2, -50.5)
     for (const m of [wall, next, floor]) m.receiveShadow = true
+    for (const m of [wall, next]) m.name = 'wall'
     root.add(wall, next, floor)
     machine = createMachine(l, take)
     machine.hide(hiddenParts, hiddenUnits)
@@ -278,6 +279,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     showZone: (on: boolean) => {
       root.children.forEach((o) => {
         if (o.name === 'zone') o.visible = on
+      })
+      redraw()
+    },
+    showWall: (on: boolean) => {
+      root.children.forEach((o) => {
+        if (o.name === 'wall') o.visible = on
       })
       redraw()
     },

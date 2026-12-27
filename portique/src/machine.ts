@@ -1,10 +1,11 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { TakeModule } from '#lib/cad/read'
 import { BOARD, PULLEY } from '#lib/hardware'
 import { beltStrip, beltVertices, boardPrint, driver, marker, material, outward, pulley, RUBBER, woodMaterials } from '#lib/three'
 import { nb } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { beltCuts, BOARD_X, CARRIAGE, CROSS, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PENS, PEN_PLATE, SHEAVE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
+import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, CROSS, HEAD_SUNK, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PENS, PEN_PLATE, SHEAVE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
 
 /** Ce qu'on peut cliquer : un nom et une fiche. */
 export interface Part {
@@ -23,7 +24,7 @@ export const partsOf = (l: Layout): Part[] => [
   { id: 'rail-bas', group: 'Profilés', label: 'Rail du bas', info: `Même profilé, même longueur, axe à ${nb(l.wall.height - l.rail.bottom)} mm du sol. Il guide le bas du montant : sans lui, 1 mm de jeu en haut donnerait plusieurs centimètres en bas.` },
   { id: 'montant', group: 'Profilés', label: 'Montant', info: `Le même profilé, debout, ${nb(l.mast.length)} mm. Il roule de gauche à droite, tenu par les deux rails.` },
   { id: 'raccords', group: 'Profilés', label: 'Raccords des barres', info: `${joinerCount(l)} raccords d’acier de ${JOINER.length} mm, deux par joint, glissés dans les rainures de face et bloqués par 4 petites vis. Jamais dans les rainures où passent les roues.` },
-  { id: 'vis-mur', group: 'Profilés', label: 'Vis du mur', info: `${holeCount(l)} vis de ${HOLE.through - 0.5} × ${HOLE.screw} mm avec leurs chevilles. La tête se cache au fond de la rainure : la courroie et la poulie passent juste devant.` },
+  { id: 'vis-mur', group: 'Profilés', label: 'Vis du mur', info: `${holeCount(l)} vis de 5 × ${HOLE.screw} mm à tête fraisée, avec leur cheville de 8 × ${HOLE.plug}. La tête remplit un trou rond de ${HOLE.head} mm, percé au foret ordinaire, et se centre toute seule dans le cône. Décoche « Montrer le mur » pour voir les chevilles.` },
   { id: 'eclisse', group: 'Profilés', label: 'Plaques derrière le montant', info: 'Bois de 9 mm : 3 couches de 3 mm collées, ou du contreplaqué épais. Une par joint. Elle raidit le montant, que le mur ne soutient pas : aussi raide que 3 mm d’acier.' },
   { id: 'chariot-haut', group: 'Chariots', label: 'Chariot du haut', info: 'Plaque de bois de 6 mm (2 couches de 3 mm, ou du contreplaqué épais) et 4 roues, qui roulent dans les rainures du rail. Le montant y est suspendu.' },
   { id: 'chariot-bas', group: 'Chariots', label: 'Chariot du bas', info: 'Le même. Il porte aussi le moteur du feutre et la carte.' },
@@ -36,7 +37,8 @@ export const partsOf = (l: Layout): Part[] => [
   { id: 'feutre', group: 'Chariots', label: 'Feutres', info: 'Quatre, en croix, chacun dans son tube comme sur la V1. Un élastique pousse le feutre vers le mur dans son tube, pour suivre les bosses. Un seul est posé à la fois.' },
   { id: 'pignons', group: 'Chariots', label: 'Pignons et crémaillères', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère collée au tube. Course de 5 mm.' },
   { id: 'servo', group: 'Électronique', label: 'Servos', info: 'Quatre, un par feutre, disposés en moulin autour de la croix. Signaux sur la prise EXP1, 5 V par un module à part.' },
-  { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 500 g : le poids du chariot des feutres. Il monte quand le feutre descend. Courant coupé, rien ne tombe.` },
+  { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 500 g : le poids du chariot des feutres. Il monte quand les feutres descendent : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
+  { id: 'renvoi', group: 'Chariots', label: 'Poulie et cordelette', info: `Poulie en bois à gorge : trois disques collés, sur un roulement repris à une roue en trop. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot des feutres, l’autre sur le contrepoids.` },
   { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Dessous, le module qui fabrique le 5 V des servos. Le tout voyage avec le montant.' },
   { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Le câble des servos monte derrière le montant, passe au-dessus, puis pend devant, accroché à une potence : il ne frotte ni le mur, ni les rails.' },
   { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois : un par rail, à gauche, et un en haut du montant. La machine y trouve son zéro, et y redresse le montant.' },
@@ -48,14 +50,23 @@ const MAT = {
   steel: material('acier'),
   black: material('plastique-noir'),
   white: material('plastique-blanc'),
+  cord: new THREE.MeshStandardMaterial({ color: 0xe0701f, roughness: 0.85 }),
   wheel: new THREE.MeshStandardMaterial({ color: 0xf1efe8, roughness: 0.45 }),
 }
 
-/** Section du profilé V 20 × 40 : rainures en V sur les quatre faces (forme simplifiée). `cut` : rainure de face (-1 ou 1) dont les lèvres sont percées pour une vis. */
-const section = (cut = 0) => {
+const PLUG = new THREE.MeshStandardMaterial({ color: 0xc43a2f, roughness: 0.6 })
+
+/** Section du profilé V 20 × 40 : rainures en V sur les quatre faces (forme simplifiée). `cut` : rainure de face (-1 ou 1) entamée par le trou rond d'une vis ; `w` : demi-largeur du trou à cet endroit. */
+const section = (cut = 0, w = 0) => {
   const slot = [[-4.6, 0], [-3.1, 1.6], [-5.5, 1.6], [-5.5, 2.6], [-2.9, 5.9], [2.9, 5.9], [5.5, 2.6], [5.5, 1.6], [3.1, 1.6], [4.6, 0]]
-  const r = HOLE.head / 2
-  const open = [[-r, 0], [-r, 2.6], [-2.9, 5.9], [2.9, 5.9], [r, 2.6], [r, 0]]
+  // la rainure et le trou réunis : à chaque profondeur, le plus large des deux
+  const right = [[Math.max(4.6, w), 0]]
+  if (w > 3.1 && w < 4.6) right.push([w, (1.6 * (4.6 - w)) / 1.5])
+  right.push([Math.max(3.1, w), 1.6], [5.5, 1.6], [5.5, 2.6])
+  const wide = 2.6 + (3.3 * (5.5 - w)) / 2.6 // profondeur où la rainure devient plus étroite que le trou
+  if (wide < HOLE.depth) right.push([w, wide], [w, HOLE.depth])
+  right.push([2.9, HOLE.floor])
+  const open = [...right.map(([x, d]) => [-x, d]), ...right.slice().reverse()]
   const pts: THREE.Vector2[] = []
   /** Un côté : coin de départ, direction, vers l'intérieur, places des rainures. */
   const side = (x: number, y: number, [tx, ty]: number[], [nx, ny]: number[], at: number[]) => {
@@ -170,7 +181,24 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   // ---- profilés ----
   const shape = section()
   const bar = (length: number) => new THREE.ExtrudeGeometry(shape, { depth: length - 0.8, bevelEnabled: false })
-  const drilled = { [-1]: section(-1), 1: section(1) }
+  /** Trou rond, en tranches fines le long de la barre. */
+  const SLICE = 0.5
+  const SLICES = Array.from({ length: HOLE.head / SLICE }, (_, i) => Math.sqrt((HOLE.head / 2) ** 2 - ((i + 0.5) * SLICE - HOLE.head / 2) ** 2))
+  const drilled = { [-1]: SLICES.map((w) => section(-1, w)), 1: SLICES.map((w) => section(1, w)) }
+  // vraie vis de 5 × 60 à tête fraisée et empreinte cruciforme : cône, tige, filet, pointe ; et sa cheville. Dessus de la tête en z = 0
+  const lathe = (pts: number[][]) => new THREE.LatheGeometry(pts.map(([r, z]) => new THREE.Vector2(r, z)), 32).rotateX(Math.PI / 2)
+  const TIP = HOLE.screw - 6
+  const HEAD = HOLE.head / 2 - 0.1
+  const screwParts: [THREE.BufferGeometry, THREE.Material][] = [
+    [lathe([[0, -HOLE.screw], [1.6, -TIP], [1.6, -18], [2.4, -17], [2.4, -HEAD + 2.4], [HEAD, 0], [0, 0]]), MAT.steel],
+    [new THREE.BoxGeometry(4.8, 1.1, 0.3), MAT.black],
+    [new THREE.BoxGeometry(1.1, 4.8, 0.3), MAT.black],
+    [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 240 }, (_, i) => {
+      const [z, a] = [-19 - (i / 239) * (TIP - 19), i * 0.65]
+      return new THREE.Vector3(2 * Math.cos(a), 2 * Math.sin(a), z)
+    })), 480, 0.45, 4), MAT.steel],
+  ]
+  const plug = lathe([[2.4, 0], [4.9, 0], [4.9, -1], [4, -1.2], ...Array.from({ length: 6 }, (_, i) => [[4, -8 - i * 5], [3.6, -10 - i * 5], [4, -10.2 - i * 5]]).flat(), [3.2, -HOLE.plug], [2, -HOLE.plug], [2.4, 0]].reverse())
   const flat = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0))
   const upright = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0))
   const cut = lengths(l)
@@ -191,23 +219,26 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     for (const length of list) {
       const holes = wallHoles(length)
       unit(id, `Barre de ${nb(length)} mm`, () => {
-        // tronçons pleins, et un tronçon ouvert au droit de chaque trou
-        const chunk = (from: number, to: number, form: THREE.Shape) =>
-          put(group, id, '', new THREE.Mesh(new THREE.ExtrudeGeometry(form, { depth: to - from, bevelEnabled: false }).applyMatrix4(flat), MAT.alu), x + from, y, between(Z.rail))
+        // tronçons pleins, et tranches entamées au droit de chaque trou, réunis en une seule pièce
+        const chunks: THREE.BufferGeometry[] = []
+        const chunk = (from: number, to: number, form: THREE.Shape) => chunks.push(new THREE.ExtrudeGeometry(form, { depth: to - from, bevelEnabled: false }).translate(0, 0, from))
         let from = 0
         for (const { at, row } of holes) {
-          chunk(from, at - HOLE.head / 2, shape)
-          chunk(at - HOLE.head / 2, at + HOLE.head / 2, drilled[row])
+          const start = at - HOLE.head / 2
+          chunk(from, start, shape)
+          drilled[row].forEach((form, i) => chunk(start + i * SLICE, start + (i + 1) * SLICE, form))
           from = at + HOLE.head / 2
+          // le petit trou, qui traverse
+          put(group, id, '', rod(HOLE.through / 2, 0.2, MAT.black), x + at, y - row * 10, Z.rail[1] - HOLE.floor)
         }
         chunk(from, length - 0.8, shape)
+        put(group, id, '', new THREE.Mesh(mergeGeometries(chunks).applyMatrix4(flat), MAT.alu), x, y, between(Z.rail))
+        chunks.forEach((g) => g.dispose())
       })
       for (const { at, row } of holes)
         unit('vis-mur', 'Vis', () => {
-          const bottom = Z.rail[1] - HOLE.floor
-          put(group, 'vis-mur', '', rod(4.6, 3, MAT.steel), x + at, y - row * 10, bottom + 1.5)
-          put(group, 'vis-mur', '', rod(1.6, 0.2, MAT.black), x + at, y - row * 10, bottom + 3.05)
-          put(group, 'vis-mur', '', rod(2.5, HOLE.screw, MAT.steel), x + at, y - row * 10, bottom - HOLE.screw / 2)
+          for (const [geometry, m] of screwParts) put(group, 'vis-mur', '', new THREE.Mesh(geometry, m), x + at, y - row * 10, Z.rail[1] - HEAD_SUNK)
+          put(group, 'vis-mur', '', new THREE.Mesh(plug, PLUG), x + at, y - row * 10, 0)
         })
       x += length
     }
@@ -352,10 +383,57 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     )
 
   // ---- contrepoids ----
-  put(weight, 'contrepoids', 'Poids', new THREE.Mesh(new THREE.CylinderGeometry(WEIGHT.radius, WEIGHT.radius, WEIGHT.length, 32), MAT.steel), 0, WEIGHT.length / 2, 0)
-  put(carriage, 'contrepoids', 'Poulie de renvoi', rod(SHEAVE.radius - 1, 5, MAT.wheel), SHEAVE.x, SHEAVE.y, WEIGHT.z)
-  put(carriage, 'contrepoids', 'Axe du renvoi', rod(2.5, 60, MAT.steel), SHEAVE.x, SHEAVE.y, Z.plateX[0] + 30)
-  const cord = ([SHEAVE.x + SHEAVE.radius, SHEAVE.x - SHEAVE.radius] as const).map((x) => put(carriage, 'contrepoids', 'Cordelette', new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1, 8), MAT.black), x, 0, WEIGHT.z))
+  /** Anneau, à plat face à soi. */
+  const ring = () => new THREE.Mesh(new THREE.TorusGeometry(3.6, 1.1, 10, 28), MAT.steel)
+  unit('contrepoids', 'Poids', () => {
+    put(weight, 'contrepoids', '', new THREE.Mesh(new THREE.CylinderGeometry(WEIGHT.radius, WEIGHT.radius, WEIGHT.length, 40), MAT.steel), 0, WEIGHT.length / 2, 0)
+    put(weight, 'contrepoids', '', new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 6, 16), MAT.steel), 0, -3, 0)
+    put(weight, 'contrepoids', '', ring(), 0, -9, 0)
+  })
+  /** Planche à plat : contour et trous en [x, z], autour du milieu du contrepoids ; `d` : épaisseur, en hauteur. */
+  const shelf = (outline: number[][], holes: [number, number, number][], d: number) => {
+    const s = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x - WEIGHT.x, z - WEIGHT.z)))
+    s.holes = holes.map(([x, z, r]) => new THREE.Path().absarc(x - WEIGHT.x, z - WEIGHT.z, r, 0, 2 * Math.PI, true))
+    return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 32 }).translate(0, 0, -d / 2).rotateX(Math.PI / 2), [wood.face, wood.edge])
+  }
+  const [left, right] = [WEIGHT.x - 15, WEIGHT.x + 15]
+  for (const y of [14, WEIGHT.length - 14]) put(weight, 'contrepoids', 'Planchette de guidage', shelf([[left, 56], [right, 56], [right, 97], [left, 97]], [[WEIGHT.x, WEIGHT.z, WEIGHT.radius + 0.1], [WEIGHT.x, LEAD.z, 1.4]], 6), 0, y, 0)
+  const [high, low] = [l.rail.top + LEAD.top, l.rail.bottom + LEAD.bottom]
+  for (const y of [high, low]) put(carriage, 'contrepoids', 'Bras du fil tendu', shelf([[-78, 37], [-64, 37], [-64, 48], [-82, 68], [-94, 68], [-94, 56]], [[WEIGHT.x, LEAD.z, 1.1]], 9), WEIGHT.x, y, WEIGHT.z)
+  put(carriage, 'contrepoids', 'Fil tendu', new THREE.Mesh(new THREE.CylinderGeometry(1, 1, leadLength(l) + 16, 10), MAT.cord), WEIGHT.x, (high + low) / 2, LEAD.z)
+
+  // poulie à gorge : disque de fond entre deux joues, ajourés, sur un roulement 625
+  const sheave = new THREE.Group()
+  for (const [r, z] of [[SHEAVE.flange, -3], [SHEAVE.radius, 0], [SHEAVE.flange, 3]]) {
+    const disc = new THREE.Shape().absarc(0, 0, r, 0, 2 * Math.PI, false)
+    disc.holes = [new THREE.Path().absarc(0, 0, 8, 0, 2 * Math.PI, true)]
+    for (let i = 0; i < 6; i++) disc.holes.push(new THREE.Path().absarc(12 * Math.cos((i * Math.PI) / 3), 12 * Math.sin((i * Math.PI) / 3), 2.3, 0, 2 * Math.PI, true))
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(disc, { depth: 2.98, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -1.49), [wood.face, wood.edge])
+    m.position.z = z
+    sheave.add(m)
+  }
+  sheave.add(new THREE.Mesh(new THREE.LatheGeometry([[2.5, -2.5], [8, -2.5], [8, 2.5], [2.5, 2.5], [2.5, -2.5]].map(([r, y]) => new THREE.Vector2(r, y)), 40).rotateX(Math.PI / 2), MAT.steel))
+  put(carriage, 'renvoi', 'Poulie', sheave, SHEAVE.x, SHEAVE.y, WEIGHT.z)
+  const behind = WEIGHT.z - SHEAVE.depth / 2 - 1
+  put(carriage, 'renvoi', 'Bras de la poulie', plank(14, 36, behind - Z.plateX[1], [[SHEAVE.x + 71, 0, 2.6]]), -71, SHEAVE.y, (behind + Z.plateX[1]) / 2)
+  unit('renvoi', 'Axe de la poulie', () => {
+    put(carriage, 'renvoi', '', rod(4.7, 2.7, MAT.steel), SHEAVE.x, SHEAVE.y, Z.plateX[0] - 1.35)
+    put(carriage, 'renvoi', '', rod(2.5, 65, MAT.steel), SHEAVE.x, SHEAVE.y, Z.plateX[0] + 32.5)
+    for (const z of [behind + 1.75, WEIGHT.z + 3.75]) put(carriage, 'renvoi', '', rod(4, 2.5, MAT.steel), SHEAVE.x, SHEAVE.y, z)
+    put(carriage, 'renvoi', '', rod(4.4, 5, MAT.steel), SHEAVE.x, SHEAVE.y, WEIGHT.z + 7.5)
+  })
+  // anneau vissé dans la plaque des feutres, au droit du brin
+  unit('renvoi', 'Anneau du chariot', () => {
+    put(pen, 'renvoi', '', rod(2, WEIGHT.z - Z.platePen[1] - 3, MAT.steel), SHEAVE.x + SHEAVE.radius, -CORD_EYE, (WEIGHT.z + Z.platePen[1] - 3) / 2)
+    put(pen, 'renvoi', '', ring(), SHEAVE.x + SHEAVE.radius, -CORD_EYE, WEIGHT.z).rotation.y = Math.PI / 2
+  })
+  // cordelette : demi-tour dans la gorge, deux brins droits, un nœud à chaque bout
+  const CORD = 1
+  current = newUnit('renvoi', 'Cordelette')
+  put(carriage, 'renvoi', '', new THREE.Mesh(new THREE.TorusGeometry(SHEAVE.radius + CORD, CORD, 10, 48, Math.PI), MAT.cord), SHEAVE.x, SHEAVE.y, WEIGHT.z)
+  const cord = [1, -1].map((s) => put(carriage, 'renvoi', '', new THREE.Mesh(new THREE.CylinderGeometry(CORD, CORD, 1, 10), MAT.cord), SHEAVE.x + s * (SHEAVE.radius + CORD), 0, WEIGHT.z))
+  const knots = [1, -1].map((s) => put(carriage, 'renvoi', '', new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 9, 12), MAT.cord), SHEAVE.x + s * (SHEAVE.radius + CORD), 0, WEIGHT.z))
+  current = null
 
   // ---- contact du haut, prise et câbles ----
   put(carriage, 'contacts', 'Contact des feutres', box(20, 10, 29, MAT.black), 34, l.travel.y - PEN_PLATE.height / 2 - 14, 51.5)
@@ -383,10 +461,13 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     })
     const top = weightTop(l, y)
     weight.position.set(WEIGHT.x, -top, WEIGHT.z)
-    for (const [mesh, end] of [[cord[0], y - PEN_PLATE.height / 2 + 6], [cord[1], top]] as const) {
-      mesh.scale.y = end - SHEAVE.y
-      mesh.position.y = -(end + SHEAVE.y) / 2
-    }
+    ;[y - CORD_EYE - 3, top - 12].forEach((end, i) => {
+      cord[i].scale.y = end - SHEAVE.y
+      cord[i].position.y = -(end + SHEAVE.y) / 2
+      knots[i].position.y = -(end - 5)
+    })
+    // le brin des feutres descend : la poulie tourne vers la droite
+    sheave.rotation.z = -y / SHEAVE.radius
     for (const { geometry, side } of strips) {
       const inner = cx + MOTOR.x + side * IDLER.x
       geometry.setDrawRange(0, beltVertices(Math.max(0, side < 0 ? inner - first : last - inner)))
@@ -405,7 +486,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     group.updateMatrixWorld(true)
     const b = new THREE.Box3()
     // vis et raccords sont partout : on va voir les premiers, pas tout le mur
-    for (const o of (objects.get(id) ?? []).slice(0, id === 'raccords' ? 2 : id === 'vis-mur' ? 1 : undefined)) b.expandByObject(o)
+    for (const o of (objects.get(id) ?? []).slice(0, id === 'raccords' ? 2 : id === 'vis-mur' || id === 'renvoi' ? 1 : undefined)) b.expandByObject(o)
     return b
   }
   /** Ne montre que ce qui n'est caché ni avec sa pièce, ni pour lui-même. */

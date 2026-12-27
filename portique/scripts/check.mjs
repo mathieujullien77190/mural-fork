@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { BOARD, PULLEY } from '#lib/hardware'
 import { forces } from '../src/calc/forces.ts'
 import { toMachine, writeGcode } from '../src/calc/gcode.ts'
-import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, CROSS, cutPlan, fitDrawing, JOINER, joinerCount, jointsOf, layout, lengths, MIN_WALL, MOTOR, OUTLET, PEN, PENS, PEN_PLATE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
+import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, CROSS, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, MOTOR, OUTLET, PEN, PENS, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
 import { pathAt } from '#lib/path'
 import { buildPath, durations, MACHINE } from '../src/calc/motion.ts'
 import { choosePens, COLORS, nearest } from '../src/calc/colors.ts'
@@ -31,7 +31,10 @@ for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 25
   const onRail = first - half >= l.rail.x + 40 && last + half <= l.rail.x + l.rail.length - 40
   const motors = t.y - PEN_PLATE.height / 2 > l.rail.top + MOTOR.size / 2 && t.y + t.height + PEN_PLATE.height / 2 < l.rail.bottom - MOTOR.size / 2
   const heavy = weightTop(l, t.y + t.height) > 70 && weightTop(l, t.y) + WEIGHT.length < h
-  const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + CROSS.x + CROSS.reach < w && first + WEIGHT.x - WEIGHT.radius > 0 && last + BOARD_X + BOARD.width / 2 < w
+  const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + CROSS.x + CROSS.reach < w && first - 106 > 0 && last + BOARD_X + BOARD.width / 2 < w
+  // sur toute la course, le poids reste sous la poulie et entre les deux bras de son fil
+  const [up, low] = [weightTop(l, t.y + t.height), weightTop(l, t.y) + WEIGHT.length]
+  check('  contrepoids : guidé de haut en bas, jamais dans la poulie', up - 13 > SHEAVE.y + SHEAVE.flange && up > l.rail.top + LEAD.top + 5 && low < l.rail.bottom + LEAD.bottom - 5, `cordelette de ${cordLength(l)} mm, fil de ${leadLength(l)} mm`)
   // chaque feutre atteint les quatre coins de la zone annoncée
   const reach = PENS.every((p) => [a.x, a.x + a.width].every((x) => x - p.x >= first && x - p.x <= last) && [a.y, a.y + a.height].every((y) => y - p.y >= t.y && y - p.y <= t.y + t.height))
   check(`mur de ${w / 10} × ${h / 10} cm : rien ne se touche en bout de course`, onRail && motors && heavy && inside && reach, `zone ${a.width} × ${a.height} mm`)
@@ -136,6 +139,11 @@ const sum = rows.reduce((n, v) => n + v, 0)
 check('achats : le total est juste', rows.length === 6 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
 const belts = beltCuts(l)
 const metres = (v) => (Math.ceil(v / 10) / 100).toLocaleString('fr-FR')
+{
+  // tête cachée sous la face du rail, posée sur le bord du petit trou ; la vis entre assez dans sa cheville
+  const inWall = HOLE.screw - (20 - HEAD_SUNK)
+  check('vis du mur : tête sous la face du rail, trou à sa taille, cheville remplie', HEAD_SUNK > 2 && HOLE.head === 10 && HEAD_SUNK + HOLE.head / 2 - HOLE.through / 2 <= HOLE.floor + 0.05 && inWall >= HOLE.plug, `tête à ${HEAD_SUNK.toFixed(1)} mm sous la face, ${inWall.toFixed(1)} mm dans le mur`)
+}
 for (const s of screwLots(l)) {
   const grip = s.length - s.through
   const [least, most] = GRIP[s.into]

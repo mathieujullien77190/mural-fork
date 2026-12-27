@@ -7,7 +7,7 @@ import software from '../docs/logiciel.md?raw'
 import assembly from '../docs/montage.md?raw'
 import config from '../firmware/config.yaml?raw'
 import { COLORS } from './calc/colors.ts'
-import { screwTable } from './calc/screws.ts'
+import { screwTable, seatDrawing } from './calc/screws.ts'
 import { summary } from './calc/summary.ts'
 import { BARS, cutPlan, joinerCount, layout, MIN_WALL, PENS, type Layout } from './calc/layout.ts'
 import { partsOf, type Part, type Unit } from './machine.ts'
@@ -94,12 +94,15 @@ const setWall = () => {
   $('#wall-note').textContent = `Les quatre feutres atteignent ${cm(wall.area.width)} × ${cm(wall.area.height)}. ${cutPlan(wall).length} barres, ${joinerCount(wall)} raccords.`
   scene.setWall(wall)
   scene.showZone(zone.checked)
+  scene.showWall($<HTMLInputElement>('#solid').checked)
   sim.setWall(wall)
   if (page !== 'simulation') place()
 }
 w.addEventListener('change', setWall)
 h.addEventListener('change', setWall)
 bar.addEventListener('change', setWall)
+const solid = $<HTMLInputElement>('#solid')
+solid.addEventListener('change', () => scene.showWall(solid.checked))
 zone.addEventListener('change', () => scene.showZone(zone.checked))
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => scene.aim(b.dataset.view as View)))
 
@@ -131,7 +134,7 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 // ---- pages ----
 const DOCS: Record<string, () => string> = {
   achats: () => purchases.replace('<!-- vis -->', () => screwTable(layout(3000, 2800))),
-  montage: () => assembly,
+  montage: () => assembly.replace('<!-- coupe -->', () => seatDrawing()),
   cablage: () => wiring,
   logiciel: () => software.replace('<!-- config -->', () => `\`\`\`yaml\n${config}\`\`\``),
   calculs: () => theory.replace('<!-- mesures -->', () => summary(wall)),
