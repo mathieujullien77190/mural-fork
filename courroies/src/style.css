@@ -5,9 +5,8 @@ header .origin { margin-left: auto; }
 #free { display: flex; flex-direction: column; gap: 10px; }
 #free .row button { flex: 1; }
 #step { flex: 1; min-width: 0; }
-#list h2, #hidden h2 { font-size: 14px; margin: 14px 0 2px; display: flex; justify-content: space-between; align-items: center; }
-#list h2 button, #hidden button { font-size: 13px; padding: 2px 8px; }
-.hidden-item { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 3px 0; }
+#list h2 { font-size: 14px; margin: 14px 0 2px; display: flex; justify-content: space-between; align-items: center; }
+#list h2 button { font-size: 13px; padding: 2px 8px; }
 #card p { margin: 4px 0; color: var(--soft); }
 #step-parts { display: flex; flex-wrap: wrap; gap: 4px; }
 #step-parts span { background: #ffdcb8; border-radius: 4px; padding: 1px 6px; font-size: 13px; font-variant-numeric: tabular-nums; }

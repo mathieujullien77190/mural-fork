@@ -191,7 +191,10 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     if (!machine) return null
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
-    return (ray.intersectObject(machine.group, true)[0]?.object.userData.part as Part | undefined) ?? null
+    // le lancer de rayon ignore `visible` : ce qui est caché laisse voir derrière
+    const shown = (o: THREE.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
+    const hit = ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
+    return (hit?.object.userData.part as Part | undefined) ?? null
   }
 
   const resize = () => {
@@ -240,6 +243,10 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     aim,
     visit,
     pick,
+    showPart: (id: string, on: boolean) => {
+      machine?.show(id, on)
+      redraw()
+    },
     showZone: (on: boolean) => {
       root.children.forEach((o) => {
         if (o.name === 'zone') o.visible = on

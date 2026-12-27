@@ -1,5 +1,6 @@
 export { download, markdown, query } from './dom.ts'
 export { clock, cm, nb } from './format.ts'
+export { createHidden } from './hidden.ts'
 export { createPlayer, playerHtml } from './player.ts'
 export { onParts, type PartEvents } from './pointer.ts'
 export { createSource, sourceHtml } from './source.ts'

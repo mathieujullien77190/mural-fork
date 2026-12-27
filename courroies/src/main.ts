@@ -1,4 +1,4 @@
-import { markdown as html, onParts, query as $ } from '#lib/ui'
+import { createHidden, markdown as html, onParts, query as $ } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import wiring from '../docs/cablage.md?raw'
@@ -92,46 +92,11 @@ for (const [kind, title] of [['module', 'Modules'], ['wood', 'Bois']] as const) 
 }
 
 // ---- éléments cachés un par un ----
-const hiddenUnits: Unit[] = []
-const listHidden = () => {
-  const box = $('#hidden')
-  box.hidden = !hiddenUnits.length
-  const h = document.createElement('h2')
-  h.textContent = `Cachés (${hiddenUnits.length})`
-  const all = document.createElement('button')
-  all.type = 'button'
-  all.textContent = 'Tout remontrer'
-  all.addEventListener('click', () => {
-    for (const u of hiddenUnits.splice(0)) scene.showUnit(u, true)
-    listHidden()
-  })
-  h.append(all)
-  const rows = hiddenUnits.map((u) => {
-    const row = document.createElement('div')
-    row.className = 'hidden-item'
-    const name = document.createElement('span')
-    name.textContent = u.label
-    const back = document.createElement('button')
-    back.type = 'button'
-    back.textContent = 'Montrer'
-    back.setAttribute('aria-label', `Montrer ${u.label}`)
-    back.addEventListener('click', () => {
-      hiddenUnits.splice(hiddenUnits.indexOf(u), 1)
-      scene.showUnit(u, true)
-      listHidden()
-    })
-    row.append(name, back)
-    return row
-  })
-  box.replaceChildren(h, ...rows)
-}
+const hidden = createHidden<Unit>({ box: $('#hidden'), label: (u) => u.label, show: scene.showUnit })
 const hide = (u: Unit) => {
-  if (hiddenUnits.includes(u)) return
-  hiddenUnits.push(u)
-  scene.showUnit(u, false)
+  hidden.hide(u)
   tip.hidden = true
   $('#card').replaceChildren(...hint.map((n) => n.cloneNode(true)))
-  listHidden()
 }
 const hint = [...$('#card').childNodes]
 

@@ -274,7 +274,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     for (const o of objects.get(id) ?? []) b.expandByObject(o)
     return b
   }
+  /** Montre ou cache une pièce entière. */
+  const show = (id: string, on: boolean) => objects.get(id)?.forEach((o) => (o.visible = on))
   const dispose = () => group.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose())
-  return { group, carriage, pen, weight, move, locate, dispose }
+  return { group, carriage, pen, weight, move, locate, show, dispose }
 }
 export type Machine = ReturnType<typeof createMachine>

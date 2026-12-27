@@ -1,5 +1,5 @@
 import { loadModules } from '#lib/cad'
-import { cm as number, markdown as html, onParts, query as $ } from '#lib/ui'
+import { cm as number, createHidden, markdown as html, onParts, query as $ } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import wiring from '../docs/cablage.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -41,6 +41,16 @@ pen.addEventListener('click', () => {
   place()
 })
 
+// ---- pièces cachées une par une ----
+const tip = $('#tip')
+const hint = [...$('#card').childNodes]
+const hidden = createHidden<string>({ box: $('#hidden'), label: (id) => partsOf(wall).find((p) => p.id === id)!.label, show: scene.showPart })
+const hide = (id: string) => {
+  hidden.hide(id)
+  tip.hidden = true
+  $('#card').replaceChildren(...hint.map((n) => n.cloneNode(true)))
+}
+
 // ---- mur ----
 const [w, h, zone] = [$<HTMLInputElement>('#wall-w'), $<HTMLInputElement>('#wall-h'), $<HTMLInputElement>('#zone')]
 const setWall = () => {
@@ -51,6 +61,7 @@ const setWall = () => {
   wall = layout(width, height)
   $('#wall-note').textContent = `Le feutre atteint ${cm(wall.area.width)} × ${cm(wall.area.height)}.`
   scene.setWall(wall)
+  hidden.reapply()
   scene.showZone(zone.checked)
   sim.setWall(wall)
   if (page !== 'simulation') place()
@@ -67,7 +78,11 @@ const showPart = (id: string) => {
   const [title, info] = [document.createElement('strong'), document.createElement('p')]
   title.textContent = p.label
   info.textContent = p.info
-  $('#card').replaceChildren(title, info)
+  const off = document.createElement('button')
+  off.type = 'button'
+  off.textContent = 'Cacher'
+  off.addEventListener('click', () => hide(id))
+  $('#card').replaceChildren(title, info, off)
 }
 $('#list').append(
   ...partsOf(wall).map((p) => {
@@ -75,13 +90,14 @@ $('#list').append(
     b.type = 'button'
     b.textContent = p.label
     b.addEventListener('click', () => {
+      hidden.restore(p.id)
       scene.visit(p.id)
       showPart(p.id)
     })
     return b
   }),
 )
-onParts(scene.canvas, { tip: $('#tip'), pick: scene.pick, name: (p) => p.label, onClick: (p, button) => button === 0 && showPart(p.id) })
+onParts(scene.canvas, { tip, pick: scene.pick, name: (p) => p.label, onClick: (p, button) => (button === 2 ? hide(p.id) : showPart(p.id)) })
 
 // ---- pages ----
 const DOCS: Record<string, () => string> = {
