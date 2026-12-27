@@ -12,23 +12,25 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 
 | | V1, robot à courroies | V2, portique |
 |---|---|---|
-| Plus grand dessin sur 300 × 280 cm | environ 200 cm de large | 275 × 244 cm |
+| Plus grand dessin sur 300 × 280 cm | environ 200 cm de large | 269 × 241 cm |
 | Position | Pend, et penche sur les côtés | Tenu en haut et en bas, ne penche pas |
 | Précision | Varie selon l'endroit | La même partout |
 | Au mur | 2 clous | 2 rails de 3 m, à demeure |
-| Prix | Déjà commandé | Environ 270 à 290 € de plus |
+| Couleurs | 1 feutre, à changer à la main | 4 feutres, changés seuls |
+| Prix | Déjà commandé | Environ 305 à 325 € de plus |
 
 ## Pourquoi pas tout le mur
 
-- **À gauche**, il faut loger le moteur, la plaque et le bout du rail : 20 cm perdus, car le feutre est à droite du montant.
+- **À gauche**, il faut loger le moteur, la plaque et le bout du rail : 24 cm perdus, car les feutres sont à droite du montant.
 - **En haut et en bas**, le chariot du feutre s'arrête contre les moteurs des rails.
-- Les bandes qui restent se finissent à la main, ou en retournant le chariot du feutre pour l'autre côté.
+- **Les quatre feutres** ne sont pas au même endroit : on ne compte que ce que tous atteignent. La croix coûte 3 cm dans chaque sens.
+- Les bandes qui restent se finissent à la main, ou en retournant le chariot des feutres pour l'autre côté.
 
 ## D'où viennent les chiffres
 
 - **Poids** : le profilé est compté à 1,2 kg par mètre, le poids du lot vendu. Le reste est estimé.
 - **Moteurs** : même couple que pour la V1. On ne compte que la moitié en mouvement, et 6 N de frottement supposé.
-- **Flexion** : le montant est calculé d'un seul morceau. Le joint le rend plus souple : d'où la plaque d'acier.
+- **Flexion** : le montant est calculé d'un seul morceau. Le joint le rend plus souple : d'où la plaque de bois de 9 mm, aussi raide que 3 mm d'acier.
 - **Durée d'un dessin** : accélérations et virages compris, comme les calcule FluidNC.
 
 ## Les vraies inconnues

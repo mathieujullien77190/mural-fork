@@ -5,8 +5,11 @@
 
 import { NEMA17 } from '#lib/hardware'
 
-/** Profilé V 20 × 40, en barres de 2 m. */
+/** Profilé V 20 × 40 : longueurs de barre du commerce, et celle de la liste d'achats. */
+export const BARS = [500, 1000, 1500, 2000] as const
 export const BAR = 2000
+/** Pas de morceau plus court : il faut la place des raccords. */
+const SHORTEST = 150
 /** Trait de scie (mm). */
 const KERF = 4
 
@@ -20,17 +23,26 @@ export const Z = {
   platePen: [72, 75],
 } as const
 
-/** Chariots des rails : plaque de bois, centrée sur le montant. */
-export const CARRIAGE = { width: 140, height: 88 } as const
+/** Chariots des rails : plaque de bois de 6 mm (2 couches de 3 ou une plaque épaisse), centrée sur le montant. */
+export const CARRIAGE = { width: 156, height: 88 } as const
 /** Moteurs, à gauche du montant ; `front` et `frontPen` : place (z) de leur face, calée pour que l'axe ne touche pas le rail et que la poulie tienne devant. */
 export const MOTOR = { ...NEMA17, x: -42, front: 46, frontPen: 74 } as const
-/** Chariot du feutre : plaque du kit, couchée. */
+/** Chariot des feutres : plaque en alu du kit de roues, 127 × 88 × 3 mm, couchée. */
 export const PEN_PLATE = { width: 127, height: 88 } as const
-/** Feutre, à droite de la plaque. */
-export const PEN = { x: 76, radius: 8.25, length: 114, lift: 5 } as const
+/** Feutre : rayon, longueur, course du servo. Son tube, comme celui de la V1. */
+export const PEN = { radius: 8.25, tube: 10.4, length: 114, lift: 5 } as const
+/** Porte-feutres : centre de la croix, à droite de la plaque ; du centre à chaque feutre ; du centre au bout des servos ; hauteur (z) des pignons. */
+export const CROSS = { x: 92.5, arm: 16.5, reach: 55, z: 92 } as const
+/** Les quatre feutres en croix, depuis le milieu du chariot (y vers le bas). `turn` : quarts de tour de leur mécanisme ; `axis` : leur lettre dans le G-code. */
+export const PENS = [
+  { x: CROSS.x - CROSS.arm, y: 0, turn: 2, axis: 'Z' },
+  { x: CROSS.x, y: -CROSS.arm, turn: 1, axis: 'A' },
+  { x: CROSS.x + CROSS.arm, y: 0, turn: 0, axis: 'B' },
+  { x: CROSS.x, y: CROSS.arm, turn: 3, axis: 'C' },
+] as const
 export const WHEEL = { radius: 12, width: 10.2 } as const
 /** Contrepoids : acier rond, à gauche du montant. */
-export const WEIGHT = { x: -82, z: 82, radius: 12.5, length: 90 } as const
+export const WEIGHT = { x: -82, z: 82, radius: 12.5, length: 130 } as const
 /** Renvoi de la cordelette du contrepoids, porté par le chariot du haut. */
 export const SHEAVE = { x: -68.5, radius: 13.5, y: 60 } as const
 /** Milieu de la carte, à droite du montant. */
@@ -43,41 +55,46 @@ const FLOOR = 150
 const RAIL_GAP = 10
 /** Bout de rail pris par l'attache de la courroie et le contact de fin de course. */
 const RAIL_END = 40
-/** Le feutre reste à cette distance du bord droit du mur. */
-const EDGE = 50
 /** Jeu entre deux pièces qui se croisent. */
 const CLEAR = 5
 
 export const MIN_WALL = { width: 1000, height: 1200 } as const
 
 export interface Layout {
+  /** Longueur des barres achetées. */
+  bar: number
   wall: { width: number; height: number }
   rail: { x: number; length: number; top: number; bottom: number }
   mast: { y: number; length: number }
   /** Axes du renvoi et de la poulie de la courroie du feutre. */
   belt: { top: number; bottom: number }
-  /** Zone que le feutre atteint. */
+  /** Où va le milieu du chariot des feutres. */
+  travel: { x: number; y: number; width: number; height: number }
+  /** Zone que les quatre feutres atteignent tous. */
   area: { x: number; y: number; width: number; height: number }
 }
 
-export const layout = (width: number, height: number): Layout => {
+export const layout = (width: number, height: number, bar: number = BAR): Layout => {
   const rail = { x: RAIL_GAP, length: width - 2 * RAIL_GAP, top: TOP, bottom: height - FLOOR }
   const half = CARRIAGE.width / 2
   const first = rail.x + RAIL_END + half
-  const last = Math.min(rail.x + rail.length - RAIL_END - half, width - EDGE - PEN.x)
+  const last = Math.min(rail.x + rail.length - RAIL_END - half, width - CROSS.x - CROSS.reach - 2.5)
   const reach = 21 + CLEAR + PEN_PLATE.height / 2
   const y = rail.top + reach
+  const travel = { x: first, y, width: last - first, height: rail.bottom - reach - y }
   return {
+    bar,
     wall: { width, height },
     rail,
     mast: { y: 30, length: height - 130 },
     belt: { top: 60, bottom: height - 75 },
-    area: { x: first + PEN.x, y, width: last - first, height: rail.bottom - reach - y },
+    travel,
+    area: { x: first + CROSS.x + CROSS.arm, y: y + CROSS.arm, width: travel.width - 2 * CROSS.arm, height: travel.height - 2 * CROSS.arm },
   }
 }
 
-/** Haut du contrepoids quand le feutre est à la hauteur `y` : l'un monte, l'autre descend. */
-export const weightTop = (l: Layout, y: number) => SHEAVE.y + 25 + (l.area.y + l.area.height - y)
+/** Haut du contrepoids quand le chariot des feutres est à la hauteur `y` : l'un monte, l'autre descend. */
+export const weightTop = (l: Layout, y: number) => SHEAVE.y + 25 + (l.travel.y + l.travel.height - y)
 
 /** Plus grand dessin qui tient, centré. `ratio` : hauteur ÷ largeur. */
 export const fitDrawing = (l: Layout, ratio: number, wanted = Infinity) => {
@@ -86,20 +103,64 @@ export const fitDrawing = (l: Layout, ratio: number, wanted = Infinity) => {
   return { x: l.area.x + (l.area.width - width) / 2, y: l.area.y + (l.area.height - height) / 2, width, height }
 }
 
-/** Morceaux d'un profilé plus long qu'une barre. */
-export const pieces = (length: number): number[] => {
-  const out = Array.from({ length: Math.floor(length / BAR) }, () => BAR)
-  const rest = Math.round(length % BAR)
-  return rest ? [...out, rest] : out
+/** Morceaux d'une longueur faite de barres bout à bout. `start` : longueur du premier. */
+const pieces = (length: number, bar: number, start = bar): number[] => {
+  if (length <= bar) return [length]
+  const out = [start]
+  let left = length - start
+  while (left > bar) {
+    out.push(bar)
+    left -= bar
+  }
+  if (left < SHORTEST) {
+    out[out.length - 1] -= SHORTEST - left
+    left = SHORTEST
+  }
+  return [...out, left]
 }
 
-/** Plan de coupe : ce qu'on prend dans chaque barre de 2 m (les plus longs morceaux d'abord). */
+/** Morceaux des trois longueurs, de gauche à droite ou de haut en bas. Le rail du bas commence par une demi-barre : le montant ne passe jamais sur deux joints à la fois. */
+export const lengths = (l: Layout) => {
+  // joints du montant loin des chariots des rails : il faut la place de la plaque d'acier
+  const clear = (parts: number[]) => jointsOf(parts).every((at) => [l.rail.top, l.rail.bottom].every((r) => Math.abs(l.mast.y + at - r) > 100 + CARRIAGE.height / 2 + CLEAR))
+  let start = l.bar
+  while (start > SHORTEST && !clear(pieces(l.mast.length, l.bar, start))) start -= 10
+  return {
+    top: pieces(l.rail.length, l.bar),
+    bottom: pieces(l.rail.length, l.bar, l.bar / 2),
+    mast: pieces(l.mast.length, l.bar, start),
+  }
+}
+/** Places des joints, depuis le début de la première barre. */
+export const jointsOf = (parts: number[]): number[] => parts.slice(0, -1).map((_, i) => parts.slice(0, i + 1).reduce((n, v) => n + v, 0))
+/** Plaque de bois vissée derrière chaque joint du montant : 3 couches de 3 mm. */
+export const SPLINT = { width: 36, length: 200, depth: 9 } as const
+/** Raccord droit : longueur, et nombre par joint, un dans chaque rainure de face. */
+export const JOINER = { length: 100, perJoint: 2 } as const
+export const joinerCount = (l: Layout) => JOINER.perJoint * Object.values(lengths(l)).reduce((n, p) => n + p.length - 1, 0)
+
+/** Trou de fixation dans un rail, au fond d'une rainure de face : passage de la vis, lèvres ouvertes pour la tête, fond de la rainure sous la face. Vis à tête ronde de 10 mm au plus. */
+export const HOLE = { through: 5.5, head: 12, floor: 5.9, screw: 60 } as const
+/** Du bout de la barre au premier trou : à côté du raccord, qui entre de 50 mm. */
+const HOLE_END = 65
+/** Places des trous dans un morceau de rail, depuis son bout gauche ; une fois dans la rainure du haut (1), une fois dans celle du bas (-1). */
+export const wallHoles = (length: number): { at: number; row: 1 | -1 }[] => {
+  const span = length - 2 * HOLE_END
+  const n = Math.max(1, Math.ceil(span / 500))
+  return Array.from({ length: n + 1 }, (_, i) => ({ at: Math.round(HOLE_END + (span * i) / n), row: i % 2 ? -1 : 1 }))
+}
+export const holeCount = (l: Layout) => [...lengths(l).top, ...lengths(l).bottom].reduce((n, v) => n + wallHoles(v).length, 0)
+
+/** Prise de courant : à droite du mur dessiné, et hauteur au-dessus du sol. */
+export const OUTLET = { x: 130, height: 250 } as const
+
+/** Plan de coupe : ce qu'on prend dans chaque barre (les plus longs morceaux d'abord). */
 export const cutPlan = (l: Layout): number[][] => {
-  const all = [l.rail.length, l.rail.length, l.mast.length].flatMap(pieces).sort((a, b) => b - a)
+  const all = Object.values(lengths(l)).flat().sort((a, b) => b - a)
   const bars: number[][] = []
   const used = (bar: number[]) => bar.reduce((n, v) => n + v + KERF, 0)
   for (const p of all) {
-    const bar = bars.find((b) => used(b) + p <= BAR)
+    const bar = bars.find((b) => used(b) + p <= l.bar)
     if (bar) bar.push(p)
     else bars.push([p])
   }

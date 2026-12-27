@@ -38,5 +38,35 @@ export const createStudio = (host: HTMLElement, o: Options) => {
   })
   controls.minDistance = o.closest
   controls.maxDistance = o.farthest
+  // Molette : avance vers ce qui est sous la souris, toujours de la même part du chemin qui reste. La molette d'origine
+  // vise un point fixe, et s'y arrête : de près, elle n'avance plus.
+  const ray = new THREE.Raycaster()
+  host.addEventListener(
+    'wheel',
+    (e) => {
+      if (!controls.enabled || !controls.enableZoom || e.target !== renderer.domElement) return
+      e.preventDefault()
+      e.stopPropagation()
+      const r = renderer.domElement.getBoundingClientRect()
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
+      const seen: THREE.Object3D[] = []
+      // les traits du dessin sont trop nombreux, et ne changent rien : le mur est juste derrière
+      scene.traverseVisible((c) => {
+        if (c instanceof THREE.Mesh && !('isLineSegments2' in c)) seen.push(c)
+      })
+      const ahead = camera.getWorldDirection(new THREE.Vector3())
+      const reach = controls.target.distanceTo(camera.position)
+      const slant = ray.ray.direction.dot(ahead)
+      const distance = ray.intersectObjects(seen, false)[0]?.distance ?? reach / slant
+      const lines = e.deltaMode === 0 ? e.deltaY / 100 : e.deltaY / 3
+      const turns = THREE.MathUtils.clamp(e.ctrlKey ? lines * 6 : lines, -3, 3)
+      const left = THREE.MathUtils.clamp(distance * 1.25 ** turns, Math.min(distance, 2 * o.near), Math.max(distance, controls.maxDistance))
+      camera.position.addScaledVector(ray.ray.direction, distance - left)
+      // le point autour duquel on tourne suit, à la même profondeur
+      controls.target.copy(camera.position).addScaledVector(ahead, THREE.MathUtils.clamp(left * slant, controls.minDistance, controls.maxDistance))
+      controls.update()
+    },
+    { capture: true, passive: false },
+  )
   return { renderer, scene, camera, controls }
 }

@@ -1,5 +1,6 @@
 import { PULLEY } from '#lib/hardware'
 import { thin, type Path, type Point } from '#lib/path'
+import { PENS } from './layout.ts'
 
 /** Réglages de la machine : les mêmes que `firmware/config.yaml` (contrôlé par `npm run check`). */
 export const MACHINE = {
@@ -38,23 +39,32 @@ export const durations = (pts: Point[], speed: number): number[] => {
   })
 }
 
-/** Enchaîne les traits depuis le point de départ, puis y revient. */
-export const buildPath = (strokes: Point[][], home: Point): Path => {
-  const p: Path = { x: [home[0]], y: [home[1]], time: [0], down: [false], ink: 0 }
+/** Trajet du milieu du chariot des feutres ; `pen` : le feutre qui sert pour arriver à chaque point. */
+export interface GantryPath extends Path {
+  pen: number[]
+}
+
+/** Enchaîne les traits depuis le point de départ, puis y revient. `pens` : feutre de chaque trait. */
+export const buildPath = (strokes: Point[][], pens: number[], home: Point): GantryPath => {
+  const p: GantryPath = { x: [home[0]], y: [home[1]], time: [0], down: [false], ink: 0, pen: [0] }
+  let pen = 0
   const push = ([x, y]: Point, dt: number, down: boolean) => {
     p.x.push(x)
     p.y.push(y)
     p.time.push(p.time[p.time.length - 1] + dt)
     p.down.push(down)
+    p.pen.push(pen)
   }
   const here = (): Point => [p.x[p.x.length - 1], p.y[p.y.length - 1]]
   const move = (to: Point) => {
     if (Math.hypot(to[0] - here()[0], to[1] - here()[1]) > 0) push(to, durations([here(), to], MACHINE.moveSpeed)[0], false)
   }
-  for (const stroke of strokes) {
-    if (stroke.length < 2) continue
-    const pts = thin(stroke)
-    if (pts.length < 2) continue
+  strokes.forEach((stroke, k) => {
+    if (stroke.length < 2) return
+    const line = thin(stroke)
+    if (line.length < 2) return
+    pen = pens[k]
+    const pts = line.map(([x, y]): Point => [x - PENS[pen].x, y - PENS[pen].y])
     move(pts[0])
     push(pts[0], MACHINE.penTime, false)
     durations(pts, MACHINE.drawSpeed).forEach((dt, i) => {
@@ -62,7 +72,7 @@ export const buildPath = (strokes: Point[][], home: Point): Path => {
       p.ink += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])
     })
     push(here(), MACHINE.penTime, false)
-  }
+  })
   move(home)
   return p
 }

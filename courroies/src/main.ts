@@ -1,4 +1,4 @@
-import { createHidden, markdown as html, onParts, query as $ } from '#lib/ui'
+import { createHidden, createPartsList, markdown as html, onParts, query as $ } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import wiring from '../docs/cablage.md?raw'
@@ -55,41 +55,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-test]').forEach((b) =>
   }),
 )
 
-for (const [kind, title] of [['module', 'Modules'], ['wood', 'Bois']] as const) {
-  const items = PARTS.filter((p) => p.kind === kind)
-  const h = document.createElement('h2')
-  h.textContent = title
-  const all = document.createElement('button')
-  all.type = 'button'
-  h.append(all)
-  $('#list').append(h)
-  const boxes = items.map((p) => {
-    const row = document.createElement('label')
-    row.className = 'item'
-    const input = document.createElement('input')
-    input.type = 'checkbox'
-    input.checked = true
-    input.addEventListener('change', () => {
-      scene.show(p.id, input.checked)
-      refresh()
-    })
-    row.append(input, p.label)
-    $('#list').append(row)
-    return input
-  })
-  const refresh = () => {
-    all.textContent = boxes.some((b) => b.checked) ? 'Tout cacher' : 'Tout montrer'
-  }
-  all.addEventListener('click', () => {
-    const on = !boxes.some((b) => b.checked)
-    boxes.forEach((b, i) => {
-      b.checked = on
-      scene.show(items[i].id, on)
-    })
-    refresh()
-  })
-  refresh()
-}
+createPartsList({
+  host: $('#list'),
+  groups: ([['module', 'Modules'], ['wood', 'Bois']] as const).map(([kind, title]) => ({ title, items: PARTS.filter((p) => p.kind === kind) })),
+  show: scene.show,
+})
 
 // ---- éléments cachés un par un ----
 const hidden = createHidden<Unit>({ box: $('#hidden'), label: (u) => u.label, show: scene.showUnit })

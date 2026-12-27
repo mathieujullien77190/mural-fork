@@ -3,10 +3,14 @@ import { readFileSync } from 'node:fs'
 import { BOARD, PULLEY } from '#lib/hardware'
 import { forces } from '../src/calc/forces.ts'
 import { toMachine, writeGcode } from '../src/calc/gcode.ts'
-import { BAR, beltCuts, BOARD_X, CARRIAGE, cutPlan, fitDrawing, layout, MIN_WALL, MOTOR, PEN, PEN_PLATE, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
+import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, CROSS, cutPlan, fitDrawing, JOINER, joinerCount, jointsOf, layout, lengths, MIN_WALL, MOTOR, OUTLET, PEN, PENS, PEN_PLATE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
 import { pathAt } from '#lib/path'
 import { buildPath, durations, MACHINE } from '../src/calc/motion.ts'
+import { choosePens, COLORS, nearest } from '../src/calc/colors.ts'
+import { GRIP, screwLots, screwTable } from '../src/calc/screws.ts'
 import { findCollisions } from './collisions.mjs'
+
+const { IDLER } = await import('../src/machine.ts') // après collisions.mjs, qui prépare le faux canevas
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 let bad = 0
@@ -21,16 +25,27 @@ const fr = (v) => v.toLocaleString('fr-FR', { minimumFractionDigits: 2 })
 for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 2500], [10000, 5000]]) {
   const l = layout(w, h)
   const a = l.area
-  const [first, last] = [a.x - PEN.x, a.x + a.width - PEN.x]
+  const t = l.travel
+  const [first, last] = [t.x, t.x + t.width]
   const half = CARRIAGE.width / 2
   const onRail = first - half >= l.rail.x + 40 && last + half <= l.rail.x + l.rail.length - 40
-  const motors = a.y - PEN_PLATE.height / 2 > l.rail.top + MOTOR.size / 2 && a.y + a.height + PEN_PLATE.height / 2 < l.rail.bottom - MOTOR.size / 2
-  const heavy = weightTop(l, a.y + a.height) > 70 && weightTop(l, a.y) + WEIGHT.length < h
-  const inside = a.width > 0 && a.height > 0 && a.x > 0 && a.x + a.width + PEN.radius < w && first + WEIGHT.x - WEIGHT.radius > 0 && last + BOARD_X + BOARD.width / 2 < w
-  check(`mur de ${w / 10} × ${h / 10} cm : rien ne se touche en bout de course`, onRail && motors && heavy && inside, `zone ${a.width} × ${a.height} mm`)
-  const plan = cutPlan(l)
-  const total = plan.flat().reduce((n, v) => n + v, 0)
-  check('  coupes : longueurs justes, aucune barre dépassée', near(total, 2 * l.rail.length + l.mast.length) && plan.every((b) => b.reduce((n, v) => n + v, 0) <= BAR), `${plan.length} barres`)
+  const motors = t.y - PEN_PLATE.height / 2 > l.rail.top + MOTOR.size / 2 && t.y + t.height + PEN_PLATE.height / 2 < l.rail.bottom - MOTOR.size / 2
+  const heavy = weightTop(l, t.y + t.height) > 70 && weightTop(l, t.y) + WEIGHT.length < h
+  const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + CROSS.x + CROSS.reach < w && first + WEIGHT.x - WEIGHT.radius > 0 && last + BOARD_X + BOARD.width / 2 < w
+  // chaque feutre atteint les quatre coins de la zone annoncée
+  const reach = PENS.every((p) => [a.x, a.x + a.width].every((x) => x - p.x >= first && x - p.x <= last) && [a.y, a.y + a.height].every((y) => y - p.y >= t.y && y - p.y <= t.y + t.height))
+  check(`mur de ${w / 10} × ${h / 10} cm : rien ne se touche en bout de course`, onRail && motors && heavy && inside && reach, `zone ${a.width} × ${a.height} mm`)
+  for (const bar of BARS) {
+    const b = layout(w, h, bar)
+    const plan = cutPlan(b)
+    const cut = lengths(b)
+    const sum = (list) => list.reduce((n, v) => n + v, 0)
+    const right = near(sum(cut.top), l.rail.length) && near(sum(cut.bottom), l.rail.length) && near(sum(cut.mast), l.mast.length) && near(sum(plan.flat()), 2 * l.rail.length + l.mast.length)
+    // les roues d'un chariot sont à 110 mm l'une de l'autre
+    const apart = jointsOf(cut.top).every((t) => jointsOf(cut.bottom).every((u) => Math.abs(t - u) > 122))
+    const holes = [...cut.top, ...cut.bottom].every((v) => wallHoles(v).every(({ at }, i, all) => at - 6 > JOINER.length / 2 && v - at - 6 > JOINER.length / 2 && (!i || (at - all[i - 1].at <= 501 && at > all[i - 1].at + 12))))
+    check(`  barres de ${bar / 10} cm : coupes justes, joints décalés, trous hors des raccords`, right && apart && holes && plan.every((p) => sum(p) <= bar), `${plan.length} barres, ${joinerCount(b)} raccords`)
+  }
 }
 const layers = [Z.rail, Z.beltX, Z.plateX, Z.mast, Z.beltY, Z.platePen]
 check('couches, du mur vers soi, sans se traverser', layers.every(([a, b], i) => a < b && (!i || a >= layers[i - 1][1])))
@@ -42,9 +57,9 @@ check('axes des moteurs : ils ne touchent ni le rail ni le montant', MOTOR.front
   check('roues : elles restent entre le mur et la plaque', (Z.rail[0] + Z.rail[1]) / 2 - WHEEL.width / 2 > 0)
 }
 
-for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height]]) {
-  const { collisions, outside } = await findCollisions(layout(w, h))
-  check(`machine 3D, mur de ${w / 10} × ${h / 10} cm : aucune pièce ne se traverse, rien hors du mur`, !collisions.length && !outside.length, [...collisions, ...outside].join(' ; '))
+for (const [w, h, bar] of [[3000, 2800, 1000], [3000, 2800, BAR], [MIN_WALL.width, MIN_WALL.height, 500]]) {
+  const { collisions, outside } = await findCollisions(layout(w, h, bar))
+  check(`machine 3D, mur de ${w / 10} × ${h / 10} cm, barres de ${bar / 10} cm : aucune pièce ne se traverse, rien hors du mur`, !collisions.length && !outside.length, [...collisions, ...outside].join(' ; '))
 }
 
 // ---- 2. efforts ----
@@ -52,6 +67,12 @@ const l = layout(3000, 2800)
 const f = forces(l)
 check('moteurs sous la moitié de leur force en mouvement', f.effortX < 0.5 && f.effortY < 0.5, `${Math.round(f.effortX * 100)} % et ${Math.round(f.effortY * 100)} %`)
 check('montant assez raide', f.sag < 2 && f.sway < 2, `${f.sag.toFixed(1)} mm à l'appui, ${f.sway.toFixed(1)} mm au démarrage`)
+
+{
+  // de la prise au chariot le plus loin : câble de 2 m et rallonge de 3 m
+  const cable = l.wall.width + OUTLET.x - (l.travel.x + BOARD_X) + OUTLET.height + 250
+  check('câble d’alimentation : 5 m suffisent', cable < 4700, `${(cable / 1000).toFixed(2)} m au plus loin`)
+}
 
 // ---- 3. trajet ----
 const a = MACHINE.acceleration
@@ -62,12 +83,13 @@ check('durée : un point au milieu d’une droite ne ralentit pas', near(split, 
 const corner = durations([[0, 0], [500, 0], [500, 500]], 100).reduce((n, v) => n + v, 0)
 check('durée : un angle droit ralentit', corner > 10.3 && corner < 10.4, `${corner.toFixed(2)} s`)
 const square = [[500, 500], [700, 500], [700, 700], [500, 700], [500, 500]]
-const home = [l.area.x, l.area.y]
-const trip = buildPath([square, [[600, 600], [650, 600]]], home)
+const home = [l.travel.x, l.travel.y]
+const trip = buildPath([square, [[600, 600], [650, 600]]], [0, 2], home)
 check('trajet : longueur tracée et retour au départ', near(trip.ink, 850) && trip.x.at(-1) === home[0] && trip.y.at(-1) === home[1], `${trip.time.at(-1).toFixed(0)} s`)
 check('trajet : le temps avance toujours', trip.time.every((t, i) => !i || t > trip.time[i - 1]))
 const mid = pathAt(trip, trip.time.at(-1) / 2)
-check('trajet : feutre sur le dessin à mi-temps', mid.x >= 500 && mid.x <= 700 && mid.y >= 500 && mid.y <= 700)
+const at = PENS[trip.pen[mid.index + 1]]
+check('trajet : feutre sur le dessin à mi-temps', mid.x + at.x >= 500 && mid.x + at.x <= 700 && mid.y + at.y >= 500 && mid.y + at.y <= 700)
 
 // ---- 4. G-code : les vrais dessins, dans les limites de la machine ----
 const config = read('../firmware/config.yaml')
@@ -76,40 +98,54 @@ const value = (name, key) => Number(axis(name).match(new RegExp(`^\\s+${key}: ([
 for (const name of ['montagne', 'monde', 'monde-gris']) {
   const d = JSON.parse(read(`../../lib/drawing/drawings/${name}.json`))
   const fit = fitDrawing(l, d.ratio)
+  const d2 = { ratio: d.ratio, strokes: d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [s[2 * i] / 10000, s[2 * i + 1] / 10000])) }
   const strokes = d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [fit.x + (s[2 * i] / 10000) * fit.width, fit.y + (s[2 * i + 1] / 10000) * fit.width]))
-  const code = writeGcode(l, strokes)
+  // les quatre feutres servent tous
+  const pens = choosePens(d2, 'bandes', COLORS)
+  const code = writeGcode(l, strokes, pens)
   const [xs, ys] = ['X', 'Y'].map((c) => [...code.matchAll(new RegExp(`${c}(-?[\\d.]+)`, 'g'))].map((m) => Number(m[1])))
   const inside = Math.min(...xs) >= 0 && Math.max(...xs) <= value('x', 'max_travel_mm') && Math.max(...ys) <= 0 && Math.min(...ys) >= -value('y', 'max_travel_mm')
   // feutre levé avant chaque déplacement, posé avant chaque trait
-  let up = true
+  const down = new Set(PENS.map((p) => p.axis)) // au départ, on ne sait pas : tous à lever
+  const used = new Set()
   const lines = code.split('\n')
   const safe = lines.every((s) => {
-    if (s === `G0 Z${PEN.lift}`) up = true
-    else if (s === 'G0 Z0') up = false
-    return s.startsWith('G0 X') ? up : s.startsWith('G1') ? !up : true
+    const servo = s.match(/^G0 ([ZABC])(\d+)$/)
+    if (servo?.[2] === String(PEN.lift)) down.delete(servo[1])
+    else if (servo) down.add(servo[1]) && used.add(servo[1])
+    return s.startsWith('G0 X') ? !down.size : s.startsWith('G1') ? down.size === 1 : true
   })
-  check(`G-code « ${name} » : dans les limites, feutre levé entre les traits`, inside && safe && !/NaN|undefined|e-/.test(code), `${Math.round(fit.width / 10)} × ${Math.round(fit.height / 10)} cm, ${lines.length} lignes`)
+  check(`G-code « ${name} » : dans les limites, un seul feutre posé à la fois, aucun entre les traits`, inside && safe && used.size === PENS.length && !/NaN|undefined|e-/.test(code), `${Math.round(fit.width / 10)} × ${Math.round(fit.height / 10)} cm, ${lines.length} lignes`)
 }
-check('zéro de la machine en haut à gauche', toMachine(l, home).every((v) => near(v, 0)))
+check('zéro de la machine en haut à gauche', PENS.every((p, i) => toMachine(l, [home[0] + p.x, home[1] + p.y], i).every((v) => near(v, 0))))
 
 // ---- 5. réglages et textes ----
 const steps = MACHINE.stepsPerTurn / MACHINE.perTurn
 check('config.yaml : pas, vitesse et accélération', ['x', 'y'].every((n) => value(n, 'steps_per_mm') === steps && value(n, 'max_rate_mm_per_min') === MACHINE.moveSpeed * 60 && value(n, 'acceleration_mm_per_sec2') === MACHINE.acceleration))
-check('config.yaml : courses du mur de 300 × 280 cm', value('x', 'max_travel_mm') === l.area.width && value('y', 'max_travel_mm') === l.area.height && value('z', 'max_travel_mm') === PEN.lift)
+check('config.yaml : courses du mur de 300 × 280 cm', value('x', 'max_travel_mm') === l.travel.width && value('y', 'max_travel_mm') === l.travel.height && PENS.every((p) => value(p.axis.toLowerCase(), 'max_travel_mm') === PEN.lift))
 check('config.yaml : virages', Number(config.match(/junction_deviation_mm: ([\d.]+)/)?.[1]) === MACHINE.junction)
 const pins = [...config.matchAll(/_pin: ((?:gpio|I2SO)\.\d+)/g)].map((m) => m[1])
 check('config.yaml : aucune broche prise deux fois', new Set(pins).size === pins.length, `${pins.length} broches`)
 const wiring = read('../docs/cablage.md')
-check('câblage : mêmes broches que config.yaml, avertissement du servo présent', ['gpio.36', 'gpio.34', 'gpio.35', 'gpio.32'].every((p) => wiring.includes(p) && pins.includes(p)) && wiring.includes('12/24 V'))
+check('câblage : mêmes broches que config.yaml, avertissement du servo présent', ['gpio.36', 'gpio.34', 'gpio.35', 'gpio.25', 'gpio.26', 'gpio.27', 'gpio.33'].every((p) => wiring.includes(p) && pins.includes(p)) && wiring.includes('12/24 V'))
 const software = read('../docs/logiciel.md')
-check('logiciel : mêmes nombres que config.yaml', software.includes(`${l.area.width} et ${l.area.height}`) && software.includes(`| \`steps_per_mm\` | ${steps} |`) && software.includes(`| ${MACHINE.drawSpeed} mm/s |`))
+check('logiciel : mêmes nombres que config.yaml', software.includes(`${l.travel.width} et ${l.travel.height}`) && software.includes(`| \`steps_per_mm\` | ${steps} |`) && software.includes(`| ${MACHINE.drawSpeed} mm/s |`))
 const shop = read('../docs/achats.md')
 const rows = [...shop.split('## Déjà là')[0].matchAll(/^\| (?!\*).*\| ([\d,]+) € \|$/gm)].map((m) => Number(m[1].replace(',', '.')))
 const sum = rows.reduce((n, v) => n + v, 0)
-check('achats : le total est juste', rows.length === 5 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
+check('achats : le total est juste', rows.length === 6 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
 const belts = beltCuts(l)
 const metres = (v) => (Math.ceil(v / 10) / 100).toLocaleString('fr-FR')
-check('achats : barres et courroies', shop.includes(`barres de 2 m | ${cutPlan(l).length} |`) && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
+for (const s of screwLots(l)) {
+  const grip = s.length - s.through
+  const [least, most] = GRIP[s.into]
+  if (grip < least || grip > most) check(`vis « ${s.use} » : ${s.size} × ${s.length}`, false, `${grip} mm de prise, il en faut ${least} à ${most}`)
+}
+check('vis : chacune prend assez, sans buter au fond', screwLots(l).every((s) => s.length - s.through >= GRIP[s.into][0] && s.length - s.through <= GRIP[s.into][1]), `${screwLots(l).reduce((n, s) => n + s.count, 0)} vis, ${screwLots(l).length} usages`)
+check('achats : tableau des vis', shop.includes('<!-- vis -->') && /8 × 40/.test(screwTable(l)) && !/undefined|NaN/.test(screwTable(l)))
+check('galets : la tête de leur vis passe sous le rail', IDLER.y - 2.75 > 10)
+check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', COLORS) === 1 && nearest('#ff0000', COLORS) === 2 && nearest('#000000', COLORS) === 0 && nearest('#00aa44', COLORS) === 3)
+check('achats : barres et courroies', shop.includes(`barres de 2 m | ${cutPlan(l).length} |`) && shop.includes(`Raccords droits pour profilé | ${joinerCount(l)} |`) && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
 const size = `${Math.round(l.area.width / 10)} × ${Math.round(l.area.height / 10)} cm`
 check('taille annoncée : la même partout', [read('../docs/calculs.md'), read('../../index.html')].every((t) => t.includes(size)), size)
 

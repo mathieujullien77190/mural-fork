@@ -54,12 +54,14 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/calc/layout.ts` | **Source des cotes** : implantation pour un mur donné, coupes, courroies. Le reste en découle |
 | `src/calc/motion.ts` | Réglages de la machine, trajet et durée |
 | `src/calc/forces.ts`, `gcode.ts`, `summary.ts` | Efforts et flexion ; fichier pour FluidNC ; tableau des mesures |
+| `src/calc/screws.ts`, `colors.ts` | Vis et chevilles (tableau de la page Achats) ; feutre de chaque trait |
 | `src/machine.ts`, `scene.ts`, `sim.ts` | Machine en 3D et fiches des pièces ; mur, caméra, trait ; page « Simulation » |
 | `firmware/config.yaml` | Réglages FluidNC, affichés dans la page « Logiciel » ; doivent suivre `MACHINE` et les cotes (`npm run check`) |
 
 - Repère du mur (mm) : x droite, y vers le bas depuis le plafond, z vers soi (0 = le mur).
 - Ce qui n'a pas été essayé en vrai doit rester annoncé comme tel dans les textes.
-- L'avertissement du servo (prise TTL, 12/24 V) vaut aussi ici.
+- L'avertissement du servo (prise TTL, 12/24 V) vaut aussi ici. Les 4 servos vont sur EXP1, avec leur propre module 5 V.
+- Quatre feutres en croix (`PENS`, `CROSS` dans `layout.ts`). `travel` : course du milieu du chariot ; `area` : zone que les quatre atteignent.
 
 - `scripts/collisions.mjs` construit la vraie machine 3D et cherche les pièces qui se traversent. Un nouveau contact voulu s'ajoute à `ALLOWED`.
 

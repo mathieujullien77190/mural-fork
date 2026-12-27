@@ -4,7 +4,7 @@ import { clock } from './format.ts'
 /** Boutons et avancement ; à poser dans la page avant `createPlayer`. */
 export const playerHtml = {
   buttons: `<div class="row"><button type="button" data-player="play">Dessiner</button><button type="button" data-player="reset">Recommencer</button>
-      <select data-player="speed" aria-label="Vitesse">${[1, 5, 20, 60, 200, 1000].map((v) => `<option value="${v}"${v === 200 ? ' selected' : ''}>${v === 1 ? 'Vraie vitesse' : `× ${v}`}</option>`).join('')}</select></div>`,
+      <select data-player="speed" aria-label="Vitesse">${[1, 5, 20, 60, 200, 1000].map((v) => `<option value="${v}"${v === 20 ? ' selected' : ''}>${v === 1 ? 'Vraie vitesse' : `× ${v}`}</option>`).join('')}</select></div>`,
   progress: '<label>Avancement <output data-player="time"></output><input data-player="progress" type="range" min="0" max="1000" value="0" /></label>',
 }
 

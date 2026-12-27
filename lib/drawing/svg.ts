@@ -1,3 +1,4 @@
+import { Color } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import type { Point } from '../path/index.ts'
 import { gridTone, hatch } from './hatch.ts'
@@ -7,14 +8,24 @@ export interface Drawing {
   strokes: Point[][]
   /** Hauteur ÷ largeur. */
   ratio: number
+  /** Couleur de chaque trait (#rrggbb), si le fichier en donne. */
+  colors?: string[]
   /** Ce que le robot ne tracera pas. */
   notes: string[]
 }
 
+/** `colors` : couleur, et combien de traits de suite la prennent. */
+export interface Packed {
+  ratio: number
+  strokes: number[][]
+  colors?: (string | number)[][]
+}
+
 /** Dessin préparé de `lib/drawing/drawings/` : coordonnées entières, 10 000 = la largeur. */
-export const unpack = (d: { ratio: number; strokes: number[][] }): Drawing => ({
+export const unpack = (d: Packed): Drawing => ({
   ratio: d.ratio,
   notes: [],
+  colors: d.colors?.flatMap(([color, n]) => Array<string>(Number(n)).fill(String(color))),
   strokes: d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i): Point => [s[2 * i] / 10000, s[2 * i + 1] / 10000])),
 })
 
@@ -58,12 +69,19 @@ export const readSvg = (text: string): Drawing => {
   // le lecteur de three.js ne connaît que l'ancienne écriture des éléments répétés (xlink:href)
   for (const use of doc.querySelectorAll('use[href]')) use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', use.getAttribute('href')!)
   const strokes: Point[][] = []
+  const colors: string[] = []
   for (const path of new SVGLoader().parse(new XMLSerializer().serializeToString(doc)).paths) {
     const style = (path.userData as { style?: { fill?: string; stroke?: string } } | undefined)?.style
     if ((style?.fill ?? 'none') === 'none' && (style?.stroke ?? 'none') === 'none') continue
+    const paint = [style?.stroke, style?.fill].find((c) => c && c !== 'none') ?? '#000'
+    // un dégradé (url) n'a pas de couleur à lui : noir
+    const color = paint.startsWith('url') ? '#000000' : `#${new Color(paint).getHexString()}`
     for (const sub of path.subPaths) {
       const pts = sub.getPoints(24).map((q): Point => [q.x, q.y])
-      if (pts.length > 1 && pts.every((q) => q.every(Number.isFinite))) strokes.push(pts)
+      if (pts.length > 1 && pts.every((q) => q.every(Number.isFinite))) {
+        strokes.push(pts)
+        colors.push(color)
+      }
     }
   }
   const notes: string[] = []
@@ -84,5 +102,5 @@ export const readSvg = (text: string): Drawing => {
   if (vw > 0 && vh > 0 && x0 >= vx - slack && y0 >= vy - slack && x1 <= vx + vw + slack && y1 <= vy + vh + slack) [x0, y0, x1, y1] = [vx, vy, vx + vw, vy + vh]
   const w = x1 - x0
   if (!(w > 0) || (y1 - y0) / w > 3) throw new Error('Dessin trop étroit : sa hauteur dépasse trois fois sa largeur.')
-  return { strokes: strokes.map((s) => s.map(([x, y]): Point => [(x - x0) / w, (y - y0) / w])), ratio: (y1 - y0) / w, notes }
+  return { strokes: strokes.map((s) => s.map(([x, y]): Point => [(x - x0) / w, (y - y0) / w])), ratio: (y1 - y0) / w, colors, notes }
 }

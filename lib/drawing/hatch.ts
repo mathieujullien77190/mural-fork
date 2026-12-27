@@ -11,13 +11,15 @@ const ORDER = [0, 4, 2, 6, 1, 5, 3, 7]
 /**
  * Rend une image par des hachures : plus c'est sombre, plus les lignes sont serrées puis croisées.
  * `pitch` : écart entre deux lignes, en part de la largeur. Les lignes vont et viennent, pour limiter les trajets à vide.
+ * `turn` : angle ajouté à toutes les couches (degrés).
  */
-export const hatch = (tone: Tone, ratio: number, pitch: number): Point[][] => {
+export const hatch = (tone: Tone, ratio: number, pitch: number, turn = 0): Point[][] => {
   const out: Point[][] = []
   const step = pitch / 3
   const shortest = pitch * 1.5
   const reach = Math.hypot(1, ratio) / 2
-  LAYERS.forEach(([degrees, from, to]) => {
+  LAYERS.forEach(([angle, from, to]) => {
+    const degrees = angle + turn
     const [c, s] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)]
     const n = Math.floor(reach / pitch)
     for (let i = -n; i <= n; i++) {

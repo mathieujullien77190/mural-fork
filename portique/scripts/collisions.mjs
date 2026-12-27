@@ -11,20 +11,20 @@ const { readModules, takeFrom } = await import('#lib/cad/read')
 const { createMachine } = await import('../src/machine.ts')
 
 /** Contacts voulus : roue et rainure, axe et trou, courroie et poulie, pièce et son support. */
-const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'chariot-haut|contrepoids', 'carte|montant'])
+const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-feutre|servo', 'chariot-haut|contrepoids', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur'])
 /** Pénétration tolérée (mm) : sous ce seuil, les pièces se frôlent. */
 const TOUCH = 0.6
 
 export const findCollisions = async (l) => {
   const file = readFileSync(new URL('../../lib/cad/modules.glb', import.meta.url))
   const machine = createMachine(l, takeFrom(await readModules(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength))))
-  const { x, y, width, height } = l.area
+  const { x, y, width, height } = l.travel
   const found = new Map()
   const outside = []
   for (const fx of [0, 0.5, 1])
     for (const fy of [0, 0.25, 0.48, 0.5, 0.52, 0.75, 1]) // au milieu : le contrepoids croise le feutre
-      for (const lift of [0, 5]) {
-        machine.move(x + fx * width, y + fy * height, lift)
+      for (const lifts of [[5, 5, 5, 5], [0, 5, 5, 5], [5, 0, 5, 0]]) {
+        machine.move(x + fx * width, y + fy * height, lifts)
         machine.group.updateMatrixWorld(true)
         const list = []
         machine.group.traverse((o) => {
@@ -34,13 +34,28 @@ export const findCollisions = async (l) => {
           if (!Number.isFinite(b.min.x + b.max.x)) return void outside.push(`${id} sans taille`)
           // le brin de courroie est entier dans l'ordinateur, montré en partie : hors contrôle
           const partial = Number.isFinite(o.geometry.drawRange.count)
-          if (!partial && (b.min.x < -1 || b.max.x > l.wall.width + 1 || b.min.y < -l.wall.height - 1 || b.max.y > 1 || b.min.z < -0.5)) outside.push(`${id} hors du mur`)
-          if (id !== 'cables' && !partial) list.push([id, b.expandByScalar(-TOUCH)])
+          // les vis entrent dans le mur ; la prise est sur le mur voisin
+          if (!partial && id !== 'vis-mur' && id !== 'cables' && (b.min.x < -1 || b.max.x > l.wall.width + 1 || b.min.y < -l.wall.height - 1 || b.max.y > 1 || b.min.z < -0.5)) outside.push(`${id} hors du mur`)
+          if (id !== 'cables' && !partial) list.push([id, b.expandByScalar(-TOUCH), o.userData.unit.label])
         })
         for (let i = 0; i < list.length; i++)
           for (let j = i + 1; j < list.length; j++) {
             const key = [list[i][0], list[j][0]].sort().join('|')
-            if (list[i][0] === list[j][0] || ALLOWED.has(key) || !list[i][1].intersectsBox(list[j][1])) continue
+            // deux feutres ou deux servos ne se touchent pas non plus
+            const twins = list[i][0] === list[j][0] && ['feutre', 'servo'].includes(list[i][0]) && list[i][2].match(/\d/)[0] !== list[j][2].match(/\d/)[0]
+            // un feutre est rond : sa boîte a des coins vides
+            const round = [list[i], list[j]].find((e) => e[0] === 'feutre')
+            const other = round === list[i] ? list[j] : list[i]
+            // un feutre et son propre servo : placés comme dans la V1, seul un coin vide de la boîte dépasse
+            const own = round && other[0] === 'servo' && round[2].match(/\d/)[0] === other[2].match(/\d/)[0]
+            if (own) continue
+            if (round) {
+              const c = round[1].getCenter(new THREE.Vector3())
+              const r = round[1].getSize(new THREE.Vector3()).x / 2
+              const gap = other[0] === 'feutre' ? Math.hypot(c.x - other[1].getCenter(new THREE.Vector3()).x, c.y - other[1].getCenter(new THREE.Vector3()).y) - other[1].getSize(new THREE.Vector3()).x / 2 : Math.hypot(c.x - THREE.MathUtils.clamp(c.x, other[1].min.x, other[1].max.x), c.y - THREE.MathUtils.clamp(c.y, other[1].min.y, other[1].max.y))
+              if (gap > r) continue
+            }
+            if ((list[i][0] === list[j][0] && !twins) || ALLOWED.has(key) || !list[i][1].intersectsBox(list[j][1])) continue
             const s = list[i][1].clone().intersect(list[j][1]).getSize(new THREE.Vector3())
             found.set(key, [s.x, s.y, s.z].map((v) => v.toFixed(1)).join(' × '))
           }

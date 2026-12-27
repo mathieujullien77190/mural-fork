@@ -51,8 +51,5 @@ export const createHidden = <K>({ box, label, show }: Options<K>) => {
       show(item, false)
       list()
     },
-    restore,
-    /** Cache à nouveau tout ce qui l'était, sur une vue refaite. */
-    reapply: () => items.forEach((item) => show(item, false)),
   }
 }

@@ -2,15 +2,12 @@
 :root { --accent: #1f5f99; }
 article h2 { font-size: 19px; margin: 28px 0 8px; }
 #free, #sim { display: grid; gap: 12px; }
-#sim h2, #list h2 { font-size: 15px; margin: 6px 0 4px; }
+#sim h2 { font-size: 15px; margin: 6px 0 4px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
 .pair input, .field select, .field input { width: 100%; }
 input[type='file'] { font: inherit; }
 aside .hint { margin: 0; }
 #card p { margin: 4px 0; }
-#list { display: flex; flex-wrap: wrap; gap: 6px; }
-#list h2 { flex-basis: 100%; }
-#list button { font-size: 13px; padding: 3px 9px; }
 article pre { background: #f1ebe1; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
 article pre code { padding: 0; background: none; }
 @media (max-width: 800px) { #stage { grid-template-columns: 1fr; grid-template-rows: 48dvh minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid var(--line); } }

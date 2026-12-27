@@ -1,14 +1,16 @@
 import { loadModules } from '#lib/cad'
-import { cm as number, createHidden, markdown as html, onParts, query as $ } from '#lib/ui'
+import { cm as number, createHidden, createPartsList, markdown as html, onParts, query as $ } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import wiring from '../docs/cablage.md?raw'
 import theory from '../docs/calculs.md?raw'
 import software from '../docs/logiciel.md?raw'
 import assembly from '../docs/montage.md?raw'
 import config from '../firmware/config.yaml?raw'
+import { COLORS } from './calc/colors.ts'
+import { screwTable } from './calc/screws.ts'
 import { summary } from './calc/summary.ts'
-import { layout, MIN_WALL, type Layout } from './calc/layout.ts'
-import { partsOf } from './machine.ts'
+import { BARS, cutPlan, joinerCount, layout, MIN_WALL, PENS, type Layout } from './calc/layout.ts'
+import { partsOf, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 import { createSim } from './sim.ts'
 
@@ -19,89 +21,116 @@ const modules = await loadModules().catch((err: unknown) => {
 })
 status.hidden = true
 const scene = createScene($('#view'), modules)
-const sim = createSim($('#sim'), $('#view'), scene)
-let wall: Layout = layout(3000, 2800)
+let colors = COLORS
+const sim = createSim($('#sim'), $('#view'), scene, () => colors)
+/** Barres courtes au départ : on voit bien comment elles s'enchaînent. */
+const FIRST_BAR = 1000
+let wall: Layout = layout(3000, 2800, FIRST_BAR)
 let page = ''
 
 // ---- déplacer la machine à la main ----
-const [sx, sy, pen] = [$<HTMLInputElement>('#x'), $<HTMLInputElement>('#y'), $<HTMLButtonElement>('#pen')]
+const [sx, sy] = [$<HTMLInputElement>('#x'), $<HTMLInputElement>('#y')]
+/** Feutre posé, ou -1 ; et celui que les réglettes placent. */
+let [down, aimed] = [-1, 0]
 const cm = (v: number) => `${number(v)} cm`
 const place = () => {
   const [x, y] = [wall.area.x + (Number(sx.value) / 1000) * wall.area.width, wall.area.y + (Number(sy.value) / 1000) * wall.area.height]
   $('#x-out').textContent = `${cm(x)} du bord gauche`
   $('#y-out').textContent = `${cm(wall.wall.height - y)} du sol`
-  scene.move(x, y, pen.getAttribute('aria-pressed') === 'true')
+  scene.move(x - PENS[aimed].x, y - PENS[aimed].y, down)
 }
 sx.addEventListener('input', place)
 sy.addEventListener('input', place)
-pen.addEventListener('click', () => {
-  const on = pen.getAttribute('aria-pressed') !== 'true'
-  pen.setAttribute('aria-pressed', String(on))
-  pen.textContent = on ? 'Lever le feutre' : 'Poser le feutre'
-  place()
+const pens = PENS.map((_, i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.textContent = `Feutre ${i + 1}`
+  b.setAttribute('aria-pressed', 'false')
+  b.addEventListener('click', () => {
+    down = down === i ? -1 : i
+    aimed = i
+    pens.forEach((p, k) => p.setAttribute('aria-pressed', String(k === down)))
+    place()
+  })
+  return b
 })
+$('#pens').append('Poser :', ...pens)
+$('#colors').append(
+  'Couleurs :',
+  ...COLORS.map((color, i) => {
+    const input = document.createElement('input')
+    input.type = 'color'
+    input.value = color
+    input.setAttribute('aria-label', `Couleur du feutre ${i + 1}`)
+    input.addEventListener('change', () => {
+      colors = colors.map((c, k) => (k === i ? input.value : c))
+      scene.setColors(colors)
+      sim.refresh()
+    })
+    return input
+  }),
+)
 
 // ---- pièces cachées une par une ----
 const tip = $('#tip')
 const hint = [...$('#card').childNodes]
-const hidden = createHidden<string>({ box: $('#hidden'), label: (id) => partsOf(wall).find((p) => p.id === id)!.label, show: scene.showPart })
-const hide = (id: string) => {
-  hidden.hide(id)
+const hidden = createHidden<Unit>({ box: $('#hidden'), label: (u) => u.label, show: scene.showUnit })
+const hide = (u: Unit) => {
+  hidden.hide(u)
   tip.hidden = true
   $('#card').replaceChildren(...hint.map((n) => n.cloneNode(true)))
 }
 
 // ---- mur ----
+const bar = $<HTMLSelectElement>('#bar')
+bar.append(...BARS.map((v) => new Option(`${number(v)} cm, bout à bout`, String(v), v === FIRST_BAR, v === FIRST_BAR)))
 const [w, h, zone] = [$<HTMLInputElement>('#wall-w'), $<HTMLInputElement>('#wall-h'), $<HTMLInputElement>('#zone')]
 const setWall = () => {
   const [width, height] = [Number(w.value) * 10, Number(h.value) * 10]
   const ok = width >= MIN_WALL.width && height >= MIN_WALL.height && width <= 10000 && height <= 5000
   $('#wall-note').className = ok ? 'hint' : 'warn'
   if (!ok) return void ($('#wall-note').textContent = 'Mur entre 100 × 120 cm et 1000 × 500 cm.')
-  wall = layout(width, height)
-  $('#wall-note').textContent = `Le feutre atteint ${cm(wall.area.width)} × ${cm(wall.area.height)}.`
+  wall = layout(width, height, Number(bar.value))
+  $('#wall-note').textContent = `Les quatre feutres atteignent ${cm(wall.area.width)} × ${cm(wall.area.height)}. ${cutPlan(wall).length} barres, ${joinerCount(wall)} raccords.`
   scene.setWall(wall)
-  hidden.reapply()
   scene.showZone(zone.checked)
   sim.setWall(wall)
   if (page !== 'simulation') place()
 }
 w.addEventListener('change', setWall)
 h.addEventListener('change', setWall)
+bar.addEventListener('change', setWall)
 zone.addEventListener('change', () => scene.showZone(zone.checked))
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => scene.aim(b.dataset.view as View)))
 
 // ---- pièces : survol, clic, liste ----
-const showPart = (id: string) => {
+const showPart = (id: string, unit?: Unit) => {
   const p = partsOf(wall).find((q) => q.id === id)
   if (!p) return
   const [title, info] = [document.createElement('strong'), document.createElement('p')]
-  title.textContent = p.label
+  title.textContent = unit?.label ?? p.label
   info.textContent = p.info
   const off = document.createElement('button')
   off.type = 'button'
   off.textContent = 'Cacher'
-  off.addEventListener('click', () => hide(id))
-  $('#card').replaceChildren(title, info, off)
+  off.addEventListener('click', () => unit && hide(unit))
+  $('#card').replaceChildren(title, info, ...(unit ? [off] : []))
 }
-$('#list').append(
-  ...partsOf(wall).map((p) => {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.textContent = p.label
-    b.addEventListener('click', () => {
-      hidden.restore(p.id)
-      scene.visit(p.id)
-      showPart(p.id)
-    })
-    return b
-  }),
-)
-onParts(scene.canvas, { tip, pick: scene.pick, name: (p) => p.label, onClick: (p, button) => (button === 2 ? hide(p.id) : showPart(p.id)) })
+const GROUPS: Part['group'][] = ['Profilés', 'Chariots', 'Moteurs et courroies', 'Électronique']
+createPartsList({
+  host: $('#list'),
+  groups: GROUPS.map((title) => ({ title, items: partsOf(wall).filter((p) => p.group === title) })),
+  show: scene.showPart,
+  onView: (id) => {
+    scene.visit(id)
+    showPart(id)
+  },
+})
+onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----
 const DOCS: Record<string, () => string> = {
-  achats: () => purchases,
+  achats: () => purchases.replace('<!-- vis -->', () => screwTable(layout(3000, 2800))),
   montage: () => assembly,
   cablage: () => wiring,
   logiciel: () => software.replace('<!-- config -->', () => `\`\`\`yaml\n${config}\`\`\``),

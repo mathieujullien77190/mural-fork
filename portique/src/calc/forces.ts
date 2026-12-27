@@ -1,5 +1,5 @@
 import { NEMA17, PULLEY } from '#lib/hardware'
-import { BAR, type Layout } from './layout.ts'
+import type { Layout } from './layout.ts'
 import { MACHINE } from './motion.ts'
 
 /** Masses estimées (kg), à peser au montage. */
@@ -9,8 +9,8 @@ export const MASS = {
   motor: 0.2,
   carriage: 0.25,
   board: 0.1,
-  /** Chariot du feutre complet, égal au contrepoids. */
-  pen: 0.35,
+  /** Chariot des quatre feutres complet, égal au contrepoids. */
+  pen: 0.5,
 } as const
 /** Part du couple de maintien qu'on garde en mouvement. */
 const MOVING = 0.5
@@ -45,6 +45,5 @@ export const forces = (l: Layout) => {
     unbalanced: MASS.pen * 9.81,
     sag,
     sway,
-    joints: 2 * Math.ceil(l.rail.length / BAR - 1) + Math.ceil(l.mast.length / BAR - 1),
   }
 }

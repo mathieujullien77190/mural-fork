@@ -3,11 +3,12 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { takeFrom, type CadMesh } from '#lib/cad'
-import type { Path } from '#lib/path'
 import { createStudio } from '#lib/three'
 import { cm } from '#lib/ui'
-import type { Layout } from './calc/layout.ts'
-import { createMachine, type Machine, type Part } from './machine.ts'
+import { COLORS } from './calc/colors.ts'
+import { CROSS, OUTLET, PEN, PENS, type Layout } from './calc/layout.ts'
+import type { GantryPath } from './calc/motion.ts'
+import { createMachine, type Machine, type Part, type Unit } from './machine.ts'
 
 export type View = 'wall' | 'pen' | 'top' | 'bottom' | 'weight'
 /** Largeur du trait de feutre (mm). */
@@ -52,9 +53,18 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   let root = new THREE.Group()
   let machine: Machine | null = null
   let layout: Layout | null = null
+  /** Ce que l'utilisateur a caché : pièces entières et éléments. Gardé quand la vue est refaite. */
+  const [hiddenParts, hiddenUnits] = [new Set<string>(), new Set<string>()]
+  const toggle = (set: Set<string>, key: string, on: boolean) => {
+    if (on) set.delete(key)
+    else set.add(key)
+    machine?.hide(hiddenParts, hiddenUnits)
+    redraw()
+  }
   let ink: LineSegments2 | null = null
   let count: number[] = []
-  let path: Path | null = null
+  let path: GantryPath | null = null
+  let colors = COLORS
   let view: View = 'wall'
   let followed: THREE.Vector3 | null = null
   let dirty = true
@@ -63,9 +73,9 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   }
   controls.addEventListener('change', redraw)
 
-  const inkLine = new LineMaterial({ color: 0x15161a, linewidth: 1.5 })
+  const inkLine = new LineMaterial({ vertexColors: true, linewidth: 1.5 })
   const zoneLine = new LineMaterial({ color: 0x1f5f99, linewidth: 2, dashed: true, dashSize: 30, gapSize: 20 })
-  const live = new LineSegments2(new LineSegmentsGeometry().setPositions([0, 0, 0, 0, 0, 0]), inkLine)
+  const live = new LineSegments2(new LineSegmentsGeometry().setPositions([0, 0, 0, 0, 0, 0]).setColors([0, 0, 0, 0, 0, 0]), inkLine)
   live.frustumCulled = false
 
   const setWall = (l: Layout) => {
@@ -85,9 +95,14 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     wall.position.set(w / 2, -h / 2, -50)
     const floor = new THREE.Mesh(new THREE.BoxGeometry(w + 1600, 40, 1800), new THREE.MeshStandardMaterial({ color: 0xb08a5e, roughness: 0.75 }))
     floor.position.set(w / 2, -h - 20, 800)
-    for (const m of [wall, floor]) m.receiveShadow = true
-    root.add(wall, floor)
+    // un bout du mur voisin, plus sombre, pour la prise : hors de la zone dessinée
+    const next = new THREE.Mesh(new THREE.BoxGeometry(2 * OUTLET.x, h, 100), new THREE.MeshStandardMaterial({ color: 0xd3cdc2, roughness: 0.95 }))
+    next.position.set(w + OUTLET.x, -h / 2, -50.5)
+    for (const m of [wall, next, floor]) m.receiveShadow = true
+    root.add(wall, next, floor)
     machine = createMachine(l, take)
+    machine.hide(hiddenParts, hiddenUnits)
+    machine.paint(colors)
     root.add(machine.group)
     const { x, y, width: aw, height: ah } = l.area
     const zone = new LineSegments2(new LineSegmentsGeometry().setPositions([x, -y, 1, x + aw, -y, 1, x + aw, -y, 1, x + aw, -y - ah, 1, x + aw, -y - ah, 1, x, -y - ah, 1, x, -y - ah, 1, x, -y, 1]), zoneLine)
@@ -104,12 +119,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     sun.position.set(-w * 0.25, h * 0.75, 2600)
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 200, far: 6000 })
     sun.shadow.camera.updateProjectionMatrix()
-    machine.move(x, y, 5)
+    machine.move(l.travel.x, l.travel.y, PENS.map(() => PEN.lift))
     aim(view)
   }
 
   /** Le dessin à tracer, ou rien. */
-  const setPath = (p: Path | null) => {
+  const setPath = (p: GantryPath | null) => {
     if (ink) {
       root.remove(ink)
       ink.geometry.dispose()
@@ -120,31 +135,41 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     redraw()
     if (!p) return
     const pos: number[] = []
+    const tint: number[] = []
+    const rgb = colors.map((c) => new THREE.Color(c).toArray())
     count = [0]
     for (let i = 1; i < p.x.length; i++) {
-      if (p.down[i]) pos.push(p.x[i - 1], -p.y[i - 1], 0.8, p.x[i], -p.y[i], 0.8)
+      if (p.down[i]) {
+        const { x: dx, y: dy } = PENS[p.pen[i]]
+        pos.push(p.x[i - 1] + dx, -p.y[i - 1] - dy, 0.8, p.x[i] + dx, -p.y[i] - dy, 0.8)
+        tint.push(...rgb[p.pen[i]], ...rgb[p.pen[i]])
+      }
       count.push(pos.length / 6)
     }
     if (!pos.length) return
-    ink = new LineSegments2(new LineSegmentsGeometry().setPositions(pos), inkLine)
+    ink = new LineSegments2(new LineSegmentsGeometry().setPositions(pos).setColors(tint), inkLine)
     ink.frustumCulled = false
     ink.visible = false
     root.add(ink)
   }
 
-  /** Place le feutre ; `index` : dernier point atteint du trajet. */
-  const move = (x: number, y: number, down: boolean, index = -1) => {
-    machine?.move(x, y, down ? 0 : 5)
+  /** Place le chariot des feutres ; `pen` : celui qui est posé, ou -1 ; `index` : dernier point atteint du trajet. */
+  const move = (x: number, y: number, pen: number, index = -1) => {
+    machine?.move(x, y, PENS.map((_, i) => (i === pen ? 0 : PEN.lift)))
     if (ink && index >= 0) {
       ink.geometry.instanceCount = count[index]
       ink.visible = count[index] > 0
     }
-    live.visible = Boolean(path && down && index >= 0)
+    live.visible = Boolean(path && pen >= 0 && index >= 0)
     if (path && live.visible) {
+      const { x: dx, y: dy } = PENS[pen]
+      const c = new THREE.Color(colors[pen])
+      for (const name of ['instanceColorStart', 'instanceColorEnd']) (live.geometry.attributes[name] as THREE.InterleavedBufferAttribute).setXYZ(0, c.r, c.g, c.b)
+      ;(live.geometry.attributes.instanceColorStart as THREE.InterleavedBufferAttribute).data.needsUpdate = true
       const start = live.geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute
-      start.setXYZ(0, path.x[index], -path.y[index], 0.8)
+      start.setXYZ(0, path.x[index] + dx, -path.y[index] - dy, 0.8)
       const end = live.geometry.attributes.instanceEnd as THREE.InterleavedBufferAttribute
-      end.setXYZ(0, x, -y, 0.8)
+      end.setXYZ(0, x + dx, -y - dy, 0.8)
       start.data.needsUpdate = true
     }
     redraw()
@@ -153,7 +178,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const anchor = (): THREE.Vector3 | null => {
     if (!machine || !layout || view === 'wall') return null
     const v = new THREE.Vector3()
-    if (view === 'pen') return machine.pen.getWorldPosition(v)
+    if (view === 'pen') return machine.pen.localToWorld(v.set(CROSS.x, 0, 70))
     if (view === 'weight') return machine.weight.getWorldPosition(v)
     machine.carriage.getWorldPosition(v)
     v.y -= view === 'top' ? layout.rail.top : layout.rail.bottom
@@ -173,7 +198,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     if (followed) return look(followed, 420, new THREE.Vector3(0.75, 0.35, 1))
     if (!layout) return
     const { width: w, height: h } = layout.wall
-    const wide = Math.max(h + 420, (w + 260) / Math.max(1, camera.aspect))
+    const wide = Math.max(h + 420, (w + 4 * OUTLET.x + 160) / Math.max(1, camera.aspect))
     look(new THREE.Vector3(0, 40, 0), camera.aspect < 1 ? w + 260 : wide, new THREE.Vector3(0.12, 0.05, 1))
   }
   /** Va voir une pièce de près. */
@@ -187,14 +212,13 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   }
 
   const ray = new THREE.Raycaster()
-  const pick = (e: MouseEvent): Part | null => {
+  const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
     if (!machine) return null
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
     // le lancer de rayon ignore `visible` : ce qui est caché laisse voir derrière
-    const shown = (o: THREE.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
-    const hit = ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
-    return (hit?.object.userData.part as Part | undefined) ?? null
+    const hit = ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && h.object.visible)
+    return hit ? { part: hit.object.userData.part as Part, unit: hit.object.userData.unit as Unit } : null
   }
 
   const resize = () => {
@@ -243,8 +267,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     aim,
     visit,
     pick,
-    showPart: (id: string, on: boolean) => {
-      machine?.show(id, on)
+    showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),
+    showUnit: (u: Unit, on: boolean) => toggle(hiddenUnits, u.key, on),
+    /** Couleurs des quatre feutres ; le trajet doit être reposé ensuite. */
+    setColors: (list: string[]) => {
+      colors = list
+      machine?.paint(list)
       redraw()
     },
     showZone: (on: boolean) => {

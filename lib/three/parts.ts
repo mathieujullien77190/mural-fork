@@ -105,14 +105,15 @@ export const driver = (x0: number): THREE.Group => {
 }
 
 /** Feutre large, pointe sur le mur : diamètre pris égal à l'alésage du tube, longueur approchée. */
-export const marker = (): THREE.Group => {
+export const marker = (color: THREE.ColorRepresentation = 0x141416, thumb = true): THREE.Group => {
   const g = new THREE.Group()
   const [x, z] = [0, -42.72]
   const white = new THREE.MeshPhysicalMaterial({ color: 0xf4f3ef, roughness: 0.32, clearcoat: 0.4 })
-  const black = new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.38, clearcoat: 0.4 })
-  const felt = new THREE.MeshStandardMaterial({ color: 0x101012, roughness: 0.95 })
+  const black = new THREE.MeshPhysicalMaterial({ name: 'encre', color, roughness: 0.38, clearcoat: 0.4 })
+  const felt = new THREE.MeshStandardMaterial({ name: 'encre', color, roughness: 0.95 })
   g.add(cylinder(0.8, 2.6, 5, x, 0, z, felt), cylinder(4.2, 4.2, 9, x, 5, z, white), cylinder(4.2, 8.2, 6, x, 14, z, white), cylinder(8.2, 8.2, 84, x, 20, z, white))
-  g.add(cylinder(8.25, 8.25, 2, x, 62, z, black), cylinder(8.25, 8.25, 2, x, 92, z, black), cylinder(8.2, 7.2, 10, x, 104, z, black), thumbScrew(x, 46.5, z - 8.2))
+  g.add(cylinder(8.25, 8.25, 2, x, 62, z, black), cylinder(8.25, 8.25, 2, x, 92, z, black), cylinder(8.2, 7.2, 10, x, 104, z, black))
+  if (thumb) g.add(thumbScrew(x, 46.5, z - 8.2))
   return g
 }
 

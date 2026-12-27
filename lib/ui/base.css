@@ -48,3 +48,6 @@ header .home:hover { color: var(--accent); }
 #hidden h2 { font-size: 14px; margin: 14px 0 2px; display: flex; justify-content: space-between; align-items: center; }
 #hidden button { font-size: 13px; padding: 2px 8px; }
 .hidden-item { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 3px 0; }
+#list h2 { font-size: 14px; margin: 14px 0 2px; display: flex; justify-content: space-between; align-items: center; }
+#list h2 button { font-size: 13px; padding: 2px 8px; }
+.item button { margin-left: auto; font-size: 13px; padding: 1px 8px; }
