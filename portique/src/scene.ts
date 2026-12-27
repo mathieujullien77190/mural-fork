@@ -241,7 +241,9 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   let tick: (seconds: number) => void = () => {}
   let last = performance.now()
   renderer.setAnimationLoop((now: number) => {
-    const seconds = Math.min(0.1, (now - last) / 1000)
+    // image lente : son temps compte en entier, sinon la lecture prend du retard. Au-delà d'une seconde, l'onglet était caché : on reprend où on en était
+    const passed = Math.max(0, now - last) / 1000
+    const seconds = passed > 1 ? 0 : passed
     last = now
     if (!host.clientWidth) return
     tick(seconds)

@@ -170,7 +170,8 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       if (!(c instanceof THREE.Mesh)) return
       c.userData.part = parts.get(id)
       c.userData.unit = own
-      c.castShadow = !c.userData.print
+      // dents des courroies et filets des vis : beaucoup de triangles pour une ombre qui ne se voit pas
+      c.castShadow = !c.userData.print && !['courroies', 'courroie-feutre', 'vis-mur'].includes(id)
       c.receiveShadow = true
       meshes.push({ mesh: c, part: id, unit: own.key })
     })

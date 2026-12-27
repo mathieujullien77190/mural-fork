@@ -170,6 +170,12 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
 }
 check('galets : la tête de leur vis passe sous le rail', IDLER.y - 2.75 > 10)
 check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', COLORS) === 1 && nearest('#ff0000', COLORS) === 2 && nearest('#000000', COLORS) === 0 && nearest('#00aa44', COLORS) === 3)
+{
+  // feutre rouge passé en jaune : ses traits le suivent, ils ne passent pas au noir
+  const drawing = { ratio: 1, notes: [], strokes: COLORS.map(() => [[0, 0], [1, 1]]), colors: COLORS }
+  const pens = COLORS.map((c, i) => (i === 2 ? '#ffff00' : c))
+  check('couleurs : un feutre qui change de couleur garde ses traits', choosePens(drawing, 'dessin', pens).join() === '0,1,2,3')
+}
 check('achats : barres et courroies', shop.includes(`| ${orderOf(l).map(([v, n]) => `${n} × ${v} mm`).join(' et ')} |`) && joinerCount(l) === 0 && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
 const size = `${Math.round(l.area.width / 10)} × ${Math.round(l.area.height / 10)} cm`
 check('taille annoncée : la même partout', [read('../docs/calculs.md'), read('../../index.html')].every((t) => t.includes(size)), size)

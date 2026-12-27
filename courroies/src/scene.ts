@@ -357,7 +357,9 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
       place()
       look()
     }
-    const seconds = Math.min(0.1, Math.max(0, now - before) / 1000) // onglet resté caché : on reprend où on en était
+    // image lente : son temps compte en entier, sinon la lecture prend du retard. Au-delà d'une seconde, l'onglet était caché : on reprend où on en était
+    const passed = Math.max(0, now - before) / 1000
+    const seconds = passed > 1 ? 0 : passed
     tick(seconds)
     runTests(seconds)
     before = now

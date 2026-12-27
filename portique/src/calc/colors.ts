@@ -13,10 +13,16 @@ export const nearest = (color: string, pens: string[]): number => {
   return far.indexOf(Math.min(...far))
 }
 
+/** Le feutre d'une couleur du dessin. Couleur de départ d'un feutre : elle désigne ce feutre, même s'il a changé de couleur depuis. */
+const penOf = (color: string, pens: string[]): number => {
+  const own = COLORS.indexOf(color.toLowerCase())
+  return own >= 0 ? own : nearest(color, pens)
+}
+
 /** Le feutre de chaque trait. */
 export const choosePens = (d: Drawing, mode: Mode, pens: string[]): number[] =>
   d.strokes.map((s, i) => {
-    if (mode === 'dessin') return d.colors ? nearest(d.colors[i], pens) : 0
+    if (mode === 'dessin') return d.colors ? penOf(d.colors[i], pens) : 0
     if (mode !== 'bandes') return Number(mode)
     const middle = s.reduce((n, p) => n + p[1], 0) / s.length
     return Math.min(pens.length - 1, Math.max(0, Math.floor((middle / d.ratio) * pens.length)))
