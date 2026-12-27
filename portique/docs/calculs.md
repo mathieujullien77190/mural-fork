@@ -30,7 +30,7 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 
 - **Poids** : le profilé est compté à 0,8 kg par mètre, le poids donné par le vendeur. Le reste est estimé.
 - **Moteurs** : même couple que pour la V1. On ne compte que la moitié en mouvement, et 6 N de frottement supposé.
-- **Flexion** : le montant est calculé d'un seul morceau. Avec des barres courtes, chaque joint le rend plus souple : d'où une plaque de bois de 9 mm derrière.
+- **Flexion** : le montant est calculé d'un seul morceau. Raideur du profilé prise sur les fiches de profilés du même poids ([TNUTZ](https://www.tnutz.com/product/exm-2040/), [80/20](https://8020.net/20-2040.html)) : 1,2 cm⁴ dans le sens mince, 4,5 cm⁴ dans le sens large. Avec des barres courtes, chaque joint le rend plus souple : d'où une plaque de bois de 9 mm derrière.
 - **Durée d'un dessin** : accélérations et virages compris, comme les calcule FluidNC.
 
 ## Le poids
@@ -41,18 +41,21 @@ Tout le poids arrive donc sur les vis du rail du haut. Le calcul prend le pire c
 
 ## Aller plus vite ?
 
-Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 480 m de trait) :
+Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 510 m de trait). Rien n'a été essayé en vrai :
 
-| Trait | Feutre levé | Accélération | Durée | Montant courbé au démarrage |
-|---|---|---|---|---|
-| **100 mm/s** | **200 mm/s** | **500 mm/s²** | **3 h 10** | **1,0 mm** |
-| 200 mm/s | 400 mm/s | 500 mm/s² | 2 h 40 | 1,0 mm |
-| 200 mm/s | 400 mm/s | 1000 mm/s² | 2 h 20 | 2,0 mm |
-| 200 mm/s | 400 mm/s | 2000 mm/s² | 2 h 05 | 4,0 mm |
+| Trait | Feutre levé | Accélération | Lever du feutre | Durée | Montant courbé au démarrage |
+|---|---|---|---|---|---|
+| **100 mm/s** | **200 mm/s** | **500 mm/s²** | **0,35 s** | **3 h 15** | **0,1 mm** |
+| 100 mm/s | 200 mm/s | 500 mm/s² | 0,15 s | 2 h 40 | 0,1 mm |
+| 200 mm/s | 400 mm/s | 500 mm/s² | 0,35 s | 2 h 45 | 0,1 mm |
+| 200 mm/s | 400 mm/s | 2000 mm/s² | 0,35 s | 2 h 05 | 0,5 mm |
+| 200 mm/s | 400 mm/s | 2000 mm/s² | 0,15 s | 1 h 35 | 0,5 mm |
 
-- **De plus gros moteurs n'apportent presque rien.** Ceux du montant sont au quart de leur force. C'est le montant qui plie : plus on accélère, plus le trait tremble.
-- **Lever et poser le feutre** prend environ 1 h sur ce dessin : 5 000 traits, deux fois 0,35 s. Des servos plus vifs, ou un dessin avec moins de traits, font gagner autant que de doubler les vitesses.
-- À 400 mm/s, le couple des moteurs baisse, et le feutre peut manquer d'encre : à essayer, pas à supposer.
+- **Lever moins haut** : le feutre monte de 5 mm. Avec 2 mm, le servo a moins de chemin. Il faut un mur bien plat.
+- **Le moteur des feutres est le premier à la peine** : 64 % de sa force, dont plus d'un tiers pour la cordelette qui frotte. Avec une poulie sur roulement, il tomberait à 39 %.
+- **Les moteurs du montant** ont de la marge : 24 %, et 44 % à 2000 mm/s².
+- **À 400 mm/s**, le couple des moteurs baisse, et ce calcul n'en tient pas compte. C'est là que des moteurs plus forts pourraient servir.
+- Le jeu des roues et l'élasticité des courroies ne sont pas comptés : c'est eux qui feront trembler le trait en premier.
 
 ## Les vraies inconnues
 

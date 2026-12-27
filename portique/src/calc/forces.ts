@@ -20,9 +20,12 @@ const SLIDE = 0.2
 const FRICTION = 6
 /** Appui du feutre sur le mur (N). */
 const PUSH = 1
-/** Alu (N/mm²) et raideur du profilé 20 × 40 (mm⁴), dans son sens faible : valeur basse. */
+/** Alu (N/mm²), et inertie du profilé 20 × 40 (mm⁴) d'après les fiches de profilés du même poids (1,2 et 4,5 cm⁴). */
 const YOUNG = 69000
-const INERTIA = 6000
+/** Sens mince, 20 mm : le montant poussé vers soi ou vers le mur. */
+const THIN = 12000
+/** Sens large, 40 mm : le montant qui part de côté, le rail qui porte. */
+const WIDE = 45000
 /** Diamètre au fond du filet d'une vis de 3 mm : supposé. */
 const CORE = 2
 
@@ -35,10 +38,10 @@ export const forces = (l: Layout) => {
   // demi-tour sur une pièce fixe : un brin tire plus que l'autre
   const cord = MASS.pen * 9.81 * (Math.exp(SLIDE * Math.PI) - 1)
   const span = l.rail.bottom - l.rail.top
-  const sag = (PUSH * span ** 3) / (48 * YOUNG * INERTIA)
+  const sag = (PUSH * span ** 3) / (48 * YOUNG * THIN)
   // au démarrage : le montant se courbe sous son propre élan et celui du feutre
   const line = (MASS.barPerMetre * a) / 1000
-  const sway = (5 * line * span ** 4) / (384 * YOUNG * INERTIA) + (2 * MASS.pen * a * span ** 3) / (48 * YOUNG * INERTIA)
+  const sway = (5 * line * span ** 4) / (384 * YOUNG * WIDE) + (2 * MASS.pen * a * span ** 3) / (48 * YOUNG * WIDE)
   // au pire, une seule vis porte tout ce qui roule, et son bout de rail ; elle plie dans le vide de la rainure arrière
   const screw = moving + (MASS.barPerMetre * HOLE.every) / 1000
   return {
@@ -46,7 +49,7 @@ export const forces = (l: Layout) => {
     screw,
     stress: ((screw * 9.81 * HOLE.floor) / 2 / ((Math.PI * CORE ** 3) / 32)),
     /** Rail courbé entre deux vis, au passage du montant (mm). */
-    dip: (screw * 9.81 * HOLE.every ** 3) / (48 * YOUNG * INERTIA),
+    dip: (screw * 9.81 * HOLE.every ** 3) / (48 * YOUNG * WIDE),
     moving,
     /** Ce que les vis du rail du haut portent, rail compris. */
     hung: moving + (MASS.barPerMetre * l.rail.length) / 1000,
