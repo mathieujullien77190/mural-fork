@@ -43,6 +43,16 @@ export const WEIGHT = { x: -88, z: 82, radius: 12.5, length: 80 } as const
 export const LEAD = { z: 62, top: 15, bottom: 34 } as const
 /** Pièce ronde et fixe où glisse la cordelette, portée par le chariot du haut : rayon au fond de la gorge, et des joues. Un brin tombe sur le chariot du feutre, l'autre au milieu du contrepoids. */
 export const SHEAVE = { x: -71.5, radius: 16.5, flange: 19.5, y: 60, depth: 9 } as const
+/**
+ * Prises de la carte, relevées sur sa CAO : [x, y] depuis son milieu (mm, y vers le bas). Moteurs : 2B, 2A, 1A, 1B de gauche à droite.
+ * `contacts` : la broche du signal, puis la masse juste au-dessus. `servo` : TTL S, puis 5 V et masse de la prise Probe. Jamais TTL V : 12/24 V.
+ */
+export const SOCKETS = {
+  motors: { X: -34.25, Y1: -20.7, Z: 6.4, y: -30.7, step: 2.5 },
+  contacts: { Z: 28.95, Y: 35.2, X: 41.45, signal: -18.9, ground: -21.4 },
+  servo: [[28.65, -29.6], [22.7, -23.9], [22.7, -21.4]],
+  power: [-25.3, 37.2],
+} as const
 /** Milieu de la carte, à droite du montant. */
 export const BOARD_X = 70
 

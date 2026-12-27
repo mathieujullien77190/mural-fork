@@ -4,7 +4,7 @@ import { BOARD, PULLEY } from '#lib/hardware'
 import { beltStrip, beltVertices, boardPrint, driver, marker, material, outward, pulley, RUBBER, woodMaterials } from '#lib/three'
 import { nb } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
+import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SOCKETS, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
 
 /** Ce qu'on peut cliquer : un nom et une fiche. */
 export interface Part {
@@ -35,12 +35,12 @@ export const partsOf = (l: Layout): Part[] => ([
   { id: 'courroie-feutre', group: 'Moteurs et courroies', label: 'Courroie du feutre', info: `GT2 de 6 mm en boucle le long du montant, ${nb(beltCuts(l).mast)} mm. Le chariot du feutre est pincé sur un seul des deux brins.` },
   { id: 'feutre', group: 'Chariots', label: 'Feutre', info: 'Un seul, changé à la main à chaque couleur : la machine s’arrête et attend. Il sort par l’avant ; ses anneaux de bois restent en place. Deux petits groupes d’anneaux coulissent dans les planches, reliés par la crémaillère debout. Un élastique le pousse vers le mur, pour suivre les bosses.' },
   { id: 'pignons', group: 'Chariots', label: 'Pignon et crémaillère', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère. Debout, elle est crantée dans deux anneaux à patte, qui servent aussi de butées. Course de 5 mm.' },
-  { id: 'servo', group: 'Électronique', label: 'Servo', info: 'Il lève et pose le feutre. Signal sur la prise EXP1, 5 V sur la prise Probe. Jamais sur la broche V de la prise TTL : elle sort du 12/24 V.' },
+  { id: 'servo', group: 'Électronique', label: 'Servo', info: 'Il lève et pose le feutre. Branché comme sur la V1 : signal sur la broche S de la prise TTL, 5 V sur la prise Probe. Jamais le fil rouge sur la broche V de la prise TTL : elle sort du 12/24 V.' },
   { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 300 g : le poids du chariot du feutre. Il monte quand le feutre descend : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
   { id: 'renvoi', group: 'Chariots', label: 'Pièce ronde et cordelette', info: `Pièce ronde en bois, fixe et sans axe : trois disques collés, emboîtés sur le bras. La cordelette glisse dans sa gorge, bien poncée et cirée. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot du feutre, l’autre sur le contrepoids.` },
   { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Elle voyage avec le montant.' },
-  { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Tout passe devant : les câbles du moteur du haut et du servo montent, tendus entre deux bras, devant le feutre. Celui du servo pend ensuite à une potence.' },
-  { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois : un par rail, à gauche, et un en haut du montant. La machine y trouve son zéro, et y redresse le montant.' },
+  { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Chaque câble va d’une prise de la carte à sa pièce. Tout passe devant : ceux du haut montent, tendus entre deux bras, devant le feutre. Celui du servo pend ensuite à une potence.' },
+  { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois, tous portés par la machine : un sur chaque chariot des rails, qui touche une butée au bout gauche du rail, et un en haut du montant. La machine y trouve son zéro, et y redresse le montant.' },
 ] satisfies Part[]).filter(({ id }) => (id !== 'raccords' || joinerCount(l) > 0) && (id !== 'eclisse' || lengths(l).mast.length > 1))
 
 const wood = woodMaterials()
@@ -95,6 +95,9 @@ const BELT_Y = IDLER.y + IDLER.r + IDLER.gap
 const R = PULLEY.radius
 /** Repères de la CAO : axe et face du moteur, milieu du roulement, milieu de la carte et du servo. */
 const CAD = { motor: [-44.75, 54, -42.72], bearing: [-44.8, 41, -31.9], board: [0, 6, 30.8], servo: [22, 15.5, -23.7], pen: -42.72 } as const
+
+/** Contacts des rails : hauteur sous l'axe du rail. */
+const CONTACT_Y = 24.5
 
 /** Planche avant du porte-feutre (z). */
 export const GUIDE = 100
@@ -292,7 +295,8 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     put(carriage, id, 'Plaque', plank(CARRIAGE.width, CARRIAGE.height, 6, [[MOTOR.x, 0, PULLEY.hubRadius + 1.5]]), 0, y, between(Z.plateX))
     wheels(carriage, id, [[-55, -30], [55, -30], [-55, 30], [55, 30]], y, between(Z.rail), Z.plateX[1], 40)
     put(carriage, id, 'Cale du moteur', plank(MOTOR.size, MOTOR.size, MOTOR.front - Z.plateX[1], [[0, 0, 11.2]]), MOTOR.x, y, (MOTOR.front + Z.plateX[1]) / 2)
-    put(carriage, motorId, 'Moteur', motor(), MOTOR.x, y, MOTOR.front)
+    // celui du haut a sa prise vers le plafond : son câble arrive de là
+    put(carriage, motorId, 'Moteur', new THREE.Group().add(motor()), MOTOR.x, y, MOTOR.front).rotation.z = motorId === 'moteur-haut' ? Math.PI : 0
     put(carriage, motorId, 'Poulie', gear(), MOTOR.x, y, between(Z.beltX))
     const r = IDLER.r + IDLER.gap
     for (const s of [-1, 1]) put(carriage, id, 'Galet', idler(), MOTOR.x + s * IDLER.x, y + IDLER.y, between(Z.beltX))
@@ -306,11 +310,15 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       const mesh = put(group, 'courroies', 'Brin', new THREE.Mesh(geometry, RUBBER), side < 0 ? first : last, y + BELT_Y, between(Z.beltX))
       mesh.scale.x = -side
       strips.push({ side, geometry })
-      put(group, 'courroies', 'Attache', plank(16, 20, 12), side < 0 ? first : last, y + BELT_Y - 4, 26)
+      // à gauche, elle descend sous le rail : c'est la butée du contact
+      const [from, to] = [BELT_Y - 14, side < 0 ? 28 : BELT_Y + 6]
+      put(group, 'courroies', side < 0 ? 'Attache et butée' : 'Attache', plank(16, to - from, 12), side < 0 ? first : last, y + (from + to) / 2, 26)
     }
-    unit('contacts', 'Contact', () => {
-      put(group, 'contacts', '', box(10, 20, 8, MAT.black), l.rail.x + 28, y - 12, 26)
-      put(group, 'contacts', '', box(1, 16, 5, MAT.steel), l.rail.x + 35, y - 12, 26)
+    // contact vissé sur le chariot ; sa lame touche la butée en bout de course
+    unit('contacts', id === 'chariot-haut' ? 'Contact du haut' : 'Contact du bas', () => {
+      put(carriage, 'contacts', '', box(20, 6, 10, MAT.black), -80, y + CONTACT_Y, 42)
+      put(carriage, 'contacts', '', box(9, 5, 0.6, MAT.steel), -94.3, y + CONTACT_Y, 38)
+      put(carriage, 'contacts', '', box(0.6, 5, 14, MAT.steel), -99.1, y + CONTACT_Y, 31)
     })
   }
 
@@ -463,7 +471,51 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const curve = new RoundedLine(way, bend)
     return new THREE.TubeGeometry(curve, curve.pts.length - 1, r, 12)
   }
-  const power = put(group, 'cables', 'Câble d’alimentation', new THREE.Mesh(new THREE.BufferGeometry(), MAT.black))
+  /** Gaine d'un câble ; `cable` : son nom, le même pour ses morceaux. Le contrôle des contacts s'en sert. */
+  const sheath = (parent: THREE.Object3D, cable: string, r: number, way: number[][], bend = 14) => {
+    const m = put(parent, 'cables', '', new THREE.Mesh(way.length ? tube(way, r, bend) : new THREE.BufferGeometry(), MAT.black))
+    m.userData.cable = { name: cable, radius: r }
+    return m
+  }
+  /** Fils qui sortent de la gaine en `end` et vont chacun à sa broche ; `out` : de quel côté ils quittent la prise. */
+  const strands = (parent: THREE.Object3D, matters: readonly string[], pins: number[][], end: number[], out: number[]) =>
+    pins.forEach((pin, i) => put(parent, 'cables', '', new THREE.Mesh(tube([pin, pin.map((v, k) => v + out[k]), end], 0.6, 5), material(matters[i]))))
+  /** Fiche. */
+  const fitPlug = (parent: THREE.Object3D, w: number, h: number, d: number, matter: string, x: number, y: number, z: number) => put(parent, 'cables', '', box(w, h, d, material(matter)), x, y, z)
+  const COILS = ['plastique-noir', 'fil-vert', 'fil-rouge', 'fil-bleu']
+  const PAIR = ['fil-bleu', 'plastique-noir']
+  const SERVO = ['fil-orange', 'fil-rouge', 'fil-brun']
+  /** Du circuit au dessus d'une fiche, et au départ de la gaine (z). */
+  const [PLUG_Z, GRIP_Z] = [boardZ + 11.5, boardZ + 26]
+  /** Fiche d'un moteur sur la carte ; rend le départ de la gaine. */
+  const motorPlug = (socket: 'X' | 'Y1' | 'Z') => {
+    const { y, step, [socket]: x0 } = SOCKETS.motors
+    const [x, py] = [BOARD_X + x0 + 1.5 * step, boardY + y]
+    fitPlug(carriage, 10.2, 4.4, 8.5, 'plastique-blanc', x, py, PLUG_Z - 4.25)
+    strands(carriage, COILS, [0, 1, 2, 3].map((i) => [BOARD_X + x0 + i * step, py, PLUG_Z - 0.3]), [x, py, GRIP_Z], [0, 0, 5])
+    return [x, py, GRIP_Z]
+  }
+  /** Prise d'un moteur, `side` : 1 vers le sol, -1 vers le plafond ; rend le départ de la gaine. */
+  const motorEnd = (x: number, y: number, face: number, side: 1 | -1) => {
+    const z = face + 18.2
+    fitPlug(carriage, 13.6, 5, 3.6, 'plastique-blanc', x, y + side * 26.6, z)
+    const end = [x, y + side * 40, z]
+    strands(carriage, COILS, [-2, -0.7, 0.7, 2].map((k) => [x + k * 2.4, y + side * 28.5, z]), end, [0, side * 3, 0])
+    return end
+  }
+  /** Fiche d'un contact sur la carte ; rend le départ de la gaine. */
+  const contactPlug = (socket: 'X' | 'Y' | 'Z') => {
+    const x = BOARD_X + SOCKETS.contacts[socket]
+    const [signal, ground] = [boardY + SOCKETS.contacts.signal, boardY + SOCKETS.contacts.ground]
+    fitPlug(carriage, 4.4, 7.6, 8.5, 'plastique-blanc', x, ground, PLUG_Z - 4.25)
+    strands(carriage, PAIR, [[x, signal, PLUG_Z - 0.3], [x, ground, PLUG_Z - 0.3]], [x, ground, GRIP_Z], [0, 0, 5])
+    return [x, ground, GRIP_Z]
+  }
+  current = newUnit('cables', 'Câble d’alimentation → POWER')
+  const power = sheath(group, 'alimentation', 2.2, [])
+  const [jackX, jackY, jackZ] = [BOARD_X + SOCKETS.power[0], boardY + SOCKETS.power[1], boardZ + 6.7]
+  put(carriage, 'cables', '', new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 14, 28), MAT.black), jackX, jackY + 6.5, jackZ)
+  current = null
   // les deux câbles qui montent sont tendus devant tout le reste, entre un bras en bas et un en haut ; celui du servo pend ensuite à la potence
   const HANG = { x: HOLDER.x + 30, y: 44, z: 142 }
   put(carriage, 'montant', 'Potence du câble', plank(114, 20, 6), 52, 40, 60)
@@ -472,10 +524,54 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(carriage, 'montant', 'Bras de la potence', arm(), HANG.x - 3, 40)
   put(carriage, 'montant', 'Bras du haut des câbles', arm(), RISE.x, 40)
   put(carriage, 'carte', 'Bras du bas des câbles', upright3([[63.5, -10], [HANG.z, -6], [HANG.z + 4, 0], [HANG.z - 4, 5], [63.5, 10], [63.5, 7], [60.45, 7], [60.45, 2], [63.5, 2], [63.5, -2], [60.45, -2], [60.45, -7], [63.5, -7]], 6), RISE.x, RISE.low)
-  const [ma, mb] = [RISE.x - 6, RISE.x + 6]
-  put(carriage, 'cables', 'Câble du moteur du haut', new THREE.Mesh(tube([[BOARD_X - 34, boardY - 30, 84], [BOARD_X - 34, boardY - 30, 110], [ma, RISE.low - 20, HANG.z], [ma, 32, HANG.z], [ma, 26, 80], [-34, 26, 80], [-34, 94, 80], [MOTOR.x, 94, 66]], 2.5), MAT.black))
-  put(carriage, 'cables', 'Câble du servo, montée', new THREE.Mesh(tube([[BOARD_X - 20, boardY + 30, 84], [BOARD_X - 20, boardY + 30, 110], [mb, RISE.low - 20, HANG.z], [mb, 32, HANG.z], [HANG.x + 4, 32, HANG.z], [HANG.x + 4, HANG.y + 20, HANG.z]], 2), MAT.black))
-  const servo = put(carriage, 'cables', 'Câble du servo, boucle', new THREE.Mesh(new THREE.BufferGeometry(), MAT.black))
+  const foot = RISE.low
+  const Z1 = HANG.z
+  unit('cables', 'Câble du moteur du haut → X-Motor', () => {
+    const x = RISE.x - 6
+    const from = motorPlug('X')
+    const end = motorEnd(MOTOR.x, l.rail.top, MOTOR.front, -1)
+    sheath(carriage, 'moteur du haut', 2.5, [from, [from[0], from[1], 104], [x, boardY - 20, 104], [x, foot, 112], [x, foot, Z1], [x, 32, Z1], [x, 22, 80], [end[0], 22, 80], [end[0], 22, end[2]], end])
+  })
+  unit('cables', 'Câble du moteur du bas → Z-Motor', () => {
+    const from = motorPlug('Z')
+    const end = motorEnd(MOTOR.x, l.rail.bottom, MOTOR.front, 1)
+    sheath(carriage, 'moteur du bas', 2.5, [from, [from[0], from[1], 126], [from[0], boardY - 10, 126], [end[0], boardY - 10, 126], [end[0], boardY - 10, end[2]], end])
+  })
+  unit('cables', 'Câble du moteur du feutre → Y1', () => {
+    const from = motorPlug('Y1')
+    const end = motorEnd(0, l.belt.bottom, MOTOR.frontPen, 1)
+    sheath(carriage, 'moteur du feutre', 2.5, [from, [from[0], from[1], 119], [8, boardY + 30, 119], [0, end[1] + 6, 119], [0, end[1] + 6, end[2]], end])
+  })
+  unit('cables', 'Câble du contact du haut → prise X', () => {
+    const [from, y] = [contactPlug('X'), l.rail.top + CONTACT_Y]
+    strands(carriage, PAIR, [[-76, y, 47], [-84, y, 47]], [-80, y, 56], [0, 0, 3])
+    sheath(carriage, 'contact du haut', 1.2, [from, [from[0], from[1], 128], [from[0], boardY + 10, 128], [19, boardY + 46, 128], [19, boardY + 46, Z1], [19, 31, Z1], [19, 31, 73], [-58, 31, 73], [-58, y, 73], [-80, y, 73], [-80, y, 56]])
+  })
+  unit('cables', 'Câble du contact du bas → prise Z', () => {
+    const [from, y] = [contactPlug('Z'), l.rail.bottom + CONTACT_Y]
+    strands(carriage, PAIR, [[-76, y, 47], [-84, y, 47]], [-80, y, 56], [0, 0, 3])
+    sheath(carriage, 'contact du bas', 1.2, [from, [from[0], from[1], 119], [from[0], boardY - 40, 119], [-40, boardY - 40, 119], [-80, y, 90], [-80, y, 56]])
+  })
+  unit('cables', 'Câble du contact du feutre → prise Y', () => {
+    const [from, y] = [contactPlug('Y'), l.travel.y - PEN_PLATE.height / 2 - 14]
+    strands(carriage, PAIR, [[31, y, 66], [37, y, 66]], [41.2, y - 6, 71], [0, 0, 2])
+    sheath(carriage, 'contact du feutre', 1.2, [from, [from[0], from[1], 134], [41.2, boardY + 44, 134], [41.2, 31, 134], [41.2, 31, 71], [41.2, y - 6, 71]])
+  })
+  // le servo : montée tendue, boucle qui pend, puis le tour du feutre jusqu'au servo
+  current = newUnit('cables', 'Câble du servo → TTL S et Probe')
+  {
+    const x = RISE.x + 6
+    const pins = SOCKETS.servo.map(([px, py]) => [BOARD_X + px, boardY + py, boardZ + 16.5])
+    for (const [px, py] of pins) fitPlug(carriage, 2.4, 2.4, 14, 'plastique-noir', px, py, boardZ + 9.5)
+    const from = [BOARD_X + 24, boardY - 26, boardZ + 30]
+    strands(carriage, SERVO, pins, from, [0, 0, 5])
+    sheath(carriage, 'servo', 2, [from, [from[0], from[1], 112], [x, boardY + 20, 112], [x, foot, 112], [x, foot, Z1], [x, 32, Z1], [HANG.x + 4, 32, Z1], [HANG.x + 4, HANG.y + 20, Z1]])
+    const exit = [HOLDER.x - 37.7, -30.2]
+    sheath(pen, 'servo', 2, [[HOLDER.x + 10, 60, 116], [HOLDER.x + 16.5, 34, 113], [HOLDER.x + 16.5, exit[1], 113], [30, exit[1], 113], [30, exit[1], 100]])
+    strands(pen, SERVO, [1.15, 0, -1.15].map((d) => [exit[0], exit[1], HOLDER.z + d]), [30, exit[1], 100], [-3, 0, 0])
+  }
+  const servo = sheath(carriage, 'servo', 2, [])
+  current = null
   const loop = l.travel.y + l.travel.height + 140 - HANG.y
 
   /** Met la machine en place : milieu du chariot du feutre en (cx, y), et de combien le feutre est levé. */
@@ -495,14 +591,14 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       const inner = cx + MOTOR.x + side * IDLER.x
       geometry.setDrawRange(0, beltVertices(Math.max(0, side < 0 ? inner - first : last - inner)))
     }
-    const [from, to, floor] = [plugX, cx + BOARD_X - 32, l.wall.height - 22]
+    const [from, to, floor] = [plugX, cx + jackX, l.wall.height - 22]
     power.geometry.dispose()
-    power.geometry = tube([[from, plugY + 17, 34], [from, plugY + 60, 34], [from, floor, 110], [to, floor, 110], [to, boardY + 62, 73], [to, boardY + 38, 73]], 2.2, 30)
-    // boucle pendue : deux brins droits et un demi-tour en bas ; elle finit sur la planche avant, à droite du feutre
+    power.geometry = tube([[from, plugY + 17, 34], [from, plugY + 60, 34], [from, floor, 110], [to, floor, 110], [to, jackY + 27, jackZ], [to, jackY + 12, jackZ]], 2.2, 30)
+    // boucle pendue : deux brins droits et un demi-tour en bas ; elle finit à droite du feutre
     const [outer, inner, end] = [HANG.x + 4, HOLDER.x + 10, y + 85]
-    const low = (HANG.y + end + loop) / 2
+    const bottom = (HANG.y + end + loop) / 2
     servo.geometry.dispose()
-    servo.geometry = tube([[outer, HANG.y + 20, HANG.z], [outer, low, HANG.z], [inner, low, HANG.z], [inner, end, HANG.z], [inner, y + 60, 116], [HOLDER.x + 12, y + 34, 114], [HOLDER.x + 12, y + 8, 114], [HOLDER.x + 12, y + 8, GUIDE + 3]], 2, (outer - inner) / 2)
+    servo.geometry = tube([[outer, HANG.y + 20, HANG.z], [outer, bottom, HANG.z], [inner, bottom, HANG.z], [inner, end, HANG.z], [inner, y + 72, 119], [inner, y + 60, 116]], 2, (outer - inner) / 2)
   }
 
   /** Où regarder pour voir une pièce de près : son centre, et sa taille. */

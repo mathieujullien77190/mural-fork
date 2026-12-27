@@ -13,9 +13,20 @@ const { createMachine } = await import('../src/machine.ts')
 const { layout } = await import('../src/calc/layout.ts')
 
 /** Contacts voulus : roue et rainure, axe et trou, courroie et poulie, pièce et son support. */
-const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-feutre|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur'])
+const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-feutre|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur', 'chariot-haut|contacts', 'chariot-bas|contacts', 'contacts|courroies'])
 /** Pénétration tolérée (mm) : sous ce seuil, les pièces se frôlent. */
 const TOUCH = 0.6
+
+/** Axe d'un câble, un point tous les 2 mm au plus. */
+const axis = (o) => {
+  const { path } = o.geometry.parameters
+  const pts = path.pts.map((p) => p.clone().applyMatrix4(o.matrixWorld))
+  return pts.flatMap((p, i) => {
+    if (!i) return [p]
+    const n = Math.ceil(p.distanceTo(pts[i - 1]) / 2)
+    return Array.from({ length: n }, (_, k) => pts[i - 1].clone().lerp(p, (k + 1) / n))
+  })
+}
 
 export const findCollisions = async (l) => {
   const file = readFileSync(new URL('../../lib/cad/modules.glb', import.meta.url))
@@ -39,19 +50,28 @@ export const findCollisions = async (l) => {
           const partial = Number.isFinite(o.geometry.drawRange.count)
           // les vis entrent dans le mur ; la prise est sur le mur voisin
           if (!partial && id !== 'vis-mur' && id !== 'cables' && (b.min.x < -1 || b.max.x > l.wall.width + 1 || b.min.y < -l.wall.height - 1 || b.max.y > 1 || b.min.z < -0.5)) outside.push(`${id} hors du mur`)
-          if (id === 'cables' && o.userData.unit.label.startsWith('Câble')) wires.push(o)
+          if (o.userData.cable) wires.push(o)
           if (id !== 'cables' && !partial) list.push([id, b.expandByScalar(-TOUCH), o.userData.unit.label])
         })
-        // câbles : aucun point dans une pièce, sauf le moteur où il se branche ; les bras en biais ont une boîte trop grande
+        // câbles : aucun point dans une pièce, les fils nus au bout ne comptent pas, ils entrent dans les prises ; les bras en biais ont une boîte trop grande
         const v = new THREE.Vector3()
         for (const o of wires) {
           const own = new THREE.Box3().setFromObject(o, true)
-          const near = list.filter(([id, b, label]) => id !== 'moteur-haut' && !label.startsWith('Bras') && b.intersectsBox(own))
+          const near = list.filter(([id, b, label]) => !label.startsWith('Bras') && b.intersectsBox(own))
           const p = o.geometry.attributes.position
           for (let i = 0; i < p.count && near.length; i++) {
             v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)
             for (const [id, b, label] of near) if (b.containsPoint(v)) found.set(`${o.userData.unit.label} | ${id} ${label}`, `${(v.x - x - fx * width).toFixed(0)}, ${(-v.y).toFixed(0)}, ${v.z.toFixed(0)}`)
           }
+        }
+        // et aucun câble dans un autre : distance entre leurs axes, sur quelques places
+        if (fx === 0 && lift === 5 && [0, 0.5, 1].includes(fy)) {
+          const lines = wires.map((o) => ({ ...o.userData.cable, pts: axis(o) }))
+          lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => {
+            if (a.name === b.name) return
+            const near = (a.radius + b.radius) ** 2
+            for (const p of a.pts) for (const q of b.pts) if (p.distanceToSquared(q) < near) return void found.set(`câble ${a.name} | câble ${b.name}`, `${(p.x - x).toFixed(0)}, ${(-p.y).toFixed(0)}, ${p.z.toFixed(0)}`)
+          }))
         }
         for (let i = 0; i < list.length; i++)
           for (let j = i + 1; j < list.length; j++) {

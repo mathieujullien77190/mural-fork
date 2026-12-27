@@ -1,6 +1,6 @@
 # Câblage
 
-> **Danger pour le servo.** La prise **TTL** sort du **12/24 V** sur sa broche `V`. N'y branche **jamais** le servo : son signal va sur **EXP1**, son fil rouge et son fil brun sur la prise **Probe**, qui donne du 5 V.
+> **Danger pour le servo.** La prise **TTL** sort du **12/24 V** sur sa broche `V`. N'y branche **jamais** le fil rouge du servo : il va sur la prise **Probe**, qui donne du 5 V. Seul le fil orange, le signal, va sur la prise TTL, broche `S`. C'est le même branchement que la V1.
 
 | Depuis | Vers la carte | Rôle |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Contact du rail du haut | fin de course X (`gpio.36`) | Zéro du haut du montant |
 | Contact du rail du bas | fin de course Z (`gpio.34`) | Zéro du bas du montant |
 | Contact du montant | fin de course Y (`gpio.35`) | Zéro du feutre |
-| Servo, fil orange | **EXP1**, `IO25` (`gpio.25`) | Signal |
+| Servo, fil orange | **TTL**, broche `S` (`gpio.32`) | Signal |
 | Servo, fil rouge | **Probe**, broche `5V` | Alimentation 5 V |
 | Servo, fil brun | **Probe**, broche `G` | Masse |
 | Câble 20 V | **POWER** 12-24V | Alimentation |
@@ -27,7 +27,10 @@ Poussé seulement par le haut, le montant traîne du bas et penche. Avec deux mo
 
 - La carte est en bas, sur le montant : seul le câble d'alimentation traîne au sol.
 - **Tout passe devant**, rien derrière le montant ni les rails.
-- Le câble du moteur du haut monte **devant le feutre**, tendu entre deux bras de bois. Il ne bouge pas.
+- Les contacts des rails sont vissés **sur les chariots** : leurs fils suivent la machine. Chacun touche une butée au bout gauche de son rail.
+- Chaque contact prend deux fils : signal (`S`) et masse (`G`). La troisième broche reste vide.
+- Le moteur du haut a sa prise tournée vers le plafond, celui du bas vers le sol.
+- Le câble du moteur du haut monte **devant le feutre**, tendu entre deux bras de bois. Il ne bouge pas. Les fils du contact du haut et du contact du feutre montent à côté.
 - Le câble du servo a 3 fils : 5 V, masse et signal. Il monte à côté du premier, attaché aux mêmes bras, puis **pend devant**, accroché à une potence. C'est le seul qui plie sans arrêt : prends-le souple.
 - Il fait environ 6 m. Prends du 0,5 mm² pour le 5 V et la masse : plus fin, le servo manquerait de tension.
 
@@ -35,4 +38,4 @@ Poussé seulement par le haut, le montant traîne du bas et penche. Avec deux mo
 
 Les broches viennent de l'[exemple officiel pour cette carte](https://github.com/bdring/fluidnc-config-files/tree/main/official). Teste chaque contact **avant** de lancer un moteur : un contact mal lu, et le montant va cogner le bout du rail.
 
-Les broches d'**EXP1** viennent du [plan officiel de la carte V2.1](https://github.com/makerbase-mks/MKS-DLC32/tree/main/MKS-DLC32-main/hardware). C'est la prise de l'écran d'origine : elle doit être libre. Repère `IO25` avant tout branchement, et mesure au multimètre le 5 V de la prise Probe **avant** d'y mettre le servo.
+Le numéro de la broche `S` (`gpio.32`) n'a pas été essayé avec un servo dans FluidNC. Vérifie-le sur le [plan officiel de la carte V2.1](https://github.com/makerbase-mks/MKS-DLC32/tree/main/MKS-DLC32-main/hardware), et mesure au multimètre le 5 V de la prise Probe **avant** d'y mettre le servo.

@@ -144,7 +144,10 @@ check('config.yaml : virages', Number(config.match(/junction_deviation_mm: ([\d.
 const pins = [...config.matchAll(/_pin: ((?:gpio|I2SO)\.\d+)/g)].map((m) => m[1])
 check('config.yaml : aucune broche prise deux fois', new Set(pins).size === pins.length, `${pins.length} broches`)
 const wiring = read('../docs/cablage.md')
-check('câblage : mêmes broches que config.yaml, avertissement du servo présent', ['gpio.36', 'gpio.34', 'gpio.35', 'gpio.25'].every((p) => wiring.includes(p) && pins.includes(p)) && wiring.includes('12/24 V'))
+check('câblage : mêmes broches que config.yaml, avertissement du servo présent', ['gpio.36', 'gpio.34', 'gpio.35', 'gpio.32'].every((p) => wiring.includes(p) && pins.includes(p)) && wiring.includes('12/24 V'))
+const model = read('../src/machine.ts')
+const PLUGS = [['Moteur du montant, haut', 'X-Motor', 'moteur du haut → X-Motor'], ['Moteur du montant, bas', 'Z-Motor', 'moteur du bas → Z-Motor'], ['Moteur du feutre', 'Y1', 'moteur du feutre → Y1'], ['Contact du rail du haut', 'course X', 'contact du haut → prise X'], ['Contact du rail du bas', 'course Z', 'contact du bas → prise Z'], ['Contact du montant', 'course Y', 'contact du feutre → prise Y'], ['Servo, fil orange', 'TTL', 'servo → TTL S et Probe'], ['Servo, fil rouge', 'Probe', 'servo → TTL S et Probe'], ['Câble 20 V', 'POWER', 'd’alimentation → POWER']]
+check('câblage : la vue 3D branche comme le tableau', PLUGS.every(([from, to, label]) => wiring.split('\n').some((r) => r.startsWith(`| ${from} |`) && r.split('|')[2].includes(to)) && model.includes(label)))
 const software = read('../docs/logiciel.md')
 check('logiciel : mêmes nombres que config.yaml', software.includes(`${l.travel.width} et ${l.travel.height}`) && software.includes(`| \`steps_per_mm\` | ${steps} |`) && software.includes(`| ${MACHINE.drawSpeed} mm/s |`))
 const shop = read('../docs/achats.md')
