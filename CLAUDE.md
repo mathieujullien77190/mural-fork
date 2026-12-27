@@ -1,0 +1,42 @@
+# Mural en bois
+
+Robot dessinateur mural (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS DLC32) en contreplaqué de 3 mm : pièces, vue 3D, notice, calculs. La découpe se fait dans le projet voisin `../cnc`.
+
+Langue : français (interface, commentaires, docs), code en anglais. Commits : Conventional Commits en anglais, faits par l'utilisateur, jamais de co-auteur ni de mention de l'assistant.
+
+## Commandes
+
+`npm run dev` (port 5174), `npm run typecheck`, `npm run check`, `npm run build` : les trois derniers après tout changement. L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
+
+## Où est quoi
+
+| Chemin | Rôle |
+|---|---|
+| `scripts/wood.mjs` | **Source des pièces** → `wood/parts.json` (généré, ne pas modifier à la main) |
+| `scripts/export-cnc.mjs` | `wood/parts.json` sans `group` → `../cnc/models/mural.model.json`, bois seul |
+| `scripts/check.mjs` | Contrôle des calculs, des pièces, de la notice et de l'export |
+| `scripts/cad/` | `slices.py` → `slices.json` (coupes des .3mf d'origine) ; `modules.py` → `src/modules.glb` (modules tirés de la STEP). Python, à relancer seulement si la CAO change |
+| `src/calc/` | Calculs sans interface : `kinematics.ts` (équilibre, longueurs), `wood.ts` (noms, masse) |
+| `src/scene.ts` | Scène three.js : vue libre et étapes ; `parts.ts` liste ce qui se montre |
+| `src/modules.ts`, `materials.ts`, `wood.ts` | Formes redessinées, matières, planches extrudées |
+| `scripts/drawings/` | Dessins d'exemple → `src/drawings/*.json` (générés) : `landscape.mjs`, `world.mjs` (demande world-atlas, voir son en-tête) |
+| `src/calc/hatch.ts` | Gris → hachures croisées |
+| `src/wall.ts` | Page « Mon mur » |
+| `src/sim.ts`, `stage.ts`, `svg.ts` | Page « Simulation » : commandes ; clous, courroies et dessin en 3D ; lecture du SVG. Trajet et durée : `src/calc/drawing.ts` |
+| `docs/*.md` | Textes affichés dans l'app |
+
+## Règles
+
+- Repère du robot (mm) : x droite, y = hauteur depuis le mur, z vers le bas du robot (prises). Contour des pièces : u droite, v bas.
+- Jamais de jeu ajouté entre les pièces sans demande. Seule exception, demandée : 0,2 mm autour des écrous (`NUT_PLAY` dans `wood.mjs`).
+- Cotes imposées par le programme d'origine (`FIRMWARE` dans `kinematics.ts`) : entraxe des poulies 89,5 mm, poulie à 41 mm du mur, butée à 40 mm.
+- Marges du dessin (`MARGINS` dans `kinematics.ts`) : 15 % en haut et sur les côtés, choix de l'utilisateur, au lieu de 25 % et 20 %. Le programme du robot doit avoir les mêmes (`docs/logiciel.md`, `npm run check`).
+- `docs/montage.md` : un `##` par étape, suivi de `<!-- bois: groupe:0-3, …; modules: …; vis: …; cache: …; vue: iso -->`. Chaque pièce, chaque module et chaque lot de vis posés exactement une fois (`npm run check`).
+- Aucune vis dans le bois nu : chaque vis prend dans un écrou M3 prisonnier (`nutHole` dans `wood.mjs`, `NUTS` dans `screws.ts`) ou dans un moteur (`npm run check`). Pas de soudure non plus : fils Dupont.
+- Vis : `src/calc/screws.ts` (places, longueurs) ; les quantités de `docs/achats.md` doivent suivre (`npm run check`).
+- Fils : `src/calc/wires.ts` (broches du plan officiel, trajets), dessinés par `src/wires.ts` ; doit suivre le tableau de `docs/cablage.md` (`npm run check`).
+- Les noms des pièces (`nameParts`) doivent rester ceux de `numberPanels` du projet CNC : ils sont gravés.
+- Goujons (`dowel`, `dowelHole` dans `wood.mjs`) : lamelle de 3,4 mm, trou de 3 × 3 mm, comme le skill `goujon` du projet CNC, mais dans la catégorie de leur pile. Pas dans les parois du fond, le capot ni les colonnes de la plaque des moteurs : bois trop mince.
+- Crans des pièces debout (`teeth`, `toothed` dans `wood.mjs`) : règles du skill `cranter-plaques` du projet CNC, cotes nominales ; le serrage de 0,4 mm est fait par ce projet (`snugDepths`).
+- Après un changement du bois : `npm run wood`, puis `npm run export-cnc`.
+- Câblage du servo : la broche V de la prise TTL sort du 12/24 V. Ne jamais supprimer cet avertissement.

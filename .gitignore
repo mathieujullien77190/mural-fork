@@ -1,0 +1,8 @@
+node_modules
+dist
+
+# Pages et scripts Amazon personnels : jamais en ligne
+amazonPage.txt
+amazone.py
+amazoneBuy.py
+rufus_cmd.txt
