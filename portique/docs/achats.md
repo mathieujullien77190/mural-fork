@@ -36,4 +36,5 @@ Prix relevés sur Amazon le 27 décembre 2026, pour un mur de 300 × 280 cm.
 
 - **Rainure en V**, pas en T : les roues ne roulent pas dans une rainure en T. Le lot conseillé montre bien une rainure en V, mais n'a aucun avis.
 - **Raccords** : vendus pour du 20 × 20. Essaie-les dans une rainure du 20 × 40 avant de percer le mur.
+- **Axe des moteurs** : 25 mm au plus devant la face. Plus long, il toucherait le rail.
 - **Barre de 2 m** : c'est long à livrer et à rentrer. Regarde si elles sont bien droites en les faisant rouler sur le sol.

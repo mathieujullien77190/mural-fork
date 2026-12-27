@@ -4,9 +4,9 @@ Deux projets séparés, une page chacun, et un accueil (`index.html`) :
 
 - `courroies/` : **V1**, robot pendu à deux courroies (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS DLC32) en contreplaqué de 3 mm. Pièces commandées. La découpe se fait dans le projet voisin `../cnc`.
 - `portique/` : **V2**, montant qui roule entre deux rails. À l'étude, rien n'est acheté ni essayé.
-- `commun/` : seulement la lecture des dessins (SVG, photo en hachures, exemples).
+- `lib/` : bibliothèque partagée par les deux.
 
-**Séparation :** un projet n'utilise jamais un fichier de l'autre (`scripts/check-separation.mjs`). Style, 3D, calculs et textes sont propres à chacun, quitte à répéter. Un changement dans `commun/` touche les deux : contrôler les deux.
+**Séparation** (`scripts/check-separation.mjs`) : un projet n'utilise jamais un fichier de l'autre. Ce qui sert aux deux va dans `lib/`, et s'utilise par une entrée `#lib/…` (déclarée dans `package.json`, `imports`), jamais par un chemin relatif. `lib/` ne connaît aucun projet. Un changement dans `lib/` touche les deux : contrôler les deux.
 
 Langue : français (interface, commentaires, docs), code en anglais. Commits : Conventional Commits en anglais, faits par l'utilisateur, jamais de co-auteur ni de mention de l'assistant.
 
@@ -23,10 +23,10 @@ Les chemins de cette partie partent de `courroies/`.
 | `scripts/wood.mjs` | **Source des pièces** → `wood/parts.json` (généré, ne pas modifier à la main) |
 | `scripts/export-cnc.mjs` | `wood/parts.json` sans `group` → projet voisin `cnc/models/mural.model.json`, bois seul |
 | `scripts/check.mjs` | Contrôle des calculs, des pièces, de la notice et de l'export |
-| `scripts/cad/` | `slices.py` → `slices.json` (coupes des .3mf d'origine) ; `modules.py` → `src/modules.glb` (modules tirés de la STEP). Python, à relancer seulement si la CAO change |
+| `scripts/cad/` | `slices.py` → `slices.json` (coupes des .3mf d'origine) ; `modules.py` → `../lib/cad/modules.glb` (modules tirés de la STEP). Python, à relancer seulement si la CAO change |
 | `src/calc/` | Calculs sans interface : `kinematics.ts` (équilibre, longueurs), `wood.ts` (noms, masse) |
 | `src/scene.ts` | Scène three.js : vue libre et étapes ; `parts.ts` liste ce qui se montre |
-| `src/modules.ts`, `materials.ts`, `wood.ts` | Formes redessinées, matières, planches extrudées |
+| `src/modules.ts`, `wood.ts` | Écran et trajet des courroies ; planches extrudées |
 | `src/wall.ts` | Page « Mon mur » |
 | `src/sim.ts`, `stage.ts` | Page « Simulation » : commandes ; clous, courroies et dessin en 3D. Trajet et durée : `src/calc/drawing.ts` |
 | `docs/*.md` | Textes affichés dans l'app |
@@ -61,10 +61,15 @@ Les chemins de cette partie partent de `courroies/`.
 - Ce qui n'a pas été essayé en vrai doit rester annoncé comme tel dans les textes.
 - L'avertissement du servo (prise TTL, 12/24 V) vaut aussi ici.
 
-## `commun/`
+- `scripts/collisions.mjs` construit la vraie machine 3D et cherche les pièces qui se traversent. Un nouveau contact voulu s'ajoute à `ALLOWED`.
 
-| Chemin | Rôle |
+## `lib/`
+
+| Entrée | Contenu |
 |---|---|
-| `svg.ts`, `hatch.ts` | Lecture d'un SVG ou d'une photo ; gris → hachures croisées |
-| `examples.ts` | Dessins d'exemple, chargés à la demande |
-| `scripts/` | `landscape.mjs`, `world.mjs` (demande world-atlas, voir son en-tête) → `drawings/*.json` (générés) |
+| `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
+| `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte). Sans dépendance |
+| `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
+| `#lib/three` | Matières, pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio` |
+| `#lib/cad` | Modules tirés de la CAO d'origine (`modules.glb`) ; `#lib/cad/read` : le même, hors navigateur |
+| `#lib/ui` | Lecteur, choix du dessin, survol et clic des pièces, nombres, Markdown ; `base.css`, importé par la feuille de chaque projet |

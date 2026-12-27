@@ -2,13 +2,14 @@ import * as THREE from 'three'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
-import type { Path } from './calc/drawing.ts'
+import type { Path } from '#lib/path'
+import { cm } from '#lib/ui'
 import type { State } from './calc/kinematics.ts'
 import { FIRMWARE } from './calc/kinematics.ts'
 import { PULLEY_Z, type NamedPanel } from './calc/wood.ts'
 import { CABLE_END, POWER } from './calc/wires.ts'
-import { canvasTexture, material } from './materials.ts'
-import { BELT_BEND, BELT_LENGTH, BELT_OUT, beltGeometry, beltStrip, beltVertices, pulleyTurn, RUBBER } from './modules.ts'
+import { beltStrip, beltVertices, canvasTexture, material, pulleyTurn, RUBBER } from '#lib/three'
+import { BELT_BEND, BELT_LENGTH, BELT_OUT, beltGeometry } from './modules.ts'
 import { panelGeometry } from './wood.ts'
 
 /** Un dessin à jouer sur le mur. */
@@ -193,7 +194,6 @@ export const createStage = (panels: NamedPanel[], wood: { face: THREE.Material; 
     s.material.needsUpdate = true
   }
   group.add(reach)
-  const cm = (v: number) => Math.round(v / 10).toLocaleString('fr-FR')
   const setReach = ({ width, height, nails, y }: Job['reach']) => {
     const [x, n, low, lift] = [width / 2, nails / 2, y + height, 2]
     const paths = [

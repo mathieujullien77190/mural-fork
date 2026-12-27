@@ -1,9 +1,10 @@
-import type { Point } from '../../../commun/hatch.ts'
+import { PULLEY } from '#lib/hardware'
+import { thin, type Path, type Point } from '#lib/path'
 
 /** Réglages de la machine : les mêmes que `firmware/config.yaml` (contrôlé par `npm run check`). */
 export const MACHINE = {
   /** Poulie de 16 dents au pas de 2 mm. */
-  perTurn: 32,
+  perTurn: PULLEY.perTurn,
   /** 200 pas, au 1/8 : interrupteurs des pilotes sur OFF. */
   stepsPerTurn: 1600,
   /** Vitesses (mm/s) et accélération (mm/s²). */
@@ -15,30 +16,6 @@ export const MACHINE = {
   /** Monter ou descendre le feutre (s). */
   penTime: 0.35,
 } as const
-
-/** Le trajet du feutre, point par point (mm, repère du mur). */
-export interface Path {
-  x: number[]
-  y: number[]
-  /** Heure d'arrivée au point (s). */
-  time: number[]
-  /** Vrai : le trait qui arrive à ce point est dessiné. */
-  down: boolean[]
-  /** Longueur dessinée (mm). */
-  ink: number
-}
-
-/** Points plus serrés que ça (mm) : fondus. */
-const MERGE = 0.3
-export const thin = (s: Point[]): Point[] => {
-  const out = [s[0]]
-  s.forEach((p, i) => {
-    const q = out[out.length - 1]
-    const d = Math.hypot(p[0] - q[0], p[1] - q[1])
-    if (d >= MERGE || (i === s.length - 1 && d > 0)) out.push(p)
-  })
-  return out
-}
 
 /** Durée de chaque segment d'une ligne parcourue d'un trait : départ et arrivée à l'arrêt, ralentie dans les virages comme par le programme. */
 export const durations = (pts: Point[], speed: number): number[] => {
@@ -88,18 +65,4 @@ export const buildPath = (strokes: Point[][], home: Point): Path => {
   }
   move(home)
   return p
-}
-
-/** Où en est le feutre à l'heure `t` : position, et indice du dernier point atteint. */
-export const pathAt = (p: Path, t: number) => {
-  let [lo, hi] = [0, p.time.length - 1]
-  if (t >= p.time[hi]) return { x: p.x[hi], y: p.y[hi], down: false, index: hi }
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1
-    if (p.time[mid] <= t) lo = mid
-    else hi = mid
-  }
-  const span = p.time[hi] - p.time[lo]
-  const k = span > 0 ? Math.max(0, t - p.time[lo]) / span : 0
-  return { x: p.x[lo] + (p.x[hi] - p.x[lo]) * k, y: p.y[lo] + (p.y[hi] - p.y[lo]) * k, down: p.down[hi], index: lo }
 }

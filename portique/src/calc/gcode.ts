@@ -1,6 +1,6 @@
-import type { Point } from '../../../commun/hatch.ts'
+import { thin, type Point } from '#lib/path'
 import { PEN, type Layout } from './layout.ts'
-import { MACHINE, thin } from './motion.ts'
+import { MACHINE } from './motion.ts'
 
 /** Zéro de la machine : feutre en haut à gauche de la zone. X va vers la droite, Y vers le haut : il est donc négatif. */
 export const toMachine = (l: Layout, [x, y]: Point): Point => [x - l.area.x, l.area.y - y]

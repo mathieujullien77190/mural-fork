@@ -4,6 +4,15 @@
   "version": "0.2.0",
   "type": "module",
   "license": "CC-BY-NC-4.0",
+  "imports": {
+    "#lib/path": "./lib/path/index.ts",
+    "#lib/hardware": "./lib/hardware/index.ts",
+    "#lib/drawing": "./lib/drawing/index.ts",
+    "#lib/ui": "./lib/ui/index.ts",
+    "#lib/three": "./lib/three/index.ts",
+    "#lib/cad": "./lib/cad/index.ts",
+    "#lib/cad/read": "./lib/cad/read.ts"
+  },
   "scripts": {
     "dev": "vite --port 5174",
     "build": "tsc --noEmit && vite build",

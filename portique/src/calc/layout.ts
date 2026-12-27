@@ -3,6 +3,8 @@
  * Tout part d'ici : la vue 3D, la simulation, les coupes, le G-code et les contrôles.
  */
 
+import { NEMA17 } from '#lib/hardware'
+
 /** Profilé V 20 × 40, en barres de 2 m. */
 export const BAR = 2000
 /** Trait de scie (mm). */
@@ -15,23 +17,24 @@ export const Z = {
   plateX: [31, 37],
   mast: [37, 57],
   beltY: [59, 65],
-  platePen: [68, 71],
+  platePen: [72, 75],
 } as const
 
 /** Chariots des rails : plaque de bois, centrée sur le montant. */
 export const CARRIAGE = { width: 140, height: 88 } as const
-/** Moteur NEMA 17 : carré de 42 mm, corps de 23, axe de 21. À gauche du montant ; `front` et `frontPen` : place (z) de sa face, calée pour que l'axe ne touche ni le rail ni le montant. */
-export const MOTOR = { size: 42, body: 23, shaft: 21, x: -42, front: 42, frontPen: 69.5 } as const
+/** Moteurs, à gauche du montant ; `front` et `frontPen` : place (z) de leur face, calée pour que l'axe ne touche pas le rail et que la poulie tienne devant. */
+export const MOTOR = { ...NEMA17, x: -42, front: 46, frontPen: 74 } as const
 /** Chariot du feutre : plaque du kit, couchée. */
 export const PEN_PLATE = { width: 127, height: 88 } as const
 /** Feutre, à droite de la plaque. */
-export const PEN = { x: 76, radius: 8, length: 140, lift: 5 } as const
+export const PEN = { x: 76, radius: 8.25, length: 114, lift: 5 } as const
 export const WHEEL = { radius: 12, width: 10.2 } as const
 /** Contrepoids : acier rond, à gauche du montant. */
-export const WEIGHT = { x: -82, z: 74, radius: 12.5, length: 90 } as const
+export const WEIGHT = { x: -82, z: 82, radius: 12.5, length: 90 } as const
 /** Renvoi de la cordelette du contrepoids, porté par le chariot du haut. */
 export const SHEAVE = { x: -68.5, radius: 13.5, y: 60 } as const
-export const BOARD = { x: 65, width: 80, height: 110 } as const
+/** Milieu de la carte, à droite du montant. */
+export const BOARD_X = 70
 
 /** Axe du rail du haut sous le plafond, et axe du rail du bas au-dessus du sol. */
 const TOP = 70
@@ -62,7 +65,7 @@ export const layout = (width: number, height: number): Layout => {
   const half = CARRIAGE.width / 2
   const first = rail.x + RAIL_END + half
   const last = Math.min(rail.x + rail.length - RAIL_END - half, width - EDGE - PEN.x)
-  const reach = MOTOR.size / 2 + CLEAR + PEN_PLATE.height / 2
+  const reach = 21 + CLEAR + PEN_PLATE.height / 2
   const y = rail.top + reach
   return {
     wall: { width, height },

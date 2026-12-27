@@ -1,10 +1,11 @@
-import { BELT_ROLL, bestDrawing, buildPath, NAIL_MARGIN, pathAt } from './calc/drawing.ts'
+import { BELT_ROLL, bestDrawing, buildPath, NAIL_MARGIN } from './calc/drawing.ts'
 import { FIRMWARE, MARGINS, solve } from './calc/kinematics.ts'
 import type { Point } from './calc/wood.ts'
 import type { SimView } from './scene.ts'
 import type { Job, Pose } from './stage.ts'
-import { EXAMPLES, loadExample as readExample } from '../../commun/examples.ts'
-import { readPhoto, readSvg, writeSvg, type Drawing } from '../../commun/svg.ts'
+import { writeSvg } from '#lib/drawing'
+import { pathAt } from '#lib/path'
+import { clock, createPlayer, createSource, download, nb, playerHtml, sourceHtml } from '#lib/ui'
 import { plan } from './wall.ts'
 
 interface SimScene {
@@ -19,14 +20,11 @@ interface SimScene {
 /** Écart des hachures d'une photo (mm). */
 const PITCH = 2.5
 
-const nb = (v: number, digits = 0) => v.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: digits })
-const clock = (s: number) => (s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, '0')}` : `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`)
 
 /** Page « Simulation » : choix du dessin, lecture, points d'accroche. */
 export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene) => {
   host.innerHTML = `
-    <div class="field"><label for="sim-example">Dessin</label><select id="sim-example">${EXAMPLES.map((n) => `<option>${n}</option>`).join('')}<option value="" hidden>Ton fichier</option></select></div>
-    <label class="field">Ton SVG ou ta photo (ou glisse-la sur le mur)<input id="sim-file" type="file" accept=".svg,image/*" /></label>
+    ${sourceHtml}
     <p id="sim-note" class="hint" role="status"></p>
     <div class="pair"><label class="field">Mur : largeur (cm)<input id="sim-wall-w" type="number" min="60" max="1000" value="300" /></label><label class="field">hauteur (cm)<input id="sim-wall-h" type="number" min="90" max="600" value="280" /></label></div>
     <label class="item"><input id="sim-auto" type="checkbox" checked />Taille automatique : le plus grand dessin possible</label>
@@ -35,10 +33,9 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene)
     <p id="sim-top-note" class="hint" role="status"></p>
     <label class="item"><input id="sim-reach" type="checkbox" checked />Cadre bleu : le plus grand dessin possible sur ce mur, avec ${nb(BELT_ROLL / 1000)} m de courroie par côté</label>
     <p id="sim-reach-note" class="hint"></p>
-    <div class="row"><button type="button" id="sim-play">Dessiner</button><button type="button" id="sim-reset">Recommencer</button>
-      <select id="sim-speed" aria-label="Vitesse">${[1, 5, 20, 60, 200, 1000].map((v) => `<option value="${v}"${v === 200 ? ' selected' : ''}>${v === 1 ? 'Vraie vitesse' : `× ${v}`}</option>`).join('')}</select></div>
+    ${playerHtml.buttons}
     <button type="button" id="sim-save">Télécharger ce dessin en SVG</button>
-    <label>Avancement <output id="sim-time"></output><input id="sim-progress" type="range" min="0" max="1000" value="0" /></label>
+    ${playerHtml.progress}
     <p id="sim-now" class="hint"></p>
     <h2>Où ça s’accroche</h2>
     <p class="hint">Le robot n’est pas fixé au mur : il pend, et appuie dessus. Clique un point pour le voir de près.</p>
@@ -58,7 +55,7 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene)
     <div class="row"><button type="button" data-aim="wall">Tout le mur</button><button type="button" data-aim="robot">Suivre le robot</button></div>
     <label class="item"><input id="sim-badges" type="checkbox" checked />Montrer les numéros</label>`
   const $ = <T extends HTMLElement>(s: string) => host.querySelector<T>(s)!
-  const [example, file, width, progress, play] = [$<HTMLSelectElement>('#sim-example'), $<HTMLInputElement>('#sim-file'), $<HTMLInputElement>('#sim-width'), $<HTMLInputElement>('#sim-progress'), $<HTMLButtonElement>('#sim-play')]
+  const width = $<HTMLInputElement>('#sim-width')
 
   const auto = $<HTMLInputElement>('#sim-auto')
   const margin = $<HTMLInputElement>('#sim-top')
@@ -66,30 +63,21 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene)
   const top = () => Number(margin.value) / 100
   const wall = () => [Number($<HTMLInputElement>('#sim-wall-w').value) * 10, Number($<HTMLInputElement>('#sim-wall-h').value) * 10]
 
-  let drawing: Drawing | null = null
-  let photo: Blob | null = null // gardée : ses hachures dépendent de la taille du dessin
-  let asked = 0 // numéro du dernier dessin demandé
   let job: Job | null = null
-  let time = 0
-  let playing = false
   let active = false
   const total = () => job?.path.time.at(-1) ?? 0
 
-  const show = () => {
+  const show = (time: number) => {
     if (!job || !active) return
     const p = pathAt(job.path, time)
     const state = solve(FIRMWARE, job.nails, p.x, p.y)
     scene.moveSim({ ...p, state })
-    progress.value = String(total() ? (time / total()) * 1000 : 0)
-    $('#sim-time').textContent = `${clock(time)} / ${clock(total())}`
     const deg = (state.tilt * 180) / Math.PI
     $('#sim-now').textContent = `Feutre ${p.down ? 'posé' : 'levé'}. Courroie gauche ${nb(state.leftLength / 10)} cm, droite ${nb(state.rightLength / 10)} cm. ${Math.abs(deg) < 0.5 ? 'Robot droit.' : `Robot penché de ${nb(Math.abs(deg))}°.`}`
   }
-  const setPlaying = (on: boolean) => {
-    playing = on
-    play.textContent = on ? 'Pause' : time > 0 && time < total() ? 'Continuer' : 'Dessiner'
-  }
+  const player = createPlayer(host, show)
   const rebuild = () => {
+    const { drawing } = source
     if (!drawing) return
     if (auto.checked) fit()
     const w = Number(width.value) * 10
@@ -111,65 +99,32 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene)
     $('#sim-nails').textContent = `Ici, ${nb(p.nails)} mm entre les deux.`
     $('#sim-note').className = w > most ? 'warn' : 'hint'
     $('#sim-note').textContent = [`Dessin de ${nb(w / 10)} × ${nb((w * drawing.ratio) / 10)} cm.`, w > most ? `Trop grand pour ce mur ou pour tes courroies : ${nb(most / 10)} cm de large au plus.` : '', `${nb(job.path.ink / 1000, 1)} m de trait, environ ${clock(total())} en vrai.`, ...drawing.notes].filter(Boolean).join(' ')
-    time = 0
-    setPlaying(false)
+    player.load(total())
     if (!active) return
     scene.setSim(job)
-    show()
+    player.refresh()
   }
   const fit = () => {
+    const { drawing } = source
     if (!drawing) return
     const [w, h] = wall()
     width.value = String(Math.max(20, Math.min(600, bestDrawing(w, h, drawing.ratio, top()).width / 10)))
   }
   const pitch = () => Math.max(1 / 500, Math.min(1 / 40, PITCH / (Number(width.value) * 10 || 900)))
-  /** Change de dessin ; si un autre a été demandé entre-temps, celui-ci est oublié. */
-  const load = async (read: () => Drawing | Promise<Drawing>) => {
-    const turn = ++asked
-    try {
-      const next = await read()
-      if (turn !== asked) return false
-      drawing = next
-      rebuild()
-      return true
-    } catch (err) {
-      console.error(err)
-      if (turn === asked) $('#sim-note').textContent = err instanceof Error ? err.message : 'Fichier illisible.'
-      return false
-    }
-  }
-  const loadFile = async (f: File | undefined) => {
-    if (!f) return
-    const isSvg = f.type === 'image/svg+xml' || /\.svg$/i.test(f.name)
-    if (!(await load(async () => (isSvg ? readSvg(await f.text()) : readPhoto(f, pitch()))))) return
-    photo = isSvg ? null : f
-    example.value = ''
-    if (photo) resize() // hachures refaites à la taille trouvée
-  }
-  const loadExample = async (name: string) => {
-    if (await load(() => readExample(name))) photo = null
-  }
+  const source = createSource(host, {
+    drop: view,
+    active: () => active,
+    pitch: () => pitch(),
+    onDrawing: () => rebuild(),
+    onError: (message) => {
+      $('#sim-note').textContent = message
+    },
+  })
   const resize = () => {
     if (auto.checked) fit() // avant de relire la photo : l'écart des hachures dépend de la taille
-    const f = photo
-    if (f) void load(() => readPhoto(f, pitch()))
-    else rebuild()
+    source.refresh()
   }
 
-  example.addEventListener('change', () => {
-    file.value = ''
-    void loadExample(example.value)
-  })
-  file.addEventListener('change', () => void loadFile(file.files?.[0]))
-  view.addEventListener('dragover', (e) => {
-    if (active) e.preventDefault()
-  })
-  view.addEventListener('drop', (e) => {
-    if (!active) return
-    e.preventDefault()
-    file.value = ''
-    void loadFile(e.dataTransfer?.files[0])
-  })
   width.addEventListener('change', () => {
     auto.checked = false // taille choisie à la main
     resize()
@@ -182,49 +137,26 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene)
   for (const id of ['#sim-wall-w', '#sim-wall-h']) $(id).addEventListener('change', resize)
   $<HTMLInputElement>('#sim-reach').addEventListener('change', (e) => scene.showReach((e.target as HTMLInputElement).checked))
   $('#sim-save').addEventListener('click', () => {
-    if (!drawing) return
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([writeSvg(drawing)], { type: 'image/svg+xml' }))
-    a.download = 'dessin-mural.svg'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-  })
-  play.addEventListener('click', () => {
-    if (time >= total()) time = 0
-    setPlaying(!playing)
-    show()
-  })
-  $('#sim-reset').addEventListener('click', () => {
-    time = 0
-    setPlaying(false)
-    show()
-  })
-  progress.addEventListener('input', () => {
-    time = (Number(progress.value) / 1000) * total()
-    setPlaying(false)
-    show()
+    if (source.drawing) download('dessin-mural.svg', writeSvg(source.drawing), 'image/svg+xml')
   })
   $<HTMLInputElement>('#sim-badges').addEventListener('change', (e) => scene.showBadges((e.target as HTMLInputElement).checked))
   host.querySelectorAll<HTMLButtonElement>('[data-aim]').forEach((b) => b.addEventListener('click', () => scene.aim(b.dataset.aim as SimView)))
   scene.onFrame((seconds) => {
-    if (!active || !playing) return
-    time = Math.min(total(), time + seconds * Number($<HTMLSelectElement>('#sim-speed').value))
-    if (time >= total()) setPlaying(false)
-    show()
+    if (active) player.tick(seconds)
   })
 
   return {
     open: () => {
       active = true
-      if (!drawing) void loadExample(example.value)
+      source.start()
       scene.setSim(job)
       scene.aim('wall')
-      show()
+      if (job) player.refresh()
     },
     close: () => {
       if (!active) return
       active = false
-      setPlaying(false)
+      player.pause()
       scene.setSim(null)
     },
   }

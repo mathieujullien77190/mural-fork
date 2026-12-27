@@ -2,10 +2,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { calibrated, distortion, drawingArea, FIRMWARE as F, landing, MARGINS, nailsFor, solve } from '../src/calc/kinematics.ts'
-import { BELT_ROLL, beltNeeded, bestDrawing, buildPath, largestWidth, NAIL_MARGIN, pathAt, UNDER_PEN } from '../src/calc/drawing.ts'
+import { BELT_ROLL, beltNeeded, bestDrawing, buildPath, largestWidth, NAIL_MARGIN, UNDER_PEN } from '../src/calc/drawing.ts'
+import { NUT } from '#lib/hardware'
+import { pathAt } from '#lib/path'
 import { nameParts, woodMass } from '../src/calc/wood.ts'
 import { BOARD, CABLE_LENGTH, CABLE_SLACK, HOOK_X, polyline, WIRES } from '../src/calc/wires.ts'
-import { NUTS, NUT, nutPocket, SCREWS } from '../src/calc/screws.ts'
+import { NUTS, nutPocket, SCREWS } from '../src/calc/screws.ts'
 import { parseSteps, picks } from '../src/steps.ts'
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
@@ -122,7 +124,7 @@ for (const top of [0.05, 0.1, 0.25]) {
 check('simulation : le temps avance, le stylo suit le trajet', trip.time.every((t, i) => !i || t > trip.time[i - 1]) && halfway.x >= 500 && halfway.x <= 750 && halfway.y >= 500 && halfway.y <= 725)
 
 for (const name of ['montagne', 'monde', 'monde-gris']) {
-  const d = JSON.parse(read(`../../commun/drawings/${name}.json`))
+  const d = JSON.parse(read(`../../lib/drawing/drawings/${name}.json`))
   const inside = d.strokes.every((s) => s.length >= 4 && s.length % 2 === 0 && s.every((v, i) => v >= -5 && v <= (i % 2 ? d.ratio : 1) * 10000 + 5))
   check(`dessin « ${name} » dans son cadre`, inside, `${d.strokes.length} traits`)
 }

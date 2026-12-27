@@ -1,4 +1,4 @@
-import { marked } from 'marked'
+import { markdown as html, onParts, query as $ } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import wiring from '../docs/cablage.md?raw'
@@ -7,22 +7,13 @@ import assembly from '../docs/montage.md?raw'
 import raw from '../wood/parts.json'
 import { nameParts, type Panel } from './calc/wood.ts'
 import { PARTS } from './parts.ts'
-import { createScene, type Unit, type View } from './scene.ts'
+import { createScene, type Hit, type Unit, type View } from './scene.ts'
 import { createSim } from './sim.ts'
 import { parseSteps, picks } from './steps.ts'
 import { createWall } from './wall.ts'
 
-const $ = <T extends HTMLElement>(sel: string): T => {
-  const el = document.querySelector<T>(sel)
-  if (!el) throw new Error(`élément absent : ${sel}`)
-  return el
-}
-
 const panels = nameParts(raw as unknown as Panel[])
 const steps = parseSteps(assembly)
-/** Texte de docs/ (écrit par nous) → page : liens dans un nouvel onglet, tableaux qui défilent sur petit écran. */
-const html = (md: string) =>
-  (marked.parse(md, { async: false }) as string).replaceAll('<a href="http', '<a target="_blank" rel="noreferrer" href="http').replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>')
 
 // ---- vue 3D ----
 
@@ -33,7 +24,7 @@ scene.load().then(
   },
   (err: unknown) => {
     console.error(err)
-    $('#status').textContent = 'Les modules n’ont pas pu être chargés (courroies/src/modules.glb).'
+    $('#status').textContent = 'Les modules n’ont pas pu être chargés (lib/cad/modules.glb).'
   },
 )
 const range = (id: string, apply: (v: number) => void) => {
@@ -146,36 +137,19 @@ const hint = [...$('#card').childNodes]
 
 // survol : le nom ; clic : la fiche ; clic droit : cacher
 const tip = $('#tip')
-let waiting = false
-scene.canvas.addEventListener('pointermove', (e) => {
-  if (e.buttons || waiting) return
-  waiting = true
-  requestAnimationFrame(() => {
-    waiting = false
-    const hit = scene.pick(e)
-    tip.hidden = !hit
-    if (!hit) return
-    tip.textContent = hit.panel ? `${hit.panel.name} · ${hit.part.label}` : hit.part.label
-    tip.style.left = `${e.clientX + 14}px`
-    tip.style.top = `${e.clientY + 14}px`
-  })
+onParts(scene.canvas, {
+  tip,
+  pick: scene.pick,
+  name: (hit) => (hit.panel ? `${hit.panel.name} · ${hit.part.label}` : hit.part.label),
+  onClick: (hit, button) => {
+    if (button === 2) {
+      if (hit.unit) hide(hit.unit)
+      return
+    }
+    showCard(hit)
+  },
 })
-scene.canvas.addEventListener('pointerleave', () => {
-  tip.hidden = true
-})
-let down = [0, 0]
-scene.canvas.addEventListener('pointerdown', (e) => {
-  down = [e.clientX, e.clientY]
-  tip.hidden = true
-})
-scene.canvas.addEventListener('pointerup', (e) => {
-  if (e.button === 1 || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return
-  const hit = scene.pick(e)
-  if (!hit) return
-  if (e.button === 2) {
-    if (hit.unit) hide(hit.unit)
-    return
-  }
+const showCard = (hit: Hit) => {
   const title = document.createElement('strong')
   const info = document.createElement('p')
   title.textContent = hit.panel ? `${hit.panel.name}, ${hit.part.label}` : hit.part.label
@@ -189,7 +163,7 @@ scene.canvas.addEventListener('pointerup', (e) => {
   off.textContent = 'Cacher'
   off.addEventListener('click', () => hit.unit && hide(hit.unit))
   $('#card').replaceChildren(title, info, ...(hit.unit ? [off] : []))
-})
+}
 
 // ---- notice de montage ----
 

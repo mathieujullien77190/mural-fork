@@ -1,7 +1,7 @@
 """Modules électroniques du robot Mural, pour la vue 3D (vue réaliste, rien n'est découpé).
 
 Lit l'assemblage STEP d'origine (nikivanov/mural, CC BY-NC 4.0, variante MKS-DLC32), garde moteurs, poulies, roulements, servo, carte et écran,
-et écrit `src/modules.glb` : un objet par couple « module|matière », en mm, dans le repère de `wood/parts.json`. Les matières sont réglées dans `src/materials.ts`.
+et écrit `lib/cad/modules.glb` : un objet par couple « module|matière », en mm, dans le repère de `wood/parts.json`. Les matières sont réglées dans `lib/three/materials.ts`.
 python scripts/cad/modules.py "<dossier mural>/STLs/mks-dlc32/Mural v2 DLC32.step"
 Demande : pip install numpy trimesh cadquery-ocp
 """
@@ -27,7 +27,7 @@ from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
 from OCP.collections import IndexedDataMap_TCollection_AsciiString_TCollection_AsciiString as Info
 from OCP.collections import Sequence_TDF_Label
 
-OUT = Path(__file__).parents[2] / "src" / "modules.glb"
+OUT = Path(__file__).parents[3] / "lib" / "cad" / "modules.glb"
 doc = TDocStd_Document(TCollection_ExtendedString('mural'))
 reader = STEPCAFControl_Reader()
 reader.SetNameMode(True)

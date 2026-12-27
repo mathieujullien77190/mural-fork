@@ -1,11 +1,11 @@
-import type { Point } from './hatch.ts'
+import type { Point } from '../path/index.ts'
 import { readSvg, unpack, type Drawing } from './svg.ts'
 
 const path = (pts: Point[]) => `M${pts.map((p) => p.map((v) => v.toFixed(2)).join(' ')).join('L')}`
 const curve = (n: number, f: (k: number) => Point) => path(Array.from({ length: n + 1 }, (_, i) => f(i / n)))
 const page = (w: number, h: number, d: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><path fill="none" stroke="#000" d="${d}"/></svg>`
 const TAU = 2 * Math.PI
-/** Dessins préparés (commun/scripts/), chargés à la demande. */
+/** Dessins préparés (lib/drawing/scripts/), chargés à la demande. */
 const PREPARED: Record<string, () => Promise<{ default: { ratio: number; strokes: number[][] } }>> = {
   'Montagne en hachures': () => import('./drawings/montagne.json'),
   'Carte du monde, pays grisés': () => import('./drawings/monde-gris.json'),

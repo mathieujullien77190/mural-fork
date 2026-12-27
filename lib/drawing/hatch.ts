@@ -1,5 +1,4 @@
-/** Point [x, y]. */
-export type Point = [number, number]
+import type { Point } from '../path/index.ts'
 
 /** Noirceur (0 : blanc, 1 : noir) au point (x, y) ; l'image fait 1 de large, y vers le bas. */
 export type Tone = (x: number, y: number) => number

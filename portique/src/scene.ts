@@ -1,11 +1,12 @@
 import * as THREE from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
+import { takeFrom, type CadMesh } from '#lib/cad'
+import type { Path } from '#lib/path'
+import { createStudio } from '#lib/three'
+import { cm } from '#lib/ui'
 import type { Layout } from './calc/layout.ts'
-import type { Path } from './calc/motion.ts'
 import { createMachine, type Machine, type Part } from './machine.ts'
 
 export type View = 'wall' | 'pen' | 'top' | 'bottom' | 'weight'
@@ -36,31 +37,16 @@ const label = (text: string, color: string) => {
   return s
 }
 
-export const createScene = (host: HTMLElement) => {
-  const renderer = new THREE.WebGLRenderer({ antialias: true })
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFShadowMap
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.95
-  host.append(renderer.domElement)
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0xdcd8d0)
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
-  scene.environmentIntensity = 0.6
-  pmrem.dispose()
+/** Vue 3D du mur et de sa machine. `modules` : pièces détaillées, chargées avant. */
+export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
+  const take = takeFrom(modules)
+  const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.6, near: 30, far: 40000, closest: 120, farthest: 15000 })
   const sun = new THREE.DirectionalLight(0xfff1de, 2.4)
   sun.castShadow = true
   sun.shadow.mapSize.set(4096, 4096)
   sun.shadow.bias = -0.0005
   sun.shadow.normalBias = 2
   scene.add(sun, sun.target)
-
-  const camera = new THREE.PerspectiveCamera(32, 1, 30, 40000)
-  const controls = new OrbitControls(camera, renderer.domElement)
-  controls.enableDamping = true
-  controls.minDistance = 120
-  controls.maxDistance = 15000
 
   /** Tout ce qui dépend du mur : refait quand ses mesures changent. Origine : le coin haut gauche du mur. */
   let root = new THREE.Group()
@@ -101,13 +87,12 @@ export const createScene = (host: HTMLElement) => {
     floor.position.set(w / 2, -h - 20, 800)
     for (const m of [wall, floor]) m.receiveShadow = true
     root.add(wall, floor)
-    machine = createMachine(l)
+    machine = createMachine(l, take)
     root.add(machine.group)
     const { x, y, width: aw, height: ah } = l.area
     const zone = new LineSegments2(new LineSegmentsGeometry().setPositions([x, -y, 1, x + aw, -y, 1, x + aw, -y, 1, x + aw, -y - ah, 1, x + aw, -y - ah, 1, x, -y - ah, 1, x, -y - ah, 1, x, -y, 1]), zoneLine)
     zone.computeLineDistances()
     zone.name = 'zone'
-    const cm = (v: number) => Math.round(v / 10).toLocaleString('fr-FR')
     const tags = [label(`Mur : ${cm(w)} × ${cm(h)} cm`, '#9a4f1c'), label(`Zone dessinée : ${cm(aw)} × ${cm(ah)} cm`, '#1f5f99')]
     tags[0].position.set(w * 0.27, 110, 20)
     tags[1].position.set(w * 0.73, 110, 20)

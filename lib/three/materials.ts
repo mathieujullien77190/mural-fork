@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-/** Matières des modules : la clé est la partie droite du nom « module|matière » des objets de `modules.glb` (voir `scripts/cad/modules.py`). */
+/** Matières des modules : la clé est la partie droite du nom « module|matière » des objets de `modules.glb` (voir `courroies/scripts/cad/modules.py`). */
 const TABLE: Record<string, THREE.MeshPhysicalMaterialParameters> = {
   acier: { color: 0xc3c6ca, metalness: 1, roughness: 0.28 },
   'acier-brosse': { color: 0xd8d8d4, metalness: 1, roughness: 0.38 },

@@ -1,3 +1,4 @@
+import { NEMA17, PULLEY } from '#lib/hardware'
 import { BAR, type Layout } from './layout.ts'
 import { MACHINE } from './motion.ts'
 
@@ -11,8 +12,7 @@ export const MASS = {
   /** Chariot du feutre complet, égal au contrepoids. */
   pen: 0.35,
 } as const
-/** Couple de maintien d'un moteur (N·mm), et ce qu'on garde en mouvement. */
-const TORQUE = 170
+/** Part du couple de maintien qu'on garde en mouvement. */
 const MOVING = 0.5
 /** Frottement des roues, supposé (N). */
 const FRICTION = 6
@@ -27,7 +27,7 @@ export const forces = (l: Layout) => {
   const bar = (MASS.barPerMetre * l.mast.length) / 1000
   const moving = bar + 3 * MASS.motor + 2 * MASS.carriage + MASS.board + 2 * MASS.pen
   const a = MACHINE.acceleration / 1000
-  const pull = TORQUE / (MACHINE.perTurn / (2 * Math.PI))
+  const pull = NEMA17.torque / PULLEY.radius
   const span = l.rail.bottom - l.rail.top
   const sag = (PUSH * span ** 3) / (48 * YOUNG * INERTIA)
   // au démarrage : le montant se courbe sous son propre élan et celui du feutre

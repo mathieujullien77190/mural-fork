@@ -1,5 +1,6 @@
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
-import { gridTone, hatch, type Point } from './hatch.ts'
+import type { Point } from '../path/index.ts'
+import { gridTone, hatch } from './hatch.ts'
 
 export interface Drawing {
   /** Traits, à l'échelle où le dessin fait 1 de large, coin haut-gauche en (0, 0). */
@@ -10,7 +11,7 @@ export interface Drawing {
   notes: string[]
 }
 
-/** Dessin préparé de `commun/drawings/` : coordonnées entières, 10 000 = la largeur. */
+/** Dessin préparé de `lib/drawing/drawings/` : coordonnées entières, 10 000 = la largeur. */
 export const unpack = (d: { ratio: number; strokes: number[][] }): Drawing => ({
   ratio: d.ratio,
   notes: [],

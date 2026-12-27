@@ -1,7 +1,7 @@
+import { nb } from '#lib/ui'
 import { forces } from './forces.ts'
 import { beltCuts, cutPlan, pieces, type Layout } from './layout.ts'
 
-const nb = (v: number, digits = 0) => v.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: digits })
 const percent = (v: number) => `${nb(v * 100)} %`
 
 /** Les mesures pour ce mur, en Markdown : tableau et plan de coupe. */

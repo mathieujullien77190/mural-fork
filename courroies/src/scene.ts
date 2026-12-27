@@ -1,7 +1,4 @@
 import * as THREE from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
@@ -9,9 +6,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { POWER } from './calc/wires.ts'
 import { NUTS, nutPocket, SCREWS } from './calc/screws.ts'
 import { PULLEY_Z, type NamedPanel } from './calc/wood.ts'
-import { material, woodMaterials } from './materials.ts'
-import modulesUrl from './modules.glb?url'
-import { BELT_START, BELT_STRAND, belts, boardPrint, driver, marker, motorPrint, nut, pulley, pulleyTurn, SCREEN_LIFT, screenPrint, screw, sdCard } from './modules.ts'
+import { loadModules } from '#lib/cad'
+import { boardPrint, createStudio, driver, marker, motorPrint, nut, pulley, pulleyTurn, screw, sdCard, woodMaterials } from '#lib/three'
+import { BELT_START, BELT_STRAND, belts, SCREEN_LIFT, screenPrint } from './modules.ts'
 import { createWires } from './wires.ts'
 import { PARTS, type Part } from './parts.ts'
 import { createStage, type Job, type Pose } from './stage.ts'
@@ -40,19 +37,7 @@ export interface Hit {
 }
 
 export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
-  const renderer = new THREE.WebGLRenderer({ antialias: true })
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFShadowMap
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.95
-  host.append(renderer.domElement)
-
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0xe9e6e0)
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
-  scene.environmentIntensity = 0.65
-  pmrem.dispose()
+  const { renderer, scene, camera, controls } = createStudio(host, { background: 0xe9e6e0, light: 0.65, near: 5, far: 4000, closest: 60, farthest: 1500 })
   // une seule lumière portée, valable à plat comme au mur : elle vient d'en haut et de devant
   const key = new THREE.DirectionalLight(0xfff1de, 2.6)
   const sun = new THREE.Vector3(170, 420, 330)
@@ -64,18 +49,6 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
   key.shadow.radius = 5
   Object.assign(key.shadow.camera, { left: -220, right: 220, top: 260, bottom: -220, near: 50, far: 1200 })
   scene.add(key, key.target)
-
-  const camera = new THREE.PerspectiveCamera(32, 1, 5, 4000)
-  const controls = new OrbitControls(camera, renderer.domElement)
-  controls.enableDamping = true
-  // clic molette : tourner, comme le clic gauche (Maj : déplacer)
-  controls.mouseButtons.MIDDLE = THREE.MOUSE.ROTATE
-  // sinon Windows lance le défilement automatique
-  renderer.domElement.addEventListener('mousedown', (e) => {
-    if (e.button === 1) e.preventDefault()
-  })
-  controls.minDistance = 60
-  controls.maxDistance = 1500
 
   /** Le robot et son mur : tournés ensemble quand on passe « Sur le mur ». */
   const root = new THREE.Group()
@@ -415,16 +388,9 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
   }
 
   const load = async () => {
-    const gltf = await new GLTFLoader().loadAsync(modulesUrl)
-    const meshes: THREE.Mesh[] = []
-    gltf.scene.traverse((o) => {
-      if (o instanceof THREE.Mesh) meshes.push(o)
-    })
-    for (const m of meshes) {
-      const [module, matter] = m.name.split('|')
+    for (const { module, mesh: m } of await loadModules()) {
       const part = PARTS.find((p) => p.from.includes(module))
       if (!part || module.startsWith('poulie-')) continue // poulies redessinées
-      m.material = material(matter)
       if (module === 'ecran') m.position.y += SCREEN_LIFT
       groupOf(part.id).add(m)
       const [, kind, side] = /^(moteur|roulement)-(gauche|droit)$/.exec(module) ?? []

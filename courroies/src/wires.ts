@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { BOARD, CABLE_SLACK, DUPONT_TOP, PLUG_TOP, POWER, WIRES } from './calc/wires.ts'
-import { material } from './materials.ts'
+import { material } from '#lib/three'
 import type { Part } from './parts.ts'
 
 /** Courbe d'un fil dont les deux bouts sont écartés de `lift` mm (hauteurs du départ et de l'arrivée). */

@@ -1,3 +1,4 @@
+import { NUT } from '#lib/hardware'
 import type { Panel } from './wood.ts'
 
 /** Vis M3 du robot, dans son repère (x droite, y hauteur depuis le mur, z bas). Places relevées sur les trous des pièces. */
@@ -45,7 +46,6 @@ export const NUTS: NutSet[] = [
   { screws: 'capot-coins', level: 3 },
   { screws: 'capot-milieu', level: 30 },
 ]
-export const NUT = { width: 5.5, height: 2.4 }
 
 /** Pièce à plat dont le logement à six pans reçoit l'écrou centré en (x, z), et l'angle d'un de ses sommets. */
 export const nutPocket = <P extends Panel>(panels: P[], x: number, level: number, z: number): { panel: P; angle: number } | null => {

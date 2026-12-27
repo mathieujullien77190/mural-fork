@@ -6,14 +6,14 @@ Deux projets séparés, pour dessiner au feutre sur un mur.
 |---|---|---|
 | [`courroies/`](courroies/) | **V1**, robot en bois pendu à deux courroies. C'est [Mural](https://github.com/nikivanov/mural) de Nik Ivanov, avec les pièces imprimées en 3D refaites en contreplaqué de 3 mm découpé au laser | Pièces commandées |
 | [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 275 × 244 cm dessinés sur un mur de 300 × 280 cm | À l'étude |
-| [`commun/`](commun/) | Lecture des dessins : SVG, photo en hachures, exemples | |
+| [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh
 npm install
 npm run dev          # http://localhost:5174
 ```
 
-Aucun projet n'utilise les fichiers de l'autre : `npm run check` le contrôle.
+Aucun projet n'utilise les fichiers de l'autre. Ce qui sert aux deux est dans `lib/`, et s'utilise par des entrées déclarées : `#lib/drawing`, `#lib/path`, `#lib/hardware`, `#lib/three`, `#lib/cad`, `#lib/ui`. `npm run check` le contrôle.
 
 ## V1 : dans l'app
 

@@ -1,4 +1,5 @@
-import { marked } from 'marked'
+import { loadModules } from '#lib/cad'
+import { cm as number, markdown as html, onParts, query as $ } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import wiring from '../docs/cablage.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -7,27 +8,24 @@ import assembly from '../docs/montage.md?raw'
 import config from '../firmware/config.yaml?raw'
 import { summary } from './calc/summary.ts'
 import { layout, MIN_WALL, type Layout } from './calc/layout.ts'
-import { partsOf, type Part } from './machine.ts'
+import { partsOf } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 import { createSim } from './sim.ts'
 
-const $ = <T extends HTMLElement>(sel: string): T => {
-  const el = document.querySelector<T>(sel)
-  if (!el) throw new Error(`élément absent : ${sel}`)
-  return el
-}
-/** Texte de docs/ (écrit par nous) → page. */
-const html = (md: string) =>
-  (marked.parse(md, { async: false }) as string).replaceAll('<a href="http', '<a target="_blank" rel="noreferrer" href="http').replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>')
-
-const scene = createScene($('#view'))
+const status = $('#status')
+const modules = await loadModules().catch((err: unknown) => {
+  status.textContent = 'Les modules n’ont pas pu être chargés (lib/cad/modules.glb).'
+  throw err
+})
+status.hidden = true
+const scene = createScene($('#view'), modules)
 const sim = createSim($('#sim'), $('#view'), scene)
 let wall: Layout = layout(3000, 2800)
 let page = ''
 
 // ---- déplacer la machine à la main ----
 const [sx, sy, pen] = [$<HTMLInputElement>('#x'), $<HTMLInputElement>('#y'), $<HTMLButtonElement>('#pen')]
-const cm = (v: number) => `${Math.round(v / 10).toLocaleString('fr-FR')} cm`
+const cm = (v: number) => `${number(v)} cm`
 const place = () => {
   const [x, y] = [wall.area.x + (Number(sx.value) / 1000) * wall.area.width, wall.area.y + (Number(sy.value) / 1000) * wall.area.height]
   $('#x-out').textContent = `${cm(x)} du bord gauche`
@@ -83,34 +81,7 @@ $('#list').append(
     return b
   }),
 )
-const tip = $('#tip')
-let waiting = false
-scene.canvas.addEventListener('pointermove', (e) => {
-  if (e.buttons || waiting) return
-  waiting = true
-  requestAnimationFrame(() => {
-    waiting = false
-    const hit: Part | null = scene.pick(e)
-    tip.hidden = !hit
-    if (!hit) return
-    tip.textContent = hit.label
-    tip.style.left = `${e.clientX + 14}px`
-    tip.style.top = `${e.clientY + 14}px`
-  })
-})
-scene.canvas.addEventListener('pointerleave', () => {
-  tip.hidden = true
-})
-let down = [0, 0]
-scene.canvas.addEventListener('pointerdown', (e) => {
-  down = [e.clientX, e.clientY]
-  tip.hidden = true
-})
-scene.canvas.addEventListener('pointerup', (e) => {
-  if (e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return
-  const hit = scene.pick(e)
-  if (hit) showPart(hit.id)
-})
+onParts(scene.canvas, { tip: $('#tip'), pick: scene.pick, name: (p) => p.label, onClick: (p, button) => button === 0 && showPart(p.id) })
 
 // ---- pages ----
 const DOCS: Record<string, () => string> = {

@@ -1,3 +1,4 @@
+import { nb } from '#lib/ui'
 import { BELT_ROLL, beltNeeded } from './calc/drawing.ts'
 import { calibrated, distortion, drawingArea, FIRMWARE, MARGINS, nailsFor, solve, type Robot } from './calc/kinematics.ts'
 import { balance, WOODS, type NamedPanel, type Wood } from './calc/wood.ts'
@@ -10,7 +11,6 @@ const MOTOR_TORQUE = 170
 
 const FORMATS: [label: string, ratio: number][] = [['Carré', 1], ['Paysage 4:3', 3 / 4], ['Paysage 16:9', 9 / 16], ['Portrait 3:4', 4 / 3], ['Feuille A, portrait', Math.SQRT2], ['Feuille A, paysage', Math.SQRT1_2]]
 
-const nb = (v: number, digits = 0) => v.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: digits })
 const metres = (mm: number) => `${nb(mm / 1000, 2)} m`
 
 /** Tout ce que la page affiche, calculé d'un coup. */

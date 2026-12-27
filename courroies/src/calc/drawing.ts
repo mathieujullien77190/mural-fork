@@ -1,23 +1,9 @@
+import { MERGE, type Path } from '#lib/path'
 import { drawingArea, FIRMWARE, MARGINS, nailsFor, solve, type Robot } from './kinematics.ts'
 import type { Point } from './wood.ts'
 
-/** Le trajet du stylo, point par point, dans le repère du mur (mm, origine au clou gauche, y vers le bas). */
-export interface Path {
-  x: number[]
-  y: number[]
-  /** Heure d'arrivée au point (s). */
-  time: number[]
-  /** Vrai : le trait qui arrive à ce point est dessiné ; faux : stylo levé. */
-  down: boolean[]
-  /** Longueur dessinée (mm). */
-  ink: number
-}
-
 /** Pas maximal entre deux points (mm) : les courroies ne changent pas de longueur en ligne droite. */
 const STEP = 5
-/** Points plus serrés que ça (mm) : fondus. */
-const MERGE = 0.3
-
 /** Marge entre un clou et le bord du mur (mm), et mur à garder libre sous le stylo : bas du robot et câble. */
 export const NAIL_MARGIN = 50
 export const UNDER_PEN = 145
@@ -93,18 +79,4 @@ export const buildPath = (strokes: Point[][], nails: number, home: Point): Path 
   }
   go(home, false, true)
   return p
-}
-
-/** Où en est le stylo à l'heure `t` : position, et indice du dernier point atteint. */
-export const pathAt = (p: Path, t: number): { x: number; y: number; down: boolean; index: number } => {
-  let [lo, hi] = [0, p.time.length - 1]
-  if (t >= p.time[hi]) return { x: p.x[hi], y: p.y[hi], down: false, index: hi }
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1
-    if (p.time[mid] <= t) lo = mid
-    else hi = mid
-  }
-  const span = p.time[hi] - p.time[lo]
-  const k = span > 0 ? Math.max(0, t - p.time[lo]) / span : 0
-  return { x: p.x[lo] + (p.x[hi] - p.x[lo]) * k, y: p.y[lo] + (p.y[hi] - p.y[lo]) * k, down: p.down[hi], index: lo }
 }

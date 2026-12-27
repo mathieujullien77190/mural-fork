@@ -1,9 +1,12 @@
 // npm run check:portique : implantation, coupes, efforts, trajet, G-code, réglages de FluidNC et textes.
 import { readFileSync } from 'node:fs'
+import { BOARD, PULLEY } from '#lib/hardware'
 import { forces } from '../src/calc/forces.ts'
 import { toMachine, writeGcode } from '../src/calc/gcode.ts'
-import { BAR, beltCuts, CARRIAGE, cutPlan, fitDrawing, layout, MIN_WALL, MOTOR, PEN, PEN_PLATE, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
-import { buildPath, durations, MACHINE, pathAt } from '../src/calc/motion.ts'
+import { BAR, beltCuts, BOARD_X, CARRIAGE, cutPlan, fitDrawing, layout, MIN_WALL, MOTOR, PEN, PEN_PLATE, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
+import { pathAt } from '#lib/path'
+import { buildPath, durations, MACHINE } from '../src/calc/motion.ts'
+import { findCollisions } from './collisions.mjs'
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 let bad = 0
@@ -23,7 +26,7 @@ for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 25
   const onRail = first - half >= l.rail.x + 40 && last + half <= l.rail.x + l.rail.length - 40
   const motors = a.y - PEN_PLATE.height / 2 > l.rail.top + MOTOR.size / 2 && a.y + a.height + PEN_PLATE.height / 2 < l.rail.bottom - MOTOR.size / 2
   const heavy = weightTop(l, a.y + a.height) > 70 && weightTop(l, a.y) + WEIGHT.length < h
-  const inside = a.width > 0 && a.height > 0 && a.x > 0 && a.x + a.width + PEN.radius < w && first + WEIGHT.x - WEIGHT.radius > 0
+  const inside = a.width > 0 && a.height > 0 && a.x > 0 && a.x + a.width + PEN.radius < w && first + WEIGHT.x - WEIGHT.radius > 0 && last + BOARD_X + BOARD.width / 2 < w
   check(`mur de ${w / 10} × ${h / 10} cm : rien ne se touche en bout de course`, onRail && motors && heavy && inside, `zone ${a.width} × ${a.height} mm`)
   const plan = cutPlan(l)
   const total = plan.flat().reduce((n, v) => n + v, 0)
@@ -31,12 +34,17 @@ for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 25
 }
 const layers = [Z.rail, Z.beltX, Z.plateX, Z.mast, Z.beltY, Z.platePen]
 check('couches, du mur vers soi, sans se traverser', layers.every(([a, b], i) => a < b && (!i || a >= layers[i - 1][1])))
-check('axes des moteurs : ils ne touchent ni le rail ni le montant', MOTOR.front - MOTOR.shaft > Z.rail[1] && MOTOR.front - MOTOR.shaft <= Z.beltX[0] && MOTOR.frontPen - MOTOR.shaft < Z.beltY[0] && MOTOR.front + MOTOR.body < Z.platePen[0])
+check('axes des moteurs : ils ne touchent ni le rail ni le montant', MOTOR.front - MOTOR.shaft > Z.rail[1] && MOTOR.front - MOTOR.shaft <= Z.beltX[0] && MOTOR.frontPen - MOTOR.shaft < Z.beltY[0] && MOTOR.frontPen - MOTOR.boss >= Z.beltY[0] + 3 + PULLEY.hub && MOTOR.front - MOTOR.boss >= Z.beltX[0] + 3 + PULLEY.hub && Z.beltX[0] + 3 - PULLEY.back > Z.rail[1] && MOTOR.front + MOTOR.body < Z.platePen[0])
 {
   const l = layout(3000, 2800)
   const under = l.belt.bottom - 2.5 - (l.mast.y + l.mast.length)
   check('axe du moteur du feutre sous le bout du montant', under > 5, `${under} mm`)
   check('roues : elles restent entre le mur et la plaque', (Z.rail[0] + Z.rail[1]) / 2 - WHEEL.width / 2 > 0)
+}
+
+for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height]]) {
+  const { collisions, outside } = await findCollisions(layout(w, h))
+  check(`machine 3D, mur de ${w / 10} × ${h / 10} cm : aucune pièce ne se traverse, rien hors du mur`, !collisions.length && !outside.length, [...collisions, ...outside].join(' ; '))
 }
 
 // ---- 2. efforts ----
@@ -66,7 +74,7 @@ const config = read('../firmware/config.yaml')
 const axis = (name) => config.split(new RegExp(`^  ${name}:$`, 'm'))[1].split(/^  \w+:$|^\w/m)[0]
 const value = (name, key) => Number(axis(name).match(new RegExp(`^\\s+${key}: ([-\\d.]+)`, 'm'))[1])
 for (const name of ['montagne', 'monde', 'monde-gris']) {
-  const d = JSON.parse(read(`../../commun/drawings/${name}.json`))
+  const d = JSON.parse(read(`../../lib/drawing/drawings/${name}.json`))
   const fit = fitDrawing(l, d.ratio)
   const strokes = d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [fit.x + (s[2 * i] / 10000) * fit.width, fit.y + (s[2 * i + 1] / 10000) * fit.width]))
   const code = writeGcode(l, strokes)
