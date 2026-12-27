@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>V2 · Portique</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="home" href="../" title="Choisir un projet">← Projets</a>
+      <h1>V2 · Portique</h1>
+      <nav id="tabs" aria-label="Pages"></nav>
+    </header>
+    <main id="stage">
+      <div id="view"></div>
+      <aside>
+        <div class="pair">
+          <label>Mur : largeur (cm)<input id="wall-w" type="number" min="100" max="1000" value="300" /></label>
+          <label>hauteur (cm)<input id="wall-h" type="number" min="120" max="500" value="280" /></label>
+        </div>
+        <p id="wall-note" class="hint" role="status"></p>
+        <div id="free">
+          <label>Montant, de gauche à droite <output id="x-out"></output><input id="x" type="range" min="0" max="1000" value="620" /></label>
+          <label>Feutre, de haut en bas <output id="y-out"></output><input id="y" type="range" min="0" max="1000" value="420" /></label>
+          <button type="button" id="pen" aria-pressed="false">Poser le feutre</button>
+        </div>
+        <div id="sim" hidden></div>
+        <div class="row" role="group" aria-label="Point de vue">
+          <button type="button" data-view="wall">Tout le mur</button>
+          <button type="button" data-view="pen">Feutre</button>
+          <button type="button" data-view="top">Haut</button>
+          <button type="button" data-view="bottom">Bas</button>
+          <button type="button" data-view="weight">Contrepoids</button>
+        </div>
+        <label class="item"><input id="zone" type="checkbox" checked />Montrer la zone dessinée</label>
+        <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche.</p></section>
+        <div id="list"><h2>Pièces</h2></div>
+      </aside>
+    </main>
+    <main id="doc" class="page" hidden><article id="doc-text"></article></main>
+    <div id="tip" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

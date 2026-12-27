@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = fileURLToPath(new URL('..', import.meta.url))
-const cnc = resolve(process.argv[2] ?? join(here, '../cnc'))
+const cnc = resolve(process.argv[2] ?? join(here, '../../cnc'))
 if (!existsSync(join(cnc, 'models'))) {
   console.error(`Pas de dossier models dans ${cnc} : donne le chemin du projet CNC, npm run export-cnc -- <dossier>`)
   process.exit(1)

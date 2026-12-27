@@ -3,50 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mural en bois</title>
-    <link rel="stylesheet" href="/src/style.css" />
+    <title>Robots dessinateurs</title>
+    <style>
+      :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #25211c; background: #e9e6e0; }
+      body { max-width: 980px; margin: 0 auto; padding: 48px 20px; }
+      h1 { margin: 0 0 4px; font-size: 30px; }
+      p { margin: 0; color: #6f675d; }
+      ul { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+      a { display: block; height: 100%; box-sizing: border-box; padding: 20px; background: #faf7f2; border: 1px solid #ddd6cb; border-radius: 12px; color: inherit; text-decoration: none; }
+      a:hover { border-color: var(--c); }
+      a:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
+      svg { width: 100%; height: auto; background: #fff; border-radius: 8px; border: 1px solid #ddd6cb; box-sizing: border-box; }
+      h2 { margin: 14px 0 4px; font-size: 20px; color: var(--c); }
+      b { color: #25211c; }
+    </style>
   </head>
   <body>
-    <header>
-      <h1>Mural en bois</h1>
-      <nav id="tabs" aria-label="Pages"></nav>
-      <a class="origin" href="https://github.com/nikivanov/mural" target="_blank" rel="noreferrer">Projet d’origine sur GitHub</a>
-    </header>
-    <main id="stage">
-      <div id="view"><p id="status" role="status">Chargement des modules…</p></div>
-      <aside>
-        <div id="steps" hidden>
-          <div class="row"><button type="button" id="prev">Précédent</button><select id="step" aria-label="Étape"></select><button type="button" id="next">Suivant</button></div>
-          <article id="step-text"></article>
-          <div id="step-parts"></div>
-        </div>
-        <div id="sim" hidden></div>
-        <div class="row" id="views" role="group" aria-label="Point de vue">
-          <button type="button" data-view="iso">3/4</button>
-          <button type="button" data-view="top">Dessus</button>
-          <button type="button" data-view="front">Prises</button>
-          <button type="button" data-view="under">Dessous</button>
-        </div>
-        <label id="spread-row"><span id="spread-label">Éclaté</span> <output id="spread-out">0 %</output><input id="spread" type="range" min="0" max="100" value="0" /></label>
-        <label>Opacité du bois <output id="opacity-out">100 %</output><input id="opacity" type="range" min="10" max="100" value="100" /></label>
-        <div id="free">
-          <div class="row" role="group" aria-label="Position du robot">
-            <button type="button" data-pose="flat" aria-pressed="true">À plat</button>
-            <button type="button" data-pose="wall" aria-pressed="false">Sur le mur</button>
-          </div>
-          <div class="row" role="group" aria-label="Essais">
-            <button type="button" data-test="motors" aria-pressed="false" title="Fait tourner les deux moteurs NEMA 17 dans la vue 3D">Test moteurs</button>
-            <button type="button" data-test="servo" aria-pressed="false" title="Lève et baisse le feutre dans la vue 3D">Test servo</button>
-          </div>
-          <div id="list"></div>
-        </div>
-        <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
-        <section id="hidden" hidden></section>
-      </aside>
-    </main>
-    <main id="wall" class="page" hidden></main>
-    <main id="doc" class="page" hidden><article id="doc-text"></article></main>
-    <div id="tip" hidden></div>
-    <script type="module" src="/src/main.ts"></script>
+    <h1>Robots dessinateurs</h1>
+    <p>Deux projets séparés, pour dessiner au feutre sur un mur.</p>
+    <ul>
+      <li>
+        <a href="./courroies/" style="--c: #9a4f1c">
+          <svg viewBox="0 0 300 200" aria-hidden="true" fill="none" stroke="#25211c" stroke-width="2"><path d="M18 14 130 88M282 14 170 88" /><circle cx="18" cy="14" r="3" fill="#25211c" /><circle cx="282" cy="14" r="3" fill="#25211c" /><rect x="122" y="84" width="56" height="50" rx="8" fill="#e2c394" /><circle cx="150" cy="108" r="6" fill="#9a4f1c" stroke="none" /><path stroke="#9a4f1c" d="M70 172c20-34 36-10 52-30s20-24 28-34" /></svg>
+          <h2>V1 · Robot à courroies</h2>
+          <p><b>En cours : pièces commandées.</b> Un petit robot en bois pendu à deux clous. Environ 200 cm de large sur un mur de 300 × 280 cm.</p>
+        </a>
+      </li>
+      <li>
+        <a href="./portique/" style="--c: #1f5f99">
+          <svg viewBox="0 0 300 200" aria-hidden="true" fill="none" stroke="#25211c" stroke-width="2"><path stroke-width="6" stroke="#9aa0a6" d="M8 14H292M8 186H292" /><path stroke-width="8" stroke="#7d848b" d="M190 8V192" /><rect x="176" y="80" width="28" height="28" rx="4" fill="#25211c" /><circle cx="212" cy="94" r="6" fill="#1f5f99" stroke="none" /><path stroke="#1f5f99" d="M30 160c30-90 60-10 90-70s50 40 92 4" /></svg>
+          <h2>V2 · Portique</h2>
+          <p><b>À l’étude : rien à acheter.</b> Un montant qui roule entre deux rails. 275 × 244 cm sur le même mur.</p>
+        </a>
+      </li>
+    </ul>
   </body>
 </html>

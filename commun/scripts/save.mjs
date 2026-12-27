@@ -27,6 +27,6 @@ export const inOrder = (strokes) => {
 /** Écrit un dessin prêt à tracer : coordonnées entières, 10 000 = la largeur ; un trait = [x, y, x, y, …]. */
 export const save = (name, ratio, strokes) => {
   const flat = strokes.map((s) => s.flatMap((p) => p.map((v) => Math.round(v * 10000)))).filter((s) => s.length > 3)
-  writeFileSync(new URL(`../../src/drawings/${name}.json`, import.meta.url), JSON.stringify({ ratio, strokes: flat }))
+  writeFileSync(new URL(`../drawings/${name}.json`, import.meta.url), JSON.stringify({ ratio, strokes: flat }))
   console.log(name, flat.length, 'traits', flat.reduce((n, s) => n + s.length / 2, 0), 'points')
 }

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>V1 · Robot à courroies</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="home" href="../" title="Choisir un projet">← Projets</a>
+      <h1>V1 · Robot à courroies</h1>
+      <nav id="tabs" aria-label="Pages"></nav>
+      <a class="origin" href="https://github.com/nikivanov/mural" target="_blank" rel="noreferrer">Projet d’origine sur GitHub</a>
+    </header>
+    <main id="stage">
+      <div id="view"><p id="status" role="status">Chargement des modules…</p></div>
+      <aside>
+        <div id="steps" hidden>
+          <div class="row"><button type="button" id="prev">Précédent</button><select id="step" aria-label="Étape"></select><button type="button" id="next">Suivant</button></div>
+          <article id="step-text"></article>
+          <div id="step-parts"></div>
+        </div>
+        <div id="sim" hidden></div>
+        <div class="row" id="views" role="group" aria-label="Point de vue">
+          <button type="button" data-view="iso">3/4</button>
+          <button type="button" data-view="top">Dessus</button>
+          <button type="button" data-view="front">Prises</button>
+          <button type="button" data-view="under">Dessous</button>
+        </div>
+        <label id="spread-row"><span id="spread-label">Éclaté</span> <output id="spread-out">0 %</output><input id="spread" type="range" min="0" max="100" value="0" /></label>
+        <label>Opacité du bois <output id="opacity-out">100 %</output><input id="opacity" type="range" min="10" max="100" value="100" /></label>
+        <div id="free">
+          <div class="row" role="group" aria-label="Position du robot">
+            <button type="button" data-pose="flat" aria-pressed="true">À plat</button>
+            <button type="button" data-pose="wall" aria-pressed="false">Sur le mur</button>
+          </div>
+          <div class="row" role="group" aria-label="Essais">
+            <button type="button" data-test="motors" aria-pressed="false" title="Fait tourner les deux moteurs NEMA 17 dans la vue 3D">Test moteurs</button>
+            <button type="button" data-test="servo" aria-pressed="false" title="Lève et baisse le feutre dans la vue 3D">Test servo</button>
+          </div>
+          <div id="list"></div>
+        </div>
+        <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
+        <section id="hidden" hidden></section>
+      </aside>
+    </main>
+    <main id="wall" class="page" hidden></main>
+    <main id="doc" class="page" hidden><article id="doc-text"></article></main>
+    <div id="tip" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-// node scripts/drawings/world.mjs <countries-50m.json>  →  src/drawings/monde.json et monde-gris.json
+// node commun/scripts/world.mjs <countries-50m.json>  →  commun/drawings/monde.json et monde-gris.json
 // Carte du monde : frontières de Natural Earth (domaine public), prises dans le paquet npm world-atlas@2 (`npm pack world-atlas@2`). À relancer seulement si la carte change.
 // Projection « Natural Earth » : la terre entière, sans l'étirer. Chaque frontière commune n'est tracée qu'une fois.
 import { readFileSync } from 'node:fs'

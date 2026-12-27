@@ -1,13 +1,21 @@
-# Mural en bois
+# Robots dessinateurs
 
-Un robot qui dessine sur les murs, pendu à deux courroies. C'est [Mural](https://github.com/nikivanov/mural) de Nik Ivanov, avec les pièces imprimées en 3D refaites en **contreplaqué de 3 mm découpé au laser**. Électronique et programme sont ceux d'origine, variante carte MKS DLC32.
+Deux projets séparés, pour dessiner au feutre sur un mur.
+
+| Dossier | Projet | État |
+|---|---|---|
+| [`courroies/`](courroies/) | **V1**, robot en bois pendu à deux courroies. C'est [Mural](https://github.com/nikivanov/mural) de Nik Ivanov, avec les pièces imprimées en 3D refaites en contreplaqué de 3 mm découpé au laser | Pièces commandées |
+| [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 275 × 244 cm dessinés sur un mur de 300 × 280 cm | À l'étude |
+| [`commun/`](commun/) | Lecture des dessins : SVG, photo en hachures, exemples | |
 
 ```sh
 npm install
 npm run dev          # http://localhost:5174
 ```
 
-## Dans l'app
+Aucun projet n'utilise les fichiers de l'autre : `npm run check` le contrôle.
+
+## V1 : dans l'app
 
 | Page | Contenu |
 |---|---|
@@ -20,21 +28,25 @@ npm run dev          # http://localhost:5174
 | Mon mur | Taille du dessin → place des clous, longueur des courroies, inclinaison, calibration |
 | Comment ça marche | L'idée, sans formules |
 
-Les textes sont dans [`docs/`](docs/) et se lisent aussi sur GitHub.
+Les textes sont dans [`courroies/docs/`](courroies/docs/) et se lisent aussi sur GitHub.
 
-## Découper le bois
+## V1 : découper le bois
 
 ```sh
-npm run wood         # refait wood/parts.json après un changement dans scripts/wood.mjs
+npm run wood         # refait courroies/wood/parts.json après un changement dans courroies/scripts/wood.mjs
 npm run export-cnc   # envoie le bois, et lui seul, dans ../cnc/models/mural.model.json
-npm run check        # calculs, pièces, notice, export à jour
+npm run check        # les deux projets, et leur séparation
 ```
 
 Le modèle « Mural » apparaît ensuite dans l'app CNC, avec le rangement sur planches et le pilotage du laser. Autre dossier : `npm run export-cnc -- D:/chemin/cnc`.
 
-## État
+## V1 : état
 
 Conçu et vérifié par le calcul. **Pas encore découpé ni monté en vrai** : découpe d'abord les pièces du servo, du pignon et du tube du stylo pour essayer les ajustements.
+
+## V2 : dans l'app
+
+Vue 3D à déplacer à la main, simulation du dessin avec sa durée, fichier G-code à télécharger, achats, montage, câblage, réglages FluidNC, mesures et plan de coupe pour ton mur. **Rien n'a été construit ni essayé.**
 
 ## Licence
 

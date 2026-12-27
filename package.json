@@ -1,7 +1,7 @@
 {
   "name": "mural-bois",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "CC-BY-NC-4.0",
   "scripts": {
@@ -9,9 +9,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/check.mjs",
-    "wood": "node scripts/wood.mjs",
-    "export-cnc": "node scripts/export-cnc.mjs"
+    "check": "node scripts/check-separation.mjs && npm run check:courroies && npm run check:portique",
+    "wood": "node courroies/scripts/wood.mjs",
+    "export-cnc": "node courroies/scripts/export-cnc.mjs",
+    "check:courroies": "node courroies/scripts/check.mjs",
+    "check:portique": "node portique/scripts/check.mjs"
   },
   "dependencies": {
     "marked": "^16.0.0",

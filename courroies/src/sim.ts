@@ -3,7 +3,8 @@ import { FIRMWARE, MARGINS, solve } from './calc/kinematics.ts'
 import type { Point } from './calc/wood.ts'
 import type { SimView } from './scene.ts'
 import type { Job, Pose } from './stage.ts'
-import { readPhoto, readSvg, unpack, writeSvg, type Drawing } from './svg.ts'
+import { EXAMPLES, loadExample as readExample } from '../../commun/examples.ts'
+import { readPhoto, readSvg, writeSvg, type Drawing } from '../../commun/svg.ts'
 import { plan } from './wall.ts'
 
 interface SimScene {
@@ -15,23 +16,8 @@ interface SimScene {
   onFrame: (tick: (seconds: number) => void) => void
 }
 
-const path = (pts: Point[]) => `M${pts.map((p) => p.map((v) => v.toFixed(2)).join(' ')).join('L')}`
-const curve = (n: number, f: (k: number) => Point) => path(Array.from({ length: n + 1 }, (_, i) => f(i / n)))
-const page = (w: number, h: number, d: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><path fill="none" stroke="#000" d="${d}"/></svg>`
-const TAU = 2 * Math.PI
-/** Dessins préparés (scripts/drawings/), chargés à la demande. */
-const PREPARED: Record<string, () => Promise<{ default: { ratio: number; strokes: number[][] } }>> = {
-  'Montagne en hachures': () => import('./drawings/montagne.json'),
-  'Carte du monde, pays grisés': () => import('./drawings/monde-gris.json'),
-  'Carte du monde, frontières': () => import('./drawings/monde.json'),
-}
 /** Écart des hachures d'une photo (mm). */
 const PITCH = 2.5
-const EXAMPLES: Record<string, string> = {
-  Maison: page(120, 90, 'M20 80V42H76V80ZM14 46 48 16 82 46M42 80V58H54V80M26 50H36V60H26ZM60 50H70V60H60ZM62 28V16H70V35M4 80H116M100 80V56M100 56C86 56 86 38 96 36C96 24 112 26 110 38C118 42 114 56 100 56'),
-  Fleur: page(100, 100, curve(720, (k) => [50 + 46 * Math.cos(TAU * 8 * k) * Math.cos(TAU * k * 3), 50 + 46 * Math.cos(TAU * 8 * k) * Math.sin(TAU * k * 3)])),
-  Spirale: page(100, 100, curve(900, (k) => [50 + 47 * k * Math.cos(TAU * 12 * k), 50 + 47 * k * Math.sin(TAU * 12 * k)])),
-}
 
 const nb = (v: number, digits = 0) => v.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: digits })
 const clock = (s: number) => (s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, '0')}` : `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`)
@@ -39,7 +25,7 @@ const clock = (s: number) => (s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math
 /** Page « Simulation » : choix du dessin, lecture, points d'accroche. */
 export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene) => {
   host.innerHTML = `
-    <div class="field"><label for="sim-example">Dessin</label><select id="sim-example">${[...Object.keys(PREPARED), ...Object.keys(EXAMPLES)].map((n) => `<option>${n}</option>`).join('')}<option value="" hidden>Ton fichier</option></select></div>
+    <div class="field"><label for="sim-example">Dessin</label><select id="sim-example">${EXAMPLES.map((n) => `<option>${n}</option>`).join('')}<option value="" hidden>Ton fichier</option></select></div>
     <label class="field">Ton SVG ou ta photo (ou glisse-la sur le mur)<input id="sim-file" type="file" accept=".svg,image/*" /></label>
     <p id="sim-note" class="hint" role="status"></p>
     <div class="pair"><label class="field">Mur : largeur (cm)<input id="sim-wall-w" type="number" min="60" max="1000" value="300" /></label><label class="field">hauteur (cm)<input id="sim-wall-h" type="number" min="90" max="600" value="280" /></label></div>
@@ -161,7 +147,7 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene)
     if (photo) resize() // hachures refaites à la taille trouvée
   }
   const loadExample = async (name: string) => {
-    if (await load(async () => (PREPARED[name] ? unpack((await PREPARED[name]()).default) : readSvg(EXAMPLES[name])))) photo = null
+    if (await load(() => readExample(name))) photo = null
   }
   const resize = () => {
     if (auto.checked) fit() // avant de relire la photo : l'écart des hachures dépend de la taille

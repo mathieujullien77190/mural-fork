@@ -1,4 +1,12 @@
 import { defineConfig } from 'vite'
 
-// chemins relatifs : le site construit marche dans n'importe quel dossier
-export default defineConfig({ base: './', build: { chunkSizeWarningLimit: 900 } })
+const page = (path: string) => new URL(path, import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')
+
+// une page par projet, chacune avec son propre code ; chemins relatifs : le site construit marche dans n'importe quel dossier
+export default defineConfig({
+  base: './',
+  build: {
+    chunkSizeWarningLimit: 900,
+    rollupOptions: { input: { accueil: page('./index.html'), courroies: page('./courroies/index.html'), portique: page('./portique/index.html') } },
+  },
+})

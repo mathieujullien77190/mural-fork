@@ -33,7 +33,7 @@ scene.load().then(
   },
   (err: unknown) => {
     console.error(err)
-    $('#status').textContent = 'Les modules n’ont pas pu être chargés (src/modules.glb).'
+    $('#status').textContent = 'Les modules n’ont pas pu être chargés (courroies/src/modules.glb).'
   },
 )
 const range = (id: string, apply: (v: number) => void) => {

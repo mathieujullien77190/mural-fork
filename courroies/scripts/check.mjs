@@ -122,7 +122,7 @@ for (const top of [0.05, 0.1, 0.25]) {
 check('simulation : le temps avance, le stylo suit le trajet', trip.time.every((t, i) => !i || t > trip.time[i - 1]) && halfway.x >= 500 && halfway.x <= 750 && halfway.y >= 500 && halfway.y <= 725)
 
 for (const name of ['montagne', 'monde', 'monde-gris']) {
-  const d = JSON.parse(read(`../src/drawings/${name}.json`))
+  const d = JSON.parse(read(`../../commun/drawings/${name}.json`))
   const inside = d.strokes.every((s) => s.length >= 4 && s.length % 2 === 0 && s.every((v, i) => v >= -5 && v <= (i % 2 ? d.ratio : 1) * 10000 + 5))
   check(`dessin « ${name} » dans son cadre`, inside, `${d.strokes.length} traits`)
 }
@@ -262,7 +262,7 @@ const wrong = [...count].filter(([, n]) => n !== 1).map(([p, n]) => `${p.name} (
 check(`notice : ${steps.length} étapes, chaque pièce posée une fois`, !wrong.length, wrong.slice(0, 5).join(', '))
 
 // ---- 6. export CNC à jour ----
-const cnc = new URL('../../cnc/models/mural.model.json', import.meta.url)
+const cnc = new URL('../../../cnc/models/mural.model.json', import.meta.url)
 if (existsSync(cnc)) {
   const sent = JSON.parse(readFileSync(cnc, 'utf8')).panels
   const here = parts.map(({ group, name, ...p }) => p)

@@ -1,7 +1,7 @@
-// node scripts/drawings/landscape.mjs  →  src/drawings/montagne.json
+// node commun/scripts/landscape.mjs  →  commun/drawings/montagne.json
 // Paysage d'exemple, calculé : montagnes éclairées par la gauche, lac qui les reflète, sapins. Aucun tirage : toujours le même. Le relief est calculé en gris, puis rendu en hachures.
 
-import { gridTone, hatch } from '../../src/calc/hatch.ts'
+import { gridTone, hatch } from '../hatch.ts'
 import { inOrder, save } from './save.mjs'
 
 const RATIO = 0.7

@@ -1,31 +1,37 @@
-# Mural en bois
+# Robots dessinateurs
 
-Robot dessinateur mural (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS DLC32) en contreplaqué de 3 mm : pièces, vue 3D, notice, calculs. La découpe se fait dans le projet voisin `../cnc`.
+Deux projets séparés, une page chacun, et un accueil (`index.html`) :
+
+- `courroies/` : **V1**, robot pendu à deux courroies (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS DLC32) en contreplaqué de 3 mm. Pièces commandées. La découpe se fait dans le projet voisin `../cnc`.
+- `portique/` : **V2**, montant qui roule entre deux rails. À l'étude, rien n'est acheté ni essayé.
+- `commun/` : seulement la lecture des dessins (SVG, photo en hachures, exemples).
+
+**Séparation :** un projet n'utilise jamais un fichier de l'autre (`scripts/check-separation.mjs`). Style, 3D, calculs et textes sont propres à chacun, quitte à répéter. Un changement dans `commun/` touche les deux : contrôler les deux.
 
 Langue : français (interface, commentaires, docs), code en anglais. Commits : Conventional Commits en anglais, faits par l'utilisateur, jamais de co-auteur ni de mention de l'assistant.
 
 ## Commandes
 
-`npm run dev` (port 5174), `npm run typecheck`, `npm run check`, `npm run build` : les trois derniers après tout changement. L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
+`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies` et `check:portique`), `npm run build` : les trois derniers après tout changement. L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
 
-## Où est quoi
+## V1, `courroies/`
+
+Les chemins de cette partie partent de `courroies/`.
 
 | Chemin | Rôle |
 |---|---|
 | `scripts/wood.mjs` | **Source des pièces** → `wood/parts.json` (généré, ne pas modifier à la main) |
-| `scripts/export-cnc.mjs` | `wood/parts.json` sans `group` → `../cnc/models/mural.model.json`, bois seul |
+| `scripts/export-cnc.mjs` | `wood/parts.json` sans `group` → projet voisin `cnc/models/mural.model.json`, bois seul |
 | `scripts/check.mjs` | Contrôle des calculs, des pièces, de la notice et de l'export |
 | `scripts/cad/` | `slices.py` → `slices.json` (coupes des .3mf d'origine) ; `modules.py` → `src/modules.glb` (modules tirés de la STEP). Python, à relancer seulement si la CAO change |
 | `src/calc/` | Calculs sans interface : `kinematics.ts` (équilibre, longueurs), `wood.ts` (noms, masse) |
 | `src/scene.ts` | Scène three.js : vue libre et étapes ; `parts.ts` liste ce qui se montre |
 | `src/modules.ts`, `materials.ts`, `wood.ts` | Formes redessinées, matières, planches extrudées |
-| `scripts/drawings/` | Dessins d'exemple → `src/drawings/*.json` (générés) : `landscape.mjs`, `world.mjs` (demande world-atlas, voir son en-tête) |
-| `src/calc/hatch.ts` | Gris → hachures croisées |
 | `src/wall.ts` | Page « Mon mur » |
-| `src/sim.ts`, `stage.ts`, `svg.ts` | Page « Simulation » : commandes ; clous, courroies et dessin en 3D ; lecture du SVG. Trajet et durée : `src/calc/drawing.ts` |
+| `src/sim.ts`, `stage.ts` | Page « Simulation » : commandes ; clous, courroies et dessin en 3D. Trajet et durée : `src/calc/drawing.ts` |
 | `docs/*.md` | Textes affichés dans l'app |
 
-## Règles
+### Règles
 
 - Repère du robot (mm) : x droite, y = hauteur depuis le mur, z vers le bas du robot (prises). Contour des pièces : u droite, v bas.
 - Jamais de jeu ajouté entre les pièces sans demande. Seule exception, demandée : 0,2 mm autour des écrous (`NUT_PLAY` dans `wood.mjs`).
@@ -40,3 +46,25 @@ Langue : français (interface, commentaires, docs), code en anglais. Commits : C
 - Crans des pièces debout (`teeth`, `toothed` dans `wood.mjs`) : règles du skill `cranter-plaques` du projet CNC, cotes nominales ; le serrage de 0,4 mm est fait par ce projet (`snugDepths`).
 - Après un changement du bois : `npm run wood`, puis `npm run export-cnc`.
 - Câblage du servo : la broche V de la prise TTL sort du 12/24 V. Ne jamais supprimer cet avertissement.
+
+## V2, `portique/`
+
+| Chemin | Rôle |
+|---|---|
+| `src/calc/layout.ts` | **Source des cotes** : implantation pour un mur donné, coupes, courroies. Le reste en découle |
+| `src/calc/motion.ts` | Réglages de la machine, trajet et durée |
+| `src/calc/forces.ts`, `gcode.ts`, `summary.ts` | Efforts et flexion ; fichier pour FluidNC ; tableau des mesures |
+| `src/machine.ts`, `scene.ts`, `sim.ts` | Machine en 3D et fiches des pièces ; mur, caméra, trait ; page « Simulation » |
+| `firmware/config.yaml` | Réglages FluidNC, affichés dans la page « Logiciel » ; doivent suivre `MACHINE` et les cotes (`npm run check`) |
+
+- Repère du mur (mm) : x droite, y vers le bas depuis le plafond, z vers soi (0 = le mur).
+- Ce qui n'a pas été essayé en vrai doit rester annoncé comme tel dans les textes.
+- L'avertissement du servo (prise TTL, 12/24 V) vaut aussi ici.
+
+## `commun/`
+
+| Chemin | Rôle |
+|---|---|
+| `svg.ts`, `hatch.ts` | Lecture d'un SVG ou d'une photo ; gris → hachures croisées |
+| `examples.ts` | Dessins d'exemple, chargés à la demande |
+| `scripts/` | `landscape.mjs`, `world.mjs` (demande world-atlas, voir son en-tête) → `drawings/*.json` (générés) |

@@ -1,0 +1,60 @@
+:root { color-scheme: light; --ink: #25211c; --soft: #6f675d; --line: #ddd6cb; --panel: #faf7f2; --bg: #e9e6e0; --accent: #1f5f99; --warn: #a3241b; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--bg); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+h1 { font-size: 18px; margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav a { padding: 5px 10px; border-radius: 6px; color: inherit; text-decoration: none; }
+nav a:hover { background: var(--bg); }
+nav a[aria-current] { background: var(--accent); color: #fff; }
+#stage { display: grid; grid-template-columns: minmax(0, 1fr) 360px; min-height: 0; }
+#view { position: relative; min-width: 0; min-height: 0; }
+#view canvas { position: absolute; inset: 0; display: block; touch-action: none; }
+aside { background: var(--panel); border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+button, select, input[type='number'] { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+label { display: block; }
+output { float: right; color: var(--soft); font-variant-numeric: tabular-nums; }
+input[type='range'] { width: 100%; accent-color: var(--accent); }
+.item { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
+.item input { accent-color: var(--accent); }
+#card { border-top: 1px solid var(--line); padding-top: 10px; min-height: 90px; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; padding: 3px 8px; border-radius: 5px; font-size: 13px; z-index: 2; }
+a { color: var(--accent); }
+.page { overflow-y: auto; padding: 24px 16px 60px; }
+.page > * { max-width: 1040px; margin-inline: auto; }
+#doc-text { max-width: 760px; }
+article h1 { font-size: 28px; margin: 0 0 12px; }
+article h2 { font-size: 19px; margin: 28px 0 8px; }
+article h2:first-child { margin-top: 12px; }
+article li { margin: 5px 0; }
+article ol, article ul { padding-left: 22px; }
+article table { border-collapse: collapse; width: 100%; }
+.scroll { overflow-x: auto; }
+article th, article td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+article blockquote { margin: 16px 0; padding: 10px 14px; background: #fbe6e2; border: 1px solid var(--warn); border-radius: 8px; }
+article blockquote p { margin: 0; }
+article code { background: #f1ebe1; border-radius: 4px; padding: 1px 5px; font-size: 0.92em; }
+.warn { color: var(--warn); font-weight: 600; }
+.hint { color: var(--soft); margin: 4px 0; }
+header .home { color: var(--soft); text-decoration: none; }
+header .home:hover { color: var(--accent); }
+#free, #sim { display: grid; gap: 12px; }
+#sim h2, #list h2 { font-size: 15px; margin: 6px 0 4px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.pair input, .field select, .field input { width: 100%; }
+input[type='file'] { font: inherit; }
+aside .hint { margin: 0; }
+#card p { margin: 4px 0; }
+#list { display: flex; flex-wrap: wrap; gap: 6px; }
+#list h2 { flex-basis: 100%; }
+#list button { font-size: 13px; padding: 3px 9px; }
+article pre { background: #f1ebe1; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+article pre code { padding: 0; background: none; }
+@media (max-width: 800px) { #stage { grid-template-columns: 1fr; grid-template-rows: 48dvh minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid var(--line); } }

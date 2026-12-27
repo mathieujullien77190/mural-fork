@@ -1,4 +1,5 @@
-import type { Point } from './wood.ts'
+/** Point [x, y]. */
+export type Point = [number, number]
 
 /** Noirceur (0 : blanc, 1 : noir) au point (x, y) ; l'image fait 1 de large, y vers le bas. */
 export type Tone = (x: number, y: number) => number
