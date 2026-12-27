@@ -75,24 +75,25 @@ axes:
         step_pin: I2SO.5
         direction_pin: I2SO.6
 
-  # Le servo : 0 feutre pose, 5 feutre leve. Il se leve avant tout le reste.
+  # Le servo : 0 feutre pose, 8 feutre leve. Il se leve avant tout le reste.
   # Signal sur la broche S de la prise TTL, comme la V1. Jamais sur V : 12/24 V.
   z:
     steps_per_mm: 100.000
-    max_rate_mm_per_min: 1000.000
+    max_rate_mm_per_min: 2000.000
     acceleration_mm_per_sec2: 500.000
-    max_travel_mm: 5.000
+    max_travel_mm: 8.000
     soft_limits: true
     homing:
       cycle: 1
       positive_direction: true
-      mpos_mm: 5.000
+      mpos_mm: 8.000
     motor0:
       rc_servo:
         pwm_hz: 50
         output_pin: gpio.32
-        min_pulse_us: 1000
-        max_pulse_us: 2000
+        # 8 mm sur un pignon de 12 mm de rayon : 38 degres, pour un servo qui tourne de 90 degres en 1000 us
+        min_pulse_us: 1290
+        max_pulse_us: 1714
 
 i2so:
   bck_pin: gpio.16

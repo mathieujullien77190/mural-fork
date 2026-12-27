@@ -54,15 +54,17 @@ En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du h
 
 ## 5. Le feutre et son contrepoids
 
-1. Enfonce la crémaillère, debout, dans les deux anneaux à patte. Colle **3 anneaux** de chaque côté. Garde-les en ligne sur un feutre emballé dans du papier cuisson : le feutre, lui, **ne se colle pas**. Un groupe traverse la planche arrière, l'autre la planche avant : passe-les **pendant** le montage des planches.
-2. Visse la planche arrière sur la plaque en alu du feutre, puis la planche avant avec ses entretoises. Les anneaux coulissent sans forcer dans les deux.
+1. Enfonce la crémaillère, debout, dans les deux anneaux à patte. Colle **4 anneaux** de chaque côté. Garde-les en ligne sur un feutre emballé dans du papier cuisson : le feutre, lui, **ne se colle pas**. Un groupe traverse la planche arrière, l'autre la planche avant : passe-les **pendant** le montage des planches.
+2. La planche arrière a un trou de **16 mm** pour le bord du pignon, et chaque planche deux petits trous pour les ressorts. Visse la planche arrière sur la plaque en alu du feutre, puis la planche avant avec ses entretoises. Les anneaux coulissent sans forcer dans les deux.
 3. Mets le servo sur sa cale et son pignon dans la crémaillère.
 4. **Pièce ronde du haut** : croise les deux plaques debout du bras, puis enfonce leurs crans dans la plaque du chariot et colle. Enfile au bout les trois disques de 3 mm, un de 33 mm entre deux de 39 mm. Ni vis ni axe : rien ne tourne, c'est la cordelette qui glisse. Ponce la gorge très lisse et passe de la **bougie** dedans.
 5. **Contrepoids** : perce et taraude le bout de l'acier rond en M5, puis visse un anneau. Enfile dessus ses deux planchettes de guidage. Passe un fil dans leur petit trou et **tends-le** entre les bras des deux chariots des rails, avec un **gros nœud au-dessus du bras du haut** et un autre sous celui du bas. Le poids pend à plus de 2 m : sans ce fil, il se balance et cogne les moteurs.
 6. **Cordelette** : un bout sur l'anneau du chariot, passe dans la gorge, l'autre bout sur l'anneau du poids. Vérifie que le chariot touche le bas avant que le poids touche la pièce ronde. Regarde l'usure de temps en temps : elle frotte toujours au même endroit.
 7. **Équilibre** : lâché n'importe où, le chariot ne doit ni monter ni descendre. À la main, il doit demander la **même force dans les deux sens** : sinon, ajuste le poids.
-8. Glisse le feutre dans ses anneaux par l'avant, avec un élastique qui le pousse vers le mur. Il doit suivre des bosses de 3 mm.
-9. **Change-le dix fois de suite.** Il doit entrer et sortir à la main, sans jeu sur les côtés : c'est ce qui garde les couleurs alignées. Prends quatre feutres du **même modèle**.
+8. **Bague** : colle 3 couches de 3 mm, avec un écrou M3 pris dans celle du milieu. Fais-en une par feutre.
+9. **Règle chaque bague une seule fois**, sur la machine : anneaux avancés à fond, pointe contre le mur, la bague doit rester à **3 mm** des anneaux. Glisse une chute de contreplaqué de 3 mm entre les deux, puis serre la vis.
+10. **Accroche les deux ressorts**, un au-dessus du feutre et un au-dessous, de la planche arrière à la bague. Pousse le feutre du doigt : il doit reculer sans forcer et revenir seul. S'il écrase sa pointe, prends des ressorts plus souples.
+11. **Change-le dix fois de suite** : décroche les ressorts, sors le feutre avec sa bague, mets l'autre. Il doit entrer et sortir à la main, sans jeu sur les côtés : c'est ce qui garde les couleurs alignées. Prends quatre feutres du **même modèle**.
 
 ## 6. Moteurs, courroies, câbles
 

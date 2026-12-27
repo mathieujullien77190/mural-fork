@@ -10,10 +10,10 @@ globalThis.self ??= globalThis
 
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { createMachine } = await import('../src/machine.ts')
-const { layout } = await import('../src/calc/layout.ts')
+const { layout, PEN } = await import('../src/calc/layout.ts')
 
 /** Contacts voulus : roue et rainure, axe et trou, courroie et poulie, pièce et son support. */
-const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-feutre|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur', 'chariot-haut|contacts', 'chariot-bas|contacts', 'contacts|courroies'])
+const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-feutre|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur', 'chariot-haut|contacts', 'chariot-bas|contacts', 'contacts|courroies', 'feutre|ressorts', 'chariot-feutre|ressorts', 'chariot-feutre|pignons'])
 /** Pénétration tolérée (mm) : sous ce seuil, les pièces se frôlent. */
 const TOUCH = 0.6
 
@@ -36,7 +36,7 @@ export const findCollisions = async (l) => {
   const outside = []
   for (const fx of [0, 0.5, 1])
     for (const fy of [0, 0.25, 0.48, 0.5, 0.52, 0.75, 1]) // au milieu : le contrepoids croise le feutre
-      for (const lift of [5, 0]) {
+      for (const lift of [PEN.lift, 0]) {
         machine.move(x + fx * width, y + fy * height, lift)
         machine.group.updateMatrixWorld(true)
         const list = []
@@ -65,7 +65,7 @@ export const findCollisions = async (l) => {
           }
         }
         // et aucun câble dans un autre : distance entre leurs axes, sur quelques places
-        if (fx === 0 && lift === 5 && [0, 0.5, 1].includes(fy)) {
+        if (fx === 0 && lift === PEN.lift && [0, 0.5, 1].includes(fy)) {
           const lines = wires.map((o) => ({ ...o.userData.cable, pts: axis(o) }))
           lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => {
             if (a.name === b.name) return

@@ -14,7 +14,7 @@ Prix relevés les 27 et 28 décembre 2026, pour un mur de 300 × 280 cm. **Mesur
 | Contacts de fin de course | 3 | [lot de 10](https://www.amazon.fr/dp/B07XGJ661V) | 6,99 € |
 | **Total** | | | **209,50 €**, plus la livraison du profilé |
 
-**Pas encore choisis**, compte 40 à 60 € de plus : la visserie ci-dessous, 6 m de câble souple à 3 fils pour le servo, un câble à 4 fils pour le moteur du haut, acier rond de 25 mm, 8 m de cordelette tressée de 2 mm qui ne s'allonge pas, 2 anneaux à visser M5, contreplaqué, foret à métal de 3,2 mm.
+**Pas encore choisis**, compte 40 à 60 € de plus : la visserie ci-dessous, 6 m de câble souple à 3 fils pour le servo, un câble à 4 fils pour le moteur du haut, acier rond de 25 mm, 8 m de cordelette tressée de 2 mm qui ne s'allonge pas, 2 anneaux à visser M5, 2 ressorts de traction souples (4 mm de diamètre, 20 mm de long environ, quelques-uns de rechange), 4 vis à main M3 × 12 et leurs écrous pour les bagues, contreplaqué, foret à métal de 3,2 mm.
 
 ## Vis, écrous et chevilles
 

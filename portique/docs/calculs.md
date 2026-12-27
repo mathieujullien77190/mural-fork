@@ -50,7 +50,7 @@ Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 520 
 | 200 mm/s | 400 mm/s | 2000 mm/s² | 0,35 s | 2 h 10 | 0,4 mm |
 | 200 mm/s | 400 mm/s | 2000 mm/s² | 0,15 s | 1 h 40 | 0,4 mm |
 
-- **Lever moins haut** : le feutre monte de 5 mm. Avec 2 mm, le servo a moins de chemin. Il faut un mur bien plat.
+- **Lever moins haut** : le servo monte de 8 mm : 3 mm pour rattraper la bague, 5 mm pour décoller la pointe. Avec 5 mm en tout, il a moins de chemin. Il faut un mur bien plat.
 - **Le moteur du feutre est le premier à la peine** : 53 % de sa force, dont plus d'un quart pour la cordelette qui frotte. Avec une poulie sur roulement, il tomberait à 38 %.
 - **Les moteurs du montant** ont de la marge : 24 %, et 41 % à 2000 mm/s².
 - **À 400 mm/s**, le couple des moteurs baisse, et ce calcul n'en tient pas compte. C'est là que des moteurs plus forts pourraient servir.
@@ -58,6 +58,6 @@ Pour un mur de 300 × 280 cm et le dessin de la montagne, en grand (environ 520 
 
 ## Les vraies inconnues
 
-1. **La planéité du mur.** Le montant reste droit, pas le mur. L'élastique du feutre doit rattraper des écarts d'environ **3 mm**. Au-delà, il ne touche plus dans un creux ; sur une bosse de plus de **5 mm**, il frotte même levé. Avant tout achat, pose une grande règle bien droite du haut en bas, tous les 50 cm, et mesure les jours. Un mur penché n'est pas un problème : ce sont les creux et les bosses qui comptent.
+1. **La planéité du mur.** Le montant reste droit, pas le mur. Les deux ressorts du feutre doivent rattraper des écarts d'environ **3 mm**. Au-delà, il ne touche plus dans un creux ; sur une bosse de plus de **5 mm**, il frotte même levé. Avant tout achat, pose une grande règle bien droite du haut en bas, tous les 50 cm, et mesure les jours. Un mur penché n'est pas un problème : ce sont les creux et les bosses qui comptent.
 2. **Les joints des rails**, seulement avec des barres courtes. Une marche de 0,2 mm se voit dans le trait.
 3. **Le bruit et les vibrations** à 200 mm/s. On peut toujours ralentir.

@@ -33,8 +33,9 @@ export const partsOf = (l: Layout): Part[] => ([
   { id: 'moteur-feutre', group: 'Moteurs et courroies', label: 'Moteur du feutre', info: 'NEMA 17, prise Y1. En bas, près de la carte : ses fils sont courts et le montant reste léger.' },
   { id: 'courroies', group: 'Moteurs et courroies', label: 'Courroies des rails', info: `GT2 de 6 mm, une par rail, ${nb(beltCuts(l).rail)} mm. Fixées aux deux bouts : c’est le moteur qui grimpe dessus.` },
   { id: 'courroie-feutre', group: 'Moteurs et courroies', label: 'Courroie du feutre', info: `GT2 de 6 mm en boucle le long du montant, ${nb(beltCuts(l).mast)} mm. Le chariot du feutre est pincé sur un seul des deux brins.` },
-  { id: 'feutre', group: 'Chariots', label: 'Feutre', info: 'Un seul, changé à la main à chaque couleur : la machine s’arrête et attend. Il sort par l’avant ; ses anneaux de bois restent en place. Deux petits groupes d’anneaux coulissent dans les planches, reliés par la crémaillère debout. Un élastique le pousse vers le mur, pour suivre les bosses.' },
-  { id: 'pignons', group: 'Chariots', label: 'Pignon et crémaillère', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère. Debout, elle est crantée dans deux anneaux à patte, qui servent aussi de butées. Course de 5 mm.' },
+  { id: 'feutre', group: 'Chariots', label: 'Feutre', info: 'Un seul, changé à la main à chaque couleur : la machine s’arrête et attend. Il sort par l’avant ; ses anneaux de bois restent en place. Deux petits groupes d’anneaux coulissent dans les planches, reliés par la crémaillère debout. Deux ressorts le poussent vers le mur, pour suivre les bosses.' },
+  { id: 'ressorts', group: 'Chariots', label: 'Bague et ressorts', info: `Bague en bois serrée sur le feutre par une vis M3 : elle le règle toujours à la même place. Deux ressorts la tirent vers le mur. Feutre posé, les anneaux avancent encore de ${PEN.slack} mm : le feutre suit seul les creux et les bosses. Feutre levé, les anneaux poussent la bague et décollent la pointe de ${PEN.lift - PEN.slack} mm.` },
+  { id: 'pignons', group: 'Chariots', label: 'Pignon et crémaillère', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère. Debout, elle est crantée dans deux anneaux à patte, qui servent aussi de butées. Course de 8 mm.' },
   { id: 'servo', group: 'Électronique', label: 'Servo', info: 'Il lève et pose le feutre. Branché comme sur la V1 : signal sur la broche S de la prise TTL, 5 V sur la prise Probe. Jamais le fil rouge sur la broche V de la prise TTL : elle sort du 12/24 V.' },
   { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 300 g : le poids du chariot du feutre. Il monte quand le feutre descend : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
   { id: 'renvoi', group: 'Chariots', label: 'Pièce ronde et cordelette', info: `Pièce ronde en bois, fixe et sans axe : trois disques collés, emboîtés sur le bras. La cordelette glisse dans sa gorge, bien poncée et cirée. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot du feutre, l’autre sur le contrepoids.` },
@@ -103,7 +104,24 @@ const CONTACT_Y = 24.5
 export const GUIDE = 100
 
 /** Porte-feutre coulissant, feutre posé : début (z) et longueur de la crémaillère, entre deux groupes d'anneaux. */
-export const SLIDE = { from: 78, gap: 17, rings: 9 } as const
+export const SLIDE = { from: 78, gap: 14, rings: 12 } as const
+
+/** Bague serrée sur le feutre, posé : début (z), épaisseur, et place des deux ressorts, au-dessus et au-dessous du feutre. */
+export const COLLAR = { from: SLIDE.from + SLIDE.gap + SLIDE.rings + PEN.slack, depth: 9, spring: 16.5 } as const
+/** Trou de la planche arrière où tourne le bord du pignon. */
+export const PINION = { x: 27.65, tip: 12.9, hole: 8 } as const
+
+/** Spires d'un ressort, d'axe z, sur 1 mm de long. */
+const TURNS = 16
+class Helix extends THREE.Curve<THREE.Vector3> {
+  constructor() {
+    super()
+  }
+  getPoint(t: number, target = new THREE.Vector3()) {
+    const a = 2 * Math.PI * TURNS * t
+    return target.set(1.6 * Math.cos(a), 1.6 * Math.sin(a), t)
+  }
+}
 
 /** Ligne par points donnés, ses angles arrondis au rayon `radius` au plus ; droite partout ailleurs. */
 class RoundedLine extends THREE.Curve<THREE.Vector3> {
@@ -353,8 +371,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(pen, 'chariot-feutre', 'Pince de courroie', plank(14, 26, 9), 8, 0, 67.5)
   // deux planches guident le feutre ; celle de derrière est vissée sur la plaque, celle de devant s'arrête avant le pignon
   const hole = (from: number): [number, number, number][] => [[HOLDER.x - from, 0, PEN.tube + 0.2]]
-  put(pen, 'chariot-feutre', 'Planche arrière', plank(54, 88, 3, hole(65)), 65, 0, front + 1.5)
-  put(pen, 'chariot-feutre', 'Planche avant', plank(31, 50, 3, hole(HOLDER.x)), HOLDER.x, 0, GUIDE + 1.5)
+  const springHoles = (from: number, r: number) => [-1, 1].map((s): [number, number, number] => [HOLDER.x - from, s * COLLAR.spring, r])
+  put(pen, 'chariot-feutre', 'Planche arrière', plank(54, 88, 3, [...hole(65), ...springHoles(65, 2), [HOLDER.x - PINION.x - 65, 0, PINION.hole]]), 65, 0, front + 1.5)
+  put(pen, 'chariot-feutre', 'Planche avant', plank(31, 50, 3, [...hole(HOLDER.x), ...springHoles(HOLDER.x, 3)]), HOLDER.x, 0, GUIDE + 1.5)
   for (const [x, y] of [[-9, -18], [9, -18], [-9, 18], [9, 18]]) put(pen, 'chariot-feutre', 'Entretoise', rod(3, GUIDE - front - 3, MAT.steel), HOLDER.x + x, y, (GUIDE + front + 3) / 2)
   /** Dents : 24 au module 1, comme sur la V1 : 12 mm de rayon. */
   const pinion = () => {
@@ -367,7 +386,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   /** Crémaillère debout, crantée dans la patte de deux anneaux ; dents vers l'extérieur, le long de l'axe du feutre. */
   const rack = () => {
     const pts = [[PEN.tube + 0.4, 0], [14.6, 0]]
-    for (let z = 0.8; z < 15; z += Math.PI) pts.push([14.6, z], [16.6, z + 0.6], [16.6, z + 1.4], [14.6, z + 2])
+    for (let z = 0.8; z + 2 < SLIDE.gap; z += Math.PI) pts.push([14.6, z], [16.6, z + 0.6], [16.6, z + 1.4], [14.6, z + 2])
     pts.push([14.6, SLIDE.gap], [PEN.tube + 0.4, SLIDE.gap])
     return new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z))), { depth: 6, bevelEnabled: false }).translate(0, 0, -3).rotateX(Math.PI / 2), [wood.face, wood.edge])
   }
@@ -385,7 +404,11 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const slide = new THREE.Group()
   mount.add(slide)
   pen.add(mount)
-  const felt = put(slide, 'feutre', 'Feutre', outward(marker(COLORS[0], false)))
+  // le feutre et sa bague glissent dans les anneaux : ils ne montent qu'une fois la bague rattrapée
+  const float = new THREE.Group()
+  float.position.x = HOLDER.x
+  pen.add(float)
+  const felt = put(float, 'feutre', 'Feutre', outward(marker(COLORS[0], false)))
   felt.position.y = CAD.pen
   // feutre posé : chaque groupe d'anneaux dépasse sa planche de la course, pour y rester engagé une fois levé
   unit('feutre', 'Anneaux', () => {
@@ -397,9 +420,42 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     put(slide, 'pignons', '', rings(3, true), 0, 0, SLIDE.from)
     put(slide, 'pignons', '', rings(3, true), 0, 0, SLIDE.from + SLIDE.gap - 3)
   })
-  const wheel = put(mount, 'pignons', 'Pignon', pinion(), 27.65, 0, HOLDER.z)
+  const wheel = put(mount, 'pignons', 'Pignon', pinion(), PINION.x, 0, HOLDER.z)
   put(mount, 'servo', 'Servo', module('servo', CAD.servo), CAD.servo[0], CAD.servo[2] - CAD.pen, HOLDER.z)
-  put(mount, 'chariot-feutre', 'Cale du servo', plank(20, 20, 7.6), CAD.servo[0], 22, front + 6.8)
+  put(mount, 'chariot-feutre', 'Cale du servo', plank(20, 20, 4.6), CAD.servo[0], 22, front + 5.3)
+  unit('ressorts', 'Bague', () => {
+    const outline = new THREE.Shape([[-14, -7], [-6, -13], [-5, -21], [5, -21], [6, -13], [12, -7], [12, 7], [6, 13], [5, 21], [-5, 21], [-6, 13], [-14, 7]].map(([x, y]) => new THREE.Vector2(x, y)))
+    outline.holes = [new THREE.Path().absarc(0, 0, PEN.radius + 0.12, 0, 2 * Math.PI, true), ...[-1, 1].map((s) => new THREE.Path().absarc(0, s * COLLAR.spring, 2, 0, 2 * Math.PI, true))]
+    // trois couches de 3 mm : l'écrou est pris dans celle du milieu
+    for (let i = 0; i < 3; i++) put(float, 'ressorts', '', new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 2.98, bevelEnabled: false, curveSegments: 40 }), [wood.face, wood.edge]), 0, 0, COLLAR.from + 3 * i)
+    const z = COLLAR.from + COLLAR.depth / 2
+    put(float, 'ressorts', '', rod(1.5, 12, MAT.steel), -14.4, 0, z).rotation.y = Math.PI / 2
+    put(float, 'ressorts', '', rod(5.5, 7, MAT.black), -20.5, 0, z).rotation.y = Math.PI / 2
+  })
+  /** Ressort de traction, de la planche arrière à la bague : 1 mm de long, étiré ensuite. */
+  const coil = new THREE.TubeGeometry(new Helix(), TURNS * 14, 0.35, 6)
+  /** Longueur de l'enroulement et des deux crochets, feutre posé. */
+  const [WOUND, HOOK] = [21, 6]
+  const springs = [-1, 1].map((s) => {
+    const y = s * COLLAR.spring
+    let tail!: THREE.Mesh, body!: THREE.Mesh
+    unit('ressorts', s < 0 ? 'Ressort du haut' : 'Ressort du bas', () => {
+      // crochets droits, retenus par une goupille derrière la planche et devant la bague
+      put(pen, 'ressorts', '', rod(0.7, 9, MAT.steel), HOLDER.x, y, front - 0.7).rotation.y = Math.PI / 2
+      put(float, 'ressorts', '', rod(0.7, 9, MAT.steel), 0, y, COLLAR.from + COLLAR.depth + 0.7).rotation.y = Math.PI / 2
+      put(pen, 'ressorts', '', rod(0.35, HOOK + 3.7, MAT.steel), HOLDER.x, y, front - 0.7 + (HOOK + 3.7) / 2)
+      body = put(pen, 'ressorts', '', new THREE.Mesh(coil, MAT.steel), HOLDER.x, y, front + 3 + HOOK)
+      tail = put(float, 'ressorts', '', rod(0.35, 1, MAT.steel), 0, y, 0)
+    })
+    return { body, tail }
+  })
+  // l'enroulement prend tout l'allongement ; le crochet d'avant suit la bague
+  const wound = front + 3 + HOOK
+  for (const { tail } of springs) {
+    const end = COLLAR.from + COLLAR.depth + 0.7
+    tail.scale.z = end - wound - WOUND
+    tail.position.z = (end + wound + WOUND) / 2
+  }
   /** Couleur du feutre en place. */
   const paint = (color: string) =>
     felt.traverse((o) => {
@@ -579,6 +635,10 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     carriage.position.x = cx
     pen.position.y = -y
     slide.position.z = lift
+    // les premiers millimètres ne font que rattraper la bague
+    const up = Math.max(0, lift - PEN.slack)
+    float.position.z = up
+    for (const { body } of springs) body.scale.z = WOUND + up
     wheel.rotation.y = -lift / 12
     const top = weightTop(l, y)
     weight.position.set(WEIGHT.x, -top, WEIGHT.z)

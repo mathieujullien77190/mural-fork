@@ -12,7 +12,7 @@ import { Worker } from 'node:worker_threads'
 // donne aussi le faux canevas qu'attend machine.ts
 import './collisions.mjs'
 
-const { GUIDE, IDLER, SLIDE } = await import('../src/machine.ts') // après collisions.mjs, qui prépare le faux canevas
+const { COLLAR, GUIDE, IDLER, PINION, SLIDE } = await import('../src/machine.ts') // après collisions.mjs, qui prépare le faux canevas
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 let bad = 0
@@ -174,6 +174,13 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
   const [rear, front] = [[SLIDE.from - SLIDE.rings, SLIDE.from], [SLIDE.from + SLIDE.gap, SLIDE.from + SLIDE.gap + SLIDE.rings]]
   const holds = ([a, b], [c, d]) => a + PEN.lift <= c && b >= d
   check('feutres : guidés aux deux bouts, posés comme levés', holds(rear, [Z.platePen[1], Z.platePen[1] + 3]) && holds(front, [GUIDE, GUIDE + 3]) && SLIDE.from >= Z.platePen[1] + 3 && SLIDE.from + SLIDE.gap + PEN.lift <= GUIDE)
+  // le pignon mord la crémaillère sur toute la course, et son bord tourne dans le trou de la planche sans toucher la plaque en alu
+  const deep = Z.platePen[1] + 3 - HOLDER.z
+  check('pignon : dans la crémaillère et dans son trou', HOLDER.z - SLIDE.from <= SLIDE.gap && HOLDER.z - SLIDE.from - PEN.lift >= 2 && HOLDER.z - PINION.tip > Z.platePen[1] + 0.5 && Math.sqrt(PINION.tip ** 2 - deep ** 2) < PINION.hole - 0.5)
+  check('ressorts : la bague laisse le feutre avancer dans un creux, puis le lève', COLLAR.from - front[1] === PEN.slack && COLLAR.from < PEN.length - 5 && PEN.lift - PEN.slack >= 5)
+  // servo courant : environ 90° pour 1000 µs
+  const turn = ((value('z', 'max_pulse_us') - value('z', 'min_pulse_us')) * Math.PI) / 2000
+  check('servo : ses impulsions donnent la course du feutre', near(turn * 12, PEN.lift, 0.1) && value('z', 'mpos_mm') === PEN.lift, `${fr(Math.round(turn * 120) / 10)} mm`)
 }
 check('galets : la tête de leur vis passe sous le rail', IDLER.y - 2.75 > 10)
 check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', COLORS) === 1 && nearest('#ff0000', COLORS) === 2 && nearest('#000000', COLORS) === 0 && nearest('#00aa44', COLORS) === 3)
