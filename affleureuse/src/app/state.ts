@@ -1,6 +1,5 @@
-import { FENCE, LIFT } from '../calc/layout.ts'
+import { FENCE, LIFT, ROUTER } from '../calc/layout.ts'
 import { GUARD, type Pose, refusal } from '../calc/moves.ts'
-import { BIG } from '../calc/setup.ts'
 
 // Ce que dit la carte, et ce qu'on en affiche. Sans écran ni réseau : contrôlé par `scripts/check.mjs`.
 
@@ -93,7 +92,7 @@ export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; comm
   }
   const to = l.fence + by
   if (to > FENCE.max + 0.001 || to < FENCE.min - 0.001) return { why: by > 0 ? 'Butée au fond de sa course.' : 'Butée au bout de sa course.' }
-  if (by < 0 && to < r && l.bit > BIG) return { why: `Refusé : fraise de plus de ${BIG} mm, elle toucherait la butée.` }
+  if (by < 0 && to < r && l.bit > ROUTER.maxBit) return { why: `Refusé : fraise de plus de ${ROUTER.maxBit} mm, trop grosse pour l’affleureuse et pour l’ouverture.` }
   const why = by < 0 ? clash(l, { height: Math.max(l.carriage, l.tip), fence: to }) : ''
   return why ? { why } : { to, command: `$J=G53 G21 G90 X${(to + l.shift).toFixed(3)} F${FEED.X}` }
 }

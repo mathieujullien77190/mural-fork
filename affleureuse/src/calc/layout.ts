@@ -70,7 +70,8 @@ export const LIFT = {
 } as const
 /** Butée : distance de sa face à l'axe de la fraise. Négative : la fraise rentre en partie dedans. */
 export const FENCE = {
-  min: -10,
+  /** Demande de l'utilisateur, pour les grosses fraises. */
+  min: -20,
   max: 140,
   home: 141.5,
   /** Reculée d'au moins ça pour changer de fraise : sinon le protecteur est sur son chemin. */

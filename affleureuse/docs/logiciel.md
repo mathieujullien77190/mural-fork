@@ -51,7 +51,7 @@ Exemple : feuillure de 8 mm, fraise de 12, donc rayon 6. `X` = 8 − 6 = 2, et l
 2. Serre les deux molettes de la butée, puis mets l'affleureuse en route.
 3. Pour la passe suivante, **fraise arrêtée**, change seulement `Z`, de 3 mm au plus.
 
-**Limite :** pour une feuillure, `Z` ne dépasse pas **24** et la fraise **20 mm** de diamètre. L'ouverture de la butée est petite, pour bien tenir la planche.
+**Limite :** pour une feuillure, `Z` ne dépasse pas **24** et la fraise **25 mm** de diamètre, le maximum écrit sur l'affleureuse ; au-dessus de 20, passes très fines. La butée avance jusqu'à **−20** : la fraise rentre alors dedans. L'ouverture de la butée est petite, pour bien tenir la planche.
 
 La page **Simulation** a un bouton pour chaque mouvement, et refuse ceux qui feraient toucher la butée.
 

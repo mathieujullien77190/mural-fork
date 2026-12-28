@@ -185,8 +185,8 @@ export const GUARD: Point = [56, 44]
 export const GUARD_LOW = 20
 /** Tablette du protecteur : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
 export const [GUARD_HALF, GUARD_DEEP] = [80, 60]
-/** Vis des presseurs (x), à droite ; les mêmes à gauche. */
-export const PRESSER = [225, 265] as const
+/** Vis du presseur de droite (x), une seule, à sa demande ; la même à gauche. */
+export const PRESSER = 260
 /**
  * Arrêt d'urgence, dans un logement devant à droite, sous une encoche du bandeau : son clapet reste en retrait du bord du plateau, mais bien en vue.
  * Milieu (x), hauteurs de ses deux vis, face de son support (z) et joue qui ferme le logement à gauche.
@@ -365,13 +365,13 @@ const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: n
   { label: `${name}, tablette`, part, group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: soften(comb(a, 0, b, deep, { bottom: tabs.map(([u, v]): Tab => [u, v, -T]) }), [[a, deep, 8], [b, deep, 8]]), round: [], slots: [] },
 ]
 /** Deux petits blocs vers les bouts de la butée, à sa demande : ils tiennent la planche à plat avant et après la fraise. */
-const pressers = hold('Presseur droit', 'presseurs', [211, 279], 40, [...PRESSER], [[220, 235], [255, 270]])
+const pressers = hold('Presseur droit', 'presseurs', [PRESSER - 28, PRESSER + 28], 40, [PRESSER], [[PRESSER - 20, PRESSER - 7], [PRESSER + 7, PRESSER + 20]])
 const fence: Plate[] = [
   // joints à 75 mm du milieu, et jamais face à face : à l'ouverture, là où ça plie le plus, les deux couches sont entières
   ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[280, 45], [240, 30], [240, 75], [160, 45], [100, 25], [100, 75], [20, 45], [0, 78]]), [0, T].map((k) => ({
     name: k ? 'derrière' : 'devant', from: -T - k, round: [], cuts: [['u', k ? -75 : 75]],
     outline: comb(-301, 1, 301, 90, { left: [[25, 65, T]], right: [[25, 65, T]], bottom: [[-half, half, 1 - height], ...both([[130, 190, -T]])] }),
-    slots: [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65), ...[GUARD[0], ...PRESSER].map((x) => box(m * x - 2.6, 26, m * x + 2.6, 84))]),
+    slots: [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65), ...[GUARD[0], PRESSER].map((x) => box(m * x - 2.6, 26, m * x + 2.6, 84))]),
   }))),
   ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({
     name: k ? 'dessus' : 'dessous', from: 1 + k, round: [], cuts: [['u', k ? -75 : 75]],

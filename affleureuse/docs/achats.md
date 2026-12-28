@@ -176,8 +176,8 @@ Pas chiffré :
 - 4 écrous et 8 rondelles M8 pour les pieds : le lot n'a qu'un écrou par pied.
 - Pour le téléphone : un **petit chargeur USB** à lui (40 mm de large et 34 de haut au plus) et un **câble USB-C de 2 m**, si possible avec des fiches coudées. Pas une deuxième sortie du chargeur de la carte : en branchant le téléphone, beaucoup de chargeurs coupent un instant, et la carte perdrait sa position.
 - **Une rallonge de 3 m avec terre, 3 × 1,5 mm²**, une seule prise : le câble de l'arrêt d'urgence ne fait que 1 m, dont 83 cm restent dans la table. Elle s'enroule derrière. Pas une deuxième multiprise. Câble de 8,6 mm d'épaisseur au plus.
-- Boulons à collet carré M5 × 40 (6) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
-- Molettes : 6 en M5, 2 en M6. Un écrou frein M6.
+- Boulons à collet carré M5 × 40 (4) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
+- Molettes : 4 en M5, 2 en M6. Un écrou frein M6.
 - 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 2 mm pour les cales de blocage et le support du téléphone.
 - Une petite plaque de métal bien plate, environ 80 × 80 mm : c'est la plaque de zéro. Pour son fil : une **vis fraisée M3 × 10 (1)**.
 - Le fil du zéro (1,5 m, bleu et noir) : rien à acheter. Le lot de contacts laisse **3 câbles de 1 m** en trop. Mets-en deux bout à bout avec **2 petits dominos ou manchons à sertir**.
