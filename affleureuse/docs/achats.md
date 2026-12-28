@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **398,67 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **292,30 €** |
+| **Total à payer**, lots complets | **392,38 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **292,22 €** |
 | Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
 L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, d'après le titre des annonces : seule la fiche des écrous anti-jeu a été lue en entier. **Clique sur une ligne** pour le détail.
@@ -153,16 +153,9 @@ Il faut : **M3 × 20 (22)**, **M3 × 30 (28)**, 54 écrous et 44 rondelles M3. C
 </details>
 
 <details>
-<summary class="buy"><b>Cosse à œil M3 (1)</b><span><a href="https://www.amazon.fr/dp/B074J8H7HP">Lumonic, à anneau, M3, lot de 25</a></span><span>6,29 €<small>utilisé : 0,25 €</small></span><span>8 janv.</span></summary>
+<summary class="buy"><b>Pinces crocodile (2)</b><span><a href="https://www.amazon.fr/dp/B0GYLV367N">Cobee, 35 mm, lot de 40</a></span><span>6,78 €<small>utilisé : 0,34 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** elle relie le fil noir à la plaque de zéro, sous l'écrou. À sertir, pas de soudure. Prends bien un **anneau** : beaucoup d'annonces montrent une fourche.
-
-</details>
-
-<details>
-<summary class="buy"><b>Pince crocodile (1)</b><span><a href="https://www.amazon.fr/dp/B0GYLV367N">Cobee, 35 mm, lot de 40</a></span><span>6,78 €<small>utilisé : 0,17 €</small></span><span>31 déc.</span></summary>
-
-**Pourquoi :** elle relie le fil bleu à la fraise. Métal nu : passe le fil dans son trou, puis serre ses pattes dessus à la pince. Un bout de ruban isolant bleu, et c'est fini.
+**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur la vis de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
 
 </details>
 
@@ -179,7 +172,8 @@ Pas chiffré :
 - Boulons à collet carré M5 × 40 (4) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
 - Molettes : 4 en M5, 2 en M6. Un écrou frein M6.
 - 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 2 mm pour les cales de blocage et le support du téléphone.
-- Une petite plaque de métal bien plate, environ 80 × 80 mm : c'est la plaque de zéro. Pour son fil : une **vis fraisée M3 × 10 (1)**.
+- Une petite plaque de métal bien plate, sans peinture, **50 × 50 mm, épaisseur 3** : c'est la plaque de zéro. Plus grande, elle ne passerait pas debout sous le protecteur. Pour la pince de son fil : une **vis fraisée M3 × 16 (1)**.
+- Une **tige lisse en acier de 6 mm**, longue de 50 environ (goupille cylindrique, ou la queue d'une vieille fraise) : elle remplace la fraise pour mettre la butée à 0.
 - Le fil du zéro (1,5 m, bleu et noir) : rien à acheter. Le lot de contacts laisse **3 câbles de 1 m** en trop. Mets-en deux bout à bout avec **2 petits dominos ou manchons à sertir**.
 
 ## Toutes les vis

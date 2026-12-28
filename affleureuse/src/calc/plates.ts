@@ -1,4 +1,4 @@
-import { BLOCK, BOARD_AT, CASE, FEET, FENCE, INSERT, LIFT, NICHE, NUT8, PHONE, PLY, RAIL, ROUTER, SWITCH, TABLE } from './layout.ts'
+import { BLOCK, BOARD_AT, CASE, FEET, FENCE, GAUGE, INSERT, LIFT, NICHE, NUT8, PHONE, PLY, RAIL, ROUTER, SWITCH, TABLE } from './layout.ts'
 import { CUTTERS, RACK } from './rack.ts'
 
 export type Point = [number, number]
@@ -197,8 +197,8 @@ export const PHONE_HOLE = { z: -312, y: -55, radius: 7 } as const
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
-/** Logement devant, à gauche, creusé dans la couche de dehors du bandeau : la plaque de zéro. `exit` : trou de son fil noir, dans une petite rainure à côté. */
-export const ZERO = { plate: [-125, -74, 80], thick: 3, screw: [-156, -60], exit: [-174, -100.9, 6], z: CASE.front - T } as const
+/** Plaque de zéro, dans un logement rond devant, à gauche, creusé dans la couche de dehors du bandeau : son fil noir s'y enroule autour d'elle. `screw` : vis où se pince le fil ; `exit` : trou du fil. */
+export const ZERO = { at: [-125, -74], pocket: 43, size: GAUGE.size, thick: GAUGE.plate, screw: [-106, -55], exit: [-166, -74, 1.8], z: CASE.front - T } as const
 /** Support de la pince de zéro, sous le plateau, à gauche de la fraise, à sa demande : le fil bleu sort par son trou, la pince se range sur sa languette. `finger` : milieu (z), bout (y), épaisseur. */
 export const REST = { x: -118, z: [70, 104], hole: [95, -32, 2.5], finger: [87, -124, 4] } as const
 /** Multiprise : milieu (x), haut, et hauteur de ses trois prises ; un collier passe à chaque creux. */
@@ -215,13 +215,8 @@ const CORNER = 15
 const TOP: Point[] = ([[W, front], [-W, front], [-W, back], [W, back]] as Point[]).flatMap(([x, z], i) =>
   arc(CORNER, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2, 12).map(([u, v]): Point => [x - Math.sign(x) * CORNER + u, z - Math.sign(z) * CORNER + v]),
 )
-/** Logement de la plaque de zéro et rainure de son fil, d'un seul contour, avec un creux en bas pour sortir la plaque du doigt. */
-const platePocket = ((): Point[] => {
-  const [x, y, w] = ZERO.plate
-  const [cx, cy, r] = ZERO.exit
-  const left = x - w / 2
-  return [[left, cy + r], ...arc(r, Math.PI / 2, 1.5 * Math.PI, 20).map(([u, v]): Point => [cx + u, cy + v]), [left, cy - r], [left, y - w / 2], [x - 11, y - w / 2], [x - 11, y - w / 2 - 7], [x + 11, y - w / 2 - 7], [x + 11, y - w / 2], [x + w / 2, y - w / 2], [x + w / 2, y + w / 2], [left, y + w / 2]]
-})()
+/** Logement de la plaque de zéro et de son fil. */
+const platePocket: Point[] = arc(ZERO.pocket, 0, 2 * Math.PI, 90).slice(0, -1).map(([u, v]): Point => [ZERO.at[0] + u, ZERO.at[1] + v])
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
     { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },

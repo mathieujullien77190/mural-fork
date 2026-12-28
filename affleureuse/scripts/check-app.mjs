@@ -1,7 +1,7 @@
 // Application du téléphone : lecture des messages de la carte, mesures affichées, et boutons : rien d'autre qu'un petit déplacement permis.
 import { existsSync, readFileSync } from 'node:fs'
-import { advice, edge, FEED, free, measures, NOTHING, nudge, read, START, status, STEPS, toLive } from '../src/app/state.ts'
-import { doors, JOG } from '../src/app/link.ts'
+import { advice, edge, FEED, free, measures, NOTHING, nudge, read, square, SQUARE, START, status, STEPS, toLive } from '../src/app/state.ts'
+import { doors, JOG, TOUCH } from '../src/app/link.ts'
 import { FENCE, LIFT } from '../src/calc/layout.ts'
 import { refusal } from '../src/calc/moves.ts'
 
@@ -69,8 +69,16 @@ check('application : vitesses sous les limites de la carte', FEED.X <= rates[0] 
 
 const text = readFileSync(new URL('../src/app/link.ts', import.meta.url), 'utf8')
 const all = ['link', 'main', 'screen', 'state'].map((f) => readFileSync(new URL(`../src/app/${f}.ts`, import.meta.url), 'utf8')).join('\n')
-check('application : n’envoie que la question, le petit déplacement et l’arrêt', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,`${command}\\n`' && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && !/fetch\(|XMLHttpRequest/.test(all))
+check('application : n’envoie que la question, le petit déplacement, le zéro de la butée et leurs arrêts', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,HOLD,`${command}\\n${BACK}\\n`,`${command}\\n`' && /if \(!TOUCH\.test\(command\)\) throw/.test(text) && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && !/fetch\(|XMLHttpRequest/.test(all))
 check('application : seuls les déplacements d’un axe vers un point fixe passent', ['$H', '$X', 'M3', 'G0 X0', '$J=G91 X1 F100', '$J=G53 G21 G90 X1.000 Z2.000 F100', '$J=G53 G21 G90 X1.000 F100\nM3'].every((c) => !JOG.test(c)))
+{
+  const set = (o, unplugged = true, tested = true) => square({ ...on({ carriage: 12, fence: 15, ready: false }), ...o }, unplugged, tested)
+  check('butée à zéro : avance au plus de 3 mm après le contact attendu, et pose une plaque et une demi-tige', set({}).command === 'G38.3 G21 G91 X-12.000 F100 P6.000' && SQUARE.at === 6)
+  check('butée à zéro : refusée sans position, affleureuse branchée, contact pas vu, mal placée ou déjà en contact', [set({ known: false }), set({}, false), set({}, true, false), set({ mode: 'Jog' }), set({ carriage: 0 }), set({ carriage: 18 }), set({ fence: 40 }), set({ fence: 6 }), set({ probe: true })].every((r) => r.why && !r.command))
+  let fine = true
+  for (let fence = SQUARE.near; fence <= SQUARE.far; fence += 0.37) fine &&= TOUCH.test(set({ fence }).command)
+  check('butée à zéro : un seul ordre possible, court', fine && ['G38.3 G21 G91 X-40.000 F100 P6.000', 'G38.3 G21 G91 X12.000 F100 P6.000', 'G38.3 G21 G91 Z-12.000 F100 P6.000'].every((c) => !TOUCH.test(c)))
+}
 check('application : adresses essayées', doors(' http://192.168.1.20/ ').join() === 'ws://192.168.1.20/?independent_session,ws://192.168.1.20:81/' && doors('10.0.2.2:8080').join() === 'ws://10.0.2.2:8080/?independent_session' && doors('fluidnc.local').at(-1) === 'ws://192.168.0.1/?independent_session')
 check('application : fichier Android présent', existsSync(new URL('../app/table-affleureuse.apk', import.meta.url)))
 if (bad) process.exit(1)

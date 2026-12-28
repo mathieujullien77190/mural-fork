@@ -1,4 +1,4 @@
-import { FENCE, LIFT, ROUTER } from '../calc/layout.ts'
+import { FENCE, GAUGE, LIFT, ROUTER } from '../calc/layout.ts'
 import { GUARD, type Pose, refusal } from '../calc/moves.ts'
 
 // Ce que dit la carte, et ce qu'on en affiche. Sans écran ni réseau : contrôlé par `scripts/check.mjs`.
@@ -105,6 +105,24 @@ const clash = (l: Live, p: Pose): string => {
   return refusal(p, l.raise)
 }
 
+/**
+ * Butée à zéro : la butée pousse la plaque contre une tige de 6 mm, montée à la place de la fraise, et s'arrête au contact.
+ * La face est alors à une plaque et une demi-tige de l'axe : FluidNC pose ce chiffre lui-même (`P`), et ne change rien s'il n'a pas touché.
+ * Bornes de départ : hauteur du chariot, distance affichée ; `extra` : au-delà du contact attendu.
+ */
+export const SQUARE = { at: GAUGE.plate + GAUGE.pin / 2, low: 8, high: 17, near: 9, far: 25, extra: 3, feed: 100 } as const
+/** `unplugged` : l'utilisateur l'a confirmé ; `tested` : la carte a vu la plaque toucher la tige. */
+export const square = (l: Live, unplugged: boolean, tested: boolean): { command: string } | { why: string } => {
+  if (!l.known) return { why: 'Position inconnue : refais la prise d’origine ($H).' }
+  if (l.mode !== 'Idle') return { why: 'La machine bouge ou n’est pas prête.' }
+  if (!unplugged) return { why: 'Débranche l’affleureuse, puis coche la case.' }
+  if (l.carriage < SQUARE.low || l.carriage > SQUARE.high) return { why: `Règle la hauteur entre ${SQUARE.low} et ${SQUARE.high} mm.` }
+  if (l.fence < SQUARE.near || l.fence > SQUARE.far) return { why: `Mets la butée entre ${SQUARE.near} et ${SQUARE.far} mm.` }
+  if (!tested) return { why: 'Touche la tige avec la plaque : la carte doit voir le contact.' }
+  if (l.probe) return { why: 'La plaque touche encore la tige : écarte-la.' }
+  return { command: `G38.3 G21 G91 X-${(l.fence - SQUARE.at + SQUARE.extra).toFixed(3)} F${SQUARE.feed} P${SQUARE.at.toFixed(3)}` }
+}
+
 export interface Measure { name: string; value: string; note: string }
 const mm = (v: number) => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 /** Les deux mesures : hauteur de sortie de la fraise, distance de la butée. */
@@ -132,7 +150,7 @@ export const status = (l: Live): { text: string; tone: Tone } => {
 }
 /** Une seule consigne à la fois, la plus grave. */
 export const advice = (l: Live): string => {
-  if (l.link === 'recherche') return 'Allume la machine, puis vérifie le Wi-Fi et l’adresse dans Réglages.'
+  if (l.link === 'recherche') return 'Allume la machine, puis vérifie le Wi-Fi. Adresse de la carte : bouton en haut à droite.'
   if (l.link === 'perdu') return 'Mesures effacées : elles ne seraient plus vraies. Pour arrêter : arrêt d’urgence.'
   if (l.mode === 'Alarm') return 'La carte a perdu sa position. Refais la prise d’origine ($H).'
   if (!l.known && l.link === 'direct') return l.mode === 'Home' ? 'Prise d’origine en cours.' : 'Attend la position de la carte.'

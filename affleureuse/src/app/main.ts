@@ -1,7 +1,7 @@
 import { CUTTERS } from '../calc/rack.ts'
 import { createLink } from './link.ts'
 import { createScreen, type Zone } from './screen.ts'
-import { advice, FEED, free, type Live, measures, NOTHING, nudge, type Reading, START, status, toLive } from './state.ts'
+import { advice, FEED, free, type Live, measures, moving, NOTHING, nudge, type Reading, SQUARE, square, START, status, toLive } from './state.ts'
 
 // L'application du téléphone. Sur le site, en https, le navigateur interdit de parler à la carte : elle montre seulement un essai.
 
@@ -44,12 +44,58 @@ let said = ''
 const show = (next: Live) => {
   live = next
   screen.set(live)
+  follow()
   // lu à voix haute par le téléphone : seulement l'état et les consignes, pas chaque dixième
   const text = `${status(live).text}. ${advice(live)}`
   if (text !== said) spoken.textContent = said = text
 }
 const trial = () => demo || saved('essai', '') === '1'
 let demo = web
+
+// ---- butée à zéro ----
+const sheet = find<HTMLDialogElement>('#square')
+const [unplugged, contact, reason, launch] = [find<HTMLInputElement>('#unplugged'), find('#contact'), find('#why'), find<HTMLButtonElement>('#launch')]
+let [tested, busy] = [false, false]
+/** Tient la fiche à jour : contact vu, et ce qui manque encore. */
+function follow() {
+  if (!sheet.open) return
+  if (live.probe && !busy) tested = true
+  contact.textContent = tested ? 'Contact vu.' : 'Contact pas encore vu.'
+  const go = square(live, unplugged.checked, tested)
+  reason.textContent = busy ? 'La butée avance…' : 'why' in go ? go.why : 'Prêt. Plaque bien à plat contre la butée, doigts sur ses bords.'
+  launch.textContent = busy ? 'Arrêter' : 'Lancer'
+  launch.disabled = !busy && 'why' in go
+}
+function openSquare() {
+  // en essai, pas de vraie plaque à toucher
+  ;[tested, busy, unplugged.checked] = [trial(), false, false]
+  sheet.showModal()
+  follow()
+}
+function finish(ok: boolean) {
+  busy = false
+  sheet.close()
+  if (trial()) live = { ...live, mode: 'Idle' }
+  warn(ok ? 'Butée réglée. Range la plaque et les pinces, retire la tige.' : 'Pas de contact : le zéro n’a pas changé. Recommence.')
+}
+unplugged.addEventListener('change', follow)
+sheet.addEventListener('cancel', (e) => busy && e.preventDefault())
+find('#leave').addEventListener('click', () => !busy && sheet.close())
+launch.addEventListener('click', () => {
+  if (busy) {
+    link.hold()
+    goal = { height: live.carriage, fence: live.fence }
+    busy = false
+    sheet.close()
+    return warn(trial() ? 'Arrêté.' : 'Arrêté. Éteins et rallume la carte, puis refais $H.')
+  }
+  const go = square(live, unplugged.checked, tested)
+  if ('why' in go) return
+  if (trial()) goal = { height: live.carriage, fence: SQUARE.at }
+  else if (!link.touch(go.command)) return warn('Pas envoyé : la carte répond mal. Réessaie.')
+  busy = true
+  follow()
+})
 
 const link = createLink(
   (r) => {
@@ -65,7 +111,11 @@ const link = createLink(
     const to = ever ? 'perdu' : 'recherche'
     if (live.link !== to) show({ ...live, link: to, known: false, probe: false, ready: false })
   },
-  (line) => warn(/^ALARM/.test(line) ? 'La carte s’est mise en alarme.' : `La carte a refusé (${line}).`),
+  (line) => {
+    if (busy) finish(false)
+    warn(/^ALARM/.test(line) ? 'La carte s’est mise en alarme.' : `La carte a refusé (${line}).`)
+  },
+  (ok) => busy && finish(ok),
 )
 
 // ---- boutons ----
@@ -88,11 +138,15 @@ document.addEventListener('visibilitychange', () => document.hidden && unlock(fa
 let goal = { height: 0, fence: 40 }
 const act = (zone: Zone) => {
   if (zone.do === 'reglages') return settings()
+  if (zone.do === 'zero') return openSquare()
   if (zone.do === 'pas') return show({ ...live, step: zone.step })
-  if (zone.do === 'serrure') return unlock(!live.ready)
-  if (zone.do === 'stop') {
-    goal = { height: live.carriage, fence: live.fence }
-    return link.halt()
+  if (zone.do === 'serrure') {
+    // bloquer arrête aussi le réglage en cours
+    if (live.ready && moving(live)) {
+      goal = { height: live.carriage, fence: live.fence }
+      link.halt()
+    }
+    return unlock(!live.ready)
   }
   if (zone.do !== 'bouge' || !free(live)) return
   unlock(true)
@@ -107,6 +161,10 @@ const play = (seconds: number) => {
   const [height, fence] = [go(live.carriage, goal.height, FEED.Z), go(live.fence, goal.fence, FEED.X)]
   const mode = height !== goal.height || fence !== goal.fence ? 'Jog' : 'Idle'
   if (live.link === 'essai' && height === live.carriage && fence === live.fence && mode === live.mode) return
+  if (busy && mode === 'Idle') {
+    live = { ...live, fence }
+    return finish(true)
+  }
   show({ ...live, link: 'essai', known: true, mode, tip: height, carriage: height, fence })
 }
 
@@ -156,16 +214,16 @@ let press: { x: number; y: number } | null = null
 const under = (e: PointerEvent) => screen.at(e.clientX / innerWidth, e.clientY / innerHeight)
 canvas.addEventListener('pointerdown', (e) => {
   press = { x: e.clientX, y: e.clientY }
-  // l'arrêt n'attend pas que le doigt se lève
+  // en plein mouvement, bloquer n'attend pas que le doigt se lève
   const zone = under(e)
-  if (zone?.do !== 'stop') return
+  if (zone?.do !== 'serrure' || !live.ready || !moving(live)) return
   press = null
   act(zone)
 })
 canvas.addEventListener('pointerup', (e) => {
   const zone = press && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 16 ? under(e) : null
   press = null
-  if (zone && zone.do !== 'stop') act(zone)
+  if (zone) act(zone)
 })
 canvas.addEventListener('pointercancel', () => {
   press = null

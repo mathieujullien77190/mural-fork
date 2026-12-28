@@ -12,9 +12,9 @@ const { CABLES, centreOf, phoneCord, routerCord } = await import('../src/calc/ca
 const { dimensionsOf } = await import('../src/dimensions.ts')
 const { JOIN, MAINS, STOP, TURN } = await import('../src/calc/mains.ts')
 const { createMachine } = await import('../src/machine.ts')
-const { DOWEL, DOWELS, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
+const { DOWEL, DOWELS, GUARD_LOW, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
-const { BENCH, BLOCK, CASE, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
+const { BENCH, BLOCK, CASE, GAUGE, INSERT, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
 const { BLOCKS, CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
@@ -236,7 +236,7 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
   const pair = (way, bends, name) => [0, 1].map((k) => ({ label: `Zéro ${name}, fil ${k ? 'noir' : 'bleu'}`, r: probe.wires.r, pts: wholeWire(k, k ? way.black : way.blue, bends[k]), ends: [probe.ends[0].pins[k]], small: true }))
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
   const [touch, tight] = [new Set(), new Set()]
-  for (const set of [[...each, ...pair(STORED, [10, 6], 'rangé')], ...[0, LIFT.home].map((h) => [...each, ...pair(usedWays(h), [14, 12], 'en place')])]) {
+  for (const set of [[...each, ...pair(STORED, [10, 5], 'rangé')], ...[0, LIFT.home].map((h) => [...each, ...pair(usedWays(h), [14, 12], 'en place')])]) {
     const fine = set.map((w) => ({ ...w, pts: walk(w.pts), box: new THREE.Box3().setFromPoints(w.pts.map((p) => new THREE.Vector3(...p))) }))
     fine.forEach((a, i) => fine.slice(i + 1).forEach((b) => {
       if (!a.box.clone().expandByScalar(3).intersectsBox(b.box)) return
@@ -259,7 +259,7 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
     }
   }
   const hung = new Set()
-  for (const [k, way] of [STORED.blue, STORED.black].entries()) for (const [x, y, z] of walk(wholeWire(k, way, [10, 6][k]))) for (const pose of POSES) {
+  for (const [k, way] of [STORED.blue, STORED.black].entries()) for (const [x, y, z] of walk(wholeWire(k, way, [10, 5][k]))) for (const pose of POSES) {
     for (const p of PLATES) { const s = shift(p.group, pose); if (inPlate(p, x - s[0], y - s[1], z - s[2])) hung.add(`${k ? 'noir' : 'bleu'} dans ${p.label} en ${[x, y, z].map(Math.round)}`) }
     for (const u of units.values()) { if (u.id === 'zero' || u.id === 'carte') continue; const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]; if (u.list.some((b) => b.clone().expandByScalar(k ? 0.7 : 5).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) hung.add(`${k ? 'noir' : 'bleu'} contre ${u.label} en ${[x, y, z].map(Math.round)}`) }
   }
@@ -353,8 +353,10 @@ console.log(`      ${sizes.join(' ; ')}`)
   machine.move(0, 110)
   machine.group.updateMatrixWorld(true)
   const of = (name) => new THREE.Box3().setFromObject(machine.used.children.find((o) => o.userData.unit?.label.startsWith(name) || o.children[0]?.userData.unit?.label.startsWith(name)))
-  const [plate, clip] = [of('Plaque'), of('Pince')]
+  const [plate, clip, ground] = [of('Plaque'), of('Pince crocodile : fil bleu'), of('Pince crocodile : fil noir')]
   check('zéro : la plaque touche la pointe de la fraise, la pince tient sa queue', near(plate.min.y, 0, 0.1) && clip.max.y < -20 && clip.min.y > -STICK && clip.containsPoint(v.set(0, (clip.min.y + clip.max.y) / 2, 0)), `${plate.min.y} ; ${clip.min.y} à ${clip.max.y}`)
+  check('zéro : l’autre pince tient la vis de la plaque, au-dessus de la table', ground.min.y > 4 && ground.min.x < -19 && ground.max.x > -19 && ground.min.z < 19)
+  check('zéro : la plaque couvre le trou de l’anneau, et entre debout sous le protecteur remonté', GAUGE.size / 2 > INSERT.hole + 5 && GAUGE.size < GUARD_LOW + BLOCKS.protecteur.max)
   const inside = new Set()
   machine.used.traverse((o) => {
     if (!o.isMesh) return

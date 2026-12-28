@@ -1,13 +1,19 @@
 import { NOTHING, read, type Reading } from './state.ts'
 
-// Lien Wi-Fi avec FluidNC. Trois choses seulement partent d'ici : « ? », qui demande la position ; un petit déplacement vers une position
-// fixe (`JOG`), qui se termine tout seul même si le Wi-Fi tombe ; et l'arrêt de ce déplacement.
+// Lien Wi-Fi avec FluidNC. Quatre choses seulement partent d'ici : « ? », qui demande la position ; un petit déplacement vers une position
+// fixe (`JOG`), qui se termine tout seul même si le Wi-Fi tombe ; l'arrêt de ce déplacement ;
+// et la mise à zéro de la butée (`TOUCH`), courte, qui s'arrête au contact de la plaque.
 
 const ASK = '?'
 /** Annule le déplacement en cours : caractère 0x85 de FluidNC, sans effet si rien ne bouge. */
 const HALT = '\u0085'
 /** Position absolue, un seul axe : reçu deux fois, il ne fait pas deux fois le chemin. */
 export const JOG = /^\$J=G53 G21 G90 [XZ]-?\d+\.\d{3} F\d+$/
+/** Avance la butée jusqu'au contact, 25 mm au plus, et pose le zéro ; puis revient aux positions absolues. */
+export const TOUCH = /^G38\.3 G21 G91 X-(1?\d|2[0-4])\.\d{3} F100 P6\.000$/
+const BACK = 'G90'
+/** Pause : le seul arrêt possible pendant ce mouvement-là. */
+const HOLD = '!'
 /** Demande la position toutes les 200 ms ; sans réponse depuis 1,5 s, les mesures ne valent plus rien. */
 const [EVERY, SILENCE] = [200, 1500]
 
@@ -17,7 +23,7 @@ export const doors = (address: string): string[] => {
   return /:\d+$/.test(host) ? [`ws://${host}/?independent_session`] : [`ws://${host}/?independent_session`, `ws://${host}:81/`, ...(host === 'fluidnc.local' ? ['ws://192.168.0.1/?independent_session'] : [])]
 }
 
-export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolean) => void, refuse: (line: string) => void) => {
+export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolean) => void, refuse: (line: string) => void, touched: (ok: boolean) => void) => {
   let socket: WebSocket | null = null
   let timer = 0
   let list: string[] = []
@@ -54,6 +60,8 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
         const next = read(line, last)
         if (!next) {
           if (/^(error|ALARM):/.test(line)) refuse(line.trim())
+          const probe = /^\[PRB:[^:]*:([01])/.exec(line)
+          if (probe) touched(probe[1] === '1')
           continue
         }
         last = next
@@ -86,6 +94,16 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
       if (socket?.readyState !== WebSocket.OPEN || Date.now() - heard > 700) return false
       socket.send(`${command}\n`)
       return true
+    },
+    /** Faux : pas envoyé. */
+    touch: (command: string): boolean => {
+      if (!TOUCH.test(command)) throw new Error(`refusé : ${command}`)
+      if (socket?.readyState !== WebSocket.OPEN || Date.now() - heard > 700) return false
+      socket.send(`${command}\n${BACK}\n`)
+      return true
+    },
+    hold: () => {
+      if (socket?.readyState === WebSocket.OPEN) socket.send(HOLD)
     },
     halt: () => {
       if (socket?.readyState === WebSocket.OPEN) socket.send(HALT)

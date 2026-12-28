@@ -36,7 +36,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
 
   // ---- application du téléphone : dessinée sur un canevas, posée sur son écran ----
   const paper = document.createElement('canvas')
-  const phone = createScreen(paper)
+  const phone = createScreen(paper, false)
   phone.resize(SCREEN.width * (quality.small ? 5 : 8), SCREEN.height * (quality.small ? 5 : 8))
   const glass = new THREE.CanvasTexture(paper)
   glass.colorSpace = THREE.SRGBColorSpace

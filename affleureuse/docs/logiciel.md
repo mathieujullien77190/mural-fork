@@ -23,13 +23,22 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 ## À chaque mise en route
 
 1. Lance la prise d'origine (`$H`) : la fraise rentre sous la table, puis la butée va au fond et se remet d'équerre.
-2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, écrou au-dessus**, le milieu au-dessus de la fraise, et la pince crocodile (fil bleu) sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
+2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, vis en haut**, le milieu au-dessus de la fraise. Mets la pince du fil **noir** sur la vis de la plaque, et celle du fil **bleu** sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
    `G21 G91 G38.2 Z50 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
    La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
    Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince.
-3. Retire la plaque et la pince crocodile. Repince-la sur sa languette, sous la table.
+3. Retire la plaque et les deux pinces. La bleue retourne sur sa languette, sous la table ; la plaque dans le bandeau, son fil enroulé autour. **Regarde que rien ne reste sur la table** avant de rebrancher.
 
-## Zéro de la butée, une seule fois
+## Zéro de la butée
+
+À faire une fois, puis si tu démontes la butée ou si une coupe tombe à côté. Le plus simple : dans l'application, le bouton **Mettre à 0**, à droite de la mesure de la butée. Il te guide.
+
+- Une **tige lisse de 6 mm** remplace la fraise. La plaque de zéro, debout contre la butée, sert de cale : 3 mm de plaque + 3 mm de demi-tige = **6 mm** de l'axe.
+- La butée avance doucement, touche, s'arrête, et la carte retient 6 mm. Sans contact, elle s'arrête 3 mm plus loin et ne change rien.
+- La précision vient de la tige et de la plaque : **mesure-les**. Autres cotes : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais l'application.
+- Jamais essayé sur la vraie machine. Première fois : main sur l'arrêt d'urgence, il coupe aussi les moteurs.
+
+### Vérifier, ou faire sans l'application
 
 1. Fais une feuillure de 8 mm dans une chute, fraise de 12, passe de 3 mm : `G21 G90 G0 X2 Z3`.
 2. Mesure sa vraie largeur. Trouvé 8,3 au lieu de 8 : la butée est 0,3 mm trop loin.
@@ -86,9 +95,9 @@ Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la but�
 
 > **Jamais essayée avec la vraie carte.** Elle a marché dans un téléphone virtuel, avec une fausse carte qui répond comme FluidNC. Premier essai : **affleureuse débranchée**, main sur l'arrêt d'urgence.
 
-> **Elle ne sait pas si la fraise tourne.** Les boutons sont verrouillés : avant de les ouvrir, **regarde** que la fraise est arrêtée et desserre les molettes de la butée. Ils se reverrouillent après une minute sans appui.
+> **Elle ne sait pas si la fraise tourne.** **Elle ne la lance pas et ne l'arrête pas non plus** : ça se fait à l'interrupteur de l'affleureuse. Le grand bouton du bas sert à le lui dire : **J'ai arrêté la fraise** débloque les réglages, **Je lance la fraise** les bloque tous. **Regarde** que la fraise est arrêtée avant de débloquer. Ils se rebloquent aussi après une minute sans appui.
 
-> **Le bouton STOP de l'écran n'est pas un arrêt d'urgence.** Il arrête le moteur du réglage, par le Wi-Fi, jamais la fraise. Pour un danger : l'arrêt d'urgence, devant à droite.
+> **Rien sur l'écran n'est un arrêt d'urgence.** Pendant un réglage, **Je lance la fraise** arrête aussi le moteur du réglage, par le Wi-Fi, jamais la fraise. Pour un danger : l'arrêt d'urgence, devant à droite.
 
 > **Les mesures viennent des moteurs, pas d'un palpeur.** Si un moteur force et perd des pas, l'écran ne le voit pas. Vérifie la première coupe au pied à coulisse.
 
@@ -97,15 +106,15 @@ Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la but�
 1. Ouvre cette page sur le téléphone et télécharge le fichier. Android demande d'autoriser l'installation depuis le navigateur : accepte, installe, puis retire l'autorisation si tu veux.
 2. Mets le téléphone sur le même Wi-Fi que la carte.
    - **Au garage, sans le Wi-Fi de la maison :** la carte fait le sien, nommé `FluidNC`, mot de passe d'origine `12345678`. Change-le dans la page de la carte : avec lui, n'importe qui à portée peut bouger la machine. Android prévient qu'il n'y a pas internet : reste connecté.
-   - **Sur le Wi-Fi de la maison :** si `fluidnc.local` ne marche pas, mets dans **Réglages** les nombres que ta box donne à la carte.
-3. Dans **Réglages**, choisis la fraise montée. À chaque changement, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
+   - **Sur le Wi-Fi de la maison :** si `fluidnc.local` ne marche pas, touche **Adresse**, en haut à droite, et mets les nombres que ta box donne à la carte.
+3. Touche le bouton **Fraise**, en haut à droite, et choisis celle qui est montée : l'application s'en sert pour ne pas la laisser toucher la butée. À chaque changement, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
 
 ### S'en servir
 
 1. Fais la prise d'origine et les zéros, plus haut dans cette page : l'application ne les fait pas.
-2. Fraise arrêtée, molettes desserrées : touche la barre du bas pour ouvrir les boutons.
-3. Choisis le pas, puis règle. Un appui, un pas ; pendant le mouvement, la barre du bas devient **STOP**.
-4. **Resserre les molettes** avant de couper.
+2. Fraise arrêtée, molettes desserrées : touche **J'ai arrêté la fraise**.
+3. Choisis le pas, puis règle. Un appui, un pas.
+4. **Resserre les molettes**, touche **Je lance la fraise**, puis mets-la en route à son interrupteur.
 
 L'application refuse de sortir des courses, et de faire toucher la fraise ou la pince à la butée, d'après la hauteur, la distance et la fraise choisie. Une fraise mal choisie dans la liste fausse ce contrôle.
 
@@ -124,3 +133,17 @@ Il existe une molette à écran pour FluidNC, **FluidDial**, sur un M5Stack Dial
 Il est aussi dans `affleureuse/firmware/config.yaml`.
 
 <!-- config -->
+
+## Changer le logiciel par Wi-Fi
+
+Le câble USB ne sert que la **première fois**, pour installer FluidNC. Ensuite, tout passe par le Wi-Fi, depuis la page de la carte (`http://fluidnc.local`, ou `http://192.168.0.1` sur son propre Wi-Fi) :
+
+| Quoi | Comment |
+|---|---|
+| **Les réglages** (`config.yaml`) : vitesses, courses, broches | Télécharge le fichier plus haut dans cette page, envoie-le dans les fichiers de la carte (mémoire interne, pas la carte SD), puis redémarre-la |
+| **FluidNC lui-même** | Bouton de mise à jour de la page de la carte, avec le fichier `firmware.bin` de la version « wifi » |
+| **L'application** | Télécharge la nouvelle depuis cette page et installe-la par-dessus : elle garde ses réglages |
+
+- Affleureuse **débranchée**, et rien d'autre en route. **Ne coupe pas le courant** pendant une mise à jour de FluidNC.
+- Garde une copie de l'ancien `config.yaml`. Après un mauvais fichier, la carte démarre en alarme, mais sa page marche d'habitude encore : renvoie l'ancien. Sinon, il reste le câble USB.
+- Après chaque envoi : `$H`, puis vérifie les deux zéros.

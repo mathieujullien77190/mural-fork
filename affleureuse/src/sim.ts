@@ -1,5 +1,5 @@
 import { query } from '#lib/ui'
-import { FEET, ROUTER } from './calc/layout.ts'
+import { FEET, LIFT, ROUTER } from './calc/layout.ts'
 import type { Zone } from './app/screen.ts'
 import { free, type Live, nudge } from './app/state.ts'
 import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
@@ -32,7 +32,8 @@ interface SimScene {
 export const createSim = (host: HTMLElement, scene: SimScene) => {
   host.innerHTML = `
     <section class="move"><strong>Fraise</strong> <output data-out="height"></output>
-      <div class="row"><button type="button" data-by="height:5">Monter</button><button type="button" data-by="height:-5">Descendre</button><button type="button" data-spin aria-pressed="false">Faire tourner</button></div></section>
+      <div class="row"><button type="button" data-by="height:5">Monter</button><button type="button" data-by="height:-5">Descendre</button></div></section>
+    <section class="move"><div class="row"><button type="button" data-spin aria-pressed="false">Lancer la fraise</button></div></section>
     <section class="move"><strong>Butée</strong> <output data-out="fence"></output>
       <div class="row"><button type="button" data-by="fence:10">Reculer</button><button type="button" data-by="fence:-10">Avancer</button></div></section>
     <section class="move"><strong>Aller à</strong>
@@ -62,17 +63,17 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   const spin = (on: boolean) => {
     spinning = on
     scene.whirl(on)
-    if (on) scene.tell({ ready: false })
+    // fraise en route : plus aucun réglage, ici comme sur le téléphone
+    scene.tell({ ready: active && !on, say: '' })
     spinner.setAttribute('aria-pressed', String(on))
+    spinner.textContent = on ? 'Arrêter la fraise' : 'Lancer la fraise'
+    host.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.disabled = on && b !== spinner))
   }
   const goTo = (to: Pose) => {
     const goal = clampPose(to)
     const why = refusal(goal, hands.protecteur)
     if (why) return say(why)
-    if (spinning) {
-      spin(false)
-      say('Fraise arrêtée', 'On ne bouge jamais les réglages fraise en route.')
-    } else say('')
+    say('')
     path = route(now, goal)
     scene.tell({ mode: 'Jog', say: '' })
   }
@@ -96,7 +97,6 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       if (to === hands[id]) return say(Number(way) > 0 ? 'Tout en haut.' : 'Tout en bas.')
       const why = id === 'protecteur' ? refusal(path.at(-1) ?? now, to) || refusal(now, to) : ''
       if (why) return say(why)
-      if (spinning) spin(false)
       say('Réglé à la main', id === 'pieds' ? 'Tourne l’écrou du dessous, puis bloque avec celui du dessus.' : 'Desserre la molette, fais glisser, resserre. Fraise arrêtée.')
       adjust(id, to)
     }),
@@ -104,26 +104,22 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   HANDS.forEach((id) => adjust(id, BY_HAND[id].start))
   query('[data-go="change"]', host).addEventListener('click', () => goTo(CHANGE))
   query('[data-go="rest"]', host).addEventListener('click', () => goTo(REST))
-  spinner.addEventListener('click', () => {
-    if (!spinning && now.height > 40) return say('Refusé : la pince est sortie, on ne démarre pas.')
+  const toggle = () => {
+    if (!spinning && now.height > LIFT.work) {
+      scene.tell({ say: 'Refusé : la pince est sortie de la table.' })
+      return say('Refusé : la pince est sortie, on ne démarre pas.')
+    }
     path = []
     scene.tell({ mode: 'Idle' })
     spin(!spinning)
-    if (spinning) say('Fraise en route', `${ROUTER.rpm.toLocaleString('fr-FR')} tours par minute : on ne voit plus les dents. Pour l’arrêter, reclique.`)
+    if (spinning) say('Fraise en route', `${ROUTER.rpm.toLocaleString('fr-FR')} tours par minute : on ne voit plus les dents. Les réglages sont bloqués. En vrai, c’est toi qui la lances et l’arrêtes, à son bouton.`)
     else say('')
-  })
+  }
+  spinner.addEventListener('click', toggle)
   scene.onPhone((zone, live) => {
     if (!active) return scene.tell({ say: 'Ouvre la page Simulation pour essayer les boutons.' })
     if (zone.do === 'pas') scene.tell({ step: zone.step })
-    if (zone.do === 'serrure') {
-      if (spinning) say('La fraise tourne', 'En vrai, la carte ne le sait pas : c’est à toi de l’arrêter avant de déverrouiller.')
-      else scene.tell({ ready: !live.ready, say: '' })
-    }
-    if (zone.do === 'stop') {
-      path = []
-      scene.tell({ mode: 'Idle' })
-    }
-    if (zone.do === 'reglages') say('Réglages', 'Dans la vraie application : la fraise montée et l’adresse de la carte.')
+    if (zone.do === 'serrure') toggle()
     if (zone.do !== 'bouge' || !free(live)) return
     const move = nudge(live, zone.axis, zone.sign * live.step)
     if ('why' in move) scene.tell({ say: move.why })
@@ -141,14 +137,14 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   return {
     open: () => {
       active = true
-      scene.tell({ say: '' })
+      spin(false)
       draw()
     },
     close: () => {
       if (!active) return
       active = false
       path = []
-      scene.tell({ mode: 'Idle', ready: false, say: '' })
+      scene.tell({ mode: 'Idle' })
       spin(false)
       now = { ...REST }
       HANDS.forEach((id) => adjust(id, BY_HAND[id].start))

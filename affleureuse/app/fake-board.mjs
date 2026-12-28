@@ -1,11 +1,11 @@
 // Fausse carte, pour essayer l'application sans la machine : `node affleureuse/app/fake-board.mjs [port]`.
-// Elle répond à « ? » comme FluidNC, en binaire et en coupant ses lignes ; exécute les petits déplacements `$J=` et leur arrêt ; note tout le reste : il ne doit pas y en avoir.
+// Elle répond à « ? » comme FluidNC, en binaire et en coupant ses lignes ; exécute les petits déplacements `$J=`, leur arrêt et la mise à zéro de la butée ; note tout le reste : il ne doit pas y en avoir.
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 
 const port = Number(process.argv[2] ?? 8080)
 /** Position lue par le téléphone : butée et pointe ; le zéro de pièce est décalé, comme en vrai. */
-const state = { mode: 'Alarm', fence: 40, tip: 0, pins: '', wco: [1.25, 0, 0.75] }
+const state = { mode: 'Alarm', fence: 40, tip: 0, pins: '', wco: [1.25, 0, 0.75], pin: 7.3 }
 const report = (withOffset) => {
   const { mode, fence, tip, pins, wco } = state
   return `<${mode}|MPos:${(fence + wco[0]).toFixed(3)},0.000,${(tip + wco[2]).toFixed(3)}|FS:0,0${pins && `|Pn:${pins}`}${withOffset ? `|WCO:${wco.map((v) => v.toFixed(3)).join(',')}` : '|Ov:100,100,100'}>\r\n`
@@ -18,12 +18,16 @@ setInterval(() => {
   const left = jog.to - shift - state[jog.key]
   const step = Math.min(Math.abs(left), jog.speed * 0.05)
   state[jog.key] += Math.sign(left) * step
-  if (Math.abs(left) - step < 1e-6) [jog, state.mode] = [null, 'Idle']
+  if (Math.abs(left) - step < 1e-6) {
+    const { done } = jog
+    ;[jog, state.mode] = [null, 'Idle']
+    done?.()
+  }
 }, 50)
 const server = createServer((req, res) => {
   // réglage de l'essai : /set?mode=Idle&tip=6.5&fence=2
   const url = new URL(req.url, 'http://x')
-  for (const [k, v] of url.searchParams) state[k] = ['fence', 'tip'].includes(k) ? Number(v) : k === 'wcoz' ? state[k] : v
+  for (const [k, v] of url.searchParams) state[k] = ['fence', 'tip', 'pin'].includes(k) ? Number(v) : k === 'wcoz' ? state[k] : v
   if (url.searchParams.has('wcoz')) state.wco[2] = Number(url.searchParams.get('wcoz'))
   res.end(JSON.stringify(state))
 })
@@ -51,6 +55,18 @@ server.on('upgrade', (req, socket) => {
           state.mode = 'Jog'
           send('ok\r\n')
         }
+        continue
+      }
+      const touch = /^G38\.3 G21 G91 X-([\d.]+) F(\d+) P([\d.]+)\nG90\n$/.exec(text)
+      if (code === 1 && touch) {
+        // la tige est en vrai à `pin` de la face affichée : au contact, le zéro est refait
+        console.log(`${text.trim().replace('\n', ' ; ')} (${state.mode})`)
+        const [from, far] = [state.fence, Number(touch[1])]
+        const hit = from - far <= state.pin
+        ;[state.mode, jog] = ['Run', { key: 'fence', to: (hit ? state.pin : from - far) + state.wco[0], speed: Number(touch[2]) / 60, done: () => {
+          if (hit) [state.wco[0], state.fence] = [state.wco[0] + state.fence - Number(touch[3]), Number(touch[3])]
+          send(`[PRB:0.000,0.000,0.000:${hit ? 1 : 0}]\r\n`)
+        } }]
         continue
       }
       if (code === 1 && text === '\u0085') {

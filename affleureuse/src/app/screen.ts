@@ -1,12 +1,13 @@
-import { advice, edge, free, type Live, measures, moving, START, status, STEPS, type Tone } from './state.ts'
+import { advice, edge, free, type Live, measures, START, status, STEPS, type Tone } from './state.ts'
 
 // L'écran de l'application : deux mesures et leurs boutons, dessinés sur un canevas. Le même pour le vrai téléphone et pour celui de la vue 3D.
 
-export type Zone = { do: 'reglages' | 'serrure' | 'stop' } | { do: 'pas'; step: number } | { do: 'bouge'; axis: 'height' | 'fence'; sign: 1 | -1 }
+export type Zone = { do: 'reglages' | 'serrure' | 'zero' } | { do: 'pas'; step: number } | { do: 'bouge'; axis: 'height' | 'fence'; sign: 1 | -1 }
 const TONES: Record<Tone, string> = { ok: '#3ecf73', move: '#ffb52e', bad: '#ff5a4f', off: '#8fa1b3' }
 const [DARK, LIGHT, GREY] = ['#10161d', '#ffffff', '#a9b8c6']
 
-export const createScreen = (paper: HTMLCanvasElement) => {
+/** `settings` : avec le bouton des réglages (fraise montée, adresse) ; pas sur le téléphone de la vue 3D, où il ne servirait à rien. */
+export const createScreen = (paper: HTMLCanvasElement, settings = true) => {
   const found = paper.getContext('2d')
   if (!found) throw new Error('canevas 2D indisponible')
   const pen = found
@@ -53,7 +54,8 @@ export const createScreen = (paper: HTMLCanvasElement) => {
       const on = step === live.step
       button({ do: 'pas', step }, step.toLocaleString('fr-FR'), W - 434 + i * 88, 10, 80, 56, on ? '#e8eef4' : '#26323e', on ? DARK : LIGHT, 24)
     })
-    button({ do: 'reglages' }, 'Réglages', W - 154, 10, 140, 56, '#26323e', LIGHT, 22)
+    // dit ce qu'il règle : la fraise montée ; sans carte, son adresse
+    if (settings) button({ do: 'reglages' }, live.known ? `Fraise ${live.bit.toLocaleString('fr-FR')}` : 'Adresse', W - 170, 10, 156, 56, '#26323e', LIGHT, 22)
 
     // deux moitiés : la fraise, la butée
     const half = W / 2
@@ -65,7 +67,9 @@ export const createScreen = (paper: HTMLCanvasElement) => {
       font(26, 700)
       write(name, x, 112, color)
       font(20, 500)
-      write(note, x + 120, 112, GREY, 'left', half - 160)
+      const square = i === 1 && settings && live.known
+      write(note, x + 120, 112, GREY, 'left', half - (square ? 330 : 160))
+      if (square) button({ do: 'zero' }, 'Mettre à 0', W - 170, 80, 156, 50, '#26323e', LIGHT, 22)
       const big = Math.min(124, half * 0.27)
       font(big, 700)
       write(value, x, 226, live.known ? LIGHT : '#5d6c7b')
@@ -76,20 +80,20 @@ export const createScreen = (paper: HTMLCanvasElement) => {
       write(extra[i], x, 266, i ? GREY : live.probe ? '#3ecf73' : '#ffb52e', 'left', half - 40)
       const w = (half - 60) / 2
       const axis = i ? 'fence' : 'height'
-      for (const [k, label, sign] of i ? ([[0, '◀ Avancer', -1], [1, 'Reculer ▶', 1]] as const) : ([[0, '▼ Descendre', -1], [1, '▲ Monter', 1]] as const)) {
+      for (const [k, label, sign] of i ? ([[0, 'Avancer', -1], [1, 'Reculer', 1]] as const) : ([[0, 'Descendre', -1], [1, 'Monter', 1]] as const)) {
         button(open ? { do: 'bouge', axis, sign } : null, label, x + k * (w + 12), 286, w, 98, open ? color : '#1d2731', open ? DARK : '#5d6c7b', 28)
       }
     })
     pen.fillStyle = '#2c3947'
     pen.fillRect(half - 1, 90, 2, 294)
 
-    // en bas : une seule chose à la fois, l'arrêt d'abord
+    // en bas : une seule chose à la fois. L'application ne commande pas la fraise : ce bouton bloque ou débloque les autres
     const y = H - 86
-    const bar = (zone: Zone | null, label: string, back: string, ink: string) => button(zone, label, 14, y, W - 28, 72, back, ink, zone?.do === 'stop' ? 38 : 25)
-    if (moving(live)) bar({ do: 'stop' }, 'STOP', '#ff3b30', LIGHT)
-    else if (!live.known) bar(null, advice(live), tone === 'bad' ? '#ff5a4f' : '#ffb52e', DARK)
+    const bar = (zone: Zone | null, label: string, back: string, ink: string) => button(zone, label, 14, y, W - 28, 72, back, ink, 25)
+    if (!live.known) bar(null, advice(live), tone === 'bad' ? '#ff5a4f' : '#ffb52e', DARK)
     else if (live.say) bar(null, live.say, '#ffb52e', DARK)
-    else if (!live.ready) bar({ do: 'serrure' }, 'Fraise arrêtée, molettes desserrées ? Touche ici pour régler', '#e8eef4', DARK)
+    else if (live.ready) bar({ do: 'serrure' }, 'Je lance la fraise : bloquer les boutons', '#3ecf73', DARK)
+    else bar({ do: 'serrure' }, 'J’ai arrêté la fraise : débloquer les boutons', '#ff5a4f', DARK)
   }
   paint()
   return {

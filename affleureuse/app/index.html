@@ -18,22 +18,39 @@
       input[type='checkbox'] { width: 26px; height: 26px; }
       dialog button { background: #3ecf73; color: #10161d; border: 0; font-weight: 700; }
       .pair { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
-      dialog #cancel { background: #2c3947; color: inherit; }
+      dialog #cancel, dialog #leave { background: #2c3947; color: inherit; }
+      dialog { overflow: auto; }
+      ol { margin: 8px 0; padding-left: 24px; }
+      li { margin: 4px 0; }
+      dialog button:disabled { background: #2c3947; color: #8fa1b3; }
       small, #web { color: #a9b8c6; margin: 0; font-size: 15px; }
     </style>
   </head>
   <body>
     <canvas id="screen" role="img" aria-label="Hauteur de la fraise, distance de la butée, et leurs boutons"></canvas>
-    <div class="quiet"><button type="button" id="read">Lire les mesures</button> <button type="button" id="open">Réglages</button><p id="spoken" role="status"></p></div>
-    <dialog id="settings" aria-label="Réglages">
+    <div class="quiet"><button type="button" id="read">Lire les mesures</button> <button type="button" id="open">Fraise et adresse</button><p id="spoken" role="status"></p></div>
+    <dialog id="settings" aria-label="Fraise et adresse">
       <form method="dialog">
         <p id="web" hidden>Ceci est un essai. Pour voir ta vraie machine, installe l’application Android : un site n’a pas le droit de parler à la carte.</p>
-        <label>Fraise montée<select id="bit"></select></label>
+        <label>Fraise montée<select id="bit"></select><small>L’application s’en sert pour ne pas laisser la fraise toucher la butée.</small></label>
         <label class="line"><input type="checkbox" id="zeroed" /> Zéro de la hauteur fait avec cette fraise</label>
         <label>Adresse de la carte<input id="address" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" /><small>Laisse fluidnc.local sur le Wi-Fi de la carte. Sur celui de la maison, si rien ne vient : ses quatre nombres (192.168…).</small></label>
         <label class="line"><input type="checkbox" id="trial" /> Essai, sans la machine</label>
         <div class="pair"><button type="button" id="cancel">Annuler</button><button type="submit">Enregistrer</button></div>
       </form>
+    </dialog>
+    <dialog id="square" aria-label="Butée à zéro">
+      <p><b>Mettre la butée à 0</b></p>
+      <ol>
+        <li>Affleureuse débranchée. Monte la <b>tige lisse de 6 mm</b> à la place de la fraise. Remonte le protecteur tout en haut.</li>
+        <li>Avec les boutons, mets la hauteur entre 10 et 15 mm, et la butée entre 10 et 25 mm. Desserre ses molettes.</li>
+        <li>Pince bleue sur la tige, pince noire sur la vis de la plaque.</li>
+        <li>Touche la tige avec la plaque. <b id="contact"></b></li>
+        <li>Pose la plaque debout sur la table, <b>face lisse contre la butée</b>, devant la tige. Tiens-la par ses bords.</li>
+      </ol>
+      <label class="line"><input type="checkbox" id="unplugged" /> L’affleureuse est débranchée</label>
+      <p id="why" role="status"></p>
+      <div class="pair"><button type="button" id="leave">Fermer</button><button type="button" id="launch">Lancer</button></div>
     </dialog>
     <script type="module" src="../src/app/main.ts"></script>
   </body>
