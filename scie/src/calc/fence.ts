@@ -9,6 +9,8 @@ export type FenceMaterial = 'alu' | 'steel' | 'dark' | 'ply' | 'belt' | 'red' | 
 export type FenceId = 'rails-guide' | 'chariots' | 'molettes' | 'moteurs-guide' | 'courroies-guide' | 'contacts-guide' | 'carte'
 /** Ce qui s'ajoute plus tard : sans lui, le guide marche à la main. */
 export const KIT: readonly string[] = ['moteurs-guide', 'courroies-guide', 'contacts-guide', 'carte', 'cables-guide']
+/** Ce qui part quand on enlève le guide, à la demande de l'utilisateur : il se lève tout droit, les rails restent. */
+export const LIFTED: readonly string[] = ['guide', 'chariots', 'molettes']
 export interface FencePart {
   part: FenceId
   key: string

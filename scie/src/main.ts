@@ -12,7 +12,7 @@ import { boltTable, cutTable, panelTable, summary, woodTable } from './calc/summ
 import { markTable, sheets, SLOT, SLOTS, templateSvg } from './calc/templates.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
 import config from '../firmware/config.yaml?raw'
-import { cuts, cutSvg, fenceList, fenceTable, KIT, kitList, START_CUT } from './calc/fence.ts'
+import { cuts, cutSvg, fenceList, fenceTable, KIT, kitList, LIFTED, START_CUT } from './calc/fence.ts'
 import { createScene, type View } from './scene.ts'
 import { createSim } from './sim.ts'
 
@@ -119,12 +119,15 @@ const jigBox = $<HTMLInputElement>('#list input[value="gabarits"]')
 $('#jigs').addEventListener('click', () => jigBox.click())
 jigBox.click()
 // le kit moteur se montre et se cache d'un bloc ; caché au départ : on voit le guide à la main
-press('#motors', (on) => {
-  for (const id of KIT) {
+const showAll = (ids: readonly string[]) => (on: boolean) => {
+  for (const id of ids) {
     const input = $<HTMLInputElement>(`#list input[value="${id}"]`)
     if (input.checked !== on) input.click()
   }
-})
+}
+press('#motors', showAll(KIT))
+// le guide enlevé : ses rails restent sur la table
+press('#fence', showAll(LIFTED))
 $('#motors').click()
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 

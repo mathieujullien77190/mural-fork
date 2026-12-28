@@ -11,7 +11,7 @@ const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
 const { AREA, PROFILE, SECTION } = await import('../src/calc/rail.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
-const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
+const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, LIFTED, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
 const { EASE, JIGS, lettersOf, marks, partsOf, PLY, SHEET, sheets, TAIL, templateSvg, TEXT, textOf, traits } = await import('../src/calc/templates.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
@@ -112,6 +112,12 @@ for (const s of cases) {
       for (const q of fixed) if (overlap(p, q) && !((p.part === 'molettes' || p.label === KEY) && q.part === 'rails-guide')) say('guide', `${p.label} dans ${q.label}, coupe de ${cut} (${at})`)
     }
   }
+  // guide enlevé : il se lève tout droit, sans rien accrocher, et plus rien ne dépasse du plateau
+  for (const p of [...gear.filter((g) => g.moving && LIFTED.includes(g.part)), { ...beam, label: 'guide' }]) {
+    const up = { ...p, to: [p.to[0], p.to[1] + 200, p.to[2]] }
+    for (const q of [...still, ...fixed]) if (overlap(up, q) && !((p.part === 'molettes' || p.label === KEY) && q.part === 'rails-guide')) say('enlever', `${p.label} accroche ${q.label} (${at})`)
+  }
+  for (const q of fixed) if (q.to[1] > 0) say('enlever', `${q.label} dépasse du plateau (${at})`)
   // câbles : ni bois, ni boulon, ni pièce du guide sur toute sa course, ni autre câble
   const lines = cables(l).map((c) => ({ ...c, pts: c.way.slice(1).flatMap((b, i) => {
     const a = c.way[i]
@@ -152,6 +158,7 @@ check('boulons : jamais au bord du bois', bag.bords ?? [])
 check('boulons : assez longs', bag.longueurs ?? [])
 check('table de sortie : aucune traverse derrière les rainures de la scie', bag.glissières ?? [])
 check('guide : ne touche que ses rails, sur toute sa course ; interrupteur libre', bag.guide ?? [])
+check('guide : s’enlève tout droit vers le haut, et plus rien ne dépasse du plateau', bag.enlever ?? [])
 check('poutres : un vide entre deux qui se croisent bout à bout', bag.écarts ?? [])
 check('câbles : aucun ne touche une pièce, une vis ni un autre câble, à toutes les tailles', bag.câbles ?? [])
 check('repères : un par chevron', bag.repères ?? [])

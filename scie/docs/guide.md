@@ -42,6 +42,20 @@ Le bois du guide est dans la page **Découpe**, avec son repère.
 4. **Le guide.** Il est long : au milieu, il plie un peu si tu pousses fort dessus. Choisis ton chevron **le plus droit**, et repasse sa face de gauche à la dégauchisseuse. Il passe à 1 mm au-dessus de la table, sans la toucher. Mets-le d'équerre sur le chariot de devant, puis serre les deux vis fraisées : le trou large de la semelle laisse régler.
 5. **Les molettes.** La tige traverse le guide et le chariot, et se visse dans un écrou marteau glissé dans le rail. Serrer la molette plaque le tout sur le rail.
 
+## Enlever le guide
+
+Pour un grand panneau, ou pour un traîneau de coupe. Scie débranchée.
+
+1. Desserre les deux molettes jusqu'à ce que les écrous marteau se remettent **dans le sens de la fente**.
+2. **Lève le guide tout droit**, bien à plat, à deux mains ou à deux. Les chariots partent avec lui.
+3. Rien ne dépasse plus du plateau : les rails restent, 12 mm plus bas.
+
+Pour le remettre : pose le chariot de devant d'abord, la languette dans la fente, puis celui du fond, et serre. Tire un peu vers le haut : il ne doit pas venir. Le réglage d'équerre reste sur le chariot, mais **remesure le parallélisme avant de couper**.
+
+- L'écrou marteau doit être assez étroit pour passer droit dans la fente de 6,4 mm. **Essaie-le avant de coller les chariots.**
+- Ne range jamais le guide debout contre la scie : il est long et tombe facilement. À plat, il reste droit.
+- **Avec le kit moteur**, les pinces tiennent les chariots aux courroies : il faut d'abord défaire leurs 4 écrous M3 de chaque côté.
+
 ## Planches à découper
 
 À l'échelle 1, pour ta zone de 400 × 320 mm. Contours aux cotes exactes : essaie un tenon dans une chute avant de tout couper.
