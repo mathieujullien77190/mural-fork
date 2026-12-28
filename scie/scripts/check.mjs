@@ -9,8 +9,8 @@ const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES,
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
-const { advice, bladeUp, bottomOf, duration, JOBS, MOST, mostCut, poseAt, sledStart } = await import('../src/calc/work.ts')
-const { JOINER, SAWN, LEFT_SCREW, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
+const { advice, bladeUp, bottomOf, duration, JOBS, MOST, mostCut, poseAt, pressAt, sledStart } = await import('../src/calc/work.ts')
+const { JOINER, SAWN, LEFT_SCREW, PRESS, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
 const { AREA, PROFILE, SECTION } = await import('../src/calc/rail.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, LIFTED, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
@@ -401,7 +401,7 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
       if (lost < -1e-6 || lost > j.long * SAW.blade.kerf + 1e-6) say('bois perdu')
       if (!pose.pieces.every((p) => p.from[1] === bottomOf(j) && p.to[0] <= half + j.cut + 1e-9)) say('bois hors du guide')
     }
-    if (phases[0] !== 'avant' || !phases.includes('coupe') || phases.at(-1) !== 'fini') say(`étapes ${[...new Set(phases)]}`)
+    if (phases[0] !== (j.kind === 'guide' ? 'avant' : 'serrage') || !phases.includes('avant') || !phases.includes('coupe') || phases.at(-1) !== 'fini') say(`étapes ${[...new Set(phases)]}`)
     for (const cas of cases) if (!advice(layout(cas), j, j.cut, true).length || (j.kind === 'guide' && advice(layout(cas), j, j.cut, false).every((v) => v.ok))) say('conseils')
   }
   // en fin de course, la lame au plus haut reste dans la boîte, à 15 mm de son fond
@@ -413,6 +413,29 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
   if (SLED.base + SLED.tall - (MOST + 18) < 10) wrong.push('planche du bout coupée en deux')
   if (MOST > SLED.base + SLED.tall - 20) wrong.push('la lame est trop près du dessus de la boîte')
   for (const j of JOBS.filter((q) => q.kind === 'traineau')) if (j.long > -SLED.far - SLED.fence) wrong.push(`${j.id} : bois trop large pour le traîneau`)
+  // cales de serrage : tout en haut, le bois le plus haut passe ; tout en bas, rien ne bute ; elles se posent sur le bois, loin de la lame
+  const own = sledParts(l).filter((p) => p.moving)
+  const [down, stay] = [own.filter((p) => p.on === 'presseur'), own.filter((p) => p.on !== 'presseur')]
+  if (PRESS.rest < MOST + SLED.base) wrong.push('cales de serrage trop basses')
+  for (const foot of [SLED.base, 40, 68, PRESS.rest])
+    for (const p of down) {
+      const go = { ...p, from: [p.from[0], p.from[1] + foot - PRESS.rest, p.from[2]], to: [p.to[0], p.to[1] + foot - PRESS.rest, p.to[2]] }
+      // le boulon coulisse dans la fente de la butée : voulu
+      for (const q of stay) if (overlap(go, q) && !(near(p.to[0] - p.from[0], 8) && q.key === 'butee')) wrong.push(`${p.label}, à ${foot}, dans ${q.label || q.key}`)
+    }
+  // la fente laisse passer le boulon, du fond nu jusqu'en haut, et reste ouverte
+  for (const w of stay.filter((q) => q.key === 'butee')) for (const s of [-1, 1]) {
+    const slot = w.plate.outline.filter(([x]) => near(Math.abs(x - s * PRESS.x), PRESS.slot / 2, 0.01)).map((p) => p[1])
+    if (slot.length !== 4 || Math.min(...slot) > SLED.base + PRESS.bolt - 4 || Math.max(...slot) !== SLED.base + SLED.tall) wrong.push('fente de la butée')
+  }
+  const pads = down.filter((p) => p.plate && p.from[1] === PRESS.rest)
+  if (pads.length !== 2 * PRESS.layers || pads.some((p) => Math.min(Math.abs(p.from[0]), Math.abs(p.to[0])) < 150)) wrong.push('cales de serrage trop près de la lame')
+  for (const j of JOBS.filter((q) => q.kind === 'traineau')) {
+    const pose = poseAt(j, j.cut, 0)
+    if (!near(pressAt(j, duration(j)), SLED.base + j.thick) || !near(pressAt(j, 0), PRESS.rest)) wrong.push(`${j.id} : cale à côté du bois`)
+    const face = pose.lead + j.long - SLED.rest
+    for (const p of pads) if (!pose.pieces.some((w) => w.from[0] <= p.from[0] && w.to[0] >= p.to[0] && w.from[2] <= p.from[2] + face && w.to[2] >= p.to[2] + face)) wrong.push(`${j.id} : une cale dans le vide`)
+  }
   // au départ, il ne bascule pas devant la scie
   if (Math.max(...JOBS.filter((j) => j.kind === 'traineau').map(sledStart)) + (SLED.far + SLED.near) / 2 > SAW.depth / 2) wrong.push('le traîneau bascule au départ')
   check(`coupes : ${JOBS.length} bois passent dans la lame, boîte et bascule vérifiées`, wrong)
@@ -446,6 +469,7 @@ const must = [
   ['traineau.md', 'Le protecteur de lame ne passe pas'],
   ['traineau.md', 'L\'arrêt doit rester accessible'],
   ['traineau.md', '**butée de fin de course**'],
+  ['traineau.md', 'jamais à la clé'],
 ]
 for (const [f, t] of must) if (!docs[f].includes(t)) text.push(`${f} : « ${t} » absent`)
 for (const c of cables(l)) if (!docs['guide.md'].split('\n').some((t) => t.startsWith(`| ${c.from} `) && t.includes(c.socket))) text.push(`guide.md : ${c.from} → ${c.socket} absent`)

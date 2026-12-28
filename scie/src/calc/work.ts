@@ -1,7 +1,7 @@
 import { nb } from '#lib/ui'
 import { SAW, type Layout, type P3 } from './layout.ts'
 import type { Verdict } from './levels.ts'
-import { SLED } from './sled.ts'
+import { PRESS, SLED } from './sled.ts'
 
 /** Un bois à couper dans la page « Simulation » : `long` de l'avant à l'arrière, `wide` de gauche à droite. Vitesses et masses estimées. */
 export interface Job {
@@ -39,23 +39,27 @@ const edge = (up: number, y: number) => Math.sqrt(R ** 2 - (y - up + R) ** 2)
 const [NEAR, PAST] = [130, -170]
 /** Traîneau au départ : le bois juste devant la lame. */
 export const sledStart = (j: Job): number => Math.ceil(j.long + edge(bladeUp(j), 0) + 10)
-export const duration = (j: Job): number => (j.kind === 'guide' ? NEAR + j.long - PAST : sledStart(j)) / j.feed
+/** Le temps de descendre les cales de serrage du traîneau, avant d'avancer (s). */
+const squeeze = (j: Job): number => (j.kind === 'traineau' ? 2 : 0)
+/** Dessous des cales de serrage (y) : du plus haut jusqu'au bois. */
+export const pressAt = (j: Job, time: number): number => PRESS.rest + (SLED.base + j.thick - PRESS.rest) * Math.min(1, time / squeeze(j))
+export const duration = (j: Job): number => squeeze(j) + (j.kind === 'guide' ? NEAR + j.long - PAST : sledStart(j)) / j.feed
 export interface Pose {
   /** Bout du bois vers la sortie (z). */
   lead: number
   /** Morceaux de bois : pas encore coupé, à droite, à gauche. */
   pieces: { from: P3; to: P3 }[]
-  phase: 'avant' | 'coupe' | 'fini'
+  phase: 'serrage' | 'avant' | 'coupe' | 'fini'
 }
 export const poseAt = (j: Job, cut: number, time: number): Pose => {
-  const lead = (j.kind === 'guide' ? NEAR : sledStart(j) - j.long) - j.feed * Math.min(time, duration(j))
+  const lead = (j.kind === 'guide' ? NEAR : sledStart(j) - j.long) - j.feed * Math.max(0, Math.min(time, duration(j)) - squeeze(j))
   const tail = lead + j.long
   const [low, up] = [bottomOf(j), bladeUp(j)]
   const kerf = Math.min(tail, Math.max(lead, edge(up, low + j.thick)))
   const right = half + cut
   const piece = (x0: number, x1: number, z0: number, z1: number) => ({ from: [x0, low, z0] as P3, to: [x1, low + j.thick, z1] as P3 })
   const pieces = [piece(right - j.wide, right, kerf, tail), piece(half, right, lead, kerf), piece(right - j.wide, -half, lead, kerf)].filter((p) => p.to[2] - p.from[2] > 0.01)
-  return { lead, pieces, phase: kerf <= lead ? 'avant' : kerf >= tail ? 'fini' : 'coupe' }
+  return { lead, pieces, phase: time < squeeze(j) ? 'serrage' : kerf <= lead ? 'avant' : kerf >= tail ? 'fini' : 'coupe' }
 }
 /** Largeurs qui laissent du bois des deux côtés. */
 export const mostCut = (j: Job): number => j.wide - 2 * half - 5
@@ -79,6 +83,7 @@ export const advice = (l: Layout, j: Job, cut: number, stands: boolean): Verdict
     return [
       ...lines,
       { ok: true, text: 'Le guide parallèle est enlevé. La butée de fin arrête le traîneau avant que la lame sorte de sa boîte, derrière elle.' },
+      { ok: true, text: 'Une petite cale de chaque côté de la lame : descends-la sur le bois et serre sa molette à la main, scie arrêtée.' },
       { ok: false, text: 'Le protecteur ne passe pas avec le traîneau : la lame est découverte au-dessus du bois. Garde les mains à plus de 15 cm, hors de la ligne de coupe, et le bois contre la butée. Arrête la scie avant de reprendre les morceaux.' },
     ]
   lines[0].text = lines[0].text.replace('Couteau diviseur en place.', 'Couteau diviseur et protecteur en place.')

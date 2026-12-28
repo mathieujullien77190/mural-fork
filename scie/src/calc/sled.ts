@@ -5,7 +5,7 @@ import { boxOf, circle, outline, rect, tab, type Plate, type Point } from './pla
 import { PROFILE } from './rail.ts'
 
 /**
- * Traîneau de coupe en travers, tout en contreplaqué de 10 mm, à la demande de l'utilisateur, guidé par un seul rail à gauche du plateau. Rien au-dessus du bois, choix de l'utilisateur ; une boîte cache la lame là où elle ressort, derrière la butée.
+ * Traîneau de coupe en travers, tout en contreplaqué de 10 mm, à la demande de l'utilisateur, guidé par un seul rail à gauche du plateau. Ni couvercle ni joues au-dessus de la lame, choix de l'utilisateur, mais deux petites cales de serrage contre la butée, à sa demande ; une boîte cache la lame là où elle ressort, derrière la butée.
  * `u` : distance à la face de la butée (0), positive vers soi. `rest` : place de cette face (z) quand il ne sert pas.
  */
 export const SLED = {
@@ -21,6 +21,13 @@ export const SLED = {
   /** Boîte de la lame : demi-largeur dedans. */
   box: 50,
 }
+/**
+ * Cales de serrage, une de chaque côté de la lame, contre la butée : elles se posent sur la pièce, une molette derrière la butée les bloque.
+ * Leur boulon coulisse dans une fente ouverte en haut : elles s'enlèvent en les levant.
+ * `x` : distance du boulon à la lame ; `bolt` : sa hauteur dans la cale ; `slot` : largeur de la fente ; `rest` : dessous de la cale, tout en haut (y).
+ */
+export const PRESS = { x: 225, wide: 40, tall: 30, layers: 3, bolt: 15, slot: 8.5, rest: 90 }
+export const PRESS_LABEL = 'Cale de serrage, avec son boulon et sa molette'
 /** Rail de gauche : son milieu en x, son bout avant. Quatre millimètres le séparent du plateau de la scie. */
 export const LEFT = { x: -335, front: 340 }
 /** Le guide gêne le traîneau en dessous de cette largeur de coupe. */
@@ -100,11 +107,26 @@ export const sledParts = (l: Layout): FencePart[] => {
     for (const [a, b] of cutAt(joint)) plate('traineau', 'languette', TONGUE, 0, [x, x + THIN_T], outline(a, b, top - 4.5, -2 * SHEET_T, { high: within(a, b).map(([p, q]) => tab(p, q, 2 * SHEET_T)) }), [], on)
   // ---- butée : deux couches collées, des goussets la tiennent debout ----
   const H = B + SLED.tall
-  const wall = outline(SLED.left, SLED.right, B, H, { high: [[[-SLED.hump - 40, 0], [-SLED.hump, SLED.more], [SLED.hump, SLED.more], [SLED.hump + 40, 0]]] })
+  // fentes des cales de serrage, ouvertes en haut
+  const slot = (s: number) => tab(s * PRESS.x - PRESS.slot / 2, s * PRESS.x + PRESS.slot / 2, 10 - SLED.tall)
+  const wall = outline(SLED.left, SLED.right, B, H, { high: [slot(-1), [[-SLED.hump - 40, 0], [-SLED.hump, SLED.more], [SLED.hump, SLED.more], [SLED.hump + 40, 0]], slot(1)] })
   for (const k of [0, B]) plate('traineau', 'butee', 'Butée, deux couches de 10 mm, d’équerre avec la lame', 2, [z(k), z(k + B)], wall, [], on)
   for (const k of [0, B]) plate('traineau', 'traverse', 'Planche du bout, deux couches de 10 mm : elle relie les deux moitiés du fond', 2, [z(SLED.far + k), z(SLED.far + k + B)], rect(SLED.left, SLED.right, B, H), [], on)
   for (const x of [-300, -170, 170, 270])
     plate('traineau', `gousset-${x}`, 'Gousset', 0, [x, x + B], [[z(SLED.fence), B], [z(tip), B], [z(SLED.fence + 15), H - 10], [z(SLED.fence), H - 10]], [], on)
+  // ---- cales de serrage, tout en haut : trois couches collées, la tête du boulon noyée dans celle de devant ----
+  for (const s of [-1, 1]) {
+    const [x, y] = [s * PRESS.x, PRESS.rest + PRESS.bolt]
+    const down: Extra = { on: 'presseur', moving: true }
+    const turned = (material: FencePart['material'], r: number, a: number, b: number, extra: Extra = {}) => add('traineau', `presse-${s}`, PRESS_LABEL, material, [x - r, y - r, z(a)], [x + r, y + r, z(b)], { round: 2, ...down, ...extra })
+    for (let i = 1; i <= PRESS.layers; i++)
+      plate('traineau', `presse-${s}`, PRESS_LABEL, 2, [z(-i * B), z(B - i * B)], rect(x - PRESS.wide / 2, x + PRESS.wide / 2, PRESS.rest, PRESS.rest + PRESS.tall), [circle(x, y, i === PRESS.layers ? 10.5 : 4.2)], down)
+    const seat = B - PRESS.layers * B
+    turned('steel', 10, seat - 5, seat)
+    turned('steel', 4, seat, seat + 60)
+    turned('steel', 8, SLED.fence, SLED.fence + 1.6)
+    turned('red', 15, SLED.fence + 1.6, SLED.fence + 17, { look: 'molette' })
+  }
   // ---- boîte de la lame, derrière la butée : elle y finit sa course ----
   const w = SLED.box
   const box = 'Boîte de la lame, derrière la butée'
@@ -136,7 +158,9 @@ export const sledList = (l: Layout): string => {
     [`Contreplaqué de ${SLED.base} mm, à la scie : fond`, `${SLED.right - SLED.left} × ${SLED.near - SLED.far} mm`, 'Trop grand pour le laser'],
     [`Contreplaqué de ${SLED.base} mm, à la scie : butée`, `2 × ${SLED.right - SLED.left} × ${SLED.tall + SLED.more} mm`, 'Collées ensemble ; à découper, seul le milieu reste haut'],
     [`Contreplaqué de ${SLED.base} mm, à la scie : planche du bout`, `2 × ${SLED.right - SLED.left} × ${SLED.tall} mm`, 'Collées ensemble'],
-    [`Contreplaqué de ${SLED.base} mm, au laser`, 'plans plus bas', 'Goussets, boîte de la lame'],
+    [`Contreplaqué de ${SLED.base} mm, au laser`, 'plans plus bas', 'Goussets, cales de serrage, boîte de la lame'],
+    ['Boulon à tête ronde et collet carré, M8 × 60, rondelle', 2, 'Cales de serrage'],
+    ['Molette M8, taraudée de part en part, diamètre 30', 2, 'Cales de serrage, derrière la butée'],
     ['Contreplaqué de 5 mm et de 3 mm', '1 planche et 1 chute', 'Semelle, languette, équerre, butée de fin'],
   ]
   return ['| Pièce | Nombre | Où |', '|---|---|---|', ...rows.map(([a, b, c]) => `| ${a} | **${b}** | ${c} |`)].join('\n')

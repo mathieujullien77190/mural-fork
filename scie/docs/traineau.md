@@ -2,7 +2,7 @@
 
 Pour couper **en travers**, d'équerre. Le bois est tenu contre une butée, et c'est tout le traîneau qui avance. Il est **tout en contreplaqué de 10 mm**, avec une **boîte derrière la butée**, là où la lame ressort. Il glisse sur le plateau et ne suit **qu'un seul rail**, à gauche : avec deux rails qui serrent, il coincerait au moindre défaut.
 
-> **Le protecteur de lame ne passe pas avec le traîneau.** **La lame est découverte au-dessus du bois** : couteau diviseur en place, mains à plus de 15 cm de la ligne de coupe, petites pièces tenues par une cale ou un serre-joint, jamais à la main. Ne coupe jamais sans la **boîte** ni la **butée de fin de course** : ce sont elles qui empêchent la lame de sortir vers toi. Remonte le protecteur dès que tu l'enlèves.
+> **Le protecteur de lame ne passe pas avec le traîneau.** **La lame est découverte au-dessus du bois** : couteau diviseur en place, mains à plus de 15 cm de la ligne de coupe, pièces tenues par les **cales de serrage**, petites pièces par une chute ou un serre-joint, jamais à la main. Ne coupe jamais sans la **boîte** ni la **butée de fin de course** : ce sont elles qui empêchent la lame de sortir vers toi. Remonte le protecteur dès que tu l'enlèves.
 
 > **Jamais essayé.** Rien de tout ça n'a été construit.
 
@@ -32,14 +32,18 @@ Le lot de cinq barres du guide suffit : deux pour le guide, une pour le rail de 
 3. **La planche du bout**, côté sortie : deux bandes de 10 mm collées, un rectangle de 640 × 100 mm, debout, à la même hauteur que la butée, sans contrefort. Colle-la bien à plat sur le fond, avec une cornière ou des serre-joints le temps que ça sèche.
 4. **La butée** : deux bandes de 10 mm collées, debout, avec ses goussets de ton côté. Avec la planche du bout, elle relie les deux moitiés du fond une fois la fente faite : garde bien la bosse du milieu, elle passe au-dessus de la lame. Choisis les bandes **les plus droites** et colle-les à plat contre une règle. Fixe-la d'abord avec **deux vis par-dessous**, loin de la ligne de coupe, le temps de la régler.
 5. **La boîte**, une fois la butée réglée : deux flancs, un fond et un dessus, collés derrière elle, au milieu. **Aucune vis ni clou à moins de 6 cm de la ligne de coupe.** Peins la ligne de coupe en rouge sur le fond et sur la butée.
-6. **La butée de fin de course**, dans le rail : pose-la scie débranchée, lame au plus haut. Le traîneau doit s'arrêter avec la lame **encore dans la boîte**, à 1,5 cm de son fond au moins.
-7. **La première passe** fait la fente : lame basse d'abord, puis un peu plus haute, sans bois dessus.
-8. **D'équerre** : coupe une chute large, retourne un des deux morceaux et remets-les bord à bord. Le jour qui se voit est le double de l'erreur. Corrige la butée, puis colle-la, avec sa boîte.
+6. **Les cales de serrage**, deux petites, de 40 × 30 × 30 mm : trois couches collées, la tête du boulon noyée dans celle de devant. Dans la butée, une **fente de 8,5 mm** à 22,5 cm de chaque côté de la lame, ouverte en haut, qui s'arrête à 1 cm du fond : perce le bas, puis deux traits de scie, **avant de coller la butée**. La molette se met derrière. Colle du papier de verre sur la face de la cale qui touche la butée : elle glissera moins.
+7. **La butée de fin de course**, dans le rail : pose-la scie débranchée, lame au plus haut. Le traîneau doit s'arrêter avec la lame **encore dans la boîte**, à 1,5 cm de son fond au moins.
+8. **La première passe** fait la fente : lame basse d'abord, puis un peu plus haute, sans bois dessus.
+9. **D'équerre** : coupe une chute large, retourne un des deux morceaux et remets-les bord à bord. Le jour qui se voit est le double de l'erreur. Corrige la butée, puis colle-la, avec sa boîte.
 
 ## S'en servir
 
 - **Enlève le guide parallèle** d'abord : desserre ses molettes et lève-le.
 - **Mains à plus de 15 cm de la lame**, sur le bois ou sur la butée, jamais devant ni derrière elle. Pour des pièces pareilles, serre une cale sur la butée.
+- **Cales de serrage** : bois contre la butée, scie arrêtée, appuie la cale sur le bois et serre la molette **à la main, jamais à la clé**. Elles empêchent le bois de se lever ; vérifie qu'il ne bouge plus avant de couper. Il faut au moins 25 cm de bois du côté tenu.
+- **Pour les enlever** : desserre, lève, elles sortent par le haut. Remets-les pour couper : sans elles, rien ne tient le bois.
+- Serre toujours le **côté que tu gardes**. Avant de desserrer, attends que la lame ne tourne plus.
 - Pousse entre le rail et la lame, les deux mains à gauche. Jamais derrière la boîte.
 - Pièces jusqu'à **300 mm** de large : au-delà, le traîneau bascule devant la scie au départ.
 - Lame à 79 mm au plus : il reste **69 mm** au-dessus du fond. **Jamais plus haut** : le couteau diviseur passe alors à 13 mm du haut de la planche du bout, et la couperait en deux.

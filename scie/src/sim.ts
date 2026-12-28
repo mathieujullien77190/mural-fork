@@ -65,7 +65,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       p.textContent = text
       return p
     })
-  const PHASES = { avant: 'Le bois arrive sur la lame.', coupe: 'Coupe en cours.', fini: 'Coupe finie : arrête la scie, et attends que la lame ne tourne plus.' }
+  const PHASES = { serrage: 'Serrage : les deux cales descendent sur le bois.', avant: 'Le bois arrive sur la lame.', coupe: 'Coupe en cours.', fini: 'Coupe finie : arrête la scie, et attends que la lame ne tourne plus.' }
   const showWork = () => {
     if (!active) return
     scene.work(job && { job, cut: job.kind === 'guide' ? cut : job.cut, time: clock, stands: stands.checked })

@@ -20,8 +20,8 @@ export interface FencePart {
   material: FenceMaterial
   /** Se déplace avec le guide. */
   moving: boolean
-  /** Ce qui la porte : un des deux rails, le guide, le châssis ; pour le traîneau (`sled.ts`), son rail et lui-même. */
-  on: Side | 'guide' | 'châssis' | 'gauche' | 'traineau'
+  /** Ce qui la porte : un des deux rails, le guide, le châssis ; pour le traîneau (`sled.ts`), son rail, lui-même, et ses cales de serrage. */
+  on: Side | 'guide' | 'châssis' | 'gauche' | 'traineau' | 'presseur'
   /** Cylindre, le long de cet axe ; `sides` : 6 pour un écrou. */
   round?: 0 | 1 | 2
   sides?: number
