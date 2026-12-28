@@ -1,9 +1,7 @@
-import * as THREE from 'three'
 import { CUTTERS } from '../calc/rack.ts'
-import { FENCE, LIFT } from '../calc/layout.ts'
 import { createLink } from './link.ts'
-import { createScreen, type View } from './screen.ts'
-import { advice, type Live, measures, NOTHING, type Reading, START, status, toLive } from './state.ts'
+import { createScreen, type Zone } from './screen.ts'
+import { advice, FEED, free, type Live, measures, NOTHING, nudge, type Reading, START, status, toLive } from './state.ts'
 
 // L'application du téléphone. Sur le site, en https, le navigateur interdit de parler à la carte : elle montre seulement un essai.
 
@@ -29,17 +27,8 @@ const saved = (key: string, other: string): string => {
 }
 
 const canvas = find<HTMLCanvasElement>('#screen')
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
-renderer.setPixelRatio(1)
-const screen = createScreen(100, 50)
-// rouvre sur la dernière vue choisie
-const asked = saved('vue', 'simple')
-screen.show((['simple', 'fraise', 'machine'] as View[]).find((v) => v === asked) ?? 'simple')
-const fit = () => {
-  const k = Math.min(devicePixelRatio, 2)
-  renderer.setSize(Math.round(innerWidth * k), Math.round(innerHeight * k), false)
-  screen.resize(innerWidth * k, innerHeight * k)
-}
+const screen = createScreen(canvas)
+const fit = () => screen.resize(innerWidth * Math.min(devicePixelRatio, 3), innerHeight * Math.min(devicePixelRatio, 3))
 addEventListener('resize', fit)
 fit()
 
@@ -74,25 +63,56 @@ const link = createLink(
   },
   (ever) => {
     const to = ever ? 'perdu' : 'recherche'
-    if (live.link !== to) show({ ...live, link: to, known: false, probe: false })
+    if (live.link !== to) show({ ...live, link: to, known: false, probe: false, ready: false })
   },
+  (line) => warn(/^ALARM/.test(line) ? 'La carte s’est mise en alarme.' : `La carte a refusé (${line}).`),
 )
 
-// ---- essai : la machine bouge toute seule ----
-const STOPS: [height: number, fence: number][] = [[0, 40], [3, 2], [6.5, 2], [0, 2], [0, 31], [8, 31], [LIFT.home, 60], [0, FENCE.clear]]
-let clock = 0
+// ---- boutons ----
+let quiet = 0
+/** Refus : affiché 4 s. */
+const warn = (say: string) => {
+  clearTimeout(quiet)
+  show({ ...live, say })
+  quiet = window.setTimeout(() => show({ ...live, say: '' }), 4000)
+}
+let shut = 0
+/** Se reverrouille tout seul après une minute sans appui : personne ne sait si la fraise a redémarré. */
+const unlock = (ready: boolean) => {
+  clearTimeout(shut)
+  if (ready) shut = window.setTimeout(() => unlock(false), 60000)
+  if (live.ready !== ready) show({ ...live, ready })
+}
+document.addEventListener('visibilitychange', () => document.hidden && unlock(false))
+/** Essai : où va la fausse machine. */
+let goal = { height: 0, fence: 40 }
+const act = (zone: Zone) => {
+  if (zone.do === 'reglages') return settings()
+  if (zone.do === 'pas') return show({ ...live, step: zone.step })
+  if (zone.do === 'serrure') return unlock(!live.ready)
+  if (zone.do === 'stop') {
+    goal = { height: live.carriage, fence: live.fence }
+    return link.halt()
+  }
+  if (zone.do !== 'bouge' || !free(live)) return
+  unlock(true)
+  const move = nudge(live, zone.axis, zone.sign * live.step)
+  if ('why' in move) return warn(move.why)
+  if (trial()) goal = { ...goal, [zone.axis]: move.to }
+  else if (!link.jog(move.command)) warn('Pas envoyé : la carte répond mal. Réessaie.')
+}
+/** Essai : la fausse machine va où on l'envoie, à la vitesse de la vraie. */
 const play = (seconds: number) => {
-  clock = (clock + seconds) % (STOPS.length * 5)
-  const i = Math.floor(clock / 5)
-  const [a, b] = [STOPS[i], STOPS[(i + 1) % STOPS.length]]
-  const k = Math.min(1, (clock - i * 5) / 2.5)
-  const [tip, fence] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
-  const next: Live = { link: 'essai', mode: k < 1 ? 'Run' : 'Idle', known: true, tip, carriage: tip, fence, probe: false, bit: tool.diameter, stale: false }
-  if (next.tip !== live.tip || next.fence !== live.fence || next.mode !== live.mode || next.bit !== live.bit || live.link !== 'essai') show(next)
+  const go = (a: number, b: number, feed: number) => a + Math.min(Math.abs(b - a), (feed / 60) * seconds) * Math.sign(b - a)
+  const [height, fence] = [go(live.carriage, goal.height, FEED.Z), go(live.fence, goal.fence, FEED.X)]
+  const mode = height !== goal.height || fence !== goal.fence ? 'Jog' : 'Idle'
+  if (live.link === 'essai' && height === live.carriage && fence === live.fence && mode === live.mode) return
+  show({ ...live, link: 'essai', known: true, mode, tip: height, carriage: height, fence })
 }
 
 const begin = () => {
-  live = { ...START, bit: tool.diameter }
+  live = { ...START, bit: tool.diameter, step: live.step }
+  goal = { height: START.carriage, fence: START.fence }
   if (trial()) link.stop()
   else link.start(saved('adresse', 'fluidnc.local'))
   show(live)
@@ -131,34 +151,25 @@ find<HTMLFormElement>('#settings form').addEventListener('submit', () => {
 
 find('#cancel').addEventListener('click', () => dialog.close())
 
-// ---- doigts : un pour tourner, deux pour zoomer, un appui pour les boutons ----
-const fingers = new Map<number, { x: number; y: number; from: [number, number] }>()
-const gap = () => {
-  const [a, b] = [...fingers.values()]
-  return Math.hypot(a.x - b.x, a.y - b.y)
-}
+// ---- doigts ----
+let press: { x: number; y: number } | null = null
+const under = (e: PointerEvent) => screen.at(e.clientX / innerWidth, e.clientY / innerHeight)
 canvas.addEventListener('pointerdown', (e) => {
-  canvas.setPointerCapture(e.pointerId)
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, from: [e.clientX, e.clientY] })
-})
-canvas.addEventListener('pointermove', (e) => {
-  const f = fingers.get(e.pointerId)
-  if (!f) return
-  const before = fingers.size === 2 ? gap() : 0
-  if (fingers.size === 1) screen.turn((e.clientX - f.x) / innerWidth, (e.clientY - f.y) / innerHeight)
-  ;[f.x, f.y] = [e.clientX, e.clientY]
-  if (before) screen.zoom(before / Math.max(1, gap()))
+  press = { x: e.clientX, y: e.clientY }
+  // l'arrêt n'attend pas que le doigt se lève
+  const zone = under(e)
+  if (zone?.do !== 'stop') return
+  press = null
+  act(zone)
 })
 canvas.addEventListener('pointerup', (e) => {
-  const f = fingers.get(e.pointerId)
-  fingers.delete(e.pointerId)
-  if (!f || Math.hypot(e.clientX - f.from[0], e.clientY - f.from[1]) >= 10) return
-  const zone = screen.press(e.clientX / innerWidth, e.clientY / innerHeight)
-  if (zone === 'reglages') settings()
-  else if (zone) save('vue', zone)
+  const zone = press && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 16 ? under(e) : null
+  press = null
+  if (zone && zone.do !== 'stop') act(zone)
 })
-canvas.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId))
-canvas.addEventListener('wheel', (e) => screen.zoom(1.1 ** Math.sign(e.deltaY)), { passive: true })
+canvas.addEventListener('pointercancel', () => {
+  press = null
+})
 // au clavier
 find('#open').addEventListener('click', settings)
 find('#read').addEventListener('click', () => {
@@ -166,10 +177,11 @@ find('#read').addEventListener('click', () => {
 })
 
 let last = performance.now()
-renderer.setAnimationLoop((t: number) => {
+const tick = (t: number) => {
   const seconds = Math.min(0.1, Math.max(0, t - last) / 1000)
   last = t
   if (trial()) play(seconds)
-  if (screen.dirty) screen.render(renderer, null)
-})
+  requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
 begin()

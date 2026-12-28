@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
-import { createScreen } from './app/screen.ts'
+import { createScreen, type Zone } from './app/screen.ts'
 import { type Live, START } from './app/state.ts'
 import { SCREEN } from './calc/layout.ts'
 import { REST } from './calc/moves.ts'
@@ -34,18 +34,22 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   // pas d'établi dessiné : on regarde aussi par-dessous
   scene.add(machine.group)
 
-  // ---- application du téléphone : dessinée dans une texture, posée sur son écran ----
-  const scale = quality.small ? 5 : 8
-  const target = new THREE.WebGLRenderTarget(Math.round(SCREEN.width * scale), Math.round(SCREEN.height * scale), { type: THREE.HalfFloatType, samples: 4 })
-  target.texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
-  const phone = createScreen(target.width, target.height)
+  // ---- application du téléphone : dessinée sur un canevas, posée sur son écran ----
+  const paper = document.createElement('canvas')
+  const phone = createScreen(paper)
+  phone.resize(SCREEN.width * (quality.small ? 5 : 8), SCREEN.height * (quality.small ? 5 : 8))
+  const glass = new THREE.CanvasTexture(paper)
+  glass.colorSpace = THREE.SRGBColorSpace
+  glass.anisotropy = renderer.capabilities.getMaxAnisotropy()
   let live: Live = { ...START, link: 'direct', mode: 'Idle', known: true }
+  let onPhone: (zone: Zone, live: Live) => void = () => {}
   const tell = (next: Partial<Live>) => {
     live = { ...live, ...next }
     phone.set(live)
+    glass.needsUpdate = true
     redraw()
   }
-  machine.screen.material = new THREE.MeshBasicMaterial({ map: target.texture, toneMapped: false })
+  machine.screen.material = new THREE.MeshBasicMaterial({ map: glass, toneMapped: false })
 
   let dirty = true
   const redraw = () => {
@@ -113,8 +117,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
     const hit = ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
     if (hit?.object !== machine.screen || !hit.uv) return
-    phone.press(hit.uv.x, 1 - hit.uv.y)
-    redraw()
+    const zone = phone.at(hit.uv.x, 1 - hit.uv.y)
+    if (zone) onPhone(zone, live)
   })
 
   const [hiddenParts, hiddenUnits] = [new Set<string>(), new Set<string>()]
@@ -170,7 +174,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     if (!dirty) return
     dirty = false
     highlight.sync()
-    if (phone.dirty) phone.render(renderer, target)
     renderer.render(scene, camera)
   })
   pose(REST.height, REST.fence)
@@ -203,6 +206,9 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     },
     /** État montré par l'application : la carte bouge ou non. */
     tell,
+    onPhone: (act: typeof onPhone) => {
+      onPhone = act
+    },
     /** Plaque sur l'anneau et pince sur la fraise ; plateau et bandeau cachés, pour voir les deux. */
     showZero: (on: boolean) => {
       machine.zero(on)

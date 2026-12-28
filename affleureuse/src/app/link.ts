@@ -1,18 +1,23 @@
 import { NOTHING, read, type Reading } from './state.ts'
 
-// Lien Wi-Fi avec FluidNC. Lecture seule : la seule chose envoyée est « ? », qui demande la position. Rien ici ne peut faire bouger la machine.
+// Lien Wi-Fi avec FluidNC. Trois choses seulement partent d'ici : « ? », qui demande la position ; un petit déplacement vers une position
+// fixe (`JOG`), qui se termine tout seul même si le Wi-Fi tombe ; et l'arrêt de ce déplacement.
 
 const ASK = '?'
+/** Annule le déplacement en cours : caractère 0x85 de FluidNC, sans effet si rien ne bouge. */
+const HALT = '\u0085'
+/** Position absolue, un seul axe : reçu deux fois, il ne fait pas deux fois le chemin. */
+export const JOG = /^\$J=G53 G21 G90 [XZ]-?\d+\.\d{3} F\d+$/
 /** Demande la position toutes les 200 ms ; sans réponse depuis 1,5 s, les mesures ne valent plus rien. */
 const [EVERY, SILENCE] = [200, 1500]
 
-/** Adresses à essayer : même port que la page de la carte (FluidNC 4), puis le port 81 (versions d'avant). */
+/** Adresses à essayer : même port que la page de la carte (FluidNC 4), puis le port 81 (versions d'avant) ; et, sans adresse choisie, celle de la carte sur son propre Wi-Fi. */
 export const doors = (address: string): string[] => {
   const host = address.trim().replace(/^\w+:\/\//, '').replace(/\/.*$/, '')
-  return /:\d+$/.test(host) ? [`ws://${host}/?independent_session`] : [`ws://${host}/?independent_session`, `ws://${host}:81/`]
+  return /:\d+$/.test(host) ? [`ws://${host}/?independent_session`] : [`ws://${host}/?independent_session`, `ws://${host}:81/`, ...(host === 'fluidnc.local' ? ['ws://192.168.0.1/?independent_session'] : [])]
 }
 
-export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolean) => void) => {
+export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolean) => void, refuse: (line: string) => void) => {
   let socket: WebSocket | null = null
   let timer = 0
   let list: string[] = []
@@ -47,7 +52,10 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
       text = (lines.pop() ?? '').slice(-2000)
       for (const line of lines) {
         const next = read(line, last)
-        if (!next) continue
+        if (!next) {
+          if (/^(error|ALARM):/.test(line)) refuse(line.trim())
+          continue
+        }
         last = next
         heard = Date.now()
         ever = true
@@ -72,6 +80,16 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
     drop()
   }
   return {
+    /** Faux : pas envoyé, la carte ne répond plus assez vite. */
+    jog: (command: string): boolean => {
+      if (!JOG.test(command)) throw new Error(`refusé : ${command}`)
+      if (socket?.readyState !== WebSocket.OPEN || Date.now() - heard > 700) return false
+      socket.send(`${command}\n`)
+      return true
+    },
+    halt: () => {
+      if (socket?.readyState === WebSocket.OPEN) socket.send(HALT)
+    },
     start: (address: string) => {
       stop()
       list = doors(address)

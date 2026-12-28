@@ -1,5 +1,5 @@
 // Fausse carte, pour essayer l'application sans la machine : `node affleureuse/app/fake-board.mjs [port]`.
-// Elle répond à « ? » comme FluidNC, en binaire et en coupant ses lignes ; note tout autre message reçu : il ne doit pas y en avoir.
+// Elle répond à « ? » comme FluidNC, en binaire et en coupant ses lignes ; exécute les petits déplacements `$J=` et leur arrêt ; note tout le reste : il ne doit pas y en avoir.
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 
@@ -10,6 +10,16 @@ const report = (withOffset) => {
   const { mode, fence, tip, pins, wco } = state
   return `<${mode}|MPos:${(fence + wco[0]).toFixed(3)},0.000,${(tip + wco[2]).toFixed(3)}|FS:0,0${pins && `|Pn:${pins}`}${withOffset ? `|WCO:${wco.map((v) => v.toFixed(3)).join(',')}` : '|Ov:100,100,100'}>\r\n`
 }
+/** Déplacement en cours : axe, but (repère de la carte), vitesse en mm/s. */
+let jog = null
+setInterval(() => {
+  if (!jog) return
+  const shift = state.wco[jog.key === 'fence' ? 0 : 2]
+  const left = jog.to - shift - state[jog.key]
+  const step = Math.min(Math.abs(left), jog.speed * 0.05)
+  state[jog.key] += Math.sign(left) * step
+  if (Math.abs(left) - step < 1e-6) [jog, state.mode] = [null, 'Idle']
+}, 50)
 const server = createServer((req, res) => {
   // réglage de l'essai : /set?mode=Idle&tip=6.5&fence=2
   const url = new URL(req.url, 'http://x')
@@ -32,6 +42,22 @@ server.on('upgrade', (req, socket) => {
       const text = Buffer.from(d.subarray(at + 6, at + 6 + n).map((v, i) => v ^ d[at + 2 + (i % 4)])).toString()
       at += 6 + n
       if (code === 8) return socket.end()
+      const move = /^\$J=G53 G21 G90 ([XZ])(-?[\d.]+) F(\d+)\n$/.exec(text)
+      if (code === 1 && move) {
+        console.log(`${text.trim()} (${state.mode})`)
+        if (state.mode !== 'Idle') send('error:9\r\n')
+        else {
+          jog = { key: move[1] === 'X' ? 'fence' : 'tip', to: Number(move[2]), speed: Number(move[3]) / 60 }
+          state.mode = 'Jog'
+          send('ok\r\n')
+        }
+        continue
+      }
+      if (code === 1 && text === '\u0085') {
+        console.log(`arrêt (${state.mode})`)
+        if (state.mode === 'Jog') [jog, state.mode] = [null, 'Idle']
+        continue
+      }
       if (code !== 1 || text !== '?') {
         console.log(`INATTENDU : ${code} ${JSON.stringify(text)}`)
         continue

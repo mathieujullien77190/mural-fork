@@ -1,4 +1,6 @@
-import { FENCE, LIFT, STICK } from '../calc/layout.ts'
+import { FENCE, LIFT } from '../calc/layout.ts'
+import { GUARD, type Pose, refusal } from '../calc/moves.ts'
+import { BIG } from '../calc/setup.ts'
 
 // Ce que dit la carte, et ce qu'on en affiche. Sans écran ni réseau : contrôlé par `scripts/check.mjs`.
 
@@ -45,13 +47,22 @@ export interface Live {
   tip: number
   carriage: number
   fence: number
+  /** Décalage entre la butée affichée et la position de la carte. */
+  shift: number
   probe: boolean
   /** Diamètre de la fraise choisie dans l'application. */
   bit: number
   /** Fraise changée, zéro pas refait. */
   stale: boolean
+  /** Boutons déverrouillés : quelqu'un vient de dire que la fraise est arrêtée. La carte, elle, ne le sait pas. */
+  ready: boolean
+  /** Pas d'un appui, en mm. */
+  step: number
+  /** Dernier refus, affiché quelques secondes. */
+  say: string
 }
-export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, probe: false, bit: 12, stale: false }
+export const STEPS = [0.1, 1, 10] as const
+export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, ready: false, step: 1, say: '' }
 
 /** Sans décalage reçu, ou après une alarme, la carte ne sait pas où est la fraise : rien n'est affiché comme sûr. */
 export const toLive = (r: Reading, link: Link, bit: number, stale: boolean, last: Live): Live => {
@@ -60,27 +71,47 @@ export const toLive = (r: Reading, link: Link, bit: number, stale: boolean, last
   const machine = r.mpos ?? (r.wpos && wco ? r.wpos.map((v, i) => v + wco[i]) : null)
   const known = link === 'direct' && Boolean(work && machine) && !['', 'Alarm', 'Home', 'Sleep', 'Critical', 'ConfigAlarm'].includes(r.mode)
   const base = { ...last, link, mode: r.mode, known, probe: r.pins.includes('P'), bit, stale }
-  return work && machine ? { ...base, tip: work[2], carriage: machine[2], fence: work[0] } : base
+  return work && machine ? { ...base, tip: work[2], carriage: machine[2], fence: work[0], shift: machine[0] - work[0] } : base
 }
 
-/** Pour dessiner : jamais hors des courses, même si la carte dit n'importe quoi. */
-export const drawn = ({ tip, carriage, fence }: Live) => {
-  const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
-  const height = clamp(carriage, LIFT.home, LIFT.max)
-  return { height, stick: clamp(STICK + tip - carriage, 10, 60), fence: clamp(fence, FENCE.min, FENCE.home) }
+/** Un mouvement ne part que d'une machine prête, position sûre, boutons déverrouillés. */
+export const free = (l: Live): boolean => l.known && l.ready && l.mode === 'Idle'
+export const moving = (l: Live): boolean => l.known && ['Jog', 'Run'].includes(l.mode)
+
+/** Vitesses des boutons (mm/min), sous les limites de `firmware/config.yaml`. */
+export const FEED = { X: 400, Z: 200 } as const
+/** Où mène un appui sur un bouton, ou pourquoi c'est refusé. */
+export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; command: string } | { why: string } => {
+  const r = l.bit / 2
+  if (axis === 'height') {
+    const to = l.carriage + by
+    if (to > LIFT.max + 0.001 || to < LIFT.min - 0.001) return { why: by > 0 ? 'Fraise en haut de sa course.' : 'Fraise en bas de sa course.' }
+    if (by > 0 && l.probe) return { why: 'La fraise touche la plaque : retire-la d’abord.' }
+    // la pince suit le chariot, la fraise suit sa pointe : la plus haute des deux compte
+    const why = by > 0 ? clash(l, { height: Math.max(to, l.tip + by), fence: l.fence }) : ''
+    return why ? { why } : { to, command: `$J=G53 G21 G90 Z${to.toFixed(3)} F${FEED.Z}` }
+  }
+  const to = l.fence + by
+  if (to > FENCE.max + 0.001 || to < FENCE.min - 0.001) return { why: by > 0 ? 'Butée au fond de sa course.' : 'Butée au bout de sa course.' }
+  if (by < 0 && to < r && l.bit > BIG) return { why: `Refusé : fraise de plus de ${BIG} mm, elle toucherait la butée.` }
+  const why = by < 0 ? clash(l, { height: Math.max(l.carriage, l.tip), fence: to }) : ''
+  return why ? { why } : { to, command: `$J=G53 G21 G90 X${(to + l.shift).toFixed(3)} F${FEED.X}` }
+}
+/** Les règles de la page Simulation valent pour une fraise de 12 ; une plus grosse demande plus de recul. */
+const clash = (l: Live, p: Pose): string => {
+  const more = Math.max(0, l.bit / 2 - 6)
+  if (p.height > GUARD.low && p.fence - more < GUARD.fence) return refusal({ height: Math.min(p.height, LIFT.work), fence: Math.min(p.fence - more, GUARD.fence - 1) }).replace(String(GUARD.fence), String(Math.ceil(GUARD.fence + more)))
+  return refusal(p)
 }
 
 export interface Measure { name: string; value: string; note: string }
 const mm = (v: number) => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-/** Les trois mesures. La butée devant le bord de la fraise : une feuillure ; derrière : une rainure à distance du bord. */
+/** Les deux mesures : hauteur de sortie de la fraise, distance de la butée. */
 export const measures = (l: Live): Measure[] => {
-  const r = l.bit / 2
   const v = (n: number) => (l.known ? mm(n) : '—')
-  const rebate = l.fence < r
   return [
     { name: 'FRAISE', value: v(Math.abs(l.tip)), note: l.known && l.tip < -0.005 ? 'sous la table' : 'au-dessus de la table' },
     { name: 'BUTÉE', value: v(l.fence), note: 'de l’axe de la fraise' },
-    { name: rebate ? 'FEUILLURE' : 'RAINURE', value: v(rebate ? l.fence + r : l.fence - r), note: rebate ? 'de large' : 'du bord de la pièce' },
   ]
 }
 /** Du devant de la butée au bord de la fraise ; quand la fraise est en partie dans la butée, ce qui en sort. */
@@ -101,7 +132,7 @@ export const status = (l: Live): { text: string; tone: Tone } => {
 /** Une seule consigne à la fois, la plus grave. */
 export const advice = (l: Live): string => {
   if (l.link === 'recherche') return 'Allume la machine, puis vérifie le Wi-Fi et l’adresse dans Réglages.'
-  if (l.link === 'perdu') return 'Mesures effacées : elles ne seraient plus vraies.'
+  if (l.link === 'perdu') return 'Mesures effacées : elles ne seraient plus vraies. Pour arrêter : arrêt d’urgence.'
   if (l.mode === 'Alarm') return 'La carte a perdu sa position. Refais la prise d’origine ($H).'
   if (!l.known && l.link === 'direct') return l.mode === 'Home' ? 'Prise d’origine en cours.' : 'Attend la position de la carte.'
   if (l.probe) return 'La fraise touche la plaque de zéro.'

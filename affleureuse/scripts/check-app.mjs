@@ -1,8 +1,9 @@
-// Application du téléphone : lecture des messages de la carte, mesures affichées, et rien d'envoyé qui fasse bouger la machine.
+// Application du téléphone : lecture des messages de la carte, mesures affichées, et boutons : rien d'autre qu'un petit déplacement permis.
 import { existsSync, readFileSync } from 'node:fs'
-import { advice, drawn, edge, measures, NOTHING, read, START, status, toLive } from '../src/app/state.ts'
-import { doors } from '../src/app/link.ts'
+import { advice, edge, FEED, free, measures, NOTHING, nudge, read, START, status, STEPS, toLive } from '../src/app/state.ts'
+import { doors, JOG } from '../src/app/link.ts'
 import { FENCE, LIFT } from '../src/calc/layout.ts'
+import { refusal } from '../src/calc/moves.ts'
 
 let bad = 0
 const check = (name, ok, detail = '') => {
@@ -17,14 +18,11 @@ const then = say('<Run|MPos:4.250,0.000,7.750|FS:300,0|Ov:100,100,100>', first)
 check('application : pointe et butée lues, zéro de pièce déduit', live(first).tip === 6.5 && live(first).fence === 2 && live(then).tip === 7 && live(then).fence === 3)
 const work = say('<Idle|WPos:2.000,0.000,6.500|WCO:1.250,0.000,0.750>')
 check('application : même résultat si la carte envoie WPos', live(work).tip === 6.5 && live(work).carriage === 7.25 && live(work).fence === 2)
-check('application : le chariot et la longueur de fraise suivent', drawn(live(first)).height === 7.25 && drawn(live(first)).stick === 37.25)
 check('application : lignes abîmées ignorées', ['', 'ok', '<Idle|MPos:1,2', '<Idle>', '<Idle|MPos:a,b,c>', '[MSG:INFO: <x>]', '<Idle|MPos:1,2>'].every((l) => say(l) === null))
 
-const names = (l) => measures(l).map((m) => m.name).join()
 const values = (l) => measures(l).map((m) => m.value).join(' ')
-check('application : feuillure, fraise de 12, butée à 2 mm : 8 mm de large', values(live(first)) === '6,50 2,00 8,00' && names(live(first)).endsWith('FEUILLURE'), values(live(first)))
 const groove = live(say('<Idle|MPos:31,0,8|WCO:0,0,0>'))
-check('application : rainure, butée à 31 mm : à 25 mm du bord', values(groove) === '8,00 31,00 25,00' && names(groove).endsWith('RAINURE'), values(groove))
+check('application : deux mesures, à deux décimales', values(live(first)) === '6,50 2,00' && values(groove) === '8,00 31,00')
 check('application : distance au bord de la fraise', edge(groove) === 'bord de la fraise à 25,00 mm' && edge(live(first)) === 'la fraise sort de 8,00 mm' && edge(START) === '')
 const low = live(say('<Idle|MPos:40,0,-6|WCO:0,0,0>'))
 check('application : dit quand la fraise est sous la table', measures(low)[0].value === '6,00' && measures(low)[0].note === 'sous la table')
@@ -36,12 +34,43 @@ check('application : aucune mesure sans position sûre', [
 ].every(blank))
 check('application : alarme, carte perdue et fraise changée sont dites', status(live(say('<Alarm:1|MPos:0,0,0|WCO:0,0,0>'))).text === 'Alarme' && /\$H/.test(advice(live(say('<Alarm|MPos:0,0,0|WCO:0,0,0>')))) && /effacées/.test(advice({ ...START, link: 'perdu' })) && /zéro/.test(advice(live(first, 10, true))))
 check('application : plaque touchée', live(say('<Run|MPos:0,0,0|Pn:PZ|WCO:0,0,0>')).probe && !live(first).probe)
-const wild = drawn({ ...START, tip: 999, carriage: 999, fence: -999 })
-check('application : dessin jamais hors des courses', wild.height === LIFT.max && wild.fence === FENCE.min)
+
+// ---- boutons ----
+const on = (o) => ({ ...START, link: 'direct', known: true, mode: 'Idle', ready: true, tip: 0, carriage: 0, fence: 40, ...o })
+check('application : aucun bouton sans position sûre, déverrouillage et machine arrêtée', free(on({})) && ![{ known: false }, { ready: false }, { mode: 'Jog' }, { mode: 'Run' }, { mode: 'Alarm' }, { mode: 'Hold' }].some((o) => free(on(o))) && !START.ready)
+const shifted = toLive(first, 'direct', 12, false, { ...START, ready: true })
+check('application : ordres en position de la carte', nudge(shifted, 'height', 1).command === `$J=G53 G21 G90 Z8.250 F${FEED.Z}` && nudge(shifted, 'fence', -1).command === `$J=G53 G21 G90 X2.250 F${FEED.X}` && nudge(shifted, 'fence', -1).to === 1)
+{
+  // de partout, chaque bouton : jamais hors des courses, jamais dans le protecteur ni la butée, toujours un ordre bien écrit
+  const bad = new Set()
+  for (const bit of [8, 12, 20, 35]) for (const longer of [-8, 0, 8]) for (let carriage = LIFT.home; carriage <= LIFT.max; carriage += 1.7) for (let fence = FENCE.min; fence <= FENCE.home; fence += 4.3) {
+    for (const axis of ['height', 'fence']) for (const by of STEPS.flatMap((s) => [s, -s])) {
+      const from = on({ bit, carriage, tip: carriage + longer, fence })
+      const m = nudge(from, axis, by)
+      if ('why' in m) {
+        if (!m.why) bad.add('refus muet')
+        continue
+      }
+      const to = axis === 'height' ? { carriage: m.to, tip: m.to + longer, fence } : { carriage, tip: carriage + longer, fence: m.to }
+      const top = Math.max(to.carriage, to.tip)
+      if (!JOG.test(m.command)) bad.add(m.command)
+      if (to.carriage > LIFT.max + 0.01 || (axis === 'height' && to.carriage < LIFT.min - 0.01) || to.fence < FENCE.min - 0.01 || (axis === 'fence' && to.fence > FENCE.max + 0.01)) bad.add(`hors course ${JSON.stringify(to)}`)
+      const closer = axis === 'height' ? by > 0 : by < 0
+      if (closer && (refusal({ height: top, fence: to.fence }) || (top > 17 && to.fence < 40 + bit / 2))) bad.add(`touche ${bit} ${JSON.stringify(to)}`)
+      if (Math.sign(m.to - (axis === 'height' ? carriage : fence)) !== Math.sign(by)) bad.add('mauvais sens')
+    }
+  }
+  check('application : aucun bouton ne sort des courses ni ne fait toucher la butée', !bad.size, [...bad].slice(0, 4).join(' ; '))
+}
+check('application : plaque en contact, la fraise ne monte plus', 'why' in nudge(on({ probe: true }), 'height', 0.1) && 'command' in nudge(on({ probe: true }), 'height', -0.1))
+const yaml = readFileSync(new URL('../firmware/config.yaml', import.meta.url), 'utf8')
+const rates = [...yaml.matchAll(/max_rate_mm_per_min: ([\d.]+)/g)].map((m) => Number(m[1]))
+check('application : vitesses sous les limites de la carte', FEED.X <= rates[0] && FEED.Z <= rates[1], rates.join())
 
 const text = readFileSync(new URL('../src/app/link.ts', import.meta.url), 'utf8')
-const all = ['link', 'main', 'screen', 'state', 'model'].map((f) => readFileSync(new URL(`../src/app/${f}.ts`, import.meta.url), 'utf8')).join('\n')
-check('application : n’envoie que « ? », rien qui fasse bouger la machine', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).join() === 'ASK' && /const ASK = '\?'/.test(text) && !/fetch\(|XMLHttpRequest/.test(all))
-check('application : adresses essayées', doors(' http://192.168.1.20/ ').join() === 'ws://192.168.1.20/?independent_session,ws://192.168.1.20:81/' && doors('10.0.2.2:8080').join() === 'ws://10.0.2.2:8080/?independent_session')
+const all = ['link', 'main', 'screen', 'state'].map((f) => readFileSync(new URL(`../src/app/${f}.ts`, import.meta.url), 'utf8')).join('\n')
+check('application : n’envoie que la question, le petit déplacement et l’arrêt', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,`${command}\\n`' && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && !/fetch\(|XMLHttpRequest/.test(all))
+check('application : seuls les déplacements d’un axe vers un point fixe passent', ['$H', '$X', 'M3', 'G0 X0', '$J=G91 X1 F100', '$J=G53 G21 G90 X1.000 Z2.000 F100', '$J=G53 G21 G90 X1.000 F100\nM3'].every((c) => !JOG.test(c)))
+check('application : adresses essayées', doors(' http://192.168.1.20/ ').join() === 'ws://192.168.1.20/?independent_session,ws://192.168.1.20:81/' && doors('10.0.2.2:8080').join() === 'ws://10.0.2.2:8080/?independent_session' && doors('fluidnc.local').at(-1) === 'ws://192.168.0.1/?independent_session')
 check('application : fichier Android présent', existsSync(new URL('../app/table-affleureuse.apk', import.meta.url)))
 if (bad) process.exit(1)

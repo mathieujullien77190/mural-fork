@@ -1,269 +1,111 @@
-import * as THREE from 'three'
-import { createModel } from './model.ts'
-import { advice, drawn, edge, type Live, measures, START, status, type Tone } from './state.ts'
+import { advice, edge, free, type Live, measures, moving, START, status, STEPS, type Tone } from './state.ts'
 
-// L'écran de l'application : la machine en 3D, et les mesures par-dessus. Le même pour le vrai téléphone et pour celui de la vue 3D,
-// où il est dessiné dans une texture : rien ici ne suppose une page.
+// L'écran de l'application : deux mesures et leurs boutons, dessinés sur un canevas. Le même pour le vrai téléphone et pour celui de la vue 3D.
 
-/** `simple` : les deux distances en très grand, sans 3D. */
-export type View = 'simple' | 'fraise' | 'machine'
-export type Zone = View | 'reglages'
-type Eye = { target: THREE.Vector3; size: number; yaw: number; pitch: number }
-const eyes = (): Record<'fraise' | 'machine', Eye> => ({
-  fraise: { target: new THREE.Vector3(0, 10, -16), size: 150, yaw: 0.72, pitch: 0.42 },
-  machine: { target: new THREE.Vector3(0, -115, -70), size: 760, yaw: 0.6, pitch: 0.4 },
-})
+export type Zone = { do: 'reglages' | 'serrure' | 'stop' } | { do: 'pas'; step: number } | { do: 'bouge'; axis: 'height' | 'fence'; sign: 1 | -1 }
 const TONES: Record<Tone, string> = { ok: '#3ecf73', move: '#ffb52e', bad: '#ff5a4f', off: '#8fa1b3' }
-/** Part de l'écran prise par les mesures, à droite. */
-const PANEL = 0.34
+const [DARK, LIGHT, GREY] = ['#10161d', '#ffffff', '#a9b8c6']
 
-export const createScreen = (width: number, height: number) => {
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x18222d)
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x54606c, 1.35))
-  const sun = new THREE.DirectionalLight(0xfff2e0, 1.9)
-  sun.position.set(300, 700, 500)
-  scene.add(sun)
-  const model = createModel()
-  scene.add(model.group)
-  const camera = new THREE.PerspectiveCamera(30, 1, 5, 6000)
-
-  const paper = document.createElement('canvas')
-  const pen = paper.getContext('2d')
-  if (!pen) throw new Error('canevas 2D indisponible')
-  let texture = new THREE.CanvasTexture(paper)
-  const glass = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false })
-  const over = new THREE.Scene()
-  over.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), glass))
-  const flatEye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
-
+export const createScreen = (paper: HTMLCanvasElement) => {
+  const found = paper.getContext('2d')
+  if (!found) throw new Error('canevas 2D indisponible')
+  const pen = found
   let live: Live = START
-  let view: View = 'fraise'
-  let eye = eyes()
-  let zones: { id: Zone; x: number; y: number; w: number; h: number }[] = []
-  let dirty = true
+  let zones: { zone: Zone; x: number; y: number; w: number; h: number }[] = []
 
-  const aim = () => {
-    if (view === 'simple') return
-    const { target, size, yaw, pitch } = eye[view]
-    const far = size / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
-    camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(target)
-    camera.lookAt(target)
-    camera.aspect = width / height
-    // le milieu de l'image va au milieu de la place libre, à gauche des mesures
-    camera.setViewOffset(width, height, (width * PANEL) / 2, 0, width, height)
-    camera.updateMatrixWorld()
-  }
-  const spot = (x: number, y: number, z: number): [number, number] => {
-    const v = new THREE.Vector3(x, y, z).project(camera)
-    return [((v.x + 1) / 2) * width, ((1 - v.y) / 2) * height]
-  }
   const paint = () => {
-    const s = height / 485
+    // dessiné pour 1024 × 485, puis agrandi ; en longueur, les deux moitiés s'écartent
+    const s = Math.min(paper.height / 485, paper.width / 900)
+    const [W, H] = [paper.width / s, paper.height / s]
+    pen.setTransform(s, 0, 0, s, 0, 0)
+    pen.fillStyle = DARK
+    pen.fillRect(0, 0, W, H)
+    zones = []
     const font = (px: number, weight = 600) => {
-      pen.font = `${weight} ${px * s}px system-ui, Roboto, sans-serif`
-    }
-    const pill = (x: number, y: number, w: number, h: number, color: string, r = 10) => {
-      pen.fillStyle = color
-      pen.beginPath()
-      pen.roundRect(x, y, w, h, r * s)
-      pen.fill()
+      pen.font = `${weight} ${px}px system-ui, Roboto, sans-serif`
     }
     const write = (text: string, x: number, y: number, color: string, align: CanvasTextAlign = 'left', most?: number) => {
       pen.fillStyle = color
       pen.textAlign = align
-      pen.textBaseline = 'alphabetic'
       pen.fillText(text, x, y, most)
     }
-    pen.clearRect(0, 0, width, height)
-    const list = measures(live)
-    if (view === 'simple') {
-      pen.fillStyle = '#10161d'
-      pen.fillRect(0, 0, width, height)
-      const half = width / 2
-      const big = Math.min(140 * s, half * 0.27)
-      list.slice(0, 2).forEach(({ name, value, note }, i) => {
-        const x = i * half + 28 * s
-        font(30, 700)
-        write(name, x, 128 * s, ['#ffd23f', '#5cc8ff'][i])
-        pen.font = `700 ${big}px system-ui, Roboto, sans-serif`
-        write(value, x, 262 * s, live.known ? '#ffffff' : '#5d6c7b')
-        const after = x + pen.measureText(value).width + 12 * s
-        font(32, 600)
-        write('mm', after, 262 * s, '#8fa1b3')
-        font(24, 500)
-        write(note, x, 308 * s, '#a9b8c6', 'left', half - 40 * s)
-        if (i) write(edge(live), x, 342 * s, '#a9b8c6', 'left', half - 40 * s)
-      })
-      pen.fillStyle = '#2c3947'
-      pen.fillRect(half, 90 * s, 2 * s, 262 * s)
-    }
-    // position inconnue : la 3D passe derrière un voile, elle ne montre plus rien de sûr
-    if (!live.known && view !== 'simple') {
-      pen.fillStyle = 'rgba(16,22,29,.72)'
-      pen.fillRect(0, 0, width, height)
+    const button = (zone: Zone | null, text: string, x: number, y: number, w: number, h: number, back: string, ink: string, px: number) => {
+      pen.fillStyle = back
+      pen.beginPath()
+      pen.roundRect(x, y, w, h, 14)
+      pen.fill()
+      font(px, 700)
+      write(text, x + w / 2, y + h / 2 + px * 0.35, ink, 'center', w - 20)
+      if (zone) zones.push({ zone, x, y, w, h })
     }
 
-    // cotes dans la 3D : de la table à la pointe, de l'axe à la butée
-    if (live.known) {
-      const pose = drawn(live)
-      const r = live.bit / 2
-      const side = r + 16
-      const cote = (a: [number, number], b: [number, number], color: string, text: string) => {
-        pen.strokeStyle = color
-        pen.lineWidth = 3 * s
-        pen.beginPath()
-        pen.moveTo(...a)
-        pen.lineTo(...b)
-        const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
-        const n = Math.hypot(dx, dy) || 1
-        for (const [x, y] of [a, b]) {
-          pen.moveTo(x - (dy / n) * 7 * s, y + (dx / n) * 7 * s)
-          pen.lineTo(x + (dy / n) * 7 * s, y - (dx / n) * 7 * s)
-        }
-        pen.stroke()
-        font(20, 700)
-        const w = pen.measureText(text).width + 18 * s
-        const [mx, my] = [(a[0] + b[0]) / 2 + 12 * s, (a[1] + b[1]) / 2]
-        const x = Math.min(mx, width * (1 - PANEL) - w - 6 * s)
-        pill(x, my - 15 * s, w, 30 * s, color, 8)
-        write(text, x + 9 * s, my + 7 * s, '#10161d')
-      }
-      if (view === 'fraise') {
-        const tip = pose.height + pose.stick - 38
-        if (Math.abs(tip) > 0.05) cote(spot(side, 0, 0), spot(side, tip, 0), '#ffd23f', list[0].value)
-        cote(spot(-side - 10, 0.5, 0), spot(-side - 10, 0.5, -pose.fence), '#5cc8ff', list[1].value)
-      }
-    }
-
-    // état, en haut à gauche
+    // en haut : état, pas, réglages
     const { text, tone } = status(live)
-    font(24, 700)
-    const wide = pen.measureText(text).width + 58 * s
-    pill(14 * s, 14 * s, wide, 42 * s, 'rgba(10,15,21,.82)', 21)
     pen.fillStyle = TONES[tone]
     pen.beginPath()
-    pen.arc(36 * s, 35 * s, 8 * s, 0, 2 * Math.PI)
+    pen.arc(34, 38, 9, 0, 2 * Math.PI)
     pen.fill()
-    write(text, 54 * s, 43 * s, '#ffffff')
-
-    // mesures, à droite
-    const x = width * (1 - PANEL)
-    const w = width - x
-    if (view !== 'simple') {
-      pen.fillStyle = 'rgba(10,15,21,.88)'
-      pen.fillRect(x, 0, w, height)
-    }
-    if (view !== 'simple') list.forEach(({ name, value, note }, i) => {
-      const y = i * (height / 3)
-      if (i) {
-        pen.fillStyle = '#2c3947'
-        pen.fillRect(x + 18 * s, y, w - 36 * s, 2 * s)
-      }
-      font(19, 700)
-      write(name, x + 20 * s, y + 32 * s, ['#ffd23f', '#5cc8ff', '#b9f27c'][i])
-      font(72, 700)
-      write(value, x + w - 66 * s, y + 104 * s, live.known ? '#ffffff' : '#5d6c7b', 'right', w - 86 * s)
-      font(26, 600)
-      write('mm', x + w - 58 * s, y + 104 * s, '#8fa1b3')
-      font(18, 500)
-      write(note, x + 20 * s, y + 137 * s, '#a9b8c6', 'left', w - 36 * s)
+    font(24, 700)
+    write(text, 52, 46, LIGHT, 'left', W / 2 - 110)
+    font(20, 600)
+    write('Pas', W - 446, 45, GREY, 'right')
+    STEPS.forEach((step, i) => {
+      const on = step === live.step
+      button({ do: 'pas', step }, step.toLocaleString('fr-FR'), W - 434 + i * 88, 10, 80, 56, on ? '#e8eef4' : '#26323e', on ? DARK : LIGHT, 24)
     })
+    button({ do: 'reglages' }, 'Réglages', W - 154, 10, 140, 56, '#26323e', LIGHT, 22)
 
-    // boutons, en bas à gauche
-    zones = []
-    let left = 14 * s
-    for (const [id, label] of [['simple', 'Simple'], ['fraise', 'Fraise'], ['machine', 'Machine'], ['reglages', 'Réglages']] as const) {
-      font(21, 600)
-      const bw = pen.measureText(label).width + 34 * s
-      const [y, h] = [height - 62 * s, 48 * s]
-      const on = id === view
-      pill(left, y, bw, h, on ? '#e8eef4' : 'rgba(10,15,21,.82)', 12)
-      write(label, left + bw / 2, y + 31 * s, on ? '#10161d' : '#e8eef4', 'center')
-      zones.push({ id, x: left, y, w: bw, h })
-      left += bw + 10 * s
-    }
-    const say = advice(live)
-    if (say) {
-      font(19, 600)
-      const most = width * (1 - PANEL) - 28 * s
-      const bw = Math.min(most, pen.measureText(say).width + 28 * s)
-      pill(14 * s, height - 112 * s, bw, 40 * s, tone === 'bad' ? '#ff5a4f' : live.probe ? '#3ecf73' : '#ffb52e', 10)
-      write(say, 28 * s, height - 86 * s, '#10161d', 'left', bw - 28 * s)
-    }
-    texture.needsUpdate = true
-  }
-  const resize = (w: number, h: number) => {
-    ;[width, height] = [Math.max(1, Math.round(w)), Math.max(1, Math.round(h))]
-    ;[paper.width, paper.height] = [width, height]
-    // une texture ne change pas de taille : on en refait une
-    texture.dispose()
-    texture = new THREE.CanvasTexture(paper)
-    texture.colorSpace = THREE.SRGBColorSpace
-    texture.generateMipmaps = false
-    texture.minFilter = THREE.LinearFilter
-    glass.map = texture
-    glass.needsUpdate = true
-    dirty = true
-  }
-  resize(width, height)
+    // deux moitiés : la fraise, la butée
+    const half = W / 2
+    const open = free(live)
+    const extra = [live.probe ? 'touche la plaque de zéro' : live.known && live.stale ? 'fraise changée : refais son zéro' : '', edge(live)]
+    measures(live).forEach(({ name, value, note }, i) => {
+      const x = i * half + 24
+      const color = ['#ffd23f', '#5cc8ff'][i]
+      font(26, 700)
+      write(name, x, 112, color)
+      font(20, 500)
+      write(note, x + 120, 112, GREY, 'left', half - 160)
+      const big = Math.min(124, half * 0.27)
+      font(big, 700)
+      write(value, x, 226, live.known ? LIGHT : '#5d6c7b')
+      const after = x + pen.measureText(value).width + 10
+      font(28, 600)
+      write('mm', after, 226, '#8fa1b3')
+      font(20, 600)
+      write(extra[i], x, 266, i ? GREY : live.probe ? '#3ecf73' : '#ffb52e', 'left', half - 40)
+      const w = (half - 60) / 2
+      const axis = i ? 'fence' : 'height'
+      for (const [k, label, sign] of i ? ([[0, '◀ Avancer', -1], [1, 'Reculer ▶', 1]] as const) : ([[0, '▼ Descendre', -1], [1, '▲ Monter', 1]] as const)) {
+        button(open ? { do: 'bouge', axis, sign } : null, label, x + k * (w + 12), 286, w, 98, open ? color : '#1d2731', open ? DARK : '#5d6c7b', 28)
+      }
+    })
+    pen.fillStyle = '#2c3947'
+    pen.fillRect(half - 1, 90, 2, 294)
 
+    // en bas : une seule chose à la fois, l'arrêt d'abord
+    const y = H - 86
+    const bar = (zone: Zone | null, label: string, back: string, ink: string) => button(zone, label, 14, y, W - 28, 72, back, ink, zone?.do === 'stop' ? 38 : 25)
+    if (moving(live)) bar({ do: 'stop' }, 'STOP', '#ff3b30', LIGHT)
+    else if (!live.known) bar(null, advice(live), tone === 'bad' ? '#ff5a4f' : '#ffb52e', DARK)
+    else if (live.say) bar(null, live.say, '#ffb52e', DARK)
+    else if (!live.ready) bar({ do: 'serrure' }, 'Fraise arrêtée, molettes desserrées ? Touche ici pour régler', '#e8eef4', DARK)
+  }
+  paint()
   return {
     set: (next: Live) => {
       live = next
-      dirty = true
-    },
-    resize,
-    get dirty() {
-      return dirty
-    },
-    /** Dessine l'écran entier, dans la page ou dans une texture (`target`). */
-    render: (renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null) => {
-      dirty = false
-      const { height: h, stick, fence } = drawn(live)
-      model.move(h, fence, live.bit, stick)
-      aim()
       paint()
-      const [before, clear] = [renderer.getRenderTarget(), renderer.autoClear]
-      renderer.setRenderTarget(target)
-      renderer.autoClear = true
-      if (view !== 'simple') {
-        renderer.render(scene, camera)
-        renderer.autoClear = false
-      }
-      renderer.render(over, flatEye)
-      renderer.autoClear = clear
-      renderer.setRenderTarget(before)
     },
-    /** Bouton touché, en parts de l'écran depuis le coin en haut à gauche. */
-    press: (u: number, v: number): Zone | null => {
-      const [x, y] = [u * width, v * height]
-      const hit = zones.find((z) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h)?.id ?? null
-      if (hit && hit !== 'reglages') {
-        // un deuxième appui remet la vue de départ
-        if (hit === view && hit !== 'simple') eye = { ...eye, [hit]: eyes()[hit] }
-        view = hit
-        dirty = true
-      }
-      return hit
+    resize: (w: number, h: number) => {
+      ;[paper.width, paper.height] = [Math.max(1, Math.round(w)), Math.max(1, Math.round(h))]
+      paint()
     },
-    show: (next: View) => {
-      view = next
-      dirty = true
-    },
-    turn: (dx: number, dy: number) => {
-      if (view === 'simple') return
-      const e = eye[view]
-      e.yaw -= dx * 3
-      e.pitch = THREE.MathUtils.clamp(e.pitch + dy * 2, -0.5, 1.5)
-      dirty = true
-    },
-    zoom: (k: number) => {
-      if (view === 'simple') return
-      const e = eye[view]
-      e.size = THREE.MathUtils.clamp(e.size * k, 50, 1600)
-      dirty = true
+    /** Bouton sous le doigt, en parts de l'écran depuis le coin en haut à gauche. */
+    at: (u: number, v: number): Zone | null => {
+      const s = Math.min(paper.height / 485, paper.width / 900)
+      const [x, y] = [(u * paper.width) / s, (v * paper.height) / s]
+      return zones.find((z) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h)?.zone ?? null
     },
   }
 }
-export type Screen = ReturnType<typeof createScreen>

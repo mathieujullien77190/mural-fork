@@ -79,31 +79,41 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 ## L'application du téléphone
 
-Elle montre la machine en 3D, dans sa position du moment, et trois mesures : hauteur de la fraise, distance de la butée, et largeur de la feuillure ou place de la rainure. Le téléphone de la **vue 3D** et de la **Simulation** affiche la même : bouton **Téléphone**, puis touche « Simple », « Fraise » ou « Machine » sur son écran.
-
-La vue **Simple** n'a que deux grands nombres, sans 3D : la hauteur de sortie de la fraise, et la distance de la butée à l'**axe** de la fraise, le `X` de la carte. En dessous, la distance au **bord** de la fraise. L'application s'ouvre dessus, puis sur la dernière vue choisie.
+Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1, 1 ou 10 mm. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**.
 
 - [Télécharger l'application Android](APK)
 - [L'essayer ici, sans machine](app/index.html)
 
-> **Jamais essayée avec la vraie carte.** Elle a marché dans un téléphone virtuel, avec une fausse carte qui répond comme FluidNC.
+> **Jamais essayée avec la vraie carte.** Elle a marché dans un téléphone virtuel, avec une fausse carte qui répond comme FluidNC. Premier essai : **affleureuse débranchée**, main sur l'arrêt d'urgence.
+
+> **Elle ne sait pas si la fraise tourne.** Les boutons sont verrouillés : avant de les ouvrir, **regarde** que la fraise est arrêtée et desserre les molettes de la butée. Ils se reverrouillent après une minute sans appui.
+
+> **Le bouton STOP de l'écran n'est pas un arrêt d'urgence.** Il arrête le moteur du réglage, par le Wi-Fi, jamais la fraise. Pour un danger : l'arrêt d'urgence, devant à droite.
 
 > **Les mesures viennent des moteurs, pas d'un palpeur.** Si un moteur force et perd des pas, l'écran ne le voit pas. Vérifie la première coupe au pied à coulisse.
 
-Elle **regarde seulement** : aucun bouton ne fait bouger la machine. Elle ne sait pas si la fraise tourne : la carte ne le sait pas non plus.
+### Installer
 
 1. Ouvre cette page sur le téléphone et télécharge le fichier. Android demande d'autoriser l'installation depuis le navigateur : accepte, installe, puis retire l'autorisation si tu veux.
-2. Mets le téléphone et la carte sur le **même Wi-Fi**.
-3. Dans l'application, **Réglages** : choisis la fraise montée, et l'adresse de la carte. Essaie d'abord `fluidnc.local` ; si rien ne vient, mets les nombres que ta box donne à la carte (`192.168…`).
-4. À chaque changement de fraise, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
+2. Mets le téléphone sur le même Wi-Fi que la carte.
+   - **Au garage, sans le Wi-Fi de la maison :** la carte fait le sien, nommé `FluidNC`, mot de passe d'origine `12345678`. Change-le dans la page de la carte : avec lui, n'importe qui à portée peut bouger la machine. Android prévient qu'il n'y a pas internet : reste connecté.
+   - **Sur le Wi-Fi de la maison :** si `fluidnc.local` ne marche pas, mets dans **Réglages** les nombres que ta box donne à la carte.
+3. Dans **Réglages**, choisis la fraise montée. À chaque changement, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
+
+### S'en servir
+
+1. Fais la prise d'origine et les zéros, plus haut dans cette page : l'application ne les fait pas.
+2. Fraise arrêtée, molettes desserrées : touche la barre du bas pour ouvrir les boutons.
+3. Choisis le pas, puis règle. Un appui, un pas ; pendant le mouvement, la barre du bas devient **STOP**.
+4. **Resserre les molettes** avant de couper.
+
+L'application refuse de sortir des courses, et de faire toucher la fraise ou la pince à la butée, d'après la hauteur, la distance et la fraise choisie. Une fraise mal choisie dans la liste fausse ce contrôle.
 
 | L'écran dit | Pourquoi |
 |---|---|
 | Cherche la carte… | Machine éteinte, autre Wi-Fi, ou mauvaise adresse |
-| Carte perdue | Plus de réponse depuis 1,5 s : les mesures s'effacent |
+| Carte perdue | Plus de réponse depuis 1,5 s : les mesures s'effacent. Un pas déjà parti se termine tout seul |
 | Alarme | Position perdue, après un arrêt d'urgence par exemple : refais `$H` |
-
-Les mesures ne s'affichent que si la carte connaît sa position ; sinon, un tiret.
 
 ## Une molette à écran, plus tard
 

@@ -1,5 +1,7 @@
 import { query } from '#lib/ui'
 import { ROUTER } from './calc/layout.ts'
+import type { Zone } from './app/screen.ts'
+import { free, type Live, nudge } from './app/state.ts'
 import { CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
 /** Vitesse de l'affleureuse, à vide, d'après sa plaque : 32 000 tours par minute, en radians par seconde. */
@@ -11,7 +13,9 @@ interface SimScene {
   whirl: (on: boolean) => void
   onFrame: (tick: (seconds: number) => void) => void
   /** Ce que l'application du téléphone reçoit de la carte. */
-  tell: (state: { mode: string }) => void
+  tell: (state: Partial<Live>) => void
+  /** Bouton touché sur le téléphone dessiné. */
+  onPhone: (act: (zone: Zone, live: Live) => void) => void
 }
 
 /** Page « Simulation » : un bouton par mouvement. */
@@ -36,14 +40,16 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     b.textContent = title
     note.replaceChildren(b, ...(text ? [document.createElement('br'), text] : []))
   }
+  const nb = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
   const draw = () => {
     scene.pose(now.height, now.fence)
-    query('[data-out="height"]', host).textContent = `${now.height.toFixed(0)} mm ${now.height < 0 ? 'sous la table' : 'au-dessus de la table'}`
-    query('[data-out="fence"]', host).textContent = `à ${now.fence.toFixed(0)} mm de l’axe`
+    query('[data-out="height"]', host).textContent = `${nb(now.height)} mm ${now.height < 0 ? 'sous la table' : 'au-dessus de la table'}`
+    query('[data-out="fence"]', host).textContent = `à ${nb(now.fence)} mm de l’axe`
   }
   const spin = (on: boolean) => {
     spinning = on
     scene.whirl(on)
+    if (on) scene.tell({ ready: false })
     spinner.setAttribute('aria-pressed', String(on))
   }
   const goTo = (to: Pose) => {
@@ -55,7 +61,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       say('Fraise arrêtée', 'On ne bouge jamais les réglages fraise en route.')
     } else say('')
     path = route(now, goal)
-    scene.tell({ mode: 'Run' })
+    scene.tell({ mode: 'Jog', say: '' })
   }
   host.querySelectorAll<HTMLButtonElement>('[data-by]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -74,6 +80,23 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     if (spinning) say('Fraise en route', `${ROUTER.rpm.toLocaleString('fr-FR')} tours par minute : on ne voit plus les dents. Pour l’arrêter, reclique.`)
     else say('')
   })
+  scene.onPhone((zone, live) => {
+    if (!active) return scene.tell({ say: 'Ouvre la page Simulation pour essayer les boutons.' })
+    if (zone.do === 'pas') scene.tell({ step: zone.step })
+    if (zone.do === 'serrure') {
+      if (spinning) say('La fraise tourne', 'En vrai, la carte ne le sait pas : c’est à toi de l’arrêter avant de déverrouiller.')
+      else scene.tell({ ready: !live.ready, say: '' })
+    }
+    if (zone.do === 'stop') {
+      path = []
+      scene.tell({ mode: 'Idle' })
+    }
+    if (zone.do === 'reglages') say('Réglages', 'Dans la vraie application : la fraise montée et l’adresse de la carte.')
+    if (zone.do !== 'bouge' || !free(live)) return
+    const move = nudge(live, zone.axis, zone.sign * live.step)
+    if ('why' in move) scene.tell({ say: move.why })
+    else goTo({ ...now, [zone.axis]: move.to })
+  })
   scene.onFrame((seconds) => {
     if (!active) return
     if (spinning) scene.spin(seconds * TURN)
@@ -86,13 +109,14 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   return {
     open: () => {
       active = true
+      scene.tell({ say: '' })
       draw()
     },
     close: () => {
       if (!active) return
       active = false
       path = []
-      scene.tell({ mode: 'Idle' })
+      scene.tell({ mode: 'Idle', ready: false, say: '' })
       spin(false)
       now = { ...REST }
       say('')
