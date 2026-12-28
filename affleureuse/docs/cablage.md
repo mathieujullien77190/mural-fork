@@ -60,7 +60,7 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
 - La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous et par des fentes : peu de sciure y entre.
 - Les trois moteurs et les trois contacts sont **fixes** : aucun de ces câbles ne plie.
-- **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. **Fermés**, en anneau, pour les moteurs, les contacts, le zéro et l'USB : leur petite fiche passe par le trou, et le câble ne peut plus en sortir.
+- **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. **Fermés**, en anneau, pour les moteurs, les contacts et le zéro : leur petite fiche passe par le trou, et le câble ne peut plus en sortir.
 - **Comment marche le zéro :** la plaque et la fraise sont les deux bouts d'un interrupteur.
 
   | Fil | Un bout | L'autre bout |
@@ -72,7 +72,7 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 - Les câbles du moteur et du contact de la **hauteur** passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
 - Deux crochets fermés, collés **sous la niche**, tiennent tous les câbles de la carte.
 - **Fils du zéro :** ils se séparent derrière le bandeau, à gauche. Le **noir** traverse le bandeau et s'enroule deux fois autour de la plaque, rangée dans son creux rond ; sa pince mord un tourillon, couchée sur la plaque : c'est elle qui la retient. Le **bleu** passe sous le plateau, sort par le trou du support de la pince et fait une courte boucle : juste de quoi atteindre la fraise, pas plus. Un point de colle dans le trou l'empêche de glisser. Pour sortir la plaque, enlève la pince et tire la plaque par son coin plié : le fil se déroule.
-- **Câble du téléphone** : il descend de la niche, longe le dos et sort par un trou de 14 mm dans le **côté droit, derrière le moteur**. Il passe ensuite sur le plateau, derrière la butée, jusqu'à la prise du téléphone. Laisse une boucle : il suit la butée sur 150 mm. Un nœud lâche ou un collier serré dessus, à l'intérieur, près du trou, l'empêche de tirer sur le chargeur.
+- **Câble du téléphone** : de son chargeur, dans la niche, il monte tout droit par un trou de 14 mm dans le plateau, en face de la prise du téléphone. Le trou est derrière la butée, même reculée à fond : elle ne passe jamais dessus. Garde **25 cm** de câble au-dessus du plateau, pour suivre la butée ; le reste, enroulé, va dans la niche. **Bouche le trou autour du câble**, avec du ruban adhésif ou un bout de mousse : en dessous, il y a les chargeurs et la multiprise, la sciure ne doit pas y tomber. Un nœud lâche sous le plateau empêche le câble de tirer sur le chargeur.
 - Le câble de l'affleureuse bouge aussi, de 60 mm. Il passe à droite du module, dans un crochet sous la niche, puis monte dedans. Il ne traîne pas sur l'établi. Garde-le loin des vis.
 - Les câbles des moteurs et des contacts passent **derrière le module**, dans le caisson, et montent dans la niche par sa fente du dessous. Aucun ne sort de la table.
 

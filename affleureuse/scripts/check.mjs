@@ -391,7 +391,11 @@ console.log(`      ${sizes.join(' ; ')}`)
   check('module : la languette tient les câbles du moteur et du contact', ['Moteur de la hauteur', 'Contact de la hauteur'].every((n) => ways.find((w) => w.label === n).pts.some((q) => boxes.get(PLATES.find((p) => p.label === 'Dos du module')).containsPoint(v.set(...q)))))
   const big = /230 V|multiprise|affleureuse/
   check('crochets : fermés seulement là où la fiche passe', hooks.every((p, i) => !/fermé/.test(p.label) || !held[i].some((l) => big.test(l))), JSON.stringify(held))
-  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté)/.test(w.label))
+  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))
+  // celui du téléphone monte tout droit dans la niche ; son trou n'est jamais sous la butée
+  const { PHONE_HOLE: hole } = await import('../src/calc/plates.ts')
+  const under = (p) => p.plane !== 'xz' ? boxes.get(p).min.x < hole.x + 7 && boxes.get(p).max.x > hole.x - 7 : true
+  check('trou du téléphone : derrière la butée, même reculée à fond', Math.min(...PLATES.filter((p) => p.group === 'butee' && boxes.get(p).min.y < 60 && under(p)).map((p) => boxes.get(p).min.z)) - FENCE.home > hole.z + hole.radius + 5)
   check('crochets : chaque long câble est tenu', !free.length, free.map((w) => w.label).join(', '))
 }
 // ---- plaque et pince de zéro, rangées : la pince mord un tourillon, couchée sur la plaque ----

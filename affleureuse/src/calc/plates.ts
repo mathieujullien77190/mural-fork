@@ -191,8 +191,8 @@ export const PRESSER: Point = [260, 50]
  * Milieu (x), hauteurs de ses deux vis, face de son support (z) et joue qui ferme le logement à gauche.
  */
 export const STOP_AT = { x: 222, top: -88, bottom: -212, z: 117, cheek: 166, notch: -78 } as const
-/** Trou du câble du téléphone, dans le côté droit, derrière le moteur : profondeur (z) et hauteur. Une fiche USB-C y passe. */
-export const PHONE_HOLE = { z: -312, y: -55, radius: 7 } as const
+/** Trou du câble du téléphone, à travers le plateau et le dessus de la niche, en face de sa prise, à la demande de l'utilisateur (x, z). Toujours derrière la butée, même reculée à fond. Une fiche USB-C y passe. */
+export const PHONE_HOLE = { x: 114, z: -288, radius: 7 } as const
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
@@ -228,10 +228,10 @@ const footTab = (mid: number): Tab => [mid - FEET.tenon / 2, mid + FEET.tenon / 
 const footSlot = (mid: number) => box(mid - FEET.tenon / 2, floor + FEET.up, mid + FEET.tenon / 2, floor + FEET.up + 2 * T)
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
-    { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
+    { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
     {
       name: 'dessous', from: under, outline: TOP, cuts: [['u', 56], ['v', -66, -W, 56], ['v', 20, 56, W]],
-      round: [[0, 0, INSERT.through]],
+      round: [[0, 0, INSERT.through], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius]],
       slots: [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
         ...[-345, CASE.front - T].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
@@ -271,7 +271,7 @@ const fixed: Plate[] = [
   // niche de la carte et du 230 V
   { label: 'Niche, fond', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.right, NICHE.high, { left: [[-180, -120, T]], right: [[-180, -120, T]], top: NICHE_TABS, bottom: NICHE_TABS }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...STRIP_TIES.map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(NICHE.wall, -180, NICHE.wall + T, -120)] },
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
-    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: [],
+    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius]],
     // dessous : une fente pour les fils de la carte, une grande pour les fiches 230 V
     slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(-50, -270, 50, -246), box(92, -315, 190, -246), ...[-67, 57].map((x) => box(x, -246, x + T, -234)), box(120, -230, 130, -220)] : [])],
   })),
@@ -447,9 +447,9 @@ const hooks: Plate[] = [
   ...SIDE_HOOKS.map((z, i) => sideHook(z, i === 2)),
   // à gauche : le câble de la plaque de zéro
   ...SIDE_HOOKS.map((z, i): Plate => ({ label: `Crochet fermé, côté gauche, ${['avant', 'milieu', 'arrière'][i]}`, part: 'crochets', group: 'fixe', plane: 'xy', from: z, t: PLY, outline: comb(-wall, -212, -244, -188, { left: [[-212, -188, T]] }), round: [[-256, -200, 6]], slots: [] })),
-  // moteurs et contacts de la butée ; à droite, aussi l'USB du téléphone
+  // moteurs et contacts de la butée
   { label: 'Crochet fermé, arrière gauche', part: 'crochets', group: 'fixe', plane: 'xz', from: -200, t: PLY, outline: comb(-wall, -256, -214, -224, { left: [[-250, -230, T]] }), round: [], slots: [box(-242, -249, -221, -231)] },
-  { label: 'Crochet fermé, arrière droit', part: 'crochets', group: 'fixe', plane: 'xz', from: -200, t: PLY, outline: comb(NICHE.right + T, -324, NICHE.right + T + 28, -224, { left: [[-292, -264, T]] }), round: [], slots: [box(222.4, -249, 242, -231), box(222.4, -317, 238, -301)] },
+  { label: 'Crochet fermé, arrière droit', part: 'crochets', group: 'fixe', plane: 'xz', from: -200, t: PLY, outline: comb(NICHE.right + T, -298, NICHE.right + T + 28, -224, { left: [[-292, -264, T]] }), round: [], slots: [box(222.4, -249, 242, -231)] },
   // sous la niche, collés à part : tous les câbles de la carte qui viennent d'un même côté
   ...[-67, 57].map((x): Plate => ({ label: `Crochet fermé, sous la niche, ${x < 0 ? 'gauche' : 'droite'}`, part: 'crochets', group: 'fixe', plane: 'zy', from: x, t: PLY, outline: comb(-256, -309, -224, NICHE.low - T, { top: [[-246, -234, T]] }), round: [], slots: [box(-249, -302, -231, -264)] })),
   { label: 'Crochet ouvert, affleureuse', part: 'crochets', group: 'fixe', plane: 'xy', from: -230, t: PLY, outline: [[130, -260], [130, -250], [120, -250], [120, -304], [104, -304], [104, -290], [97, -290], [97, -312], [130, -312]], round: [], slots: [] },
@@ -473,7 +473,6 @@ export const PLATES: Plate[] = [...fixed, ...reel, ...hooks, ...carriage, ...fen
     if (holds(STOP_AT.z)) p.slots.push(box(STOP_AT.z - T, -140, STOP_AT.z, -100))
     // à gauche seulement : les tourillons des clés
     for (const z of HANGERS.z) if (holds(z)) other.round.push([z, HANGERS.y, HANGERS.radius])
-    if (holds(PHONE_HOLE.z)) p.round.push([PHONE_HOLE.z, PHONE_HOLE.y, PHONE_HOLE.radius])
   }
   // le support du contact de la hauteur entre dans le montant de gauche
   if (p === liftHalf) other.slots.push(box(-88, LIFT.home + LIFT.foot - SWITCH.high - T, -66, LIFT.home + LIFT.foot - SWITCH.high))
