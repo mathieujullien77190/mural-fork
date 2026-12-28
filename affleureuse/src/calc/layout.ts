@@ -43,8 +43,8 @@ export const STICKS = { least: 20, most: 60 } as const
 /** Épaisseur du contreplaqué : la même partout, choix de l'utilisateur. Plateau en deux couches, collier en quatre. */
 export const PLY = 10
 export const TABLE = { half: 298, back: -350, front: 200, top: PLY, thick: 2 * PLY, floor: -350 } as const
-/** Quatre pieds réglables M8 : `rise`, du bas du caisson à l'établi ; tige, socle et caoutchouc aux cotes de l'annonce. Milieux (x, puis z devant et derrière). */
-export const FEET = { rise: 45, least: 41, most: 55, base: 26, radius: 20, total: 85, block: 50, x: 243, z: [135, -300] } as const
+/** Quatre pieds réglables M8 : `rise`, du bas du caisson à l'établi ; tige, socle et caoutchouc aux cotes de l'annonce. Milieux (x, puis z devant et derrière). `up` : cales remontées d'autant, à la demande de l'utilisateur ; `tenon` : leur largeur encastrée dans la couche de dedans du cadre. */
+export const FEET = { rise: 38, least: 31, most: 45, up: PLY, tenon: 30, base: 26, radius: 20, total: 85, block: 50, x: 243, z: [135, -300] } as const
 /** Dessus de l'établi. */
 export const BENCH = TABLE.floor - FEET.rise
 /** Dehors des côtés (x), du bandeau et de la traverse (z) ; dedans : une épaisseur de moins. */

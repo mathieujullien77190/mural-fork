@@ -41,7 +41,7 @@ export const MAINS: Mains[] = [
   { label: 'Prise de l’arrêt d’urgence, 230 V', r: 3.7, length: 500, coiled: 0, way: [[STOP_AT.x + STOP.glands, gland, mid], [STOP_AT.x + STOP.glands, -262, mid], [251, -211.2, 72], [251, -211.2, -60], [JOIN.x, JOIN.y, JOIN.front + 22], [JOIN.x, JOIN.y, JOIN.front]] },
   {
     label: 'Câble de la multiprise, 230 V', r: 3.3, length: 1500, coiled: 2 * Math.PI * SLACK.radius * SLACK.turns,
-    way: [[JOIN.x, JOIN.y, JOIN.back], [JOIN.x, JOIN.y, JOIN.back - 14], [JOIN.x, -298, JOIN.back - 14], [236, -309.6, -268], [205, -309.6, -310], [120, -309.6, -310], [50, SLACK.at[1], SLACK.at[2]], [SLACK.at[0] + SLACK.radius, SLACK.at[1], SLACK.at[2]]],
+    way: [[JOIN.x, JOIN.y, JOIN.back], [JOIN.x, JOIN.y, JOIN.back - 14], [JOIN.x, -298, JOIN.back - 14], [222, -309.6, -262], [210, -309.6, -310], [120, -309.6, -310], [50, SLACK.at[1], SLACK.at[2]], [SLACK.at[0] + SLACK.radius, SLACK.at[1], SLACK.at[2]]],
   },
   { label: 'Câble de la multiprise, côté prises', r: 3.3, length: 1500, coiled: 0, way: [[SLACK.at[0], SLACK.at[1] + SLACK.radius, SLACK.at[2]], [125, -286, -306], [STRIP.x, -286, -262], [STRIP.x, STRIP.bottom, -254]] },
 ]

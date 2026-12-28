@@ -199,10 +199,10 @@ export const LID_PULL = [0, -82, 12] as const
 /** Plaque de zéro, dans un logement rond devant, à gauche, creusé dans la couche de dehors du bandeau : son fil noir s'y enroule autour d'elle. `screw` : vis où se pince le fil ; `exit` : trou du fil. */
 export const ZERO = { at: [-125, -74], pocket: 43, size: GAUGE.size, thick: GAUGE.plate, screw: [-106, -55], exit: [-166, -74, 1.8], z: CASE.front - T } as const
 /**
- * Les deux clés de la pince, pendues devant sur deux tourillons de 6 mm, à sa demande. Milieux (x), hauteur, rayon ; `out` : ce qui dépasse du bandeau, moins que le plateau.
+ * Les deux clés de la pince, pendues dehors, sur le côté gauche, vers l'avant, à sa demande, sur deux tourillons de 6 mm. Milieux (z), hauteur, rayon ; `out` : ce qui dépasse du côté, moins que les bras de la butée.
  * `wrench` : lu sur sa photo avec une règle ; du trou au bout, du trou au haut, demi-largeur de la tête, épaisseur estimée.
  */
-export const HANGERS = { x: [46, 110], y: -32, radius: 3, out: 15, wrench: { down: 111, up: 7, half: 14, thick: 3 } } as const
+export const HANGERS = { z: [95, 130], y: -38, radius: 3, out: 15, wrench: { down: 111, up: 7, half: 14, thick: 3 } } as const
 /** Support de la pince de zéro, sous le plateau, à gauche de la fraise, à sa demande : le fil bleu sort par son trou, la pince se range sur sa languette. `finger` : milieu (z), bout (y), épaisseur. */
 export const REST = { x: -118, z: [70, 104], hole: [95, -32, 2.5], finger: [87, -124, 4] } as const
 /** Multiprise : milieu (x), haut, et hauteur de ses trois prises ; un collier passe à chaque creux. */
@@ -219,8 +219,13 @@ const CORNER = 15
 const TOP: Point[] = ([[W, front], [-W, front], [-W, back], [W, back]] as Point[]).flatMap(([x, z], i) =>
   arc(CORNER, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2, 12).map(([u, v]): Point => [x - Math.sign(x) * CORNER + u, z - Math.sign(z) * CORNER + v]),
 )
+/** Quatre tourillons de 6 mm autour de la plaque de zéro, à sa demande : le fil noir s'enroule dessus et ne tombe plus. Collés dans la couche de dedans, au ras du bandeau. */
+export const PEGS = { radius: 3, length: D, at: [[-31, 0], [31, 0], [0, 31], [0, -31]].map(([u, v]): Point => [ZERO.at[0] + u, ZERO.at[1] + v]) }
 /** Logement de la plaque de zéro et de son fil. */
 const platePocket: Point[] = arc(ZERO.pocket, 0, 2 * Math.PI, 90).slice(0, -1).map(([u, v]): Point => [ZERO.at[0] + u, ZERO.at[1] + v])
+/** Tenons des cales des pieds, et leurs mortaises dans la couche de dedans. */
+const footTab = (mid: number): Tab => [mid - FEET.tenon / 2, mid + FEET.tenon / 2, T]
+const footSlot = (mid: number) => box(mid - FEET.tenon / 2, floor + FEET.up, mid + FEET.tenon / 2, floor + FEET.up + 2 * T)
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
     { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
@@ -240,14 +245,14 @@ const fixed: Plate[] = [
     // la couche de dehors porte les tenons du plateau
     name: k ? 'dedans' : 'dehors', from: -345 + k, outline: comb(-INNER, floor, INNER, under, { top: k ? [] : LONG_TABS, left: BACK_TABS, right: BACK_TABS, bottom: [[EXIT - 12, EXIT + 12, -25]] }), cuts: joints(k, 20),
     // la fenêtre de la niche : plus petite dedans, le couvercle s'y appuie
-    round: [], slots: [opening(k ? NICHE.lip : 0), ...(k ? DOS_TABS.map(([x, y]) => box(x, y, x + T, y + T)) : [])],
+    round: [], slots: [opening(k ? NICHE.lip : 0), ...(k ? [...DOS_TABS.map(([x, y]) => box(x, y, x + T, y + T)), footSlot(FEET.x), footSlot(-FEET.x)] : [])],
   }))),
   ...doubled({ label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy' }, [...mirrored([[250, -40], [72, -45], [72, -105], [20, -45], [20, -105]]), [150, -40], [150, -105], [-250, -105], [250, -66]], [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }), // la plaque de zéro : creusée dehors, son fil arrive par derrière
-    round: [...HANGERS.x.map((x): [number, number, number] => [x, HANGERS.y, HANGERS.radius]), ...(k ? [[...ZERO.exit] as [number, number, number]] : [])], slots: k ? [] : [platePocket], cuts: joints(k),
+    round: k ? [[...ZERO.exit], ...PEGS.at.map(([x, y]): [number, number, number] => [x, y, PEGS.radius])] : [], slots: k ? [] : [platePocket], cuts: k ? [['u', -82], ['u', 82]] : joints(k), // joints de dedans à côté des tourillons du fil
   }))),
   ...doubled({ label: 'Traverse du bas', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[212, -330], [150, -330], [72, -330], [20, -330]]), [0, T].map((k) => ({
-    name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, floor, INNER, -310, { left: [[-340, -320, D]], right: [[-340, -320, D]] }), round: [], slots: [], cuts: joints(k),
+    name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, floor, INNER, -310, { left: [[-340, -320, D]], right: [[-340, -320, D]] }), round: [], slots: k ? [footSlot(FEET.x), footSlot(-FEET.x)] : [], cuts: joints(k),
   }))),
   { label: 'Dos du module', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: -145 - T, t: PLY, outline: comb(-78 - T, -297, 78 + T, under, { left: [[-130, -90, -T], [-250, -210, -T]], right: [[-130, -90, -T], [-250, -210, -T]], bottom: [[-46, 22, -297 - LIFT_WIRES.y + 18]] }), round: [[LIFT_WIRES.motor, LIFT_WIRES.y, 9], [LIFT_WIRES.contact, LIFT_WIRES.y, 7]], slots: [] },
   { label: 'Tablette du palier', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.bearing - T, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 4.6], [-18, LIFT.z, M4], [18, LIFT.z, M4]], slots: [] },
@@ -276,10 +281,10 @@ const fixed: Plate[] = [
   { label: 'Joue de l’arrêt d’urgence', part: 'arret', group: 'fixe', plane: 'zy', from: STOP_AT.cheek, t: PLY, outline: [[STOP_AT.z, -225], [CASE.front, -225], [CASE.front, -128], [lip, -128], [lip, under], [STOP_AT.z, under]], round: [], slots: [] },
   { label: 'Support de l’arrêt d’urgence', part: 'arret', group: 'fixe', plane: 'xy', from: STOP_AT.z - T, t: PLY, outline: comb(STOP_AT.cheek, -225, INNER, under, { right: [[-140, -100, D]] }), round: [[STOP_AT.x, STOP_AT.top, M4], [STOP_AT.x, STOP_AT.bottom, M4]], slots: [] },
 ]
-/** Cales des pieds, deux couches dans chaque coin du bas : le pied les traverse, un écrou dessous, un dessus. */
+/** Cales des pieds, deux couches dans chaque coin du bas, un tenon dans le côté, un dans le dos ou la traverse : le pied les traverse, un écrou dessous, un dessus. */
 const footBlocks: Plate[] = FEET.z.flatMap((z, back) => [0, T].map((up): Plate => ({
-  label: `Cale de pied ${back ? 'arrière' : 'avant'} droite, ${up ? 'dessus' : 'dessous'}`, part: 'pieds', group: 'fixe', plane: 'xz', from: floor + up, t: PLY,
-  outline: box(FEET.x - FEET.block / 2, z - FEET.block / 2, FEET.x + FEET.block / 2, z + FEET.block / 2), round: [[FEET.x, z, 4.1]], slots: [],
+  label: `Cale de pied ${back ? 'arrière' : 'avant'} droite, ${up ? 'dessus' : 'dessous'}`, part: 'pieds', group: 'fixe', plane: 'xz', from: floor + FEET.up + up, t: PLY,
+  outline: comb(FEET.x - FEET.block / 2, z - FEET.block / 2, FEET.x + FEET.block / 2, z + FEET.block / 2, { right: [footTab(z)], [back ? 'bottom' : 'top']: [footTab(FEET.x)] }), round: [[FEET.x, z, 4.1]], slots: [],
 })))
 
 /** Fenêtre en escalier autour de l'axe des vis de la butée. */
@@ -292,7 +297,7 @@ const side: Plate[] = doubled({ label: 'Côté droit', part: 'caisson', group: '
   slots: [
     // d'arrière en avant : moteur, sa tablette, accouplement, tablette du palier et palier, course de l'écrou
     stepped([[-301, -276, 21.5], [-276, -276 + T, 26], [-276 + T, FENCE.bearing - T, 23], [FENCE.bearing - T, -211, 26], [-211, 4, 22]]),
-    ...(k ? [...SIDE_HOOKS.map((z) => box(z, -212, z + T, -188)), box(-250, -200, -230, -200 + T)] : []),
+    ...(k ? [...SIDE_HOOKS.map((z) => box(z, -212, z + T, -188)), ...FEET.z.map(footSlot), box(-250, -200, -230, -200 + T)] : []),
     box(LOCK[0] - FENCE.max - 4, -148.2, LOCK[0] - FENCE.min + 4, -141.8),
   ],
 })))
@@ -468,6 +473,8 @@ export const PLATES: Plate[] = [...fixed, ...reel, ...hooks, ...carriage, ...fen
     const us = p.outline.map((q) => q[0])
     const holds = (z: number) => Math.min(...us) < z && Math.max(...us) > z
     if (holds(STOP_AT.z)) p.slots.push(box(STOP_AT.z - T, -140, STOP_AT.z, -100))
+    // à gauche seulement : les tourillons des clés
+    for (const z of HANGERS.z) if (holds(z)) other.round.push([z, HANGERS.y, HANGERS.radius])
     if (holds(PHONE_HOLE.z)) p.round.push([PHONE_HOLE.z, PHONE_HOLE.y, PHONE_HOLE.radius])
   }
   // le support du contact de la hauteur entre dans le montant de gauche

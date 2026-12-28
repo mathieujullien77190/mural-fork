@@ -144,7 +144,7 @@ Pas chiffré :
 
 - **Contreplaqué de bouleau** de 10 mm, en planches de 400 × 320 mm : le nombre est dans la page **Découpe**. Garde les plus plates pour le dessus du plateau et le devant de la butée.
 - Colle à bois, et **2,5 mètres de tourillon de 8 mm** : 88 goujons, 87 de 20 mm et un de 30 mm pour l'enrouleur.
-- Deux bouts de **tourillon de 6 mm**, longs de 35 mm, pour pendre les deux clés.
+- **20 cm de tourillon de 6 mm** : deux bouts de 35 mm pour pendre les deux clés, quatre de 20 mm autour de la plaque de zéro.
 - Vis M4 × 20 (8) avec 8 écrous, pour les paliers et l'arrêt d'urgence.
 - 4 écrous et 8 rondelles M8 pour les pieds : le lot n'a qu'un écrou par pied.
 - Pour le téléphone : un **petit chargeur USB** à lui (40 mm de large et 34 de haut au plus) et un **câble USB-C de 2 m**, si possible avec des fiches coudées. Pas une deuxième sortie du chargeur de la carte : en branchant le téléphone, beaucoup de chargeurs coupent un instant, et la carte perdrait sa position.

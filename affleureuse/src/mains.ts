@@ -162,7 +162,9 @@ export const createFoot = (M: Matters): { pad: THREE.Group; nuts: THREE.Group } 
   const { g, add } = kit()
   const fixed = kit()
   const rubber = new THREE.MeshStandardMaterial({ color: 0xf06a1c, roughness: 0.8 })
-  const { radius: r, base, total, rise } = FEET
+  const { radius: r, base, total } = FEET
+  // dessous des cales
+  const rise = FEET.rise + FEET.up
   const stud = total - base
   const turned = (pts: number[][], m: THREE.Material) => add(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 48), m)
   turned([[0, 0], [r - 1, 0], [r, 1], [r, 7], [0, 7]], rubber)

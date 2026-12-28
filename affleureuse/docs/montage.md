@@ -47,20 +47,20 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 ## 6. Le caisson
 
-1. Colle les tablettes de la butée dans les côtés, puis les côtés, le dos, le bandeau et la traverse. Mesure les **deux diagonales** : elles doivent être égales à 1 mm près.
+1. Colle deux à deux les **cales des pieds**, bien en face : le trou de 8 mm doit rester droit. Colle les tablettes de la butée dans les côtés. Mets ensuite les cales dans les mortaises du dos et de la traverse, puis ferme avec les côtés : leurs tenons et ceux des cales entrent **en même temps**, on ne peut plus ajouter les cales après. Colle aussi le bandeau. Mesure les **deux diagonales** : elles doivent être égales à 1 mm près.
 2. Colle le plateau dessus, avec le module de la hauteur dans ses fentes.
 3. Visse les rails de la butée sur les côtés, à la même distance du plateau des deux côtés.
 
-   Colle les deux tourillons de **6 mm** dans les trous du bandeau, au ras derrière : ils dépassent de 15 mm devant. Pends-y les deux clés. Le trou des clés fait à peine plus de 6 mm : si ça force, ponce le tourillon.
+   Colle les deux tourillons de **6 mm** dans les trous du **côté gauche**, près de l'avant, au ras dedans : ils dépassent de 15 mm dehors. Pends-y les deux clés. Le trou des clés fait à peine plus de 6 mm : si ça force, ponce le tourillon.
 
 4. Râtelier des fraises : colle deux pieds sous chaque tablette, puis pose l'ensemble à cheval sur la traverse du bas et colle-le. **Mesure la queue de tes fraises** avant : je l'ai estimée à 32 mm. Des copeaux tomberont dessus : un coup d'aspirateur de temps en temps.
 
 5. **La niche.** Colle le fond, les deux côtés, le dessus, le dessous et la cloison, puis colle cette boîte derrière la fenêtre du dos, **avant** de fermer le caisson. Le couvercle a la taille exacte de la fenêtre, coins ronds, et tient **en force**, sans vis. S'il flotte, colle une bande de ruban sur sa tranche ; s'il force trop, ponce.
-6. **Les pieds.** Colle deux cales de 50 × 50 dans chaque coin du bas, contre le côté et contre le dos ou la traverse. Passe la tige : un écrou et une rondelle dessous, une rondelle et un écrou dessus. Pose la table, règle avec l'écrou du **dessous** jusqu'à ce qu'elle ne boite plus, puis bloque avec celui du **dessus**. Réglage de 41 à 55 mm.
+6. **Les pieds.** Les cales sont déjà en place, 1 cm plus haut que le bas du cadre. Passe la tige : un écrou et une rondelle dessous, une rondelle et un écrou dessus. Pose la table, règle avec l'écrou du **dessous** jusqu'à ce qu'elle ne boite plus, puis bloque avec celui du **dessus**. Réglage de 31 à 45 mm entre l'établi et le bas du cadre.
 7. **Les crochets à câbles.** Colle leurs tenons dans les fentes des côtés, du dos et de la niche. Fais-le avant de poser le plateau, c'est plus facile. Les fermés d'abord : passe les fiches dedans **avant** de les brancher.
-8. **La plaque de zéro.** 50 × 50 mm, 3 mm d'épaisseur. Elle se range dans le rond creusé du bandeau. Un point de velcro au fond la retient.
+8. **La plaque de zéro.** 50 × 50 mm, 3 mm d'épaisseur. Elle se range dans le rond creusé du bandeau. Un point de velcro au fond la retient. Colle autour les **quatre tourillons de 6 mm**, longs de 20, au ras du bandeau : le fil noir s'enroule dessus et ne tombe pas.
    **Rien à souder :** perce un trou de 3 mm à 6 mm de deux bords, dans un coin, et fraise-le, pour que la tête de la vis disparaisse dans le métal. Passe la vis M3 × 16 par la face fraisée, puis une rondelle et l'écrou de l'autre côté. Côté tête, la plaque reste **parfaitement lisse** : passe une règle dessus. Le bout de la vis dépasse d'un centimètre : c'est là que se met la pince.
-   **Le fil noir :** passe-le dans le trou du bandeau, **puis** serre dessus une pince crocodile. Au repos, il fait deux tours autour de la plaque. Colle aussi le **support de la pince** dans sa fente, sous le plateau, à gauche de la fraise. Passe le fil bleu dans son trou, **puis** dans celui de la pince crocodile, dont tu serres les pattes dessus. Range la pince sur la languette.
+   **Le fil noir :** passe-le dans le trou du bandeau, **puis** serre dessus une pince crocodile. Au repos, il fait deux tours autour des quatre tourillons. Colle aussi le **support de la pince** dans sa fente, sous le plateau, à gauche de la fraise. Passe le fil bleu dans son trou, **puis** dans celui de la pince crocodile, dont tu serres les pattes dessus. Range la pince sur la languette.
 9. **L'enrouleur.** Enfile les deux petits disques et la joue sur un **goujon de 30 mm**, au centre, avec de la colle entre chacun : il les met en face. Ponce-le au ras des deux côtés. Colle le tout sur le dos, à l'extérieur, sans rien percer. Il dépasse de 2,5 cm derrière le plateau : compte-les si la table va contre un mur.
 10. **L'arrêt d'urgence.** Colle son support dans la fente du côté droit et sous le plateau, puis sa joue. Visse le boîtier par l'encoche du bandeau. Son clapet reste à quelques millimètres **en retrait du bord du plateau** : rien n'accroche. Ne le rentre pas plus et ne pose rien devant : il faut pouvoir taper dessus sans regarder.
 

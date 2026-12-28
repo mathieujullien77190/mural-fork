@@ -191,7 +191,7 @@ for (const c of lines)
     }
   }
 // câble de l'affleureuse : suit le chariot, vérifié à chaque hauteur ; et loin de ceux de la carte
-const { CORD, HANGERS, REEL } = await import('../src/calc/plates.ts')
+const { CORD, HANGERS, PEGS, REEL, ZERO } = await import('../src/calc/plates.ts')
 for (const pose of POSES)
   for (const [n, [x, y, z]] of walk(routerCord(pose[0])).entries()) {
     const last = Math.hypot(...walk(routerCord(pose[0])).at(-1).map((c, k) => c - [x, y, z][k])) < 14
@@ -325,15 +325,17 @@ check('vis : retient le poids sans courant', f.leadAngle < f.slipAngle)
 machine.move(0, 40)
 const full = machine.bounds()
 const sizes = dimensionsOf(full).map((d) => d.label)
-check('dimensions : plateau de 59,6 × 55 cm, à 39,5 cm de haut', sizes[0].endsWith('59,6 cm') && sizes[1].endsWith('55 cm') && sizes[2].endsWith('39,5 cm'), sizes.join(', '))
+check('dimensions : plateau de 59,6 × 55 cm, à 38,8 cm de haut', sizes[0].endsWith('59,6 cm') && sizes[1].endsWith('55 cm') && sizes[2].endsWith('38,8 cm'), sizes.join(', '))
 check('dimensions : la machine pose au sol et rien n’est oublié', near(full.min.y, BENCH) && PLATES.every((p) => boxes.get(p).max.x <= full.max.x + 0.01))
 console.log(`      ${sizes.join(' ; ')}`)
 
 // ---- pieds, niche et 230 V ----
 {
   // du socle serré contre l'écrou, à la tige qui affleure l'écrou du dessus (rondelles de 1,6)
-  const [least, most] = [FEET.base + 6 + 6 + 1.6, FEET.total - 2 * PLY - 2 * 1.6 - 6.5]
+  const [least, most] = [FEET.base + 6 + 6 + 1.6 - FEET.up, FEET.total - 2 * PLY - 2 * 1.6 - 6.5 - FEET.up]
   check('pieds : réglage possible avec leur tige', least <= FEET.least && FEET.most <= most && FEET.rise >= FEET.least && FEET.rise <= FEET.most, `${least} à ${most}`)
+  const blocks = PLATES.filter((p) => /^Cale de pied/.test(p.label)).map((p) => boxes.get(p))
+  check('pieds : cales 10 mm plus haut que le cadre, encastrées de 10 mm des deux côtés', blocks.length === 8 && near(Math.min(...blocks.map((b) => b.min.y)), TABLE.floor + 10) && blocks.every((b) => near(Math.max(b.max.x, -b.min.x), CASE.side - PLY) && (near(b.max.z, CASE.front - PLY) || near(b.min.z, -345 + PLY))))
   check('niche : rien ne dépasse du plateau, derrière', [...units.values()].every((u) => u.list.every((b) => b.min.z >= TABLE.back || u.group === 'butee' || u.id === 'enrouleur')) && PLATES.every((p) => p.group === 'butee' || p.part === 'enrouleur' || boxes.get(p).min.z >= TABLE.back))
   check('arrêt d’urgence : en retrait du bord du plateau, à moins de 10 mm', [...units.values()].filter((u) => u.id === 'arret').every((u) => { const z = Math.max(...u.list.map((b) => b.max.z)) + 0.3; return z <= TABLE.front && z > TABLE.front - 10 }))
   for (const c of MAINS) {
@@ -343,7 +345,13 @@ console.log(`      ${sizes.join(' ; ')}`)
 }
 {
   const hung = [...units.values()].filter((u) => u.id === 'cles').flatMap((u) => u.list)
-  check('clés : pendues devant sans dépasser du plateau, ni se toucher', hung.length === 4 && hung.every((b) => b.max.z < TABLE.front - 3 && b.max.y < -2 * PLY) && HANGERS.x[1] - HANGERS.x[0] > 2 * HANGERS.wrench.half + 20)
+  check('clés : pendues à gauche, sous le plateau, sans se toucher ni dépasser des bras de la butée', hung.length === 4 && hung.every((b) => b.max.x < 0 && b.min.x > -311 && b.max.y < -2 * PLY) && HANGERS.z[1] - HANGERS.z[0] > 2 * HANGERS.wrench.half + 5)
+}
+{
+  // entre la plaque et le dernier tour du fil, sans dépasser du bandeau
+  const off = PEGS.at.map(([x, y]) => Math.hypot(x - ZERO.at[0], y - ZERO.at[1]))
+  const turn = ZERO.at[0] - ZERO.exit[0] - 4
+  check('zéro : quatre tourillons entre la plaque et son fil', off.length === 4 && off.every((d) => d - PEGS.radius > ZERO.size / 2 + 2 && d + PEGS.radius < turn - 2))
 }
 // ---- crochets ----
 {

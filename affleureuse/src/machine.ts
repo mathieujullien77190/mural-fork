@@ -6,7 +6,7 @@ import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
 import { BEARING, BENCH, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
+import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
@@ -29,7 +29,7 @@ export const PARTS: Part[] = [
   { id: 'pieds', label: 'Pieds réglables', group: 'Table', info: 'Quatre pieds M8 en acier et caoutchouc, dans les coins. Ils rattrapent un établi qui n’est pas plat : la table ne boite plus. L’air et les copeaux passent dessous. L’écrou du dessous règle, celui du dessus bloque.' },
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
-  { id: 'cles', label: 'Clés de la pince', group: 'Table', info: 'Pendues devant, sous le bord du plateau, sur deux tourillons de 6 mm collés dans le bandeau. Rien ne dépasse du plateau. Remets-les là avant de rebrancher : jamais sur la pince ni sur la table.' },
+  { id: 'cles', label: 'Clés de la pince', group: 'Table', info: 'Pendues sur le côté gauche, vers l’avant, sur deux tourillons de 6 mm collés dans le bois. Remets-les là avant de rebrancher : jamais sur la pince ni sur la table.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide. En bas du dos, une languette percée de deux trous tient les câbles du moteur et du contact.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 300 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
   { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids sans courant, avec peu de marge ; le moteur, alimenté pendant la coupe, tient le reste. L’écrou à ressort supprime le jeu.' },
@@ -52,7 +52,7 @@ export const PARTS: Part[] = [
   { id: 'boite', label: 'Niche de la carte et du 230 V', group: 'Électronique', info: 'Rentrée dans le dos du caisson, fermée par un couvercle aux coins ronds, au ras, qui tient en force : tire-le par son trou. La carte d’un côté, le 230 V de l’autre, une cloison entre les deux. Les câbles passent derrière le module et entrent par-dessous.' },
   { id: 'arret', label: 'Arrêt d’urgence', group: 'Électronique', info: 'Devant, à droite, dans un logement : rien ne dépasse du plateau. Une tape sur le clapet rouge coupe tout : l’affleureuse et la carte. Après une coupure de courant, rien ne repart seul. La fraise tourne encore quelques secondes. Forme et place des vis estimées sur l’annonce.' },
   { id: 'multiprise', label: 'Multiprise et câbles 230 V', group: 'Électronique', info: 'Dans la niche : l’affleureuse, le chargeur de la carte et celui du téléphone s’y branchent. Un seul câble va au mur, celui de l’arrêt d’urgence. Que des fiches, aucun fil à nu.' },
-  { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : pince crocodile sur la vis de la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, la plaque est dans le bandeau et la pince sur une languette, sous la table, près de la fraise : attrape-la et pince l’axe. Le bouton « Zéro en place » les montre en service, plateau caché : plaque sur l’anneau, une pince sur sa vis, l’autre sur la queue de la fraise.' },
+  { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : pince crocodile sur la vis de la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, la plaque est dans le bandeau, son fil enroulé sur quatre tourillons, et la pince sur une languette, sous la table, près de la fraise : attrape-la et pince l’axe. Le bouton « Zéro en place » les montre en service, plateau caché : plaque sur l’anneau, une pince sur sa vis, l’autre sur la queue de la fraise.' },
   { id: 'enrouleur', label: 'Enrouleur de la rallonge', group: 'Électronique', info: 'Trois disques de contreplaqué collés sur la face arrière. Le câble du mur s’enroule autour, la joue le retient. Déroule-le entièrement avant de te servir de la table.' },
   { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Fermés pour les autres : leur petite fiche passe par le trou, et rien n’en sort tout seul.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
@@ -166,11 +166,15 @@ export const createMachine = (take: TakeModule) => {
     s.holes.push(new THREE.Path().absarc(0, 0, HANGERS.radius + 0.1, 0, 2 * Math.PI, true))
     return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false, curveSegments: ROUND / 2 }), M.black)
   }
-  for (const x of HANGERS.x) {
+  for (const z of HANGERS.z) {
     const long = 2 * PLY + HANGERS.out
-    put(group, 'cles', 'Tourillon de 6 mm', cyl(2, HANGERS.radius, long, M.birch, ROUND), x, HANGERS.y, CASE.front - 2 * PLY + long / 2)
-    put(group, 'cles', 'Clé plate', wrench(), x, HANGERS.y, CASE.front + 1)
+    put(group, 'cles', 'Tourillon de 6 mm', cyl(0, HANGERS.radius, long, M.birch, ROUND), 2 * PLY - CASE.side - long / 2, HANGERS.y, z)
+    const key = wrench()
+    key.rotation.y = -Math.PI / 2
+    put(group, 'cles', 'Clé plate', key, -CASE.side - 1, HANGERS.y, z)
   }
+
+  for (const [x, y] of PEGS.at) put(group, 'zero', 'Tourillon de 6 mm : le fil noir s’enroule autour', cyl(2, PEGS.radius, PEGS.length, M.birch, ROUND), x, y, CASE.front - PEGS.length / 2)
 
   // ---- téléphone, sur sa feutrine ; son écran montre l'application en simulation (`scene.ts`), noir ailleurs ----
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width, SCREEN.height), new THREE.MeshBasicMaterial({ color: 0x000000 }))
