@@ -165,6 +165,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
       if (on) look(new THREE.Vector3(0, -130, -60), 1150, new THREE.Vector3(0.7, 0.55, 1))
       redraw()
     },
+    /** Plaque sur l'anneau et pince sur la fraise ; plateau et bandeau cachés, pour voir les deux. */
+    showZero: (on: boolean) => {
+      machine.zero(on)
+      pose(0, on ? 70 : REST.fence)
+      if (on) look(new THREE.Vector3(-60, -30, 50), 330, new THREE.Vector3(-0.45, 0.3, 1))
+    },
     showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(hiddenUnits, u.key, on),
   }

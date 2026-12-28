@@ -297,6 +297,31 @@ console.log(`      ${sizes.join(' ; ')}`)
   const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté)/.test(w.label))
   check('crochets : chaque long câble est tenu', !free.length, free.map((w) => w.label).join(', '))
 }
+// ---- plaque et pince de zéro, en place ----
+{
+  machine.zero(true)
+  machine.move(0, 70)
+  machine.group.updateMatrixWorld(true)
+  const of = (name) => new THREE.Box3().setFromObject(machine.used.children.find((o) => o.userData.unit?.label.startsWith(name) || o.children[0]?.userData.unit?.label.startsWith(name)))
+  const [plate, clip] = [of('Plaque'), of('Pince')]
+  check('zéro : la plaque touche la pointe de la fraise, la pince tient sa queue', near(plate.min.y, 0, 0.1) && clip.max.y < -20 && clip.min.y > -STICK && clip.containsPoint(v.set(0, (clip.min.y + clip.max.y) / 2, 0)), `${plate.min.y} ; ${clip.min.y} à ${clip.max.y}`)
+  const inside = new Set()
+  machine.used.traverse((o) => {
+    if (!o.isMesh) return
+    const pos = o.geometry.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)
+      for (const p of PLATES) {
+        const s = shift(p.group, [0, 70])
+        if (inPlate(p, v.x - s[0], v.y - s[1], v.z - s[2])) inside.add(`${o.userData.unit.label} dans ${p.label} en ${v.toArray().map(Math.round)}`)
+      }
+    }
+  })
+  check('zéro : en place, rien ne traverse le bois', !inside.size, [...inside].slice(0, 8).join('\n      '))
+  machine.move(20, 70)
+  check('zéro : se range dès que la fraise bouge', !machine.used.visible)
+  machine.zero(false)
+}
 // ---- râtelier ----
 check('râtelier : 12 fraises, au moins 3 mm entre deux', CUTTERS.length === 12 && CUTTERS.every((a, i) => CUTTERS.slice(i + 1).every((b) => Math.hypot(a.x - b.x, a.z - b.z) >= (a.diameter + b.diameter) / 2 + 3)))
 check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < CASE.side - 2 * PLY) && 2 * RACK.x[0] > ROUTER.length + 20)

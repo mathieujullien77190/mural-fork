@@ -26,6 +26,7 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, écrou au-dessus**, le milieu au-dessus de la fraise, et la pince crocodile (fil bleu) sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
    `G21 G91 G38.2 Z50 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
    La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
+   Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince.
 3. Retire la plaque et la pince crocodile.
 
 ## Zéro de la butée, une seule fois

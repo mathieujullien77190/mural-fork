@@ -1,15 +1,15 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { PAIR as WIRES } from '#lib/hardware'
 import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, strands, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
-import { BOLTS, type Vec } from './calc/bolts.ts'
-import { CABLES, COIL, JACK, phoneCord, routerCord } from './calc/cables.ts'
+import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
+import { CABLES, JACK, phoneCord, routerCord } from './calc/cables.ts'
 import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, ZERO, type Moving, type Plate } from './calc/plates.ts'
+import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
 import { createRouter } from './router.ts'
+import { storedZero, usedZero, type ZeroPiece } from './zero.ts'
 
 export interface Part {
   id: string
@@ -49,7 +49,7 @@ export const PARTS: Part[] = [
   { id: 'boite', label: 'Niche de la carte et du 230 V', group: 'Électronique', info: 'Rentrée dans le dos du caisson, fermée par un couvercle aux coins ronds, au ras, qui tient en force : tire-le par son trou. La carte d’un côté, le 230 V de l’autre, une cloison entre les deux. Les câbles passent derrière le module et entrent par-dessous.' },
   { id: 'arret', label: 'Arrêt d’urgence', group: 'Électronique', info: 'Devant, à droite, dans un logement : rien ne dépasse du plateau. Une tape sur le clapet rouge coupe tout : l’affleureuse et la carte. Après une coupure de courant, rien ne repart seul. La fraise tourne encore quelques secondes. Forme et place des vis estimées sur l’annonce.' },
   { id: 'multiprise', label: 'Multiprise et câbles 230 V', group: 'Électronique', info: 'Dans la niche : l’affleureuse, le chargeur de la carte et celui du téléphone s’y branchent. Un seul câble va au mur, celui de l’arrêt d’urgence. Que des fiches, aucun fil à nu.' },
-  { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : vissé sur la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, elles ne servent à rien. Pour régler, pose la plaque sur l’anneau et pince la fraise par-dessous.' },
+  { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : vissé sur la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, la pince ne tient rien : c’est normal. Le bouton « Zéro en place » les montre en service, plateau caché : plaque sur l’anneau, pince sur la queue de la fraise.' },
   { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Fermés pour les autres : leur petite fiche passe par le trou, et rien n’en sort tout seul.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
   { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Tous fixes, sauf l’USB du téléphone, qui suit la butée.' },
@@ -349,32 +349,22 @@ export const createMachine = (take: TakeModule) => {
     else o.add(new THREE.Mesh(tube(c.way, c.r), M.black))
     for (const end of c.ends) o.add(wireEnd(end))
     if (c.socket === 'POWER') at(o, cyl(1, JACK.radius, JACK.length, M.black), JACK.x, JACK.top - JACK.length / 2, JACK.z)
-    if (c.socket === 'Probe') {
-      // enroulé devant, à gauche ; se déroule pour faire le zéro
-      for (const k of [0, 1, 2, 3, 4, 5]) at(o, new THREE.Mesh(new THREE.TorusGeometry(COIL.radius + 0.7 - k * 1.45, 0.7, 8, 64), material(WIRES[k % 2])), ...COIL.at)
-      const [x, y, z] = COIL.at
-      const [px, py, size] = ZERO.plate
-      // le fil de la plaque passe sur le bois, entre les deux logements ; la pince est au milieu du rouleau
-      const [sx, sy] = ZERO.screw
-      const on = ZERO.z + ZERO.thick
-      // cosse à œil sous l'écrou, son fil serti dans le manchon noir
-      at(o, cyl(2, 3.4, 0.8, M.brushed, 28), sx, sy, on + 0.4)
-      at(o, box(2.4, 5, 0.8, M.brushed), sx, sy - 5, on + 0.4)
-      at(o, cyl(1, 1.8, 9, M.black, 20), sx, sy - 11, on + 1.9)
-      o.add(new THREE.Mesh(tube([[sx, sy - 15, on + 1.9], [sx, sy - 22, on + 2.5], [sx - 3, sy - 26, ZERO.z + 11.2], [-176, sy - 22, ZERO.z + 11.2], [x + 25, y - 6, ZERO.z + 11.2], [x + 20, y - 4, z + 1]], 0.8, 4), material('plastique-noir')))
-      o.add(new THREE.Mesh(tube([[x - 19, y, z], [x - 10, y, z + 2]], 0.8), material('fil-bleu')))
-      // pince crocodile : poignée bleue comme son fil, deux mâchoires dentées
-      const clip = new THREE.Group()
-      const flat = (pts: number[][], m: THREE.Material) => at(clip, new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([u, w]) => new THREE.Vector2(u, w))), { depth: 6, bevelEnabled: false }), m), x, y, ZERO.z + 0.5)
-      flat([[-13, -2], [-13, 2], [-8, 3.8], [4, 5.4], [4, 1.6], [-4, 0.4], [-4, -0.4], [4, -1.6], [4, -5.4], [-8, -3.8]].reverse(), material('fil-bleu'))
-      for (const k of [-1, 1]) flat([[4, 4.6 * k], [4, 1.8 * k], ...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((u) => [u, (u % 2 ? 0.7 : 1.9) * k]), [16.5, 0.5 * k], [16.5, 2 * k]], M.brushed)
-      put(group, 'zero', 'Plaque de zéro : fil noir, vissé dessus', box(size - 0.4, size - 0.4, ZERO.thick, M.brushed), px, py, ZERO.z + ZERO.thick / 2 + 0.05)
-      fuse(clip)
-      put(group, 'zero', 'Pince crocodile : fil bleu, à pincer sur la queue de la fraise', clip)
-    }
     fuse(o)
     put(group, 'cables', `${c.from} → ${c.socket}`, o).userData.cable = c
   }
+
+  // ---- plaque et pince de zéro : rangées ; en place, dessinées à la première demande ----
+  const [stored, used] = [new THREE.Group(), new THREE.Group()]
+  group.add(stored, used)
+  used.visible = false
+  const place = (home: THREE.Group, list: ZeroPiece[]) => {
+    for (const { label, object, at: spot, wire } of list) {
+      put(home, 'zero', label, object, ...spot)
+      if (wire) object.userData.cable = 'zéro'
+    }
+  }
+  place(stored, storedZero(M))
+  let zeroing = false
 
   // ---- 230 V : de l'arrêt d'urgence à la multiprise ; et pieds ----
   put(group, 'arret', 'Interrupteur d’arrêt d’urgence', createStop(M), STOP_AT.x, STOP.y, STOP.z)
@@ -420,7 +410,7 @@ export const createMachine = (take: TakeModule) => {
     }
     fuse(o)
     o.quaternion.setFromUnitVectors(Z, dir)
-    put(home[v.group], 'fixations', `${v.use} : ${v.size} × ${v.length}`, o, ...v.at).userData.bolt = v
+    put(v.use === ZERO_BOLT ? stored : home[v.group], 'fixations', `${v.use} : ${v.size} × ${v.length}`, o, ...v.at).userData.bolt = v
   }
 
   /** Anneau et ses vis : retirés quand la pince sort de la table. */
@@ -428,11 +418,27 @@ export const createMachine = (take: TakeModule) => {
   for (const o of group.children) if (o.userData.plate?.part === 'anneau' || o.userData.bolt?.use === 'Anneau') o.traverse((c) => ring.add(c))
   let off = { parts: new Set<string>(), units: new Set<string>() }
   let open = false
+  /** Bois qui cache la pince quand elle est en place. */
+  const covers = (o: THREE.Object3D) => o.userData.plate?.part === 'table' || /^Bandeau/.test(o.userData.plate?.label ?? '')
   const refresh = () => {
-    for (const { mesh, part, unit } of meshes) mesh.visible = !off.parts.has(part) && !off.units.has(unit) && !(open && ring.has(mesh))
+    for (const { mesh, part, unit } of meshes) mesh.visible = !off.parts.has(part) && !off.units.has(unit) && !(open && ring.has(mesh)) && !(used.visible && covers(mesh))
     spindle.visible = !off.parts.has('fraise') && !off.units.has('fraise')
   }
 
+  /** En place seulement fraise au ras et butée assez loin : ailleurs, la plaque serait sur leur chemin. */
+  const showZero = (height: number, distance: number) => {
+    const on = zeroing && height === 0 && distance >= 45
+    if (on === used.visible) return
+    used.visible = on
+    stored.visible = !on
+    refresh()
+  }
+  const zero = (on: boolean) => {
+    zeroing = on
+    if (on && !used.children.length) place(used, usedZero(M))
+    refresh()
+    showZero(lift.position.y, -fence.position.z)
+  }
   /** `height` : montée du chariot ; `distance` : de l'axe de la fraise à la butée. */
   const move = (height: number, distance: number) => {
     lift.position.y = height
@@ -451,6 +457,7 @@ export const createMachine = (take: TakeModule) => {
       refresh()
     }
     fence.position.z = -distance
+    showZero(height, distance)
     const turn = (mm: number) => (mm / SCREW.lead) * 2 * Math.PI
     for (const { o, axis } of spinning) o.rotation.y = turn(axis === 'lift' ? height : -distance)
   }
@@ -481,6 +488,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, bounds, move, spin, setBit, locate, meshesOf, hide }
+  return { group, bounds, move, zero, used, spin, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

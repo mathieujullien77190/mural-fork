@@ -40,6 +40,13 @@ sizes.addEventListener('click', () => {
   scene.showSizes(on)
 })
 
+const zero = $('#zero')
+const showZero = (on: boolean) => {
+  zero.setAttribute('aria-pressed', String(on))
+  scene.showZero(on)
+}
+zero.addEventListener('click', () => showZero(zero.getAttribute('aria-pressed') !== 'true'))
+
 // ---- pièces ----
 const tip = $('#tip')
 const hint = [...$('#card').childNodes]
@@ -107,6 +114,8 @@ const open = () => {
   $('#stage').hidden = Boolean(doc)
   $('#doc').hidden = !doc
   $('#sim').hidden = id !== 'simulation'
+  if (id === 'simulation' && zero.getAttribute('aria-pressed') === 'true') showZero(false)
+  zero.hidden = id === 'simulation'
   $('#list').hidden = id === 'simulation'
   if (id === 'simulation') sim.open()
   else sim.close()
