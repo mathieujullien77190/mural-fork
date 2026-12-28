@@ -41,6 +41,26 @@ const comb = (u0: number, v0: number, u1: number, v1: number, e: { bottom?: Tab[
   })
 }
 const arc = (r: number, from: number, to: number, n: number): Point[] => Array.from({ length: n + 1 }, (_, i) => [r * Math.cos(from + ((to - from) * i) / n), r * Math.sin(from + ((to - from) * i) / n)])
+/** Arrondit les coins donnés d'un contour : place du coin, rayon. Butée : 8 mm au plus, jamais sur la face ni en haut des bras, au choix de l'utilisateur. */
+const soften = (line: Point[], corners: [number, number, number][]): Point[] => {
+  for (const [u, v] of corners) if (!line.some((p) => p[0] === u && p[1] === v)) throw new Error(`pas de coin en ${u}, ${v}`)
+  return line.flatMap((p, i): Point[] => {
+    const r = corners.find(([u, v]) => p[0] === u && p[1] === v)?.[2]
+    if (!r) return [p]
+    const way = (q: Point) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return { l, u: (q[0] - p[0]) / l, v: (q[1] - p[1]) / l } }
+    const [a, b] = [way(line[(i + line.length - 1) % line.length]), way(line[(i + 1) % line.length])]
+    const half = Math.acos(a.u * b.u + a.v * b.v) / 2
+    const back = r / Math.tan(half)
+    if (back > a.l || back > b.l) throw new Error(`arrondi trop grand en ${p}`)
+    // centre sur la bissectrice, puis arc d'un point de contact à l'autre
+    const mid = Math.hypot(a.u + b.u, a.v + b.v)
+    const [cu, cv] = [a.u + b.u, a.v + b.v].map((k, n) => p[n] + (k / mid) * (r / Math.sin(half)))
+    const angle = (w: { u: number; v: number }) => Math.atan2(p[1] + w.v * back - cv, p[0] + w.u * back - cu)
+    const from = angle(a)
+    const turn = Math.atan2(Math.sin(angle(b) - from), Math.cos(angle(b) - from))
+    return arc(r, from, from + turn, 8).map(([u, v]): Point => [cu + u, cv + v])
+  })
+}
 const both = (t: Tab[]): Tab[] => t.flatMap(([a, b, h]): Tab[] => [[a, b, h], [-b, -a, h]])
 const square = (u: number, v: number, d: number, r: number): [number, number, number][] => [[u - d, v - d, r], [u + d, v - d, r], [u + d, v + d, r], [u - d, v + d, r]]
 /** Le même, de l'autre côté de l'axe. */
@@ -271,20 +291,20 @@ const fence: Plate[] = [
   }))),
   { label: 'Fond du carter', part: 'aspiration', group: 'butee', plane: 'xy', from: -95, t: PLY, outline: comb(-32, SOLE, 32, 73, { bottom: [[-20, 20, D]] }), round: [[0, 43, 18]], slots: [] },
   { label: 'Dessus du carter', part: 'aspiration', group: 'butee', plane: 'xz', from: 73, t: PLY, outline: box(-32 - T, -95, 32 + T, -D), round: [], slots: [] },
-  { label: 'Protecteur, montant', part: 'protecteur', group: 'butee', plane: 'xy', from: 0, t: PLY, outline: comb(-70, GUARD_LOW + T, 70, GUARD_LOW + 36, { bottom: both([[20, 45, T]]) }), round: [[-GUARD[0], GUARD[1], 2.6], [GUARD[0], GUARD[1], 2.6]], slots: [] },
-  { label: 'Protecteur, tablette', part: 'protecteur', group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: comb(-70, 0, 70, 30, { bottom: both([[20, 45, -T]]) }), round: [], slots: [] },
+  { label: 'Protecteur, montant', part: 'protecteur', group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(-70, GUARD_LOW + T, 70, GUARD_LOW + 36, { bottom: both([[20, 45, T]]) }), [[-70, GUARD_LOW + 36, 8], [70, GUARD_LOW + 36, 8]]), round: [[-GUARD[0], GUARD[1], 2.6], [GUARD[0], GUARD[1], 2.6]], slots: [] },
+  { label: 'Protecteur, tablette', part: 'protecteur', group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: soften(comb(-70, 0, 70, 30, { bottom: both([[20, 45, -T]]) }), [[-70, 30, 8], [70, 30, 8]]), round: [], slots: [] },
 ]
 const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, 73, { bottom: [[-75, -50, D]], right: [[30, 60, D]] }), round: [], slots: [] }
-const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: [[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [0, 40], [0, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], round: [], slots: [] }
+const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: soften([[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [0, 40], [0, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], [[-32, 85, 8], [-95, 32, 8]]), round: [], slots: [] }
 const arm: Plate = {
   label: 'Bras droit', part: 'bras', group: 'butee', plane: 'zy', from: 301, t: PLY,
-  outline: [[-120, -160], [0, -160], [0, 25], [-D, 25], [-D, 65], [0, 65], [0, 90], [-30, 90], [-100, 30], [-120, 0]],
+  outline: soften([[-120, -160], [0, -160], [0, 25], [-D, 25], [-D, 65], [0, 65], [0, 90], [-30, 90], [-100, 30], [-120, 0]], [[-120, -160, 8], [0, -160, 8], [-100, 30, 8], [-120, 0, 8]]),
   round: [[...LOCK, 3.2], ...FENCE.blocks.flatMap((z) => square(z, FENCE.rail.y, BLOCK.holes, M3))],
   slots: [box(NUT_FACE.fence - T, -118, NUT_FACE.fence, -82), box(-75, 1, -35, SOLE)],
 }
 /** Entre le côté et le bras ; 2 mm de feutrine côté caisson, et 1 mm de jeu. */
-const pad: Plate = { label: 'Cale de blocage, droite', part: 'bras', group: 'butee', plane: 'zy', from: 301 - T, t: PLY, outline: box(-77, -160, -47, -130), round: [[...LOCK, 3.2]], slots: [] }
-const nutTab: Plate = { label: 'Porte-écrou, droit', part: 'bras', group: 'butee', plane: 'xy', from: NUT_FACE.fence - T, t: PLY, outline: box(240, -118, 301 + T, -82), round: [[FENCE.x, FENCE.y, NUT8.radius], [FENCE.x, FENCE.y - NUT8.holes, M3], [FENCE.x, FENCE.y + NUT8.holes, M3]], slots: [] }
+const pad: Plate = { label: 'Cale de blocage, droite', part: 'bras', group: 'butee', plane: 'zy', from: 301 - T, t: PLY, outline: soften(box(-77, -160, -47, -130), [[-77, -160, 6], [-47, -160, 6], [-47, -130, 6], [-77, -130, 6]]), round: [[...LOCK, 3.2]], slots: [] }
+const nutTab: Plate = { label: 'Porte-écrou, droit', part: 'bras', group: 'butee', plane: 'xy', from: NUT_FACE.fence - T, t: PLY, outline: soften(box(240, -118, 301 + T, -82), [[240, -118, 6], [240, -82, 6]]), round: [[FENCE.x, FENCE.y, NUT8.radius], [FENCE.x, FENCE.y - NUT8.holes, M3], [FENCE.x, FENCE.y + NUT8.holes, M3]], slots: [] }
 
 /** Râtelier des fraises, à droite : une tablette percée sur deux pieds, qui coiffent la traverse du bas. */
 const shelf: Plate = {
