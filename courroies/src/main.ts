@@ -1,4 +1,4 @@
-import { createHidden, createPartsList, markdown as html, onParts, query as $ } from '#lib/ui'
+import { createHidden, createPartsList, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import wiring from '../docs/cablage.md?raw'
@@ -12,6 +12,7 @@ import { createSim } from './sim.ts'
 import { parseSteps, picks } from './steps.ts'
 import { createWall } from './wall.ts'
 
+watchTrouble($('#view'))
 const panels = nameParts(raw as unknown as Panel[])
 const steps = parseSteps(assembly)
 

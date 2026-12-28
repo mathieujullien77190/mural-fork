@@ -7,7 +7,7 @@ import { POWER } from './calc/wires.ts'
 import { NUTS, nutPocket, SCREWS } from './calc/screws.ts'
 import { PULLEY_Z, type NamedPanel } from './calc/wood.ts'
 import { loadModules } from '#lib/cad'
-import { boardPrint, createStudio, driver, marker, motorPrint, nut, pulley, pulleyTurn, screw, sdCard, woodMaterials } from '#lib/three'
+import { boardPrint, createStudio, driver, marker, motorPrint, nut, pulley, pulleyTurn, quality, screw, sdCard, woodMaterials } from '#lib/three'
 import { BELT_START, BELT_STRAND, belts, SCREEN_LIFT, screenPrint } from './modules.ts'
 import { createWires } from './wires.ts'
 import { PARTS, type Part } from './parts.ts'
@@ -43,7 +43,7 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
   const sun = new THREE.Vector3(170, 420, 330)
   key.position.copy(sun)
   key.castShadow = true
-  key.shadow.mapSize.set(4096, 4096)
+  key.shadow.mapSize.set(quality.shadow, quality.shadow)
   key.shadow.bias = -0.0004
   key.shadow.normalBias = 0.25
   key.shadow.radius = 5
@@ -333,11 +333,13 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     const { clientWidth: w, clientHeight: h } = host
     if (!w || !h) return
     const first = !camera.userData.sized
-    const ratio = Math.min(devicePixelRatio, 2)
+    const ratio = quality.ratio()
     renderer.setPixelRatio(ratio)
     renderer.setSize(w, h)
-    composer.setPixelRatio(ratio)
-    composer.setSize(w, h)
+    if (!quality.small) {
+      composer.setPixelRatio(ratio)
+      composer.setSize(w, h)
+    }
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     camera.userData.sized = true
@@ -367,7 +369,9 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     if (!dirty) return
     dirty = false
     if (sim) stage.setLineScale(host.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.distanceTo(controls.target)))
-    composer.render()
+    // téléphone : sans les effets, trop lourds pour lui
+    if (quality.small) renderer.render(scene, camera)
+    else composer.render()
   })
 
   const ray = new THREE.Raycaster()

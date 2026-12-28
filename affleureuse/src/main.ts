@@ -1,5 +1,5 @@
 import { loadModules } from '#lib/cad'
-import { createHidden, createPartsList, download, markdown as html, onParts, query as $ } from '#lib/ui'
+import { createHidden, createPartsList, download, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import wiring from '../docs/cablage.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -14,6 +14,7 @@ import { PARTS, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 import { createSim } from './sim.ts'
 
+watchTrouble($('#view'))
 const status = $('#status')
 const modules = await loadModules().catch((err: unknown) => {
   status.textContent = 'Les modules n’ont pas pu être chargés (lib/cad/modules.glb).'

@@ -32,7 +32,7 @@ export const onParts = <H>(canvas: HTMLElement, o: PartEvents<H>): void => {
     o.tip.hidden = true
   })
   canvas.addEventListener('pointerup', (e) => {
-    if (e.button === 1 || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return
+    if (e.button === 1 || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'touch' ? 12 : 4)) return
     const hit = o.pick(e)
     if (hit) o.onClick(hit, e.button)
   })

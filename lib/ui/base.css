@@ -65,3 +65,17 @@ summary.buy:hover, details[open] > summary.buy { background: #f1ebe1; }
 article details > :not(summary) { margin-left: 28px; margin-right: 10px; }
 @media (max-width: 700px) { .buy { grid-template-columns: minmax(0, 1fr) 104px; } .buy > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; } .buy.head { display: none; } }
 .buy small { display: block; font-size: 12px; font-weight: 400; opacity: 0.7; white-space: nowrap; }
+/* La 3D dit ce qui ne va pas */
+.trouble { position: absolute; z-index: 1; inset: auto 12px 12px; margin: 0; padding: 10px 14px; background: #fbe6e2; border: 1px solid var(--warn); border-radius: 8px; overflow-wrap: anywhere; }
+/* Téléphone : le menu tient sur une ligne et défile, la vue 3D garde la place */
+@media (max-width: 800px), (max-height: 500px) {
+  header { padding: 6px 10px; gap: 4px 12px; }
+  h1 { font-size: 16px; }
+  nav { width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+  nav a { white-space: nowrap; }
+}
+/* Couché : la vue à gauche, le panneau à droite */
+@media (max-height: 500px) and (orientation: landscape) {
+  body #stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 260px; }
+  body aside { border-top: 0; border-left: 1px solid var(--line); }
+}

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
-import { createHighlight, createStudio } from '#lib/three'
+import { createHighlight, createStudio, quality } from '#lib/three'
 import { REST } from './calc/cycle.ts'
 import { TABLE } from './calc/layout.ts'
 import { createDimensions, dimensionsOf } from './dimensions.ts'
@@ -21,7 +21,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const sun = new THREE.DirectionalLight(0xfff1de, 2.2)
   sun.position.set(500, 900, 700)
   sun.castShadow = true
-  sun.shadow.mapSize.set(4096, 4096)
+  sun.shadow.mapSize.set(quality.shadow, quality.shadow)
   sun.shadow.bias = -0.0004
   sun.shadow.normalBias = 0.8
   Object.assign(sun.shadow.camera, { left: -650, right: 650, top: 650, bottom: -650, near: 100, far: 2400 })
@@ -116,7 +116,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host
     if (!w || !h) return
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    renderer.setPixelRatio(quality.ratio())
     renderer.setSize(w, h)
     const first = camera.aspect === 1
     camera.aspect = w / h

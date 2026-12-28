@@ -3,7 +3,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { takeFrom, type CadMesh } from '#lib/cad'
-import { createHighlight, createStudio } from '#lib/three'
+import { createHighlight, createStudio, quality } from '#lib/three'
 import { cm } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
 import { HOLDER, OUTLET, PEN, type Layout, HOLE, plugPlaces } from './calc/layout.ts'
@@ -61,7 +61,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.6, near: 30, far: 40000, closest: 120, farthest: 15000 })
   const sun = new THREE.DirectionalLight(0xfff1de, 2.4)
   sun.castShadow = true
-  sun.shadow.mapSize.set(4096, 4096)
+  sun.shadow.mapSize.set(quality.shadow, quality.shadow)
   sun.shadow.bias = -0.0005
   sun.shadow.normalBias = 2
   scene.add(sun, sun.target)
@@ -327,7 +327,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host
     if (!w || !h) return
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    renderer.setPixelRatio(quality.ratio())
     renderer.setSize(w, h)
     const first = camera.aspect === 1
     camera.aspect = w / h
