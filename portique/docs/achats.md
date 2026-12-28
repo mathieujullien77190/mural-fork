@@ -2,21 +2,252 @@
 
 > **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. Monte d'abord la V1, elle te dira si les moteurs, la carte et le feutre te conviennent.
 
-Prix relevés les 27 et 28 décembre 2026, pour commencer avec **cinq barres de 2 m** (2 rails, 2 côtés, 1 montant) : la machine prend **210 × 213 cm** sur le mur et dessine sur **176 × 177 cm**. Aucune barre à couper ni à raccorder.
+| | |
+|---|---|
+| **Total à payer**, lots complets | **467,16 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **322,37 €** |
+| Outils compris dans le total, à enlever si tu les as | 65,01 € |
 
-## À acheter
+Pour commencer avec **cinq barres de 2 m** (2 rails, 2 côtés, 1 montant) : la machine prend **210 × 213 cm** sur le mur et dessine sur **176 × 177 cm**. Aucune barre à couper ni à raccorder.
 
-| Pièce | Il en faut | Produit | Prix |
-|---|---|---|---|
-| Profilé V 20 × 40, barres de 2 m | 5 × 2000 mm | [lot de 6, avec 50 écrous en T](https://www.amazon.fr/dp/B0H1WGBBYR) | 138,87 € |
-| Roues en V, vis et excentriques | 12 roues | [plaque avec 6 roues](https://www.amazon.fr/dp/B0D926R68Z), en prendre 3 | 49,17 € |
-| Courroie GT2 de 6 mm | 2,09 m × 2 et 4,07 m | [10 m](https://www.amazon.fr/dp/B097QPRGCJ) | 14,59 € |
-| Contacts de fin de course | 3 | [lot de 10](https://www.amazon.fr/dp/B07XGJ661V) | 6,99 € |
-| Équerres 20 × 20 × 17 mm, vis et écrous | 14 | [lot de 20](https://www.amazon.fr/dp/B0GY8RY9CW) | 13,58 € |
-| Écrous en T M5 à bille, pour rainure de 6 mm | voir plus bas | [lot de 30](https://www.amazon.fr/dp/B0DGSPNX8H) | 7,99 € |
-| **Total** | | | **231,19 €** |
+« Utilisé » est un calcul : 14 équerres sur un lot de 20 comptent pour 14/20 du prix. Chaque prix est celui de la ligne entière. **Clique sur une ligne** pour le détail et ce qu'il faut vérifier à la réception.
 
-**Pas encore choisis**, compte 50 à 75 € de plus : un **taraud M5** et son porte-outil, la visserie ci-dessous, 5 m de câble souple à 3 fils pour le servo, un câble à 4 fils pour le moteur du haut, acier rond de 25 mm, 5 m de cordelette tressée de 2 mm qui ne s'allonge pas, 2 anneaux à visser M5, 2 ressorts de traction souples (4 mm de diamètre, 20 mm de long environ, quelques-uns de rechange), 4 vis à main M3 × 12 et leurs écrous pour les bagues, contreplaqué, foret à métal de 3,2 mm.
+Les repères orange signalent ce qui peut poser problème, ou ce que tu as peut-être déjà. Pas dans la liste : vis et chevilles du mur, contreplaqué, colle à bois. Les plaques des rails sont en bois de **6 mm** : colle 2 couches de 3 mm, ou coupe du contreplaqué plus épais.
+
+<div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
+
+<details>
+<summary class="buy"><b>Profilé V 20 × 40 (5 × 2000 mm)</b><span><a href="https://www.amazon.fr/dp/B0H1WGBBYR">Lot de 6 barres de 2 m, avec 50 écrous en T</a> <mark>À mesurer</mark></span><span>138,87 €<small>utilisé : 115,73 €</small></span><span>4 au 6 janv.</span></summary>
+
+**Pourquoi :** seul lot de 2 m **en V** trouvé sur Amazon. Les lots VEVOR, moins chers, ont une rainure en **T** : les roues n'y roulent pas. Aucun avis client.
+
+**À la réception :**
+- Les deux rails doivent faire la même longueur **à 0,5 mm près** : mesure les 6 barres, prends les deux plus proches.
+- Fais-les rouler sur le sol : garde les plus droites.
+- Le dessin du vendeur montre deux trous de 4,2 mm au bout des barres, le bon diamètre pour tarauder en M5. Vérifie-le.
+- Essaie une vis M5 à tête bombée dans la rainure : l'entrée annoncée fait 6,2 mm.
+
+**Ailleurs :** [Systéal](https://www.systeal.com/en/profiles-20-series/1226-v-slot-aluminium-profile-20x40-6mm-slot.html) coupe le même type de profilé : environ 144 € les 5 barres, TVA comprise, sans la livraison. Retrait gratuit à Lognes (77), fermé jusqu'au 4 janvier 2027.
+
+</details>
+
+<details>
+<summary class="buy"><b>Roues en V (12)</b><span><a href="https://www.amazon.fr/dp/B0D926R68Z">Junterone, plaque avec 6 roues : <b>en prendre 2</b>, à 16,39 € pièce</a> <mark>Demande au vendeur</mark></span><span>32,78 €<small>utilisé : 32,78 €</small></span><span>12 janv.</span></summary>
+
+**Pourquoi :** 4 roues par chariot, 3 chariots. Chaque kit montre 6 roues, 3 excentriques et 3 entretoises : deux kits font le compte, sans rechange. Une des plaques en alu (127 × 88 × 3 mm) sert au chariot du feutre, telle quelle.
+
+**Avant de payer :** les photos montrent les roues et leurs vis, mais le texte dit « 1 panneau ». Demande au vendeur ce que contient le lot.
+
+**À la réception :** compte 6 excentriques en tout. Les vis fournies peuvent être trop courtes : il faut du M5 × 40, plus bas dans la liste.
+
+</details>
+
+<details>
+<summary class="buy"><b>Courroie GT2 de 6 mm (2,09 m × 2 et 4,07 m)</b><span><a href="https://www.amazon.fr/dp/B097QPRGCJ">Rouleau de 10 m</a></span><span>14,59 €<small>utilisé : 12,04 €</small></span><span>31 déc.</span></summary>
+
+Deux courroies pour les rails, une pour le montant : 8,25 m en tout.
+
+**À la réception :** 10 dents sur 20 mm, 6 mm de large.
+
+</details>
+
+<details>
+<summary class="buy"><b>Équerres 20 × 20 × 17 mm (14)</b><span><a href="https://www.amazon.fr/dp/B0GY8RY9CW">Lot de 20, avec vis et écrous</a></span><span>13,58 €<small>utilisé : 9,51 €</small></span><span>30 déc.</span></summary>
+
+Huit aux coins du cadre, six pour le montant.
+
+**À la réception :** essaie un écrou dans la rainure. Le vendeur demande un profilé 2020 « européen ».
+
+</details>
+
+<details>
+<summary class="buy"><b>Écrous en T M5 à bille (22)</b><span><a href="https://www.amazon.fr/dp/B0DGSPNX8H">Lot de 30, rainure de 6 mm</a> <mark>Peut-être inutile</mark></span><span>7,99 €<small>utilisé : 5,86 €</small></span><span>non relevée</span></summary>
+
+Le lot de barres donne déjà 50 écrous en T, sans dire leur filetage. **S'ils sont en M5, n'achète pas ceux-ci** : attends de les voir.
+
+</details>
+
+<details>
+<summary class="buy"><b>Ressorts de traction (2)</b><span><a href="https://www.amazon.fr/dp/B0DNYYKBSZ">0,4 × 4 × 20 mm, lot de 20</a></span><span>10,89 €<small>utilisé : 1,09 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** ils appuient le feutre sur le mur, sans forcer. La fiche annonce 3,2 N au plus, et 16,8 mm d'allongement au plus.
+
+Il en restait 4. L'appui sur le mur n'a pas été essayé : il se règle au montage.
+
+</details>
+
+<details>
+<summary class="buy"><b>Anneaux à visser M5 (2)</b><span><a href="https://www.amazon.fr/dp/B0HFMCX488">Lot de 10</a></span><span>7,84 €<small>utilisé : 1,57 €</small></span><span>31 déc.</span></summary>
+
+Un sur la plaque du feutre, un sur le contrepoids.
+
+**À la réception :** longueur du filetage non indiquée, à mesurer.
+
+</details>
+
+<details>
+<summary class="buy"><b>Cordelette de 2 mm (4,5 m)</b><span><a href="https://www.amazon.fr/dp/B0HGC3Y2BH">Dyneema gainée, 15 m</a></span><span>13,54 €<small>utilisé : 4,06 €</small></span><span>2 au 4 janv.</span></summary>
+
+**Pourquoi :** elle s'allonge de moins de 1 %. Elle sert deux fois : contrepoids et fil tendu qui le guide.
+
+</details>
+
+<details>
+<summary class="buy"><b>Acier rond de 25 mm (80 mm)</b><span><a href="https://www.amazon.fr/dp/B0G4X3FB6B">Inox 304, 100 mm</a> <mark>Moins cher ailleurs</mark></span><span>18,08 €<small>utilisé : 14,46 €</small></span><span>16 janv.</span></summary>
+
+C'est le contrepoids. Un reste d'acier rond de 25 mm, chez un métallier, fait pareil pour quelques euros.
+
+**Au montage :** coupe-le à 80 mm, perce un bout à 4,2 mm et taraude-le en M5 pour l'anneau. Pèse-le : il doit faire le poids du chariot du feutre.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M5 bombées × 12, 16 et 20 (10, 12 et 4)</b><span><a href="https://www.amazon.fr/dp/B09KQTSCKN">Boîte de 113 vis, 10 à 40 mm</a></span><span>12,99 €<small>utilisé : 2,99 €</small></span><span>31 déc.</span></summary>
+
+La boîte contient 15 vis de 12 mm, 12 de 16 et 12 de 20 : le compte est juste pour les 16. Ses 10 vis de 40 mm ne suffisent pas, d'où la ligne suivante.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M5 × 40 bombées (12)</b><span><a href="https://www.amazon.fr/dp/B0CHRYTZNF">Lot de 20, avec écrous et rondelles</a></span><span>7,90 €<small>utilisé : 4,74 €</small></span><span>31 déc.</span></summary>
+
+Les axes des 12 roues.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M5 × 60 bombées (8)</b><span><a href="https://www.amazon.fr/dp/B0F81QDR8G">Lot de 10</a></span><span>9,15 €<small>utilisé : 7,32 €</small></span><span>non relevée</span></summary>
+
+Elles ferment le cadre, dans les bouts taraudés des rails.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M5 × 16 fraisées (2)</b><span><a href="https://www.amazon.fr/dp/B0DFYN83TK">Lot de 5</a></span><span>6,35 €<small>utilisé : 2,54 €</small></span><span>31 déc.</span></summary>
+
+Le fond de la coque, sur ses deux équerres.
+
+</details>
+
+<details>
+<summary class="buy"><b>Écrous M5 freinés (18)</b><span><a href="https://www.amazon.fr/dp/B0DGL6V6H5">Lot de 20</a> <mark>Peut-être inutile</mark></span><span>6,22 €<small>utilisé : 5,60 €</small></span><span>31 déc.</span></summary>
+
+La boîte M5 a déjà des écrous. **Regarde s'ils sont freinés**, avec une bague en plastique : si oui, n'achète pas ceux-ci.
+
+</details>
+
+<details>
+<summary class="buy"><b>Rondelles M5 de 15 mm (18)</b><span><a href="https://www.amazon.fr/dp/B0FHN5VJP3">Lot de 20</a></span><span>5,95 €<small>utilisé : 5,36 €</small></span><span>31 déc.</span></summary>
+
+Larges, pour ne pas écraser le bois.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M3 cylindriques et écrous (24)</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a></span><span>14,88 €<small>utilisé : 0,67 €</small></span><span>31 déc.</span></summary>
+
+Ce qui sert : 8 × 6 mm, 10 × 12 mm (dont 6 pour les contacts), 2 × 16 mm, 4 × 20 mm, et 26 écrous. Le coffret M3 de la V1 a déjà des 6 et des 12 mm.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M3 fraisées × 16 et 20 (8 et 2)</b><span><a href="https://www.amazon.fr/dp/B0H2V9WXPS">Boîte de 570 pièces, Torx</a></span><span>10,99 €<small>utilisé : 0,19 €</small></span><span>non relevée</span></summary>
+
+Moteurs des rails et bride du servo : leur tête est noyée dans le bois.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M3 × 35 cylindriques (3)</b><span><a href="https://www.amazon.fr/dp/B0DHPJKNDC">Lot de 5</a></span><span>6,35 €<small>utilisé : 3,81 €</small></span><span>31 déc.</span></summary>
+
+Les deux planches du porte-feutre. Le filetage est partiel : vérifie que l'écrou serre bien.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M3 × 35 fraisée (1)</b><span><a href="https://www.amazon.fr/dp/B0DFYN2QZT">Lot de 5</a></span><span>6,35 €<small>utilisé : 1,27 €</small></span><span>31 déc.</span></summary>
+
+Le renvoi du haut, à travers le montant.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis à main M3 × 12 (4)</b><span><a href="https://www.amazon.fr/dp/B0DS6BJKD1">QUARKZMAN, lot de 10</a> <mark>Déjà dans la V1</mark></span><span>7,99 €<small>utilisé : 3,20 €</small></span><span>31 déc.</span></summary>
+
+Pour serrer le feutre dans ses bagues. **La V1 prend le même lot et n'en utilise qu'une** : il t'en reste 9, n'achète pas celui-ci.
+
+</details>
+
+<details>
+<summary class="buy"><b>Contacts de fin de course (3)</b><span><a href="https://www.amazon.fr/dp/B08P1D6WTR">Genmitsu, lot de 6, câbles de 1 m</a> <mark>À ajuster</mark></span><span>13,99 €<small>utilisé : 7,00 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** une prise et des trous de 3 mm, donc ni soudure ni petites vis. 27 × 18 × 14 mm.
+
+**Au montage :** il faut 2,6 m, 2,4 m et 0,5 m de câble. Les six câbles de 1 m suffisent, raccordés avec la pince. Le dessin 3D montre encore une forme simplifiée : leurs supports seront à ajuster.
+
+</details>
+
+<details>
+<summary class="buy"><b>Câbles de moteur (2)</b><span><a href="https://www.amazon.fr/dp/B097P5CKPM">2 m, lot de 6</a> <mark>À vérifier</mark></span><span>11,99 €<small>utilisé : 4,00 €</small></span><span>31 déc.</span></summary>
+
+Le moteur du haut demande 2,4 m : un câble de 2 m, prolongé par un morceau du deuxième. Le reste sert aux deux autres moteurs.
+
+**À la réception :** vérifie l'ordre des 4 fils au moteur avant de brancher, il change d'une marque à l'autre. Mesure aussi leur épaisseur : les fentes des peignes sont dessinées pour 5 mm (moteurs), 4 mm (servo) et 2,4 mm (contacts). **Ne découpe les peignes qu'après.**
+
+</details>
+
+<details>
+<summary class="buy"><b>Câble rond à 3 fils (4,6 m)</b><span><a href="https://www.amazon.fr/dp/B0G38YGCH4">5 m, 3 × 0,5 mm²</a></span><span>11,99 €<small>utilisé : 11,03 €</small></span><span>31 déc.</span></summary>
+
+Pour le servo : 5 V, masse et signal. Assez gros pour ne pas perdre de tension sur 5 m, et annoncé souple.
+
+Fil du 5 V sur la prise **Probe**, **jamais sur `V` de la prise TTL** : elle sort du 12/24 V et grille le servo.
+
+</details>
+
+<details>
+<summary class="buy"><b>Pince à sertir et connecteurs</b><span><a href="https://www.amazon.fr/dp/B0CT5TP9PC">PEBA, Dupont et JST-XH</a> <mark>Outil</mark></span><span>29,44 €<small>utilisé : 29,44 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** tous les raccords se font sans soudure. Entraîne-toi sur un bout de câble, puis tire dessus : le fil ne doit pas bouger.
+
+</details>
+
+<details>
+<summary class="buy"><b>Taraud M5 et porte-taraud</b><span><a href="https://www.amazon.fr/dp/B07CPGY5HW">Tarauds M3 à M8, à cliquet</a> <mark>Outil</mark></span><span>15,99 €<small>utilisé : 15,99 €</small></span><span>non relevée</span></summary>
+
+Pour les bouts des deux rails et le contrepoids.
+
+</details>
+
+<details>
+<summary class="buy"><b>Foret de 5,2 mm</b><span><a href="https://www.amazon.fr/dp/B0DLSQBKPT">Lot de 4</a> <mark>Outil</mark></span><span>9,99 €<small>utilisé : 2,50 €</small></span><span>31 déc.</span></summary>
+
+Pour percer les deux côtés du cadre, ensemble.
+
+</details>
+
+<details>
+<summary class="buy"><b>Foret de 4,2 mm</b><span><a href="https://www.amazon.fr/dp/B0031QY5IS">Bosch, cobalt</a> <mark>Outil</mark></span><span>3,90 €<small>utilisé : 3,90 €</small></span><span>31 déc.</span></summary>
+
+Avant de tarauder le contrepoids en M5.
+
+</details>
+
+<details>
+<summary class="buy"><b>Foret de 3,2 mm</b><span><a href="https://www.amazon.fr/dp/B0C6172XWP">Lot de 2</a> <mark>Outil</mark></span><span>5,69 €<small>utilisé : 2,85 €</small></span><span>31 déc.</span></summary>
+
+Pour les trous des rails, avec la perceuse à colonne.
+
+</details>
+
+<details>
+<summary class="buy"><b>Frein-filet moyen</b><span><a href="https://www.amazon.fr/dp/B00D1KV23U">Loctite 243 bleu, 5 ml</a></span><span>10,90 €<small>utilisé : 10,90 €</small></span><span>31 déc.</span></summary>
+
+Pour les vis sans écrou freiné : la machine vibre.
+
+</details>
+
+Prix et dates relevés les 27 et 28 décembre 2026, sans compte Amazon : ils peuvent changer avec ton adresse ou Prime. Entre parenthèses, la quantité utile à la machine. Plusieurs produits ont été choisis sur leur titre, sans lire toute la fiche : regarde-la avant de payer.
 
 ## Vis, écrous et chevilles
 
@@ -34,19 +265,9 @@ Pour la machine de départ, en barres de 2 m. Pour d'autres mesures, voir la pag
 | Roulements 623ZZ | 28 | 10 |
 | Servo | 1 | 1 |
 
+Axe des moteurs : 25 mm au plus devant la face. Plus long, il toucherait le rail.
+
 ## La carte et l'alimentation
 
 - **Tu démontes la V1** : tu reprends sa carte, son chargeur et ses câbles. Rien à payer.
 - **Tu gardes les deux** : il faut une deuxième carte, une carte micro SD, un chargeur, le câble et la rallonge. Compte environ 100 €, aux prix de la liste de la V1.
-
-## À vérifier avant de payer
-
-- **Le lot contient 6 barres, il t'en faut 5.** Mesure-les en arrivant : les deux rails doivent faire la même longueur **à 0,5 mm près**. Prends les deux plus proches. Le dessin du vendeur montre deux trous de 4,2 mm au bout des barres : c'est le bon diamètre pour tarauder en M5. C'est le seul lot de 2 m **en V** trouvé sur Amazon. Livraison annoncée du 4 au 6 janvier. La fiche n'a pas encore d'avis.
-- **Ailleurs** : [Systéal](https://www.systeal.com/en/profiles-20-series/1226-v-slot-aluminium-profile-20x40-6mm-slot.html) vend le même type de profilé au mètre, coupé : environ **144 € les 5 barres de 2 m**, TVA comprise, **sans la livraison**. Son prix ne s'affiche que dans le panier. Retrait gratuit à Lognes (77), fermé jusqu'au 4 janvier 2027.
-- **Pas les lots VEVOR** de 5 barres de 2 m, même moins chers : leur rainure est en **T**, les roues n'y roulent pas.
-- **Plaques** : celle du feutre est la plaque en alu du kit de roues (127 × 88 × 3 mm), rien à découper. Celles des rails sont en bois de **6 mm**, car il y faut le trou du moteur . Colle 2 couches de 3 mm, ou coupe du contreplaqué plus épais.
-- **Kit de roues** : les photos montrent la plaque, 6 roues et leurs vis, mais le texte du vendeur dit « 1 panneau ». **Demande-lui avant de payer.** Ses vis peuvent être trop courtes : il faut du M5 × 40.
-- **Équerres et écrous en T** : chaque marque a sa rainure. Le dessin du lot de barres montre une entrée de 6,2 mm, série européenne. Ses 50 écrous en T sont fournis sans que la fiche dise leur filetage : s'ils sont en M5, le lot de 30 devient inutile, attends de les voir. Le vendeur des écrous à bille annonce les séries T et V ; celui des équerres demande un profilé 2020 « européen ». **Essaie un écrou dans la rainure dès que tu reçois la barre.**
-- **Rainure en V**, pas en T : les roues ne roulent pas dans une rainure en T. Celui du lot donne une entrée de 6,2 mm : la tête de vis de 6 mm y entre tout juste. Essaie-en une à la réception.
-- **Axe des moteurs** : 25 mm au plus devant la face. Plus long, il toucherait le rail.
-- **Barres de 2 m** : regarde si elles sont bien droites en les faisant rouler sur le sol. Garde les trois meilleures.

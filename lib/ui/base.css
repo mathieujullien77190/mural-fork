@@ -51,3 +51,17 @@ header .home:hover { color: var(--accent); }
 #list h2 { font-size: 14px; margin: 14px 0 2px; display: flex; justify-content: space-between; align-items: center; }
 #list h2 button { font-size: 13px; padding: 2px 8px; }
 .item button { margin-left: auto; font-size: 13px; padding: 1px 8px; }
+/* Achats : une ligne par produit, le détail s'ouvre au clic */
+#doc-text:has(.buy) { max-width: 1040px; }
+.buy { display: grid; grid-template-columns: 210px minmax(0, 1fr) 104px 80px; gap: 4px 14px; padding: 9px 10px 9px 28px; }
+.buy.head { font-weight: 700; border-bottom: 1px solid var(--line); }
+.buy mark { background: #ffdcb8; color: inherit; border-radius: 4px; padding: 1px 6px; font-size: 13px; white-space: nowrap; }
+article details { border-bottom: 1px solid var(--line); }
+summary.buy { cursor: pointer; position: relative; list-style: none; }
+summary.buy::-webkit-details-marker { display: none; }
+summary.buy::before { content: '▸'; position: absolute; left: 10px; top: 9px; color: var(--soft); }
+details[open] > summary.buy::before { content: '▾'; }
+summary.buy:hover, details[open] > summary.buy { background: #f1ebe1; }
+article details > :not(summary) { margin-left: 28px; margin-right: 10px; }
+@media (max-width: 700px) { .buy { grid-template-columns: minmax(0, 1fr) 104px; } .buy > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; } .buy.head { display: none; } }
+.buy small { display: block; font-size: 12px; font-weight: 400; opacity: 0.7; white-space: nowrap; }

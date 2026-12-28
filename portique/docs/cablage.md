@@ -29,7 +29,7 @@ Poussé seulement par le haut, le montant traîne du bas et penche. Avec deux mo
 - La carte est dans une **coque** en bois, ouverte devant. Deux **peignes** gardent les câbles droits et parallèles, une fente par câble : une secousse tire sur le peigne, pas sur la prise. Rien ne doit toucher les pilotes, ils chauffent.
 - **Tout passe devant**, rien derrière le montant ni les rails.
 - Les contacts des rails sont vissés **sur les chariots** : leurs fils suivent la machine. Chacun touche une butée au bout gauche de son rail.
-- Chaque contact prend deux fils : signal (`S`) et masse (`G`). La troisième broche reste vide.
+- Chaque contact prend deux fils : signal (`S`) et masse (`G`), sur les bornes `NO` et `C`. La troisième broche reste vide. Ceux de la liste sont **ouverts au repos** : appuyé, le signal tombe à la masse, d'où `:low` dans les réglages. S'il se lit à l'envers dans FluidNC, retire `:low`.
 - Le moteur du haut a sa prise tournée vers le plafond, celui du bas vers le sol.
 - Le câble du moteur du haut monte **devant le feutre**, tendu entre deux bras de bois. Il ne bouge pas. Les fils du contact du haut et du contact du feutre montent à côté.
 - Le câble du servo a 3 fils : 5 V, masse et signal. Il monte à côté du premier, attaché aux mêmes bras, puis **pend devant**, accroché à une potence. C'est le seul qui plie sans arrêt : prends-le souple.

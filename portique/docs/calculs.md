@@ -18,7 +18,7 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 | Précision | Varie selon l'endroit | La même partout |
 | Au mur | 2 clous | 2 rails de 3 m, à demeure |
 | Couleurs | 1 feutre, à changer à la main | Pareil : la machine s'arrête à chaque couleur |
-| Prix | Déjà commandé | Environ 250 à 270 € de plus, et la livraison du profilé |
+| Prix | Déjà commandé | Environ 470 € de plus, outils compris |
 
 ## Pourquoi pas tout le mur
 

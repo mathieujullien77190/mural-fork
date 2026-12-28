@@ -151,9 +151,10 @@ check('câblage : la vue 3D branche comme le tableau', PLUGS.every(([from, to, l
 const software = read('../docs/logiciel.md')
 check('logiciel : mêmes nombres que config.yaml', software.includes(`${l.travel.width} et ${l.travel.height}`) && software.includes(`| \`steps_per_mm\` | ${steps} |`) && software.includes(`| ${MACHINE.drawSpeed} mm/s |`))
 const shop = read('../docs/achats.md')
-const rows = [...shop.split('## Déjà là')[0].matchAll(/^\| (?!\*).*\| ([\d,]+) € \|$/gm)].map((m) => Number(m[1].replace(',', '.')))
-const sum = rows.reduce((n, v) => n + v, 0)
-check('achats : le total est juste', rows.length === 6 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
+const rows = [...shop.matchAll(/^<summary class="buy">.*?dp\/(\w{10})".*<span>([\d,]+) €<small>utilisé : ([\d,]+) €<\/small>/gm)].map((m) => [m[1], ...m.slice(2).map((v) => Number(v.replace(',', '.')))])
+const sum = rows.reduce((n, r) => n + r[1], 0)
+check('achats : chaque ligne a son produit et son prix', rows.length > 20 && rows.length === shop.split('<details>').length - 1 && new Set(rows.map((r) => r[0])).size === rows.length && rows.every((r) => r[2] <= r[1]), `${rows.length} lignes`)
+check('achats : le total est juste', shop.includes(`| **${fr(Math.round(sum * 100) / 100)} €** |`), `${fr(sum)} €`)
 const belts = beltCuts(l)
 const metres = (v) => (Math.ceil(v / 10) / 100).toLocaleString('fr-FR')
 {
@@ -233,7 +234,7 @@ check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', 
   const spots = [l.rail.top - 10, l.rail.top + 10, l.rail.bottom - 10, l.rail.bottom + 10].map((y) => y - l.mast.y)
   check('cadre : la notice donne les bons trous', read('../docs/montage.md').includes(`**${spots.slice(0, 3).join(', ')} et ${spots[3]} mm**`), spots.join(', '))
 }
-check('achats : barres et courroies', shop.includes(`| ${orderOf(l).map(([v, n]) => `${n} × ${v} mm`).join(' et ')} |`) && joinerCount(l) === 0 && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
+check('achats : barres et courroies', shop.includes(`(${orderOf(l).map(([v, n]) => `${n} × ${v} mm`).join(' et ')})`) && joinerCount(l) === 0 && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
 const size = `${Math.round(l.area.width / 10)} × ${Math.round(l.area.height / 10)} cm`
 check('taille annoncée : la même partout', [read('../docs/calculs.md'), read('../../index.html')].every((t) => t.includes(size)), size)
 

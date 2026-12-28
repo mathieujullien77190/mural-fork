@@ -37,14 +37,14 @@ axes:
       seek_scaler: 1.100
       feed_scaler: 1.100
     motor0:
-      limit_neg_pin: gpio.36
+      limit_neg_pin: gpio.36:low
       hard_limits: false
       pulloff_mm: 3.000
       stepstick:
         step_pin: I2SO.1
         direction_pin: I2SO.2
     motor1:
-      limit_neg_pin: gpio.34
+      limit_neg_pin: gpio.34:low
       hard_limits: false
       pulloff_mm: 3.000
       stepstick:
@@ -68,7 +68,7 @@ axes:
       seek_scaler: 1.100
       feed_scaler: 1.100
     motor0:
-      limit_pos_pin: gpio.35
+      limit_pos_pin: gpio.35:low
       hard_limits: false
       pulloff_mm: 3.000
       stepstick:

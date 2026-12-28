@@ -81,7 +81,7 @@ ${sorted.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}
 |---|---|---|
 ${lots.map((s) => `| ${s.use} | ${s.size} × ${s.length}, tête ${s.head}, dans ${s.into === 'moteur' ? 'le moteur' : s.into === 'rail' ? 'le bout du rail' : `un ${s.into}`}${s.washer ? ', grande rondelle' : ''}${s.kit ? ' (fournis avec les équerres)' : ''} | ${s.count} |`).join('\n')}
 
-Les raccords ont leurs vis. Celles du servo ne servent pas : son berceau et sa bride le tiennent. Les contacts : 2 petites vis M2 × 12 chacun, à vérifier sur les trous du modèle reçu.`
+Les raccords ont leurs vis. Celles du servo ne servent pas : son berceau et sa bride le tiennent. Les contacts : 2 vis M3 × 12 et 2 écrous chacun, pris dans la boîte de vis M3.`
 }
 
 /** Coupe d'un rail à l'endroit d'une vis, en SVG. */
