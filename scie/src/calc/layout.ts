@@ -1,10 +1,10 @@
 /** Source des cotes. Repère (mm) : x droite, y haut, z vers soi. Origine : la lame, au ras du plateau de la scie. */
 export type P3 = [x: number, y: number, z: number]
-export type Stock = 'chevron' | 'panneau' | 'tasseau'
+export type Stock = 'chevron' | 'panneau'
 export interface Piece {
   /** Repère écrit sur le chevron : A, B… Z, AA… Vide pour un panneau. */
   mark: string
-  part: 'poteaux' | 'poutres' | 'planches' | 'traverses' | 'guide' | 'cales-guide' | 'tasseaux' | 'panneau-droite' | 'panneau-sortie'
+  part: 'poteaux' | 'poutres' | 'planches' | 'traverses' | 'guide' | 'panneau-droite' | 'panneau-sortie'
   /** Même nom : même pièce, à la même longueur. */
   name: string
   stock: Stock
@@ -12,7 +12,7 @@ export interface Piece {
   to: P3
 }
 export interface Bolt {
-  use: 'Châssis' | 'Planches de la scie' | 'Scie' | 'Niveau' | 'Guide'
+  use: 'Châssis' | 'Planches de la scie' | 'Scie' | 'Niveau'
   size: 'M8'
   length: number
   /** « écrou » : tige filetée coupée à la longueur, un écrou à chaque bout. « réglage » : deux écrous bloqués l'un contre l'autre font la tête. */
@@ -64,8 +64,6 @@ export const [THIN, TALL] = [58, 64]
 export const DROP = 0.5
 /** Vide entre le plateau et chaque rallonge, poussée contre la scie. Le guide et les rails d'origine sont démontés. */
 export const GAP = { right: 1, back: 1 }
-/** Tasseaux vissés sous les panneaux, contre les traverses : le panneau glisse vers la scie, sans se mettre de travers. */
-export const BATTEN = { size: 20, end: 40 }
 /** Rails du guide : profilé alu 20 × 40, debout, l'un devant la scie, l'autre au bout de la table de sortie. `out` : du bord de la table à leur milieu. */
 export const RAIL = { wide: 20, high: 40, top: -12, out: { front: 25, rear: 26 } }
 /** Poteaux en x, vus d'un autre fichier. */
@@ -122,9 +120,12 @@ export const layout = (s: Settings) => {
   const seat = -SAW.height - SAW_ROD.play // dessus des planches
   const deck = seat - THIN
 
-  // ---- poteaux : trois rangs de trois ; celui de devant à gauche s'arrête sous la scie ----
+  // ---- poteaux : trois rangs de trois ; celui de devant à gauche s'arrête sous la scie. Quatre montent jusque sous les rails du guide
+  // et les portent, sans cale rapportée : demande de l'utilisateur. Leur face du dehors dépasse le rail de 5 mm, pour l'équerre du moteur ----
+  const rails = { front: SAW.depth / 2 + RAIL.out.front, rear: end - RAIL.out.rear }
+  const railSeat = RAIL.top - RAIL.high
   const X = { gauche: -290, milieu: POST_X.milieu, droite: POST_X.droite({ right }) }
-  const Z = { devant: 235, milieu: -460, arrière: end + 17 + THIN }
+  const Z = { devant: rails.front + 15 - TALL, milieu: -460, arrière: rails.rear - 15 }
   type Col = keyof typeof X
   type Row = keyof typeof Z
   const posts = {} as Record<Row, Record<Col, Piece>>
@@ -132,7 +133,8 @@ export const layout = (s: Settings) => {
     posts[row] = {} as Record<Col, Piece>
     for (const col of Object.keys(X) as Col[]) {
       const short = row === 'devant' && col === 'gauche'
-      posts[row][col] = add('poteaux', short ? 'Poteau court' : 'Poteau', 'chevron', [X[col], floor + FOOT, Z[row]], [X[col] + THIN, short ? deck : top, Z[row] + TALL])
+      const bears = !short && row !== 'milieu' && col !== 'gauche'
+      posts[row][col] = add('poteaux', short ? 'Poteau court' : bears ? 'Poteau, porte un rail' : 'Poteau', 'chevron', [X[col], floor + FOOT, Z[row]], [X[col] + THIN, short ? deck : bears ? railSeat : top, Z[row] + TALL])
     }
   }
 
@@ -161,29 +163,29 @@ export const layout = (s: Settings) => {
     for (const col of cols) bolt(b, posts[row][col])
     return b
   }
-  /** Poutre d'avant en arrière, contre une face d'une file de poteaux ; `past` : ce qui dépasse derrière, puis devant. */
-  const beamZ = (name: string, y: number, col: Col, side: 'gauche' | 'droite', rows: Row[], past: [back: number, front: number] = [0, 0]) => {
+  /** Poutre d'avant en arrière, contre une face d'une file de poteaux. */
+  const beamZ = (name: string, y: number, col: Col, side: 'gauche' | 'droite', rows: Row[]) => {
     const x = side === 'droite' ? X[col] + THIN : X[col] - THIN
-    const b = add('poutres', name, 'chevron', [x, y - TALL, Z[rows[rows.length - 1]] - past[0]], [x + THIN, y, Z[rows[0]] + TALL + past[1]])
+    const b = add('poutres', name, 'chevron', [x, y - TALL, Z[rows[rows.length - 1]]], [x + THIN, y, Z[rows[0]] + TALL])
     for (const row of rows) bolt(b, posts[row][col])
     return b
   }
   const all: Col[] = ['gauche', 'milieu', 'droite']
-  const outBeams = [beamX('Poutre de niveau, sortie', top, 'milieu', 'derrière', all), beamX('Poutre de niveau, sortie', top, 'arrière', 'derrière', all)]
+  const outBeams = [beamX('Poutre de niveau, sortie', top, 'milieu', 'derrière', all), beamX('Poutre de niveau, sortie', top, 'arrière', 'devant', all)]
   const rightBeams = [beamZ('Poutre de niveau, droite', top, 'milieu', 'droite', ['devant', 'milieu']), beamZ('Poutre de niveau, droite', top, 'droite', 'gauche', ['devant', 'milieu'])]
   beamX('Poutre avant', top - TALL, 'devant', 'derrière', ['milieu', 'droite'])
-  // elles dépassent derrière, et passent sous les poutres de niveau de la sortie : elles les portent, comme en bas
-  beamZ('Poutre haute de côté', top - TALL, 'gauche', 'droite', ['milieu', 'arrière'], [THIN, 0])
-  beamZ('Poutre haute de côté', top - TALL, 'droite', 'gauche', ['milieu', 'arrière'], [THIN, 0])
+  // elles passent sous les poutres de niveau de la sortie : elles les portent, comme en bas
+  beamZ('Poutre haute de côté', top - TALL, 'gauche', 'droite', ['milieu', 'arrière'])
+  beamZ('Poutre haute de côté', top - TALL, 'droite', 'gauche', ['milieu', 'arrière'])
   const deckBeams = [beamZ('Poutre sous la scie', deck, 'gauche', 'droite', ['devant', 'milieu']), beamZ('Poutre sous la scie', deck, 'milieu', 'gauche', ['devant', 'milieu'])]
   const low = floor + 150
-  // les poutres en profondeur dépassent, et passent sous celles en largeur : elles les portent. Rien ne les visse entre elles, choix de l'utilisateur
-  beamZ('Poutre basse, en profondeur', low, 'gauche', 'droite', ['devant', 'milieu', 'arrière'], [THIN, THIN])
-  beamZ('Poutre basse, en profondeur', low, 'milieu', 'droite', ['devant', 'milieu', 'arrière'], [THIN, THIN])
-  beamZ('Poutre basse, en profondeur', low, 'droite', 'gauche', ['devant', 'milieu', 'arrière'], [THIN, THIN])
-  // devant les poteaux : la visseuse passe derrière, sous les réglages de la scie
-  beamX('Poutre basse, en largeur', low + TALL, 'devant', 'devant', all)
-  beamX('Poutre basse, en largeur', low + TALL, 'arrière', 'derrière', all)
+  // les poutres en profondeur passent sous celles en largeur : elles les portent. Rien ne les visse entre elles, choix de l'utilisateur
+  beamZ('Poutre basse, en profondeur', low, 'gauche', 'droite', ['devant', 'milieu', 'arrière'])
+  beamZ('Poutre basse, en profondeur', low, 'milieu', 'droite', ['devant', 'milieu', 'arrière'])
+  beamZ('Poutre basse, en profondeur', low, 'droite', 'gauche', ['devant', 'milieu', 'arrière'])
+  // en dedans des poteaux : rien ne dépasse aux pieds
+  beamX('Poutre basse, en largeur', low + TALL, 'devant', 'derrière', all)
+  beamX('Poutre basse, en largeur', low + TALL, 'arrière', 'devant', all)
 
   // ---- planches qui portent la scie ----
   for (const z of [SAW.feet.z, -SAW.feet.z]) {
@@ -198,23 +200,11 @@ export const layout = (s: Settings) => {
     bolts.push({ use: 'Niveau', size: 'M8', length: LEVEL_ROD, head: 'réglage', over: head, at: [x, beam.from[1], z], dir: [0, 1, 0], grip: TALL + PLAY - drop, through: [stiffener, beam] })
   const mid = (p: Piece, axis: 0 | 2) => (p.from[axis] + p.to[axis]) / 2
 
-  /** Tasseau contre une face de la traverse, le long d'elle. */
-  const batten = (t: Piece, across: 0 | 2, side: 1 | -1) => {
-    const [from, to] = [[...t.from] as P3, [...t.to] as P3]
-    const along = across === 0 ? 2 : 0
-    ;[from[along], to[along]] = [t.from[along] + BATTEN.end, t.to[along] - BATTEN.end]
-    ;[from[across], to[across]] = side > 0 ? [t.to[across], t.to[across] + BATTEN.size] : [t.from[across] - BATTEN.size, t.from[across]]
-    from[1] = t.to[1] - BATTEN.size
-    add('tasseaux', `Tasseau de ${BATTEN.size} × ${BATTEN.size}`, 'tasseau', from, to)
-  }
-  // les panneaux sont posés sur les traverses, pas fixés pour l'instant : choix de l'utilisateur
+  // les panneaux sont posés sur les traverses, pas fixés pour l'instant : l'utilisateur les vissera, à voir plus tard
   add('panneau-droite', 'Rallonge de droite', 'panneau', [rightFrom, -PANEL, -SAW.depth / 2], [right, 0, SAW.depth / 2])
   for (const z of [140, -60, -275]) {
     const t = add('traverses', 'Traverse de droite', 'chevron', [rightFrom + 10, -PANEL - TALL, z - THIN / 2], [right - 10, -PANEL, z + THIN / 2])
     for (const b of rightBeams) level(t, b, mid(b, 0), z, 0)
-    // un tasseau du côté du milieu, sur les deux traverses du bord
-    if (z === 140) batten(t, 2, -1)
-    if (z === -275) batten(t, 2, 1)
   }
 
   add('panneau-sortie', 'Table de sortie', 'panneau', [left, -PANEL - DROP, end], [right, -DROP, back])
@@ -225,25 +215,8 @@ export const layout = (s: Settings) => {
   for (const x of [X.gauche + THIN / 2, 0, ...Array.from({ length: count + 1 }, (_, i) => near + ((last - near) * i) / count)]) {
     const t = add('traverses', 'Traverse de sortie', 'chevron', [x - THIN / 2, -PANEL - DROP - TALL, end + 10], [x + THIN / 2, -PANEL - DROP, back - 10])
     for (const b of outBeams) level(t, b, x, mid(b, 2), DROP)
-    if (x === X.gauche + THIN / 2) batten(t, 0, 1)
-    if (x === last) batten(t, 0, -1)
   }
-  // ---- guide : les cales des deux rails, puis le guide ----
-  const seatY = RAIL.top - RAIL.high
-  const clamp = (block: Piece, other: Piece, at: P3, dir: P3, grip: number) => bolts.push({ use: 'Guide', size: 'M8', length: FRAME_ROD, head: 'écrou', over: WASHER + NUT.M8 + 2, at, dir, grip, through: [block, other] })
-  for (const col of ['milieu', 'droite'] as const) {
-    const post = posts.devant[col]
-    const block = add('cales-guide', 'Cale du rail, devant', 'chevron', [X[col], seatY - 120, post.to[2]], [X[col] + THIN, seatY, post.to[2] + THIN])
-    for (const y of [-120, -160]) clamp(block, post, [X[col] + THIN / 2, y, block.to[2]], [0, 0, -1], THIN + TALL)
-  }
-  // derrière, contre la dernière poutre de niveau : à l'écart des poteaux, des traverses et du passage de la visseuse
-  for (const x of [100, X.droite - THIN - 2]) {
-    const beam = outBeams[1]
-    const block = add('cales-guide', 'Cale du rail, derrière', 'chevron', [x, seatY - 120, beam.from[2] - THIN], [x + THIN, seatY, beam.from[2]])
-    for (const y of [-120, -160]) clamp(block, beam, [x + THIN / 2, y, block.from[2]], [0, 0, 1], 2 * THIN)
-  }
-  const rails = { front: SAW.depth / 2 + RAIL.out.front, rear: end - RAIL.out.rear }
-  // d'un bout à l'autre de la table
+  // ---- guide, d'un bout à l'autre de la table ----
   add('guide', 'Guide', 'chevron', [FENCE_START, 1, rails.rear - 20], [FENCE_START + THIN, 1 + TALL, rails.front + 20])
   return { settings: s, rails, pieces, bolts, crossings, floor, left, right, back, end, posts: Object.values(posts).flatMap((r) => Object.values(r)) }
 }

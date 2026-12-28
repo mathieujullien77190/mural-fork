@@ -16,12 +16,12 @@ Le guide et les rails d'origine se démontent : les nouveaux rails prennent leur
 
 <!-- guide-pieces -->
 
-Le bois (le guide et ses quatre cales) est dans la page **Découpe**, avec son repère.
+Le bois du guide est dans la page **Découpe**, avec son repère.
 
 ## Monter
 
-1. **Les cales.** Deux blocs debout contre les poteaux de devant, deux debout contre la dernière poutre de niveau, au fond. Serre chaque bloc à sa place, perce les deux ensemble à 8,5 mm, et mets deux tiges de 150 mm.
-2. **Les rails.** Pose-les sur leurs cales, le dessus **12 mm sous le plateau de la scie**. Rattrape l'écart avec des cales fines. Fixe-les par-dessous, avec des équerres et des écrous marteau.
+1. **Les poteaux B, C, H et I** montent plus haut que les autres, et portent les rails : aucune pièce rapportée. **Coupe les quatre ensemble, avec une butée** : les rails seront droits tout seuls.
+2. **Les rails.** Pose-les sur le bout des poteaux, le dessus **12 mm sous le plateau de la scie**. Rattrape l'écart avec des cales fines. Fixe-les par-dessous, avec des équerres et des écrous marteau.
 3. **Les chariots.** Devant, une semelle et deux joues qui serrent le rail : c'est lui qui tient le guide d'équerre. Colle du ruban glissant sur les faces qui frottent, et ponce jusqu'à ce que ça coulisse sans jeu. Derrière, une semelle seule : elle suit.
 4. **Le guide.** Il est long : au milieu, il plie un peu si tu pousses fort dessus. Choisis ton chevron **le plus droit**, et repasse sa face de gauche à la dégauchisseuse. Il passe à 1 mm au-dessus de la table, sans la toucher.
 5. **Les molettes.** La tige traverse le guide et le chariot, et se visse dans un écrou marteau glissé dans le rail. Serrer la molette plaque le tout sur le rail.

@@ -30,7 +30,6 @@ Ces valeurs sont dans `SAW` et `SAW_BOXES` (`scie/src/calc/layout.ts`) : tout le
 - Les bords **le long de la scie** doivent être droits : garde les bords d'usine de ce côté.
 - Casse un peu l'arête avant de la table de sortie, au papier de verre : la planche glissera dessus.
 - **La table de sortie n'a pas de rainures.** La réglette du guide d'angle de la scie dépasse derrière en fin de coupe : elle buterait dessus. N'utilise pas ce guide sur une longue course tant que ce n'est pas réglé.
-- **Tasseaux :** perce-les à 4 mm, et ne visse pas plus loin que 10 mm dans le panneau, il en fait 19. Des vis de 30 dans un tasseau de 20, c'est bon.
 
 ## Tiges filetées
 
@@ -41,7 +40,7 @@ Coupe à la scie à métaux ou à la disqueuse, **avec des lunettes**. Visse un 
 | Trou | Diamètre | Où |
 |---|---|---|
 | Tiges du châssis, en diagonale | 8,5 mm | Tracées avec les **Gabarits** (page suivante) |
-| Planches de la scie et cales du guide, sur leur support | 8,5 mm | Les deux pièces serrées ensemble, percées d'un coup |
+| Planches de la scie, sur leurs poutres | 8,5 mm | Les deux pièces serrées ensemble, percées d'un coup |
 | Réglages, dans les poutres et les planches | 8,5 mm | La tige doit y tourner librement |
 | Inserts M8, dans le dessous des traverses | Celui de la notice de l'insert | 35 mm de profondeur, pour le bout de la tige |
 

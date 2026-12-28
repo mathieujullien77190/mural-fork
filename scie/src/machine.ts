@@ -12,20 +12,18 @@ export interface Part {
   info: string
 }
 export const PARTS: Part[] = [
-  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Posé ${String(DROP).replace('.', ',')} mm plus bas que la scie, exprès : la planche ne bute pas dessus. Elle vient contre la scie. Le guide d’angle de la scie ne peut pas dépasser dessus : elle n’a pas de rainures. Posée sur ses traverses, elle glisse jusqu’à toucher la scie. Pas de verrouillage pour l’instant.` },
-  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, pile au ras de la scie. Posé sur ses traverses, il glisse jusqu’à toucher la scie. Pas de verrouillage pour l’instant.` },
+  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Posé ${String(DROP).replace('.', ',')} mm plus bas que la scie, exprès : la planche ne bute pas dessus. Elle vient contre la scie. Le guide d’angle de la scie ne peut pas dépasser dessus : elle n’a pas de rainures. Posée sur ses traverses : elle sera vissée, les vis ne sont pas encore dessinées.` },
+  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, pile au ras de la scie. Posé sur ses traverses : il sera vissé, les vis ne sont pas encore dessinées.` },
   { id: 'traverses', label: 'Traverses', group: 'Rallonges', info: 'Chevrons sur chant, sous les panneaux. Elles les gardent plats, et reposent sur les points de niveau.' },
-  { id: 'tasseaux', label: 'Tasseaux de guidage', group: 'Rallonges', info: 'Vissés sous les panneaux, ils longent les traverses : chaque panneau glisse vers la scie sans se mettre de travers. Pas de verrouillage pour l’instant.' },
   { id: 'niveau', label: 'Réglages des rallonges', group: 'Rallonges', info: 'Une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé. Deux écrous bloqués l’un contre l’autre font la tête ; un écrou frein, au-dessus de la poutre, l’empêche de redescendre. Elle se visse dans un insert de la traverse : elle pousse et retient, 1,25 mm par tour. Le contre-écrou bloque.' },
-  { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur.` },
+  { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur. B, C, H et I montent plus haut : ils portent les rails du guide.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: `Les mêmes chevrons, sur chant (${TALL} mm de haut) : c’est dans ce sens qu’ils plient le moins.` },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 coupée à 150 mm, avec une rondelle et un écrou à chaque bout. Deux par croisement, décalées. Aucune vis à bois : tout se démonte et se resserre.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Un par poteau : le châssis pose partout, même si le sol n’est pas plat.' },
   { id: 'guide', label: 'Guide parallèle', group: 'Guide', info: `Un chevron de ${THIN} × ${TALL}, le plus droit, à 1 mm au-dessus de la table. Il traverse toute la table, et glisse sur deux rails fixés au châssis. Le curseur « Largeur de coupe » le déplace. Lame arrêtée avant d’y toucher.` },
   { id: 'molettes', label: 'Molettes de blocage', group: 'Guide', info: 'Une à chaque bout du guide, sur le dessus. Pour celle du fond, fais le tour de la table. La tige M5 traverse le guide et se visse dans un écrou marteau, dans la fente du rail : serrer plaque le guide sur le rail. À desserrer avant de lancer les moteurs.' },
   { id: 'chariots', label: 'Chariots', group: 'Guide', info: 'Contreplaqué de 10 mm. Celui de devant serre le rail entre deux joues, sur 15 cm : il garde le guide d’équerre. Celui de derrière suit. Tous les deux passent sous le niveau de la table, et pincent un seul brin de leur courroie.' },
-  { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé alu 20 × 40, debout : un devant la scie, un au bout de la table de sortie. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
-  { id: 'cales-guide', label: 'Cales des rails', group: 'Guide', info: 'Quatre blocs de chevron, tenus au châssis par deux tiges M8 chacun. Ils portent les rails.' },
+  { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé alu 20 × 40, debout : un devant la scie, un au bout de la table de sortie. Posés directement sur les poteaux B, C, H et I. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
   { id: 'moteurs-guide', label: 'Moteurs du guide', group: 'Guide', info: 'Deux NEMA 17, un par rail, au bout droit. Ils avancent ensemble, et chacun s’arrête sur son contact à la prise d’origine : le guide se remet parallèle. Ils placent ; ce sont les molettes qui tiennent.' },
   { id: 'courroies-guide', label: 'Courroies du guide', group: 'Guide', info: 'GT2 de 6 mm, une boucle par rail, entre la poulie du moteur et un renvoi au bout gauche.' },
   { id: 'contacts-guide', label: 'Contacts de fin de course', group: 'Guide', info: 'Un par rail, au bout droit, loin de la lame. En décaler un change le parallélisme du guide.' },
@@ -192,7 +190,7 @@ export const createMachine = (l: Layout) => {
   l.pieces.forEach((p: Piece, i) => {
     const panel = p.stock === 'panneau'
     const size = p.to.map((v, a) => v - p.from[a])
-    const label = panel ? `${p.name} : ${size[0]} × ${size[2]} mm` : p.stock === 'tasseau' ? `${p.name}, ${Math.round(Math.max(...size))} mm` : `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm`
+    const label = panel ? `${p.name} : ${size[0]} × ${size[2]} mm` : `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm`
     const o = new THREE.Group()
     o.add(block(p.from, p.to, panel ? M.panel : pine!))
     if (p.mark) o.add(...letters(l, p))
@@ -200,7 +198,7 @@ export const createMachine = (l: Layout) => {
   })
 
   // ---- boulons : tête en y = 0, tige vers y ----
-  const ids = { Châssis: 'boulons', 'Planches de la scie': 'boulons', Scie: 'pieds-scie', Niveau: 'niveau', Guide: 'cales-guide' } as const
+  const ids = { Châssis: 'boulons', 'Planches de la scie': 'boulons', Scie: 'pieds-scie', Niveau: 'niveau' } as const
   l.bolts.forEach((b, i) => {
     const o = new THREE.Group()
     const r = 4
@@ -237,7 +235,7 @@ export const createMachine = (l: Layout) => {
     fuse(o)
     o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...b.dir))
     o.position.set(...b.at)
-    put(ids[b.use], `boulon-${i}`, `${b.use === 'Niveau' ? 'Réglage de rallonge' : b.use === 'Scie' ? 'Réglage de la scie' : b.use === 'Guide' ? 'Cale du guide' : b.use} : tige filetée ${b.size}, ${b.length} mm`, o)
+    put(ids[b.use], `boulon-${i}`, `${b.use === 'Niveau' ? 'Réglage de rallonge' : b.use === 'Scie' ? 'Réglage de la scie' : b.use} : tige filetée ${b.size}, ${b.length} mm`, o)
   })
   l.posts.forEach((p, i) => {
     const o = new THREE.Group()

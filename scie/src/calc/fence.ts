@@ -43,7 +43,8 @@ export const fenceParts = (l: Layout): FencePart[] => {
   const r = PULLEY.radius
 
   // les deux bouts se ressemblent, en miroir : `s` montre le dehors de la table
-  for (const [side, rail, s, motorX] of [['devant', l.rails.front, 1, right + THIN / 2], ['derrière', l.rails.rear, -1, right - THIN / 2 - 2]] as const) {
+  const motorX = right + THIN / 2
+  for (const [side, rail, s] of [['devant', l.rails.front, 1], ['derrière', l.rails.rear, -1]] as const) {
     /** De deux distances au milieu du rail, vers le dehors, à deux z rangés. */
     const z = (a: number, b: number): [number, number] => (s > 0 ? [rail + a, rail + b] : [rail - b, rail - a])
     const slab = (part: FencePart['part'], key: string, label: string, material: FenceMaterial, xs: [number, number], ys: [number, number], off: [number, number], moving = false) => {
@@ -75,7 +76,7 @@ export const fenceParts = (l: Layout): FencePart[] => {
     rod('moteurs-guide', `moteur-${side}`, `Moteur NEMA 17, ${side}`, 'steel', r - 0.7, 1, [motorX, DRIVE.y - 4, axis], 8)
     rod('courroies-guide', `renvoi-${side}`, 'Poulie de renvoi', 'steel', r - 0.7, 1, [IDLER_X, DRIVE.y - 4, axis], 8)
 
-    // ---- moteur debout, son équerre contre la cale du rail ----
+    // ---- moteur debout, son équerre contre le poteau ----
     const [m, deck] = [NEMA17.size / 2, -55]
     slab('moteurs-guide', 'moteur', '', 'dark', [motorX - m, motorX + m], [deck - NEMA17.body, deck], [DRIVE.off - m, DRIVE.off + m])
     slab('moteurs-guide', 'moteur', '', 'steel', [motorX - 25, motorX + 25], [deck, deck + 3], [15, 60])
@@ -88,7 +89,7 @@ export const fenceParts = (l: Layout): FencePart[] => {
     slab('contacts-guide', 'contact', `Contact de fin de course, ${side}`, 'dark', [x1, x1 + 12], [-26, -2], [-w, w])
   }
   // ---- la carte, sur le poteau de devant à droite ----
-  add('carte', 'carte', 'Boîte de la carte MKS DLC32', 'dark', [right - 45, -375, 188], [right, -255, 298])
+  add('carte', 'carte', 'Boîte de la carte MKS DLC32', 'dark', [right - 45, -375, 246], [right, -255, 356])
   return out
 }
 
@@ -123,12 +124,12 @@ export const fenceList = (l: Layout): string => {
     ['Équerre métal pour NEMA 17', 2, 'Tient le moteur'],
     ['Poulie GT2 de 16 dents, axe de 5 mm', 2, 'Sur les moteurs'],
     ['Poulie de renvoi lisse, axe de 5 mm', 2, 'Au bout gauche des rails'],
-    ['Courroie GT2 de 6 mm', `${nb((loop(right + THIN / 2) + loop(right - THIN / 2 - 2)) / 1000, 2)} m`, 'Deux boucles, le chariot ferme chacune'],
+    ['Courroie GT2 de 6 mm', `${nb((2 * loop(right + THIN / 2)) / 1000, 2)} m`, 'Deux boucles, le chariot ferme chacune'],
     ['Contact de fin de course', 2, 'Au bout droit des rails'],
     ['Carte MKS DLC32 V2.1, 2 pilotes TMC2209', 1, 'Dans une boîte fermée, à l’abri de la sciure'],
     ['Alimentation 20 V', 1, 'La même que les autres machines'],
     ['Molette M5, tige M5 de 90 mm, rondelle', 2, 'Le blocage, dessus'],
-    ['Écrou marteau M5 pour fente de 6', 10, 'Molettes, rails sur leurs cales, pattes'],
+    ['Écrou marteau M5 pour fente de 6', 10, 'Molettes, rails sur les poteaux, pattes'],
     ['Contreplaqué de 10 mm', '1 chute', 'Les deux chariots'],
   ]
   return ['| Pièce | Nombre | Où |', '|---|---|---|', ...rows.map(([a, b, c]) => `| ${a} | **${b}** | ${c} |`)].join('\n')

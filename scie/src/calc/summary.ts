@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BATTEN, BITE, DROP, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, SAW, SAW_ROD, TALL, THIN, WASHER, type Bolt, type Layout, type Piece } from './layout.ts'
+import { BITE, DROP, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, SAW, SAW_ROD, TALL, THIN, WASHER, type Bolt, type Layout, type Piece } from './layout.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
 /** Longueur d'un chevron du commerce ; par pièce, la lame et ce qu'on coupe en trop avant de dégauchir. */
@@ -57,7 +57,7 @@ const ROD = { length: 1000, cut: 3 }
 /** Le reste de la quincaillerie. */
 export const hardware = (l: Layout) => {
   const of = (use: Bolt['use']) => l.bolts.filter((b) => b.use === use).length
-  const [frame, saw, level] = [of('Châssis') + of('Planches de la scie') + of('Guide'), of('Scie'), of('Niveau')]
+  const [frame, saw, level] = [of('Châssis') + of('Planches de la scie'), of('Scie'), of('Niveau')]
   // chaque longueur se coupe dans ses propres barres : un compte un peu large
   const lengths = new Map<number, number>()
   for (const b of l.bolts) lengths.set(b.length, (lengths.get(b.length) ?? 0) + 1)
@@ -114,7 +114,6 @@ export const panelTable = (l: Layout) => {
 }
 export const boltTable = (l: Layout) => {
   const h = hardware(l)
-  const battens = l.pieces.filter((p) => p.stock === 'tasseau')
   return table(['Quincaillerie', 'Nombre', 'Où'], [
     ...boltCounts(l).map((r) => [r.label, `**${r.count}**`, r.use]),
     ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper toutes les tiges ci-dessus'],
@@ -124,8 +123,6 @@ export const boltTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.levelInserts}**`, 'Dessous des traverses'],
     ['Manchon taraudé M8, long de 40 mm', `**${h.sleeves}**`, 'Sous les pattes de la scie'],
     ['Boulon M8 × 25, tête hexagonale', `**${h.sleeves}**`, 'Tient le manchon à la patte'],
-    [`Tasseau de ${BATTEN.size} × ${BATTEN.size} mm`, `**${battens.length}**`, `Sous les panneaux : ${battens.map((p) => nb(lengthOf(p))).join(' + ')} mm`],
-    ['Vis à bois 4 × 30, tête fraisée', `**${battens.length * 4}**`, 'Tasseaux, dans le dessous des panneaux'],
     ['Pied réglable M10, avec son insert', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm`],
   ])
 }

@@ -77,15 +77,9 @@ for (const s of cases) {
   for (const t of l.pieces.filter((p) => p.part === 'traverses')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.name} sans ses deux points (${at})`)
   // aucune traverse derrière une rainure de la scie : la place d'une glissière, plus tard
   for (const t of l.pieces.filter((p) => p.name === 'Traverse de sortie')) for (const x of SAW.grooves.at) if (t.to[0] > x - 32 && t.from[0] < x + 32) say('glissières', `traverse derrière une rainure (${at})`)
-  // tasseaux : deux par panneau, contre une traverse et sous le panneau
-  const strips = l.pieces.filter((p) => p.stock === 'tasseau')
-  if (strips.length !== 4) say('tasseaux', `${strips.length} tasseaux (${at})`)
-  for (const b of strips) {
-    const long = lengthOf(b) === b.to[0] - b.from[0] ? 0 : 2
-    const k = 2 - long
-    if (!l.pieces.some((t) => t.part === 'traverses' && near(t.to[1], b.to[1]) && (near(t.to[k], b.from[k]) || near(t.from[k], b.to[k])))) say('tasseaux', `ne suit pas une traverse (${at})`)
-    if (!l.pieces.some((p) => p.stock === 'panneau' && near(p.from[1], b.to[1]) && [0, 2].every((i) => p.from[i] <= b.from[i] && p.to[i] >= b.to[i]))) say('tasseaux', `pas sous un panneau (${at})`)
-  }
+  // rails posés sur quatre poteaux, B, C, H et I
+  const under = l.pieces.filter((p) => p.part === 'poteaux' && fenceParts(l).some((q) => q.part === 'rails-guide' && near(q.from[1], p.to[1]) && p.from[2] <= q.from[2] && p.to[2] >= q.to[2]))
+  if (under.map((p) => p.mark).join('') !== 'BCHI') say('guide', `rails portés par ${under.map((p) => p.mark)} (${at})`)
   // guide, de la plus petite coupe à la plus grande : il ne touche que ses rails
   const { min, max } = cutRange(l)
   if (max - min < 200) say('guide', `course de ${max - min} mm (${at})`)
@@ -127,7 +121,6 @@ check('boulons : aucun n’en touche un autre, écrous compris', bag.croisés ??
 check('boulons : jamais au bord du bois', bag.bords ?? [])
 check('boulons : assez longs', bag.longueurs ?? [])
 check('table de sortie : aucune traverse derrière les rainures de la scie', bag.glissières ?? [])
-check('tasseaux : sous les panneaux, contre les traverses', bag.tasseaux ?? [])
 check('guide : ne touche que ses rails, sur toute sa course ; interrupteur libre', bag.guide ?? [])
 check('repères : un par chevron', bag.repères ?? [])
 check('réglages : la visseuse passe tout droit par-dessous', bag.visseuse ?? [])
@@ -270,8 +263,7 @@ const must = [
   ['achats.md', 'N\'achète rien'],
   ['decoupe.md', `${SAW.width} × ${SAW.depth} mm`],
   ['decoupe.md', `${SAW.height} mm`],
-  ['decoupe.md', `il en fait ${PANEL}`],
-  ['montage.md', '**Les panneaux sont verrouillés.**'],
+  ['montage.md', '**Les panneaux sont vissés.**'],
   ['gabarits.md', 'perce avant le montage'],
   ['achats.md', `${THIN} × ${TALL} mm`],
   ['niveau.md', '**par-dessous**'],
