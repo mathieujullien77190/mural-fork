@@ -8,7 +8,7 @@ Une tige filetée ordinaire est tordue, a du jeu, et guidait peut-être aussi le
 
 ## La vis retient-elle vraiment toute seule ?
 
-Oui, avec une **petite marge**. Une vis au pas de 2 mm a une pente d'environ 5°, juste sous l'angle où le laiton graissé commence à glisser. Au pas de 8 mm, très courant, la pente dépasse 20° : la fraise descendrait. Les vibrations réduisent la marge : garde un œil sur la hauteur pendant les premières coupes. Si elle bouge, mets `idle_ms: 255` dans le fichier, et le moteur tiendra tout le temps.
+Oui, avec une **petite marge**. Une vis au pas de 2 mm a une pente d'environ 5°, juste sous l'angle où le laiton graissé commence à glisser. Au pas de 8 mm, très courant, la pente dépasse 20° : la fraise descendrait. Les vibrations réduisent la marge. C'est pourquoi le **moteur reste alimenté** pendant la coupe (`idle_ms: 255`). Il peut pousser environ **98 N**, soit 10 kg, pour 2,2 kg à porter. Un moteur alimenté chauffe : tiède ou chaud, c'est normal ; brûlant au toucher, baisse le courant de son pilote. Garde quand même un œil sur la hauteur pendant les premières coupes : rien de tout ça n'a été essayé.
 
 ## Précision
 

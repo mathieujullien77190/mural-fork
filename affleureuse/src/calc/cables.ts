@@ -1,4 +1,4 @@
-import { COILS, CONTACT, contactEnd, MOTOR_PLUG, motorEnd, PAIR, SOCKETS, type End } from '#lib/hardware'
+import { bundle, COILS, CONTACT, contactEnd, MOTOR_PLUG, motorEnd, PAIR, rounded, SOCKETS, type Bundle, type End } from '#lib/hardware'
 import type { Vec } from './bolts.ts'
 import { BOARD_AT, FENCE, LIFT, PHONE, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
 import { CHARGER, CUBE, PLUG } from './mains.ts'
@@ -12,7 +12,12 @@ export interface Cable {
   r: number
   way: Vec[]
   ends: End[]
+  /** Fils sans gaine, d'une fiche à l'autre ; absent : un câble gainé, qui suit `way`. */
+  wires?: Bundle
 }
+/** Rayon des virages, quand il y a la place. */
+export const BEND = 20
+type Plain = Omit<Cable, 'wires'>
 
 // ---- côté carte : vue de derrière, donc x retourné ; fiches enfoncées vers l'avant ----
 const [PIN_Z, PLUG_Z, GRIP_Z] = [BOARD_AT.z - 11.2, BOARD_AT.z - 7.25, BOARD_AT.z - 26]
@@ -29,40 +34,45 @@ const boardPair = (x0: number, signal: number, ground: number): End => {
   return { matters: PAIR, pins: [[-x0, s, PIN_Z], [-x0, g, PIN_Z]], out: OUT, grip: [-x0, g, GRIP_Z], plug: { at: [-x0, g, PLUG_Z], size: [4, 7.4, 8.5] } }
 }
 const boardContact = (socket: 'X' | 'Y' | 'Z') => boardPair(SOCKETS.contacts[socket], SOCKETS.contacts.signal, SOCKETS.contacts.ground)
-/** De la hauteur `y`, sous la niche, à la fiche : par la fente, puis devant les composants. */
-const rise = ({ grip: [x, y, z] }: End, from: number, depth = BACK): Vec[] => [...(depth === SLOT ? [] : [[x, from, depth] as Vec]), [x, from, SLOT], [x, -240, SLOT], [x, -228, z], [x, y, z]]
+/** De la hauteur `y`, sous la niche, à la fiche : par la fente, puis devant les composants. `side` : le côté d'où il vient ; `reach` : de combien il quitte sa ligne avant sa colonne. */
+const rise = ({ grip: [x, y, z] }: End, from: number, side: 1 | -1, depth = BACK, reach = 26): Vec[] => [...(depth === SLOT ? [[x, from, SLOT] as Vec] : [[x + side * reach, from, depth], [x, from + 14, SLOT]] as Vec[]), [x, -240, SLOT], [x, -228, z], [x, y, z]]
 
 // ---- côté machine ----
-const liftMotor = (): Cable => {
+const liftMotor = (): Plain => {
   const [a, b] = [motorEnd([0, LIFT.motor - MOTOR_PLUG.down, LIFT.z - MOTOR_PLUG.face], [0, 0, -1], [1, 0, 0], [13.6, 4, 5]), boardMotor('Z')]
   const y = a.grip[1]
-  return { from: 'Moteur de la hauteur', socket: 'Z-Motor', r: 2.5, ends: [a, b], way: [a.grip, [LIFT_WIRES.motor, y, -130], [LIFT_WIRES.motor, y, -165], [6, y, -195], [6, y, SLOT], [6, -290, SLOT], ...rise(b, -290, SLOT)] }
+  return { from: 'Moteur de la hauteur', socket: 'Z-Motor', r: 2.5, ends: [a, b], way: [[LIFT_WIRES.motor, y, -165], ...rise(b, y, 1, SLOT)] }
 }
-const liftContact = (): Cable => {
+const liftContact = (): Plain => {
   const base = LIFT.home - 224 - SWITCH.high
   const [a, b] = [contactEnd([LIFT_SWITCH[0] - CONTACT.edge, base + CONTACT.plug, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4]), boardContact('Z')]
   const [, y, z] = a.grip
-  return { from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b], way: [a.grip, [-112, y, z], [-112, -304, z], [-112, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -168], [-6, -304, -225], [-6, -304, SLOT], ...rise(b, -304, SLOT)] }
+  return { from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b], way: [[-112, y, z], [-112, -304, z], [-112, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -168], [b.grip[0], -304, -225], ...rise(b, -304, 1, SLOT)] }
 }
-const fenceMotor = (k: 1 | -1): Cable => {
+const fenceMotor = (k: 1 | -1): Plain => {
   const [a, b] = [motorEnd([k * (FENCE.x - MOTOR_PLUG.face), FENCE.y, FENCE.motor - MOTOR_PLUG.down], [-k, 0, 0], [0, k, 0], [5, 13.6, 4]), boardMotor(k > 0 ? 'X' : 'Y1')]
-  return { from: `Moteur de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: k > 0 ? 'X-Motor' : 'Y1', r: 2.5, ends: [a, b], way: [a.grip, [k * 236, FENCE.y, a.grip[2]], [k * 236, FENCE.y, BACK], [k * 236, -284, BACK], ...rise(b, -284)] }
+  return { from: `Moteur de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: k > 0 ? 'X-Motor' : 'Y1', r: 2.5, ends: [a, b], way: [[k * 236, FENCE.y, a.grip[2]], [k * 236, FENCE.y, BACK], [k * 236, -284, BACK], ...rise(b, -284, k)] }
 }
-const fenceContact = (k: 1 | -1): Cable => {
+const fenceContact = (k: 1 | -1): Plain => {
   const [a, b] = [contactEnd([k * (FENCE_SWITCH[0] - CONTACT.edge), FENCE_SWITCH[1], FENCE.bearing + CONTACT.plug], [-k, 0, 0], [0, 1, 0], [5, 8.4, 4.6]), boardContact(k > 0 ? 'X' : 'Y')]
-  const y = k > 0 ? -268 : -276
-  return { from: `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: `fin de course ${k > 0 ? 'X' : 'Y'}`, r: 1.4, ends: [a, b], way: [a.grip, [k * 226, a.grip[1], a.grip[2]], [k * 226, a.grip[1], BACK], [k * 226, y, BACK], ...rise(b, y)] }
+  const y = k > 0 ? -270 : -276
+  return { from: `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: `fin de course ${k > 0 ? 'X' : 'Y'}`, r: 1.4, ends: [a, b], way: [[k * 224.5, a.grip[1], a.grip[2]], [k * 224.5, a.grip[1] - 20, BACK], [k * 224.5, y, BACK], ...rise(b, y, k, BACK, k > 0 ? 7 : 26)] }
 }
 /** Rouleau du câble de la plaque de zéro, rangé devant, à gauche, dans le bandeau. */
 export const COIL = { at: [ZERO.coil[0], ZERO.coil[1], ZERO.z + 2] as Vec, radius: 26 }
-const probe = (): Cable => {
+/** Dans le trou du bandeau : les deux fils côte à côte, le noir vers le bord. `zero.ts` les continue. */
+export const PROBE_END: End = {
+  matters: PAIR, pins: [1, -1].map((k): Vec => [ZERO.exit[0] + k * 0.9, ZERO.exit[1], ZERO.z - 5]), out: OUT,
+  grip: [ZERO.exit[0], ZERO.exit[1], ZERO.z - 20], plug: { at: [0, 0, 0], size: [0, 0, 0] },
+}
+const probe = (): Plain => {
   const b = boardPair(SOCKETS.probe.x, SOCKETS.probe.signal, SOCKETS.probe.ground)
   const [x, y] = ZERO.exit
-  return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [[x, y, COIL.at[2]], [x, y, 146], [-256, -200, 110], [-256, -200, -200], [-256, -296, -215], [-240, -296, BACK], ...rise(b, -296)] }
+  return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [[x, y, 146], [-256, -200, 110], [-256, -200, -200], [-256, -296, -215], [-240, -296, BACK], ...rise(b, -296, -1)] }
 }
 /** Fiche ronde de l'alimentation : axe, et bout d'où sort le câble. */
 export const JACK = { x: -SOCKETS.power[0], z: BOARD_AT.z - 6.7, top: BOARD_AT.y - SOCKETS.power[1], length: 30, radius: 4.2 } as const
-const power = (): Cable => ({
+const power = (): Plain => ({
   from: 'Câble 20 V', socket: 'POWER', r: 2.2, ends: [],
   way: [[JACK.x, JACK.top - JACK.length, JACK.z], [JACK.x, -300, JACK.z], [42, -300, -264], [100, -300, -264], [100, -84, SLOT], [100, -84, CHARGER.z], [CHARGER.x - CHARGER.width / 2, -84, CHARGER.z]],
 })
@@ -86,4 +96,9 @@ export const phoneCord = (d: number): Vec[] => {
   ]
 }
 /** Câbles, de la machine à la carte. Aucun ne bouge. */
-export const CABLES: Cable[] = [liftMotor(), fenceMotor(1), fenceMotor(-1), liftContact(), fenceContact(1), fenceContact(-1), probe(), power()]
+export const CABLES: Cable[] = [liftMotor(), fenceMotor(1), fenceMotor(-1), liftContact(), fenceContact(1), fenceContact(-1), probe(), power()].map((c) => {
+  const [a, b] = c.ends.length === 1 ? [PROBE_END, c.ends[0]] : c.ends
+  return a ? { ...c, wires: bundle(a, b, c.way, c.r, BEND) } : c
+})
+/** Milieu d'un câble, virages compris. */
+export const centreOf = (c: Cable): Vec[] => c.wires?.centre ?? rounded(c.way, BEND)

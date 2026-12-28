@@ -10,8 +10,9 @@ kinematics:
 
 stepping:
   engine: I2S_STATIC
-  # les vis retiennent seules : les moteurs se reposent 2 s apres chaque reglage, et chauffent moins
-  idle_ms: 2000
+  # 255 : les moteurs restent alimentes et tiennent leur position pendant la coupe.
+  # Sans courant, la vis ne retient le chariot qu'avec peu de marge, et l'affleureuse vibre.
+  idle_ms: 255
   pulse_us: 4
   dir_delay_us: 1
   disable_delay_us: 0

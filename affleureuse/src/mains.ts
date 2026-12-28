@@ -58,6 +58,31 @@ export const createStop = (M: Matters): THREE.Group => {
   return g
 }
 
+/** Serflex serré, à plat dans y = 0 : `half` : demi-largeur tenue ; de z = `front` à `back`. Tête devant, sur le côté, le bout coupé qui dépasse. */
+const tie = (M: Matters, half: number, front: number, back: number): THREE.Group => {
+  const { g, add } = kit()
+  const [wide, thick] = [4.6, 1.1]
+  // contour vu de dessus (x, z) : coins ronds devant, vifs derrière, contre le bois
+  const loop = (e: number, r: number): [number, number][] => {
+    const [w, a, b] = [half + e, front - e, back + e]
+    const round = (cx: number, from: number) => Array.from({ length: 7 }, (_, i): [number, number] => [cx + r * Math.cos(from + (i * Math.PI) / 12), a + r + r * Math.sin(from + (i * Math.PI) / 12)])
+    return [[-w, b], ...round(-w + r, Math.PI), ...round(w - r, 1.5 * Math.PI), [w, b]]
+  }
+  const s = new THREE.Shape(loop(thick, 3).map(([x, z]) => new THREE.Vector2(x, z)))
+  s.holes = [new THREE.Path(loop(0, 1.9).map(([x, z]) => new THREE.Vector2(x, z)))]
+  // extrudé vers z, puis couché : z devient l'épaisseur, y la largeur du collier
+  add(new THREE.ExtrudeGeometry(s, { depth: wide, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, wide / 2, 0), M.black)
+  // tête : un cadre, et le cliquet au milieu
+  const [hx, hz] = [half - 9, front - thick]
+  for (const k of [-1, 1]) add(new THREE.BoxGeometry(7.5, 1.6, 5.2), M.black, hx, k * 3.1, hz - 2.6)
+  for (const k of [-1, 1]) add(new THREE.BoxGeometry(1.8, 6, 5.2), M.black, hx + k * 2.85, 0, hz - 2.6)
+  add(new THREE.BoxGeometry(2.2, 3.4, 3.4), M.black, hx - 0.9, 0, hz - 2)
+  // bout coupé ras, et les crans de la bande
+  add(new THREE.BoxGeometry(thick, wide, 8), M.black, hx + 1.2, 0, hz - 4)
+  for (let i = 0; i < 12; i++) add(new THREE.BoxGeometry(0.5, 3, 0.3), M.black, hx - 7 - i * 1.6, 0, hz - 0.1)
+  return g
+}
+
 /** Multiprise de trois, contre le fond de la niche (z = 0), prises vers -z ; x et y : ceux de la table. */
 export const createStrip = (M: Matters): THREE.Group => {
   const { g, add, rod } = kit()
@@ -78,11 +103,12 @@ export const createStrip = (M: Matters): THREE.Group => {
     for (const k of [-1, 1]) rod(2.6, 0.4, M.mark, x + k * 9.5, y, -(d - 17) - 0.2, 16)
     rod(2.4, 14, M.brushed, x, y + 10, -(d - 17) - 7, 16)
   }
-  // colliers, aux creux entre les prises
+  // serflex, aux creux entre les prises
   for (const y of [(outlets[0] + outlets[1]) / 2, (outlets[1] + outlets[2]) / 2]) {
-    add(new THREE.BoxGeometry(50, 4, 1.2), M.black, x, y, -d - 0.6)
-    for (const k of [-1, 1]) add(new THREE.BoxGeometry(1.2, 4, d + PLY + 1.6), M.black, x + k * 24, y, (PLY + 1.2 - d) / 2)
-    add(new THREE.BoxGeometry(50, 4, 1.2), M.black, x, y, PLY + 0.6)
+    tie(M, 23.4, -d - 0.1, PLY + 0.1).children.slice().forEach((o) => {
+      o.position.add(new THREE.Vector3(x, y, 0))
+      g.add(o)
+    })
   }
   fuse(g)
   return g

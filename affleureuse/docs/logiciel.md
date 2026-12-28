@@ -26,7 +26,7 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, écrou au-dessus**, le milieu au-dessus de la fraise, et la pince crocodile (fil bleu) sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
    `G21 G91 G38.2 Z50 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
    La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
-   Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince.
+   Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince. Dans la page **Simulation**, « Montrer comment marche la plaque » joue toute la scène.
 3. Retire la plaque et la pince crocodile.
 
 ## Zéro de la butée, une seule fois
@@ -53,7 +53,7 @@ Exemple : feuillure de 8 mm, fraise de 12, donc rayon 6. `X` = 8 − 6 = 2, et l
 
 **Limite :** pour une feuillure, `Z` ne dépasse pas **24** et la fraise **20 mm** de diamètre. L'ouverture de la butée est petite, pour bien tenir la planche.
 
-La page **Simulation** montre ces étapes dans l'ordre.
+La page **Simulation** a un bouton pour chaque mouvement, et refuse ceux qui feraient toucher la butée.
 
 **Desserre les molettes** avant de bouger la butée : sinon les moteurs forcent et perdent leur place. Refais alors `$H`.
 
@@ -62,7 +62,7 @@ FluidNC a des boutons à toi (macros) : gardes-y tes réglages les plus courants
 ## Changer de fraise
 
 1. Fraise arrêtée, retire l'anneau. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z55`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
-2. Tape sur l'arrêt d'urgence, puis **débranche la table du mur**. La vis retient la hauteur sans courant.
+2. Tape sur l'arrêt d'urgence, puis **débranche la table du mur**. Sans courant, la vis retient la hauteur, avec peu de marge : ne tire pas sur l'affleureuse.
 3. Change la fraise : clé de **13** sur l'axe, clé de **19** sur l'écrou. Enfonce **toute la queue** dans la pince, comme le demande la notice, et serre. Sans fraise, ne serre l'écrou qu'à la main.
 4. Rebranche, refais `$H` **butée toujours reculée**, **puis** remets l'anneau, et refais le zéro de la hauteur.
 

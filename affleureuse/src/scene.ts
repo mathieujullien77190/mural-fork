@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
-import { REST } from './calc/cycle.ts'
+import { REST } from './calc/moves.ts'
 import { dimensionsOf } from './dimensions.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
@@ -163,6 +163,10 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     showSizes: (on: boolean) => {
       sizes.visible = on
       if (on) look(new THREE.Vector3(0, -130, -60), 1150, new THREE.Vector3(0.7, 0.55, 1))
+      redraw()
+    },
+    light: (on: boolean) => {
+      machine.light(on)
       redraw()
     },
     /** Plaque sur l'anneau et pince sur la fraise ; plateau et bandeau cachés, pour voir les deux. */

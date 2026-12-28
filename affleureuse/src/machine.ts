@@ -1,15 +1,15 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, strands, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
+import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, plugBody, strand, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
-import { CABLES, JACK, phoneCord, routerCord } from './calc/cables.ts'
+import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
 import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
-import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP } from './calc/mains.ts'
+import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
 import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
 import { createRouter } from './router.ts'
-import { storedZero, usedZero, type ZeroPiece } from './zero.ts'
+import { storedZero, usedBlue, usedZero, type ZeroPiece } from './zero.ts'
 
 export interface Part {
   id: string
@@ -30,7 +30,7 @@ export const PARTS: Part[] = [
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide. En bas du dos, une languette percée de deux trous tient les câbles du moteur et du contact.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 200 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
-  { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids même sans courant. L’écrou à ressort supprime le jeu.' },
+  { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids sans courant, avec peu de marge ; le moteur, alimenté pendant la coupe, tient le reste. L’écrou à ressort supprime le jeu.' },
   { id: 'moteur-hauteur', label: 'Moteur', group: 'Hauteur de la fraise', info: 'NEMA 17 du lot de 5 déjà commandé pour la V1.' },
   { id: 'chariot', label: 'Chariot', group: 'Hauteur de la fraise', info: 'Monte et descend de 60 mm. Tout en haut, la pince dépasse de la table pour changer de fraise.' },
   { id: 'collier', label: 'Collier', group: 'Hauteur de la fraise', info: 'Quatre couches de 10 mm, enfilées sur les deux équerres qui les traversent : ce sont elles qui les alignent. Serrées par un boulon M6. Trou de 70 mm, ta mesure à peu près : essaie une couche avant de couper les autres.' },
@@ -50,6 +50,7 @@ export const PARTS: Part[] = [
   { id: 'arret', label: 'Arrêt d’urgence', group: 'Électronique', info: 'Devant, à droite, dans un logement : rien ne dépasse du plateau. Une tape sur le clapet rouge coupe tout : l’affleureuse et la carte. Après une coupure de courant, rien ne repart seul. La fraise tourne encore quelques secondes. Forme et place des vis estimées sur l’annonce.' },
   { id: 'multiprise', label: 'Multiprise et câbles 230 V', group: 'Électronique', info: 'Dans la niche : l’affleureuse, le chargeur de la carte et celui du téléphone s’y branchent. Un seul câble va au mur, celui de l’arrêt d’urgence. Que des fiches, aucun fil à nu.' },
   { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : vissé sur la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, la pince ne tient rien : c’est normal. Le bouton « Zéro en place » les montre en service, plateau caché : plaque sur l’anneau, pince sur la queue de la fraise.' },
+  { id: 'enrouleur', label: 'Enrouleur de la rallonge', group: 'Électronique', info: 'Trois disques de contreplaqué collés sur la face arrière. Le câble du mur s’enroule autour, la joue le retient. Déroule-le entièrement avant de te servir de la table.' },
   { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Fermés pour les autres : leur petite fiche passe par le trou, et rien n’en sort tout seul.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
   { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Tous fixes, sauf l’USB du téléphone, qui suit la butée.' },
@@ -344,10 +345,10 @@ export const createMachine = (take: TakeModule) => {
   // ---- câbles : fils de couleur sans gaine, comme vendus, et leurs fiches. Seul le 20 V a une gaine ----
   for (const c of CABLES) {
     const o = new THREE.Group()
-    const colours = c.ends[0]?.matters
-    if (colours) strands(c.way, colours.length, c.r).forEach((s, i) => o.add(new THREE.Mesh(s, material(colours[i]))))
-    else o.add(new THREE.Mesh(tube(c.way, c.r), M.black))
-    for (const end of c.ends) o.add(wireEnd(end))
+    // le fil de zéro se dessine entier dans `zero.ts`, jusqu'à la plaque et à la pince
+    if (!c.wires) o.add(new THREE.Mesh(strand(centreOf(c), c.r, 12), M.black))
+    else if (c.socket !== 'Probe') for (const [i, w] of c.wires.wires.entries()) o.add(new THREE.Mesh(strand(w, c.wires.r), material(c.ends[0].matters[i])))
+    for (const end of c.ends) o.add(plugBody(end))
     if (c.socket === 'POWER') at(o, cyl(1, JACK.radius, JACK.length, M.black), JACK.x, JACK.top - JACK.length / 2, JACK.z)
     fuse(o)
     put(group, 'cables', `${c.from} → ${c.socket}`, o).userData.cable = c
@@ -357,21 +358,24 @@ export const createMachine = (take: TakeModule) => {
   const [stored, used] = [new THREE.Group(), new THREE.Group()]
   group.add(stored, used)
   used.visible = false
+  const riders: { object: THREE.Object3D; y: number; wire: boolean }[] = []
   const place = (home: THREE.Group, list: ZeroPiece[]) => {
-    for (const { label, object, at: spot, wire } of list) {
+    for (const { label, object, at: spot, wire, rides } of list) {
+      if (rides) riders.push({ object, y: spot[1], wire: Boolean(wire) })
       put(home, 'zero', label, object, ...spot)
       if (wire) object.userData.cable = 'zéro'
     }
   }
   place(stored, storedZero(M))
   let zeroing = false
+  let ridden = 0
 
   // ---- 230 V : de l'arrêt d'urgence à la multiprise ; et pieds ----
   put(group, 'arret', 'Interrupteur d’arrêt d’urgence', createStop(M), STOP_AT.x, STOP.y, STOP.z)
   put(group, 'multiprise', 'Multiprise de trois', createStrip(M), 0, 0, NICHE.back)
   put(group, 'multiprise', 'Chargeur USB-C de la carte', createCharger(M), CHARGER.x, CHARGER.y, CHARGER.z)
   put(group, 'multiprise', 'Chargeur du téléphone', createCube(M), CUBE.x, CUBE.y, CUBE.z)
-  const phoneWire = put(group, 'cables', 'Câble USB du téléphone', new THREE.Mesh(tube(phoneCord(0), 2, 6), M.black))
+  const phoneWire = put(group, 'cables', 'Câble USB du téléphone', new THREE.Mesh(tube(phoneCord(0), 2, 12), M.black))
   phoneWire.userData.cable = 'téléphone'
   put(fence, 'telephone', 'Fiche USB du téléphone', box(20, 7, 11, M.black), PHONE.length / 2 + 10.4, PHONE_AT.y + PHONE.felt + PHONE.thick / 2, PHONE_AT.z)
   let phoneAt = 0
@@ -379,6 +383,10 @@ export const createMachine = (take: TakeModule) => {
   put(group, 'multiprise', 'Prise de l’arrêt d’urgence et fiche de la multiprise', createJoin(M), JOIN.x, JOIN.y, JOIN.middle)
   put(group, 'multiprise', 'Surplus du câble, enroulé', createSlack(M), ...SLACK.at)
   for (const c of MAINS) put(group, 'multiprise', c.label, new THREE.Mesh(tube(c.way, c.r), /multiprise/.test(c.label) ? M.white : M.black)).userData.cable = c
+  const joint = createJoin(M)
+  joint.rotation.y = Math.PI / 2
+  put(group, 'multiprise', 'Fiche du câble du mur et prise de la rallonge', joint, (EXTENSION.start + EXTENSION.end) / 2, EXTENSION.y, EXTENSION.z)
+  put(group, 'multiprise', 'Rallonge vers le mur, 230 V', new THREE.Mesh(strand(extension(), EXTENSION.r, 12), M.black)).userData.cable = 'rallonge'
   for (const x of [-1, 1]) for (const z of FEET.z) put(group, 'pieds', 'Pied réglable M8', createFoot(M), x * FEET.x, BENCH, z)
 
   // ---- vis ----
@@ -427,11 +435,34 @@ export const createMachine = (take: TakeModule) => {
 
   /** En place seulement fraise au ras et butée assez loin : ailleurs, la plaque serait sur leur chemin. */
   const showZero = (height: number, distance: number) => {
-    const on = zeroing && height === 0 && distance >= 45
+    const on = zeroing && height <= 0 && distance >= 45
+    if (on && height !== ridden) {
+      ridden = height
+      for (const { object, y, wire } of riders) {
+        if (!wire) object.position.y = y + height
+        else if (object instanceof THREE.Mesh) {
+          object.geometry.dispose()
+          object.geometry = usedBlue(height)
+        }
+      }
+    }
     if (on === used.visible) return
     used.visible = on
     stored.visible = !on
     refresh()
+  }
+  const glow = new THREE.MeshStandardMaterial({ color: 0x2fd05a, emissive: 0x1fae45, emissiveIntensity: 0.7, roughness: 0.5 })
+  const lit = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
+  /** Le courant passe : plaque, pince et fils en vert. */
+  const light = (on: boolean) => {
+    for (const [mesh, own] of lit) mesh.material = own
+    lit.clear()
+    if (!on) return
+    used.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return
+      lit.set(o, o.material)
+      o.material = Array.isArray(o.material) ? o.material.map(() => glow) : glow
+    })
   }
   const zero = (on: boolean) => {
     zeroing = on
@@ -450,7 +481,7 @@ export const createMachine = (take: TakeModule) => {
     if (distance !== phoneAt) {
       phoneAt = distance
       phoneWire.geometry.dispose()
-      phoneWire.geometry = tube(phoneCord(distance), 2, 6)
+      phoneWire.geometry = tube(phoneCord(distance), 2, 12)
     }
     if (open !== height > LIFT.work) {
       open = !open
@@ -488,6 +519,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, bounds, move, zero, used, spin, setBit, locate, meshesOf, hide }
+  return { group, bounds, move, zero, light, used, spin, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

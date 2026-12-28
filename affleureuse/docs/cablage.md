@@ -15,6 +15,8 @@ Mur → arrêt d’urgence → multiprise → affleureuse, chargeur de la carte 
 | Multiprise, en bas | L'affleureuse |
 
 - **Que des fiches** : n'ouvre rien, ne coupe et ne rallonge aucun de ces câbles.
+- **La rallonge** se branche dans la fiche de l'arrêt d'urgence, **dans le caisson**, posée sur deux crochets. Elle sort par l'encoche sous le dos et s'enroule autour du rond, derrière, à droite quand tu regardes le dos. **Déroule-la entièrement avant de te servir de la table** : un câble enroulé chauffe.
+- **La multiprise** est bloquée par deux serflex de 300 mm, qui traversent le fond de la niche.
 - L'aspirateur se branche **ailleurs** : trop puissant pour rester avec le reste.
 - La niche s'ouvre sans outil : **débranche du mur avant**, chaque fois, et aspire la poussière dedans de temps en temps.
 - Les câbles 230 V courent le long du côté droit et du dos, dans leurs crochets, **loin de la fraise et des vis**. N'en laisse aucun pendre au milieu.
@@ -64,12 +66,12 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
   | Fil | Un bout | L'autre bout |
   |---|---|---|
   | Noir | Vissé sur la **plaque**, avec une cosse | Broche `G` de la prise **Probe** |
-  | Bleu | Vissé dans la **pince crocodile** | Broche `S` de la prise **Probe** |
+  | Bleu | Serré dans la **pince crocodile** | Broche `S` de la prise **Probe** |
 
   La pince ne se branche que pendant le réglage, sur la queue de la fraise. Le reste du temps, elle est rangée au milieu du rouleau. Quand la fraise monte et touche la plaque, le courant passe : la carte sait que la pointe est au ras de la table, et s'arrête.
 - Les câbles du moteur et du contact de la **hauteur** passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
 - Deux crochets fermés, collés **sous la niche**, tiennent tous les câbles de la carte.
-- Le câble de zéro reste enroulé **devant, à gauche**, sa pince au milieu, la plaque à côté : les deux sont creusés dans le bandeau et ne dépassent presque pas. Sors la plaque par l'encoche du bas, et déroule.
+- Le câble de zéro reste enroulé **devant, à gauche**, sa pince au milieu, la plaque à côté, dans deux creux du bandeau. Le fil noir passe de l'un à l'autre **dans une rainure du bois**, puis zigzague sur la plaque : aucun fil n'en croise un autre. Un bout de ruban adhésif le tient sur la plaque. Sors la plaque par l'encoche du bas, et déroule.
 - **Câble du téléphone** : il descend de la niche, longe le dos et sort par un trou de 14 mm dans le **côté droit, derrière le moteur**. Il passe ensuite sur le plateau, derrière la butée, jusqu'à la prise du téléphone. Laisse une boucle : il suit la butée sur 150 mm. Un nœud lâche ou un collier serré dessus, à l'intérieur, près du trou, l'empêche de tirer sur le chargeur.
 - Le câble de l'affleureuse bouge aussi, de 60 mm. Il passe à droite du module, dans un crochet sous la niche, puis monte dedans. Il ne traîne pas sur l'établi. Garde-le loin des vis.
 - Les câbles des moteurs et des contacts passent **derrière le module**, dans le caisson, et montent dans la niche par sa fente du dessous. Aucun ne sort de la table.

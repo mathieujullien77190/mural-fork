@@ -161,7 +161,7 @@ const opening = (d: number): Point[] => {
 }
 /** Tenons des crochets à câbles, dans la couche de dedans : le long des côtés (z), puis sur le dos (x, y). */
 const SIDE_HOOKS = [30, -60, -165]
-const DOS_TABS: Point[] = [[190, -292], [190, -323], [-5, -307]]
+const DOS_TABS: Point[] = [[190, -292], [190, -323], [-5, -307], [-108, -340], [-160, -340]]
 const NICHE_TABS: Tab[] = [[-30, 30, T], [130, 170, T]]
 const railHoles = (start: number, length: number) => Array.from({ length: Math.round((length - 2 * RAIL.end) / RAIL.pitch) + 1 }, (_, i) => start + RAIL.end + i * RAIL.pitch)
 export const LIFT_HOLES = railHoles(LIFT.rail.top - LIFT.rail.length, LIFT.rail.length)
@@ -173,7 +173,10 @@ export const FENCE_SWITCH: Point = [250, FENCE.y]
 /** Serrage du collier : hauteur (au milieu de sa deuxième couche) et profondeur du boulon. */
 export const CLAMP = { y: COLLAR + 1.5 * T, z: 54, half: 24 } as const
 /** Câble vers le mur, le seul qui sort : milieu de son encoche au bas du dos. Celui de l'affleureuse passe à côté, sur l'établi. */
-export const EXIT = 150
+/** Enrouleur rond, collé sur la face arrière, à droite vu de derrière : un noyau de deux disques, puis une joue plus large qui retient le câble. */
+export const REEL = { x: -180, y: -190, core: 30, cheek: 72, deep: 2 * T } as const
+/** Encoche sous le dos, par où la rallonge sort. */
+export const EXIT = -200
 export const CORD = { x: 112, radius: 4 } as const
 /** Boulon de blocage de la butée (z, y), et vis du protecteur (x, y). */
 export const LOCK: Point = [-62, -145]
@@ -190,8 +193,8 @@ export const PHONE_HOLE = { z: -312, y: -55, radius: 7 } as const
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
-/** Logements devant, à gauche, creusés dans la couche de dehors du bandeau : la plaque de zéro, et son câble enroulé avec sa pince. `exit` : trou du câble. */
-export const ZERO = { plate: [-125, -74, 80], thick: 3, screw: [-156, -60], coil: [-215, -74, 29], exit: [-241, -74, 6], z: CASE.front - T } as const
+/** Logements devant, à gauche, creusés dans la couche de dehors du bandeau : la plaque de zéro, et son câble enroulé avec sa pince. `exit` : trou du câble ; `lane` : hauteur de la rainure entre les deux. */
+export const ZERO = { plate: [-125, -74, 80], thick: 3, screw: [-156, -60], coil: [-215, -74, 30], exit: [-241, -74, 6], lane: -100.9, z: CASE.front - T } as const
 /** Multiprise : milieu (x), haut, et hauteur de ses trois prises ; un collier passe à chaque creux. */
 export const STRIP = { x: 171, top: -55, bottom: -238, outlets: [-84, -127, -170], radius: 29, depth: 38 } as const
 export const STRIP_TIES: Point[] = [-105.5, -148.5].flatMap((y): Point[] => [[STRIP.x - 24, y], [STRIP.x + 24, y]])
@@ -206,10 +209,16 @@ const CORNER = 15
 const TOP: Point[] = ([[W, front], [-W, front], [-W, back], [W, back]] as Point[]).flatMap(([x, z], i) =>
   arc(CORNER, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2, 12).map(([u, v]): Point => [x - Math.sign(x) * CORNER + u, z - Math.sign(z) * CORNER + v]),
 )
-/** Logement de la plaque de zéro, avec un creux en bas pour la sortir du doigt. */
+/** Logements de la plaque de zéro et de son câble, d'un seul contour, avec un creux en bas pour sortir la plaque du doigt. */
 const platePocket = ((): Point[] => {
   const [x, y, w] = ZERO.plate
-  return comb(x - w / 2, y - w / 2, x + w / 2, y + w / 2, { bottom: [[x - 11, x + 11, 7]] })
+  const [cx, cy, r] = ZERO.coil
+  const left = x - w / 2
+  // une rainure relie les deux logements : le fil noir y passe à plat
+  const [low, high] = [-2.5, 2.5].map((d) => ZERO.lane + d)
+  const angle = (v: number) => Math.atan2(v - cy, Math.sqrt(r * r - (v - cy) ** 2))
+  const round = arc(r, angle(high), angle(low) + 2 * Math.PI, 60).map(([u, v]): Point => [cx + u, cy + v])
+  return [[left, high], ...round, [left, low], [left, y - w / 2], [x - 11, y - w / 2], [x - 11, y - w / 2 - 7], [x + 11, y - w / 2 - 7], [x + 11, y - w / 2], [x + w / 2, y - w / 2], [x + w / 2, y + w / 2], [left, y + w / 2]]
 })()
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
@@ -233,7 +242,7 @@ const fixed: Plate[] = [
   }))),
   ...doubled({ label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy' }, [...mirrored([[250, -40], [72, -45], [72, -105], [20, -45], [20, -105]]), [150, -40], [150, -105], [-250, -105], [250, -66]], [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }), // la plaque de zéro et le rouleau du câble : creusés dehors, le câble sort par derrière
-    round: k ? [[...ZERO.exit]] : [[...ZERO.coil]], slots: k ? [] : [platePocket], cuts: joints(k),
+    round: k ? [[...ZERO.exit]] : [], slots: k ? [] : [platePocket], cuts: joints(k),
   }))),
   ...doubled({ label: 'Traverse du bas', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[212, -330], [150, -330], [72, -330], [20, -330]]), [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, floor, INNER, -310, { left: [[-340, -320, D]], right: [[-340, -320, D]] }), round: [], slots: [], cuts: joints(k),
@@ -402,6 +411,10 @@ const sideHook = (z: number, join: boolean): Plate => ({
     [258, -264], [244, -264], [244, -254], [237, -254], [237, -271],
   ],
 })
+const reel: Plate[] = [0, 1, 2].map((i) => ({
+  label: i < 2 ? `Enrouleur, noyau, ${i ? 'milieu' : 'contre le dos'}` : 'Enrouleur, joue', part: 'enrouleur', group: 'fixe', plane: 'xy', from: -345 - (i + 1) * T, t: T,
+  outline: arc(i < 2 ? REEL.core : REEL.cheek, 0, 2 * Math.PI, 96).slice(0, -1).map(([u, v]): Point => [REEL.x + u, REEL.y + v]), round: [], slots: [],
+}))
 const hooks: Plate[] = [
   ...SIDE_HOOKS.map((z, i) => sideHook(z, i === 2)),
   // à gauche : le câble de la plaque de zéro
@@ -415,13 +428,15 @@ const hooks: Plate[] = [
   // sur le dos : le câble du mur, celui de la multiprise, et son rouleau
   { label: 'Crochet ouvert, dos, haut', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[-335, -292], [-304, -292], [-304, -272], [-311, -272], [-311, -282], [-335, -282]], round: [], slots: [] },
   { label: 'Crochet ouvert, dos, bas', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[-335, -323], [-298, -323], [-298, -304], [-305, -304], [-305, -313], [-335, -313]], round: [], slots: [] },
+  // dans le caisson : la prise de la rallonge est posée dessus
+  ...[-108, -160].map((x, i): Plate => ({ label: `Crochet ouvert, prise de la rallonge, ${i ? 'droite' : 'gauche'}`, part: 'crochets', group: 'fixe', plane: 'zy', from: x, t: PLY, outline: [[-335, -340], [-255, -340], [-255, -308], [-265, -308], [-265, -330], [-335, -330]], round: [], slots: [] })),
   { label: 'Crochet ouvert, rouleau', part: 'crochets', group: 'fixe', plane: 'zy', from: -5, t: PLY, outline: [[-335, -307], [-299, -307], [-299, -289], [-306, -289], [-306, -297], [-335, -297]], round: [], slots: [] },
 ]
 
 /** Pièces qui vont par deux, de chaque côté. */
 const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.label.replace('droit', 'gauche')]), [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], ...footBlocks.map((p): [Plate, string] => [p, p.label.replace('droite', 'gauche')]), [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [pad, 'Cale de blocage, gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]
 DOWELS.push(...DOWELS.filter((d) => d.plane === 'zy').map((d) => ({ ...d, from: -d.from - D })))
-export const PLATES: Plate[] = [...fixed, ...hooks, ...carriage, ...fence, ...pairs.flatMap(([p, left]) => {
+export const PLATES: Plate[] = [...fixed, ...reel, ...hooks, ...carriage, ...fence, ...pairs.flatMap(([p, left]) => {
   const other = flip(p, left)
   // à droite seulement : le tenon du support de l'arrêt d'urgence, et le câble du téléphone
   if (side.includes(p)) {

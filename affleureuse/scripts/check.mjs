@@ -6,14 +6,16 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
 const { readModules, takeFrom } = await import('#lib/cad/read')
-const { CABLES, phoneCord, routerCord } = await import('../src/calc/cables.ts')
+const { lengthOf, rounded } = await import('#lib/hardware')
+const { extension, EXTENSION } = await import('../src/calc/mains.ts')
+const { CABLES, centreOf, phoneCord, routerCord } = await import('../src/calc/cables.ts')
 const { dimensionsOf } = await import('../src/dimensions.ts')
 const { JOIN, MAINS, STOP } = await import('../src/calc/mains.ts')
 const { createMachine } = await import('../src/machine.ts')
 const { DOWEL, DOWELS, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BENCH, BLOCK, CASE, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
-const { buildCycle, poseAt } = await import('../src/calc/cycle.ts')
+const { CHANGE, clampPose, LESSON, lessonAt, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
 const { layOut, SHEET } = await import('../src/calc/sheets.ts')
@@ -172,7 +174,8 @@ const walk = (way) => way.flatMap((p, i) => {
   const n = Math.ceil(Math.hypot(...p.map((c, k) => c - a[k])) / 2)
   return Array.from({ length: n }, (_, k) => p.map((c, m) => a[m] + ((c - a[m]) * (k + 1)) / n))
 })
-const lines = [...CABLES, ...MAINS].map((c) => ({ ...c, label: c.from ?? c.label, pts: walk(c.way) }))
+const lines = [...CABLES, ...MAINS].map((c) => ({ ...c, label: c.from ?? c.label, pts: walk(c.from ? centreOf(c) : rounded(c.way, 14)) }))
+lines.push({ label: 'Rallonge, 230 V', r: EXTENSION.r, pts: walk(extension()) })
 /** Là où un câble 230 V entre dans sa prise ou sa fiche : ses 8 premiers et derniers millimètres. */
 const plugged = (c, n) => !c.from && (n < 8 || n > c.pts.length - 9)
 const wires = new Set()
@@ -188,7 +191,7 @@ for (const c of lines)
     }
   }
 // câble de l'affleureuse : suit le chariot, vérifié à chaque hauteur ; et loin de ceux de la carte
-const { CORD } = await import('../src/calc/plates.ts')
+const { CORD, REEL } = await import('../src/calc/plates.ts')
 for (const pose of POSES)
   for (const [n, [x, y, z]] of walk(routerCord(pose[0])).entries()) {
     const last = Math.hypot(...walk(routerCord(pose[0])).at(-1).map((c, k) => c - [x, y, z][k])) < 14
@@ -225,6 +228,47 @@ for (const pose of POSES) {
 lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => a.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)) && wires.add(`${a.label} | ${b.label}`)))
 check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, [...wires].slice(0, 10).join('\n      '))
 
+// fils sans gaine : d'un seul tenant, sans se toucher, virages larges
+{
+  const { STORED, usedWays, wholeWire } = await import('../src/zero.ts')
+  const each = CABLES.filter((c) => c.wires && c.socket !== 'Probe').flatMap((c) => c.wires.wires.map((pts, i) => ({ label: `${c.from}, fil ${i + 1}`, r: c.wires.r, pts, ends: [c.ends[0].pins[i], c.ends[1].pins[i]] })))
+  const probe = CABLES.find((c) => c.socket === 'Probe')
+  const pair = (way, bends, name) => [0, 1].map((k) => ({ label: `Zéro ${name}, fil ${k ? 'noir' : 'bleu'}`, r: probe.wires.r, pts: wholeWire(k, k ? way.black : way.blue, bends[k]), ends: [probe.ends[0].pins[k]], small: true }))
+  const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+  const [touch, tight] = [new Set(), new Set()]
+  for (const set of [[...each, ...pair(STORED, [4, 6], 'rangé')], ...[0, LIFT.home].map((h) => [...each, ...pair(usedWays(h), [14, 12], 'en place')])]) {
+    const fine = set.map((w) => ({ ...w, pts: walk(w.pts), box: new THREE.Box3().setFromPoints(w.pts.map((p) => new THREE.Vector3(...p))) }))
+    fine.forEach((a, i) => fine.slice(i + 1).forEach((b) => {
+      if (!a.box.clone().expandByScalar(3).intersectsBox(b.box)) return
+      let least = [Infinity]
+      for (const p of a.pts) for (const q of b.pts) { const d = apart(p, q); if (d < least[0]) least = [d, p] }
+      if (least[0] < (a.r + b.r) * 0.97) touch.add(`${a.label} | ${b.label} : ${least[0].toFixed(2)} en ${least[1].map(Math.round)}`)
+    }))
+    for (const w of set) {
+      if (!w.ends.every((e) => w.pts.some((p) => apart(p, e) < 0.05))) tight.add(`${w.label} : n’arrive pas à sa broche`)
+      // un fil sur lui-même, et son rayon de virage
+      const q = walk(w.pts)
+      q.forEach((p, i) => { for (let k = i + 8; k < q.length; k++) if (apart(p, q[k]) < 2 * w.r * 0.97) touch.add(`${w.label} sur lui-même en ${p.map(Math.round)}`) })
+      for (let i = 1; i < w.pts.length - 1; i++) {
+        const [a, b, c] = [w.pts[i - 1], w.pts[i], w.pts[i + 1]].map((p) => new THREE.Vector3(...p))
+        const [u, t] = [b.clone().sub(a), c.clone().sub(b)]
+        const turn = u.angleTo(t)
+        const radius = (u.length() + t.length()) / 2 / turn
+        if (turn > 0.05 && radius < (w.small || w.r < 0.75 ? 2.5 : 5)) tight.add(`${w.label} : rayon ${radius.toFixed(1)} en ${b.toArray().map(Math.round)}`)
+      }
+    }
+  }
+  check('fils : aucun ne se chevauche', !touch.size, [...touch].slice(0, 12).join('\n      '))
+  check('fils : d’un seul tenant, sans virage serré', !tight.size, [...tight].slice(0, 14).join('\n      '))
+  const [bs, bu, ks, ku] = [STORED.blue, usedWays(LIFT.home).blue, STORED.black, usedWays().black].map(lengthOf).map(Math.round)
+  check(`zéro : assez de fil rangé pour s’en servir (bleu ${bs} pour ${bu}, noir ${ks} pour ${ku})`, bs >= bu && ks >= ku)
+  const cord = lengthOf(extension())
+  check(`rallonge : ${Math.round(cord)} mm dessinés sur ${EXTENSION.length}`, cord < EXTENSION.length && cord > EXTENSION.length - 800)
+  const round = extension().filter((p) => p[2] < -346 && Math.hypot(p[0] - REEL.x, p[1] - REEL.y) < REEL.cheek)
+  check('rallonge : la joue de l’enrouleur la retient, le noyau est assez profond', round.length > 200 && round.every((p) => Math.hypot(p[0] - REEL.x, p[1] - REEL.y) - EXTENSION.r >= REEL.core && p[2] - EXTENSION.r > -345 - REEL.deep))
+  const self = extension()
+  check('rallonge : ne se croise pas', self.every((p, i) => self.slice(i + 14).every((q) => apart(p, q) > 2 * EXTENSION.r)))
+}
 // fiches : hors du bois, et chaque fil du côté machine part bien de la prise de son moteur ou de son contact
 const loose = new Set()
 for (const c of CABLES)
@@ -277,7 +321,7 @@ console.log(`      ${sizes.join(' ; ')}`)
   // du socle serré contre l'écrou, à la tige qui affleure l'écrou du dessus (rondelles de 1,6)
   const [least, most] = [FEET.base + 6 + 6 + 1.6, FEET.total - 2 * PLY - 2 * 1.6 - 6.5]
   check('pieds : réglage possible avec leur tige', least <= FEET.least && FEET.most <= most && FEET.rise >= FEET.least && FEET.rise <= FEET.most, `${least} à ${most}`)
-  check('niche : rien ne dépasse du plateau, derrière', [...units.values()].every((u) => u.list.every((b) => b.min.z >= TABLE.back || u.group === 'butee')) && PLATES.every((p) => p.group === 'butee' || boxes.get(p).min.z >= TABLE.back))
+  check('niche : rien ne dépasse du plateau, derrière', [...units.values()].every((u) => u.list.every((b) => b.min.z >= TABLE.back || u.group === 'butee')) && PLATES.every((p) => p.group === 'butee' || p.part === 'enrouleur' || boxes.get(p).min.z >= TABLE.back))
   check('arrêt d’urgence : en retrait du bord du plateau, à moins de 10 mm', [...units.values()].filter((u) => u.id === 'arret').every((u) => { const z = Math.max(...u.list.map((b) => b.max.z)) + 0.3; return z <= TABLE.front && z > TABLE.front - 10 }))
   for (const c of MAINS) {
     const used = c.way.reduce((n, p, i) => n + (i ? Math.hypot(...p.map((v, k) => v - c.way[i - 1][k])) : 0), 0) + c.coiled
@@ -290,11 +334,11 @@ console.log(`      ${sizes.join(' ; ')}`)
   const hooks = PLATES.filter((p) => p.part === 'crochets')
   // le rouleau est posé sur le sien : son câble n'y passe pas
   const held = hooks.map((p) => ways.filter((w) => w.pts.some((q) => boxes.get(p).containsPoint(v.set(...q)))).map((w) => w.label))
-  check(`${hooks.length} crochets : chacun tient un câble`, held.every((h, i) => h.length || /rouleau/.test(hooks[i].label)), hooks.filter((_, i) => !held[i].length).map((p) => p.label).join(', '))
+  check(`${hooks.length} crochets : chacun tient un câble`, held.every((h, i) => h.length || /rouleau|rallonge/.test(hooks[i].label)), hooks.filter((_, i) => !held[i].length).map((p) => p.label).join(', '))
   check('module : la languette tient les câbles du moteur et du contact', ['Moteur de la hauteur', 'Contact de la hauteur'].every((n) => ways.find((w) => w.label === n).pts.some((q) => boxes.get(PLATES.find((p) => p.label === 'Dos du module')).containsPoint(v.set(...q)))))
   const big = /230 V|multiprise|affleureuse/
   check('crochets : fermés seulement là où la fiche passe', hooks.every((p, i) => !/fermé/.test(p.label) || !held[i].some((l) => big.test(l))), JSON.stringify(held))
-  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté)/.test(w.label))
+  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté)/.test(w.label))
   check('crochets : chaque long câble est tenu', !free.length, free.map((w) => w.label).join(', '))
 }
 // ---- plaque et pince de zéro, en place ----
@@ -342,13 +386,25 @@ check('rainure : bord proche à la bonne distance', near(s({ job: 'rainure', dis
 check('fraise sortie plus court : le chariot compense', near(s({ stick: 30 }).height, 6.5 + STICK - 30))
 check('réglages impossibles refusés', [{ height: 60 }, { distance: 200 }, { bit: 40 }, { bit: 26 }, { height: NaN }, { distance: -1 }, { bit: NaN }, { stick: NaN }, { distance: NaN }].every((o) => s(o).errors.length))
 check('butée : la fraise ne touche pas le bord de son ouverture', s({ height: 24 }).errors.length === 0 && s({ height: 25 }).errors.length > 0 && s({ height: 25, job: 'rainure', distance: 25 }).errors.length === 0)
-const cycle = buildCycle()
-const end = cycle.at(-1).start + cycle.at(-1).duration
-const path = Array.from({ length: 2000 }, (_, i) => poseAt(cycle, (i / 1999) * end))
-check('simulation : dans les courses, butée reculée avant de sortir la pince', path.every((p) => p.height >= LIFT.home && p.height <= LIFT.max && p.fence >= FENCE.min && p.fence <= FENCE.home && (p.height <= LIFT.work || p.fence >= FENCE.clear)))
 const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) => boxes.get(p).min.y))
-check('simulation : la fraise ne touche jamais le protecteur', path.every((p) => p.height < under - 2 || p.fence > 30 + 15), `dessous à ${under}`)
-check('simulation : rien ne bouge fraise en route, aucun saut', cycle.every((c, i) => (!c.spin || (c.from.height === c.to.height && c.from.fence === c.to.fence)) && (!i || (cycle[i - 1].to.height === c.from.height && cycle[i - 1].to.fence === c.from.fence))))
+{
+  // de partout vers partout, par pas de 5 et 10 mm : aucune position du trajet n'est interdite
+  const all = []
+  for (let height = LIFT.home; height <= LIFT.max; height += 6.1) for (let fence = FENCE.min; fence <= FENCE.home; fence += 12) all.push(clampPose({ height, fence }))
+  const free = all.filter((p) => !refusal(p))
+  const bad = new Set()
+  for (const from of free) for (const to of free) {
+    let now = from
+    for (const goal of route(from, to)) for (let i = 0; i < 400 && (now.height !== goal.height || now.fence !== goal.fence); i++) {
+      now = step(now, goal, 0.1)
+      if (refusal(now)) bad.add(`${JSON.stringify(from)} vers ${JSON.stringify(to)}`)
+    }
+    if (now.height !== to.height || now.fence !== to.fence) bad.add(`n’arrive pas : ${JSON.stringify(to)}`)
+  }
+  check('simulation : aucun bouton ne fait toucher la butée', !bad.size && !refusal(REST) && !refusal(CHANGE), [...bad].slice(0, 4).join(' ; '))
+  check('simulation : la fraise ne touche jamais le protecteur', all.every((p) => refusal(p) || p.height < under - 2 || p.fence > 30 + 15), `dessous à ${under}`)
+  check('simulation : la leçon du zéro se suit, et le courant ne passe qu’au contact', LESSON.every((l, i) => (!i || LESSON[i - 1].to === l.from) && l.live === (l.placed && l.from === 0 && l.to === 0) && l.from <= 0 && l.from >= LIFT.home) && lessonAt(0).index === 0 && lessonAt(1e3) === null)
+}
 check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 
 // ---- découpe ----

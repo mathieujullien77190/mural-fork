@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **379,41 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **291,76 €** |
+| **Total à payer**, lots complets | **398,67 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **292,30 €** |
 | Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
 L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, d'après le titre des annonces : seule la fiche des écrous anti-jeu a été lue en entier. **Clique sur une ligne** pour le détail.
@@ -145,9 +145,26 @@ Il faut : **M3 × 20 (22)**, **M3 × 30 (28)**, 54 écrous et 44 rondelles M3. C
 
 </details>
 
-## À voir plus tard
+<details>
+<summary class="buy"><b>Serflex de 300 mm (2)</b><span><a href="https://www.amazon.fr/dp/B0GSDJRNLF">GRIFEMA, 300 × 4,8 mm, lot de 100</a></span><span>6,19 €<small>utilisé : 0,12 €</small></span><span>31 déc.</span></summary>
 
-- **Une rallonge**, si le mur est loin : il ne reste que 30 cm environ du câble de l'arrêt d'urgence derrière la table. Une rallonge simple, avec terre, bien déroulée. Pas une deuxième multiprise.
+**Pourquoi :** ils bloquent la multiprise contre le fond de la niche. Le tour fait **196 mm** : ceux de 200 mm seraient trop courts.
+
+</details>
+
+<details>
+<summary class="buy"><b>Cosse à œil M3 (1)</b><span><a href="https://www.amazon.fr/dp/B074J8H7HP">Lumonic, à anneau, M3, lot de 25</a></span><span>6,29 €<small>utilisé : 0,25 €</small></span><span>8 janv.</span></summary>
+
+**Pourquoi :** elle relie le fil noir à la plaque de zéro, sous l'écrou. À sertir, pas de soudure. Prends bien un **anneau** : beaucoup d'annonces montrent une fourche.
+
+</details>
+
+<details>
+<summary class="buy"><b>Pince crocodile (1)</b><span><a href="https://www.amazon.fr/dp/B0GYLV367N">Cobee, 35 mm, lot de 40</a></span><span>6,78 €<small>utilisé : 0,17 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** elle relie le fil bleu à la fraise. Métal nu : passe le fil dans son trou, puis serre ses pattes dessus à la pince. Un bout de ruban isolant bleu, et c'est fini.
+
+</details>
 
 ## À trouver en magasin de bricolage
 
@@ -158,11 +175,12 @@ Pas chiffré :
 - Vis M4 × 20 (8) avec 8 écrous, pour les paliers et l'arrêt d'urgence.
 - 4 écrous et 8 rondelles M8 pour les pieds : le lot n'a qu'un écrou par pied.
 - Pour le téléphone : un **petit chargeur USB** à lui (40 mm de large et 34 de haut au plus) et un **câble USB-C de 2 m**, si possible avec des fiches coudées. Pas une deuxième sortie du chargeur de la carte : en branchant le téléphone, beaucoup de chargeurs coupent un instant, et la carte perdrait sa position.
-- 2 colliers en plastique de 200 mm, pour tenir la multiprise. Les câbles, eux, ont leurs crochets en bois.
+- **Une rallonge de 3 m avec terre, 3 × 1,5 mm²**, une seule prise : le câble de l'arrêt d'urgence ne fait que 1 m, dont 83 cm restent dans la table. Elle s'enroule derrière. Pas une deuxième multiprise. Câble de 8,6 mm d'épaisseur au plus.
 - Boulons à collet carré M5 × 40 (2) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
 - Molettes : 2 en M5, 2 en M6. Un écrou frein M6.
 - 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 2 mm pour les cales de blocage et le support du téléphone.
-- Une petite plaque de métal bien plate, environ 80 × 80 mm, et une pince crocodile : c'est la plaque de zéro. Pour son fil : une **vis fraisée M3 × 10 (1)** et une **cosse à œil M3** à sertir.
+- Une petite plaque de métal bien plate, environ 80 × 80 mm : c'est la plaque de zéro. Pour son fil : une **vis fraisée M3 × 10 (1)**.
+- Le fil du zéro (1,5 m, bleu et noir) : rien à acheter. Le lot de contacts laisse **3 câbles de 1 m** en trop. Mets-en deux bout à bout avec **2 petits dominos ou manchons à sertir**.
 
 ## Toutes les vis
 

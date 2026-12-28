@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { PAIR, type Vec } from '#lib/hardware'
-import { fuse, material, strands, tube } from '#lib/three'
-import { COIL } from './calc/cables.ts'
+import { PAIR, rounded, type Vec } from '#lib/hardware'
+import { fuse, material, strand } from '#lib/three'
+import { CABLES, COIL, PROBE_END } from './calc/cables.ts'
 import { STICK } from './calc/layout.ts'
 import { ZERO } from './calc/plates.ts'
 
@@ -13,12 +13,16 @@ export interface ZeroPiece {
   object: THREE.Object3D
   at: Vec
   wire?: true
+  /** Suit la fraise. */
+  rides?: true
 }
 const [BLUE, BLACK] = PAIR
 const [, , SIZE] = ZERO.plate
-const WIRE = 0.7
 const labels = { plate: 'Plaque de zéro : fil noir, vissé dessus', clip: 'Pince crocodile : fil bleu, à pincer sur la queue de la fraise', black: 'Fil noir : de la carte (G) à la plaque', blue: 'Fil bleu : de la carte (S) à la pince' }
-const line = (way: Vec[], matter: string, bend = 6) => new THREE.Mesh(tube(way, WIRE, bend), material(matter))
+const PROBE = CABLES.find((c) => c.socket === 'Probe')!.wires!
+/** Un fil d'un seul tenant : de la carte au trou du bandeau, puis par `way`. `k` : 0 le bleu, 1 le noir. */
+export const wholeWire = (k: 0 | 1, way: Vec[], bend: number): Vec[] => [...[...PROBE.wires[k]].reverse(), ...rounded([PROBE_END.pins[k], ...way], bend, 3).slice(1)]
+const wire = (k: 0 | 1, way: Vec[], bend: number) => new THREE.Mesh(strand(wholeWire(k, way, bend), PROBE.r), material(PAIR[k]))
 
 /** Pince crocodile, pointe vers x, épaisse de 6 vers z ; `open` : écart de chaque mâchoire. */
 const crocodile = (M: Matters, open: number): THREE.Group => {
@@ -52,55 +56,72 @@ const lug = (M: Matters, nut: boolean): THREE.Group => {
   return g
 }
 
-export const storedZero = (M: Matters): ZeroPiece[] => {
+/** Chemins des deux fils après le trou du bandeau, rangés puis en place. */
+export const STORED = ((): { blue: Vec[]; black: Vec[] } => {
   const [x, y, z] = COIL.at
+  const [sx, sy] = ZERO.screw
+  const [hx, hy] = ZERO.exit
+  const on = ZERO.z + ZERO.thick + 0.9
+  // bleu : monte, puis quatre tours vers le milieu, jusqu'à la pince
+  const blue = Array.from({ length: 4 * 40 + 1 }, (_, i): Vec => {
+    const t = i / 40
+    const r = COIL.radius - 0.9 - 1.8 * t
+    return [x - r * Math.cos(2 * Math.PI * t), y + r * Math.sin(2 * Math.PI * t), z]
+  })
+  // noir : descend, suit le bord du logement, passe à plat dans la rainure, puis zigzague sur la plaque jusqu'à sa cosse
+  const black = Array.from({ length: 12 }, (_, i): Vec => {
+    const t = (Math.PI / 2) * (i / 11)
+    return [x - (COIL.radius + 0.9) * Math.cos(t), y - (COIL.radius + 0.9) * Math.sin(t), z]
+  })
+  const [near, far] = [-151, -90]
+  return {
+    blue: [[hx + 0.9, hy, z], ...blue.slice(3, -6), [x - 17.8, y, z + 0.8], [x - 11.5, y, ZERO.z + 3.5]],
+    black: [[hx - 0.9, hy, z], ...black.slice(2), [-170, ZERO.lane, z], [-160, ZERO.lane, on], [far, -100, on], [far, -86, on], [near, -86, on], [near, -73, on], [far, -73, on], [far, sy, on], [sx + 24, sy, on], [sx + 15, sy, on + 1]],
+  }
+})()
+/** Milieu de la plaque en place, et sa cosse. */
+const CENTRE = 8
+const SCREW = [-31, CENTRE + 14] as const
+const CLIP = -STICK + 12
+/** `height` : hauteur de la fraise ; la pince la suit. */
+export const usedWays = (height = 0): { blue: Vec[]; black: Vec[] } => {
+  const [hx, hy] = ZERO.exit
+  const front = ZERO.z + 22
+  return {
+    black: [[hx - 0.9, hy, front], [-222, -40, front + 8], [-205, -28, 214], [-205, 14, 214], [-190, 1.2, 176], [-110, 1.2, 90], [-74, 2, SCREW[1] + 6], [-60, ZERO.thick + 2, SCREW[1]], [SCREW[0] - 15, ZERO.thick + 2, SCREW[1]]],
+    blue: [[hx + 0.9, hy, front], [-222, -112, front + 4], [-205, -146, front - 14], [-175, -146, 140], [-70, -70, 90], [0, CLIP + height - 3, 62], [0, CLIP + height - 3, 21]],
+  }
+}
+export const usedBlue = (height: number) => strand(wholeWire(0, usedWays(height).blue, 14), PROBE.r)
+
+export const storedZero = (M: Matters): ZeroPiece[] => {
+  const [x, y] = COIL.at
   const [sx, sy] = ZERO.screw
   const [px, py] = ZERO.plate
   const on = ZERO.z + ZERO.thick
-  // les deux fils côte à côte, en spirale vers le milieu, depuis leur trou ; le noir s'arrête à droite, le bleu fait un demi-tour de plus
-  const spiral = (k: number, turns: number): Vec[] => Array.from({ length: Math.round(turns * 40) + 1 }, (_, i) => {
-    const t = i / 40
-    const r = COIL.radius + WIRE - 2.9 * t - 1.45 * k
-    return [x - r * Math.cos(2 * Math.PI * t), y + r * Math.sin(2 * Math.PI * t), z]
-  })
-  const black = spiral(0, 2.5)
-  const blue = spiral(1, 3)
-  const over = ZERO.z + 11
   const terminal = lug(M, false)
-  terminal.rotation.z = Math.PI / 2
-  const [ex] = black[black.length - 1]
+  terminal.rotation.z = Math.PI
   return [
     { label: labels.plate, object: new THREE.Mesh(new THREE.BoxGeometry(SIZE - 0.4, SIZE - 0.4, ZERO.thick), M.brushed), at: [px, py, ZERO.z + ZERO.thick / 2 + 0.05] },
     { label: 'Cosse du fil noir', object: terminal, at: [sx, sy, on + 0.05] },
-    { label: labels.clip, object: crocodile(M, 0), at: [x - 1.5, y, ZERO.z + 0.5] },
-    { label: labels.blue, object: line([...blue, [x - 13.5, y, ZERO.z + 3.5]], BLUE, 0.3), at: [0, 0, 0], wire: true },
-    { label: labels.black, object: line(black, BLACK, 0.3), at: [0, 0, 0], wire: true },
-    { label: labels.black, object: line([[ex, y, z], [ex + 1.5, y, over], [-176, sy - 22, over], [sx - 3, sy - 26, over], [sx, sy - 22, on + 2.5], [sx, sy - 15, on + 1.9]], BLACK, 3), at: [0, 0, 0], wire: true },
+    { label: labels.clip, object: crocodile(M, 0), at: [x, y, ZERO.z + 0.5] },
+    { label: labels.blue, object: wire(0, STORED.blue, 4), at: [0, 0, 0], wire: true },
+    { label: labels.black, object: wire(1, STORED.black, 6), at: [0, 0, 0], wire: true },
   ]
 }
 
 /** En place : plaque sur l'anneau, face lisse dessous ; pince sur la queue de la fraise, sous la table. Fraise au ras, butée reculée. */
 export const usedZero = (M: Matters): ZeroPiece[] => {
-  const [hx, hy] = ZERO.exit
-  const front = ZERO.z + 16
-  const split: Vec = [hx + 6, hy, front]
-  const centre = 8
-  const [sx, sz] = [-31, centre + 14]
   const terminal = lug(M, true)
   terminal.rotation.x = -Math.PI / 2
   const clip = crocodile(M, 2.4)
   // pointe vers le fond, mâchoires de chaque côté de la queue
   clip.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0)))
-  const height = -STICK + 12
-  const pair = new THREE.Group()
-  strands([[hx, hy, ZERO.z - 14], [hx, hy, front - 4], split], 2, 1.4, 4).forEach((s, i) => pair.add(new THREE.Mesh(s, material(PAIR[i]))))
-  fuse(pair)
   return [
-    { label: labels.plate, object: new THREE.Mesh(new THREE.BoxGeometry(SIZE, ZERO.thick, SIZE), M.brushed), at: [0, ZERO.thick / 2 + 0.05, centre] },
-    { label: 'Cosse du fil noir', object: terminal, at: [sx, ZERO.thick + 0.1, sz] },
-    { label: labels.clip, object: clip, at: [0, height, 9] },
-    { label: 'Les deux fils, vers la carte', object: pair, at: [0, 0, 0], wire: true },
-    { label: labels.black, object: line([split, [-216, -40, front + 2], [-205, -30, 206], [-205, 1.5, 206], [-186, 1.5, 190], [-110, 1.5, 100], [-62, 2, sz + 4], [-46, ZERO.thick + 2, sz]], BLACK), at: [0, 0, 0], wire: true },
-    { label: labels.blue, object: line([split, [-222, -110, front], [-212, -138, front - 6], [-180, -140, 150], [-70, -60, 90], [0, height - 3, 50], [0, height - 3, 21]], BLUE), at: [0, 0, 0], wire: true },
+    { label: labels.plate, object: new THREE.Mesh(new THREE.BoxGeometry(SIZE, ZERO.thick, SIZE), M.brushed), at: [0, ZERO.thick / 2 + 0.05, CENTRE] },
+    { label: 'Cosse du fil noir', object: terminal, at: [SCREW[0], ZERO.thick + 0.1, SCREW[1]] },
+    { label: labels.clip, object: clip, at: [0, CLIP, 9], rides: true },
+    { label: labels.black, object: wire(1, usedWays().black, 12), at: [0, 0, 0], wire: true },
+    { label: labels.blue, object: wire(0, usedWays().blue, 14), at: [0, 0, 0], wire: true, rides: true },
   ]
 }
