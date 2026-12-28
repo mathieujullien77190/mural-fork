@@ -1,10 +1,11 @@
 # Robots dessinateurs
 
-Trois projets séparés, une page chacun, et un accueil (`index.html`) :
+Quatre projets séparés, une page chacun, et un accueil (`index.html`) :
 
 - `courroies/` : **V1**, robot pendu à deux courroies (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS DLC32) en contreplaqué de 3 mm. Pièces commandées. La découpe se fait dans le projet voisin `../cnc`.
 - `portique/` : **V2**, montant qui roule entre deux rails. À l'étude, rien n'est acheté ni essayé.
 - `affleureuse/` : table d'affleureuse à deux réglages motorisés. À l'étude, rien n'est acheté ni essayé.
+- `scie/` : châssis et rallonges pour une scie sur table Bosch GTS 10 J, sans électronique. À l'étude, rien n'est acheté ni essayé.
 - `lib/` : bibliothèque partagée.
 
 **Séparation** (`scripts/check-separation.mjs`) : un projet n'utilise jamais un fichier de l'autre. Ce qui sert à plusieurs va dans `lib/`, et s'utilise par une entrée `#lib/…` (déclarée dans `package.json`, `imports`), jamais par un chemin relatif. `lib/` ne connaît aucun projet. Un changement dans `lib/` les touche tous : tout contrôler.
@@ -13,7 +14,7 @@ Langue : français (interface, commentaires, docs), code en anglais. Commits : C
 
 ## Commandes
 
-`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies`, `check:portique` et `check:affleureuse`), `npm run build` : les trois derniers après tout changement. Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`). L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
+`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies`, `check:portique`, `check:affleureuse` et `check:scie`), `npm run build` : les trois derniers après tout changement. Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`). L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
 
 ## V1, `courroies/`
 
@@ -82,7 +83,7 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans SVG à l'échelle 1 |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
 | `src/calc/cycle.ts`, `sim.ts` | Page « Simulation » : étapes d'un travail, positions dans le temps |
-| `src/dimensions.ts` | Bouton « Dimensions » : cotes d'encombrement, mesurées sur le modèle |
+| `src/dimensions.ts` | Bouton « Dimensions » : cotes d'encombrement, mesurées sur le modèle ; dessin par `createDimensions` de `#lib/three` |
 | `src/machine.ts`, `scene.ts`, `main.ts` | Machine en 3D et fiches ; vue ; pages |
 | `firmware/config.yaml` | FluidNC : X la butée (deux moteurs), Z la hauteur ; doit suivre les cotes (`npm run check`) |
 
@@ -92,6 +93,21 @@ Les chemins de cette partie partent de `courroies/`.
 - Ordre pour changer de fraise : la butée recule (`FENCE.clear`), puis la fraise monte ; sinon elle touche le protecteur.
 - `scripts/check.mjs` cherche le bois traversé, vis comprises, dans toute la course.
 
+## Scie, `scie/`
+
+| Chemin | Rôle |
+|---|---|
+| `src/calc/layout.ts` | **Source des cotes** : bois et boulons, pour une hauteur et deux tailles de rallonge ; `SAW`, `SAW_BOXES` : la scie |
+| `src/calc/summary.ts` | Barres, coupes, quincaillerie, poids, flexion ; tableaux des pages (`<!-- barres -->`…) |
+| `src/machine.ts`, `scene.ts`, `main.ts` | Table en 3D et fiches ; vue ; pages. La vue se refait quand un curseur bouge |
+
+- Repère (mm) : x droite, y haut, z vers soi. Origine : la lame, au ras du plateau de la scie.
+- Scie de l'utilisateur : GTS 10 J, ancienne version, verte. Plateau et hauteur pris sur la fiche de la version récente, forme estimée : le dire dans les textes tant qu'il n'a pas mesuré.
+- Bois du commerce, boulons traversants et inserts, aucune vis à bois. Pas de moteur : choix de l'utilisateur.
+- Niveau : la scie est la référence, tout le reste se règle sur elle par des boulons M8 à trois écrous. Table de sortie 0,5 mm plus bas, exprès.
+- Ne jamais retirer les avertissements de sécurité (scie débranchée, couteau diviseur et protecteur, guide jamais refermé).
+- `scripts/check.mjs` cherche ce qui se traverse, écrous compris, sur toute la plage des curseurs (`LIMITS`).
+
 ## `lib/`
 
 | Entrée | Contenu |
@@ -99,6 +115,6 @@ Les chemins de cette partie partent de `courroies/`.
 | `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
 | `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte et ses prises, `SOCKETS`). Sans dépendance |
 | `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
-| `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `quality` (ombres et finesse, réduites sur téléphone : sinon Chrome y coupe la 3D), `fuse` (un objet par matière), `createHighlight` (pièce en orange par « Voir ») |
+| `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `quality` (ombres et finesse, réduites sur téléphone : sinon Chrome y coupe la 3D), `fuse` (un objet par matière), `createDimensions` (lignes de cote), `createHighlight` (pièce en orange par « Voir ») |
 | `#lib/cad` | Modules tirés de la CAO d'origine (`modules.glb`) ; `#lib/cad/read` : le même, hors navigateur |
 | `#lib/ui` | Lecteur, choix du dessin, survol et clic des pièces, nombres, Markdown, `watchTrouble` (erreur affichée sur la vue 3D) ; `base.css`, importé par la feuille de chaque projet |

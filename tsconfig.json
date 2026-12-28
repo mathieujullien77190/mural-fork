@@ -23,6 +23,7 @@
     "lib",
     "courroies/src",
     "portique/src",
-    "affleureuse/src"
+    "affleureuse/src",
+    "scie/src"
   ]
 }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Table pour la scie</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="home" href="../" title="Choisir un projet">← Projets</a>
+      <h1>Table pour la scie</h1>
+      <nav id="tabs" aria-label="Pages"></nav>
+    </header>
+    <main id="stage">
+      <div id="view"><p id="status" role="status">Chargement…</p></div>
+      <aside>
+        <div class="row" role="group" aria-label="Point de vue">
+          <button type="button" data-view="tout">Tout</button>
+          <button type="button" data-view="scie">Scie</button>
+          <button type="button" data-view="niveau">Niveau</button>
+          <button type="button" data-view="dessous">Dessous</button>
+          <button type="button" data-view="arriere">Arrière</button>
+        </div>
+        <div class="row">
+          <button type="button" id="sizes" aria-pressed="false">Dimensions</button>
+          <button type="button" id="board" aria-pressed="false">Planche de 60 × 120 cm</button>
+        </div>
+        <section aria-label="Tailles">
+          <label>Hauteur du plateau <output id="height-out"></output><input type="range" id="height" /></label>
+          <label>Rallonge de droite <output id="right-out"></output><input type="range" id="right" /></label>
+          <label>Table de sortie <output id="out-out"></output><input type="range" id="out" /></label>
+          <p class="hint">Les listes de bois et de boulons suivent.</p>
+        </section>
+        <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
+        <section id="hidden" hidden></section>
+        <div id="list"></div>
+      </aside>
+    </main>
+    <main id="doc" class="page" hidden><article id="doc-text"></article></main>
+    <div id="tip" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

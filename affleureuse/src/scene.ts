@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
-import { createHighlight, createStudio, quality } from '#lib/three'
+import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
 import { REST } from './calc/cycle.ts'
 import { TABLE } from './calc/layout.ts'
-import { createDimensions, dimensionsOf } from './dimensions.ts'
+import { dimensionsOf } from './dimensions.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
 export type View = 'tout' | 'fraise' | 'dessous' | 'cote' | 'arriere'

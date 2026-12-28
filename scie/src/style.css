@@ -1,0 +1,7 @@
+@import '../../lib/ui/base.css';
+:root { --accent: #8a3b2a; }
+article h2 { font-size: 19px; margin: 28px 0 8px; }
+aside .hint { margin: 0; }
+#card p { margin: 4px 0; }
+#status { position: absolute; inset: 0; margin: auto; height: 1.5em; text-align: center; color: var(--soft); }
+@media (max-width: 800px) { #stage { grid-template-columns: 1fr; grid-template-rows: 48dvh minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid var(--line); } }

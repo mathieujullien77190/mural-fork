@@ -18,12 +18,13 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/check-separation.mjs && npm run check:courroies && npm run check:portique && npm run check:affleureuse",
+    "check": "node scripts/check-separation.mjs && npm run check:courroies && npm run check:portique && npm run check:affleureuse && npm run check:scie",
     "wood": "node courroies/scripts/wood.mjs",
     "export-cnc": "node courroies/scripts/export-cnc.mjs",
     "check:courroies": "node courroies/scripts/check.mjs",
     "check:portique": "node portique/scripts/check.mjs",
-    "check:affleureuse": "node affleureuse/scripts/check.mjs"
+    "check:affleureuse": "node affleureuse/scripts/check.mjs",
+    "check:scie": "node scie/scripts/check.mjs"
   },
   "dependencies": {
     "marked": "^16.0.0",

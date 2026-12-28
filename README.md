@@ -1,6 +1,6 @@
 # Robots dessinateurs
 
-Trois projets séparés : deux robots qui dessinent au feutre sur un mur, et une table d'affleureuse. Chacun a sa page : vue 3D, simulation, achats, montage, câblage, logiciel.
+Quatre projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse et une grande table pour la scie. Chacun a sa page : vue 3D, achats, montage, et selon le projet simulation, câblage, logiciel.
 
 **En ligne : <https://mathieujullien77190.github.io/mural-fork/>**
 
@@ -9,12 +9,13 @@ Trois projets séparés : deux robots qui dessinent au feutre sur un mur, et une
 | [`courroies/`](courroies/) | **V1**, robot en bois pendu à deux courroies. C'est [Mural](https://github.com/nikivanov/mural) de Nik Ivanov, avec les pièces imprimées en 3D refaites en contreplaqué de 3 mm découpé au laser | Pièces commandées |
 | [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 176 × 177 cm dessinés avec des barres de 2 m, jusqu'à 266 × 244 cm sur un mur de 300 × 280 cm | À l'étude |
 | [`affleureuse/`](affleureuse/) | Table pour une affleureuse Metabo FM 500-6 : hauteur de fraise et butée réglées par moteur, en contreplaqué de 10 mm | À l'étude |
+| [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau par des écrous. Sans électronique | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh
 npm install
 npm run dev          # http://localhost:5174
-npm run check        # les trois projets, et leur séparation
+npm run check        # les quatre projets, et leur séparation
 npm run build        # types, puis le site dans dist/
 ```
 
@@ -70,6 +71,14 @@ Les grandes planches sont en deux couches collées, en morceaux aux joints déca
 **Rien n'a été construit ni essayé**, et les cotes de l'affleureuse sont estimées sur photo : mesure la tienne avant de découper.
 
 > **Sécurité.** Une fraise à 32 000 tours par minute blesse gravement. La carte ne commande jamais l'affleureuse (230 V) : il faut un arrêt d'urgence sur son alimentation **avant la première coupe**, et il n'est pas dans le modèle. Débranche avant de toucher à la fraise.
+
+## Table pour la scie : dans l'app
+
+Vue 3D avec trois curseurs (hauteur, rallonge de droite, table de sortie), achats, découpe, montage, mise à niveau et calculs. Les listes de bois et de boulons suivent les tailles choisies.
+
+**Rien n'a été construit ni essayé**, et les cotes de la scie viennent de la fiche d'une version plus récente : mesure la tienne avant de couper.
+
+> **Sécurité.** Débranche la scie avant de travailler dessus. Le couteau diviseur et le protecteur restent en place, et le guide ne se referme jamais vers l'arrière de la lame.
 
 ## Licence
 
