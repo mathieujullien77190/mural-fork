@@ -40,9 +40,11 @@ Les rails du guide sont fixés sous les panneaux : **ils suivent ces réglages**
 ## Verrouiller
 
 1. Serre le contre-écrou de chaque tige contre sa traverse, avec une clé plate.
-2. **Repasse la règle partout** : serrer fait parfois bouger un peu.
-3. Pousse doucement une grande planche : elle ne doit accrocher nulle part.
+2. Serre aussi l'écrou frein contre la rondelle, sur la poutre : la tige ne ballotte plus dans son trou. **Desserre-le d'un quart de tour avant de régler à nouveau.**
+3. Serre la **barre du rail**, restée libre jusque-là.
+4. **Repasse la règle partout** : serrer fait parfois bouger un peu.
+5. Pousse doucement une grande planche : elle ne doit accrocher nulle part.
 
 ## Quand recommencer
 
-Après un déménagement, au changement de saison, ou dès qu'une planche accroche. Le bois bouge avec l'humidité : c'est normal. **Desserre d'abord les contre-écrous**, règle, puis resserre.
+Après un déménagement, au changement de saison, ou dès qu'une planche accroche. Le bois bouge avec l'humidité : c'est normal. **Desserre d'abord les contre-écrous, les écrous frein et la barre du rail**, règle, puis resserre.

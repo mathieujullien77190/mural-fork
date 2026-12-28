@@ -54,6 +54,7 @@ const solids = (b) => {
 const bag = {}
 const say = (kind, text) => (bag[kind] ??= []).push(text)
 const range = ([a, b], n) => Array.from({ length: n }, (_, i) => Math.min(b, Math.max(a, Math.round((a + ((b - a) * i) / (n - 1)) / 10) * 10)))
+const { APART, LANES, PANEL_SCREW, panelScrews } = await import('../src/calc/panels.ts')
 const cases = [START]
 for (const height of range(LIMITS.height, 3)) for (const right of range(LIMITS.right, 13)) for (const out of range(LIMITS.out, 5)) cases.push({ height, right, out })
 for (const s of cases) {
@@ -178,6 +179,25 @@ for (const s of cases) {
     if (c.pts.some((p) => p[1] < l.floor + c.r)) say('câbles', `${c.from} dans le sol (${at})`)
     for (const d of lines) if (d !== c && c.pts.some((p) => d.pts.some((q) => Math.abs(p[0] - q[0]) < 6 && Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < c.r + d.r))) say('câbles', `${c.from} touche ${d.from} (${at})`)
   }
+  // plateaux : au moins deux vis par traverse, trois à la taille choisie ; aucune ne touche une tige, une vis du rail ni ne sort dessus
+  const held = panelScrews(l)
+  const near2 = [...parts.flat(), ...fenceParts(l).filter((p) => p.label === RAIL_SCREW)]
+  for (const t of l.pieces.filter((p) => /^Traverse/.test(p.name))) {
+    const mine = held.filter((v) => v.through === t)
+    if (mine.length < (s === START ? 3 : 2)) say('plateaux', `${t.mark} : ${mine.length} vis (${at})`)
+    const spots = mine.map((v) => v.from).sort((a, b) => a - b)
+    if (spots.some((v, i) => i && v - spots[i - 1] < APART)) say('plateaux', `${t.mark} : vis trop proches (${at})`)
+  }
+  for (const v of held) {
+    const [x, y, z] = v.at
+    const tube = (r, a, b) => ({ from: [x - r, a, z - r], to: [x + r, b, z + r] })
+    const [body, well] = [tube(PANEL_SCREW.size / 2, y, y + PANEL_SCREW.length), tube(PANEL_SCREW.well, v.through.from[1], y)]
+    if (body.to[1] > -3 || body.to[1] < -PANEL + 10) say('plateaux', `vis de mauvaise longueur (${at})`)
+    for (const o of near2) if (overlap(body, o) || overlap(well, o)) say('plateaux', `${v.through.mark} : vis contre ${o.what ?? o.label} (${at})`)
+    if ([0, 2].some((k) => well.from[k] < v.through.from[k] + 5 || well.to[k] > v.through.to[k] - 5)) say('plateaux', `${v.through.mark} : trou au bord (${at})`)
+    if (!l.pieces.some((p) => p.stock === 'panneau' && overlap(p, body))) say('plateaux', `${v.through.mark} : vis à côté du plateau (${at})`)
+    for (const [r, a, b] of LANES) for (const w of boxes) if (overlap(tube(r, v.through.from[1] - b, v.through.from[1] - a), w)) say('plateaux', `${v.through.mark} : ${w.name} gêne la visseuse (${at})`)
+  }
   const names = l.pieces.map((p) => p.mark).filter(Boolean)
   if (new Set(names).size !== names.length || names.length !== l.pieces.filter((p) => p.stock === 'chevron').length) say('repères', `repère en double ou absent (${at})`)
   // en bas, chaque poutre en largeur repose sur les trois en profondeur
@@ -213,6 +233,7 @@ check('poutres : à fleur des poteaux, sauf un vide là où un bout tombe contre
 check('câbles : aucun ne touche une pièce, une vis ni un autre câble, à toutes les tailles', bag.câbles ?? [])
 check('repères : un par chevron', bag.repères ?? [])
 check('réglages : la visseuse passe tout droit par-dessous', bag.visseuse ?? [])
+check('plateaux : vissés par-dessous, sans rien toucher ni sortir dessus, visseuse libre', bag.plateaux ?? [])
 check('niveau : deux points par traverse, panneaux à leur hauteur', bag.niveau ?? [])
 check('châssis : les poutres se portent, en bas et en haut', bag.appuis ?? [])
 check('coupes : chevrons de 3 m, une plaque de 1600 × 800 par panneau, rails dans une barre', bag.coupes ?? [])
@@ -487,6 +508,8 @@ const must = [
   ['decoupe.md', `${SAW.width} × ${SAW.depth} mm`],
   ['decoupe.md', `${SAW.height} mm`],
   ['montage.md', '**Les panneaux sont vissés.**'],
+  ['montage.md', `${PANEL_SCREW.size} × ${PANEL_SCREW.length}`],
+  ['decoupe.md', `**${2 * PANEL_SCREW.well} mm**, profond de **${TALL - PANEL_SCREW.grip} mm**`],
   ['gabarits.md', 'perce avant le montage'],
   ['achats.md', `${THIN} × ${TALL} mm`],
   ['niveau.md', '**par-dessous**'],

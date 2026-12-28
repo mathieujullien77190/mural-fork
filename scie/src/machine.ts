@@ -3,6 +3,7 @@ import type { TakeModule } from '#lib/cad'
 import { PULLEY } from '#lib/hardware'
 import { nb } from '#lib/ui'
 import { beltStrip, boardPrint, canvasTexture, driver, fuse, inkEdges, limitSwitch, material, outward, pulley, pulleyTurn, quality, RUBBER, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
+import { PANEL_SCREW, panelScrews, WELL_DEPTH } from './calc/panels.ts'
 import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, POCKET, RAIL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cables, jackAt } from './calc/cables.ts'
 import { BELT, fenceParts, IDLER_X, MOTOR_Y, motorX, outOf, railOf, SIDES, START_CUT, type FenceMaterial, type FencePart, type Side } from './calc/fence.ts'
@@ -20,7 +21,8 @@ export interface Part {
 }
 export const PARTS: Part[] = [
   { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Contreplaqué de ${PANEL} mm, une plaque de 1600 × 800 entière, derrière la lame. Pile au niveau de la scie, jamais plus haut : la planche buterait dessus. Elle vient contre la scie. Le guide d’angle de la scie ne peut pas dépasser dessus : elle n’a pas de rainures. Posée sur ses traverses : elle sera vissée, les vis ne sont pas encore dessinées.` },
-  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Contreplaqué de ${PANEL} mm, pile au ras de la scie. Posé sur ses traverses : il sera vissé, les vis ne sont pas encore dessinées.` },
+  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Contreplaqué de ${PANEL} mm, pile au ras de la scie. Posé sur ses traverses, et vissé par-dessous.` },
+  { id: 'vis-plateaux', label: 'Vis des plateaux', group: 'Rallonges', info: `Vis à bois de ${PANEL_SCREW.size} × ${PANEL_SCREW.length}, par-dessous, à travers les traverses : rien ne se voit dessus. La tête est au fond d’un trou de ${2 * PANEL_SCREW.well} mm, et la vis entre de ${PANEL_SCREW.bite} mm dans le contreplaqué de ${PANEL}. Jamais plus longue : elle sortirait dessus.` },
   { id: 'traverses', label: 'Traverses', group: 'Rallonges', info: 'Chevrons sur chant, sous les panneaux. Elles les gardent plats, et reposent sur les points de niveau. Celle de devant à droite et la « barre du rail », derrière, portent chacune un rail du guide : quand tu règles un panneau, son rail suit.' },
   { id: 'niveau', label: 'Réglages des rallonges', group: 'Rallonges', info: 'Une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé. Deux écrous bloqués l’un contre l’autre font la tête ; un écrou frein, au-dessus de la poutre, l’empêche de redescendre. Elle se visse dans un insert de la traverse : elle pousse et retient, 1,25 mm par tour. Le contre-écrou bloque.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur.` },
@@ -114,6 +116,8 @@ interface Pocket {
   axis: 0 | 1 | 2
   out: number
   depth: number
+  /** Celui d'un écrou, sauf indication. */
+  radius?: number
 }
 /** Boîte percée de logements, depuis son coin : faces trouées, parois et fonds. */
 const drilled = (size: number[], pockets: Pocket[]) => {
@@ -135,7 +139,7 @@ const drilled = (size: number[], pockets: Pocket[]) => {
       const n = place(0, 0, out)
       const shape = new THREE.Shape([[0, 0], [size[u], 0], [size[u], size[v]], [0, size[v]]].map(([a, b]) => new THREE.Vector2(a, b)))
       for (const p of pockets.filter((q) => q.axis === axis && q.out === out)) {
-        const ring = Array.from({ length: sides }, (_, i) => new THREE.Vector2(p.at[u] + POCKET.radius * Math.cos((i * 2 * Math.PI) / sides), p.at[v] + POCKET.radius * Math.sin((i * 2 * Math.PI) / sides)))
+        const ring = Array.from({ length: sides }, (_, i) => new THREE.Vector2(p.at[u] + (p.radius ?? POCKET.radius) * Math.cos((i * 2 * Math.PI) / sides), p.at[v] + (p.radius ?? POCKET.radius) * Math.sin((i * 2 * Math.PI) / sides)))
         shape.holes.push(new THREE.Path([...ring].reverse()))
         const floor = face - out * p.depth
         ring.forEach((a, i) => {
@@ -159,11 +163,11 @@ const drilled = (size: number[], pockets: Pocket[]) => {
 }
 /** Les logements creusés dans une pièce : dans la première qu'une tige traverse, puis dans la dernière. */
 const pocketsOf = (l: Layout, p: Piece): Pocket[] =>
-  l.bolts.filter((b) => b.sunk).flatMap((b) => {
+  [...panelScrews(l).filter((s) => s.through === p).map((s): Pocket => ({ at: [s.at[0], p.from[1], s.at[2]], axis: 1, out: -1, depth: WELL_DEPTH, radius: PANEL_SCREW.well })), ...l.bolts.filter((b) => b.sunk).flatMap((b) => {
     const axis = b.dir.findIndex((v) => v) as 0 | 1 | 2
     const face = (s: number) => b.at.map((v, k) => v + b.dir[k] * s) as P3
     return [{ of: b.through[0], at: face(-b.sunk), out: -b.dir[axis] }, { of: b.through[b.through.length - 1], at: face(b.grip + b.sunk), out: b.dir[axis] }].filter((q) => q.of === p).map(({ at, out }) => ({ at, axis, out, depth: b.sunk }))
-  })
+  })]
 /** Boîte extrudée le long de z, avec ses arêtes noires ; `grooves` : rainures de dessus. */
 const block = (from: P3, to: P3, m: THREE.Material, grooves: { at: number[]; width: number; depth: number } | null = null, pockets: Pocket[] = []) => {
   const [w, h, d] = to.map((v, i) => v - from[i])
@@ -381,6 +385,14 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       put(ids[b.use], `boulon-${i}`, name, g, g === top ? (moves === 'scie' ? saws : table[moves]) : b.use === 'Barre du rail' ? outTable : frame)
     }
     if (b.head === 'réglage') screws.push({ o, rest: o.quaternion.clone(), moves })
+  })
+  // ---- vis des plateaux : tête au fond de son trou, dans la traverse ----
+  panelScrews(l).forEach((s, i) => {
+    const o = new THREE.Group()
+    o.add(rod(PANEL_SCREW.size / 2, PANEL_SCREW.length, 0, M.steel, 10), rod(PANEL_SCREW.head, 3, -3, M.steel, 12))
+    fuse(o)
+    o.position.set(...s.at)
+    put('vis-plateaux', `vis-plateau-${i}`, `Vis à bois ${PANEL_SCREW.size} × ${PANEL_SCREW.length}, dans ${s.through.mark}`, o, s.through.name === 'Traverse de droite' ? sideTable : outTable)
   })
   l.posts.forEach((p, i) => {
     const o = new THREE.Group()

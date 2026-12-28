@@ -10,6 +10,7 @@ import assembly from '../docs/montage.md?raw'
 import levelling from '../docs/niveau.md?raw'
 import { layout, LIMITS, START, type Settings } from './calc/layout.ts'
 import { boltTable, cutTable, panelTable, summary, woodTable } from './calc/summary.ts'
+import { panelScrewTable } from './calc/panels.ts'
 import { jigTable, markTable, sheets, SLOT, SLOTS, templateSvg } from './calc/templates.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
 import config from '../firmware/config.yaml?raw'
@@ -164,7 +165,7 @@ const cutPlans = (set: keyof typeof CUTS) =>
     .join('')
 const fill = (text: string) => {
   const l = layout(settings)
-  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), 'gabarits-liste': () => jigTable(l), fente: slotPicker, guide: () => fenceTable(l), 'guide-pieces': () => fenceList(l), 'guide-kit': () => kitList(l), 'guide-plans': () => cutPlans('guide'), 'traineau-pieces': () => sledList(l), 'traineau-plans': () => cutPlans('traineau'), config: () => `\`\`\`yaml\n${config}\`\`\``, plan: () => `<div id="plans">${plans()}</div>` }
+  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), 'vis-plateaux': () => panelScrewTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), 'gabarits-liste': () => jigTable(l), fente: slotPicker, guide: () => fenceTable(l), 'guide-pieces': () => fenceList(l), 'guide-kit': () => kitList(l), 'guide-plans': () => cutPlans('guide'), 'traineau-pieces': () => sledList(l), 'traineau-plans': () => cutPlans('traineau'), config: () => `\`\`\`yaml\n${config}\`\`\``, plan: () => `<div id="plans">${plans()}</div>` }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
 const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, guide: fenceText, traineau: sledText, calculs: theory }

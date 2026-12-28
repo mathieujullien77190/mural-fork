@@ -232,7 +232,7 @@ export const layout = (s: Settings) => {
     bolts.push({ use: 'Niveau', size: 'M8', length: LEVEL_ROD, head: 'réglage', over: head, sunk: 0, at: [x, beam.from[1], z], dir: [0, 1, 0], grip: TALL + PLAY, through: [stiffener, beam] })
   const mid = (p: Piece, axis: 0 | 2) => (p.from[axis] + p.to[axis]) / 2
 
-  // les panneaux sont posés sur les traverses, pas fixés pour l'instant : l'utilisateur les vissera, à voir plus tard
+  // les panneaux sont posés sur les traverses, et vissés par-dessous : `panels.ts`
   add('panneau-droite', 'Rallonge de droite', 'panneau', [rightFrom, -PANEL, -SAW.depth / 2], [right, 0, SAW.depth / 2])
   // celle de devant porte le rail : elle dépasse un peu du plateau, pour que le chariot passe devant le bord
   for (const z of [rails.front - RAIL.wide / 2 - THIN / 2, 0, -275]) {

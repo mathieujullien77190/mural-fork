@@ -38,6 +38,7 @@ Les quantités suivent les tailles choisies dans la page **Vue 3D**. Tout se tro
 - **Douille de 13 longue, pour visseuse**, avec une rallonge d'au moins 75 mm : elle sert à tous les réglages.
 - Deux clés de 13, dont une plate.
 - Pour couper les tiges : scie à métaux ou disqueuse, puis une lime.
-- Mèches à bois de 8 et de 8,5 mm, longues.
+- Mèches à bois de 8,5 et de 9 mm, longues ; de 6 et de 12 mm pour les vis des plateaux, et de 3 mm avec une butée.
+- **Rallonge d'embout d'au moins 200 mm**, de 11 mm de diamètre au plus, pour visser les plateaux par-dessous.
 - **Mèche à fond plat (Forstner) de 20 mm**, pour noyer les écrous. Mesure ta douille de 13 : elle doit entrer dans un trou de 20. Sinon, une douille à paroi fine.
 - **Une règle bien droite d'au moins 1 m.** C'est elle qui fait la précision de toute la table. Une règle de maçon en aluminium convient si elle est neuve et droite.

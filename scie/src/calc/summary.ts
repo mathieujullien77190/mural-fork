@@ -1,4 +1,5 @@
 import { nb } from '#lib/ui'
+import { PANEL_SCREW, panelScrews } from './panels.ts'
 import { BITE, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, SAW, SAW_ROD, TALL, THIN, WASHER, type Bolt, type Layout, type Piece } from './layout.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
@@ -124,6 +125,7 @@ export const boltTable = (l: Layout) => {
     ['Écrou M8', `**${h.nuts}**`, 'Deux par tige du châssis ; têtes et contre-écrous des réglages'],
     ['Écrou frein M8', `**${h.locknuts}**`, 'Un par tige de réglage'],
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque écrou qui touche du bois ou du métal'],
+    [`Vis à bois ${PANEL_SCREW.size} × ${PANEL_SCREW.length}, tête ronde plate dessous`, `**${panelScrews(l).length}**`, 'Plateaux, par-dessous, à travers les traverses. **Pas plus longues** : elles sortiraient dessus'],
     ['Insert à visser M8 × 18, pour bois', `**${h.levelInserts}**`, 'Dessous des traverses'],
     ['Écrou à tourillon M8, 16 mm de diamètre', `**${h.barrels}**`, 'Bout des traverses de sortie, pour la barre du rail'],
     ['Manchon taraudé M8, long de 40 mm', `**${h.sleeves}**`, 'Sous les pattes de la scie'],

@@ -71,5 +71,5 @@ L'étui s'enfile sur le bois nu : trace les « milieu » avant de monter quoi qu
 
 1. Marque le centre de chaque croix au pointeau, ou avec une vis.
 2. **Le logement d'abord** : 20 mm, profond de 13, sur la face **dehors** du croisement, celle qui ne touche pas l'autre chevron. Jamais sur les deux faces.
-3. Perce à la colonne, à 8,5 mm, la moitié de chaque côté. Les deux trous se rejoignent au milieu.
+3. Perce à la colonne, à 9 mm, la moitié de chaque côté. Les deux trous se rejoignent au milieu.
 4. **Fais d'abord un seul croisement**, et monte-le. Si les deux tiges passent, continue.
