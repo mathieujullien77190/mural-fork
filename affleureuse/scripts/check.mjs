@@ -506,7 +506,7 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
   const turned = (line) => Math.sign(line.reduce((sum, [x, y], i) => { const [u, v] = line[(i + 1) % line.length]; return sum + x * v - u * y }, 0))
   check('découpe : aucune pièce en miroir', pieces.every((p) => turned(p.outline) === -turned(p.plate.outline)))
   check('planches : le plan a toutes les pièces', Array.from({ length: count }, (_, b) => boardSvg(b).split('<title>').length - 1).reduce((a, b) => a + b, 0) === PLATES.length)
-  check('découpe : la page Achats donne le bon nombre de planches', readFileSync(new URL('../docs/achats.md', import.meta.url), 'utf8').includes(`le plan en remplit **${count}**`))
+  check('découpe : la page Achats donne le bon nombre de planches', readFileSync(new URL('../docs/achats.md', import.meta.url), 'utf8').includes(`plan en remplit **${count}**`))
 }
 // ---- grandes planches : deux couches goujonnées ----
 {
@@ -568,7 +568,7 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
   const rim = -STICK - ROUTER.collet
   check('collier : ses quatre couches sont sur la partie droite du corps', layers.length === 4 && Math.max(...layers.map((p) => p.from + p.t)) <= rim && Math.min(...layers.map((p) => p.from)) >= rim - ROUTER.gripLength, `${rim}`)
 }
-check('achats : autant de goujons que sur le modèle', read('../docs/achats.md').includes(`${DOWELS.length} goujons`))
+check('montage : autant de goujons que sur le modèle', read('../docs/montage.md').includes(`${DOWELS.length} goujons`))
 check(`planches : toutes en ${PLY} mm`, PLATES.every((p) => p.t === PLY))
 // une fente au ras du bord est une encoche : à dessiner dans le contour, sinon la 3D scintille et la fraise coupe à côté
 const rim = PLATES.filter((p) => p.slots.some((h) => h.some(([u, v]) => p.outline.some(([a, b], i) => {
@@ -591,6 +591,7 @@ check('FluidNC : aucun démarrage de l’affleureuse', !/spindle|relay/i.test(ya
 const docs = Object.fromEntries(['achats', 'cablage', 'calculs', 'logiciel', 'montage'].map((n) => [n, read(`../docs/${n}.md`)]))
 const rows = [...docs.achats.matchAll(/<summary class="buy"><b>(.*?)<\/b>.*?<span>([\d,]+) €<small>/g)].map((m) => [m[1].replace(/^\d+\. /, ''), Number(m[2].replace(',', '.'))])
 const total = rows.reduce((n, r) => n + r[1], 0).toFixed(2).replace('.', ',')
+check('achats : une seule liste, numérotée sans trou', [...docs.achats.matchAll(/<summary class="buy"><b>(\d+)\. /g)].every((m, i) => Number(m[1]) === i + 1) && !/^\| \d|^## /m.test(docs.achats))
 check('achats : total juste', docs.achats.includes(`**${total} €**`), total)
 const asins = [...docs.achats.matchAll(/summary.*?dp\/(\w+)/g)].map((m) => m[1])
 check('achats : aucun produit en double', new Set(asins).size === asins.length)

@@ -10,7 +10,7 @@
 
 Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode pour toutes. Le plateau, sans goujon, est à l'étape suivante.
 
-1. Coupe les goujons à 20 mm dans le tourillon de 8 mm. Un peu court vaut mieux qu'un peu long.
+1. Coupe les goujons dans **2,5 m** de tourillon de 8 mm : 88 goujons en tout, 87 de 20 mm et un de 30 mm pour l'enrouleur. Prévois aussi 20 cm de tourillon de 6 mm, pour les clés et la plaque de zéro. Un peu court vaut mieux qu'un peu long.
 2. Pose les morceaux d'une couche à plat, sur un film plastique, bord contre bord. Le nom de chaque pièce est sur le plan.
 3. À blanc, pose l'autre couche dessus et enfonce **tous les goujons** : ils mettent les morceaux en face. Rien ne doit forcer ni flotter.
 4. Démonte, encolle toute la surface, les bords des joints et les goujons, puis remonte. Serre à plat, avec des poids ou des serre-joints entre deux planches bien droites, jusqu'au lendemain.
@@ -102,3 +102,9 @@ Suis la page **Câblage**, table débranchée du mur, puis la page **Logiciel**.
 - Passes de **3 mm au plus**, fraises de 20 mm au plus (la plaque interdit au-dessus de 25, la notice au-dessus de 6 mm par passe) : cette affleureuse tourne toujours à 32 000 tours par minute.
 - Regarde où va le câble du téléphone avant de bouger la butée : il ne doit pas se coincer derrière elle.
 - Bloque les deux molettes de la butée avant de couper.
+
+## Toutes les vis
+
+Où va chacune.
+
+<!-- vis -->

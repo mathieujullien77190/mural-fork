@@ -90,10 +90,10 @@ const plans = () => {
   return `<p><b>${count} planches de ${BOARD.width} × ${BOARD.height} mm</b>, en contreplaqué de ${PLY} mm.</p><p class="key">${key}</p><div class="sheets">${Array.from({ length: count }, one).join('')}</div>`
 }
 const DOCS: Record<string, () => string> = {
-  achats: () => html(purchases.replace('<!-- vis -->', screwTable)),
+  achats: () => html(purchases),
   'a-faire': () => html(todo),
   planches: () => html(boards).replace('<!-- plans -->', plans),
-  montage: () => html(assembly),
+  montage: () => html(assembly.replace('<!-- vis -->', screwTable)),
   cablage: () => html(wiring),
   logiciel: () => html(software.replace('"PAGE"', () => `"${page}"`).replace('<!-- config -->', () => `\`\`\`yaml\n${config}\`\`\``)),
   calculs: () => html(theory.replace('<!-- mesures -->', summary)),

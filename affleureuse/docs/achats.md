@@ -178,73 +178,191 @@ Elle n'a pas les vis longues ni les « japy » : prends-les en magasin, à la pi
 
 </details>
 
-## Déjà chez toi
+<details>
+<summary class="buy"><b>22. Contreplaqué de bouleau 10 mm (9)</b><span>Planches de 800 × 600 mm</span><span>—</span><span>En magasin</span></summary>
 
-- Tourillon de 8 mm, **2,5 m** : 88 goujons, 87 de 20 mm et un de 30 pour l'enrouleur.
-- Tourillon de 6 mm, **20 cm** : deux bouts de 35 mm pour les clés, quatre de 20 autour de la plaque de zéro.
-- Colle à bois.
+**Pourquoi :** Le plan en remplit **8** (page **Planches**), la neuvième est pour les essais. Garde les plus plates pour le dessus du plateau et le devant de la butée.
 
-## Tout le reste, sans prix
+</details>
 
-**Dis-moi les numéros que tu as déjà**, ceux du haut aussi : je les enlève.
+<details>
+<summary class="buy"><b>23. Papier de verre</b><span>Grains 80, 120 et 180</span><span>—</span><span>En magasin</span></summary>
 
-### Bois et collage
+**Pourquoi :** Quelques feuilles. Une bande aussi dans le collier, si l'affleureuse glisse.
 
-| N° | Quoi | Combien |
-|---|---|---|
-| 22 | **Contreplaqué de bouleau** de 10 mm, planches de 800 × 600 | **9** : le plan en remplit **8** (page **Planches**), une pour les essais. Les plus plates pour le dessus du plateau et le devant de la butée |
-| 23 | Papier de verre, grains 80, 120 et 180 | Quelques feuilles. Une bande aussi dans le collier, si l'affleureuse glisse |
-| 24 | Film plastique | Pour que rien ne colle à l'établi |
-| 25 | Ruban adhésif | Un rouleau : cale l'anneau et le couvercle s'ils flottent |
+</details>
 
-### Vis et serrage
+<details>
+<summary class="buy"><b>24. Film plastique</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
 
-Aucune vis ne prend dans le bois : toutes serrent, avec un écrou, une molette ou du métal fileté de l'autre côté.
+**Pourquoi :** Pour que rien ne colle à l'établi.
 
-| N° | Quoi | Combien |
-|---|---|---|
-| 26 | Boulons à collet carré, dits « japy », M5 × 40 (4) | Protecteur et cales de côté. Le carré se bloque dans le bois et empêche la vis de tourner |
-| 27 | Boulons « japy » M6 × 60 (3) | Collier, et blocage de la butée |
-| 28 | Molettes | 4 en M5, 2 en M6 |
-| 29 | Écrou frein M6 | 1, pour le collier. Ou deux écrous M6 de la boîte n° 21, serrés l'un contre l'autre |
-| 30 | Entretoises M3 de 10 mm, pour la carte | 4 |
-| 31 | **Frein-filet moyen, le bleu** | 1 petit flacon. L'affleureuse vibre : une goutte sur chaque vis M3 et M4 |
+</details>
 
-### Électricité
+<details>
+<summary class="buy"><b>25. Ruban adhésif</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
 
-| N° | Quoi | Combien |
-|---|---|---|
-| 32 | **Rallonge avec terre, 3 × 1,5 mm²**, une seule prise | 1 de 3 m, câble de 8,6 mm d'épaisseur au plus. Pas une deuxième multiprise |
-| 33 | Serflex | 2, de **250 mm au moins**, 5 mm de large au plus : le tour de la multiprise fait 196 mm |
-| 34 | Petits dominos ou manchons à sertir | 2, pour rallonger les fils du zéro |
-| 35 | Ruban isolant bleu et noir | Pour repérer les deux pinces |
+**Pourquoi :** Cale l'anneau et le couvercle s'ils flottent.
 
-Les fils du zéro, 1,5 m chacun, ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop. Mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu, avec du ruban bleu aux deux bouts. Coupe le rouge.
+</details>
 
-### Divers
+<details>
+<summary class="buy"><b>26. Boulons « japy » M5 × 40 (4)</b><span>À collet carré, à la pièce</span><span>—</span><span>En magasin</span></summary>
 
-| N° | Quoi | Combien |
-|---|---|---|
-| 36 | **Tige lisse en acier de 6 mm**, longue de 50 environ | 1 : goupille cylindrique, ou la queue d'une vieille fraise. Pour mettre la butée à 0 |
-| 37 | Feutrine de 2 mm | Un petit carré : cales de blocage et support du téléphone |
-| 38 | Velcro autocollant | Un point, seulement si la plaque de zéro flotte entre ses tourillons |
-| 39 | Graisse sèche au PTFE, ou huile fine | Un peu, sur les vis T8 |
+**Pourquoi :** Protecteur et cales de côté. Le carré se bloque dans le bois et empêche la vis de tourner.
 
-### Outils
+</details>
 
-| N° | Quoi | Pour |
-|---|---|---|
-| 40 | Clé Allen de 2,5 et de 3, clé plate de 5,5 et de 7 | Vis M3 et M4 |
-| 41 | Clés de 10 et de 13 | Écrous M6 et M8 |
-| 42 | Foret de 6 mm | Oreilles du collier |
-| 43 | Scie à métaux et lime | Couper les 3 vis T8 à 250 mm |
-| 44 | Serre-joints, 4 au moins, ou des poids | Coller les couches |
-| 45 | Règle, équerre, pied à coulisse | Mesurer, mettre droit |
-| 46 | Multimètre | Mesurer les 20 V avant de brancher la carte |
-| 47 | Pince | Pattes des pinces crocodile |
-| 48 | **Lunettes, casque et masque à poussière** | Chaque fois que la fraise tourne |
-| 49 | Aspirateur, tuyau de 35 mm environ | Se branche dans le trou de 36 mm du carter |
+<details>
+<summary class="buy"><b>27. Boulons « japy » M6 × 60 (3)</b><span>À collet carré, à la pièce</span><span>—</span><span>En magasin</span></summary>
 
-## Toutes les vis
+**Pourquoi :** Collier, et blocage de la butée.
 
-<!-- vis -->
+</details>
+
+<details>
+<summary class="buy"><b>28. Molettes (6)</b><span>4 en M5, 2 en M6</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Protecteur, cales de côté et blocage de la butée : tout se règle à la main.
+
+</details>
+
+<details>
+<summary class="buy"><b>29. Écrou frein M6 (1)</b><span>À la pièce</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Pour le collier. Ou deux écrous M6 de la boîte n° 21, serrés l'un contre l'autre.
+
+</details>
+
+<details>
+<summary class="buy"><b>30. Entretoises M3 de 10 mm (4)</b><span>Percées de part en part</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Pour la carte.
+
+</details>
+
+<details>
+<summary class="buy"><b>31. Frein-filet moyen, le bleu (1)</b><span>Petit flacon</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** L'affleureuse vibre : une goutte sur chaque vis M3 et M4.
+
+</details>
+
+<details>
+<summary class="buy"><b>32. Rallonge de 3 m avec terre (1)</b><span>3 × 1,5 mm², une seule prise</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Le câble de l'arrêt d'urgence est trop court pour aller au mur. Câble de 8,6 mm d'épaisseur au plus, pour l'enrouleur. Pas une deuxième multiprise.
+
+</details>
+
+<details>
+<summary class="buy"><b>33. Serflex (2)</b><span><b>250 mm au moins</b>, 5 mm de large au plus</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Tiennent la multiprise : son tour fait 196 mm.
+
+</details>
+
+<details>
+<summary class="buy"><b>34. Dominos ou manchons à sertir (2)</b><span>Petits</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Pour rallonger les fils du zéro, 1,5 m chacun. Eux ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop, mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu. Coupe le rouge.
+
+</details>
+
+<details>
+<summary class="buy"><b>35. Ruban isolant bleu et noir</b><span>Deux petits rouleaux</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Repère les deux pinces, et le fil blanc qui remplace le bleu, aux deux bouts.
+
+</details>
+
+<details>
+<summary class="buy"><b>36. Tige lisse en acier de 6 mm (1)</b><span>50 mm de long environ</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Goupille cylindrique, ou la queue d'une vieille fraise. Pour mettre la butée à 0.
+
+</details>
+
+<details>
+<summary class="buy"><b>37. Feutrine de 2 mm</b><span>Un petit carré</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Cales de blocage et support du téléphone.
+
+</details>
+
+<details>
+<summary class="buy"><b>38. Velcro autocollant</b><span>Un point</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Seulement si la plaque de zéro flotte entre ses tourillons.
+
+</details>
+
+<details>
+<summary class="buy"><b>39. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** Un peu, sur les vis T8.
+
+</details>
+
+<details>
+<summary class="buy"><b>40. Clés Allen et clés plates</b><span>Allen de 2,5 et 3 ; plates de 5,5, 7, 10 et 13</span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Vis M3 et M4, écrous M6 et M8.
+
+</details>
+
+<details>
+<summary class="buy"><b>41. Foret de 6 mm</b><span></span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Oreilles du collier.
+
+</details>
+
+<details>
+<summary class="buy"><b>42. Scie à métaux et lime</b><span></span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Couper les 3 vis T8 à 250 mm, et la plaque de zéro.
+
+</details>
+
+<details>
+<summary class="buy"><b>43. Serre-joints (4)</b><span>Ou des poids</span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Coller les couches.
+
+</details>
+
+<details>
+<summary class="buy"><b>44. Règle, équerre, pied à coulisse</b><span></span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Mesurer, mettre droit.
+
+</details>
+
+<details>
+<summary class="buy"><b>45. Multimètre</b><span></span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Mesurer les 20 V avant de brancher la carte.
+
+</details>
+
+<details>
+<summary class="buy"><b>46. Pince</b><span></span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Fermer les pattes des pinces crocodile sur leur fil.
+
+</details>
+
+<details>
+<summary class="buy"><b>47. Lunettes, casque et masque à poussière</b><span></span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Chaque fois que la fraise tourne.
+
+</details>
+
+<details>
+<summary class="buy"><b>48. Aspirateur</b><span>Tuyau de 35 mm environ</span><span>—</span><span>Outil</span></summary>
+
+**Pourquoi :** Se branche dans le trou de 36 mm du carter.
+
+</details>
