@@ -22,6 +22,7 @@
   "include": [
     "lib",
     "courroies/src",
-    "portique/src"
+    "portique/src",
+    "affleureuse/src"
   ]
 }

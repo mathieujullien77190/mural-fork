@@ -1,0 +1,72 @@
+# Montage
+
+> **Jamais construit.** Cette notice vient du modèle 3D. Fais chaque étape à blanc, sans colle, avant de la coller.
+
+## 1. Le plateau
+
+1. Colle les deux couches, **trou sur trou** : celui du dessus est plus grand, il laisse un rebord de 9,5 mm pour l'anneau. Serre à plat sous des poids.
+2. Pose l'anneau. Il doit être **exactement au ras** : ponce son dessous s'il dépasse, cale-le avec du ruban s'il est trop bas. Une marche accroche la pièce de bois.
+3. Mets trois écrous M3 sous le rebord et visse l'anneau avec trois vis fraisées, têtes noyées.
+
+## 2. Le module de la hauteur
+
+1. Colle les deux montants, les deux joues et le dos. Glisse les deux tablettes dans leurs fentes **avant** que la colle prenne : elles tiennent les montants à la bonne distance.
+2. Visse les deux rails, **sans serrer**. Monte le chariot sur ses quatre patins, fais-le glisser de haut en bas, puis serre les rails petit à petit. S'il force quelque part, desserre et recommence : c'est **l'étape qui fait la précision**.
+3. Colle le support du contact à gauche, et visse son contact.
+
+## 3. Le chariot et le collier
+
+1. Visse la plaque sur les patins **avant** de coller le collier : il gêne ensuite les vis du haut.
+2. Colle les trois couches du collier sur leurs **2 tourillons** de 8 mm.
+3. Perce les deux oreilles à 6 mm, dans l'épaisseur de la couche du milieu. Passe le boulon M6 et l'écrou frein.
+4. Colle le collier sur la plaque, puis ses deux équerres. Vérifie l'**équerre** entre le collier et la plaque : c'est elle qui met la fraise droite.
+5. Colle le porte-écrou, et visse l'écrou anti-jeu dessus, **ressort vers le haut**.
+
+## 4. Vis et moteurs, trois fois pareil
+
+1. Visse le palier sur sa tablette, et le moteur sous la sienne, avec une rondelle par vis.
+2. Comprime l'écrou anti-jeu entre deux doigts et visse la vis T8 dedans.
+3. Passe la vis dans le palier, puis l'accouplement. Serre d'abord côté moteur, puis côté vis, puis les petites vis du palier.
+4. Tourne à la main : l'effort doit être **le même partout**. Un point dur vient d'un porte-écrou mal aligné : desserre l'écrou, laisse-le trouver sa place, resserre.
+5. Une goutte d'huile fine ou un peu de graisse sèche au PTFE sur la vis. La graisse épaisse colle la sciure.
+
+## 5. Le caisson
+
+1. Colle les tablettes de la butée dans les côtés, puis les côtés, le dos, le bandeau et la traverse. Mesure les **deux diagonales** : elles doivent être égales à 1 mm près.
+2. Colle le plateau dessus, avec le module de la hauteur dans ses fentes.
+3. Visse les rails de la butée sur les côtés, à la même distance du plateau des deux côtés.
+
+## 6. La butée
+
+1. Colle la semelle et la face, puis les quatre renforts et le carter. Contrôle l'équerre avec la table.
+2. Colle les cales de blocage sur les bras, avec 1 mm de feutrine côté caisson.
+3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
+4. Passe les deux boulons de blocage depuis l'intérieur, et mets les molettes.
+5. Monte la vitre du protecteur.
+
+## 7. L'affleureuse
+
+1. **Débranche** l'affleureuse. Retire sa semelle transparente.
+2. Glisse-la **par-dessous** dans le collier, pince en haut, et serre. Elle ne doit ni tourner ni glisser quand tu tires fort dessus. Ne serre pas au point de coincer le moteur : l'axe doit tourner librement à la main.
+3. Laisse ses fentes d'air libres. Attache son câble, avec assez de mou pour toute la course.
+4. Branche-la dans la prise de l'arrêt d'urgence, jamais directement au mur.
+
+## 8. Électronique
+
+Suis la page **Câblage**, courant coupé, puis la page **Logiciel**.
+
+## 9. Premiers essais
+
+1. **Affleureuse retirée**, fais les prises d'origine et parcours toute la course. Rien ne doit forcer.
+2. Remonte-la, sans fraise, et recommence.
+3. Première coupe dans une chute, **1 mm** de profondeur. Mesure la largeur et la hauteur, et corrige les zéros.
+4. Coupe une bande de chaque côté d'une planche, mesure les **deux bouts** : une différence dit que la butée est de travers.
+
+## Pour travailler
+
+- **Débranche avant de toucher à la fraise**, chaque fois.
+- Pousse la pièce **de droite à gauche**, contre la butée devant toi. Dans l'autre sens, la fraise attrape la pièce et la lance.
+- Ne passe **jamais** la pièce entre la fraise et la butée.
+- Lunettes, casque et masque. Poussoir pour les petites pièces, jamais les doigts près de l'ouverture.
+- Passes de **3 mm au plus**, fraises de 20 mm au plus : cette affleureuse tourne toujours à 32 000 tours par minute.
+- Bloque les deux molettes de la butée avant de couper.

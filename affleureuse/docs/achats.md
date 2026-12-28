@@ -1,0 +1,138 @@
+# Achats
+
+> **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. **Mesure d'abord ton affleureuse** : son diamètre, là où sa semelle se serre, commande tout le collier.
+
+| | |
+|---|---|
+| **Total à payer**, lots complets | **351,69 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **269,79 €** |
+| Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
+
+L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, d'après le titre des annonces : seule la fiche des écrous anti-jeu a été lue en entier. **Clique sur une ligne** pour le détail.
+
+<div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
+
+<details>
+<summary class="buy"><b>Rails MGN12 de 300 mm (2, avec 4 patins)</b><span><a href="https://www.amazon.fr/dp/B0H8QG5CN3">Garosa, 300 mm avec 2 patins : <b>en prendre 2</b>, à 24,09 € pièce</a> <mark>À vérifier</mark></span><span>48,18 €<small>utilisé : 48,18 €</small></span><span>12 janv.</span></summary>
+
+**Pourquoi :** guident la butée, un rail par côté.
+
+**À la réception :** deux patins **longs** (MGN12H, 45 mm) par rail, trous de fixation au pas de 20 × 20 mm. **Ne sors jamais un patin de son rail** sans le faux rail en plastique : les billes tombent. Il existe un modèle à 12,46 €, mais noté 3,1/5.
+
+</details>
+
+<details>
+<summary class="buy"><b>Rails MGN12 de 200 mm (2, avec 4 patins)</b><span><a href="https://www.amazon.fr/dp/B0D7848M9Q">sourcing map, lot de 2 rails et 2 patins</a> <mark>Il manque 2 patins</mark></span><span>41,82 €<small>utilisé : 41,82 €</small></span><span>4 janv.</span></summary>
+
+**Pourquoi :** guident la hauteur, avec **deux patins par rail**. Ce lot n'en a qu'un par rail : prends aussi le produit suivant.
+
+**À la réception :** 8 trous par rail, au pas de 25 mm, le premier à 12,5 mm du bout. Sinon, perce d'après le rail.
+
+</details>
+
+<details>
+<summary class="buy"><b>Patins MGN12H en plus (2)</b><span><a href="https://www.amazon.fr/dp/B0CM1D7F75">Fockety, rail de 200 mm avec 2 patins</a> <mark>Demande au vendeur</mark></span><span>26,65 €<small>utilisé : 13,32 €</small></span><span>12 janv.</span></summary>
+
+**Pourquoi :** les deux patins qui manquent. Demande d'abord au vendeur si le lot a bien **un rail et deux patins** : si oui, **prends-en 2 et oublie la ligne du dessus**, ce sera plus simple. Le titre ne le dit pas clairement.
+
+Ne mélange pas deux marques sur le même rail : le jeu serait différent.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis T8 au pas de 2 mm (3)</b><span><a href="https://www.amazon.fr/dp/B0C5M7NDJD">300 mm, lot de 2 : <b>en prendre 2</b>, à 14,28 € pièce</a> <mark>À vérifier</mark></span><span>28,56 €<small>utilisé : 21,42 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** une par moteur, à recouper à **250 mm**. Le titre dit à la fois « Tr8 x 8 » et « pas de 2 mm, 1 filet ».
+
+**À la réception :** fais faire **un tour** à l'écrou : il doit avancer de **2 mm**. S'il avance de 8 mm, renvoie : la fraise descendrait toute seule.
+
+</details>
+
+<details>
+<summary class="buy"><b>Écrous anti-jeu (3)</b><span><a href="https://www.amazon.fr/dp/B09KL6NXLC">Laiton, pas de 2 mm, lot de 4</a></span><span>14,99 €<small>utilisé : 11,24 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** le ressort écarte deux moitiés d'écrou, donc plus de jeu quand on change de sens. Bride de 24 × 10,5 mm, deux trous M3 taraudés à 17,5 mm l'un de l'autre. 3 lots restaient.
+
+</details>
+
+<details>
+<summary class="buy"><b>Paliers KFL08 (3)</b><span><a href="https://www.amazon.fr/dp/B0BBTYYJ9J">QWORK, lot de 6</a></span><span>8,98 €<small>utilisé : 4,49 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** ils portent la vis et son poids, pas le moteur. Bloque la vis avec leurs deux petites vis sans tête.
+
+</details>
+
+<details>
+<summary class="buy"><b>Accouplements 5 → 8 mm (3)</b><span><a href="https://www.amazon.fr/dp/B07NSVQWVH">Alu, lot de 4</a></span><span>9,99 €<small>utilisé : 7,49 €</small></span><span>31 déc.</span></summary>
+
+De l'axe du moteur (5 mm) à la vis (8 mm). 25 mm de long.
+
+</details>
+
+<details>
+<summary class="buy"><b>Moteurs NEMA 17 (3)</b><span><a href="https://www.amazon.fr/dp/B0GWR5SVWS">TECKZOON, lot de 5</a> <mark>Déjà dans la V1</mark></span><span>45,99 €<small>utilisé : 27,59 €</small></span><span>30 déc.</span></summary>
+
+Le lot commandé pour la V1 a 5 moteurs, elle en prend 2 : **il t'en reste 3**, pile le compte. À racheter seulement si tu les gardes pour la V2.
+
+</details>
+
+<details>
+<summary class="buy"><b>Pilotes TMC2209 (3)</b><span><a href="https://www.amazon.fr/dp/B09FPWS5J6">MKS, lot de 5</a> <mark>Déjà dans la V1</mark></span><span>29,79 €<small>utilisé : 17,87 €</small></span><span>30 déc.</span></summary>
+
+Pareil : 5 dans le lot, 2 pour la V1, **il t'en reste 3**.
+
+</details>
+
+<details>
+<summary class="buy"><b>Carte MKS DLC32 V2.1</b><span><a href="https://www.amazon.fr/dp/B0FP58HCMG">Ausi, carte MKS DLC32 V2.1</a></span><span>25,99 €<small>utilisé : 25,99 €</small></span><span>30 déc.</span></summary>
+
+La même que les robots. Une par machine.
+
+</details>
+
+<details>
+<summary class="buy"><b>Alimentation 20 V</b><span><a href="https://www.amazon.fr/dp/B0GFFZBWN5">QUARKZMAN USB-C → rond, 20 V 3 A, 2 m</a> <mark>Demande un chargeur</mark></span><span>9,39 €<small>utilisé : 9,39 €</small></span><span>30 déc.</span></summary>
+
+À brancher sur un chargeur USB-C qui donne 20 V et 3 A (60 W). **Mesure sa sortie avant** de la brancher sur la carte : 20 V, le plus au centre.
+
+</details>
+
+<details>
+<summary class="buy"><b>Contacts de fin de course (3)</b><span><a href="https://www.amazon.fr/dp/B08P1D6WTR">Genmitsu, lot de 6, câbles de 1 m</a></span><span>13,99 €<small>utilisé : 7,00 €</small></span><span>31 déc.</span></summary>
+
+Déjà câblés, rien à souder. S'il t'en reste 3 de la V2, ils suffisent.
+
+</details>
+
+<details>
+<summary class="buy"><b>Arrêt d'urgence avec prise</b><span><a href="https://www.amazon.fr/dp/B07CJR5LJR">Bloc interrupteur-prise DZ08-2, 230 V, KOA2Y</a> <mark>Obligatoire</mark></span><span>32,49 €<small>utilisé : 32,49 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** l'affleureuse se branche dans sa prise. Un coup de poing l'arrête, et elle **ne repart pas seule** après une coupure de courant.
+
+**Avant de payer :** vérifie que la prise et la fiche sont françaises. **N'ouvre pas et ne modifie pas son câblage** : c'est du 230 V. Ses dimensions ne sont pas relevées : le dessin 3D est simplifié.
+
+</details>
+
+<details>
+<summary class="buy"><b>Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a> <mark>À compléter</mark></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
+
+Il faut : **M3 × 16 (50)**, **M3 × 20 (48)**, **M3 × 30 (4)**, 55 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 50 vis de 16 et 48 de 20. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
+
+</details>
+
+## À trouver en magasin de bricolage
+
+Pas chiffré :
+
+- **Contreplaqué de bouleau** de 12 mm et de 6 mm : les surfaces sont dans la page **Découpe**. Bien plat, surtout celui de 6 mm du dessus.
+- Colle à bois, et 2 tourillons de 8 mm.
+- Vis M4 × 25 (6) avec écrous, pour les paliers.
+- Boulons à collet carré M5 × 40 (2) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
+- Molettes : 2 en M5, 2 en M6. Un écrou frein M6.
+- Acrylique transparent de 3 mm, 140 × 65 mm.
+- 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 1 mm pour les cales de blocage.
+- Une petite plaque de métal bien plate, environ 80 × 80 mm, et une pince crocodile : c'est la plaque de zéro.
+
+## Toutes les vis
+
+<!-- vis -->

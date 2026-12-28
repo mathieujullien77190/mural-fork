@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Table d’affleureuse</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="home" href="../" title="Choisir un projet">← Projets</a>
+      <h1>Table d’affleureuse</h1>
+      <nav id="tabs" aria-label="Pages"></nav>
+    </header>
+    <main id="stage">
+      <div id="view"><p id="status" role="status">Chargement des modules…</p></div>
+      <aside>
+        <label class="field">Travail<select id="job">
+          <option value="feuillure">Feuillure : une marche au bord</option>
+          <option value="rainure">Rainure : un creux loin du bord</option>
+          <option value="roulement">Fraise à roulement, butée rangée</option>
+        </select></label>
+        <div class="pair">
+          <label>Fraise, diamètre (mm)<input id="bit" type="number" min="1" max="30" step="0.1" value="12" /></label>
+          <label>sortie de la pince (mm)<input id="stick" type="number" min="10" max="50" step="0.5" value="38" /></label>
+        </div>
+        <div class="pair">
+          <label>Hauteur de coupe (mm)<input id="height" type="number" min="0" max="40" step="0.05" value="6.5" /></label>
+          <label id="distance-box"><span id="distance-name"></span><input id="distance" type="number" min="0" max="150" step="0.05" value="8" /></label>
+        </div>
+        <section id="result" aria-live="polite">
+          <div id="numbers"></div>
+          <code id="gcode"></code>
+          <div class="row"><button type="button" id="copy">Copier la commande</button><button type="button" id="save">Garder ce réglage</button></div>
+        </section>
+        <div id="saved" hidden></div>
+        <div class="row">
+          <button type="button" id="change" aria-pressed="false">Changer de fraise</button>
+          <label class="item"><input id="work" type="checkbox" checked />Montrer la pièce de bois</label>
+        </div>
+        <div class="row" role="group" aria-label="Point de vue">
+          <button type="button" data-view="tout">Tout</button>
+          <button type="button" data-view="fraise">Fraise</button>
+          <button type="button" data-view="dessous">Dessous</button>
+          <button type="button" data-view="cote">Côté</button>
+          <button type="button" data-view="arriere">Arrière</button>
+        </div>
+        <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
+        <section id="hidden" hidden></section>
+        <div id="list"></div>
+      </aside>
+    </main>
+    <main id="doc" class="page" hidden><article id="doc-text"></article></main>
+    <div id="tip" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

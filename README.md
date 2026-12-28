@@ -1,11 +1,12 @@
 # Robots dessinateurs
 
-Deux projets séparés, pour dessiner au feutre sur un mur.
+Trois projets séparés : deux robots qui dessinent au feutre sur un mur, et une table d'affleureuse.
 
 | Dossier | Projet | État |
 |---|---|---|
 | [`courroies/`](courroies/) | **V1**, robot en bois pendu à deux courroies. C'est [Mural](https://github.com/nikivanov/mural) de Nik Ivanov, avec les pièces imprimées en 3D refaites en contreplaqué de 3 mm découpé au laser | Pièces commandées |
 | [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 176 × 177 cm dessinés avec des barres de 2 m, jusqu'à 266 × 244 cm sur un mur de 300 × 280 cm | À l'étude |
+| [`affleureuse/`](affleureuse/) | Table d'affleureuse : hauteur de fraise et butée réglées par moteur | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh
@@ -13,7 +14,7 @@ npm install
 npm run dev          # http://localhost:5174
 ```
 
-Aucun projet n'utilise les fichiers de l'autre. Ce qui sert aux deux est dans `lib/`, et s'utilise par des entrées déclarées : `#lib/drawing`, `#lib/path`, `#lib/hardware`, `#lib/three`, `#lib/cad`, `#lib/ui`. `npm run check` le contrôle.
+Aucun projet n'utilise les fichiers de l'autre. Ce qui sert à plusieurs est dans `lib/`, et s'utilise par des entrées déclarées : `#lib/drawing`, `#lib/path`, `#lib/hardware`, `#lib/three`, `#lib/cad`, `#lib/ui`. `npm run check` le contrôle.
 
 ## V1 : dans l'app
 
@@ -35,7 +36,7 @@ Les textes sont dans [`courroies/docs/`](courroies/docs/) et se lisent aussi sur
 ```sh
 npm run wood         # refait courroies/wood/parts.json après un changement dans courroies/scripts/wood.mjs
 npm run export-cnc   # envoie le bois, et lui seul, dans ../cnc/models/mural.model.json
-npm run check        # les deux projets, et leur séparation
+npm run check        # les trois projets, et leur séparation
 ```
 
 Le modèle « Mural » apparaît ensuite dans l'app CNC, avec le rangement sur planches et le pilotage du laser. Autre dossier : `npm run export-cnc -- D:/chemin/cnc`.

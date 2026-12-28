@@ -7,6 +7,6 @@ export default defineConfig({
   base: './',
   build: {
     chunkSizeWarningLimit: 900,
-    rollupOptions: { input: { accueil: page('./index.html'), courroies: page('./courroies/index.html'), portique: page('./portique/index.html') } },
+    rollupOptions: { input: { accueil: page('./index.html'), courroies: page('./courroies/index.html'), portique: page('./portique/index.html'), affleureuse: page('./affleureuse/index.html') } },
   },
 })

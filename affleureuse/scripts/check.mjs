@@ -1,0 +1,229 @@
+// Contrôle la table d'affleureuse : planches, vis, collisions dans toute la course, réglages, fichier FluidNC et textes.
+import { readFileSync } from 'node:fs'
+import * as THREE from 'three'
+
+const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
+globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
+globalThis.self ??= globalThis
+const { readModules, takeFrom } = await import('#lib/cad/read')
+const { CABLES, createMachine } = await import('../src/machine.ts')
+const { PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
+const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
+const { BLOCK, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
+const { command, solve } = await import('../src/calc/setup.ts')
+const { layOut } = await import('../src/calc/sheets.ts')
+const { forces, SPEED, STEPS_PER_MM } = await import('../src/calc/forces.ts')
+
+let bad = 0
+const check = (name, ok, detail = '') => {
+  if (!ok) bad++
+  console[ok ? 'log' : 'error'](`${ok ? 'ok   ' : 'ECHEC'} ${name}${ok || !detail ? '' : ` : ${detail}`}`)
+}
+const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+const near = (a, b, d = 1e-6) => Math.abs(a - b) < d
+
+// ---- planches entre elles : du bois au même endroit, dans toute la course ----
+const POSES = [LIFT.home, 0, 25, LIFT.work, LIFT.max].flatMap((h) => (h > LIFT.work ? [FENCE.clear, FENCE.home] : [FENCE.min, 40, FENCE.home]).map((d) => [h, d]))
+const shift = (g, [h, d]) => (g === 'chariot' ? [0, h, 0] : g === 'butee' ? [0, 0, -d] : [0, 0, 0])
+const boxOf = (p) => {
+  const us = p.outline.map((q) => q[0])
+  const vs = p.outline.map((q) => q[1])
+  const [a, b] = [[Math.min(...us), Math.min(...vs), p.from], [Math.max(...us), Math.max(...vs), p.from + p.t]]
+  const back = p.plane === 'xy' ? (q) => q : p.plane === 'zy' ? ([u, v, n]) => [n, v, u] : ([u, v, n]) => [u, n, v]
+  return new THREE.Box3(new THREE.Vector3(...back(a)), new THREE.Vector3(...back(b)))
+}
+const inPlate = (p, x, y, z) => {
+  const [u, v, n] = toPlate(p.plane, x, y, z)
+  return n > p.from + 0.02 && n < p.from + p.t - 0.02 && solidAt(p, u, v)
+}
+/** Points d'une boîte, tous les 1,5 mm environ, à l'écart de ses faces. */
+const samples = function* (b) {
+  const n = [0, 1, 2].map((k) => Math.min(60, Math.max(2, Math.ceil((b.max.getComponent(k) - b.min.getComponent(k)) / 1.5))))
+  const at = (k, i) => b.min.getComponent(k) + ((i + 0.5) / n[k]) * (b.max.getComponent(k) - b.min.getComponent(k))
+  for (let i = 0; i < n[0]; i++) for (let j = 0; j < n[1]; j++) for (let k = 0; k < n[2]; k++) yield [at(0, i), at(1, j), at(2, k)]
+}
+const boxes = new Map(PLATES.map((p) => [p, boxOf(p)]))
+const clash = new Set()
+for (const pose of POSES)
+  PLATES.forEach((a, i) => {
+    for (const b of PLATES.slice(i + 1)) {
+      if (a.group === b.group && pose !== POSES[0]) continue
+      const [sa, sb] = [shift(a.group, pose), shift(b.group, pose)]
+      const c = boxes.get(a).clone().translate(new THREE.Vector3(...sa)).intersect(boxes.get(b).clone().translate(new THREE.Vector3(...sb)))
+      if (c.isEmpty() || Math.min(...c.getSize(new THREE.Vector3()).toArray()) < 0.05) continue
+      for (const [x, y, z] of samples(c)) if (inPlate(a, x - sa[0], y - sa[1], z - sa[2]) && inPlate(b, x - sb[0], y - sb[1], z - sb[2])) return void clash.add(`${a.label} | ${b.label} en ${[x, y, z].map((v) => v.toFixed(0))}, hauteur ${pose[0]}, butée ${pose[1]}`)
+    }
+  })
+check(`${PLATES.length} planches : aucune n’entre dans une autre`, !clash.size, [...clash].join('\n      '))
+
+// chaque tenon touche du bois : une planche fixe ou mobile n'est jamais isolée
+const touches = (a, b) => boxes.get(a).clone().expandByScalar(0.6).intersectsBox(boxes.get(b)) && [...samples(boxes.get(a).clone().expandByScalar(0.6).intersect(boxes.get(b)))].some(([x, y, z]) => inPlate(b, x, y, z))
+const alone = PLATES.filter((a) => a.label !== 'Anneau' && !PLATES.some((b) => b !== a && b.group === a.group && (touches(a, b) || touches(b, a))))
+check('chaque planche en touche une autre de son groupe', !alone.length, alone.map((p) => p.label).join(', '))
+
+// ---- vraie machine : pièces du commerce contre le bois, et entre elles ----
+const file = readFileSync(new URL('../../lib/cad/modules.glb', import.meta.url))
+const machine = createMachine(takeFrom(await readModules(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength))))
+const bolts = new Set()
+const goods = []
+machine.group.traverse((o) => {
+  if (!o.isMesh || !o.userData.part || o.userData.plate || o.userData.print) return
+  let q = o
+  while (q && !q.userData.bolt && !q.userData.cable) q = q.parent
+  if (q?.userData.bolt) bolts.add(q)
+  else if (!q?.userData.cable) goods.push(o)
+})
+const owner = (o) => (o.parent === null ? 'fixe' : o.parent === machine.group ? (o === machine.group.children[0] ? 'chariot' : o === machine.group.children[1] ? 'butee' : 'fixe') : owner(o.parent))
+/** Contacts voulus : pièce posée ou serrée dans son logement. */
+const CONTACT = new Set(['affleureuse|collier'])
+const hits = new Set()
+const v = new THREE.Vector3()
+for (const pose of POSES) {
+  machine.move(...pose)
+  machine.group.updateMatrixWorld(true)
+  for (const o of goods) {
+    if (owner(o) === 'fixe' && pose !== POSES[0] && !['rails-hauteur', 'rails-butee', 'vis-hauteur', 'vis-butee', 'moteur-hauteur', 'moteurs-butee', 'contacts', 'interrupteur'].includes(o.userData.part.id)) continue
+    const id = o.userData.part.id
+    const own = new THREE.Box3().setFromObject(o)
+    const near = PLATES.filter((p) => {
+      if (owner(o) === p.group && pose !== POSES[0]) return false
+      return boxes.get(p).clone().translate(v.set(...shift(p.group, pose))).intersectsBox(own)
+    })
+    if (!near.length) continue
+    // les sommets et le milieu des triangles, à 0,15 mm près
+    const pos = o.geometry.attributes.position
+    const ix = o.geometry.index
+    const pts = []
+    for (let i = 0; i < (ix ? ix.count : pos.count); i += 3) {
+      const t = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(pos, ix ? ix.getX(i + k) : i + k).applyMatrix4(o.matrixWorld))
+      pts.push(t[0], t[0].clone().add(t[1]).add(t[2]).divideScalar(3), t[0].clone().lerp(t[1], 0.5))
+    }
+    for (const p of near) {
+      if (CONTACT.has([id, p.part].sort().join('|'))) continue
+      if (p.part === 'anneau' && pose[0] > LIFT.work) continue // retiré pour changer de fraise
+      const s = shift(p.group, pose)
+      const e = 0.15
+      const hit = pts.find((q) => [[e, 0, 0], [-e, 0, 0], [0, e, 0], [0, -e, 0], [0, 0, e], [0, 0, -e]].every(([a, b, c]) => inPlate(p, q.x - s[0] + a, q.y - s[1] + b, q.z - s[2] + c)))
+      if (hit) hits.add(`${o.userData.unit.label} dans ${p.label} en ${hit.toArray().map((n) => n.toFixed(1))}, hauteur ${pose[0]}, butée ${pose[1]}`)
+    }
+  }
+}
+check('pièces du commerce : aucune ne traverse le bois, dans toute la course', !hits.size, [...hits].slice(0, 14).join('\n      '))
+
+// entre pièces du commerce : boîtes englobantes de chaque élément
+const units = new Map()
+machine.move(0, 40)
+machine.group.updateMatrixWorld(true)
+for (const o of goods) {
+  const u = units.get(o.userData.unit.key) ?? { label: o.userData.unit.label, id: o.userData.part.id, group: owner(o), list: [] }
+  u.list.push(new THREE.Box3().setFromObject(o).expandByScalar(-0.3))
+  units.set(o.userData.unit.key, u)
+}
+/** Éléments faits pour se toucher : sur le même rail, la même vis, le même corps. */
+const SAME = new Set(['moteur-hauteur|vis-hauteur', 'moteurs-butee|vis-butee', 'affleureuse|fraise', 'protecteur|protecteur'])
+const crossed = new Set()
+for (const pose of POSES) {
+  const list = [...units.values()].map((u) => {
+    const s = new THREE.Vector3(...shift(u.group, pose)).sub(v.set(...shift(u.group, [0, 40])))
+    return { ...u, list: u.list.map((b) => b.clone().translate(s)) }
+  })
+  list.forEach((a, i) => list.slice(i + 1).forEach((b) => {
+    const key = [a.id, b.id].sort().join('|')
+    if (a.id === b.id && !/Patin/.test(a.label + b.label)) return
+    if (SAME.has(key) || (a.label.startsWith('Rail') !== b.label.startsWith('Rail') && a.id === b.id)) return
+    if (a.list.some((p) => b.list.some((q) => p.intersectsBox(q)))) crossed.add(`${a.label} | ${b.label}, hauteur ${pose[0]}, butée ${pose[1]}`)
+  }))
+}
+check('pièces du commerce : aucune n’en touche une autre', !crossed.size, [...crossed].slice(0, 10).join('\n      '))
+
+// câbles : ni dans le bois, ni dans une pièce, ni l'un dans l'autre
+const walk = (way) => way.flatMap((p, i) => {
+  if (!i) return [p]
+  const a = way[i - 1]
+  const n = Math.ceil(Math.hypot(...p.map((c, k) => c - a[k])) / 2)
+  return Array.from({ length: n }, (_, k) => p.map((c, m) => a[m] + ((c - a[m]) * (k + 1)) / n))
+})
+const lines = CABLES.map((c) => ({ ...c, pts: walk(c.way) }))
+const wires = new Set()
+for (const c of lines)
+  for (const pose of POSES) {
+    const moving = [...units.values()].map((u) => ({ ...u, s: shift(u.group, pose), s0: shift(u.group, [0, 40]) }))
+    for (const [x, y, z] of c.pts) {
+      for (const p of PLATES) {
+        const s = shift(p.group, pose)
+        if ([[0, 0, 0], [c.r, 0, 0], [-c.r, 0, 0], [0, c.r, 0], [0, -c.r, 0], [0, 0, c.r], [0, 0, -c.r]].some(([a, b, d]) => inPlate(p, x + a - s[0], y + b - s[1], z + d - s[2]))) wires.add(`${c.label} dans ${p.label} en ${[x, y, z].map(Math.round)}`)
+      }
+      for (const u of moving) if (!/^(Carte|Moteur|Contact)/.test(u.label) && u.list.some((b) => b.containsPoint(v.set(x - u.s[0] + u.s0[0], y - u.s[1] + u.s0[1], z - u.s[2] + u.s0[2])))) wires.add(`${c.label} dans ${u.label} en ${[x, y, z].map(Math.round)}`)
+    }
+  }
+lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => a.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)) && wires.add(`${a.label} | ${b.label}`)))
+check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, [...wires].slice(0, 10).join('\n      '))
+
+// ---- vis : le bois est percé là où elles passent, et elles prennent assez de filet ----
+const wrong = new Set()
+for (const b of BOLTS) {
+  for (let t = 0.3; t < b.length; t += 0.5) {
+    const q = b.at.map((c, i) => c + b.dir[i] * t)
+    // le boulon du collier passe dans un trou percé après collage, dans la tranche
+    if (b.use !== 'Serrage du collier') for (const p of PLATES) if (p.group === b.group && inPlate(p, ...q)) wrong.add(`${b.use} : bois non percé, ${p.label} en ${q.map((n) => n.toFixed(1))}`)
+  }
+  const size = Number(b.size.slice(1))
+  const hold = b.length - b.grip
+  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 26] }[b.into]
+  if (hold < least || hold > most) wrong.add(`${b.use} : ${hold.toFixed(1)} mm de filet pris, attendu ${least} à ${most}`)
+}
+check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...wrong].slice(0, 12).join('\n      '))
+
+// ---- courses ----
+const half = BLOCK.length / 2
+const span = (blocks, a, b) => [Math.min(...blocks) - half + a, Math.max(...blocks) + half + b]
+const [low, high] = span(LIFT.blocks, LIFT.home, LIFT.max)
+check('hauteur : les patins restent sur leurs rails', low > LIFT.rail.top - LIFT.rail.length && high < LIFT.rail.top, `${low} à ${high}`)
+const [rear, fore] = span(FENCE.blocks, -FENCE.home, -FENCE.min)
+check('butée : les patins restent sur leurs rails', rear > FENCE.rail.back && fore < FENCE.rail.back + FENCE.rail.length, `${rear} à ${fore}`)
+check('changement de fraise : écrou de la pince au-dessus du plateau, corps dessous', LIFT.max - STICK - 12 > 0 && LIFT.max - STICK - ROUTER.collet <= 0.01)
+check('rails : trous au pas du commerce', (LIFT.rail.length - 2 * RAIL.end) % RAIL.pitch === 0 && (FENCE.rail.length - 2 * RAIL.end) % RAIL.pitch === 0)
+const f = forces()
+check('moteur : au moins 3 fois le poids à monter', f.push > 3 * f.weight, `${f.push.toFixed(0)} N pour ${f.weight.toFixed(0)}`)
+check('vis : retient le poids sans courant', f.leadAngle < f.slipAngle)
+
+// ---- réglages ----
+const s = (o) => solve({ job: 'feuillure', bit: 12, stick: STICK, height: 6.5, distance: 8, ...o })
+check('feuillure : la fraise dépasse de la butée de la largeur voulue', near(s({}).fence + 6, 8) && s({}).passes.join() === '3,6,6.5')
+check('rainure : bord proche à la bonne distance', near(s({ job: 'rainure', distance: 25 }).fence - 6, 25))
+check('fraise sortie plus court : le chariot compense', near(s({ stick: 30 }).height, 6.5 + STICK - 30))
+check('réglages impossibles refusés', [{ height: 60 }, { distance: 200 }, { bit: 40 }, { height: NaN }, { distance: -1 }, { bit: NaN }, { stick: NaN }, { distance: NaN }].every((o) => s(o).errors.length))
+check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
+
+// ---- découpe ----
+for (const t of [6, 12]) {
+  const { pieces } = layOut(t)
+  const over = pieces.some((a, i) => a.x < 0 || a.x + a.width > 1220 || pieces.slice(i + 1).some((b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height))
+  check(`découpe de ${t} mm : toutes les pièces, aucune l’une sur l’autre`, !over && pieces.length === PLATES.filter((p) => p.t === t).length)
+}
+check('planches : pas de surface nulle', PLATES.every((p) => area(p) > 200))
+
+// ---- fichier et textes ----
+const yaml = read('../firmware/config.yaml')
+const axis = (name) => yaml.split(new RegExp(`\\n  ${name}:\\n`))[1].split(/\n  \w:\n|\n\w/)[0]
+const value = (t, k) => Number(t.match(new RegExp(`${k}: ([-\\d.]+)`))?.[1])
+const [ax, az] = [axis('x'), axis('z')]
+check('FluidNC : pas, vitesses et courses suivent les cotes', value(ax, 'steps_per_mm') === STEPS_PER_MM && value(az, 'steps_per_mm') === STEPS_PER_MM && value(ax, 'max_rate_mm_per_min') === SPEED.fence && value(az, 'max_rate_mm_per_min') === SPEED.height && value(ax, 'mpos_mm') === FENCE.home && near(value(ax, 'max_travel_mm'), FENCE.home - FENCE.min) && value(az, 'mpos_mm') === LIFT.home && near(value(az, 'max_travel_mm'), LIFT.max - LIFT.home))
+const pins = [...yaml.matchAll(/(?:gpio|I2SO)\.\d+/g)].map((m) => m[0])
+check('FluidNC : aucune broche en double', new Set(pins).size === pins.length)
+check('FluidNC : aucun démarrage de l’affleureuse', !/spindle|relay/i.test(yaml))
+const docs = Object.fromEntries(['achats', 'cablage', 'calculs', 'decoupe', 'logiciel', 'montage'].map((n) => [n, read(`../docs/${n}.md`)]))
+const rows = [...docs.achats.matchAll(/<summary class="buy"><b>(.*?)<\/b>.*?<span>([\d,]+) €<small>/g)].map((m) => [m[1], Number(m[2].replace(',', '.'))])
+const total = rows.reduce((n, r) => n + r[1], 0).toFixed(2).replace('.', ',')
+check('achats : total juste', docs.achats.includes(`**${total} €**`), total)
+const asins = [...docs.achats.matchAll(/summary.*?dp\/(\w+)/g)].map((m) => m[1])
+check('achats : aucun produit en double', new Set(asins).size === asins.length)
+for (const { name, count } of boltCounts()) check(`achats : vis ${name}, ${count}`, docs.achats.includes(`${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count})`), `« ${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count}) » absent`)
+check('textes : sécurité et mesures à prendre', docs.montage.includes('Débranche') && docs.logiciel.includes('fraise arrêtée') && docs.achats.includes('Mesure') && docs.decoupe.includes('65 mm'))
+check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22'].every((p) => docs.cablage.includes(p)))
+check('table posée sur l’établi', near(Math.min(...PLATES.filter((p) => p.part === 'caisson').map((p) => boxes.get(p).min.y)), TABLE.floor))
+if (bad) {
+  console.error(`\nTable d'affleureuse : ${bad} erreur(s).`)
+  process.exit(1)
+}
+console.log("\nTable d'affleureuse : tout est bon.")

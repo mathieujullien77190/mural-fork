@@ -1,0 +1,23 @@
+# Calculs
+
+<!-- mesures -->
+
+## Pourquoi ta tige filetée marchait mal
+
+Une tige filetée ordinaire est tordue, a du jeu, et guidait peut-être aussi le chariot. Ici **chacun son travail** : les rails guident, la vis pousse, le palier porte le poids, et l'écrou à ressort enlève le jeu.
+
+## La vis retient-elle vraiment toute seule ?
+
+Oui, avec une **petite marge**. Une vis au pas de 2 mm a une pente d'environ 5°, juste sous l'angle où le laiton graissé commence à glisser. Au pas de 8 mm, très courant, la pente dépasse 20° : la fraise descendrait. Les vibrations réduisent la marge : garde un œil sur la hauteur pendant les premières coupes. Si elle bouge, mets `idle_ms: 255` dans le fichier, et le moteur tiendra tout le temps.
+
+## Précision
+
+- Le moteur fait des pas bien plus petits que ce que le bois permet. Vise **0,05 mm** en hauteur et **0,1 mm** à la butée, à vérifier sur la vraie machine.
+- La butée plie un peu au milieu si tu appuies fort. Appuie près de la fraise, sans forcer.
+- Le contreplaqué bouge avec l'humidité : refais le zéro au début de chaque séance.
+
+## Ce qui est estimé
+
+- Toutes les cotes de l'affleureuse, sauf la pince de 6 mm, les 500 W, les 32 000 tours et les 1,3 kg.
+- La poussée du moteur : 60 % de son couple annoncé, et un frottement de 0,2.
+- La raideur du contreplaqué : 6000 N/mm², une valeur courante.

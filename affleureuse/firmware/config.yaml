@@ -1,0 +1,102 @@
+# Table d'affleureuse : FluidNC sur carte MKS DLC32 V2.1.
+# Broches reprises de l'exemple officiel (fluidnc-config-files, official/MKS_DLC32_21_XYZ.yaml).
+# JAMAIS ESSAYE SUR LA VRAIE MACHINE : premier essai affleureuse retiree, main sur l'interrupteur.
+board: MKS-DLC32 V2.1
+name: Table affleureuse
+meta: butee sur X (deux moteurs), hauteur sur Z
+
+kinematics:
+  Cartesian:
+
+stepping:
+  engine: I2S_STATIC
+  # les vis retiennent seules : les moteurs se reposent 2 s apres chaque reglage, et chauffent moins
+  idle_ms: 2000
+  pulse_us: 4
+  dir_delay_us: 1
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: I2SO.0
+
+  # La butee : distance de sa face a l'axe de la fraise. Zero au fond, une vis de chaque cote.
+  # Chaque moteur s'arrete sur son propre contact : la butee se remet d'equerre.
+  x:
+    steps_per_mm: 800.000
+    max_rate_mm_per_min: 600.000
+    acceleration_mm_per_sec2: 50.000
+    max_travel_mm: 151.500
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: true
+      mpos_mm: 141.500
+      feed_mm_per_min: 60.000
+      seek_mm_per_min: 400.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      # cote droit, prise X
+      limit_pos_pin: gpio.36:low
+      hard_limits: false
+      pulloff_mm: 1.500
+      stepstick:
+        step_pin: I2SO.1
+        direction_pin: I2SO.2
+    motor1:
+      # cote gauche, prise Y1
+      limit_pos_pin: gpio.35:low
+      hard_limits: false
+      pulloff_mm: 1.500
+      stepstick:
+        step_pin: I2SO.5
+        direction_pin: I2SO.6
+
+  # Pas d'axe Y : declare vide, FluidNC range ses axes dans l'ordre X, Y, Z.
+  y:
+
+  # La hauteur : le chariot descend d'abord, la fraise rentre sous la table.
+  z:
+    steps_per_mm: 800.000
+    max_rate_mm_per_min: 300.000
+    acceleration_mm_per_sec2: 30.000
+    max_travel_mm: 66.000
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: false
+      mpos_mm: -6.000
+      feed_mm_per_min: 60.000
+      seek_mm_per_min: 250.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.34:low
+      hard_limits: false
+      pulloff_mm: 1.000
+      stepstick:
+        step_pin: I2SO.3
+        direction_pin: I2SO.4
+
+i2so:
+  bck_pin: gpio.16
+  data_pin: gpio.21
+  ws_pin: gpio.17
+
+spi:
+  miso_pin: gpio.12
+  mosi_pin: gpio.13
+  sck_pin: gpio.14
+
+sdcard:
+  cs_pin: gpio.15
+  card_detect_pin: NO_PIN
+
+# Plaque de zero : la plaque sur la masse, la pince sur la fraise.
+probe:
+  pin: gpio.22:low
+
+start:
+  must_home: true

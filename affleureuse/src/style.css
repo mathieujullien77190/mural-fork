@@ -1,0 +1,21 @@
+@import '../../lib/ui/base.css';
+:root { --accent: #2f6b3a; }
+article h2 { font-size: 19px; margin: 28px 0 8px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.pair input, .field select, .field input { width: 100%; }
+aside .hint, aside .warn { margin: 0; }
+#card p { margin: 4px 0; }
+#result { background: #eef3ec; border: 1px solid #c9d8c6; border-radius: 8px; padding: 10px 12px; }
+#result p { margin: 0; }
+#result b { font-variant-numeric: tabular-nums; }
+#gcode { display: block; margin: 8px 0; padding: 6px 8px; background: #fff; border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+#saved { display: grid; gap: 4px; }
+.saved { display: flex; gap: 6px; }
+.saved button:first-child { flex: 1; text-align: left; }
+#status { position: absolute; inset: 0; margin: auto; height: 1.5em; text-align: center; color: var(--soft); }
+article pre { background: #f1ebe1; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+article pre code { padding: 0; background: none; }
+#doc-text:has(.sheet) { max-width: 1040px; }
+.sheet svg { width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.sheet .row { margin: 8px 0; }
+@media (max-width: 800px) { #stage { grid-template-columns: 1fr; grid-template-rows: 48dvh minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid var(--line); } }

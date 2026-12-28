@@ -5,7 +5,7 @@ import { dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const PROJECTS = ['courroies', 'portique']
+const PROJECTS = ['courroies', 'portique', 'affleureuse']
 const entries = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).imports
 const bad = []
 let links = 0

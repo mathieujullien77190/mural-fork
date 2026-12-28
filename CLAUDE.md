@@ -1,18 +1,19 @@
 # Robots dessinateurs
 
-Deux projets séparés, une page chacun, et un accueil (`index.html`) :
+Trois projets séparés, une page chacun, et un accueil (`index.html`) :
 
 - `courroies/` : **V1**, robot pendu à deux courroies (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS DLC32) en contreplaqué de 3 mm. Pièces commandées. La découpe se fait dans le projet voisin `../cnc`.
 - `portique/` : **V2**, montant qui roule entre deux rails. À l'étude, rien n'est acheté ni essayé.
-- `lib/` : bibliothèque partagée par les deux.
+- `affleureuse/` : table d'affleureuse à deux réglages motorisés. À l'étude, rien n'est acheté ni essayé.
+- `lib/` : bibliothèque partagée.
 
-**Séparation** (`scripts/check-separation.mjs`) : un projet n'utilise jamais un fichier de l'autre. Ce qui sert aux deux va dans `lib/`, et s'utilise par une entrée `#lib/…` (déclarée dans `package.json`, `imports`), jamais par un chemin relatif. `lib/` ne connaît aucun projet. Un changement dans `lib/` touche les deux : contrôler les deux.
+**Séparation** (`scripts/check-separation.mjs`) : un projet n'utilise jamais un fichier de l'autre. Ce qui sert à plusieurs va dans `lib/`, et s'utilise par une entrée `#lib/…` (déclarée dans `package.json`, `imports`), jamais par un chemin relatif. `lib/` ne connaît aucun projet. Un changement dans `lib/` les touche tous : tout contrôler.
 
 Langue : français (interface, commentaires, docs), code en anglais. Commits : Conventional Commits en anglais, faits par l'utilisateur, jamais de co-auteur ni de mention de l'assistant.
 
 ## Commandes
 
-`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies` et `check:portique`), `npm run build` : les trois derniers après tout changement. L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
+`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies`, `check:portique` et `check:affleureuse`), `npm run build` : les trois derniers après tout changement. L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
 
 ## V1, `courroies/`
 
@@ -55,7 +56,6 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/calc/motion.ts` | Réglages de la machine, trajet et durée |
 | `src/calc/forces.ts`, `gcode.ts`, `summary.ts` | Efforts et flexion ; fichier pour FluidNC ; tableau des mesures |
 | `src/calc/relief.ts` | Mur d'essai bosselé (3 mm), plat sous les rails ; le feutre et le trait le suivent dans la vue 3D |
-| `src/highlight.ts` | Pièce mise en orange par le bouton « Voir » |
 | `src/calc/screws.ts`, `colors.ts` | Vis et chevilles (tableau de la page Achats) ; feutre de chaque trait |
 | `src/machine.ts`, `scene.ts`, `sim.ts` | Machine en 3D et fiches des pièces ; mur, caméra, trait ; page « Simulation » |
 | `firmware/config.yaml` | Réglages FluidNC, affichés dans la page « Logiciel » ; doivent suivre `MACHINE` et les cotes (`npm run check`) |
@@ -71,6 +71,23 @@ Les chemins de cette partie partent de `courroies/`.
 - Goujons (`dowel` dans `machine.ts`) dans les piles qui doivent tomber juste : plaques des rails et cale du moteur, berceau du servo, bague. Lamelle de 3,4 mm, trou de 3 × 3 mm, au ras.
 - `scripts/collisions.mjs` construit la vraie machine 3D et cherche les pièces qui se traversent. Un nouveau contact voulu s'ajoute à `ALLOWED`. Les câbles (`sheath` dans `machine.ts`) ne touchent ni pièce ni autre câble ; leurs prises (`SOCKETS` dans `layout.ts`) suivent `docs/cablage.md`.
 
+## Table, `affleureuse/`
+
+| Chemin | Rôle |
+|---|---|
+| `src/calc/layout.ts` | **Source des cotes** : affleureuse, pièces du commerce, courses |
+| `src/calc/plates.ts` | **Source des planches** : contours et trous ; la 3D, les plans de découpe et les contrôles en sortent |
+| `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans SVG à l'échelle 1 |
+| `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
+| `src/machine.ts`, `scene.ts`, `main.ts` | Machine en 3D et fiches ; vue ; page et réglages gardés |
+| `firmware/config.yaml` | FluidNC : X la butée (deux moteurs), Z la hauteur ; doit suivre les cotes (`npm run check`) |
+
+- Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0.
+- `ROUTER` est estimé sur photo : le dire dans les textes tant que l'utilisateur n'a pas mesuré.
+- La carte ne commande jamais l'affleureuse (230 V, arrêt d'urgence acheté tout fait). Ne jamais retirer les avertissements de sécurité.
+- Ordre pour changer de fraise : la butée recule (`FENCE.clear`), puis la fraise monte ; sinon elle touche la vitre.
+- `scripts/check.mjs` cherche le bois traversé, vis comprises, dans toute la course.
+
 ## `lib/`
 
 | Entrée | Contenu |
@@ -78,6 +95,6 @@ Les chemins de cette partie partent de `courroies/`.
 | `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
 | `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte). Sans dépendance |
 | `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
-| `#lib/three` | Matières, pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio` |
+| `#lib/three` | Matières, pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `createHighlight` (pièce en orange par « Voir ») |
 | `#lib/cad` | Modules tirés de la CAO d'origine (`modules.glb`) ; `#lib/cad/read` : le même, hors navigateur |
 | `#lib/ui` | Lecteur, choix du dessin, survol et clic des pièces, nombres, Markdown ; `base.css`, importé par la feuille de chaque projet |
