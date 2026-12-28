@@ -18,6 +18,7 @@ Oui, avec une **petite marge**. Une vis au pas de 2 mm a une pente d'environ 5°
 
 ## Ce qui est estimé
 
-- Toutes les cotes de l'affleureuse, sauf la pince de 6 mm, les 500 W, les 32 000 tours et les 1,3 kg.
+- Les cotes de l'affleureuse, lues sur tes photos grâce à sa règle gravée. Le diamètre de 70 mm vient de toi. De la notice : pince de 6 mm, écrou de 19, axe de 13, 500 W, 32 000 tours, 1,3 kg.
+- La taille de la multiprise et du chargeur, et la place des vis de l'arrêt d'urgence.
 - La poussée du moteur : 60 % de son couple annoncé, et un frottement de 0,2.
 - La raideur du contreplaqué : 6000 N/mm², une valeur courante.

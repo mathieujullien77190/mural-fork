@@ -1,11 +1,13 @@
 # Achats
 
-> **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. **Mesure d'abord ton affleureuse** : son diamètre, là où sa semelle se serre, commande tout le collier.
+> **La notice de ton affleureuse dit : « Ne pas utiliser la machine dans un support. »** C'est exactement ce que fait cette table. Metabo ne couvre donc rien, et ton assurance peut faire pareil. Lis le début de la page **Montage** avant d'acheter quoi que ce soit.
+
+> **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. **Mesure d'abord ton affleureuse** : son diamètre, là où sa semelle se serre, commande tout le collier. J'ai pris tes 70 mm. Pour vérifier, enroule une bande de papier autour et mesure sa longueur : **220 mm** pour 70 mm de diamètre.
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **330,69 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **243,04 €** |
+| **Total à payer**, lots complets | **379,41 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **291,76 €** |
 | Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
 L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, d'après le titre des annonces : seule la fiche des écrous anti-jeu a été lue en entier. **Clique sur une ligne** pour le détail.
@@ -114,21 +116,49 @@ Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-je
 <details>
 <summary class="buy"><b>Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a> <mark>À compléter</mark></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 20 (22)**, **M3 × 30 (24)**, **M3 × 40 (4)**, 53 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 24 vis de 30, ni de 40. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
+Il faut : **M3 × 20 (22)**, **M3 × 30 (28)**, 53 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 28 vis de 30. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
+
+</details>
+
+<details>
+<summary class="buy"><b>Arrêt d’urgence, avec sa prise</b><span><a href="https://www.amazon.fr/dp/B0D548DQ71">SWAWIS, 230 V, clapet rouge</a></span><span>28,99 €<small>utilisé : 28,99 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** tout se branche derrière lui. Une tape coupe l'affleureuse et la carte, et **rien ne repart seul** après une coupure de courant. Boîtier de 70 × 110 × 60 mm, câble de 1 m vers le mur, prise au bout de 50 cm. Rien à câbler.
+
+**À la réception :** sa fiche doit avoir **le trou pour la terre** de nos prises françaises. Appuie sur vert, débranche, rebranche : il doit rester **éteint**. Perce les deux trous de son support d'après ses pattes : je les ai placés d'après la photo.
+
+</details>
+
+<details>
+<summary class="buy"><b>Multiprise de 3, câble de 1,5 m</b><span><a href="https://www.amazon.fr/dp/B09BJVZCF1">Legrand extra-plate, avec terre</a></span><span>7,24 €<small>utilisé : 7,24 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** l'arrêt d'urgence n'a qu'une prise, il en faut deux : l'affleureuse, le chargeur de la carte et celui du téléphone. Modèle sans interrupteur, exprès.
+
+**À la réception :** l'annonce ne donne pas sa taille. La niche accepte **183 mm de haut et 58 de large** : mesure avant de couper le bois.
+
+</details>
+
+<details>
+<summary class="buy"><b>Pieds réglables M8 (4)</b><span><a href="https://www.amazon.fr/dp/B0H3739HTP">Acier et caoutchouc, Ø 40 mm, lot de 4</a></span><span>12,49 €<small>utilisé : 12,49 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** la table ne boite plus, même sur un établi qui n'est pas plat. 85 mm de haut en tout, tige filetée M8. Le titre dit 50 mm de tige, l'image 53 : ça va dans les deux cas.
 
 </details>
 
 ## À voir plus tard
 
-- **Arrêt d'urgence.** Mis de côté : ni dans le modèle, ni dans le total. À choisir **avant la première coupe** : sous la table, l'interrupteur de l'affleureuse est difficile à atteindre, et elle peut repartir seule après une coupure de courant.
+- **Une rallonge**, si le mur est loin : il ne reste que 30 cm environ du câble de l'arrêt d'urgence derrière la table. Une rallonge simple, avec terre, bien déroulée. Pas une deuxième multiprise.
 
 ## À trouver en magasin de bricolage
 
 Pas chiffré :
 
 - **Contreplaqué de bouleau** de 10 mm, en planches de 400 × 320 mm : le nombre est dans la page **Découpe**. Garde les plus plates pour le dessus du plateau et le devant de la butée.
-- Colle à bois, et **3 mètres de tourillon de 8 mm** : 101 goujons de 20 mm, et 2 de 40 mm pour le collier.
-- Vis M4 × 20 (6) avec écrous, pour les paliers.
+- Colle à bois, et **2,5 mètres de tourillon de 8 mm** : 97 goujons de 20 mm.
+- Vis M4 × 20 (8) avec 8 écrous, pour les paliers et l'arrêt d'urgence.
+- 4 écrous et 8 rondelles M8 pour les pieds : le lot n'a qu'un écrou par pied.
+- Pour le téléphone : un **petit chargeur USB** à lui (40 mm de large et 34 de haut au plus) et un **câble USB-C de 2 m**, si possible avec des fiches coudées. Pas une deuxième sortie du chargeur de la carte : en branchant le téléphone, beaucoup de chargeurs coupent un instant, et la carte perdrait sa position.
+- 2 colliers en plastique de 200 mm, pour tenir la multiprise. Les câbles, eux, ont leurs crochets en bois.
 - Boulons à collet carré M5 × 40 (2) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
 - Molettes : 2 en M5, 2 en M6. Un écrou frein M6.
 - 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 2 mm pour les cales de blocage et le support du téléphone.

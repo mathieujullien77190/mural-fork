@@ -1,17 +1,26 @@
 // Cotes de la table (mm). Repère : x droite, y vers le haut, z vers soi. Origine : l'axe de la fraise, au ras du plateau.
 // Les planches (plates.ts) sont écrites fraise au ras de la table (hauteur 0) et face de la butée sur l'axe (butée 0).
 
-/** Affleureuse Metabo FM 500-6. Seuls la pince, la vitesse, la puissance et le poids viennent de sa fiche : le reste est ESTIMÉ sur photo, à mesurer. */
+/**
+ * Affleureuse Metabo FM 500-6. De sa notice et de sa plaque : pince, clés, vitesse, puissance, poids, plus grosse fraise.
+ * `grip` : mesuré par l'utilisateur, à peu près (le calcul sur ses photos donne 67 à 70). Le reste est ESTIMÉ sur ses photos, avec la règle gravée sur le corps.
+ */
 export const ROUTER = {
-  /** Corps là où sa semelle se serre : diamètre du trou du collier. */
-  grip: 65,
-  gripLength: 75,
-  /** Haut du corps, plus large, et longueur totale sans le câble. */
+  /** Corps vert là où sa semelle se serre : diamètre du trou du collier. */
+  grip: 70,
+  gripLength: 82,
+  /** Tête, plus large, carrée aux coins ronds ; sa partie verte, puis longueur totale sans le câble. */
   body: 76,
-  length: 163,
-  /** Du corps au bout de l'écrou de la pince. */
-  collet: 22,
-  colletNut: 17,
+  green: 136,
+  length: 162,
+  /** Du corps au bout de l'écrou de la pince ; écrou (clé de 19) et axe (clé de 13). */
+  collet: 31,
+  colletNut: 19,
+  spindle: 13,
+  /** Câble : il sort en retrait de l'axe, l'interrupteur est de l'autre côté, devant. */
+  cordBack: 13,
+  /** Plus grosse fraise permise, « Dmax » de sa plaque. */
+  maxBit: 25,
   shank: 6,
   mass: 1.3,
   rpm: 32000,
@@ -23,6 +32,10 @@ export const STICK = 38
 /** Épaisseur du contreplaqué : la même partout, choix de l'utilisateur. Plateau en deux couches, collier en quatre. */
 export const PLY = 10
 export const TABLE = { half: 298, back: -350, front: 200, top: PLY, thick: 2 * PLY, floor: -350 } as const
+/** Quatre pieds réglables M8 : `rise`, du bas du caisson à l'établi ; tige, socle et caoutchouc aux cotes de l'annonce. Milieux (x, puis z devant et derrière). */
+export const FEET = { rise: 45, least: 41, most: 55, base: 26, radius: 20, total: 85, block: 50, x: 243, z: [135, -300] } as const
+/** Dessus de l'établi. */
+export const BENCH = TABLE.floor - FEET.rise
 /** Dehors des côtés (x), du bandeau et de la traverse (z) ; dedans : une épaisseur de moins. */
 export const CASE = { side: 288, front: 180 } as const
 /** Anneau autour de la fraise : rayon du logement, de l'anneau, de son trou, et du passage sous lui. */
@@ -75,5 +88,10 @@ export const FENCE = {
 } as const
 /** Téléphone posé à plat sur le carter d'aspiration : Crosscall Core-M6, cotes des revendeurs. Le Stellar-M6 est plus petit (165,8 × 78 × 12,3) et y entre aussi. */
 export const PHONE = { length: 172.8, width: 81.5, thick: 13.9, play: 1, felt: 2 } as const
-/** Boîte de la carte, derrière la table. */
-export const BOARD_AT = { y: -190, z: -355 } as const
+/**
+ * Niche dans le dos du caisson, fermée par un couvercle au ras : la carte à gauche de la cloison (x), le 230 V à droite.
+ * Mesures dedans ; `back` : face du fond, qui porte la carte et la multiprise ; `deep` : bout des parois ; `lip` : feuillure où se pose le couvercle.
+ */
+export const NICHE = { left: -70, wall: 70, right: 210, low: -250, high: -50, back: -235, deep: -215, lip: 12 } as const
+/** Carte : sur des entretoises de 10 mm, composants vers l'arrière. */
+export const BOARD_AT = { y: -190, z: NICHE.back - 10 } as const

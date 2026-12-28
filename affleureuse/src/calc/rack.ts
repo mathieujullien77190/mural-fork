@@ -17,7 +17,7 @@ export interface Cutter {
  * Deux tablettes percées devant, à cheval sur la traverse du bas : les queues posent sur elle. Le milieu reste libre pour passer l'affleureuse.
  * `top` : dessus de la tablette ; `bottom` : dessus de la traverse ; `hole` : un peu plus large que la queue ; `x` et `legs` : à droite, en miroir à gauche.
  */
-export const RACK = { top: -285, bottom: -310, hole: 3.25, x: [93, CASE.side - 2 * PLY], z: [150, 190], legs: [120, 232] } as const
+export const RACK = { top: -285, bottom: -310, hole: 3.25, x: [93, CASE.side - 2 * PLY], z: [150, 190], legs: [120, 201] } as const
 /** Longueur de queue sous la tête : ESTIMÉE, à mesurer. */
 export const SHANK = 32
 

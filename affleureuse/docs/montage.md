@@ -1,5 +1,7 @@
 # Montage
 
+> **Metabo l'interdit.** La notice de la FM 500-6 dit : **« Ne pas utiliser la machine dans un support. »** Cette table en est un. Si tu la construis avec cette affleureuse, c'est à tes risques, sans garantie. Ce que la table y change : arrêt d'urgence devant, protecteur, petites passes. Ça réduit le risque, ça ne rend pas l'usage autorisé. La solution propre : un **moteur de fraisage à col de 43 mm**, vendu pour être fixé dans une machine. Il faudrait refaire le collier.
+
 > **Jamais construit.** Cette notice vient du modèle 3D. Fais chaque étape à blanc, sans colle, avant de la coller.
 
 ## 1. Les grandes planches
@@ -30,9 +32,9 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 ## 4. Le chariot et le collier
 
 1. Visse la plaque sur les patins **avant** de coller le collier : il gêne ensuite les vis du haut.
-2. Colle les quatre couches du collier sur leurs **2 tourillons** de 8 mm.
+2. Enfile les quatre couches du collier sur les **deux équerres**, par le haut, avec de la colle entre chacune : les équerres les traversent toutes et les mettent en face. Pas de tourillon. La couche qui a un tenon derrière est la **deuxième en partant du bas**. Serre, et vérifie que le trou est bien lisse.
 3. Perce les deux oreilles à 6 mm, dans l'épaisseur de la deuxième couche en partant du bas. Passe le boulon M6 et l'écrou frein.
-4. Colle le collier sur la plaque, puis ses deux équerres. Vérifie l'**équerre** entre le collier et la plaque : c'est elle qui met la fraise droite.
+4. Colle l'ensemble sur la plaque d'un seul coup : le tenon du collier et ceux des équerres entrent en même temps. Vérifie l'**équerre** entre le collier et la plaque : c'est elle qui met la fraise droite.
 5. Colle le porte-écrou, et visse l'écrou anti-jeu dessus, **ressort vers le haut**.
 
 ## 5. Vis et moteurs, trois fois pareil
@@ -51,6 +53,12 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 4. Râtelier des fraises : colle deux pieds sous chaque tablette, puis pose l'ensemble à cheval sur la traverse du bas et colle-le. **Mesure la queue de tes fraises** avant : je l'ai estimée à 32 mm. Des copeaux tomberont dessus : un coup d'aspirateur de temps en temps.
 
+5. **La niche.** Colle le fond, les deux côtés, le dessus, le dessous et la cloison, puis colle cette boîte derrière la fenêtre du dos, **avant** de fermer le caisson. Le couvercle a la taille exacte de la fenêtre, coins ronds, et tient **en force**, sans vis. S'il flotte, colle une bande de ruban sur sa tranche ; s'il force trop, ponce.
+6. **Les pieds.** Colle deux cales de 50 × 50 dans chaque coin du bas, contre le côté et contre le dos ou la traverse. Passe la tige : un écrou et une rondelle dessous, une rondelle et un écrou dessus. Pose la table, règle avec l'écrou du **dessous** jusqu'à ce qu'elle ne boite plus, puis bloque avec celui du **dessus**. Réglage de 41 à 55 mm.
+7. **Les crochets à câbles.** Colle leurs tenons dans les fentes des côtés, du dos et de la niche. Fais-le avant de poser le plateau, c'est plus facile. Les fermés d'abord : passe les fiches dedans **avant** de les brancher.
+8. **La plaque de zéro.** Elle entre dans le creux du bandeau, dessiné pour 80 × 80 mm : **mesure la tienne avant de couper**. Un point de velcro au fond la retient.
+9. **L'arrêt d'urgence.** Colle son support dans la fente du côté droit et sous le plateau, puis sa joue. Visse le boîtier par l'encoche du bandeau. Son clapet reste à quelques millimètres **en retrait du bord du plateau** : rien n'accroche. Ne le rentre pas plus et ne pose rien devant : il faut pouvoir taper dessus sans regarder.
+
 ## 7. La butée
 
 1. Colle la semelle et la face, puis les quatre renforts et le carter. Contrôle l'équerre avec la table. Le dessus du carter porte aussi le téléphone : colle-le aussi contre la butée, puis son cadre dessus, ouverture à droite, et 2 mm de feutrine au fond, contre les vibrations.
@@ -62,13 +70,13 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 ## 8. L'affleureuse
 
 1. **Débranche** l'affleureuse. Retire sa semelle transparente.
-2. Glisse-la **par-dessous** dans le collier, pince en haut, et serre. Elle ne doit ni tourner ni glisser quand tu tires fort dessus. Ne serre pas au point de coincer le moteur : l'axe doit tourner librement à la main.
-3. Laisse ses fentes d'air libres. Fais passer son câble à droite du module, au ras de l'établi, puis dehors par **l'encoche au bas du dos** : soulève la table pour passer la fiche. Attache-le près de l'encoche, avec assez de mou pour toute la course.
-4. **Avant la première coupe**, il faut pouvoir la couper d'un geste, sans passer la main sous la table. L'arrêt d'urgence reste à choisir.
+2. Glisse-la **par-dessous** dans le collier, pince en haut, bouton rouge vers toi, et serre. Elle ne doit ni tourner ni glisser quand tu tires fort dessus. Ne serre pas au point de coincer le moteur : l'axe doit tourner librement à la main.
+3. Laisse ses fentes d'air libres, et aspire-les souvent. Fais passer son câble à droite du module, dans le crochet ouvert sous la niche, puis dans la niche **par-dessous**, jusqu'à la multiprise. Garde assez de mou pour toute la course.
+4. **Avant la première coupe**, essaie l'arrêt d'urgence, affleureuse en route et **sans fraise** : une tape doit tout couper.
 
 ## 9. Électronique
 
-Suis la page **Câblage**, courant coupé, puis la page **Logiciel**.
+Suis la page **Câblage**, table débranchée du mur, puis la page **Logiciel**.
 
 ## 10. Premiers essais
 
@@ -79,9 +87,10 @@ Suis la page **Câblage**, courant coupé, puis la page **Logiciel**.
 
 ## Pour travailler
 
-- **Débranche avant de toucher à la fraise**, chaque fois.
+- **Débranche la table du mur avant de toucher à la fraise**, chaque fois. L'arrêt d'urgence seul ne suffit pas.
 - Pousse la pièce **de droite à gauche**, contre la butée devant toi. Dans l'autre sens, la fraise attrape la pièce et la lance.
 - Ne passe **jamais** la pièce entre la fraise et la butée.
 - Lunettes, casque et masque. Poussoir pour les petites pièces, jamais les doigts près de l'ouverture.
-- Passes de **3 mm au plus**, fraises de 20 mm au plus : cette affleureuse tourne toujours à 32 000 tours par minute.
+- Passes de **3 mm au plus**, fraises de 20 mm au plus (la plaque interdit au-dessus de 25, la notice au-dessus de 6 mm par passe) : cette affleureuse tourne toujours à 32 000 tours par minute.
+- Regarde où va le câble du téléphone avant de bouger la butée : il ne doit pas se coincer derrière elle.
 - Bloque les deux molettes de la butée avant de couper.

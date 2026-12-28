@@ -1,4 +1,4 @@
-import { FENCE, INSERT, LIFT, STICK } from './layout.ts'
+import { FENCE, INSERT, LIFT, ROUTER, STICK } from './layout.ts'
 
 // Du travail voulu aux deux positions de la machine.
 
@@ -35,6 +35,7 @@ export const solve = (s: Setup): Position => {
   const r = s.bit / 2
   const fence = s.job === 'feuillure' ? s.distance - r : s.job === 'rainure' ? s.distance + r : FENCE.max
   if (!(s.bit >= 1) || s.bit > 2 * INSERT.hole - 2) errors.push(`Fraise de 1 à ${2 * INSERT.hole - 2} mm : elle passe dans un anneau de ${2 * INSERT.hole} mm.`)
+  else if (s.bit > ROUTER.maxBit) errors.push(`Fraise de ${ROUTER.maxBit} mm au plus : c’est écrit sur la plaque de l’affleureuse (Dmax).`)
   else if (s.bit > BIG) notes.push(`Fraise de plus de ${BIG} mm : trop grosse pour une affleureuse de 500 W à vitesse fixe. Prends-en une plus petite.`)
   if (!(s.distance >= 0)) errors.push('Distance positive ou nulle.')
   // la pince reste sous la table : au-dessus, elle toucherait le bois

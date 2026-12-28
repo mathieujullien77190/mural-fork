@@ -81,6 +81,8 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/calc/plates.ts` | **Source des planches** : contours et trous ; la 3D, les plans de découpe et les contrôles en sortent |
 | `src/calc/rack.ts` | Râtelier : les 12 fraises de l'utilisateur (coffret Tivoly), cotes du dos du coffret, queue estimée |
 | `src/calc/cables.ts` | Câbles : broches, fiches et trajets ; doit suivre `docs/cablage.md` (`npm run check`) |
+| `src/calc/mains.ts` | 230 V : arrêt d'urgence, multiprise, câbles et leur longueur ; doit suivre `docs/cablage.md` |
+| `src/router.ts`, `src/mains.ts` | Affleureuse d'après ses photos ; pièces du 230 V et pieds, en 3D |
 | `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans SVG à l'échelle 1 |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
 | `src/calc/cycle.ts`, `sim.ts` | Page « Simulation » : étapes d'un travail, positions dans le temps |
@@ -89,8 +91,10 @@ Les chemins de cette partie partent de `courroies/`.
 | `firmware/config.yaml` | FluidNC : X la butée (deux moteurs), Z la hauteur ; doit suivre les cotes (`npm run check`) |
 
 - Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0. Contreplaqué de 10 mm partout (`PLY` dans `layout.ts`), choix de l'utilisateur : collier en quatre couches. Rien ne dépasse 390 × 310 mm : la zone de sa machine, 400 × 320, moins 5 mm de chaque côté (`SHEET` dans `sheets.ts`) : les grandes planches sont en deux couches collées et goujonnées, en morceaux aux joints décalés (`doubled` dans `plates.ts`), deux dehors et trois dedans quand c'est possible. Plateau sans goujon, choix de l'utilisateur ; dessus en 5 morceaux, dont une plaque de 390 × 310 autour de la fraise.
-- `ROUTER` est estimé sur photo : le dire dans les textes tant que l'utilisateur n'a pas mesuré.
-- La carte ne commande jamais l'affleureuse (230 V). Arrêt d'urgence retiré à la demande de l'utilisateur, à revoir plus tard ; les textes disent qu'il en faut un avant la première coupe. Ne jamais retirer les avertissements de sécurité.
+- `ROUTER` : collier de 70 mm, mesure approximative de l'utilisateur ; le reste estimé sur ses photos ou tiré de la notice. Le dire dans les textes tant qu'il n'a pas mesuré. La notice interdit l'usage « dans un support » et la plaque les fraises de plus de 25 mm (`maxBit`) : ne jamais retirer ces deux avertissements.
+- Collier : les deux équerres traversent les quatre couches et les alignent, sans tourillon, à sa demande.
+- Niche (`NICHE`) : carte et multiprise rentrées dans le dos du caisson, cloison entre les deux, câbles derrière le module, à sa demande. Rien ne dépasse du plateau, ni derrière ni devant (arrêt d'urgence en retrait, plaque de zéro creusée dans le bandeau, `ZERO`), à sa demande. Couvercle aux coins ronds, en force, sans vis, avec un trou pour le tirer, à sa demande. Crochets à câbles en bois (`hooks` dans `plates.ts`), à sa demande : ouverts si la fiche est trop grosse, fermés si elle passe ; intégrés aux côtés de la niche et au dos du module (`LIFT_WIRES`) là où c'est possible. Pas d'établi dessiné : il veut regarder par-dessous. USB du téléphone : sort à droite, derrière le moteur, un seul angle droit au ras du plateau. Quatre pieds réglables (`FEET`) ; `BENCH` est l'établi, `TABLE.floor` le bas du caisson.
+- La carte ne commande jamais l'affleureuse (230 V). Arrêt d'urgence du commerce, devant à droite, à sa demande : un seul câble au mur, puis l'arrêt, puis la multiprise (affleureuse et chargeur). Que des fiches, aucun fil de 230 V à câbler (`src/calc/mains.ts`). Ne jamais retirer les avertissements de sécurité.
 - Ordre pour changer de fraise : la butée recule (`FENCE.clear`), puis la fraise monte ; sinon elle touche le protecteur.
 - `scripts/check.mjs` cherche le bois traversé, vis comprises, dans toute la course.
 

@@ -2,7 +2,6 @@ import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
 import { REST } from './calc/cycle.ts'
-import { TABLE } from './calc/layout.ts'
 import { dimensionsOf } from './dimensions.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
@@ -26,11 +25,9 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   sun.shadow.normalBias = 0.8
   Object.assign(sun.shadow.camera, { left: -650, right: 650, top: 650, bottom: -650, near: 100, far: 2400 })
   scene.add(sun)
-  const bench = new THREE.Mesh(new THREE.BoxGeometry(1100, 40, 1000), new THREE.MeshStandardMaterial({ color: 0x9c8468, roughness: 0.85 }))
-  bench.position.set(0, TABLE.floor - 20.5, -60)
-  bench.receiveShadow = true
   const machine = createMachine(takeFrom(modules))
-  scene.add(bench, machine.group)
+  // pas d'établi dessiné : on regarde aussi par-dessous
+  scene.add(machine.group)
 
   let dirty = true
   const redraw = () => {

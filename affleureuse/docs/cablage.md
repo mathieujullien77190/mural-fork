@@ -2,6 +2,25 @@
 
 > **Le 230 V reste à part.** L'affleureuse garde son câble et sa prise d'origine. **Rien ne la relie à la carte** : la carte ne peut ni la lancer, ni l'arrêter.
 
+## Le 230 V
+
+Mur → arrêt d’urgence → multiprise → affleureuse, chargeur de la carte et chargeur du téléphone.
+
+| Prise | Ce qui s'y branche |
+|---|---|
+| Au mur, prise avec terre et différentiel de 30 mA | La fiche de l'arrêt d'urgence. **C'est le seul câble qui sort de la table** |
+| Au bout du câble de l'arrêt d'urgence | La fiche de la multiprise, dans le caisson, le long du côté droit |
+| Multiprise, en haut | Le chargeur USB-C de la carte |
+| Multiprise, au milieu | Un petit chargeur USB pour le téléphone |
+| Multiprise, en bas | L'affleureuse |
+
+- **Que des fiches** : n'ouvre rien, ne coupe et ne rallonge aucun de ces câbles.
+- L'aspirateur se branche **ailleurs** : trop puissant pour rester avec le reste.
+- La niche s'ouvre sans outil : **débranche du mur avant**, chaque fois, et aspire la poussière dedans de temps en temps.
+- Les câbles 230 V courent le long du côté droit et du dos, dans leurs crochets, **loin de la fraise et des vis**. N'en laisse aucun pendre au milieu.
+
+## La carte
+
 | Depuis | Vers la carte | Rôle |
 |---|---|---|
 | Moteur de la butée, droite | **X-Motor** | Les deux tournent ensemble |
@@ -35,11 +54,15 @@ Comme dans la vue 3D. Pour les moteurs, de gauche à droite sur la prise de la c
 
 ## Le trajet des câbles
 
-- La carte est **derrière** le caisson, dans une boîte ouverte seulement par-dessous et par des fentes : la sciure n'y tombe pas.
+- La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous et par des fentes : peu de sciure y entre.
 - Les trois moteurs et les trois contacts sont **fixes** : aucun de ces câbles ne plie.
-- Le câble de zéro reste enroulé derrière la table, avec sa plaque et sa pince : déroule-le pour faire le zéro.
-- Seul le câble de l'affleureuse bouge, de 60 mm. Il sort derrière, par l'encoche au bas du dos, à l'écart des câbles de la carte. Garde-le loin des vis.
-- Les câbles des moteurs et des contacts sortent par les trous du dos et remontent sous la boîte.
+- **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. **Fermés**, en anneau, pour les moteurs, les contacts, le zéro et l'USB : leur petite fiche passe par le trou, et le câble ne peut plus en sortir.
+- Les câbles du moteur et du contact de la **hauteur** passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
+- Les deux côtés de la niche descendent sous elle et finissent **en anneau** : les câbles de la carte y passent, sans pièce en plus.
+- Le câble de zéro reste enroulé **devant, à gauche**, sa pince au milieu, la plaque à côté : les deux sont creusés dans le bandeau et ne dépassent presque pas. Sors la plaque par l'encoche du bas, et déroule.
+- **Câble du téléphone** : il descend de la niche, longe le dos et sort par un trou de 14 mm dans le **côté droit, derrière le moteur**. Il passe ensuite sur le plateau, derrière la butée, jusqu'à la prise du téléphone. Laisse une boucle : il suit la butée sur 150 mm. Un nœud lâche ou un collier serré dessus, à l'intérieur, près du trou, l'empêche de tirer sur le chargeur.
+- Le câble de l'affleureuse bouge aussi, de 60 mm. Il passe à droite du module, dans un crochet sous la niche, puis monte dedans. Il ne traîne pas sur l'établi. Garde-le loin des vis.
+- Les câbles des moteurs et des contacts passent **derrière le module**, dans le caisson, et montent dans la niche par sa fente du dessous. Aucun ne sort de la table.
 
 ## Si un moteur tourne à l'envers
 

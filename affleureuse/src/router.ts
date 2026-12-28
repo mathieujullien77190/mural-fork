@@ -1,0 +1,130 @@
+import * as THREE from 'three'
+import { fuse, print, text } from '#lib/three'
+import { ROUTER } from './calc/layout.ts'
+
+// Affleureuse Metabo FM 500-6, d'après les photos de l'utilisateur.
+
+/** Tranche : hauteur, demi-largeur, rayon des coins (égal à la demi-largeur : un cercle). */
+type Ring = [y: number, half: number, corner: number]
+const CORNER = 14
+/** Corps dont la tranche passe du rond au carré arrondi. Une hauteur écrite deux fois fait une arête vive. */
+const loft = (rings: Ring[]): THREE.BufferGeometry => {
+  const [pos, index]: [number[], number[]] = [[], []]
+  const n = 4 * (CORNER + 1)
+  for (const [y, half, c] of rings)
+    for (let q = 0; q < 4; q++)
+      for (let i = 0; i <= CORNER; i++) {
+        const a = ((q + i / CORNER) * Math.PI) / 2
+        const [sx, sz] = [q === 0 || q === 3 ? 1 : -1, q < 2 ? 1 : -1]
+        pos.push(sx * (half - c) + c * Math.cos(a), y, sz * (half - c) + c * Math.sin(a))
+      }
+  for (let r = 0; r + 1 < rings.length; r++) {
+    if (rings[r][0] === rings[r + 1][0] && rings[r][1] === rings[r + 1][1]) continue
+    for (let i = 0; i < n; i++) {
+      const [a, b, c, d] = [r * n + i, r * n + ((i + 1) % n), (r + 1) * n + i, (r + 1) * n + ((i + 1) % n)]
+      index.push(a, b, c, b, d, c)
+    }
+  }
+  const last = rings[rings.length - 1]
+  pos.push(0, last[0], 0)
+  // le bout a ses propres points : arête vive
+  const base = pos.length / 3
+  for (let i = 0; i < n; i++) pos.push(...pos.slice(((rings.length - 1) * n + i) * 3, ((rings.length - 1) * n + i) * 3 + 3))
+  for (let i = 0; i < n; i++) index.push(base - 1, base + i, base + ((i + 1) % n))
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
+}
+
+/** La tête en bas ; y = 0 : le bout de l'écrou de sa pince. Interrupteur vers z, câble de l'autre côté. */
+export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 'red' | 'white', THREE.Material>): THREE.Group => {
+  const green = new THREE.MeshStandardMaterial({ color: 0x12604a, roughness: 0.5, side: THREE.DoubleSide })
+  const body = new THREE.Group()
+  const add = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
+    const o = new THREE.Mesh(g, m)
+    o.position.set(x, y, z)
+    body.add(o)
+    return o
+  }
+  const cylinder = (r: number, h: number, y: number, m: THREE.Material, sides = 40) => add(new THREE.CylinderGeometry(r, r, h, sides), m, 0, y, 0)
+  const lathe = (pts: number[][], m: THREE.Material) => add(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 72), m)
+  const rim = -ROUTER.collet
+  const [r, b] = [ROUTER.grip / 2, ROUTER.body / 2]
+  const [shoulder, joint, end] = [rim - ROUTER.gripLength, rim - ROUTER.green, rim - ROUTER.length]
+
+  // axe, écrou de la pince
+  cylinder(ROUTER.spindle / 2 + 1, 12, rim + 4, M.steel)
+  cylinder(ROUTER.spindle / 2 / Math.cos(Math.PI / 6), 8, rim + 13, M.black, 6)
+  const flats = ROUTER.colletNut / 2 / Math.cos(Math.PI / 6)
+  cylinder(flats, 11, -7.5, M.black, 6)
+  lathe([[4.2, 0], [7, 0], [flats * 0.92, -2], [flats * 0.92, -2.2]], M.black)
+  lathe([[3.05, -6], [3.05, -0.2], [4.6, -0.2]], M.steel)
+  // bout du corps : anneau ouvert, six rayons, moyeu et sa rondelle
+  lathe([[r - 7, rim - 12], [r - 6, rim], [r - 1, rim], [r, rim - 1], [r, shoulder]], green)
+  cylinder(r - 6, 1, rim - 12, M.black)
+  lathe([[8, rim - 1], [13, rim - 1], [14, rim - 3], [15, rim - 12]], green)
+  cylinder(12, 1.4, rim - 0.6, M.brushed)
+  for (let i = 0; i < 6; i++) {
+    const spoke = add(new THREE.BoxGeometry(16, 9, 3.4), green, 0, rim - 7, 0)
+    const a = (i * Math.PI) / 3
+    spoke.position.set(21 * Math.cos(a), rim - 7, 21 * Math.sin(a))
+    spoke.rotation.y = -a
+  }
+  // crémaillère de la semelle : ses creux, et la règle à côté
+  const side = (angle: number, w: number, h: number, y: number, m: THREE.Material, out = 0) => {
+    const o = add(new THREE.BoxGeometry(w, h, 0.8), m, (r + out - 0.3) * Math.sin(angle), y, (r + out - 0.3) * Math.cos(angle))
+    o.rotation.y = angle
+  }
+  for (let i = 0; i < 30; i++) side(0.55, 8, 1.3, rim - 4 - i * 2.5, M.mark)
+  side(0.9, 9, 46, rim - 26, M.mark)
+  for (let i = 0; i <= 38; i++) side(i % 5 ? 0.98 : 0.95, i % 5 ? 2 : 4, 0.3, rim - 6 - i, M.white, 0.2)
+
+  // tête : du rond au carré arrondi, quatre nervures vissées
+  add(loft([[shoulder + 1, r - 0.2, r - 0.2], [shoulder, r, r], [shoulder - 9, b, 21], [shoulder - 11, b, 20], [joint, b, 20], [joint, b - 1, 20]]), green)
+  const out = b - 20 + 20 * Math.SQRT1_2
+  for (const x of [-1, 1])
+    for (const z of [-1, 1]) {
+      const rib = add(new THREE.CylinderGeometry(4.6, 4.6, joint - shoulder + 14, 20).scale(1, -1, 1), green, x * (out - 2.2), (shoulder + joint) / 2 - 7, z * (out - 2.2))
+      rib.geometry.scale(1, -1, 1)
+      const top = shoulder - 14
+      const screw = add(new THREE.CylinderGeometry(3.1, 3.1, 0.6, 20), M.brushed, x * (out - 2.2), top + 0.3, z * (out - 2.2))
+      add(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 6), M.mark, screw.position.x, top + 0.7, screw.position.z)
+    }
+  // bouchons des charbons
+  for (const x of [-1, 1]) {
+    add(new THREE.CylinderGeometry(8, 8, 1.6, 32).rotateZ(Math.PI / 2), M.black, x * b, joint + 13, 0)
+    add(new THREE.BoxGeometry(0.6, 1.8, 12), M.brushed, x * (b + 0.7), joint + 13, 0)
+  }
+  // capot noir : pans, fentes d'air, creux de l'interrupteur
+  add(loft([[joint, b - 1, 20], [joint, b - 0.6, 20], [joint - 12, b - 1, 19], [end + 6, b - 5, 18], [end + 1.5, b - 8, 16], [end, b - 10, 15]]), M.black)
+  const vent = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.9 })
+  for (const x of [-1, 1])
+    for (const z of [-1, 1])
+      for (let i = 0; i < 3; i++) {
+        const slot = add(new THREE.BoxGeometry(15, 1.8, 1.4), vent, x * (out - 1.5 - i * 0.3), joint - 3.5 - i * 3.4, z * (out - 1.5 - i * 0.3))
+        slot.rotation.y = x * z > 0 ? Math.PI / 4 : -Math.PI / 4
+      }
+  for (const i of [-1, 0, 1]) add(new THREE.BoxGeometry(2.2, 0.6, 24), vent, i * 6, end + 0.1, 0)
+  add(new THREE.BoxGeometry(20, 0.6, 13), vent, 0, end + 0.1, 19)
+  const rocker = add(new THREE.BoxGeometry(14, 4, 9), M.red, 0, end - 0.6, 19)
+  rocker.rotation.x = 0.16
+  add(new THREE.BoxGeometry(5, 0.3, 0.8), M.white, 0, end - 2.9, 21.5)
+  // manchon du câble
+  lathe([[6.2, 0], [6.2, -4], [5, -6], [5, -13], [4, -14]].map(([x, y]) => [x, end + y]), M.black).position.z = -ROUTER.cordBack
+  fuse(body)
+
+  // écritures : droites quand l'outil est à l'endroit, donc à l'envers ici
+  const wide = b * 2 - 24
+  for (const k of [-1, 1]) {
+    const name = print(wide, 26, 0, (shoulder + joint) / 2 - 5, k * (b + 0.15), (c) => {
+      text(c, 'metabo', 5, 13, 12, '#f2f4f1', 700)
+      text(c, 'FM 500-6', 13, 22, 6, '#f2f4f1', 600)
+    })
+    name.rotation.set(0, k > 0 ? 0 : Math.PI, Math.PI)
+    body.add(name)
+  }
+  return body
+}

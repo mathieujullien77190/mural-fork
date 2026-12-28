@@ -14,6 +14,12 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 2. Envoie le fichier ci-dessous sous le nom `config.yaml`.
 3. Redémarre, et lis les messages : aucune erreur.
 
+## Mettre en route, arrêter
+
+- **Avant d'armer**, vérifie que le bouton de l'affleureuse est sur `0`. Puis le bouton **vert** devant : la carte s'allume. Le bouton rouge de l'affleureuse, sous la table, reste celui qui lance la fraise.
+- **Arrêter vite :** une tape sur le clapet rouge. Il coupe tout, mais **la fraise tourne encore quelques secondes** : garde les mains loin.
+- **Après un arrêt d'urgence**, l'affleureuse ne repart pas toute seule, même si son bouton est resté sur `I` : c'est sa protection, d'après la notice. Remets-la sur `0`. La carte a perdu sa position : refais `$H`.
+
 ## À chaque mise en route
 
 1. Lance la prise d'origine (`$H`) : la fraise rentre sous la table, puis la butée va au fond et se remet d'équerre.
@@ -54,10 +60,10 @@ FluidNC a des boutons à toi (macros) : gardes-y tes réglages les plus courants
 
 ## Changer de fraise
 
-1. Arrête et **débranche** l'affleureuse. Retire l'anneau.
-2. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z55`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
-3. Change la fraise, enfonce sa queue d'au moins 20 mm, serre.
-4. Redescends, **puis** remets l'anneau, et refais le zéro de la hauteur.
+1. Fraise arrêtée, retire l'anneau. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z55`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
+2. Tape sur l'arrêt d'urgence, puis **débranche la table du mur**. La vis retient la hauteur sans courant.
+3. Change la fraise : clé de **13** sur l'axe, clé de **19** sur l'écrou. Enfonce **toute la queue** dans la pince, comme le demande la notice, et serre. Sans fraise, ne serre l'écrou qu'à la main.
+4. Rebranche, refais `$H` **butée toujours reculée**, **puis** remets l'anneau, et refais le zéro de la hauteur.
 
 ## Tes 12 fraises
 
@@ -66,10 +72,9 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 | Fraises | Sur cette table |
 |---|---|
 | Droites de 8, 10 et 16 mm ; à affleurer, queue d'aronde et en V de 12,7 mm ; à gorge de 15,8 mm | Passent dans l'anneau et dans l'ouverture de la butée |
-| Chanfrein de 30 mm | Passe dans l'anneau, **pas** dans l'ouverture de la butée : butée rangée, roulement contre la pièce |
-| Quart de rond de 31,8 ; à rainer de 32 ; doucines de 34,9 et 35 mm | **Ne passent pas** : il faut un second anneau, avec un trou de 40 mm |
+| Chanfrein de 30 ; quart de rond de 31,8 ; à rainer de 32 ; doucines de 34,9 et 35 mm | **Interdites avec cette affleureuse** : sa plaque dit 25 mm au plus (« Dmax ») |
 
-Avant chaque fraise large, lis la vitesse maximale écrite sur sa queue ou sa notice : l'affleureuse tourne **toujours à 32 000 tours par minute**. En dessous, ne l'utilise pas.
+**5 de tes 12 fraises sont donc trop grosses** pour elle, sur cette table comme à la main. Pour les autres, lis la vitesse maximale écrite sur sa queue ou sa notice : l'affleureuse tourne **toujours à 32 000 tours par minute**. En dessous, ne l'utilise pas.
 
 ## Un écran sur la table, plus tard
 
