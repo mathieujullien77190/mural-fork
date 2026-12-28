@@ -183,6 +183,16 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
   const turn = ((value('z', 'max_pulse_us') - value('z', 'min_pulse_us')) * Math.PI) / 2000
   check('servo : ses impulsions donnent la course du feutre', near(turn * 12, PEN.lift, 0.1) && value('z', 'mpos_mm') === PEN.lift, `${fr(Math.round(turn * 120) / 10)} mm`)
 }
+{
+  const { BUMP, createRelief } = await import('../src/calc/relief.ts')
+  const good = [[1, l], [2, l], [3, layout(MIN_WALL.width, MIN_WALL.height)]].every(([seed, w]) => {
+    const r = createRelief(w, seed)
+    const [low, high] = [Math.min(...r.values), Math.max(...r.values)]
+    const flat = [w.rail.top, w.rail.bottom].every((y) => [0, 0.3, 0.7, 1].every((k) => [-20, 0, 20].every((d) => r.at(k * w.wall.width, y + d) === 0)))
+    return near(Math.max(-low, high), BUMP, 1e-4) && flat && createRelief(w, seed).at(500, 600) === r.at(500, 600)
+  })
+  check('mur bosselé : 3 mm au plus, à plat sous les rails, les ressorts suffisent', good && BUMP <= PEN.slack && PEN.lift - PEN.slack > BUMP)
+}
 check('galets : la tête de leur vis passe sous le rail', IDLER.y - 2.75 > 10)
 check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', COLORS) === 1 && nearest('#ff0000', COLORS) === 2 && nearest('#000000', COLORS) === 0 && nearest('#00aa44', COLORS) === 3)
 {

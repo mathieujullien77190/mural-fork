@@ -11,6 +11,7 @@ import { screwTable, seatDrawing } from './calc/screws.ts'
 import { summary } from './calc/summary.ts'
 import { BAR, BARS, cutPlan, HOLDER, joinerCount, layout, MIN_WALL, orderOf, type Layout } from './calc/layout.ts'
 import { partsOf, type Part, type Unit } from './machine.ts'
+import { BUMP, createRelief } from './calc/relief.ts'
 import { createScene, type View } from './scene.ts'
 import { createSim } from './sim.ts'
 
@@ -76,6 +77,12 @@ const hide = (u: Unit) => {
 const bar = $<HTMLSelectElement>('#bar')
 bar.append(...BARS.map((v) => new Option(v === BAR ? `sur mesure, jusqu’à ${number(v)} cm` : `${number(v)} cm, bout à bout`, String(v), v === FIRST_BAR, v === FIRST_BAR)))
 const [w, h, zone] = [$<HTMLInputElement>('#wall-w'), $<HTMLInputElement>('#wall-h'), $<HTMLInputElement>('#zone')]
+const bumpy = $<HTMLInputElement>('#bumpy')
+let seed = 1
+scene.watchSurface((mm) => {
+  const v = Math.round((mm ?? 0) * 10) / 10
+  $('#surface').textContent = mm === null ? '' : `Sous le feutre : ${v === 0 ? 'mur à plat' : `${v > 0 ? 'bosse' : 'creux'} de ${Math.abs(v).toLocaleString('fr-FR')} mm`}. Rouge : bosse, bleu : creux, ${BUMP} mm au plus.`
+})
 const setWall = () => {
   const [width, height] = [Number(w.value) * 10, Number(h.value) * 10]
   const ok = width >= MIN_WALL.width && height >= MIN_WALL.height && width <= 10000 && height <= 5000
@@ -83,7 +90,7 @@ const setWall = () => {
   if (!ok) return void ($('#wall-note').textContent = 'Mur entre 100 × 120 cm et 1000 × 500 cm.')
   wall = layout(width, height, Number(bar.value))
   $('#wall-note').textContent = `Le feutre atteint ${cm(wall.area.width)} × ${cm(wall.area.height)}. ${wall.bar === BAR ? orderOf(wall).reduce((n, [, v]) => n + v, 0) : cutPlan(wall).length} barres, ${joinerCount(wall) ? `${joinerCount(wall)} raccords` : 'aucun raccord'}.`
-  scene.setWall(wall)
+  scene.setWall(wall, bumpy.checked ? createRelief(wall, seed) : null)
   scene.showZone(zone.checked)
   scene.showWall($<HTMLInputElement>('#solid').checked)
   sim.setWall(wall)
@@ -92,6 +99,12 @@ const setWall = () => {
 w.addEventListener('change', setWall)
 h.addEventListener('change', setWall)
 bar.addEventListener('change', setWall)
+bumpy.addEventListener('change', setWall)
+$('#reshuffle').addEventListener('click', () => {
+  seed = Math.floor(Math.random() * 1e9)
+  bumpy.checked = true
+  setWall()
+})
 const solid = $<HTMLInputElement>('#solid')
 solid.addEventListener('change', () => scene.showWall(solid.checked))
 zone.addEventListener('change', () => scene.showZone(zone.checked))

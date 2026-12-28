@@ -8,11 +8,14 @@ import { cm } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
 import { HOLDER, OUTLET, PEN, type Layout, HOLE, plugPlaces } from './calc/layout.ts'
 import type { GantryPath } from './calc/motion.ts'
+import { BUMP, type Relief } from './calc/relief.ts'
 import { createMachine, type Machine, type Part, type Unit } from './machine.ts'
 
 export type View = 'wall' | 'pen' | 'top' | 'bottom' | 'weight'
 /** Largeur du trait de feutre (mm). */
 const INK = 3
+/** Un trait long suit les bosses par morceaux de cette longueur (mm). */
+const PIECE = 25
 
 /** Étiquette lisible de partout : un texte sur fond clair. */
 const label = (text: string, color: string) => {
@@ -38,6 +41,20 @@ const label = (text: string, color: string) => {
   return s
 }
 
+/** Surface bosselée : relief à l'échelle, teinté car 3 mm ne se voient pas de loin. Creux bleus, bosses rouges. */
+const bumpy = ({ x, y, width, height, columns, rows, values }: Relief) => {
+  const g = new THREE.PlaneGeometry(width, height, columns, rows).translate(x + width / 2, -y - height / 2, 0)
+  const [plain, high, low, c] = [0xf0ede7, 0xe0705a, 0x5b8fd0, 0].map((v) => new THREE.Color(v))
+  const tint = new Float32Array(values.length * 3)
+  values.forEach((v, i) => {
+    g.attributes.position.setZ(i, v)
+    c.copy(plain).lerp(v > 0 ? high : low, (Math.abs(v) / BUMP) * 0.75).toArray(tint, i * 3)
+  })
+  g.setAttribute('color', new THREE.BufferAttribute(tint, 3))
+  g.computeVertexNormals()
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }))
+}
+
 /** Vue 3D du mur et de sa machine. `modules` : pièces détaillées, chargées avant. */
 export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const take = takeFrom(modules)
@@ -53,6 +70,9 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   let root = new THREE.Group()
   let machine: Machine | null = null
   let layout: Layout | null = null
+  let relief: Relief | null = null
+  let onSurface: (mm: number | null) => void = () => {}
+  const surface = (x: number, y: number) => relief?.at(x, y) ?? 0
   /** Ce que l'utilisateur a caché : pièces entières et éléments. Gardé quand la vue est refaite. */
   const [hiddenParts, hiddenUnits] = [new Set<string>(), new Set<string>()]
   const toggle = (set: Set<string>, key: string, on: boolean) => {
@@ -78,11 +98,15 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const live = new LineSegments2(new LineSegmentsGeometry().setPositions([0, 0, 0, 0, 0, 0]).setColors([0, 0, 0, 0, 0, 0]), inkLine)
   live.frustumCulled = false
 
-  const setWall = (l: Layout) => {
+  /** `bumps` : relief du mur, ou rien s'il est plat. */
+  const setWall = (l: Layout, bumps: Relief | null) => {
+    const same = layout?.wall.width === l.wall.width && layout.wall.height === l.wall.height
+    relief = bumps
     scene.remove(root)
     machine?.dispose()
     root.traverse((o) => {
       if (o instanceof THREE.Sprite) o.material.map?.dispose()
+      if (o.name === 'wall' && o instanceof THREE.Mesh) o.geometry.dispose()
     })
     root = new THREE.Group()
     layout = l
@@ -94,6 +118,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     // percé à chaque cheville, de la largeur de sa collerette : deux faces au même endroit scintilleraient
     const outline = new THREE.Shape([[0, 0], [w, 0], [w, -h], [0, -h]].map(([x, y]) => new THREE.Vector2(x, y)))
     outline.holes = plugPlaces(l).map(({ x, y }) => new THREE.Path().absarc(x, -y, HOLE.plugWidth / 2 + 0.65, 0, 2 * Math.PI, true))
+    // la partie bosselée remplace le plat entre les rails
+    if (bumps) outline.holes.push(new THREE.Path([[0, 0], [0, bumps.height], [bumps.width, bumps.height], [bumps.width, 0]].map(([x, y]) => new THREE.Vector2(bumps.x + x, -bumps.y - y))))
     const wall = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 100, bevelEnabled: false, curveSegments: 24 }), plaster)
     wall.position.z = -100
     const floor = new THREE.Mesh(new THREE.BoxGeometry(w + 1600, 40, 1800), new THREE.MeshStandardMaterial({ color: 0xb08a5e, roughness: 0.75 }))
@@ -101,15 +127,17 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     // un bout du mur voisin, plus sombre, pour la prise : hors de la zone dessinée
     const next = new THREE.Mesh(new THREE.BoxGeometry(2 * OUTLET.x, h, 100), new THREE.MeshStandardMaterial({ color: 0xd3cdc2, roughness: 0.95 }))
     next.position.set(w + OUTLET.x, -h / 2, -50.5)
-    for (const m of [wall, next, floor]) m.receiveShadow = true
-    for (const m of [wall, next]) m.name = 'wall'
-    root.add(wall, next, floor)
+    const front = bumps ? [bumpy(bumps)] : []
+    for (const m of [wall, next, floor, ...front]) m.receiveShadow = true
+    for (const m of [wall, next, ...front]) m.name = 'wall'
+    root.add(wall, next, floor, ...front)
     machine = createMachine(l, take)
     machine.hide(hiddenParts, hiddenUnits)
     machine.paint(colors[0])
     root.add(machine.group)
     const { x, y, width: aw, height: ah } = l.area
-    const zone = new LineSegments2(new LineSegmentsGeometry().setPositions([x, -y, 1, x + aw, -y, 1, x + aw, -y, 1, x + aw, -y - ah, 1, x + aw, -y - ah, 1, x, -y - ah, 1, x, -y - ah, 1, x, -y, 1]), zoneLine)
+    const edge = bumps ? BUMP + 1 : 1 // devant les bosses
+    const zone = new LineSegments2(new LineSegmentsGeometry().setPositions([x, -y, edge, x + aw, -y, edge, x + aw, -y, edge, x + aw, -y - ah, edge, x + aw, -y - ah, edge, x, -y - ah, edge, x, -y - ah, edge, x, -y, edge]), zoneLine)
     zone.computeLineDistances()
     zone.name = 'zone'
     const tags = [label(`Mur : ${cm(w)} × ${cm(h)} cm`, '#9a4f1c'), label(`Zone dessinée : ${cm(aw)} × ${cm(ah)} cm`, '#1f5f99')]
@@ -124,8 +152,14 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 200, far: 6000 })
     sun.shadow.camera.updateProjectionMatrix()
     machine.move(l.travel.x, l.travel.y, PEN.lift)
-    aim(view)
+    if (same) redraw() // la caméra reste où elle est
+    else aim(view)
   }
+
+  /** Point du trait, posé sur le mur. */
+  const onWall = (x: number, y: number): [number, number, number] => [x + HOLDER.x, -y, surface(x + HOLDER.x, y) + 0.8]
+  /** Morceaux du segment qui arrive au point `i` : un seul sur un mur plat. */
+  const pieces = (p: GantryPath, i: number) => (relief ? Math.max(1, Math.ceil(Math.hypot(p.x[i] - p.x[i - 1], p.y[i] - p.y[i - 1]) / PIECE)) : 1)
 
   /** Le dessin à tracer, ou rien. */
   const setPath = (p: GantryPath | null) => {
@@ -144,8 +178,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     count = [0]
     for (let i = 1; i < p.x.length; i++) {
       if (p.down[i]) {
-        pos.push(p.x[i - 1] + HOLDER.x, -p.y[i - 1], 0.8, p.x[i] + HOLDER.x, -p.y[i], 0.8)
-        tint.push(...rgb[p.pen[i]], ...rgb[p.pen[i]])
+        const n = pieces(p, i)
+        const spot = (k: number) => onWall(p.x[i - 1] + ((p.x[i] - p.x[i - 1]) * k) / n, p.y[i - 1] + ((p.y[i] - p.y[i - 1]) * k) / n)
+        for (let k = 0; k < n; k++) {
+          pos.push(...spot(k), ...spot(k + 1))
+          tint.push(...rgb[p.pen[i]], ...rgb[p.pen[i]])
+        }
       }
       count.push(pos.length / 6)
     }
@@ -158,21 +196,33 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
 
   /** Place le chariot du feutre ; `down` : feutre posé ; `pen` : couleur en place ; `index` : dernier point atteint du trajet. */
   const move = (x: number, y: number, down: boolean, pen: number, index = -1) => {
-    machine?.move(x, y, down ? 0 : PEN.lift)
+    machine?.move(x, y, down ? 0 : PEN.lift, surface(x + HOLDER.x, y))
+    onSurface(relief && surface(x + HOLDER.x, y))
     machine?.paint(colors[pen])
-    if (ink && index >= 0) {
-      ink.geometry.instanceCount = count[index]
-      ink.visible = count[index] > 0
-    }
     live.visible = Boolean(path && down && index >= 0)
+    // segment en cours : ses morceaux finis sont déjà dans le trait, `live` ne dessine que le dernier
+    let [fromX, fromY, done] = [0, 0, 0]
+    if (path && live.visible) {
+      ;[fromX, fromY] = [path.x[index], path.y[index]]
+      if (index + 1 < path.x.length) {
+        const [dx, dy, n] = [path.x[index + 1] - fromX, path.y[index + 1] - fromY, pieces(path, index + 1)]
+        done = Math.min(n - 1, Math.floor((Math.hypot(x - fromX, y - fromY) / (Math.hypot(dx, dy) || 1)) * n))
+        fromX += (dx * done) / n
+        fromY += (dy * done) / n
+      }
+    }
+    if (ink && index >= 0) {
+      ink.geometry.instanceCount = count[index] + done
+      ink.visible = count[index] + done > 0
+    }
     if (path && live.visible) {
       const c = new THREE.Color(colors[pen])
       for (const name of ['instanceColorStart', 'instanceColorEnd']) (live.geometry.attributes[name] as THREE.InterleavedBufferAttribute).setXYZ(0, c.r, c.g, c.b)
       ;(live.geometry.attributes.instanceColorStart as THREE.InterleavedBufferAttribute).data.needsUpdate = true
       const start = live.geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute
-      start.setXYZ(0, path.x[index] + HOLDER.x, -path.y[index], 0.8)
+      start.setXYZ(0, ...onWall(fromX, fromY))
       const end = live.geometry.attributes.instanceEnd as THREE.InterleavedBufferAttribute
-      end.setXYZ(0, x + HOLDER.x, -y, 0.8)
+      end.setXYZ(0, ...onWall(x, y))
       start.data.needsUpdate = true
     }
     redraw()
@@ -291,6 +341,10 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
         if (o.name === 'wall') o.visible = on
       })
       redraw()
+    },
+    /** Prévient de la hauteur du mur sous le feutre ; rien si le mur est plat. */
+    watchSurface: (f: (mm: number | null) => void) => {
+      onSurface = f
     },
     onFrame: (f: (seconds: number) => void) => {
       tick = f

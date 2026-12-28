@@ -10,6 +10,7 @@ globalThis.self ??= globalThis
 
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { createMachine } = await import('../src/machine.ts')
+const { BUMP } = await import('../src/calc/relief.ts')
 const { layout, PEN } = await import('../src/calc/layout.ts')
 
 /** Contacts voulus : roue et rainure, axe et trou, courroie et poulie, pièce et son support. */
@@ -42,8 +43,9 @@ export const findCollisions = async (l) => {
   const outside = []
   for (const fx of [0, 0.5, 1])
     for (const fy of [0, 0.25, 0.48, 0.5, 0.52, 0.75, 1]) // au milieu : le contrepoids croise le feutre
-      for (const lift of [PEN.lift, 0]) {
-        machine.move(x + fx * width, y + fy * height, lift)
+      // au milieu, aussi feutre posé sur une bosse et dans un creux
+      for (const [lift, surface] of [[PEN.lift, 0], [0, 0], ...(fx === 0.5 && fy === 0.5 ? [[0, BUMP], [0, -BUMP]] : [])]) {
+        machine.move(x + fx * width, y + fy * height, lift, surface)
         machine.group.updateMatrixWorld(true)
         const list = []
         const wires = []
@@ -55,7 +57,7 @@ export const findCollisions = async (l) => {
           // le brin de courroie est entier dans l'ordinateur, montré en partie : hors contrôle
           const partial = Number.isFinite(o.geometry.drawRange.count)
           // les vis entrent dans le mur ; la prise est sur le mur voisin
-          if (!partial && id !== 'vis-mur' && id !== 'cables' && (b.min.x < -1 || b.max.x > l.wall.width + 1 || b.min.y < -l.wall.height - 1 || b.max.y > 1 || b.min.z < -0.5)) outside.push(`${id} hors du mur`)
+          if (!partial && id !== 'vis-mur' && id !== 'cables' && (b.min.x < -1 || b.max.x > l.wall.width + 1 || b.min.y < -l.wall.height - 1 || b.max.y > 1 || b.min.z < Math.min(surface, 0) - 0.5)) outside.push(`${id} hors du mur`)
           if (o.userData.cable) wires.push(o)
           if (id !== 'cables' && !partial) list.push([id, b.expandByScalar(-TOUCH), o.userData.unit.label, o])
         })

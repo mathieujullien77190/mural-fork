@@ -54,6 +54,7 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/calc/layout.ts` | **Source des cotes** : implantation pour un mur donné, coupes, courroies. Le reste en découle |
 | `src/calc/motion.ts` | Réglages de la machine, trajet et durée |
 | `src/calc/forces.ts`, `gcode.ts`, `summary.ts` | Efforts et flexion ; fichier pour FluidNC ; tableau des mesures |
+| `src/calc/relief.ts` | Mur d'essai bosselé (3 mm), plat sous les rails ; le feutre et le trait le suivent dans la vue 3D |
 | `src/calc/screws.ts`, `colors.ts` | Vis et chevilles (tableau de la page Achats) ; feutre de chaque trait |
 | `src/machine.ts`, `scene.ts`, `sim.ts` | Machine en 3D et fiches des pièces ; mur, caméra, trait ; page « Simulation » |
 | `firmware/config.yaml` | Réglages FluidNC, affichés dans la page « Logiciel » ; doivent suivre `MACHINE` et les cotes (`npm run check`) |

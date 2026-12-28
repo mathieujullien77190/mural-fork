@@ -729,13 +729,13 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   current = null
   const loop = l.travel.y + l.travel.height + 140 - HANG.y
 
-  /** Met la machine en place : milieu du chariot du feutre en (cx, y), et de combien le feutre est levé. */
-  const move = (cx: number, y: number, lift: number) => {
+  /** Met la machine en place : milieu du chariot du feutre en (cx, y), et de combien le feutre est levé. `surface` : hauteur du mur sous la pointe, bosse (+) ou creux (-). */
+  const move = (cx: number, y: number, lift: number, surface = 0) => {
     carriage.position.x = cx
     pen.position.y = -y
     slide.position.z = lift
-    // les premiers millimètres ne font que rattraper la bague
-    const up = Math.max(0, lift - PEN.slack)
+    // la pointe s'appuie sur le mur ; levée, la bague est rattrapée et la tient au-dessus
+    const up = Math.max(surface, lift - PEN.slack)
     float.position.z = up
     for (const { body } of springs) body.scale.z = WOUND + up
     wheel.rotation.y = -lift / 12
