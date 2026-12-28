@@ -50,6 +50,8 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   const hands: Record<ByHand, number> = { protecteur: 0, presseurs: 0, pieds: FEET.rise }
 
   const say = (title: string, text = '') => {
+    // vide : l'encadré disparaît
+    if (!title) return note.replaceChildren()
     const b = document.createElement('strong')
     b.textContent = title
     note.replaceChildren(b, ...(text ? [document.createElement('br'), text] : []))

@@ -5,8 +5,8 @@ aside .hint, aside .warn { margin: 0; }
 #card p { margin: 4px 0; }
 #sim { display: grid; gap: 12px; }
 #sim[hidden] { display: none; }
-#step { margin: 0; background: #eef3ec; border: 1px solid #c9d8c6; border-radius: 8px; padding: 10px 12px; min-height: 8em; }
-.move output { color: var(--soft); }
+#step { margin: 0; background: #eef3ec; border: 1px solid #c9d8c6; border-radius: 8px; padding: 10px 12px; }
+#step:empty { display: none; }
 .move .row { margin-top: 6px; }
 #status { position: absolute; inset: 0; margin: auto; height: 1.5em; text-align: center; color: var(--soft); }
 article pre { background: #f1ebe1; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
