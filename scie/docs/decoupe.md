@@ -17,6 +17,7 @@ Ces valeurs sont dans `SAW` et `SAW_BOXES` (`scie/src/calc/layout.ts`) : tout le
 
 <!-- pieces -->
 
+- **Écris son repère** (A, B, C…) sur chaque chevron dès qu'il est coupé.
 - **Dans l'ordre :** coupe chaque pièce 20 mm trop longue, dégauchis-la, puis coupe-la à sa longueur finie. Une pièce courte se redresse mieux, et en perdant moins de bois, qu'un chevron de 3 m.
 - Dégauchis deux faces d'équerre, puis mets les deux autres à l'épaisseur. **Toutes les pièces à la même cote** : c'est plus important que 58 × 64 pile.
 - **Les poteaux de même longueur se coupent ensemble**, avec une butée : ils seront pareils, même si la longueur n'est pas parfaite. Les réglages rattrapent le reste.
@@ -28,7 +29,8 @@ Ces valeurs sont dans `SAW` et `SAW_BOXES` (`scie/src/calc/layout.ts`) : tout le
 
 - Les bords **le long de la scie** doivent être droits : garde les bords d'usine de ce côté.
 - Casse un peu l'arête avant de la table de sortie, au papier de verre : la planche glissera dessus.
-- Les deux rainures de la table de sortie se font à l'affleureuse, le long d'une règle, **une fois la table réglée**. Reporte-les depuis celles de la scie, et fais-les 2 mm plus larges.
+- Les deux **glissières en métal** se posent dans des rainures faites à l'affleureuse, le long d'une règle, **une fois la table réglée**. Reporte leur place depuis les rainures de la scie. Rainure à la taille extérieure du profilé, 24 × 12 mm ici : il reste 7 mm de panneau dessous. Colle à l'époxy, le métal **au ras ou un peu plus bas**, jamais plus haut.
+- Aucune traverse ne passe sous une glissière : le panneau y est mince.
 
 ## Tiges filetées
 
@@ -42,7 +44,5 @@ Coupe à la scie à métaux ou à la disqueuse, **avec des lunettes**. Visse un 
 | Planches de la scie, sur leurs poutres | 8,5 mm | Les deux pièces serrées ensemble, percées d'un coup |
 | Réglages, dans les poutres et les planches | 8,5 mm | La tige doit y tourner librement |
 | Inserts M8, dans le dessous des traverses | Celui de la notice de l'insert | 35 mm de profondeur, pour le bout de la tige |
-| Vis des panneaux, dans les traverses | 7 mm | |
-| Inserts M6, dans le dessous des panneaux | Celui de la notice de l'insert | **13 mm de profondeur au plus**, avec une butée : le panneau en fait 19 |
 
 La perceuse à colonne n'ira pas toujours assez loin : perce la moitié d'un côté, retourne, et finis de l'autre.

@@ -27,12 +27,13 @@ Achète aussi du chant à coller au fer : le bord nu du mélaminé s'écaille et
 
 - **Tige filetée** plutôt que des boulons longs : bien moins cher, et une seule sorte à acheter. Prends les écrous et les rondelles par boîtes de 100.
 - Les **écrous frein** ont une bague en nylon, souvent bleue : ils tiennent en place sans être serrés.
+- **Profilés alu en U** pour les glissières : l'intérieur doit laisser passer la réglette de ton guide d'angle, sans jeu ou presque. Le modèle compte 20 × 10 mm dedans et 24 × 12 dehors, **c'est estimé** : mesure ta scie avant d'acheter.
 - Prends quelques écrous et rondelles de plus : il s'en perd toujours.
 
 ## Outils
 
-- **Douille de 13 longue, pour visseuse**, avec une rallonge d'au moins 75 mm : elle sert à tous les réglages. Une douille de 10 pour les vis M6.
+- **Douille de 13 longue, pour visseuse**, avec une rallonge d'au moins 75 mm : elle sert à tous les réglages.
 - Deux clés de 13, dont une plate.
 - Pour couper les tiges : scie à métaux ou disqueuse, puis une lime.
-- Mèches à bois de 8, de 8,5 mm, longues, et une de 7 mm.
+- Mèches à bois de 8 et de 8,5 mm, longues.
 - **Une règle bien droite d'au moins 1 m.** C'est elle qui fait la précision de toute la table. Une règle de maçon en aluminium convient si elle est neuve et droite.

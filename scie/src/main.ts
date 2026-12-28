@@ -7,7 +7,7 @@ import assembly from '../docs/montage.md?raw'
 import levelling from '../docs/niveau.md?raw'
 import { layout, LIMITS, START, type Settings } from './calc/layout.ts'
 import { boltTable, cutTable, panelTable, summary, woodTable } from './calc/summary.ts'
-import { markTable, SLOT, SLOTS, templateSvg } from './calc/templates.ts'
+import { markTable, sheets, SLOT, SLOTS, templateSvg } from './calc/templates.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 
@@ -32,6 +32,7 @@ const press = (id: string, apply: (on: boolean) => void) => {
   })
 }
 press('#sizes', scene.showSizes)
+press('#measures', scene.showMeasures)
 
 // ---- tailles : la vue et les listes suivent ----
 let waiting = false
@@ -93,18 +94,23 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 // ---- pages ----
 let slot = SLOT
 const slotPicker = () =>
-  `<div class="row"><label>Largeur des fentes <select id="slot">${SLOTS.map((s) => `<option value="${s}"${s === slot ? ' selected' : ''}>${nb(s, 1)} mm</option>`).join('')}</select></label> <button type="button" id="template">Télécharger (SVG, échelle 1)</button></div>`
+  `<div class="row"><label>Largeur des fentes <select id="slot">${SLOTS.map((s) => `<option value="${s}"${s === slot ? ' selected' : ''}>${nb(s, 1)} mm</option>`).join('')}</select></label></div>`
+const plans = () =>
+  sheets(slot)
+    .map((_, i, { length }) => `<div class="sheet"><h3>Planche ${i + 1} sur ${length}</h3><div class="row"><button type="button" data-sheet="${i}">Télécharger (SVG, échelle 1)</button></div>${templateSvg(i, slot).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>`)
+    .join('')
 $('#doc-text').addEventListener('change', (e) => {
   if (!(e.target instanceof HTMLSelectElement) || e.target.id !== 'slot') return
   slot = Number(e.target.value)
-  $('.sheet').innerHTML = templateSvg(slot).replace(/ width="[^"]*" height="[^"]*"/, '')
+  $('#plans').innerHTML = plans()
 })
 $('#doc-text').addEventListener('click', (e) => {
-  if (e.target instanceof HTMLElement && e.target.id === 'template') download('scie-gabarits.svg', templateSvg(slot), 'image/svg+xml')
+  const i = e.target instanceof HTMLElement ? e.target.dataset.sheet : undefined
+  if (i) download(`scie-gabarits-${Number(i) + 1}.svg`, templateSvg(Number(i), slot), 'image/svg+xml')
 })
 const fill = (text: string) => {
   const l = layout(settings)
-  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, plan: () => `<div class="sheet">${templateSvg(slot).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>` }
+  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, plan: () => `<div id="plans">${plans()}</div>` }
   return html(text.replace(/<!-- (\w+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
 const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, calculs: theory }

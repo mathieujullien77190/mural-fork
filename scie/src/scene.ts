@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { createDimensions, createHighlight, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
 import { layout, SAW, type Layout, type P3, type Settings } from './calc/layout.ts'
+import { traits } from './calc/templates.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
 export type View = 'tout' | 'dessous' | 'scie' | 'niveau' | 'arriere'
@@ -19,6 +20,9 @@ const dimensionsOf = (l: Layout): Dimension[] => {
     one('Hauteur', [l.left, l.floor, front], [l.left, 0, front], [-120, 0, 0]),
   ]
 }
+
+/** Du bout de chaque chevron au trait où se pose le gabarit. */
+const marksOf = (l: Layout): Dimension[] => traits(l).map(({ piece, edge, from, to, off }) => ({ label: `${piece.mark} : ${nb(edge)} mm`, from, to, off }))
 
 /** Vue 3D de la table ; se refait quand les tailles changent. */
 export const createScene = (host: HTMLElement, start: Settings) => {
@@ -44,15 +48,17 @@ export const createScene = (host: HTMLElement, start: Settings) => {
   let plan = layout(start)
   let machine = createMachine(plan)
   let sizes = createDimensions(dimensionsOf(plan))
+  let measures = createDimensions(marksOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
-  const [state, highlight] = [{ sizes: false }, createHighlight()]
+  const [state, highlight] = [{ sizes: false, measures: false }, createHighlight()]
   const show = () => {
     machine.hide(parts, units)
     sizes.visible = state.sizes
+    measures.visible = state.measures
     ground.position.y = plan.floor - 0.5
     redraw()
   }
-  scene.add(machine.group, sizes)
+  scene.add(machine.group, sizes, measures)
   show()
 
   let seen: { id: string; index: number } | null = null
@@ -164,23 +170,29 @@ export const createScene = (host: HTMLElement, start: Settings) => {
     pick,
     rebuild: (s: Settings) => {
       unlight()
-      scene.remove(machine.group, sizes)
+      scene.remove(machine.group, sizes, measures)
       machine.dispose()
-      sizes.traverse((o) => {
-        if (o instanceof THREE.Mesh) o.geometry.dispose()
-        if (o instanceof THREE.Sprite) {
-          o.material.map?.dispose()
-          o.material.dispose()
-        }
-      })
+      for (const g of [sizes, measures])
+        g.traverse((o) => {
+          if (o instanceof THREE.Mesh) o.geometry.dispose()
+          if (o instanceof THREE.Sprite) {
+            o.material.map?.dispose()
+            o.material.dispose()
+          }
+        })
       plan = layout(s)
       machine = createMachine(plan)
       sizes = createDimensions(dimensionsOf(plan))
-      scene.add(machine.group, sizes)
+      measures = createDimensions(marksOf(plan))
+      scene.add(machine.group, sizes, measures)
       show()
     },
     showSizes: (on: boolean) => {
       state.sizes = on
+      show()
+    },
+    showMeasures: (on: boolean) => {
+      state.measures = on
       show()
     },
     showPart: (id: string, on: boolean) => toggle(parts, id, on),

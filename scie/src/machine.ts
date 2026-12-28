@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import { fuse, inkEdges, material, quality, underInk, woodMaterials } from '#lib/three'
-import { DROP, FOOT, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
-
-import { EASE, JIGS, partsOf, PLY, type Point, type Shape } from './calc/templates.ts'
+import { nb } from '#lib/ui'
+import { canvasTexture, fuse, inkEdges, material, quality, underInk, woodMaterials } from '#lib/three'
+import { DROP, FOOT, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, TRACK, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { EASE, JIGS, partsOf, PLY, TEXT, textOf, traits, type Point, type Shape } from './calc/templates.ts'
 
 export interface Part {
   id: string
@@ -11,16 +11,17 @@ export interface Part {
   info: string
 }
 export const PARTS: Part[] = [
-  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Posé ${String(DROP).replace('.', ',')} mm plus bas que la scie, exprès : la planche ne bute pas dessus. Les 4 cm de vide laissent passer le rail du guide. Ses deux rainures prolongent celles du guide d’angle.` },
-  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, pile au ras de la scie.` },
+  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Posé ${String(DROP).replace('.', ',')} mm plus bas que la scie, exprès : la planche ne bute pas dessus. Les 4 cm de vide laissent passer le rail du guide. Ses deux glissières prolongent les rainures du guide d’angle. Posée sur ses traverses, pas fixée pour l’instant.` },
+  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, pile au ras de la scie. Posé sur ses traverses, pas fixé pour l’instant.` },
   { id: 'traverses', label: 'Traverses', group: 'Rallonges', info: 'Chevrons sur chant, sous les panneaux. Elles les gardent plats, et reposent sur les points de niveau.' },
   { id: 'niveau', label: 'Réglages des rallonges', group: 'Rallonges', info: 'Une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé. Deux écrous bloqués l’un contre l’autre font la tête ; un écrou frein, au-dessus de la poutre, l’empêche de redescendre. Elle se visse dans un insert de la traverse : elle pousse et retient, 1,25 mm par tour. Le contre-écrou bloque.' },
-  { id: 'vis-panneaux', label: 'Vis des panneaux', group: 'Rallonges', info: `M6 × 75, par-dessous, dans un insert du panneau. Rien ne dépasse dessus.` },
+  { id: 'glissieres', label: 'Glissières en métal', group: 'Rallonges', info: 'Profilé alu en U, collé dans une rainure du panneau : il prolonge les rainures du guide d’angle de la scie. Aucune traverse dessous, car le panneau y est mince. Largeur et place estimées : mesure les rainures de ta scie.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: `Les mêmes chevrons, sur chant (${TALL} mm de haut) : c’est dans ce sens qu’ils plient le moins.` },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 coupée à 150 mm, avec une rondelle et un écrou à chaque bout. Deux par croisement, décalées. Aucune vis à bois : tout se démonte et se resserre.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Un par poteau : le châssis pose partout, même si le sol n’est pas plat.' },
-  { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: `Contreplaqué de ${PLY} mm, au laser. Un U qui s’emboîte au bout du chevron ; le critérium passe dans les croix et marque les deux trous en diagonale, des deux côtés. Le fond se retire pour les croisements au milieu d’une pièce. Posés ici sur la table, à leur taille ; plan et mode d’emploi dans la page Gabarits.` },
+  { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: `Contreplaqué de ${PLY} mm, au laser. Un U qui s’emboîte au bout du chevron ; le critérium passe dans les croix et marque les deux trous en diagonale, des deux côtés. Ceux marqués « milieu » sont des étuis fermés : ils coulissent sur le chevron jusqu’à un trait rouge. Posés ici sur la table, à leur taille ; plan et mode d’emploi dans la page Gabarits.` },
+  { id: 'traits', label: 'Traits de pose', group: 'Gabarits', info: 'Trait à tracer sur le chevron, à l’équerre, là où se pose un gabarit « milieu ». Le bouton « Mesures » donne sa distance au bout du chevron. Le gabarit se pose après le trait, du côté du croisement.' },
   { id: 'planches', label: 'Planches de la scie', group: 'Scie', info: 'Deux chevrons à plat. Les réglages de la scie tournent dedans ; entre les deux, la sciure tombe.' },
   { id: 'pieds-scie', label: 'Réglages de la scie', group: 'Scie', info: 'Un par coin : une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé, 1,25 mm par tour. Elle tourne sur place dans la planche et se visse dans un manchon tenu sous la patte de la scie : elle la monte, la descend et la retient. Le trou de la patte est estimé : mesure le tien.' },
   { id: 'scie', label: 'Scie Bosch GTS 10 J', group: 'Scie', info: `Plateau de ${SAW.width} × ${SAW.depth} mm et ${SAW.height} mm de haut, d’après la fiche de la version récente. Le reste de la forme est estimé : mesure la tienne.` },
@@ -104,7 +105,43 @@ const thread = (r: number, length: number) => {
   }
   return new THREE.Mesh(geometry, M.thread)
 }
-const HEX = { M6: 5 / Math.cos(Math.PI / 6), M8: 6.5 / Math.cos(Math.PI / 6) }
+const HEX = { M8: 6.5 / Math.cos(Math.PI / 6) }
+
+/** Le repère d'un chevron, écrit au milieu de sa plus grande partie libre, sur ses côtés. */
+const inks = new Map<string, THREE.Material>()
+const letters = (l: Layout, p: Piece): THREE.Mesh[] => {
+  let ink = inks.get(p.mark)
+  if (!ink) {
+    const map = canvasTexture(128, 128, (c) => {
+      c.fillStyle = '#14202c'
+      c.font = `700 ${p.mark.length > 1 ? 78 : 112}px system-ui, sans-serif`
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillText(p.mark, 64, 70)
+    })
+    inks.set(p.mark, (ink = new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })))
+  }
+  const size = p.to.map((v, i) => v - p.from[i])
+  const long = size.indexOf(Math.max(...size))
+  const taken = l.crossings.filter((c) => c.beam === p || c.post === p).map((c) => (c.beam === p ? c.post : c.beam)).map((q) => [q.from[long], q.to[long]])
+  const stops = [[p.from[long], p.from[long]], ...taken.sort((a, b) => a[0] - b[0]), [p.to[long], p.to[long]]]
+  let [best, end] = [[0, 0], -Infinity]
+  for (const [a, b] of stops) {
+    if (end > -Infinity && a - end > best[1] - best[0]) best = [end, a]
+    end = Math.max(end, b)
+  }
+  const at = p.from.map((v, i) => (v + p.to[i]) / 2)
+  at[long] = (best[0] + best[1]) / 2
+  return ([0, 2] as const).filter((k) => k !== long).flatMap((k) =>
+    [-1, 1].map((dir) => {
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), ink)
+      mesh.position.set(at[0], at[1], at[2])
+      mesh.position.setComponent(k, (dir > 0 ? p.to[k] : p.from[k]) + dir * 0.2)
+      mesh.rotation.y = k === 0 ? (dir * Math.PI) / 2 : dir > 0 ? 0 : Math.PI
+      return mesh
+    }),
+  )
+}
 
 /** Toute la table, pour une implantation donnée. */
 export const createMachine = (l: Layout) => {
@@ -128,15 +165,27 @@ export const createMachine = (l: Layout) => {
   l.pieces.forEach((p: Piece, i) => {
     const panel = p.stock === 'panneau'
     const size = p.to.map((v, a) => v - p.from[a])
-    const label = panel ? `${p.name} : ${size[0]} × ${size[2]} mm` : `${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm`
-    put(p.part, `bois-${i}`, label, block(p.from, p.to, panel ? M.panel : pine!, p.part === 'panneau-sortie' ? SAW.grooves : null))
+    const label = panel ? `${p.name} : ${size[0]} × ${size[2]} mm` : `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm`
+    const o = new THREE.Group()
+    o.add(block(p.from, p.to, panel ? M.panel : pine!, p.part === 'panneau-sortie' ? TRACK : null))
+    if (p.mark) o.add(...letters(l, p))
+    put(p.part, `bois-${i}`, label, o)
+    if (p.part !== 'panneau-sortie') return
+    // glissières : un U au ras du panneau, un rien plus bas pour que les faces ne se confondent pas
+    for (const x of TRACK.at) {
+      const [w, d, t, h] = [TRACK.width / 2, TRACK.depth, TRACK.wall, -0.1]
+      const u = new THREE.Shape(([[-w, h], [-w, -d], [w, -d], [w, h], [w - t, h], [w - t, t - d], [t - w, t - d], [t - w, h]] as Point[]).map(([a, b]) => new THREE.Vector2(a, b)))
+      const rail = new THREE.Mesh(new THREE.ExtrudeGeometry(u, { depth: size[2] - 0.2, bevelEnabled: false }), M.alu)
+      rail.position.set(x, p.to[1], p.from[2] + 0.1)
+      put('glissieres', `glissiere-${x}`, `Glissière en alu, ${size[2]} mm`, rail)
+    }
   })
 
   // ---- boulons : tête en y = 0, tige vers y ----
-  const ids = { Châssis: 'boulons', 'Planches de la scie': 'boulons', Scie: 'pieds-scie', Niveau: 'niveau', Panneaux: 'vis-panneaux' } as const
+  const ids = { Châssis: 'boulons', 'Planches de la scie': 'boulons', Scie: 'pieds-scie', Niveau: 'niveau' } as const
   l.bolts.forEach((b, i) => {
     const o = new THREE.Group()
-    const r = b.size === 'M8' ? 4 : 3
+    const r = 4
     const washer = (y: number) => o.add(rod(r * 2.1, WASHER, y, M.steel))
     const nut = (y: number) => o.add(rod(HEX[b.size], NUT[b.size], y, M.steel, 6))
     const stud = b.head === 'écrou'
@@ -148,7 +197,7 @@ export const createMachine = (l: Layout) => {
       nut(-WASHER - NUT.M8)
       washer(b.grip)
       nut(b.grip + WASHER)
-    } else if (b.head === 'réglage') {
+    } else {
       const wood = b.use === 'Niveau' ? TALL : THIN
       washer(-WASHER)
       nut(-WASHER - NUT.M8 + 0.2)
@@ -166,13 +215,11 @@ export const createMachine = (l: Layout) => {
         washer(foot + SAW_ROD.foot)
         o.add(rod(HEX.M8, 5.3, foot + SAW_ROD.foot + WASHER, M.steel, 6))
       }
-    } else {
-      o.add(rod(HEX[b.size], r * 1.33, -r * 1.33, M.steel, 6), rod(6, WASHER, 0, M.steel))
     }
     fuse(o)
     o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...b.dir))
     o.position.set(...b.at)
-    put(ids[b.use], `boulon-${i}`, `${b.use === 'Niveau' ? 'Réglage de rallonge' : b.use === 'Scie' ? 'Réglage de la scie' : b.use} : ${b.head === 'hexagonale' ? `${b.size} × ${b.length}` : `tige filetée ${b.size}, ${b.length} mm`}`, o)
+    put(ids[b.use], `boulon-${i}`, `${b.use === 'Niveau' ? 'Réglage de rallonge' : b.use === 'Scie' ? 'Réglage de la scie' : b.use} : tige filetée ${b.size}, ${b.length} mm`, o)
   })
   l.posts.forEach((p, i) => {
     const o = new THREE.Group()
@@ -186,25 +233,66 @@ export const createMachine = (l: Layout) => {
   const flat = (line: Point[]) => line.map(([x, y]) => new THREE.Vector2(x, y))
   const sheet = (s: Shape) => {
     const shape = new THREE.Shape(flat(s.outline))
-    shape.holes = [...s.holes.map((h) => new THREE.Path(flat(h))), ...s.dots.map(([x, y]) => new THREE.Path().absarc(x, y, 2, 0, 2 * Math.PI, true))]
+    shape.holes = s.holes.map((h) => new THREE.Path(flat(h)))
     const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false, curveSegments: 8 }), M.ply)
     inkEdges(mesh, shape, PLY, 8)
     return mesh
   }
+  /** Le texte gravé d'un flanc. */
+  const engraved = (lines: string[]) => {
+    const [w, h] = [46, 2 * TEXT + 3]
+    const map = canvasTexture(w * 8, h * 8, (c) => {
+      c.fillStyle = '#4a2408'
+      c.font = `600 ${TEXT * 8}px system-ui, sans-serif`
+      c.textAlign = 'center'
+      lines.forEach((line, i) => c.fillText(line, w * 4, (TEXT + i * (TEXT + 1)) * 8))
+    })
+    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, depthWrite: false }))
+  }
+  // rangés par lignes sur la table
+  const spot = { x: 0, z: 0 }
   JIGS.forEach((j, i) => {
     const s = partsOf(j)
     const o = new THREE.Group()
     // x le long du chevron, y vers le bas depuis le dos, z en travers
-    const [front, rear, back, stop] = [s.front, s.rear, s.back, s.stop].map(sheet)
+    const [front, rear, back] = [s.front, s.rear, s.back].map(sheet)
     front.position.z = -PLY
     rear.position.z = j.between + EASE
     back.rotation.x = Math.PI / 2 // le travers du dos passe sur z
-    stop.rotation.y = -Math.PI / 2 // le travers du fond aussi
-    o.add(front, rear, back, stop)
-    // debout sur ses flancs, le dos dessus, les ronds vers l'avant
+    o.add(front, rear, back)
+    if (s.base) {
+      const base = sheet(s.base)
+      base.rotation.x = Math.PI / 2
+      base.position.y = j.cover + EASE + PLY
+      o.add(base)
+    }
+    if (s.stop) {
+      const stop = sheet(s.stop)
+      stop.rotation.y = -Math.PI / 2 // le travers du fond aussi
+      o.add(stop)
+    }
+    for (const k of ['front', 'rear'] as const) {
+      const { lines, at } = textOf(j, k)
+      const label = engraved(lines)
+      label.position.set(at[0], at[1], k === 'front' ? -PLY - 0.15 : j.between + EASE + PLY + 0.15)
+      // l'objet est retourné ensuite : le texte se lit de dehors, à l'endroit
+      label.rotation.x = Math.PI
+      if (k === 'rear') label.rotation.y = Math.PI
+      o.add(label)
+    }
+    // debout sur ses flancs, le dos dessus, le texte AVANT ou DROITE devant
     o.rotation.x = Math.PI
-    o.position.set(l.right - 420 + i * 100, -DROP + j.cover + 0.1, l.back - 60)
-    put('gabarits', `gabarit-${i}`, `Gabarit ${j.model}, ${j.on} : ${j.model === 1 ? 'poutres en largeur' : 'poutres en profondeur'}`, o)
+    if (spot.x + j.length > 660) Object.assign(spot, { x: 0, z: spot.z - 105 })
+    o.position.set(l.right - 680 + spot.x, -DROP + j.cover + (j.middle ? EASE + PLY : 0) + 0.1, l.back - 40 + spot.z)
+    spot.x += j.length + 30
+    put('gabarits', `gabarit-${i}`, `Gabarit ${j.name} : ${j.model === 1 ? 'poutres en largeur' : 'poutres en profondeur'}`, o)
+  })
+
+  // ---- traits de pose, sur les chevrons : 2 mm, juste avant le gabarit ----
+  traits(l).forEach(({ piece, edge, axis, to }, i) => {
+    const [a, b] = [piece.from.map((v) => v - 0.6) as P3, piece.to.map((v) => v + 0.6) as P3]
+    ;[a[axis], b[axis]] = axis === 2 ? [to[2], to[2] + 2] : [to[axis] - 2, to[axis]]
+    put('traits', `trait-${i}`, `${piece.mark} · Trait à ${nb(edge)} mm ${axis === 1 ? 'du bas du poteau' : axis === 0 ? 'du bout gauche' : 'du bout de devant'}`, box([a, b], M.red))
   })
 
   // ---- la scie ----
