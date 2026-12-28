@@ -9,6 +9,7 @@ import { COLORS } from './calc/colors.ts'
 import { HOLDER, OUTLET, PEN, type Layout, HOLE, plugPlaces } from './calc/layout.ts'
 import type { GantryPath } from './calc/motion.ts'
 import { BUMP, type Relief } from './calc/relief.ts'
+import { createHighlight } from './highlight.ts'
 import { createMachine, type Machine, type Part, type Unit } from './machine.ts'
 
 export type View = 'wall' | 'pen' | 'top' | 'bottom' | 'weight'
@@ -81,6 +82,15 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     machine?.hide(hiddenParts, hiddenUnits)
     redraw()
   }
+  const highlight = createHighlight()
+  /** Pièce en orange, et lequel de ses endroits on regarde. */
+  let seen: { id: string; index: number } | null = null
+  const unlight = () => {
+    if (!seen) return
+    seen = null
+    highlight.clear()
+    redraw()
+  }
   let ink: LineSegments2 | null = null
   let count: number[] = []
   let path: GantryPath | null = null
@@ -132,6 +142,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     root.add(wall, next, floor, ...front)
     machine = createMachine(l, take)
     machine.hide(hiddenParts, hiddenUnits)
+    // la machine est neuve : ses pièces ne sont plus celles qui étaient en orange
+    unlight()
     machine.paint(COLORS[0])
     root.add(machine.group)
     const { x, y, width: aw, height: ah } = l.area
@@ -236,7 +248,24 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     v.y -= view === 'top' ? layout.rail.top : layout.rail.bottom
     return v
   }
+  /** Déplacement de la caméra en cours, vers une pièce. */
+  let flight: { from: THREE.Vector3[]; to: THREE.Vector3[]; done: number } | null = null
+  const land = () => {
+    flight = null
+  }
+  controls.addEventListener('start', land)
+  host.addEventListener('wheel', land, { capture: true, passive: true })
+  const fly = (seconds: number) => {
+    if (!flight) return
+    flight.done = Math.min(1, flight.done + seconds / 0.7)
+    const k = THREE.MathUtils.smoothstep(flight.done, 0, 1)
+    controls.target.lerpVectors(flight.from[0], flight.to[0], k)
+    camera.position.lerpVectors(flight.from[1], flight.to[1], k)
+    if (flight.done === 1) land()
+    redraw()
+  }
   const look = (target: THREE.Vector3, size: number, from: THREE.Vector3) => {
+    land()
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect)
     controls.target.copy(target)
     camera.position.copy(target).addScaledVector(from.normalize(), size / 2 / half)
@@ -244,6 +273,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     redraw()
   }
   const aim = (v: View) => {
+    unlight()
     view = v
     scene.updateMatrixWorld(true)
     followed = anchor()
@@ -253,15 +283,34 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const wide = Math.max(h + 420, (w + 4 * OUTLET.x + 160) / Math.max(1, camera.aspect))
     look(new THREE.Vector3(0, 40, 0), camera.aspect < 1 ? w + 260 : wide, new THREE.Vector3(0.12, 0.05, 1))
   }
-  /** Va voir une pièce de près. */
-  const visit = (id: string) => {
-    if (!machine) return
-    const b = machine.locate(id)
-    if (b.isEmpty()) return
+  /** Met une pièce en orange et va la voir de près. Encore une fois : l'endroit suivant, si elle est à plusieurs. */
+  const visit = (id: string): { index: number; total: number } | null => {
+    if (!machine) return null
+    const spots = machine.locate(id)
+    if (!spots.length) return null
+    const index = seen?.id === id ? (seen.index + 1) % spots.length : 0
+    seen = { id, index }
+    highlight.set(machine.meshesOf(id))
     view = 'wall'
     followed = null
-    look(b.getCenter(new THREE.Vector3()), Math.max(320, Math.min(3200, b.getSize(new THREE.Vector3()).length() * 1.3)), new THREE.Vector3(0.6, 0.3, 1))
+    const from = [controls.target.clone(), camera.position.clone()]
+    const b = spots[index]
+    look(b.getCenter(new THREE.Vector3()), THREE.MathUtils.clamp(b.getSize(new THREE.Vector3()).length() * 1.4, 160, 3200), new THREE.Vector3(0.6, 0.3, 1))
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      flight = { from, to: [controls.target.clone(), camera.position.clone()], done: 0 }
+      controls.target.copy(from[0])
+      camera.position.copy(from[1])
+    }
+    return { index, total: spots.length }
   }
+  // un clic dans la vue, sans la tourner, enlève l'orange
+  let press = [0, 0]
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    press = [e.clientX, e.clientY]
+  })
+  renderer.domElement.addEventListener('click', (e) => {
+    if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4) unlight()
+  })
 
   const ray = new THREE.Raycaster()
   const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
@@ -295,9 +344,11 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     last = now
     if (!host.clientWidth) return
     tick(seconds)
+    fly(seconds)
     controls.update()
     if (!dirty) return
     dirty = false
+    highlight.sync()
     scene.updateMatrixWorld(true)
     const at = anchor()
     if (at && followed) {

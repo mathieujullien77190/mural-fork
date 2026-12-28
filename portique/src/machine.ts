@@ -224,12 +224,16 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   /** Cylindre d'axe z. */
   const rod = (r: number, length: number, m: THREE.Material) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, length, 28).rotateX(Math.PI / 2), m)
   /** Planche de bois, avec son fil et ses couches, percée si besoin : [x, y, rayon]. */
-  const plank = (w: number, h: number, d: number, holes: [number, number, number][] = []) => {
+  const plank = (w: number, h: number, d: number, holes: [number, number, number][] = [], slots: number[][] = []) => {
     const shape = new THREE.Shape([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => new THREE.Vector2(x, y)))
-    shape.holes = holes.map(([x, y, r]) => new THREE.Path().absarc(x, -y, r, 0, 2 * Math.PI, true))
+    // `slots` : [x0, y0, x1, y1], là où entrent des crans : deux faces au même endroit scintilleraient
+    shape.holes = [
+      ...holes.map(([x, y, r]) => new THREE.Path().absarc(x, -y, r, 0, 2 * Math.PI, true)),
+      ...slots.map(([a, b, c, e]) => new THREE.Path([[a, -b], [a, -e], [c, -e], [c, -b]].map(([x, y]) => new THREE.Vector2(x, y)))),
+    ]
     return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 24 }).translate(0, 0, -d / 2), [wood.face, wood.edge])
   }
-  /** Plaque debout, perpendiculaire au mur, de `d` mm d'épaisseur : contour en [z, y], y vers le bas. Ses crans entrent dans les plaques à plat ; ils dépassent d'un cheveu pour rester visibles. */
+  /** Plaque debout, perpendiculaire au mur, de `d` mm d'épaisseur : contour en [z, y], y vers le bas. Ses crans entrent dans les plaques à plat , percées de la même forme : leurs bouts affleurent. */
   const upright3 = (outline: number[][], d: number) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(([z, y]) => new THREE.Vector2(z, -y))), { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2).rotateY(-Math.PI / 2), [wood.face, wood.edge])
   /** Module de la CAO, tourné vers soi. */
   const module = (name: string, [x, y, z]: readonly [number, number, number]) => outward(take(name, [x, y, z]))
@@ -394,7 +398,10 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const strand = belt([[0, 0], [l.rail.length, 0]], -3)
   const [first, last] = [l.rail.x + 10, l.rail.x + l.rail.length - 10]
   for (const [id, motorId, y] of [['chariot-haut', 'moteur-haut', l.rail.top], ['chariot-bas', 'moteur-bas', l.rail.bottom]] as const) {
-    put(carriage, id, 'Plaque', plank(CARRIAGE.width, CARRIAGE.height, 6, [[MOTOR.x, 0, PULLEY.hubRadius + 1.5]]), 0, y, between(Z.plateX))
+    // crans du bras du fil tendu, et en haut ceux du bras de la pièce ronde
+    const wire = id === 'chariot-haut' ? LEAD.top : LEAD.bottom
+    const mortises = [[-75, wire - 4.5, -67, wire + 4.5], ...(id === 'chariot-haut' ? [[-15, -7], [7, 15]].map(([a, b]) => [SHEAVE.x - 3, SHEAVE.y - y + a, SHEAVE.x + 3, SHEAVE.y - y + b]) : [])]
+    put(carriage, id, 'Plaque', plank(CARRIAGE.width, CARRIAGE.height, 6, [[MOTOR.x, 0, PULLEY.hubRadius + 1.5]], mortises), 0, y, between(Z.plateX))
     wheels(carriage, id, [[-55, -30], [55, -30], [-55, 30], [55, 30]], y, between(Z.rail), Z.plateX[1], 40)
     put(carriage, id, 'Cale du moteur', plank(MOTOR.size, MOTOR.size, MOTOR.front - Z.plateX[1], [[0, 0, 11.2]]), MOTOR.x, y, (MOTOR.front + Z.plateX[1]) / 2)
     // celui du haut a sa prise vers le plafond : son câble arrive de là
@@ -451,6 +458,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
 
   // ---- carte et ses trois pilotes ----
   const boardY = l.wall.height - 95
+  /** Potence du câble du servo, et bras entre lesquels les câbles montent. */
+  const HANG = { x: HOLDER.x + 30, y: 44, z: 142 }
+  const RISE = { x: 30, low: boardY + 52 }
   const floor = SHELL.back + 3
   const boardZ = floor + SHELL.lift
   const rim = boardZ + SHELL.high
@@ -460,7 +470,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const COLUMNS = [[SOCKETS.motors.X + center, 2.5], [SOCKETS.motors.Y1 + center, 2.5], [SOCKETS.motors.Z + center, 2.5], [24, 2], [SOCKETS.contacts.Z, 1.2], [SOCKETS.contacts.Y, 1.2], [SOCKETS.contacts.X, 1.2]] as const
   /** Plaque de contour donné, percée de rectangles [u0, v0, u1, v1] et de trous ronds [u, v, rayon]. */
   const panel = (outline: number[][], windows: number[][] = [], rounds: number[][] = []) => {
-    const shape = new THREE.Shape(outline.map(([u, v]) => new THREE.Vector2(u, v)))
+    const points = outline.map(([u, v]) => new THREE.Vector2(u, v))
+    // contour dans le sens direct : sinon three.js laisse les parois des trous à l'envers
+    const shape = new THREE.Shape(THREE.ShapeUtils.isClockWise(points) ? points.reverse() : points)
     shape.holes = [
       ...windows.map(([a, b, c, d]) => new THREE.Path([[a, b], [a, d], [c, d], [c, b]].map(([u, v]) => new THREE.Vector2(u, v)))),
       ...rounds.map(([u, v, r]) => new THREE.Path().absarc(u, v, r, 0, 2 * Math.PI, true)),
@@ -468,11 +480,11 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 3, bevelEnabled: false, curveSegments: 20 }), [wood.face, wood.edge])
   }
   const shell = SHELL
-  const [tenon, through] = [shell.back - 0.05, floor]
+  const [tenon, through] = [shell.back, floor]
   /** Paroi debout vers le haut ou le bas de la carte, en [x, z] ; ses bouts entrent dans les parois des côtés. */
   const across = (y: number, windows: number[][]) => {
     const [a, b] = [shell.left + 3, shell.right - 3]
-    const out = [[a, through], [-34, through], [-34, tenon], [-14, tenon], [-14, through], [14, through], [14, tenon], [34, tenon], [34, through], [b, through], [b, 74], [b + 3.05, 74], [b + 3.05, 86], [b, 86], [b, rim], [a, rim], [a, 86], [a - 3.05, 86], [a - 3.05, 74], [a, 74]]
+    const out = [[a, through], [-34, through], [-34, tenon], [-14, tenon], [-14, through], [14, through], [14, tenon], [34, tenon], [34, through], [b, through], [b, 74], [b + 3, 74], [b + 3, 86], [b, 86], [b, rim], [a, rim], [a, 86], [a - 3, 86], [a - 3, 74], [a, 74]]
     // extrudée vers le haut du mur, puis ramenée à sa place : elle occupe y à y + 3
     const m = panel(out, windows)
     m.geometry.rotateX(Math.PI / 2)
@@ -491,7 +503,15 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     return put(carriage, 'coque', '', m, BOARD_X + x, boardY, 0)
   }
   // fond : il descend sous la coque pour porter le bras des câbles
-  put(carriage, 'coque', 'Fond', plank(shell.right - shell.left, 67 - shell.top, 3), BOARD_X, boardY + (67 + shell.top) / 2, shell.back + 1.5)
+  const [w0, w1, h0, h1] = [shell.left, shell.right, shell.top, shell.bottom]
+  const arm0 = RISE.x - 3 - BOARD_X
+  const base = panel(
+    // crans des parois du haut, de droite et de gauche : au bord, donc en encoches
+    [[w0, -h0], [-34, -h0], [-34, -h0 - 3], [-14, -h0 - 3], [-14, -h0], [14, -h0], [14, -h0 - 3], [34, -h0 - 3], [34, -h0], [w1, -h0], [w1, 0], [w1 - 3, 0], [w1 - 3, -26], [w1, -26], [w1, -67], [w0, -67], [w0, -26], [w0 + 3, -26], [w0 + 3, 0], [w0, 0]],
+    // ceux de la paroi du bas, et ceux du bras des câbles
+    [[-34, -h1, -14, 3 - h1], [14, -h1, 34, 3 - h1], ...[[-7, -2], [2, 7]].map(([a, b]) => [arm0, boardY - RISE.low - b, arm0 + 6, boardY - RISE.low - a])],
+  )
+  put(carriage, 'coque', 'Fond', base, BOARD_X, boardY, shell.back)
   put(carriage, 'coque', 'Cale', plank(32, 34, 3.5), 36, boardY - 20, 58.75)
   unit('coque', 'Paroi du haut', () => across(shell.top, []))
   unit('coque', 'Paroi du bas', () => across(shell.bottom - 3, [[-31, boardZ + 0.5, -2, boardZ + 14.5], [8.5, boardZ + 0.5, 25, boardZ + 8]]))
@@ -557,7 +577,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   /** Anneaux collés autour du feutre, sur `d` mm. `tab` : patte percée où entre la crémaillère. */
   const rings = (d: number, tab = false) => {
     const a = Math.asin(4.5 / PEN.tube)
-    const ring = tab ? new THREE.Shape().absarc(0, 0, PEN.tube, a, 2 * Math.PI - a, false).lineTo(14.5, -4.5).lineTo(14.5, 4.5) : new THREE.Shape().absarc(0, 0, PEN.tube, 0, 2 * Math.PI, false)
+    const ring = tab ? new THREE.Shape().absarc(0, 0, PEN.tube, a, 2 * Math.PI - a, false).lineTo(14.5, -4.5).lineTo(14.5, -3).lineTo(PEN.tube + 0.4, -3).lineTo(PEN.tube + 0.4, 3).lineTo(14.5, 3).lineTo(14.5, 4.5) : new THREE.Shape().absarc(0, 0, PEN.tube, 0, 2 * Math.PI, false)
     ring.holes.push(new THREE.Path().absarc(0, 0, PEN.radius + 0.12, 0, 2 * Math.PI, true))
     return new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: d, bevelEnabled: false, curveSegments: 40 }), [wood.face, wood.edge])
   }
@@ -590,7 +610,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const layer = (outline: readonly (readonly number[])[], z: number) => {
     const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, -y)))
     shape.holes = CRADLE.screws.filter(([x, y]) => outline.some((p) => p[1] < y) && outline.some((p) => p[1] > y) && outline.some((p) => p[0] < x) && outline.some((p) => p[0] > x)).map(([x, y]) => new THREE.Path().absarc(x, -y, 1.6, 0, 2 * Math.PI, true))
-    const m = put(pen, 'chariot-feutre', '', new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 2.98, bevelEnabled: false, curveSegments: 20 }), [wood.face, wood.edge]), 0, 0, z)
+    const m = put(pen, 'chariot-feutre', '', new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 2.9, bevelEnabled: false, curveSegments: 20 }), [wood.face, wood.edge]), 0, 0, z)
     m.userData.outline = outline
   }
   unit('chariot-feutre', 'Berceau du servo', () => {
@@ -640,12 +660,14 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     tail.scale.z = end - wound - WOUND
     tail.position.z = (end + wound + WOUND) / 2
   }
+  // retenues une fois pour toutes : la mise en orange change la matière des pièces
+  const inks: THREE.MeshStandardMaterial[] = []
+  felt.traverse((o) => {
+    // le corps est blanc : seuls la pointe et les bagues prennent la couleur
+    if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && o.material.name === 'encre') inks.push(o.material)
+  })
   /** Couleur du feutre en place. */
-  const paint = (color: string) =>
-    felt.traverse((o) => {
-      // le corps est blanc : seuls la pointe et les bagues prennent la couleur
-      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && o.material.name === 'encre') o.material.color.set(color)
-    })
+  const paint = (color: string) => inks.forEach((m) => m.color.set(color))
 
   // ---- contrepoids ----
   /** Anneau, à plat face à soi. */
@@ -664,7 +686,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const [left, right] = [WEIGHT.x - 15, WEIGHT.x + 15]
   for (const y of [14, WEIGHT.length - 14]) put(weight, 'contrepoids', 'Planchette de guidage', shelf([[left, 56], [right, 56], [right, 97], [left, 97]], [[WEIGHT.x, WEIGHT.z, WEIGHT.radius + 0.1], [WEIGHT.x, LEAD.z, 1.4]], 6), 0, y, 0)
   const [high, low] = [l.rail.top + LEAD.top, l.rail.bottom + LEAD.bottom]
-  for (const y of [high, low]) put(carriage, 'contrepoids', 'Bras du fil tendu', shelf([[-78, 37], [-75, 37], [-75, 30.95], [-67, 30.95], [-67, 37], [-64, 37], [-64, 48], [-82, 68], [-94, 68], [-94, 56]], [[WEIGHT.x, LEAD.z, 1.1]], 9), WEIGHT.x, y, WEIGHT.z)
+  for (const y of [high, low]) put(carriage, 'contrepoids', 'Bras du fil tendu', shelf([[-78, 37], [-75, 37], [-75, 31], [-67, 31], [-67, 37], [-64, 37], [-64, 48], [-82, 68], [-94, 68], [-94, 56]], [[WEIGHT.x, LEAD.z, 1.1]], 9), WEIGHT.x, y, WEIGHT.z)
   unit('contrepoids', 'Fil tendu et ses nœuds', () => {
     put(carriage, 'contrepoids', '', new THREE.Mesh(new THREE.CylinderGeometry(1, 1, leadLength(l) + 24, 10), MAT.cord), WEIGHT.x, (high + low) / 2, LEAD.z)
     // un nœud au-dessus du bras du haut, un sous celui du bas : trop gros pour leur trou
@@ -683,7 +705,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(carriage, 'renvoi', 'Pièce ronde', sheave, SHEAVE.x, SHEAVE.y, WEIGHT.z)
   const behind = WEIGHT.z - SHEAVE.depth / 2
   // bras : deux plaques debout croisées à mi-bois, crantées dans la plaque du chariot ; la grande traverse aussi les disques
-  const [root0, back, tip] = [Z.plateX[1], Z.plateX[0] - 0.05, WEIGHT.z + SHEAVE.depth / 2 + 0.05]
+  const [root0, back, tip] = [Z.plateX[1], Z.plateX[0], WEIGHT.z + SHEAVE.depth / 2]
   unit('renvoi', 'Bras de la pièce ronde', () => {
     put(carriage, 'renvoi', '', upright3([[root0, -18], [behind, -14], [behind, -9], [tip, -9], [tip, 9], [behind, 9], [behind, 14], [root0, 18], [root0, 15], [back, 15], [back, 7], [root0, 7], [root0, -7], [back, -7], [back, -15], [root0, -15]], 6), SHEAVE.x, SHEAVE.y)
     put(carriage, 'renvoi', '', shelf([[-78, root0], [-64.5, root0], [-64.5, behind], [-78, behind]], [], 6), WEIGHT.x, SHEAVE.y, WEIGHT.z)
@@ -757,16 +779,14 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(carriage, 'cables', '', new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 14, 28), MAT.black), jackX, jackY + 6.5, jackZ)
   current = null
   // les deux câbles qui montent sont tendus devant tout le reste, entre un bras en bas et un en haut ; celui du servo pend ensuite à la potence
-  const HANG = { x: HOLDER.x + 30, y: 44, z: 142 }
-  put(carriage, 'montant', 'Potence du câble', plank(129, 20, 6), 44.5, 40, 60)
+  put(carriage, 'montant', 'Potence du câble', plank(129, 20, 6, [], [HANG.x - 3, RISE.x].flatMap((x) => [[-7, -2], [2, 7]].map(([a, b]) => [x - 47.5, a, x - 41.5, b]))), 44.5, 40, 60)
   unit('fixations', 'Vis de la potence', () => {
     for (const x of [-10, 10]) bolt(carriage, [x, 40, 63], [0, 0, 1], 12, 7.2, 'T', { washer: true })
   })
-  const RISE = { x: 30, low: boardY + 52 }
-  const arm = () => upright3([[63, -10], [HANG.z - 4, -5], [HANG.z + 4, 0], [HANG.z, 6], [63, 10], [63, 7], [56.95, 7], [56.95, 2], [63, 2], [63, -2], [56.95, -2], [56.95, -7], [63, -7]], 6)
+  const arm = () => upright3([[63, -10], [HANG.z - 4, -5], [HANG.z + 4, 0], [HANG.z, 6], [63, 10], [63, 7], [57, 7], [57, 2], [63, 2], [63, -2], [57, -2], [57, -7], [63, -7]], 6)
   put(carriage, 'montant', 'Bras de la potence', arm(), HANG.x - 3, 40)
   put(carriage, 'montant', 'Bras du haut des câbles', arm(), RISE.x, 40)
-  put(carriage, 'coque', 'Bras du bas des câbles', upright3([[63.5, -10], [HANG.z, -6], [HANG.z + 4, 0], [HANG.z - 4, 5], [63.5, 10], [63.5, 7], [60.45, 7], [60.45, 2], [63.5, 2], [63.5, -2], [60.45, -2], [60.45, -7], [63.5, -7]], 6), RISE.x, RISE.low)
+  put(carriage, 'coque', 'Bras du bas des câbles', upright3([[63.5, -10], [HANG.z, -6], [HANG.z + 4, 0], [HANG.z - 4, 5], [63.5, 10], [63.5, 7], [60.5, 7], [60.5, 2], [63.5, 2], [63.5, -2], [60.5, -2], [60.5, -7], [63.5, -7]], 6), RISE.x, RISE.low)
   const foot = RISE.low
   const Z1 = HANG.z
   /** De la prise à travers les deux peignes, tout droit, jusqu'à `y` sous la carte ; `z` : hauteur à laquelle le câble tourne ensuite. */
@@ -850,19 +870,25 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     servo.geometry = tube([[outer, HANG.y + 20, HANG.z], [outer, bottom, HANG.z], [inner, bottom, HANG.z], [inner, end, HANG.z], [inner, y + 72, 119], [inner, y + 60, 116]], 2, (outer - inner) / 2)
   }
 
-  /** Où regarder pour voir une pièce de près : son centre, et sa taille. */
-  const locate = (id: string) => {
+  const meshesOf = (id: string) => meshes.filter((m) => m.part === id).map((m) => m.mesh)
+  /** Où regarder pour voir une pièce de près : une boîte par endroit, de haut en bas puis de gauche à droite. */
+  const locate = (id: string): THREE.Box3[] => {
     group.updateMatrixWorld(true)
-    const b = new THREE.Box3()
-    // vis et raccords sont partout : on va voir les premiers, pas tout le mur
-    for (const o of (objects.get(id) ?? []).slice(0, id === 'raccords' ? 2 : id === 'vis-mur' || id === 'renvoi' ? 1 : undefined)) b.expandByObject(o)
-    return b
+    const spots: THREE.Box3[] = []
+    for (const mesh of meshesOf(id)) {
+      const b = new THREE.Box3().setFromObject(mesh)
+      if (b.isEmpty()) continue
+      // ce qui se touche presque se regarde ensemble
+      for (let i = spots.length - 1; i >= 0; i--) if (spots[i].clone().expandByScalar(30).intersectsBox(b)) b.union(spots.splice(i, 1)[0])
+      spots.push(b)
+    }
+    return spots.sort((a, b) => (Math.abs(a.max.y - b.max.y) > 30 ? b.max.y - a.max.y : a.min.x - b.min.x))
   }
   /** Ne montre que ce qui n'est caché ni avec sa pièce, ni pour lui-même. */
   const hide = (hiddenParts: Set<string>, hiddenUnits: Set<string>) => {
     for (const { mesh, part, unit: key } of meshes) mesh.visible = !hiddenParts.has(part) && !hiddenUnits.has(key)
   }
   const dispose = () => group.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose())
-  return { group, carriage, pen, weight, paint, move, locate, hide, dispose }
+  return { group, carriage, pen, weight, paint, move, locate, meshesOf, hide, dispose }
 }
 export type Machine = ReturnType<typeof createMachine>

@@ -110,8 +110,13 @@ createPartsList({
   groups: GROUPS.map((title) => ({ title, items: partsOf(wall).filter((p) => p.group === title) })),
   show: scene.showPart,
   onView: (id) => {
-    scene.visit(id)
+    const spot = scene.visit(id)
     showPart(id)
+    if (!spot || spot.total < 2) return
+    const more = document.createElement('p')
+    more.className = 'hint'
+    more.textContent = `Endroit ${spot.index + 1} sur ${spot.total} : reclique « Voir » pour le suivant.`
+    $('#card').append(more)
   },
 })
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
