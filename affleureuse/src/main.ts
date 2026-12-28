@@ -117,6 +117,8 @@ const open = () => {
   $('#sim').hidden = id !== 'simulation'
   if (id === 'simulation' && zero.getAttribute('aria-pressed') === 'true') showZero(false)
   zero.hidden = id === 'simulation'
+  // ailleurs, son écran est noir
+  $('[data-view="telephone"]').hidden = id !== 'simulation'
   $('#list').hidden = id === 'simulation'
   if (id === 'simulation') sim.open()
   else sim.close()

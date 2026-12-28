@@ -108,7 +108,7 @@ export const FENCE = {
 } as const
 /** Téléphone posé à plat sur le carter d'aspiration : Crosscall Core-M6, cotes des revendeurs. Le Stellar-M6 est plus petit (165,8 × 78 × 12,3) et y entre aussi. */
 export const PHONE = { length: 172.8, width: 81.5, thick: 13.9, play: 1, felt: 2 } as const
-/** Son écran, estimé. */
+/** Partie allumée de son écran, estimée. */
 export const SCREEN = { width: PHONE.length - 26, height: PHONE.width - 12 } as const
 /**
  * Niche dans le dos du caisson, fermée par un couvercle au ras : la carte à gauche de la cloison (x), le 230 V à droite.

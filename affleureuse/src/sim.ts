@@ -1,5 +1,7 @@
 import { query } from '#lib/ui'
-import { FEET, LIFT, ROUTER } from './calc/layout.ts'
+import { FEET, FENCE, LIFT, ROUTER } from './calc/layout.ts'
+import { free, type Live, nudge } from './app/helpers/state.ts'
+import type { Act } from './app/types.ts'
 import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
 /** Vitesse de l'affleureuse, à vide, d'après sa plaque : 32 000 tours par minute, en radians par seconde. */
@@ -20,6 +22,12 @@ interface SimScene {
   /** Réglages faits à la main, sans moteur. */
   adjust: (id: ByHand, mm: number) => void
   onFrame: (tick: (seconds: number) => void) => void
+  /** Ce que l'application du téléphone reçoit de la carte. */
+  tell: (state: Partial<Live>) => void
+  /** Écran du téléphone : l'application, ou noir. */
+  power: (on: boolean) => void
+  /** Bouton touché sur le téléphone dessiné. */
+  onPhone: (hear: (act: Act, live: Live) => void) => void
 }
 
 /** Page « Simulation » : un bouton par mouvement. */
@@ -56,7 +64,8 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   const spin = (on: boolean) => {
     spinning = on
     scene.whirl(on)
-    // fraise en route : plus aucun réglage
+    // fraise en route : plus aucun réglage, ici comme sur le téléphone
+    scene.tell({ ready: active && !on, say: '' })
     spinner.setAttribute('aria-pressed', String(on))
     spinner.textContent = on ? 'Arrêter la fraise' : 'Lancer la fraise'
     host.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.disabled = on && b !== spinner))
@@ -67,6 +76,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     if (why) return say(why)
     say('')
     path = route(now, goal)
+    scene.tell({ mode: 'Jog', say: '' })
   }
   host.querySelectorAll<HTMLButtonElement>('[data-by]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -97,34 +107,55 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   query('[data-go="rest"]', host).addEventListener('click', () => goTo(REST))
   const toggle = () => {
     if (!spinning && now.height > LIFT.work) {
+      scene.tell({ say: 'Refusé : la pince est sortie de la table.' })
       return say('Refusé : la pince est sortie, on ne démarre pas.')
     }
     path = []
+    scene.tell({ mode: 'Idle' })
     spin(!spinning)
     if (spinning) say('Fraise en route', `${ROUTER.rpm.toLocaleString('fr-FR')} tours par minute : on ne voit plus les dents. Les réglages sont bloqués. En vrai, c’est toi qui la lances et l’arrêtes, à son bouton.`)
     else say('')
   }
   spinner.addEventListener('click', toggle)
+  scene.onPhone((act, live) => {
+    if (act.do === 'pas') scene.tell({ steps: { ...live.steps, [act.axis]: act.step } })
+    if (act.do === 'serrure') toggle()
+    if (!free(live)) return
+    if (act.do === 'ici') scene.tell({ shift: now.fence, fence: 0 })
+    if (act.do === 'va') {
+      if (act.way === 'bas') return goTo({ ...now, height: LIFT.min })
+      return goTo({ height: LIFT.max, fence: Math.max(now.fence, FENCE.clear) })
+    }
+    if (act.do !== 'bouge') return
+    const move = nudge(live, act.axis, act.by)
+    if ('why' in move) scene.tell({ say: move.why })
+    else goTo({ ...now, [act.axis]: act.axis === 'fence' ? move.to + live.shift : move.to })
+  })
   scene.onFrame((seconds) => {
     if (!active) return
     if (spinning) scene.spin(seconds * TURN)
     if (!path.length) return
     now = step(now, path[0], seconds)
     if (now.height === path[0].height && now.fence === path[0].fence) path.shift()
+    if (!path.length) scene.tell({ mode: 'Idle' })
     draw()
   })
   return {
     open: () => {
       active = true
+      scene.power(true)
       spin(false)
       draw()
     },
     close: () => {
       if (!active) return
       active = false
+      scene.power(false)
       path = []
+      scene.tell({ mode: 'Idle' })
       spin(false)
       now = { ...REST }
+      scene.tell({ shift: 0 })
       HANDS.forEach((id) => adjust(id, BY_HAND[id].start))
       say('')
       scene.pose(REST.height, REST.fence)
