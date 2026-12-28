@@ -9,7 +9,7 @@ Quatre projets séparés : deux robots qui dessinent au feutre sur un mur, une t
 | [`courroies/`](courroies/) | **V1**, robot en bois pendu à deux courroies. C'est [Mural](https://github.com/nikivanov/mural) de Nik Ivanov, avec les pièces imprimées en 3D refaites en contreplaqué de 3 mm découpé au laser | Pièces commandées |
 | [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 176 × 177 cm dessinés avec des barres de 2 m, jusqu'à 266 × 244 cm sur un mur de 300 × 280 cm | À l'étude |
 | [`affleureuse/`](affleureuse/) | Table pour une affleureuse Metabo FM 500-6 : hauteur de fraise et butée réglées par moteur, en contreplaqué de 10 mm | À l'étude |
-| [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau à la visseuse. Sans électronique | À l'étude |
+| [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau à la visseuse, et un guide parallèle motorisé | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh
@@ -74,7 +74,7 @@ Les grandes planches sont en deux couches collées, en morceaux aux joints déca
 
 ## Table pour la scie : dans l'app
 
-Vue 3D avec trois curseurs (hauteur, rallonge de droite, table de sortie), achats, découpe, montage, mise à niveau et calculs. Les listes de bois et de boulons suivent les tailles choisies.
+Vue 3D avec quatre curseurs (hauteur, rallonge de droite, table de sortie, largeur de coupe), achats, découpe, gabarits de perçage au laser, montage, mise à niveau, guide motorisé et calculs. Les listes de bois et de boulons suivent les tailles choisies.
 
 **Rien n'a été construit ni essayé**, et les cotes de la scie viennent de la fiche d'une version plus récente : mesure la tienne avant de couper.
 

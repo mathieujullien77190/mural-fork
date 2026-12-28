@@ -5,8 +5,9 @@ import * as THREE from 'three'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
-const { BITE, DROP, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, START, TALL, THIN, TRACK, TRACK_CLEAR, WASHER } = await import('../src/calc/layout.ts')
+const { BITE, DROP, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
+const { cutRange, fenceParts, HOME, PULLOFF, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
 const { EASE, JIGS, lettersOf, marks, partsOf, PLY, SHEET, sheets, TAIL, templateSvg, TEXT, textOf, traits } = await import('../src/calc/templates.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
@@ -74,11 +75,35 @@ for (const s of cases) {
     } else if (past < WASHER + NUT[b.size] + 1) say('longueurs', `${b.use} trop court de ${WASHER + NUT[b.size] + 1 - past} mm (${at})`)
   })
   for (const t of l.pieces.filter((p) => p.part === 'traverses')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.name} sans ses deux points (${at})`)
-  // glissières : jamais au-dessus d'une traverse, et du panneau dessous
-  for (const t of l.pieces.filter((p) => p.name === 'Traverse de sortie')) for (const x of TRACK.at) if (t.to[0] > x - TRACK.width / 2 - TRACK_CLEAR && t.from[0] < x + TRACK.width / 2 + TRACK_CLEAR) say('glissières', `traverse sous une glissière (${at})`)
-  if (PANEL - TRACK.depth < 6) say('glissières', 'panneau trop mince dessous')
+  // aucune traverse derrière une rainure de la scie : la place d'une glissière, plus tard
+  for (const t of l.pieces.filter((p) => p.name === 'Traverse de sortie')) for (const x of SAW.grooves.at) if (t.to[0] > x - 32 && t.from[0] < x + 32) say('glissières', `traverse derrière une rainure (${at})`)
+  // tasseaux : deux par panneau, contre une traverse et sous le panneau
+  const strips = l.pieces.filter((p) => p.stock === 'tasseau')
+  if (strips.length !== 4) say('tasseaux', `${strips.length} tasseaux (${at})`)
+  for (const b of strips) {
+    const long = lengthOf(b) === b.to[0] - b.from[0] ? 0 : 2
+    const k = 2 - long
+    if (!l.pieces.some((t) => t.part === 'traverses' && near(t.to[1], b.to[1]) && (near(t.to[k], b.from[k]) || near(t.from[k], b.to[k])))) say('tasseaux', `ne suit pas une traverse (${at})`)
+    if (!l.pieces.some((p) => p.stock === 'panneau' && near(p.from[1], b.to[1]) && [0, 2].every((i) => p.from[i] <= b.from[i] && p.to[i] >= b.to[i]))) say('tasseaux', `pas sous un panneau (${at})`)
+  }
+  // guide, de la plus petite coupe à la plus grande : il ne touche que ses rails
+  const { min, max } = cutRange(l)
+  if (max - min < 200) say('guide', `course de ${max - min} mm (${at})`)
+  const gear = fenceParts(l)
+  const beam = l.pieces.find((p) => p.part === 'guide')
+  const still = [...l.pieces.filter((p) => p !== beam).map((p) => ({ ...p, label: p.name })), ...Object.entries(SAW_BOXES).map(([label, [from, to]]) => ({ label, from, to })), { label: 'interrupteur', from: [-215, -190, 265], to: [-145, -60, 420] }, { label: 'protecteur', from: [-14, 0, -160], to: [14, 91, 127] }, ...parts.flatMap((q, i) => q.map((o) => ({ ...o, label: `${l.bolts[i].use}, ${o.what}` })))]
+  const fixed = gear.filter((p) => !p.moving)
+  for (const p of fixed) for (const q of still) if (overlap(p, q)) say('guide', `${p.label} dans ${q.label} (${at})`)
+  for (const cut of [min, START_CUT, (min + max) / 2, max, HOME - START_CUT > 0 && s === START ? HOME : max]) {
+    const go = (p) => ({ ...p, from: [p.from[0] + cut - START_CUT, p.from[1], p.from[2]], to: [p.to[0] + cut - START_CUT, p.to[1], p.to[2]] })
+    for (const p of [...gear.filter((g) => g.moving), { ...beam, label: 'guide' }].map(go)) {
+      for (const q of still) if (overlap(p, q)) say('guide', `${p.label} dans ${q.label}, coupe de ${cut} (${at})`)
+      // la tige de la molette va dans la fente du rail : voulu
+      for (const q of fixed) if (overlap(p, q) && !(p.part === 'molettes' && q.part === 'rails-guide')) say('guide', `${p.label} dans ${q.label}, coupe de ${cut} (${at})`)
+    }
+  }
   const names = l.pieces.map((p) => p.mark).filter(Boolean)
-  if (new Set(names).size !== names.length || names.length !== l.pieces.length - 2) say('repères', `repère en double ou absent (${at})`)
+  if (new Set(names).size !== names.length || names.length !== l.pieces.filter((p) => p.stock === 'chevron').length) say('repères', `repère en double ou absent (${at})`)
   // en bas, chaque poutre en largeur repose sur les trois en profondeur
   const low = (n) => l.pieces.filter((p) => p.name === `Poutre basse, en ${n}`)
   for (const a of low('largeur')) for (const b of low('profondeur')) if (!near(a.from[1], b.to[1]) || b.from[2] > a.from[2] || b.to[2] < a.to[2]) say('appuis', `croisement non porté (${at})`)
@@ -88,10 +113,9 @@ for (const s of cases) {
   const [side, out] = ['panneau-droite', 'panneau-sortie'].map((id) => l.pieces.find((p) => p.part === id))
   if (!near(side.to[1], 0) || !near(out.to[1], -DROP)) say('niveau', `hauteur des panneaux (${at})`)
   if (!near(side.from[0] - SAW.width / 2, GAP.right) || !near(-SAW.depth / 2 - out.to[2], GAP.back)) say('niveau', `vide autour de la scie (${at})`)
-  if (GAP.back < SAW.rail) say('niveau', 'le rail du guide touche la table de sortie')
   if (!panels(l).fits) say('coupes', `les panneaux ne tiennent pas dans une plaque (${at})`)
   for (const cuts of bars(l)) if (cuts.reduce((a, c) => a + c + BAR.extra, 0) > BAR.length) say('coupes', `barre trop pleine (${at})`)
-  if (cutList(l).reduce((n, r) => n + r.count, 0) !== l.pieces.length - 2) say('coupes', `pièces oubliées (${at})`)
+  if (cutList(l).reduce((n, r) => n + r.count, 0) !== l.pieces.filter((p) => p.stock === 'chevron').length) say('coupes', `pièces oubliées (${at})`)
   const b = bending(l)
   if (b.panel > 1 || b.stiffener > 0.5) say('raideur', `panneau ${b.panel.toFixed(2)}, traverse ${b.stiffener.toFixed(2)} mm (${at})`)
 }
@@ -102,7 +126,9 @@ check('boulons : chacun traverse ses pièces, et rien d’autre', bag.boulons ??
 check('boulons : aucun n’en touche un autre, écrous compris', bag.croisés ?? [])
 check('boulons : jamais au bord du bois', bag.bords ?? [])
 check('boulons : assez longs', bag.longueurs ?? [])
-check('glissières : aucune traverse dessous', bag.glissières ?? [])
+check('table de sortie : aucune traverse derrière les rainures de la scie', bag.glissières ?? [])
+check('tasseaux : sous les panneaux, contre les traverses', bag.tasseaux ?? [])
+check('guide : ne touche que ses rails, sur toute sa course ; interrupteur libre', bag.guide ?? [])
 check('repères : un par chevron', bag.repères ?? [])
 check('réglages : la visseuse passe tout droit par-dessous', bag.visseuse ?? [])
 check('niveau : deux points par traverse, panneaux à leur hauteur', bag.niveau ?? [])
@@ -235,7 +261,7 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, read(`../docs/${f}`)]))
 const text = []
-for (const [f, t] of Object.entries(docs)) for (const [, name] of t.matchAll(/<!-- (\w+) -->/g)) if (!read('../src/main.ts').match(new RegExp(`\\b${name}: (\\(\\) =>|slotPicker)`))) text.push(`${f} : tableau ${name} inconnu`)
+for (const [f, t] of Object.entries(docs)) for (const [, name] of t.matchAll(/<!-- ([\w-]+) -->/g)) if (!read('../src/main.ts').match(new RegExp(`\\b${name}'?: (\\(\\) =>|slotPicker)`))) text.push(`${f} : tableau ${name} inconnu`)
 const must = [
   ['montage.md', '**Débranche la scie**'],
   ['montage.md', 'couteau diviseur et le protecteur sont en place'],
@@ -244,8 +270,8 @@ const must = [
   ['achats.md', 'N\'achète rien'],
   ['decoupe.md', `${SAW.width} × ${SAW.depth} mm`],
   ['decoupe.md', `${SAW.height} mm`],
-  ['decoupe.md', `${TRACK.width} × ${TRACK.depth} mm ici : il reste ${PANEL - TRACK.depth} mm`],
-  ['montage.md', '**Les panneaux sont fixés.**'],
+  ['decoupe.md', `il en fait ${PANEL}`],
+  ['montage.md', '**Les panneaux sont verrouillés.**'],
   ['gabarits.md', 'perce avant le montage'],
   ['achats.md', `${THIN} × ${TALL} mm`],
   ['niveau.md', '**par-dessous**'],
@@ -253,11 +279,21 @@ const must = [
   ['gabarits.md', '**Haut d\'un poteau :** le dos est à droite'],
   ['gabarits.md', 'la face qui regarde **vers la droite**'],
   ['niveau.md', 'Quatre réglages, une scie droite'],
-  ['calculs.md', `${SAW.capacity} mm de la lame`],
+  ['guide.md', 'Ne bouge le guide que lame arrêtée'],
+  ['guide.md', 'La carte ne commande jamais la scie'],
+  ['guide.md', '**Jamais refermé**'],
   ['niveau.md', '**0,5 mm plus bas**'],
 ]
 for (const [f, t] of must) if (!docs[f].includes(t)) text.push(`${f} : « ${t} » absent`)
 check('textes : tableaux, cotes et avertissements', text)
+const yaml = read('../firmware/config.yaml')
+const value = (k) => Number(yaml.match(new RegExp(`${k}: ([-\\d.]+)`))?.[1])
+const pins = [...yaml.matchAll(/(?:gpio|I2SO)\.\d+/g)].map((q) => q[0])
+const setup = []
+if (value('steps_per_mm') !== STEPS_PER_MM || value('max_rate_mm_per_min') !== SPEED || value('mpos_mm') !== HOME || !near(value('max_travel_mm'), HOME - cutRange(layout(START)).min) || value('pulloff_mm') !== PULLOFF) setup.push('le fichier ne suit pas les cotes')
+if (new Set(pins).size !== pins.length) setup.push('broche en double')
+if (/spindle|relay/i.test(yaml)) setup.push('ne doit rien commander de la scie')
+check('FluidNC : pas, course et broches', setup)
 const h = hardware(l)
 check(`quincaillerie : ${l.bolts.length} boulons comptés`, boltCounts(l).reduce((s, r) => s + r.count, 0) === l.bolts.length && h.feet === 9 && l.pieces.every((p) => lengthOf(p) > 0) ? [] : ['compte faux'])
 let calls = 0

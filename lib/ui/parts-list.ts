@@ -32,6 +32,7 @@ export const createPartsList = ({ host, groups, show, onView }: Options): void =
       row.className = 'item'
       const input = document.createElement('input')
       input.type = 'checkbox'
+      input.value = item.id
       input.checked = true
       input.addEventListener('change', () => {
         show(item.id, input.checked)

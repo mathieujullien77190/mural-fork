@@ -27,7 +27,7 @@ Achète aussi du chant à coller au fer : le bord nu du mélaminé s'écaille et
 
 - **Tige filetée** plutôt que des boulons longs : bien moins cher, et une seule sorte à acheter. Prends les écrous et les rondelles par boîtes de 100.
 - Les **écrous frein** ont une bague en nylon, souvent bleue : ils tiennent en place sans être serrés.
-- **Profilés alu en U** pour les glissières : l'intérieur doit laisser passer la réglette de ton guide d'angle, sans jeu ou presque. Le modèle compte 20 × 10 mm dedans et 24 × 12 dehors, **c'est estimé** : mesure ta scie avant d'acheter.
+- Les pièces du **guide motorisé** sont dans la page **Guide**.
 - Prends quelques écrous et rondelles de plus : il s'en perd toujours.
 
 ## Outils

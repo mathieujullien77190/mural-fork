@@ -46,12 +46,15 @@ Si les pattes de ta scie n'ont pas de trou utilisable, ne perce rien dedans avan
 
 ## 8. Les panneaux
 
-Pose les panneaux sur les traverses. **Pour l'instant, rien ne les fixe** : leur fixation reste à décider. Vérifie que la rallonge longe bien la scie. Passe ensuite à la page **Mise à niveau**.
+Retourne chaque panneau et visse ses deux tasseaux dessous, là où ils longeront les traverses. Laisse un demi-millimètre de jeu : il doit glisser sans forcer.
+
+Pose les panneaux sur les traverses. Pousse-les tous les deux **contre la scie**. **Rien ne les verrouille pour l'instant** : c'est à décider. Passe ensuite à la page **Mise à niveau**.
 
 ## Avant la première coupe
 
-- **Les panneaux sont fixés.** Seulement posés, ils peuvent glisser ou se soulever pendant une coupe : ne coupe rien sur cette table avant.
+- **Les panneaux sont verrouillés.** Seulement posés, ils peuvent glisser ou se soulever pendant une coupe : ne coupe rien sur cette table avant.
 - **Le couteau diviseur et le protecteur sont en place.** La grande table n'y change rien.
 - L'interrupteur s'atteint d'un geste, sans se pencher au-dessus de la lame.
 - Pousse une grande planche sur la table, **scie débranchée** : elle doit glisser d'un bout à l'autre sans accrocher, et la table ne doit pas basculer quand elle est au bout.
+- Les deux molettes du guide sont serrées.
 - Le guide est parallèle à la lame, ou ouvert de 0,1 mm au plus vers l'arrière. **Jamais refermé** : la planche se coincerait et te reviendrait dessus.

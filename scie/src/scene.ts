@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { createDimensions, createHighlight, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
 import { layout, SAW, type Layout, type P3, type Settings } from './calc/layout.ts'
+import { cutRange, START_CUT } from './calc/fence.ts'
 import { traits } from './calc/templates.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
@@ -50,9 +51,10 @@ export const createScene = (host: HTMLElement, start: Settings) => {
   let sizes = createDimensions(dimensionsOf(plan))
   let measures = createDimensions(marksOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
-  const [state, highlight] = [{ sizes: false, measures: false }, createHighlight()]
+  const [state, highlight] = [{ sizes: false, measures: false, cut: START_CUT }, createHighlight()]
   const show = () => {
     machine.hide(parts, units)
+    machine.slide(state.cut)
     sizes.visible = state.sizes
     measures.visible = state.measures
     ground.position.y = plan.floor - 0.5
@@ -194,6 +196,13 @@ export const createScene = (host: HTMLElement, start: Settings) => {
     showMeasures: (on: boolean) => {
       state.measures = on
       show()
+    },
+    /** Largeur de coupe : le guide y va. Rend la largeur permise la plus proche. */
+    slide: (cut: number) => {
+      const { min, max } = cutRange(plan)
+      state.cut = THREE.MathUtils.clamp(cut, min, max)
+      show()
+      return { cut: state.cut, min, max }
     },
     showPart: (id: string, on: boolean) => toggle(parts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(units, u.key, on),

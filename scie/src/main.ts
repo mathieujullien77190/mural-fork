@@ -2,6 +2,7 @@ import { createHidden, createPartsList, download, markdown as html, nb, onParts,
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
+import fenceText from '../docs/guide.md?raw'
 import jigs from '../docs/gabarits.md?raw'
 import assembly from '../docs/montage.md?raw'
 import levelling from '../docs/niveau.md?raw'
@@ -9,6 +10,8 @@ import { layout, LIMITS, START, type Settings } from './calc/layout.ts'
 import { boltTable, cutTable, panelTable, summary, woodTable } from './calc/summary.ts'
 import { markTable, sheets, SLOT, SLOTS, templateSvg } from './calc/templates.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
+import config from '../firmware/config.yaml?raw'
+import { fenceList, fenceTable, START_CUT } from './calc/fence.ts'
 import { createScene, type View } from './scene.ts'
 
 watchTrouble($('#view'))
@@ -34,6 +37,17 @@ const press = (id: string, apply: (on: boolean) => void) => {
 press('#sizes', scene.showSizes)
 press('#measures', scene.showMeasures)
 
+// ---- guide ----
+const cutInput = $<HTMLInputElement>('#cut')
+const slide = (cut: number) => {
+  const at = scene.slide(cut)
+  ;[cutInput.min, cutInput.max] = [String(at.min), String(at.max)]
+  cutInput.value = String(at.cut)
+  $('#cut-out').textContent = `${nb(at.cut)} mm`
+}
+cutInput.addEventListener('input', () => slide(Number(cutInput.value)))
+slide(START_CUT)
+
 // ---- tailles : la vue et les listes suivent ----
 let waiting = false
 const keys = Object.keys(LIMITS) as (keyof Settings)[]
@@ -53,6 +67,7 @@ for (const key of keys) {
     requestAnimationFrame(() => {
       waiting = false
       scene.rebuild(settings)
+      slide(Number(cutInput.value))
     })
   })
   write()
@@ -78,17 +93,24 @@ const showPart = (id: string, unit?: Unit) => {
   off.addEventListener('click', () => unit && hide(unit))
   $('#card').replaceChildren(title, paragraph(p.info), ...(unit ? [off] : []))
 }
-const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Scie', 'Gabarits']
+const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Guide', 'Scie', 'Gabarits']
 createPartsList({
   host: $('#list'),
   groups: GROUPS.map((title) => ({ title, items: PARTS.filter((p) => p.group === title) })),
-  show: scene.showPart,
+  show: (id, on) => {
+    scene.showPart(id, on)
+    if (id === 'gabarits') $('#jigs').setAttribute('aria-pressed', String(on))
+  },
   onView: (id) => {
     const spot = scene.visit(id)
     showPart(id)
     if (spot && spot.total > 1) $('#card').append(paragraph(`Endroit ${spot.index + 1} sur ${spot.total} : reclique « Voir » pour le suivant.`, 'hint'))
   },
 })
+// gabarits : cachés au départ ; le bouton et la case de la liste vont ensemble
+const jigBox = $<HTMLInputElement>('#list input[value="gabarits"]')
+$('#jigs').addEventListener('click', () => jigBox.click())
+jigBox.click()
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----
@@ -110,11 +132,11 @@ $('#doc-text').addEventListener('click', (e) => {
 })
 const fill = (text: string) => {
   const l = layout(settings)
-  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, plan: () => `<div id="plans">${plans()}</div>` }
-  return html(text.replace(/<!-- (\w+) -->/g, (all, name: string) => tables[name]?.() ?? all))
+  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, guide: () => fenceTable(l), 'guide-pieces': () => fenceList(l), config: () => `\`\`\`yaml\n${config}\`\`\``, plan: () => `<div id="plans">${plans()}</div>` }
+  return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, guide: fenceText, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['guide', 'Guide'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')

@@ -5,7 +5,7 @@ Quatre projets séparés, une page chacun, et un accueil (`index.html`) :
 - `courroies/` : **V1**, robot pendu à deux courroies (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS DLC32) en contreplaqué de 3 mm. Pièces commandées. La découpe se fait dans le projet voisin `../cnc`.
 - `portique/` : **V2**, montant qui roule entre deux rails. À l'étude, rien n'est acheté ni essayé.
 - `affleureuse/` : table d'affleureuse à deux réglages motorisés. À l'étude, rien n'est acheté ni essayé.
-- `scie/` : châssis et rallonges pour une scie sur table Bosch GTS 10 J, sans électronique. À l'étude, rien n'est acheté ni essayé.
+- `scie/` : châssis, rallonges et guide motorisé pour une scie sur table Bosch GTS 10 J. À l'étude, rien n'est acheté ni essayé.
 - `lib/` : bibliothèque partagée.
 
 **Séparation** (`scripts/check-separation.mjs`) : un projet n'utilise jamais un fichier de l'autre. Ce qui sert à plusieurs va dans `lib/`, et s'utilise par une entrée `#lib/…` (déclarée dans `package.json`, `imports`), jamais par un chemin relatif. `lib/` ne connaît aucun projet. Un changement dans `lib/` les touche tous : tout contrôler.
@@ -99,13 +99,16 @@ Les chemins de cette partie partent de `courroies/`.
 |---|---|
 | `src/calc/layout.ts` | **Source des cotes** : bois et boulons, pour une hauteur et deux tailles de rallonge ; `SAW`, `SAW_BOXES` : la scie |
 | `src/calc/summary.ts` | Barres, coupes, quincaillerie, poids, flexion ; tableaux des pages (`<!-- barres -->`…) |
+| `src/calc/fence.ts` | Guide : rails, chariots, molettes, deux moteurs, en boîtes ; la 3D et les contrôles en sortent. Son bois est dans `layout.ts` |
+| `firmware/config.yaml` | FluidNC : X la largeur de coupe (deux moteurs), pour la table de départ ; doit suivre les cotes (`npm run check`) |
 | `src/calc/templates.ts` | Gabarits laser de 3 mm pour les deux trous en diagonale (`PAIR`), en U au bout d'un chevron, en étui fermé au milieu, son choix : plan SVG, et où les poser |
 | `src/machine.ts`, `scene.ts`, `main.ts` | Table en 3D et fiches ; vue ; pages. La vue se refait quand un curseur bouge |
 
 - Repère (mm) : x droite, y haut, z vers soi. Origine : la lame, au ras du plateau de la scie.
 - Scie de l'utilisateur : GTS 10 J, ancienne version, verte. Plateau et hauteur pris sur la fiche de la version récente, forme estimée : le dire dans les textes tant qu'il n'a pas mesuré.
-- Bois : une seule section, les chevrons de pin de 63 × 70 de l'utilisateur, dégauchis à 58 × 64 (`THIN`, `TALL`). Tiges traversantes et inserts, aucune vis à bois. Pas de moteur : choix de l'utilisateur.
-- La scie repose sur quatre réglages (`SAW_ROD`), à la demande de l'utilisateur. Une fois réglée, elle est la référence : tout le reste se règle sur elle par des tiges filetées M8 (`LEVEL_ROD`) tournées à la visseuse par-dessous, à sa demande. Tiges filetées aussi dans le châssis (`FRAME_ROD`), au lieu de boulons longs : son choix, moins cher. Table de sortie 0,5 mm plus bas, exprès. Panneaux posés, pas fixés pour l'instant, son choix : garder l'avertissement avant la première coupe. Glissières en métal (`TRACK`), jamais au-dessus d'une traverse. Chaque chevron a un repère (`mark`), le même dans la 3D, les tableaux et sur les gabarits.
+- Bois : une seule section, les chevrons de pin de 63 × 70 de l'utilisateur, dégauchis à 58 × 64 (`THIN`, `TALL`). Tiges traversantes et inserts, aucune vis à bois sauf pour les tasseaux. Seul le guide a des moteurs, à sa demande.
+- La scie repose sur quatre réglages (`SAW_ROD`), à la demande de l'utilisateur. Une fois réglée, elle est la référence : tout le reste se règle sur elle par des tiges filetées M8 (`LEVEL_ROD`) tournées à la visseuse par-dessous, à sa demande. Tiges filetées aussi dans le châssis (`FRAME_ROD`), au lieu de boulons longs : son choix, moins cher. Table de sortie 0,5 mm plus bas, exprès. Panneaux posés : des tasseaux vissés dessous (`BATTEN`) suivent les traverses, ils glissent vers la scie ; pas de verrouillage, il y réfléchit. Garder l'avertissement avant la première coupe. Pas de rainure dans la table de sortie, mais aucune traverse derrière celles de la scie. Chaque chevron a un repère (`mark`), le même dans la 3D, les tableaux et sur les gabarits.
+- La carte ne commande jamais la scie (230 V). Le guide traverse toute la table, d'un rail devant la scie à un rail au bout de la table de sortie, à sa demande. Les rails s'arrêtent à gauche de la lame : l'interrupteur doit rester libre.
 - Ne jamais retirer les avertissements de sécurité (scie débranchée, couteau diviseur et protecteur, guide jamais refermé).
 - `scripts/check.mjs` cherche ce qui se traverse, écrous compris, sur toute la plage des curseurs (`LIMITS`).
 

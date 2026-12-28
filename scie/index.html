@@ -24,12 +24,14 @@
         </div>
         <div class="row">
           <button type="button" id="sizes" aria-pressed="false">Dimensions</button>
+          <button type="button" id="jigs" aria-pressed="false" title="Gabarits de perçage, posés sur la table">Gabarits</button>
           <button type="button" id="measures" aria-pressed="false" title="Distance de chaque trait de pose au bout du chevron">Mesures</button>
         </div>
         <section aria-label="Tailles">
           <label>Hauteur du plateau <output id="height-out"></output><input type="range" id="height" /></label>
           <label>Rallonge de droite <output id="right-out"></output><input type="range" id="right" /></label>
           <label>Table de sortie <output id="out-out"></output><input type="range" id="out" /></label>
+          <label>Largeur de coupe, guide <output id="cut-out"></output><input type="range" id="cut" step="1" /></label>
           <p class="hint">Les listes de bois et de boulons suivent.</p>
         </section>
         <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>

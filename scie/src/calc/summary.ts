@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BITE, DROP, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, SAW, SAW_ROD, TALL, THIN, TRACK, WASHER, type Bolt, type Layout, type Piece } from './layout.ts'
+import { BATTEN, BITE, DROP, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, SAW, SAW_ROD, TALL, THIN, WASHER, type Bolt, type Layout, type Piece } from './layout.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
 /** Longueur d'un chevron du commerce ; par pièce, la lame et ce qu'on coupe en trop avant de dégauchir. */
@@ -12,7 +12,7 @@ export const PITCH = 1.25
 export const cutList = (l: Layout) => {
   const rows: { name: string; length: number; count: number; marks: string[] }[] = []
   for (const p of l.pieces) {
-    if (p.stock === 'panneau') continue
+    if (p.stock !== 'chevron') continue
     const length = Math.round(lengthOf(p))
     const same = rows.find((r) => r.name === p.name && r.length === length)
     if (same) {
@@ -57,7 +57,7 @@ const ROD = { length: 1000, cut: 3 }
 /** Le reste de la quincaillerie. */
 export const hardware = (l: Layout) => {
   const of = (use: Bolt['use']) => l.bolts.filter((b) => b.use === use).length
-  const [frame, saw, level] = [of('Châssis') + of('Planches de la scie'), of('Scie'), of('Niveau')]
+  const [frame, saw, level] = [of('Châssis') + of('Planches de la scie') + of('Guide'), of('Scie'), of('Niveau')]
   // chaque longueur se coupe dans ses propres barres : un compte un peu large
   const lengths = new Map<number, number>()
   for (const b of l.bolts) lengths.set(b.length, (lengths.get(b.length) ?? 0) + 1)
@@ -114,6 +114,7 @@ export const panelTable = (l: Layout) => {
 }
 export const boltTable = (l: Layout) => {
   const h = hardware(l)
+  const battens = l.pieces.filter((p) => p.stock === 'tasseau')
   return table(['Quincaillerie', 'Nombre', 'Où'], [
     ...boltCounts(l).map((r) => [r.label, `**${r.count}**`, r.use]),
     ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper toutes les tiges ci-dessus'],
@@ -123,7 +124,8 @@ export const boltTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.levelInserts}**`, 'Dessous des traverses'],
     ['Manchon taraudé M8, long de 40 mm', `**${h.sleeves}**`, 'Sous les pattes de la scie'],
     ['Boulon M8 × 25, tête hexagonale', `**${h.sleeves}**`, 'Tient le manchon à la patte'],
-    ['Profilé alu en U, pour les glissières', `**${TRACK.at.length}**`, `Longs de ${nb(l.settings.out)} mm, dans la table de sortie`],
+    [`Tasseau de ${BATTEN.size} × ${BATTEN.size} mm`, `**${battens.length}**`, `Sous les panneaux : ${battens.map((p) => nb(lengthOf(p))).join(' + ')} mm`],
+    ['Vis à bois 4 × 30, tête fraisée', `**${battens.length * 4}**`, 'Tasseaux, dans le dessous des panneaux'],
     ['Pied réglable M10, avec son insert', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm`],
   ])
 }
@@ -131,7 +133,7 @@ export const summary = (l: Layout) => {
   const b = bending(l)
   const mm = (v: number) => `${nb(v, 1)} mm`
   return table(['Mesure', 'Valeur'], [
-    ['Surface totale au sol', `${nb((l.right - l.left) / 10)} × ${nb((Math.max(...l.pieces.map((p) => p.to[2])) - l.end) / 10)} cm`],
+    ['Surface totale au sol', `${nb((l.right - l.left) / 10)} × ${nb((l.rails.front - l.rails.rear + 120) / 10)} cm`],
     ['Hauteur du plateau', `${nb(l.settings.height / 10)} cm`],
     ['Poids du bois', `${nb(weight(l))} kg, plus ${SAW.weight} kg de scie`],
     ['Un tour de réglage', `${nb(PITCH, 2)} mm ; un huitième de tour : ${nb(PITCH / 8, 2)} mm`],

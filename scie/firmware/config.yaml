@@ -1,0 +1,73 @@
+# Guide de la table de scie : FluidNC sur carte MKS DLC32 V2.1.
+# Broches reprises de l'exemple officiel (fluidnc-config-files, official/MKS_DLC32_21_XYZ.yaml).
+# JAMAIS ESSAYE SUR LA VRAIE MACHINE : premier essai scie debranchee, molettes desserrees.
+# La carte ne commande que les deux moteurs du guide, jamais la scie.
+# Vaut pour la rallonge de droite de 800 mm. Autre taille : changer mpos_mm et max_travel_mm.
+board: MKS-DLC32 V2.1
+name: Guide de la scie
+meta: largeur de coupe sur X (deux moteurs)
+
+kinematics:
+  Cartesian:
+
+stepping:
+  engine: I2S_STATIC
+  # les moteurs restent bloques : le guide ne bouge pas pendant qu'on serre les molettes
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 1
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: I2SO.0
+
+  # La largeur de coupe. Zero au bout droit, loin de la lame.
+  # Chaque moteur s'arrete sur son propre contact : le guide se remet parallele.
+  x:
+    steps_per_mm: 50.000
+    max_rate_mm_per_min: 3000.000
+    acceleration_mm_per_sec2: 100.000
+    max_travel_mm: 931.500
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 951.500
+      feed_mm_per_min: 120.000
+      seek_mm_per_min: 1500.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      # devant, prise X
+      limit_pos_pin: gpio.36:low
+      hard_limits: false
+      pulloff_mm: 1.500
+      stepstick:
+        step_pin: I2SO.1
+        direction_pin: I2SO.2
+    motor1:
+      # derriere, prise Y1
+      limit_pos_pin: gpio.35:low
+      hard_limits: false
+      pulloff_mm: 1.500
+      stepstick:
+        step_pin: I2SO.5
+        direction_pin: I2SO.6
+
+i2so:
+  bck_pin: gpio.16
+  data_pin: gpio.21
+  ws_pin: gpio.17
+
+spi:
+  miso_pin: gpio.12
+  mosi_pin: gpio.13
+  sck_pin: gpio.14
+
+sdcard:
+  cs_pin: gpio.15
+  card_detect_pin: NO_PIN
+
+start:
+  must_home: true

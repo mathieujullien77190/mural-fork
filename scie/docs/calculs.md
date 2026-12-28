@@ -16,7 +16,6 @@ Une planche qui sort de la scie pique un peu du nez. Si la table de sortie est t
 
 ## Ce que cette table ne change pas
 
-- **Le guide.** Sur l'ancienne version, il va jusqu'à 460 mm de la lame. Pour couper plus large, il faut une règle serrée sur la planche et une scie plongeante, ou un guide plus long : ce serait l'étape suivante.
 - Une lame voilée, ou du jeu dans son axe.
 
 ## Ce qui est estimé
