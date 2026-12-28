@@ -8,7 +8,7 @@ Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en 
 
 ## 2. Debout
 
-Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. En bas, celles-ci **se posent sur le bout** des poutres en profondeur : serre-les ensemble avec une tige debout à chaque croisement.
+Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. En bas, celles-ci **se posent sur le bout** des poutres en profondeur. Elles ne se vissent pas entre elles : seulement aux poteaux.
 
 ## 3. D'équerre
 
@@ -46,7 +46,7 @@ Si les pattes de ta scie n'ont pas de trou utilisable, ne perce rien dedans avan
 
 ## 8. Les panneaux
 
-Visse les inserts M6 sous les panneaux. Pose les panneaux sur les traverses, et mets les vis M6 × 75 par-dessous avec leurs rondelles larges, **sans les serrer** : le panneau doit encore glisser. Passe ensuite à la page **Mise à niveau**.
+Visse les inserts M6 sous les panneaux. Pose les panneaux sur les traverses, et mets les vis M6 × 75 par-dessous avec leurs rondelles. Avant de serrer, vérifie que la rallonge longe bien la scie. Passe ensuite à la page **Mise à niveau**.
 
 ## Avant la première coupe
 

@@ -5,8 +5,9 @@ import * as THREE from 'three'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
-const { BITE, DROP, GAP, layout, LIMITS, LOCKNUT, LOOSE, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, SLIDE, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
+const { BITE, DROP, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
+const { EASE, JIGS, marks, partsOf, PLY, SHEET, TAIL, templateSvg } = await import('../src/calc/templates.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -27,7 +28,7 @@ const solids = (b) => {
   }
   const r = b.size === 'M8' ? 4 : 3
   const out = [{ what: 'tige', ...slab(r, -b.over, b.length - b.over) }]
-  if (b.head === 'hexagonale') return [...out, { what: 'tête', ...slab(15, -4, WASHER) }]
+  if (b.head === 'hexagonale') return [...out, { what: 'tête', ...slab(6, -4, WASHER) }]
   const one = WASHER + NUT[b.size]
   if (b.head === 'écrou') return [...out, { what: 'écrou', ...slab(r * 2.1, -one, 0) }, { what: 'écrou', ...slab(r * 2.1, b.grip, b.grip + one) }]
   const wood = b.use === 'Niveau' ? TALL : THIN
@@ -79,12 +80,11 @@ for (const s of cases) {
   for (const t of l.pieces.filter((p) => p.part === 'traverses')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.name} sans ses deux points (${at})`)
   // en bas, chaque poutre en largeur repose sur les trois en profondeur
   const low = (n) => l.pieces.filter((p) => p.name === `Poutre basse, en ${n}`)
-  for (const a of low('largeur')) for (const b of low('profondeur')) if (!near(a.from[1], b.to[1]) || b.from[2] > a.from[2] || b.to[2] < a.to[2] || !l.bolts.some((v) => v.through[0] === a && v.through[1] === b)) say('appuis', `croisement non porté (${at})`)
+  for (const a of low('largeur')) for (const b of low('profondeur')) if (!near(a.from[1], b.to[1]) || b.from[2] > a.from[2] || b.to[2] < a.to[2]) say('appuis', `croisement non porté (${at})`)
   const [side, out] = ['panneau-droite', 'panneau-sortie'].map((id) => l.pieces.find((p) => p.part === id))
   if (!near(side.to[1], 0) || !near(out.to[1], -DROP)) say('niveau', `hauteur des panneaux (${at})`)
   if (!near(side.from[0] - SAW.width / 2, GAP.right) || !near(-SAW.depth / 2 - out.to[2], GAP.back)) say('niveau', `vide autour de la scie (${at})`)
-  // le panneau glisse de SLIDE sans toucher le rail du guide, et la rondelle de 30 mm couvre toujours le trou
-  if (GAP.back - SLIDE < SAW.rail || SLIDE < GAP.right || LOOSE / 2 + SLIDE > 15) say('niveau', 'coulissement')
+  if (GAP.back < SAW.rail) say('niveau', 'le rail du guide touche la table de sortie')
   if (!panels(l).fits) say('coupes', `les panneaux ne tiennent pas dans une plaque (${at})`)
   for (const cuts of bars(l)) if (cuts.reduce((a, c) => a + c + BAR.extra, 0) > BAR.length) say('coupes', `barre trop pleine (${at})`)
   if (cutList(l).reduce((n, r) => n + r.count, 0) !== l.pieces.length - 2) say('coupes', `pièces oubliées (${at})`)
@@ -100,10 +100,65 @@ check('boulons : jamais au bord du bois', bag.bords ?? [])
 check('boulons : assez longs, et aucun ne ressort du panneau', bag.longueurs ?? [])
 check('réglages et vis des panneaux : la visseuse passe tout droit par-dessous', bag.visseuse ?? [])
 check('niveau : deux points par traverse, panneaux à leur hauteur', bag.niveau ?? [])
-check('châssis : les poutres basses se portent et sont serrées aux six croisements', bag.appuis ?? [])
+check('châssis : les poutres basses se portent, aux six croisements', bag.appuis ?? [])
 check('coupes : chevrons de 3 m et une seule plaque', bag.coupes ?? [])
 check('raideur : panneau sous 1 mm, traverse sous 0,5 mm, pour 20 kg', bag.raideur ?? [])
 check('réglages : au moins 5 mm de course dans chaque sens', [travel, sawTravel].filter((t) => t.up < 5 || t.down < 5).map((t) => JSON.stringify(t)))
+
+// ---- gabarits : posés là où le disent les tableaux, leurs croix tombent sur les tiges, sur la poutre et sur le poteau ----
+{
+  const wrong = []
+  // comment on tient le gabarit : son coin fond-dos, le sens de `s`, celui de `c`
+  const HELD = { poutre: (j) => [[0, j.cover], [1, 0], [0, -1]], poteau: (j) => [[j.cover, j.length], [0, -1], [-1, 0]] }
+  // le flanc avant se découpe vu de dehors, `s` à droite et `c` en bas : en main, il tourne, il ne se retourne pas
+  for (const j of JIGS) {
+    const [, s, c] = HELD[j.on](j)
+    if (s[0] * c[1] - s[1] * c[0] !== -1) wrong.push(`gabarit ${j.model} ${j.on} en miroir`)
+  }
+  for (const s of cases) {
+    const l = layout(s)
+    const pairs = l.bolts.filter((b) => b.use === 'Châssis')
+    const all = marks(l)
+    if (all.length !== pairs.length || all.length !== 2 * l.crossings.length) wrong.push(`${all.length} poses pour ${pairs.length} tiges`)
+    l.crossings.forEach(({ beam, post }, i) => {
+      const own = pairs.filter((b) => b.through[0] === beam && b.through[1] === post)
+      for (const { jig, piece, at } of [all[2 * i], all[2 * i + 1]]) {
+        // vu de devant (modèle 1) ou du côté droit (modèle 2) : u vers la droite, y vers le haut
+        const seen = (p) => (jig.model === 1 ? p.from[0] : -p.to[2])
+        const thick = jig.model === 1 ? piece.to[2] - piece.from[2] : piece.to[0] - piece.from[0]
+        if (!near(thick, jig.between)) wrong.push(`gabarit ${jig.model} ${jig.on} : ${jig.between} mm pour ${thick}`)
+        for (const [along, across] of jig.holes) {
+          const [corner, s, c] = HELD[jig.on](jig)
+          const [u, y] = [seen(piece) + (jig.on === 'poutre' ? at : 0) + corner[0] + s[0] * along + c[0] * across, (jig.on === 'poutre' ? piece.from[1] : piece.from[1] + at) + corner[1] + s[1] * along + c[1] * across]
+          if (!own.some((b) => near(jig.model === 1 ? b.at[0] : -b.at[2], u) && near(b.at[1], y))) wrong.push(`gabarit ${jig.model} ${jig.on}, ${piece.name}`)
+        }
+      }
+    })
+  }
+  const span = (pts) => [0, 1].map((k) => [Math.min(...pts.map((p) => p[k])), Math.max(...pts.map((p) => p[k]))])
+  const close = (a, b, d) => [0, 1].every((k) => a[k][0] < b[k][1] + d && b[k][0] < a[k][1] + d)
+  for (const j of JIGS) {
+    const name = `gabarit ${j.model} ${j.on}`
+    // demi-tour pour l'autre bout : les mêmes croix
+    for (const [s, c] of j.holes) if (!j.holes.some((h) => near(h[0], j.length - s) && near(h[1], j.cover - c))) wrong.push(`${name} : pas symétrique`)
+    const p = partsOf(j)
+    const holes = [...p.front.holes, ...p.front.dots.map(([x, y]) => [[x - 2, y - 2], [x + 2, y + 2]])].map(span)
+    holes.forEach((a, i) => {
+      if (a[0][0] < 3 - TAIL || a[1][0] < 3 || a[0][1] > j.length - 3 || a[1][1] > j.cover - 3) wrong.push(`${name} : trou au bord`)
+      for (const b of holes.slice(i + 1)) if (close(a, b, 1.5)) wrong.push(`${name} : trous qui se touchent`)
+    })
+    // le fond entre dans les fentes et tient des deux côtés
+    const [stop, slot] = [span(p.stop.outline), span(p.front.holes[2])]
+    if (slot[0][1] !== 0 || slot[0][1] - slot[0][0] < PLY || stop[1][0] < slot[1][0] || stop[1][1] > slot[1][1] || stop[0][1] - stop[0][0] < j.between + EASE + 2 * PLY + 6) wrong.push(`${name} : fond`)
+  }
+  const boxes = [...templateSvg().matchAll(/<path d="M([^Z]*)Z/g)].map(([, d]) => span(d.split('L').map((p) => p.split(' ').map(Number))))
+  if (boxes.length !== 4 * 4 + 1) wrong.push('pièces du plan')
+  boxes.forEach((a, i) => {
+    if (a[0][0] < 5 || a[1][0] < 5 || a[0][1] > SHEET.width - 5 || a[1][1] > SHEET.height - 5) wrong.push(`hors de la planche : ${a}`)
+    for (const b of boxes.slice(i + 1)) if (close(a, b, 3)) wrong.push('pièces du plan trop proches')
+  })
+  check(`gabarits : les croix tombent sur les tiges, poutre et poteau, ${n}`, wrong)
+}
 
 // ---- modèle 3D ----
 const l = layout(START)
@@ -128,7 +183,7 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, read(`../docs/${f}`)]))
 const text = []
-for (const [f, t] of Object.entries(docs)) for (const [, name] of t.matchAll(/<!-- (\w+) -->/g)) if (!read('../src/main.ts').includes(`${name}: () =>`)) text.push(`${f} : tableau ${name} inconnu`)
+for (const [f, t] of Object.entries(docs)) for (const [, name] of t.matchAll(/<!-- (\w+) -->/g)) if (!read('../src/main.ts').match(new RegExp(`\\b${name}: (\\(\\) =>|slotPicker)`))) text.push(`${f} : tableau ${name} inconnu`)
 const must = [
   ['montage.md', '**Débranche la scie**'],
   ['montage.md', 'couteau diviseur et le protecteur sont en place'],
@@ -140,9 +195,10 @@ const must = [
   ['decoupe.md', `en fait ${PANEL}`],
   ['achats.md', `${THIN} × ${TALL} mm`],
   ['niveau.md', '**par-dessous**'],
-  ['niveau.md', '**collée à la scie**'],
+  ['gabarits.md', 'qui regarde **vers l\'avant**'],
+  ['gabarits.md', '**Haut d\'un poteau :** le dos est à droite'],
+  ['gabarits.md', 'la face qui regarde **vers la droite**'],
   ['niveau.md', 'Quatre réglages, une scie droite'],
-  ['decoupe.md', `**${LOOSE} mm**`],
   ['calculs.md', `${SAW.capacity} mm de la lame`],
   ['niveau.md', '**0,5 mm plus bas**'],
 ]

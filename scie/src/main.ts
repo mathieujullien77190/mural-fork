@@ -1,11 +1,13 @@
-import { createHidden, createPartsList, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
+import { createHidden, createPartsList, download, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
+import jigs from '../docs/gabarits.md?raw'
 import assembly from '../docs/montage.md?raw'
 import levelling from '../docs/niveau.md?raw'
-import { layout, LIMITS, SLIDE, START, type Settings } from './calc/layout.ts'
+import { layout, LIMITS, START, type Settings } from './calc/layout.ts'
 import { boltTable, cutTable, panelTable, summary, woodTable } from './calc/summary.ts'
+import { markTable, SLOT, SLOTS, templateSvg } from './calc/templates.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 
@@ -55,17 +57,6 @@ for (const key of keys) {
   write()
 }
 
-// ---- panneaux coulissants ----
-const slide = $<HTMLInputElement>('#slide')
-slide.max = String(SLIDE)
-const slideTo = () => {
-  const mm = Number(slide.value)
-  $('#slide-out').textContent = mm ? `écartés de ${nb(mm)} mm` : 'collés à la scie'
-  scene.slide(mm)
-}
-slide.addEventListener('input', slideTo)
-slideTo()
-
 // ---- pièces ----
 const tip = $('#tip')
 const hint = [...$('#card').childNodes]
@@ -86,7 +77,7 @@ const showPart = (id: string, unit?: Unit) => {
   off.addEventListener('click', () => unit && hide(unit))
   $('#card').replaceChildren(title, paragraph(p.info), ...(unit ? [off] : []))
 }
-const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Scie']
+const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Scie', 'Gabarits']
 createPartsList({
   host: $('#list'),
   groups: GROUPS.map((title) => ({ title, items: PARTS.filter((p) => p.group === title) })),
@@ -100,13 +91,24 @@ createPartsList({
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----
+let slot = SLOT
+const slotPicker = () =>
+  `<div class="row"><label>Largeur des fentes <select id="slot">${SLOTS.map((s) => `<option value="${s}"${s === slot ? ' selected' : ''}>${nb(s, 1)} mm</option>`).join('')}</select></label> <button type="button" id="template">Télécharger (SVG, échelle 1)</button></div>`
+$('#doc-text').addEventListener('change', (e) => {
+  if (!(e.target instanceof HTMLSelectElement) || e.target.id !== 'slot') return
+  slot = Number(e.target.value)
+  $('.sheet').innerHTML = templateSvg(slot).replace(/ width="[^"]*" height="[^"]*"/, '')
+})
+$('#doc-text').addEventListener('click', (e) => {
+  if (e.target instanceof HTMLElement && e.target.id === 'template') download('scie-gabarits.svg', templateSvg(slot), 'image/svg+xml')
+})
 const fill = (text: string) => {
   const l = layout(settings)
-  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l) }
+  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, plan: () => `<div class="sheet">${templateSvg(slot).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>` }
   return html(text.replace(/<!-- (\w+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, montage: assembly, niveau: levelling, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')

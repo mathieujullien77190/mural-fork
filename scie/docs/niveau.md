@@ -22,13 +22,6 @@ Vise une hauteur qui laisse de la marge aux rallonges : le dessus du plateau à 
 
 **Après ça, on ne touche plus à la scie.** Son plateau est la référence : les rallonges doivent être **dans le même plan que lui**, même s'il n'est pas parfaitement à la bulle.
 
-## Coller les panneaux à la scie
-
-1. Les vis M6 des panneaux sont juste approchées, pas serrées.
-2. Pousse la rallonge de droite jusqu'à ce qu'elle soit **collée à la scie** sur toute sa longueur. Elle glisse de 6 mm dans tous les sens, et peut tourner un peu : c'est ce qui rattrape un châssis pas tout à fait d'équerre.
-3. Pousse la table de sortie de la même façon, en laissant passer le rail arrière du guide. Aligne ses rainures sur celles de la scie, si elles sont déjà faites.
-4. Serre une vis par traverse, juste pour tenir.
-
 ## Rallonge de droite
 
 1. Pose la règle à cheval : une bonne moitié sur la scie, le reste sur la rallonge.
@@ -44,10 +37,9 @@ Commence par la rangée près de la scie, finis par celle du fond.
 
 ## Verrouiller
 
-1. Serre toutes les vis M6 des panneaux : ils ne glissent plus.
-2. Serre le contre-écrou de chaque tige contre sa traverse, avec une clé plate.
-3. **Repasse la règle partout** : serrer fait parfois bouger un peu.
-4. Pousse doucement une grande planche : elle ne doit accrocher nulle part.
+1. Serre le contre-écrou de chaque tige contre sa traverse, avec une clé plate.
+2. **Repasse la règle partout** : serrer fait parfois bouger un peu.
+3. Pousse doucement une grande planche : elle ne doit accrocher nulle part.
 
 ## Quand recommencer
 

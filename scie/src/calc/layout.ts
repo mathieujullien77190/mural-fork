@@ -68,9 +68,6 @@ export const [THIN, TALL] = [58, 64]
 export const DROP = 0.5
 /** Vide entre le plateau et chaque rallonge ; derrière, la place du rail du guide. */
 export const GAP = { right: 1, back: 40 }
-/** Panneaux coulissants : ils glissent d'autant dans tous les sens, car les trous des traverses (`LOOSE`) sont plus grands que les vis M6. */
-export const SLIDE = 6
-export const LOOSE = 6 + 2 * SLIDE
 /** Pied réglable, à mi-course. */
 export const FOOT = 40
 /** Entre poutre et traverse : la place de l'écrou frein et du contre-écrou, et la course. */
@@ -90,6 +87,13 @@ export const SAW_ROD = { play: 60, length: 110, sleeve: 40, foot: 10, short: 25 
 export const BITE = 8
 export const NUT = { M6: 5.2, M8: 6.8 }
 export const WASHER = 1.6
+
+/**
+ * Les deux trous d'un croisement, depuis son centre : de côté (+x ou +z), puis vers le haut.
+ * Symétriques : après un demi-tour, les mêmes trous, donc un seul gabarit pour les deux bouts d'une poutre.
+ * Les tiges des deux sens passent à des hauteurs différentes : elles se croisent dans le poteau sans se toucher.
+ */
+export const PAIR: Record<'largeur' | 'profondeur', [side: number, up: number][]> = { largeur: [[-15, -20], [15, 20]], profondeur: [[-15, 7], [15, -7]] }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []
@@ -125,14 +129,15 @@ export const layout = (s: Settings) => {
   }
 
   // ---- poutres, posées contre les poteaux ; deux boulons à chaque croisement ----
-  /** Les boulons des deux sens passent à des hauteurs différentes : ils se croisent dans le poteau sans se toucher. */
+  const crossings: { beam: Piece; post: Piece; alongX: boolean }[] = []
   const bolt = (beam: Piece, post: Piece) => {
     const alongX = beam.to[0] - beam.from[0] > beam.to[2] - beam.from[2]
+    crossings.push({ beam, post, alongX })
     const axis = alongX ? 2 : 0
     const across = alongX ? 0 : 2
     const outer = beam.from[axis] >= post.to[axis] ? 1 : -1
     const middle = (beam.from[1] + beam.to[1]) / 2
-    for (const [side, up] of alongX ? [[-15, -20], [15, 7]] : [[-15, 20], [15, -7]]) {
+    for (const [side, up] of PAIR[alongX ? 'largeur' : 'profondeur']) {
       const at: P3 = [0, middle + up, 0]
       at[axis] = outer > 0 ? beam.to[axis] : beam.from[axis]
       at[across] = (post.from[across] + post.to[across]) / 2 + side
@@ -163,17 +168,13 @@ export const layout = (s: Settings) => {
   beamZ('Poutre haute de côté', top - TALL, 'droite', 'gauche', ['milieu', 'arrière'])
   const deckBeams = [beamZ('Poutre sous la scie', deck, 'gauche', 'droite', ['devant', 'milieu']), beamZ('Poutre sous la scie', deck, 'milieu', 'gauche', ['devant', 'milieu'])]
   const low = floor + 150
-  // les poutres en profondeur dépassent, et passent sous celles en largeur : elles les portent, une tige debout les serre ensemble
-  const under = [
-    beamZ('Poutre basse, en profondeur', low, 'gauche', 'droite', ['devant', 'milieu', 'arrière'], THIN),
-    beamZ('Poutre basse, en profondeur', low, 'milieu', 'droite', ['devant', 'milieu', 'arrière'], THIN),
-    beamZ('Poutre basse, en profondeur', low, 'droite', 'gauche', ['devant', 'milieu', 'arrière'], THIN),
-  ]
+  // les poutres en profondeur dépassent, et passent sous celles en largeur : elles les portent. Rien ne les visse entre elles, choix de l'utilisateur
+  beamZ('Poutre basse, en profondeur', low, 'gauche', 'droite', ['devant', 'milieu', 'arrière'], THIN)
+  beamZ('Poutre basse, en profondeur', low, 'milieu', 'droite', ['devant', 'milieu', 'arrière'], THIN)
+  beamZ('Poutre basse, en profondeur', low, 'droite', 'gauche', ['devant', 'milieu', 'arrière'], THIN)
   // devant les poteaux : la visseuse passe derrière, sous les réglages de la scie
-  const over = [beamX('Poutre basse, en largeur', low + TALL, 'devant', 'devant', all), beamX('Poutre basse, en largeur', low + TALL, 'arrière', 'derrière', all)]
-  for (const a of over)
-    for (const b of under)
-      bolts.push({ use: 'Châssis', size: 'M8', length: FRAME_ROD, head: 'écrou', over: WASHER + NUT.M8 + 2, at: [(b.from[0] + b.to[0]) / 2, a.to[1], (a.from[2] + a.to[2]) / 2], dir: [0, -1, 0], grip: 2 * TALL, through: [a, b] })
+  beamX('Poutre basse, en largeur', low + TALL, 'devant', 'devant', all)
+  beamX('Poutre basse, en largeur', low + TALL, 'arrière', 'derrière', all)
 
   // ---- planches qui portent la scie ----
   for (const z of [SAW.feet.z, -SAW.feet.z]) {
@@ -210,6 +211,6 @@ export const layout = (s: Settings) => {
     const [a, b] = [back - 38, mid(outBeams[1], 2) + 60]
     for (const z of [a, (outBeams[0].from[2] - 30 + b) / 2, b]) hold(out, t, x, z, DROP)
   }
-  return { settings: s, pieces, bolts, floor, left, right, back, end, posts: Object.values(posts).flatMap((r) => Object.values(r)) }
+  return { settings: s, pieces, bolts, crossings, floor, left, right, back, end, posts: Object.values(posts).flatMap((r) => Object.values(r)) }
 }
 export type Layout = ReturnType<typeof layout>

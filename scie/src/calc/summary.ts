@@ -70,7 +70,7 @@ export const hardware = (l: Layout) => {
     sleeves: saw,
     levelInserts: level,
     inserts: hold,
-    wideWashers: hold,
+    smallWashers: hold,
     feet: l.posts.length,
   }
 }
@@ -124,7 +124,7 @@ export const boltTable = (l: Layout) => {
     ['Manchon taraudé M8, long de 40 mm', `**${h.sleeves}**`, 'Sous les pattes de la scie'],
     ['Boulon M8 × 25, tête hexagonale', `**${h.sleeves}**`, 'Tient le manchon à la patte'],
     ['Insert à visser M6 × 12, pour bois', `**${h.inserts}**`, 'Dessous des panneaux'],
-    ['Rondelle M6 large, 30 mm', `**${h.wideWashers}**`, 'Sous les têtes M6 : elles verrouillent les panneaux'],
+    ['Rondelle M6', `**${h.smallWashers}**`, 'Sous les têtes M6'],
     ['Pied réglable M10, avec son insert', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm`],
   ])
 }

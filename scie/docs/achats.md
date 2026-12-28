@@ -34,5 +34,5 @@ Achète aussi du chant à coller au fer : le bord nu du mélaminé s'écaille et
 - **Douille de 13 longue, pour visseuse**, avec une rallonge d'au moins 75 mm : elle sert à tous les réglages. Une douille de 10 pour les vis M6.
 - Deux clés de 13, dont une plate.
 - Pour couper les tiges : scie à métaux ou disqueuse, puis une lime.
-- Mèches à bois de 8, de 8,5 mm, longues, et une mèche plate de 18 mm.
+- Mèches à bois de 8, de 8,5 mm, longues, et une de 7 mm.
 - **Une règle bien droite d'au moins 1 m.** C'est elle qui fait la précision de toute la table. Une règle de maçon en aluminium convient si elle est neuve et droite.

@@ -28,7 +28,7 @@ Ces valeurs sont dans `SAW` et `SAW_BOXES` (`scie/src/calc/layout.ts`) : tout le
 
 - Les bords **le long de la scie** doivent être droits : garde les bords d'usine de ce côté.
 - Casse un peu l'arête avant de la table de sortie, au papier de verre : la planche glissera dessus.
-- Les deux rainures de la table de sortie se font à l'affleureuse, le long d'une règle, **une fois la table réglée et verrouillée**. Reporte-les depuis celles de la scie, et fais-les 2 mm plus larges.
+- Les deux rainures de la table de sortie se font à l'affleureuse, le long d'une règle, **une fois la table réglée**. Reporte-les depuis celles de la scie, et fais-les 2 mm plus larges.
 
 ## Tiges filetées
 
@@ -38,11 +38,11 @@ Coupe à la scie à métaux ou à la disqueuse, **avec des lunettes**. Visse un 
 
 | Trou | Diamètre | Où |
 |---|---|---|
-| Tiges du châssis | 8 mm | Poutre et poteau serrés ensemble, percés d'un coup |
-| Planches de la scie, sur leurs poutres | 8 mm | Pareil |
+| Tiges du châssis, en diagonale | 8,5 mm | Tracées avec les **Gabarits** (page suivante) |
+| Planches de la scie, sur leurs poutres | 8,5 mm | Les deux pièces serrées ensemble, percées d'un coup |
 | Réglages, dans les poutres et les planches | 8,5 mm | La tige doit y tourner librement |
 | Inserts M8, dans le dessous des traverses | Celui de la notice de l'insert | 35 mm de profondeur, pour le bout de la tige |
-| Vis des panneaux, dans les traverses | **18 mm** | Plus grand que la vis, exprès : le panneau peut glisser de 6 mm |
+| Vis des panneaux, dans les traverses | 7 mm | |
 | Inserts M6, dans le dessous des panneaux | Celui de la notice de l'insert | **13 mm de profondeur au plus**, avec une butée : le panneau en fait 19 |
 
 La perceuse à colonne n'ira pas toujours assez loin : perce la moitié d'un côté, retourne, et finis de l'autre.

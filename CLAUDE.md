@@ -99,12 +99,13 @@ Les chemins de cette partie partent de `courroies/`.
 |---|---|
 | `src/calc/layout.ts` | **Source des cotes** : bois et boulons, pour une hauteur et deux tailles de rallonge ; `SAW`, `SAW_BOXES` : la scie |
 | `src/calc/summary.ts` | Barres, coupes, quincaillerie, poids, flexion ; tableaux des pages (`<!-- barres -->`…) |
+| `src/calc/templates.ts` | Gabarits laser de 3 mm pour les deux trous en diagonale (`PAIR`), en U, à emboîter au bout d'un chevron, son choix : plan SVG, et où les poser |
 | `src/machine.ts`, `scene.ts`, `main.ts` | Table en 3D et fiches ; vue ; pages. La vue se refait quand un curseur bouge |
 
 - Repère (mm) : x droite, y haut, z vers soi. Origine : la lame, au ras du plateau de la scie.
 - Scie de l'utilisateur : GTS 10 J, ancienne version, verte. Plateau et hauteur pris sur la fiche de la version récente, forme estimée : le dire dans les textes tant qu'il n'a pas mesuré.
 - Bois : une seule section, les chevrons de pin de 63 × 70 de l'utilisateur, dégauchis à 58 × 64 (`THIN`, `TALL`). Tiges traversantes et inserts, aucune vis à bois. Pas de moteur : choix de l'utilisateur.
-- La scie repose sur quatre réglages (`SAW_ROD`), à la demande de l'utilisateur. Une fois réglée, elle est la référence : tout le reste se règle sur elle par des tiges filetées M8 (`LEVEL_ROD`) tournées à la visseuse par-dessous, à sa demande. Tiges filetées aussi dans le châssis (`FRAME_ROD`), au lieu de boulons longs : son choix, moins cher. Panneaux coulissants (`SLIDE`), collés à la scie puis verrouillés : son choix. Table de sortie 0,5 mm plus bas, exprès.
+- La scie repose sur quatre réglages (`SAW_ROD`), à la demande de l'utilisateur. Une fois réglée, elle est la référence : tout le reste se règle sur elle par des tiges filetées M8 (`LEVEL_ROD`) tournées à la visseuse par-dessous, à sa demande. Tiges filetées aussi dans le châssis (`FRAME_ROD`), au lieu de boulons longs : son choix, moins cher. Table de sortie 0,5 mm plus bas, exprès.
 - Ne jamais retirer les avertissements de sécurité (scie débranchée, couteau diviseur et protecteur, guide jamais refermé).
 - `scripts/check.mjs` cherche ce qui se traverse, écrous compris, sur toute la plage des curseurs (`LIMITS`).
 

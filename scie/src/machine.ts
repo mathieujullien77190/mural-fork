@@ -1,23 +1,26 @@
 import * as THREE from 'three'
 import { fuse, inkEdges, material, quality, underInk, woodMaterials } from '#lib/three'
-import { DROP, FOOT, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, SLIDE, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { DROP, FOOT, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+
+import { EASE, JIGS, partsOf, PLY, type Point, type Shape } from './calc/templates.ts'
 
 export interface Part {
   id: string
   label: string
-  group: 'Rallonges' | 'Châssis' | 'Scie'
+  group: 'Rallonges' | 'Châssis' | 'Scie' | 'Gabarits'
   info: string
 }
 export const PARTS: Part[] = [
-  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Posé ${String(DROP).replace('.', ',')} mm plus bas que la scie, exprès : la planche ne bute pas dessus. Elle coulisse et se verrouille comme la rallonge ; les 4 cm de vide laissent passer le rail du guide. Ses deux rainures prolongent celles du guide d’angle.` },
-  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, pile au ras de la scie. Desserré par-dessous, il glisse de ${SLIDE} mm dans tous les sens : on le colle à la scie, puis on le verrouille.` },
+  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Posé ${String(DROP).replace('.', ',')} mm plus bas que la scie, exprès : la planche ne bute pas dessus. Les 4 cm de vide laissent passer le rail du guide. Ses deux rainures prolongent celles du guide d’angle.` },
+  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, pile au ras de la scie.` },
   { id: 'traverses', label: 'Traverses', group: 'Rallonges', info: 'Chevrons sur chant, sous les panneaux. Elles les gardent plats, et reposent sur les points de niveau.' },
   { id: 'niveau', label: 'Réglages des rallonges', group: 'Rallonges', info: 'Une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé. Deux écrous bloqués l’un contre l’autre font la tête ; un écrou frein, au-dessus de la poutre, l’empêche de redescendre. Elle se visse dans un insert de la traverse : elle pousse et retient, 1,25 mm par tour. Le contre-écrou bloque.' },
-  { id: 'vis-panneaux', label: 'Vis des panneaux', group: 'Rallonges', info: `M6 × 75, par-dessous, dans un insert du panneau. Desserrées, elles laissent glisser le panneau de ${SLIDE} mm dans tous les sens, car les trous des traverses font 18 mm. Serrées, avec leurs rondelles larges, elles le verrouillent.` },
+  { id: 'vis-panneaux', label: 'Vis des panneaux', group: 'Rallonges', info: `M6 × 75, par-dessous, dans un insert du panneau. Rien ne dépasse dessus.` },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: `Les mêmes chevrons, sur chant (${TALL} mm de haut) : c’est dans ce sens qu’ils plient le moins.` },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 coupée à 150 mm, avec une rondelle et un écrou à chaque bout. Deux par croisement, décalées. Aucune vis à bois : tout se démonte et se resserre.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Un par poteau : le châssis pose partout, même si le sol n’est pas plat.' },
+  { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: `Contreplaqué de ${PLY} mm, au laser. Un U qui s’emboîte au bout du chevron ; le critérium passe dans les croix et marque les deux trous en diagonale, des deux côtés. Le fond se retire pour les croisements au milieu d’une pièce. Posés ici sur la table, à leur taille ; plan et mode d’emploi dans la page Gabarits.` },
   { id: 'planches', label: 'Planches de la scie', group: 'Scie', info: 'Deux chevrons à plat. Les réglages de la scie tournent dedans ; entre les deux, la sciure tombe.' },
   { id: 'pieds-scie', label: 'Réglages de la scie', group: 'Scie', info: 'Un par coin : une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé, 1,25 mm par tour. Elle tourne sur place dans la planche et se visse dans un manchon tenu sous la patte de la scie : elle la monte, la descend et la retient. Le trou de la patte est estimé : mesure le tien.' },
   { id: 'scie', label: 'Scie Bosch GTS 10 J', group: 'Scie', info: `Plateau de ${SAW.width} × ${SAW.depth} mm et ${SAW.height} mm de haut, d’après la fiche de la version récente. Le reste de la forme est estimé : mesure la tienne.` },
@@ -41,6 +44,7 @@ const M = {
   thread: new THREE.MeshStandardMaterial({ color: 0x9a9ea3, metalness: 0.9, roughness: 0.38 }),
   red: new THREE.MeshStandardMaterial({ color: 0xc02a1d, roughness: 0.5 }),
   clear: new THREE.MeshStandardMaterial({ color: 0xffb27a, roughness: 0.2, transparent: true, opacity: 0.35, depthWrite: false }),
+  ply: underInk(new THREE.MeshStandardMaterial({ color: 0xc78a45, roughness: 0.8, side: THREE.DoubleSide })),
   panel: underInk(new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.35 })),
 }
 let pine: THREE.Material | undefined
@@ -163,7 +167,7 @@ export const createMachine = (l: Layout) => {
         o.add(rod(HEX.M8, 5.3, foot + SAW_ROD.foot + WASHER, M.steel, 6))
       }
     } else {
-      o.add(rod(HEX[b.size], r * 1.33, -r * 1.33, M.steel, 6), rod(15, WASHER, 0, M.steel))
+      o.add(rod(HEX[b.size], r * 1.33, -r * 1.33, M.steel, 6), rod(6, WASHER, 0, M.steel))
     }
     fuse(o)
     o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...b.dir))
@@ -176,6 +180,31 @@ export const createMachine = (l: Layout) => {
     fuse(o)
     o.position.set((p.from[0] + p.to[0]) / 2, l.floor, (p.from[2] + p.to[2]) / 2)
     put('pieds', `pied-${i}`, 'Pied réglable M10', o)
+  })
+
+  // ---- gabarits, posés sur la table de sortie ----
+  const flat = (line: Point[]) => line.map(([x, y]) => new THREE.Vector2(x, y))
+  const sheet = (s: Shape) => {
+    const shape = new THREE.Shape(flat(s.outline))
+    shape.holes = [...s.holes.map((h) => new THREE.Path(flat(h))), ...s.dots.map(([x, y]) => new THREE.Path().absarc(x, y, 2, 0, 2 * Math.PI, true))]
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false, curveSegments: 8 }), M.ply)
+    inkEdges(mesh, shape, PLY, 8)
+    return mesh
+  }
+  JIGS.forEach((j, i) => {
+    const s = partsOf(j)
+    const o = new THREE.Group()
+    // x le long du chevron, y vers le bas depuis le dos, z en travers
+    const [front, rear, back, stop] = [s.front, s.rear, s.back, s.stop].map(sheet)
+    front.position.z = -PLY
+    rear.position.z = j.between + EASE
+    back.rotation.x = Math.PI / 2 // le travers du dos passe sur z
+    stop.rotation.y = -Math.PI / 2 // le travers du fond aussi
+    o.add(front, rear, back, stop)
+    // debout sur ses flancs, le dos dessus, les ronds vers l'avant
+    o.rotation.x = Math.PI
+    o.position.set(l.right - 420 + i * 100, -DROP + j.cover + 0.1, l.back - 60)
+    put('gabarits', `gabarit-${i}`, `Gabarit ${j.model}, ${j.on} : ${j.model === 1 ? 'poutres en largeur' : 'poutres en profondeur'}`, o)
   })
 
   // ---- la scie ----
@@ -241,14 +270,6 @@ export const createMachine = (l: Layout) => {
   }
   return {
     group,
-    /** Écarte les panneaux de la scie, de 0 (collés) à `SLIDE`. */
-    slide: (mm: number) => {
-      for (const m of meshes) {
-        const p = l.pieces.find((q) => q.part === m.userData.part.id && q.stock === 'panneau')
-        if (p?.part === 'panneau-droite') m.position.x = p.from[0] + mm
-        else if (p) m.position.z = p.from[2] - mm
-      }
-    },
     meshes,
     meshesOf: (id: string) => meshes.filter((m) => m.userData.part?.id === id),
     locate,
