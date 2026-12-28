@@ -31,6 +31,13 @@ const paragraph = (text: string, className = '') => {
 }
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => scene.aim(b.dataset.view as View)))
 
+const sizes = $('#sizes')
+sizes.addEventListener('click', () => {
+  const on = sizes.getAttribute('aria-pressed') !== 'true'
+  sizes.setAttribute('aria-pressed', String(on))
+  scene.showSizes(on)
+})
+
 // ---- pièces ----
 const tip = $('#tip')
 const hint = [...$('#card').childNodes]

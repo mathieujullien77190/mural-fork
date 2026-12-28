@@ -7,6 +7,7 @@ globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { CABLES } = await import('../src/calc/cables.ts')
+const { dimensionsOf } = await import('../src/dimensions.ts')
 const { createMachine } = await import('../src/machine.ts')
 const { PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
@@ -201,9 +202,17 @@ const f = forces()
 check('moteur : au moins 3 fois le poids à monter', f.push > 3 * f.weight, `${f.push.toFixed(0)} N pour ${f.weight.toFixed(0)}`)
 check('vis : retient le poids sans courant', f.leadAngle < f.slipAngle)
 
+// ---- cotes affichées ----
+machine.move(0, 40)
+const full = machine.bounds()
+const sizes = dimensionsOf(full).map((d) => d.label)
+check('dimensions : plateau de 59,6 × 55 cm, à 35 cm de haut', sizes[0].endsWith('59,6 cm') && sizes[1].endsWith('55 cm') && sizes[2].endsWith('35 cm'), sizes.join(', '))
+check('dimensions : la machine pose au sol et rien n’est oublié', near(full.min.y, TABLE.floor) && PLATES.every((p) => boxes.get(p).max.x <= full.max.x + 0.01))
+console.log(`      ${sizes.join(' ; ')}`)
+
 // ---- râtelier ----
 check('râtelier : 12 fraises, au moins 3 mm entre deux', CUTTERS.length === 12 && CUTTERS.every((a, i) => CUTTERS.slice(i + 1).every((b) => Math.hypot(a.x - b.x, a.z - b.z) >= (a.diameter + b.diameter) / 2 + 3)))
-check('râtelier : hors du chemin du plateau et des bras', CUTTERS.every((c) => c.x - c.diameter / 2 > TABLE.half) && RACK.z[0] > -FENCE.min)
+check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < 276) && 2 * RACK.x[0] > ROUTER.length + 20)
 
 // ---- réglages ----
 const s = (o) => solve({ job: 'feuillure', bit: 12, stick: STICK, height: 6.5, distance: 8, ...o })

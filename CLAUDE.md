@@ -82,6 +82,7 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans SVG à l'échelle 1 |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
 | `src/calc/cycle.ts`, `sim.ts` | Page « Simulation » : étapes d'un travail, positions dans le temps |
+| `src/dimensions.ts` | Bouton « Dimensions » : cotes d'encombrement, mesurées sur le modèle |
 | `src/machine.ts`, `scene.ts`, `main.ts` | Machine en 3D et fiches ; vue ; pages |
 | `firmware/config.yaml` | FluidNC : X la butée (deux moteurs), Z la hauteur ; doit suivre les cotes (`npm run check`) |
 

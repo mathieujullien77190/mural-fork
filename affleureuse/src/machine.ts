@@ -21,7 +21,7 @@ export const PARTS: Part[] = [
   { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches collées, 6 et 12 mm. Celle du dessus laisse un rebord où se pose l’anneau.' },
   { id: 'anneau', label: 'Anneau', group: 'Table', info: 'Se retire pour changer de fraise : trois vis. Refais-en avec un trou plus petit, juste plus grand que ta fraise : le bois est mieux tenu.' },
   { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en 12 mm. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
-  { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Sur le côté droit, sous le plateau : loin des copeaux, et hors du chemin de la butée. Douze trous de 6,5 mm, un par fraise du coffret.' },
+  { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 200 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
@@ -437,6 +437,13 @@ export const createMachine = (take: TakeModule) => {
   const spin = (angle: number) => {
     cutter.rotation.y = (cutter.rotation.y + angle) % (2 * Math.PI)
   }
-  return { group, move, spin, setBit, locate, meshesOf, hide }
+  /** Boîte de toute la machine, câbles non compris. */
+  const bounds = () => {
+    group.updateMatrixWorld(true)
+    const b = new THREE.Box3()
+    for (const { mesh, part } of meshes) if (part !== 'cables') b.union(new THREE.Box3().setFromObject(mesh))
+    return b
+  }
+  return { group, bounds, move, spin, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

@@ -3,6 +3,7 @@ import { takeFrom, type CadMesh } from '#lib/cad'
 import { createHighlight, createStudio } from '#lib/three'
 import { REST } from './calc/cycle.ts'
 import { TABLE } from './calc/layout.ts'
+import { createDimensions, dimensionsOf } from './dimensions.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
 export type View = 'tout' | 'fraise' | 'dessous' | 'cote' | 'arriere'
@@ -145,6 +146,9 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     renderer.render(scene, camera)
   })
   pose(REST.height, REST.fence)
+  const sizes = createDimensions(dimensionsOf(machine.bounds()))
+  sizes.visible = false
+  scene.add(sizes)
   return {
     canvas: renderer.domElement,
     aim,
@@ -157,6 +161,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     },
     onFrame: (tick: (seconds: number) => void) => {
       ticks.push(tick)
+    },
+    /** Cotes d'encombrement ; recule pour les voir toutes. */
+    showSizes: (on: boolean) => {
+      sizes.visible = on
+      if (on) look(new THREE.Vector3(0, -130, -60), 1150, new THREE.Vector3(0.7, 0.55, 1))
+      redraw()
     },
     showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(hiddenUnits, u.key, on),

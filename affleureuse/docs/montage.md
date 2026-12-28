@@ -36,7 +36,7 @@
 2. Colle le plateau dessus, avec le module de la hauteur dans ses fentes.
 3. Visse les rails de la butée sur les côtés, à la même distance du plateau des deux côtés.
 
-4. Râtelier des fraises : colle les deux consoles dans le côté droit, glisse le fond entre elles par le côté, puis colle la tablette percée par-dessus. **Mesure la queue de tes fraises** avant : je l'ai estimée à 32 mm.
+4. Râtelier des fraises : colle deux pieds sous chaque tablette, puis pose l'ensemble à cheval sur la traverse du bas et colle-le. **Mesure la queue de tes fraises** avant : je l'ai estimée à 32 mm. Des copeaux tomberont dessus : un coup d'aspirateur de temps en temps.
 
 ## 6. La butée
 

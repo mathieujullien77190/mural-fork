@@ -191,26 +191,23 @@ const arm: Plate = {
 const pad: Plate = { label: 'Cale de blocage, droite', part: 'bras', group: 'butee', plane: 'zy', from: 289, t: 12, outline: box(-77, -160, -47, -130), round: [[...LOCK, 3.2]], slots: [] }
 const nutTab: Plate = { label: 'Porte-écrou, droit', part: 'bras', group: 'butee', plane: 'xy', from: -68, t: 12, outline: box(240, -118, 313, -82), round: [[FENCE.x, FENCE.y, NUT8.radius], [FENCE.x, FENCE.y - NUT8.holes, M3], [FENCE.x, FENCE.y + NUT8.holes, M3]], slots: [] }
 
-/** Râtelier des fraises, sur le côté droit : une tablette percée, un fond où posent les queues, deux consoles. */
-const [rx0, rx1, rz0, rz1] = [...RACK.x, ...RACK.z]
-const rack: Plate[] = [
-  { label: 'Râtelier, tablette percée', part: 'ratelier', group: 'fixe', plane: 'xz', from: RACK.top - 12, t: 12, outline: box(rx0, rz0, rx1, rz1), round: CUTTERS.map(({ x, z }) => [x, z, RACK.hole]), slots: RACK.cheeks.map((z) => box(298, z, 313, z + 12)) },
-  { label: 'Râtelier, fond', part: 'ratelier', group: 'fixe', plane: 'xz', from: RACK.bottom - 6, t: 6, outline: comb(rx0, rz0, rx1, rz1, { left: RACK.cheeks.map((z) => [z, z + 12, -32]) }), round: [], slots: [] },
-  ...RACK.cheeks.map((z, i): Plate => ({
-    label: `Râtelier, console ${i ? 'avant' : 'arrière'}`, part: 'ratelier', group: 'fixe', plane: 'xy', from: z, t: 12,
-    outline: [[288, -185], [300, -185], [350, -126], [320, -126], [320, -107], [313, -107], [313, -95], [298, -95], [298, -107], [288, -107], [288, -140], [276, -140], [276, -170], [288, -170]], round: [], slots: [],
-  })),
-]
-const rackSlots = RACK.cheeks.map((z) => box(z, -170, z + 12, -140))
+/** Râtelier des fraises, à droite : une tablette percée sur deux pieds, qui coiffent la traverse du bas. */
+const shelf: Plate = {
+  label: 'Râtelier, tablette droite', part: 'ratelier', group: 'fixe', plane: 'xz', from: RACK.top - 12, t: 12, outline: box(RACK.x[0], RACK.z[0], RACK.x[1], RACK.z[1]),
+  round: CUTTERS.filter((c) => c.x > 0).map(({ x, z }) => [x, z, RACK.hole]), slots: RACK.legs.map((x) => box(x, 168, x + 12, 180)),
+}
+const legs = RACK.legs.map((from, i): Plate => ({
+  label: `Râtelier, pied droit ${i + 1}`, part: 'ratelier', group: 'fixe', plane: 'zy', from, t: 12, round: [], slots: [],
+  outline: [[156, -340], [168, -340], [168, RACK.bottom], [180, RACK.bottom], [180, -340], [192, -340], [192, RACK.top - 12], [180, RACK.top - 12], [180, RACK.top], [168, RACK.top], [168, RACK.top - 12], [156, RACK.top - 12]],
+}))
 
 /** Pièces qui vont par deux, de chaque côté. */
-const pairs: [Plate, string][] = [[side, 'Côté gauche'], [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], [boxSide, 'Boîte, côté gauche'], [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [pad, 'Cale de blocage, gauche'], [nutTab, 'Porte-écrou, gauche']]
-export const PLATES: Plate[] = [...fixed, ...carriage, ...fence, ...rack, ...pairs.flatMap(([p, left]) => {
+const pairs: [Plate, string][] = [[side, 'Côté gauche'], [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], [boxSide, 'Boîte, côté gauche'], [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [pad, 'Cale de blocage, gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]
+export const PLATES: Plate[] = [...fixed, ...carriage, ...fence, ...pairs.flatMap(([p, left]) => {
   const other = flip(p, left)
   // le support du contact de la hauteur entre dans le montant de gauche
   if (p === liftHalf) other.slots.push(box(-88, LIFT.home - 224 - SWITCH.high - 12, -66, LIFT.home - 224 - SWITCH.high))
-  // les consoles du râtelier entrent dans le côté droit seulement
-  return [p === side ? { ...p, slots: [...p.slots, ...rackSlots] } : p, other]
+  return [p, other]
 })]
 
 const inside = (line: Point[], u: number, v: number) => {
