@@ -67,6 +67,8 @@ Les chemins de cette partie partent de `courroies/`.
 - Bois : pas d'empilement profond (plus de 4 couches). Ce qui s'éloigne du mur se fait en plaques debout, perpendiculaires, crantées dans les plaques à plat (`upright3` dans `machine.ts`).
 - Un seul feutre (`HOLDER` dans `layout.ts`), changé à la main : le G-code s'arrête (`M0`) à chaque couleur. `travel` : course du milieu du chariot ; `area` : zone que le feutre atteint. La version à quatre feutres en croix est dans l'historique (`fcd71d8`).
 
+- Les pièces achetées sont dessinées aux cotes de leur fiche (`docs/achats.md`) : plaque percée du kit de roues, excentriques, contacts, anneaux, ressorts, pignon et crémaillère en laiton (`gear.ts`). Changer de produit : reprendre ses cotes.
+- Goujons (`dowel` dans `machine.ts`) dans les piles qui doivent tomber juste : plaques des rails et cale du moteur, berceau du servo, bague. Lamelle de 3,4 mm, trou de 3 × 3 mm, au ras.
 - `scripts/collisions.mjs` construit la vraie machine 3D et cherche les pièces qui se traversent. Un nouveau contact voulu s'ajoute à `ALLOWED`. Les câbles (`sheath` dans `machine.ts`) ne touchent ni pièce ni autre câble ; leurs prises (`SOCKETS` dans `layout.ts`) suivent `docs/cablage.md`.
 
 ## `lib/`

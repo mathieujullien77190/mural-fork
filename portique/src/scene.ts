@@ -129,17 +129,20 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     outline.holes = plugPlaces(l).map(({ x, y }) => new THREE.Path().absarc(x, -y, HOLE.plugWidth / 2 + 0.65, 0, 2 * Math.PI, true))
     // la partie bosselée remplace le plat entre les rails
     if (bumps) outline.holes.push(new THREE.Path([[0, 0], [0, bumps.height], [bumps.width, bumps.height], [bumps.width, 0]].map(([x, y]) => new THREE.Vector2(bumps.x + x, -bumps.y - y))))
-    const wall = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 100, bevelEnabled: false, curveSegments: 24 }), plaster)
-    wall.position.z = -100
+    const wall = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 45, bevelEnabled: false, curveSegments: 24 }), plaster)
+    wall.position.z = -45
+    // le reste de l'épaisseur est plein : vu de derrière, le mur n'a ni trou ni creux
+    const rear = new THREE.Mesh(new THREE.BoxGeometry(w, h, 55), plaster)
+    rear.position.set(w / 2, -h / 2, -72.5)
     const floor = new THREE.Mesh(new THREE.BoxGeometry(w + 1600, 40, 1800), new THREE.MeshStandardMaterial({ color: 0xb08a5e, roughness: 0.75 }))
     floor.position.set(w / 2, -h - 20, 800)
     // un bout du mur voisin, plus sombre, pour la prise : hors de la zone dessinée
     const next = new THREE.Mesh(new THREE.BoxGeometry(2 * OUTLET.x, h, 100), new THREE.MeshStandardMaterial({ color: 0xd3cdc2, roughness: 0.95 }))
     next.position.set(w + OUTLET.x, -h / 2, -50.5)
     const front = bumps ? [bumpy(bumps)] : []
-    for (const m of [wall, next, floor, ...front]) m.receiveShadow = true
-    for (const m of [wall, next, ...front]) m.name = 'wall'
-    root.add(wall, next, floor, ...front)
+    for (const m of [wall, rear, next, floor, ...front]) m.receiveShadow = true
+    for (const m of [wall, rear, next, ...front]) m.name = 'wall'
+    root.add(wall, rear, next, floor, ...front)
     machine = createMachine(l, take)
     machine.hide(hiddenParts, hiddenUnits)
     // la machine est neuve : ses pièces ne sont plus celles qui étaient en orange

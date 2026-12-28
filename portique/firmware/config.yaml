@@ -92,8 +92,8 @@ axes:
         pwm_hz: 50
         output_pin: gpio.32
         # 8 mm sur un pignon de 12 mm de rayon : 38 degres, pour un servo qui tourne de 90 degres en 1000 us
-        min_pulse_us: 1290
-        max_pulse_us: 1714
+        min_pulse_us: 1160
+        max_pulse_us: 1839
 
 i2so:
   bck_pin: gpio.16

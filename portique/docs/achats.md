@@ -4,15 +4,15 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **467,16 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **322,37 €** |
+| **Total à payer**, lots complets | **509,23 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **342,61 €** |
 | Outils compris dans le total, à enlever si tu les as | 65,01 € |
 
 Pour commencer avec **cinq barres de 2 m** (2 rails, 2 côtés, 1 montant) : la machine prend **210 × 213 cm** sur le mur et dessine sur **176 × 177 cm**. Aucune barre à couper ni à raccorder.
 
-« Utilisé » est un calcul : 14 équerres sur un lot de 20 comptent pour 14/20 du prix. Chaque prix est celui de la ligne entière. **Clique sur une ligne** pour le détail et ce qu'il faut vérifier à la réception.
+« Utilisé » est un calcul : 16 équerres sur un lot de 20 comptent pour 16/20 du prix. Chaque prix est celui de la ligne entière. **Clique sur une ligne** pour le détail et ce qu'il faut vérifier à la réception.
 
-Les repères orange signalent ce qui peut poser problème, ou ce que tu as peut-être déjà. Pas dans la liste : vis et chevilles du mur, contreplaqué, colle à bois. Les plaques des rails sont en bois de **6 mm** : colle 2 couches de 3 mm, ou coupe du contreplaqué plus épais.
+Les repères orange signalent ce qui peut poser problème, ou ce que tu as peut-être déjà. Pas dans la liste : vis et chevilles du mur, contreplaqué, colle à bois, colle époxy. Les plaques des rails sont en bois de **6 mm** : colle 2 couches de 3 mm, ou coupe du contreplaqué plus épais.
 
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
@@ -43,6 +43,20 @@ Les repères orange signalent ce qui peut poser problème, ou ce que tu as peut-
 </details>
 
 <details>
+<summary class="buy"><b>Entretoises de 8 mm (8)</b><span><a href="https://www.amazon.fr/dp/B0CSJSXP9H">Alu, 5 × 10 × 8 mm, lot de 20</a></span><span>9,79 €<small>utilisé : 3,92 €</small></span><span>31 déc.</span></summary>
+
+Entre les roues et les plaques des rails, avec l'excentrique ou la bague du kit : **15,9 mm** en tout entre la roue et la plaque. Complète avec des rondelles fines.
+
+</details>
+
+<details>
+<summary class="buy"><b>Entretoises de 6 mm (8)</b><span><a href="https://www.amazon.fr/dp/B0D3G5C3BB">Alu, 5 × 10 × 6 mm, lot de 40</a></span><span>8,79 €<small>utilisé : 1,76 €</small></span><span>31 déc.</span></summary>
+
+Deux par roue du chariot du feutre : **19,9 mm** en tout entre la roue et la plaque.
+
+</details>
+
+<details>
 <summary class="buy"><b>Courroie GT2 de 6 mm (2,09 m × 2 et 4,07 m)</b><span><a href="https://www.amazon.fr/dp/B097QPRGCJ">Rouleau de 10 m</a></span><span>14,59 €<small>utilisé : 12,04 €</small></span><span>31 déc.</span></summary>
 
 Deux courroies pour les rails, une pour le montant : 8,25 m en tout.
@@ -52,9 +66,9 @@ Deux courroies pour les rails, une pour le montant : 8,25 m en tout.
 </details>
 
 <details>
-<summary class="buy"><b>Équerres 20 × 20 × 17 mm (14)</b><span><a href="https://www.amazon.fr/dp/B0GY8RY9CW">Lot de 20, avec vis et écrous</a></span><span>13,58 €<small>utilisé : 9,51 €</small></span><span>30 déc.</span></summary>
+<summary class="buy"><b>Équerres 20 × 20 × 17 mm (16)</b><span><a href="https://www.amazon.fr/dp/B0GY8RY9CW">Lot de 20, avec vis et écrous</a></span><span>13,58 €<small>utilisé : 10,86 €</small></span><span>30 déc.</span></summary>
 
-Huit aux coins du cadre, six pour le montant.
+Huit aux coins du cadre, six pour le montant, une pour l'anneau de la cordelette et une pour le contact du feutre.
 
 **À la réception :** essaie un écrou dans la rainure. Le vendeur demande un profilé 2020 « européen ».
 
@@ -68,9 +82,18 @@ Le lot de barres donne déjà 50 écrous en T, sans dire leur filetage. **S'ils 
 </details>
 
 <details>
+<summary class="buy"><b>Pignon et crémaillère du feutre</b><span><a href="https://www.amazon.fr/dp/B0H1JSK1XC">QUARKZMAN, laiton, module 0,5, 30 dents et 300 mm</a> <mark>À ajuster</mark></span><span>23,49 €<small>utilisé : 11,74 €</small></span><span>12 janv.</span></summary>
+
+**Pourquoi :** vendus ensemble, dents taillées, sans usure : plus précis que le bois. Pignon de 16 mm, crémaillère de 10 × 5 mm. Il en restait 2.
+
+**Au montage :** scie 14 mm de crémaillère, entre deux dents. Le trou du pignon fait 6 mm et l'axe du servo environ 4,8 : lime à 6 mm le moyeu d'un palonnier rond livré avec le servo, coupe ses bras, enfonce-le dans le pignon et serre la vis. **Pas essayé** : mesure ton palonnier avant de commander.
+
+</details>
+
+<details>
 <summary class="buy"><b>Ressorts de traction (2)</b><span><a href="https://www.amazon.fr/dp/B0DNYYKBSZ">0,4 × 4 × 20 mm, lot de 20</a></span><span>10,89 €<small>utilisé : 1,09 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** ils appuient le feutre sur le mur, sans forcer. La fiche annonce 3,2 N au plus, et 16,8 mm d'allongement au plus.
+**Pourquoi :** ils appuient le feutre sur le mur, sans forcer. La fiche annonce 3,2 N au plus, et 16,8 mm d'allongement au plus : une boucle de cordelette les rallonge, pour rester en dessous.
 
 Il en restait 4. L'appui sur le mur n'a pas été essayé : il se règle au montage.
 
@@ -79,9 +102,7 @@ Il en restait 4. L'appui sur le mur n'a pas été essayé : il se règle au mont
 <details>
 <summary class="buy"><b>Anneaux à visser M5 (2)</b><span><a href="https://www.amazon.fr/dp/B0HFMCX488">Lot de 10</a></span><span>7,84 €<small>utilisé : 1,57 €</small></span><span>31 déc.</span></summary>
 
-Un sur la plaque du feutre, un sur le contrepoids.
-
-**À la réception :** longueur du filetage non indiquée, à mesurer.
+Un sur l'équerre du chariot du feutre, un sur le contrepoids. Trou de 10 mm, 61 mm de long, dont 36 filetés : celui du contrepoids se recoupe à 12 mm de filetage.
 
 </details>
 
@@ -102,7 +123,7 @@ C'est le contrepoids. Un reste d'acier rond de 25 mm, chez un métallier, fait p
 </details>
 
 <details>
-<summary class="buy"><b>Vis M5 bombées × 12, 16 et 20 (10, 12 et 4)</b><span><a href="https://www.amazon.fr/dp/B09KQTSCKN">Boîte de 113 vis, 10 à 40 mm</a></span><span>12,99 €<small>utilisé : 2,99 €</small></span><span>31 déc.</span></summary>
+<summary class="buy"><b>Vis M5 bombées × 12, 16 et 20 (11, 12 et 5)</b><span><a href="https://www.amazon.fr/dp/B09KQTSCKN">Boîte de 113 vis, 10 à 40 mm</a></span><span>12,99 €<small>utilisé : 3,22 €</small></span><span>31 déc.</span></summary>
 
 La boîte contient 15 vis de 12 mm, 12 de 16 et 12 de 20 : le compte est juste pour les 16. Ses 10 vis de 40 mm ne suffisent pas, d'où la ligne suivante.
 
@@ -130,14 +151,14 @@ Le fond de la coque, sur ses deux équerres.
 </details>
 
 <details>
-<summary class="buy"><b>Écrous M5 freinés (18)</b><span><a href="https://www.amazon.fr/dp/B0DGL6V6H5">Lot de 20</a> <mark>Peut-être inutile</mark></span><span>6,22 €<small>utilisé : 5,60 €</small></span><span>31 déc.</span></summary>
+<summary class="buy"><b>Écrous M5 freinés (20)</b><span><a href="https://www.amazon.fr/dp/B0DGL6V6H5">Lot de 20</a> <mark>Peut-être inutile</mark></span><span>6,22 €<small>utilisé : 6,22 €</small></span><span>31 déc.</span></summary>
 
 La boîte M5 a déjà des écrous. **Regarde s'ils sont freinés**, avec une bague en plastique : si oui, n'achète pas ceux-ci.
 
 </details>
 
 <details>
-<summary class="buy"><b>Rondelles M5 de 15 mm (18)</b><span><a href="https://www.amazon.fr/dp/B0FHN5VJP3">Lot de 20</a></span><span>5,95 €<small>utilisé : 5,36 €</small></span><span>31 déc.</span></summary>
+<summary class="buy"><b>Rondelles M5 de 15 mm (20)</b><span><a href="https://www.amazon.fr/dp/B0FHN5VJP3">Lot de 20</a></span><span>5,95 €<small>utilisé : 5,95 €</small></span><span>31 déc.</span></summary>
 
 Larges, pour ne pas écraser le bois.
 
@@ -179,11 +200,11 @@ Pour serrer le feutre dans ses bagues. **La V1 prend le même lot et n'en utilis
 </details>
 
 <details>
-<summary class="buy"><b>Contacts de fin de course (3)</b><span><a href="https://www.amazon.fr/dp/B08P1D6WTR">Genmitsu, lot de 6, câbles de 1 m</a> <mark>À ajuster</mark></span><span>13,99 €<small>utilisé : 7,00 €</small></span><span>31 déc.</span></summary>
+<summary class="buy"><b>Contacts de fin de course (3)</b><span><a href="https://www.amazon.fr/dp/B08P1D6WTR">Genmitsu, lot de 6, câbles de 1 m</a> </span><span>13,99 €<small>utilisé : 7,00 €</small></span><span>31 déc.</span></summary>
 
 **Pourquoi :** une prise et des trous de 3 mm, donc ni soudure ni petites vis. 27 × 18 × 14 mm.
 
-**Au montage :** il faut 2,6 m, 2,4 m et 0,5 m de câble. Les six câbles de 1 m suffisent, raccordés avec la pince. Le dessin 3D montre encore une forme simplifiée : leurs supports seront à ajuster.
+**Au montage :** il faut 2,6 m, 2,4 m et 0,5 m de câble. Les six câbles de 1 m suffisent, raccordés avec la pince. Le dessin 3D suit les cotes de la fiche, sauf la forme exacte de la lame : essaie-la contre sa butée avant de coller.
 
 </details>
 

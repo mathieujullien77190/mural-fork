@@ -1,11 +1,13 @@
-/** Pignon et crémaillère du feutre : module 1, comme sur la V1, flancs à 20°. Tout en mm, dans le plan [x, z] du mécanisme. */
-const MODULE = 1
-const TEETH = 24
+/** Pignon et crémaillère du feutre : kit en laiton du commerce, module 0,5, flancs à 20°. Tout en mm, dans le plan [x, z] du mécanisme. */
+const MODULE = 0.5
+const TEETH = 30
 const PITCH = Math.PI * MODULE
 const ANGLE = (20 * Math.PI) / 180
 /** Hauteur d'une dent au-dessus et au-dessous du cercle primitif. */
 const [ABOVE, BELOW] = [MODULE, 1.25 * MODULE]
-export const GEAR = { radius: (MODULE * TEETH) / 2, tip: (MODULE * TEETH) / 2 + ABOVE } as const
+export const GEAR = { radius: (MODULE * TEETH) / 2, tip: (MODULE * TEETH) / 2 + ABOVE, width: 5, hub: 5.75, hubLength: 5, bore: 3 } as const
+/** Crémaillère : largeur, et du dos à sa ligne primitive. */
+export const RACK = { width: 5, height: 9.5 } as const
 
 const inv = (a: number) => Math.tan(a) - a
 

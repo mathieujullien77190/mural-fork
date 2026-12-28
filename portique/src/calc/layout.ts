@@ -37,12 +37,18 @@ export const HOLDER = { x: 76, reach: 16, z: 90.1, turn: 2, axis: 'Z' } as const
 /** Changement de couleur : le chariot vient à cette hauteur au-dessus du sol (mm), à portée de main. */
 export const CHANGE_HEIGHT = 1300
 export const WHEEL = { radius: 12, width: 10.2 } as const
+/** Roues du chariot du feutre : dans les trous de la plaque du commerce (mm depuis son milieu). Celles de gauche sont sur excentrique. */
+export const PEN_WHEELS = [[-29.85, -30.32], [29.85, -30.32], [-29.85, 30.32], [29.85, 30.32]] as const
+/** Anneau à visser M5 du commerce : rayon intérieur et rayon du fil, du centre au début du filetage, filetage. */
+export const EYE = { inner: 5, wire: 2.25, neck: 15.5, thread: 36 } as const
+/** Ressort de traction du commerce : longueur libre et la plus grande permise, crochets compris ; `posed` : feutre posé sur un mur plat. */
+export const SPRING = { free: 20, max: 36.8, posed: 27 } as const
 /** Contrepoids : acier rond, à gauche du montant. */
-export const WEIGHT = { x: -88, z: 82, radius: 12.5, length: 80 } as const
+export const WEIGHT = { x: -87.95, z: 86.5, radius: 12.5, length: 80 } as const
 /** Fil tendu entre les deux chariots des rails, derrière le contrepoids : il l'empêche de se balancer. Profondeur (z), et places sous l'axe de chaque rail. */
 export const LEAD = { z: 62, top: 15, bottom: 34 } as const
 /** Pièce ronde et fixe où glisse la cordelette, portée par le chariot du haut : rayon au fond de la gorge, et des joues. Un brin tombe sur le chariot du feutre, l'autre au milieu du contrepoids. */
-export const SHEAVE = { x: -71.5, radius: 16.5, flange: 19.5, y: 60, depth: 9 } as const
+export const SHEAVE = { x: -68.9, radius: 18.05, flange: 21.05, y: 60, depth: 9 } as const
 /**
  * Prises de la carte, relevées sur sa CAO : [x, y] depuis son milieu (mm, y vers le bas). Moteurs : 2B, 2A, 1A, 1B de gauche à droite.
  * `contacts` : la broche du signal, puis la masse juste au-dessus. `servo` : TTL S, puis 5 V et masse de la prise Probe. Jamais TTL V : 12/24 V.
@@ -115,10 +121,10 @@ export const layout = (width: number, height: number, bar: number = BAR): Layout
 export const changeY = (l: Layout) => Math.max(l.travel.y, Math.min(l.travel.y + l.travel.height, l.wall.height - CHANGE_HEIGHT))
 
 /** Haut du contrepoids quand le chariot du feutre est à la hauteur `y` : l'un monte, l'autre descend. */
-export const weightTop = (l: Layout, y: number) => SHEAVE.y + 40 + (l.travel.y + l.travel.height - y)
+export const weightTop = (l: Layout, y: number) => SHEAVE.y + 50 + (l.travel.y + l.travel.height - y)
 
 /** Hauteur de l'anneau de la cordelette, au-dessus du milieu du chariot du feutre. */
-export const CORD_EYE = 36
+export const CORD_EYE = 31.3
 /** Fil de guidage, d'un chariot à l'autre. */
 export const leadLength = (l: Layout) => l.rail.bottom + LEAD.bottom - l.rail.top - LEAD.top
 /** Cordelette à couper, nœuds compris. */

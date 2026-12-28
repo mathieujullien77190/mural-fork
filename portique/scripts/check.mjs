@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { BOARD, PULLEY } from '#lib/hardware'
 import { forces } from '../src/calc/forces.ts'
 import { toMachine, writeGcode } from '../src/calc/gcode.ts'
-import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, changeY, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLDER, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, SIDE, START, MOTOR, orderOf, OUTLET, PEN, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
+import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, changeY, cordLength, cutPlan, EYE, SPRING, fitDrawing, HEAD_SUNK, HOLDER, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, SIDE, START, MOTOR, orderOf, OUTLET, PEN, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
 import { pathAt } from '#lib/path'
 import { buildPath, durations, MACHINE } from '../src/calc/motion.ts'
 import { choosePens, COLORS, nearest } from '../src/calc/colors.ts'
@@ -12,7 +12,7 @@ import { Worker } from 'node:worker_threads'
 // donne aussi le faux canevas qu'attend machine.ts
 import './collisions.mjs'
 
-const { COLLAR, GUIDE, IDLER, PINION, SLIDE } = await import('../src/machine.ts') // après collisions.mjs, qui prépare le faux canevas
+const { COLLAR, GUIDE, IDLER, PINION, RACK_BACK, SLIDE } = await import('../src/machine.ts') // après collisions.mjs, qui prépare le faux canevas
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 let bad = 0
@@ -36,7 +36,7 @@ for (const [w, h] of [[START.width, START.height], [3000, 2800], [MIN_WALL.width
   const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + HOLDER.x + HOLDER.reach < l.rail.x + l.rail.length && first - 106 > 0 && last + BOARD_X + BOARD.width / 2 < w
   // sur toute la course, le poids reste sous la pièce ronde et entre les deux bras de son fil
   const [up, low] = [weightTop(l, t.y + t.height), weightTop(l, t.y) + WEIGHT.length]
-  check('  contrepoids : guidé de haut en bas, jamais dans la pièce ronde', up - 13 > SHEAVE.y + SHEAVE.flange && up > l.rail.top + LEAD.top + 5 && low < l.rail.bottom + LEAD.bottom - 5, `cordelette de ${cordLength(l)} mm, fil de ${leadLength(l)} mm`)
+  check('  contrepoids : guidé de haut en bas, jamais dans la pièce ronde', up - EYE.neck - EYE.inner - 2 * EYE.wire > SHEAVE.y + SHEAVE.flange && up > l.rail.top + LEAD.top + 5 && low < l.rail.bottom + LEAD.bottom - 5, `cordelette de ${cordLength(l)} mm, fil de ${leadLength(l)} mm`)
   // le feutre atteint les quatre coins de la zone annoncée
   const reach = [a.x, a.x + a.width].every((x) => x - HOLDER.x >= first && x - HOLDER.x <= last) && [a.y, a.y + a.height].every((y) => y >= t.y && y <= t.y + t.height)
   check(`mur de ${w / 10} × ${h / 10} cm : rien ne se touche en bout de course`, onRail && motors && heavy && inside && reach, `zone ${a.width} × ${a.height} mm`)
@@ -176,9 +176,10 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
   const [rear, front] = [[SLIDE.from - SLIDE.rings, SLIDE.from], [SLIDE.from + SLIDE.gap, SLIDE.from + SLIDE.gap + SLIDE.rings]]
   const holds = ([a, b], [c, d]) => a + PEN.lift <= c && b >= d
   check('feutres : guidés aux deux bouts, posés comme levés', holds(rear, [Z.platePen[1], Z.platePen[1] + 3]) && holds(front, [GUIDE, GUIDE + 3]) && SLIDE.from >= Z.platePen[1] + 3 && SLIDE.from + SLIDE.gap + PEN.lift <= GUIDE)
-  // le pignon mord la crémaillère sur toute la course, et son bord tourne dans le trou de la planche sans toucher la plaque en alu
-  const deep = Z.platePen[1] + 3 - HOLDER.z
-  check('pignon : dans la crémaillère et dans son trou', HOLDER.z - SLIDE.from <= SLIDE.gap && HOLDER.z - SLIDE.from - PEN.lift >= 2 && HOLDER.z - PINION.tip > Z.platePen[1] + 0.5 && Math.sqrt(PINION.tip ** 2 - deep ** 2) < PINION.hole - 0.5)
+  // le pignon reste sur la crémaillère toute la course, et ne touche pas la planche arrière
+  check('pignon : dans la crémaillère, loin des planches', HOLDER.z - SLIDE.from <= SLIDE.gap && HOLDER.z - SLIDE.from - PEN.lift >= 2 && HOLDER.z - PINION.tip > Z.platePen[1] + 3.5 && RACK_BACK >= PEN.tube + 0.1)
+  // le ressort reste entre sa longueur libre et la plus grande permise, dans un creux comme feutre levé
+  check('ressorts : toujours tendus, jamais trop', SPRING.posed - PEN.slack > SPRING.free + 2 && SPRING.posed + Math.max(PEN.lift - PEN.slack, 3) < SPRING.max - 3, `${SPRING.posed - PEN.slack} à ${SPRING.posed + PEN.lift - PEN.slack} mm`)
   {
     // les vrais contours, sur toute la course : jamais l'un dans l'autre, et toujours en prise des deux côtés d'une dent
     const { GEAR, meshPhase, pinionOutline, pinionTurn, rackOutline } = await import('../src/calc/gear.ts')
@@ -195,7 +196,7 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
       const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2 || 1)))
       return Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))
     }))
-    const rack = rackOutline(SLIDE.gap, PEN.tube + 0.4, PINION.x - GEAR.radius)
+    const rack = rackOutline(SLIDE.gap, RACK_BACK, PINION.x - GEAR.radius)
     const gear = dense(pinionOutline(meshPhase(SLIDE.gap, HOLDER.z - SLIDE.from)))
     let [deep, loose] = [0, 0]
     for (let lift = 0; lift <= PEN.lift; lift += 0.25) {
@@ -211,7 +212,7 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
   check('ressorts : la bague laisse le feutre avancer dans un creux, puis le lève', COLLAR.from - front[1] === PEN.slack && COLLAR.from < PEN.length - 5 && PEN.lift - PEN.slack >= 5)
   // servo courant : environ 90° pour 1000 µs
   const turn = ((value('z', 'max_pulse_us') - value('z', 'min_pulse_us')) * Math.PI) / 2000
-  check('servo : ses impulsions donnent la course du feutre', near(turn * 12, PEN.lift, 0.1) && value('z', 'mpos_mm') === PEN.lift, `${fr(Math.round(turn * 120) / 10)} mm`)
+  check('servo : ses impulsions donnent la course du feutre', near(turn * 7.5, PEN.lift, 0.1) && value('z', 'mpos_mm') === PEN.lift, `${fr(Math.round(turn * 75) / 10)} mm`)
 }
 {
   const { BUMP, createRelief } = await import('../src/calc/relief.ts')

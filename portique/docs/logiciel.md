@@ -39,7 +39,7 @@ Le servo est l'axe `Z` : `0` pose le feutre, `5` le lève.
 | `max_rate_mm_per_min` | 12000 | 200 mm/s, feutre levé |
 | `acceleration_mm_per_sec2` | 500 | Baisse-la si le montant tremble |
 | `max_travel_mm` | 1764 et 1770 | Pour des barres de 2 m. **À changer avec d'autres longueurs** |
-| `min_pulse_us`, `max_pulse_us` | 1290 et 1714 | Position posée et levée : 8 mm. À régler sur ton servo, ressorts décrochés |
+| `min_pulse_us`, `max_pulse_us` | 1160 et 1839 | Position posée et levée : 8 mm. À régler sur ton servo, ressorts décrochés |
 
 Pour une ligne trop longue ou trop courte, corrige `steps_per_mm` : valeur actuelle × longueur voulue ÷ longueur mesurée.
 

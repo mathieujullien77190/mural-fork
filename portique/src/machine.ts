@@ -4,8 +4,8 @@ import { BOARD, PULLEY } from '#lib/hardware'
 import { beltStrip, beltVertices, boardPrint, driver, marker, material, outward, pulley, RUBBER, woodMaterials } from '#lib/three'
 import { nb } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { GEAR, meshPhase, pinionOutline, pinionTurn, rackOutline } from './calc/gear.ts'
-import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SHELL, SOCKETS, SIDE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
+import { GEAR, meshPhase, pinionOutline, pinionTurn, rackOutline, RACK } from './calc/gear.ts'
+import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, EYE, PEN_WHEELS, SPRING, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SHELL, SOCKETS, SIDE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
 
 /** Ce qu'on peut cliquer : un nom et une fiche. */
 export interface Part {
@@ -38,19 +38,23 @@ export const partsOf = (l: Layout): Part[] => ([
   { id: 'courroie-feutre', group: 'Moteurs et courroies', label: 'Courroie du feutre', info: `GT2 de 6 mm en boucle le long du montant, ${nb(beltCuts(l).mast)} mm. Le chariot du feutre est pincé sur un seul des deux brins.` },
   { id: 'feutre', group: 'Chariots', label: 'Feutre', info: 'Un seul, changé à la main à chaque couleur : la machine s’arrête et attend. Il sort par l’avant ; ses anneaux de bois restent en place. Deux petits groupes d’anneaux coulissent dans les planches, reliés par la crémaillère debout. Deux ressorts le poussent vers le mur, pour suivre les bosses.' },
   { id: 'ressorts', group: 'Chariots', label: 'Bague et ressorts', info: `Bague en bois serrée sur le feutre par une vis M3 : elle le règle toujours à la même place. Deux ressorts la tirent vers le mur. Feutre posé, les anneaux avancent encore de ${PEN.slack} mm : le feutre suit seul les creux et les bosses. Feutre levé, les anneaux poussent la bague et décollent la pointe de ${PEN.lift - PEN.slack} mm.` },
-  { id: 'pignons', group: 'Chariots', label: 'Pignon et crémaillère', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère. Debout, elle est crantée dans deux anneaux à patte, qui servent aussi de butées. Course de 8 mm.' },
+  { id: 'pignons', group: 'Chariots', label: 'Pignon et crémaillère', info: 'En laiton, vendus ensemble : pignon de 30 dents et crémaillère, module 0,5. Le pignon est serré sur le moyeu du palonnier du servo. La crémaillère, coupée à 14 mm, est collée debout dans deux anneaux à patte, qui servent aussi de butées. Course de 8 mm.' },
   { id: 'servo', group: 'Électronique', label: 'Servo', info: 'Il lève et pose le feutre. Encastré jusqu’aux pattes dans son berceau, et serré par une bride : il ne bouge dans aucun sens. Branché comme sur la V1 : signal sur la broche S de la prise TTL, 5 V sur la prise Probe. Jamais le fil rouge sur la broche V de la prise TTL : elle sort du 12/24 V.' },
   { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 300 g : le poids du chariot du feutre. Il monte quand le feutre descend : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
   { id: 'renvoi', group: 'Chariots', label: 'Pièce ronde et cordelette', info: `Pièce ronde en bois, fixe et sans axe : trois disques collés, emboîtés sur le bras. La cordelette glisse dans sa gorge, bien poncée et cirée. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot du feutre, l’autre sur le contrepoids.` },
   { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Vissée sur quatre appuis de bois, à 6 mm du fond : ses soudures ne touchent rien et l’air passe dessous. Elle voyage avec le montant.' },
   { id: 'coque', group: 'Électronique', label: 'Coque de la carte', info: 'Fond et quatre parois debout crantées, en bois de 3 mm, sans couvercle : les pilotes, qui chauffent, restent à l’air. Deux peignes tiennent les câbles : chacun sort tout droit de sa prise et descend dans sa fente, sans croiser les autres. Ouverte en bas pour POWER, USB et la carte SD.' },
   { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Chaque câble va d’une prise de la carte à sa pièce. Tout passe devant : ceux du haut montent, tendus entre deux bras, devant le feutre. Celui du servo pend ensuite à une potence.' },
-  { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois, tous portés par la machine : un sur chaque chariot des rails, qui touche une butée au bout gauche du rail, et un en haut du montant. La machine y trouve son zéro, et y redresse le montant.' },
+  { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois, tous portés par la machine : un sur chaque chariot des rails, qui touche une butée au bout gauche du rail, et un en haut du montant. Petits circuits de 27 × 18 mm avec leur prise : rien à souder. La machine y trouve son zéro, et y redresse le montant.' },
 ] satisfies Part[]).filter(({ id }) => (id !== 'raccords' || joinerCount(l) > 0) && (id !== 'eclisse' || lengths(l).mast.length > 1))
 
 const wood = woodMaterials()
 const MAT = {
   alu: material('alu'),
+  /** Profilé anodisé noir. */
+  bar: new THREE.MeshStandardMaterial({ color: 0x24262b, metalness: 0.55, roughness: 0.42 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xc9a14a, metalness: 0.8, roughness: 0.35 }),
+  red: material('fil-rouge'),
   steel: material('acier'),
   black: material('plastique-noir'),
   white: material('plastique-blanc'),
@@ -75,14 +79,14 @@ const section = () => {
   side(-20, 10, [0, -1], [1, 0], [10])
   const shape = new THREE.Shape(pts)
   for (const x of [-10, 10]) shape.holes.push(new THREE.Path().absarc(x, 0, 2.1, 0, 2 * Math.PI, true))
-  shape.holes.push(new THREE.Path([[-3, -6], [-3, 6], [3, 6], [3, -6]].map(([x, y]) => new THREE.Vector2(x, y))))
+  shape.holes.push(new THREE.Path([[-2.7, -8.2], [-2.7, -6.2], [-6.2, -2.9], [-6.2, 2.9], [-2.7, 6.2], [-2.7, 8.2], [2.7, 8.2], [2.7, 6.2], [6.2, 2.9], [6.2, -2.9], [2.7, -6.2], [2.7, -8.2]].map(([x, y]) => new THREE.Vector2(x, y))))
   return shape
 }
 
 /** Roue en V, axe vers soi. */
 const wheelGeometry = () => {
   const w = WHEEL.width / 2
-  return new THREE.LatheGeometry([[5, -w], [10, -w], [WHEEL.radius, -2.9], [WHEEL.radius, 2.9], [10, w], [5, w]].map(([r, y]) => new THREE.Vector2(r, y)), 32).rotateX(Math.PI / 2)
+  return new THREE.LatheGeometry([[8, -w], [10, -w], [WHEEL.radius, -2.9], [WHEEL.radius, 2.9], [10, w], [8, w]].map(([r, y]) => new THREE.Vector2(r, y)), 32).rotateX(Math.PI / 2)
 }
 
 /** Courroie crantée de 6 mm qui suit une ligne (x vers la droite, y vers le bas), de z à z + 6 ; dents à droite du sens de la ligne. */
@@ -101,8 +105,12 @@ const R = PULLEY.radius
 /** Repères de la CAO : axe et face du moteur, milieu du roulement, milieu de la carte et du servo. */
 const CAD = { motor: [-44.75, 54, -42.72], bearing: [-44.8, 41, -31.9], board: [0, 6, 30.8], servo: [22, 15.5, -23.7], pen: -42.72 } as const
 
-/** Contacts des rails : hauteur sous l'axe du rail. */
-const CONTACT_Y = 24.5
+/** Contacts des rails : hauteur sous l'axe du rail, en haut ; au-dessus en bas, l'autre côté est pris par le bras du fil tendu. */
+const CONTACT_Y = 33.5
+/** Contact du commerce, sur son circuit de 27 × 18 mm : hauteur de la lame, axe des deux trous, place de la prise. */
+const SWITCH = { high: 14, holes: 10.25, plug: 11.5 } as const
+/** Dos des contacts des rails, depuis le milieu du chariot, et profondeur (z) de leur lame. */
+const CONTACT = { x: -75, z: 41 } as const
 
 /** Planche avant du porte-feutre (z). */
 export const GUIDE = 100
@@ -120,16 +128,20 @@ const EARS = { right: [[72.5, -11], [65.1, -11], [65.1, -13.9], [70, -13.9], [70
 export const CRADLE = {
   from: 78,
   screws: [[39, -22], [69, -22]],
-  base: [[35, -42], [72.5, -42], [72.5, -11], [35, -11]],
+  base: [[35, -44], [72.5, -44], [72.5, -11], [35, -11]],
   /** Couche du bas : creusée pour la sortie du câble. Couche du haut : ouverte à gauche, le câble y passe. */
   pocket: [
-    [[[35, -42], [72.5, -42], ...EARS.right, [42.4, -32.5], [38.6, -32.5], [38.6, -28.5], [42.4, -28.5], ...EARS.left]],
-    [[[35, -42], [72.5, -42], ...EARS.right, [42.4, -32.5], [35, -32.5]], [[42.4, -28], ...EARS.left, [35, -28]]],
+    [[[35, -44], [72.5, -44], ...EARS.right, [42.4, -32.5], [38.6, -32.5], [38.6, -28.5], [42.4, -28.5], ...EARS.left]],
+    [[[35, -44], [72.5, -44], ...EARS.right, [42.4, -32.5], [35, -32.5]], [[42.4, -28], ...EARS.left, [35, -28]]],
   ],
+  /** Goujons : ils alignent la planche et les quatre couches. */
+  dowels: [[39, -39.4], [69, -39.4]],
   strap: [[35, -28], [72.5, -28], [72.5, -17], [35, -17]],
 } as const
-/** Trou de la planche arrière où tourne le bord du pignon. */
-export const PINION = { x: 27.65, tip: GEAR.tip, hole: 8 } as const
+/** Pignon : son axe depuis celui du feutre, et le bout de ses dents. */
+export const PINION = { x: 27.65, tip: GEAR.tip } as const
+/** Dos de la crémaillère, depuis l'axe du feutre. */
+export const RACK_BACK = PINION.x - GEAR.radius - RACK.height
 
 /** Spires d'un ressort, d'axe z, sur 1 mm de long. */
 const TURNS = 16
@@ -235,6 +247,93 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   }
   /** Plaque debout, perpendiculaire au mur, de `d` mm d'épaisseur : contour en [z, y], y vers le bas. Ses crans entrent dans les plaques à plat , percées de la même forme : leurs bouts affleurent. */
   const upright3 = (outline: number[][], d: number) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(([z, y]) => new THREE.Vector2(z, -y))), { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2).rotateY(-Math.PI / 2), [wood.face, wood.edge])
+  /** Plaque de contour [x, y] quelconque, y vers le bas, percée de contours ; centrée sur son épaisseur. */
+  const cutOut = (outline: number[][], d: number, holes: number[][][] = [], m: THREE.Material[] = [wood.face, wood.edge]) => {
+    const line = (pts: number[][]) => pts.map(([x, y]) => new THREE.Vector2(x, -y))
+    const points = line(outline)
+    const shape = new THREE.Shape(THREE.ShapeUtils.isClockWise(points) ? points.reverse() : points)
+    shape.holes = holes.map((h) => new THREE.Path(line(h)))
+    return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2), m)
+  }
+  const square = (x: number, y: number) => [[x - 1.5, y - 1.5], [x + 1.5, y - 1.5], [x + 1.5, y + 1.5], [x - 1.5, y + 1.5]]
+  /** Goujon : lamelle de contreplaqué de 3 mm dans des trous de 3 × 3, au ras des plaques qu'elle aligne. */
+  const dowel = (parent: THREE.Object3D, id: string, x: number, y: number, from: number, to: number) => put(parent, id, '', new THREE.Mesh(new THREE.BoxGeometry(3, 3, to - from), wood.edge), x, y, (from + to) / 2)
+  /** Équerre du commerce, coin à l'origine : une patte vers `a`, l'autre vers `b` (repère three.js), 17 mm de large. */
+  const angle = (parent: THREE.Object3D, id: string, a: number[], b: number[], x: number, y: number, z: number) => {
+    const [u, v] = [new THREE.Vector3(...a), new THREE.Vector3(...b)]
+    const g = new THREE.Group()
+    const add = (o: THREE.Mesh, px: number, py: number, pz: number) => {
+      o.position.set(px, py, pz)
+      g.add(o)
+    }
+    add(box(20, 3, 17, MAT.black), 10, 1.5, 0)
+    add(box(3, 17, 17, MAT.black), 1.5, 11.5, 0)
+    for (const at of [-7.4, 7.4]) add(new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([[3, 3], [20, 3], [3, 20]].map(([p, q]) => new THREE.Vector2(p, q))), { depth: 2.2, bevelEnabled: false }).translate(0, 0, -1.1), MAT.black), 0, 0, at)
+    g.setRotationFromMatrix(new THREE.Matrix4().makeBasis(u, v, u.clone().cross(v)))
+    put(parent, id, '', g, x, y, z)
+  }
+  /** Anneau à visser, face à soi, tige vers le bas ; `y` : son centre ; `thread` : filetage visible. */
+  const eyeBolt = (parent: THREE.Object3D, id: string, x: number, y: number, z: number, thread: number) => {
+    put(parent, id, '', new THREE.Mesh(new THREE.TorusGeometry(EYE.inner + EYE.wire, EYE.wire, 14, 36), MAT.steel), x, y, z)
+    const from = EYE.inner + 2 * EYE.wire - 0.6
+    const length = EYE.neck + thread - from
+    put(parent, id, '', new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, length, 20), MAT.steel), x, y + from + length / 2, z)
+  }
+  /** Contact du commerce : circuit noir à deux oreilles, interrupteur à lame, prise à trois broches. `out` : où regarde la lame ; sa prise sort vers soi. (x, y, z) : dos du circuit, au droit de la lame. */
+  const contactBoard = (parent: THREE.Object3D, label: string, out: number[], x: number, y: number, z: number) => {
+    const g = new THREE.Group()
+    const add = (o: THREE.Mesh, px: number, py: number, pz: number) => {
+      o.position.set(px, py, pz)
+      g.add(o)
+      return o
+    }
+    const pcb = new THREE.Shape()
+    pcb.absarc(-10, 0, 3.5, Math.PI / 2, 1.5 * Math.PI, false)
+    pcb.lineTo(-6.5, -3.5).lineTo(-6.5, -10).lineTo(6.5, -10).lineTo(6.5, -3.5)
+    pcb.absarc(10, 0, 3.5, -Math.PI / 2, Math.PI / 2, false)
+    pcb.holes = [-1, 1].map((k) => new THREE.Path().absarc(k * SWITCH.holes, 0, 1.5, 0, 2 * Math.PI, true))
+    add(new THREE.Mesh(new THREE.ExtrudeGeometry(pcb, { depth: 1.6, bevelEnabled: false, curveSegments: 20 }), MAT.black), 0, 0, 0)
+    add(box(12.8, 5.8, 3, MAT.white), 0, 0, 3.1)
+    add(box(12.8, 5.8, 3.5, MAT.black), 0, 0, 6.35)
+    add(box(1.4, 2.6, 1.2, MAT.red), -2, 0, 8.7)
+    add(box(8, 4, 0.3, MAT.steel), -2.4, 0, 9.9).rotation.y = -0.12
+    const roll = add(new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 4, 20, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.8, roughness: 0.35, side: THREE.DoubleSide })), 3.6, 0, 10.6)
+    roll.rotation.y = -Math.PI / 2
+    add(box(9.8, 7, 5.8, MAT.black), 0, -11, 4.5)
+    for (const k of [-1, 1]) {
+      add(rod(2.75, 3, MAT.steel), k * SWITCH.holes, 0, 3.1)
+      add(rod(1.5, 12, MAT.steel), k * SWITCH.holes, 0, -4.4)
+      add(new THREE.Mesh(new THREE.CylinderGeometry(3.17, 3.17, 2.4, 6).rotateX(Math.PI / 2), MAT.steel), k * SWITCH.holes, 0, -7.2)
+    }
+    const [up, face] = [new THREE.Vector3(0, 0, -1), new THREE.Vector3(...out)]
+    g.setRotationFromMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(face), up, face))
+    put(parent, 'contacts', label, g, x, y, z)
+  }
+  /** Plaque du kit de roues, percée comme sur son plan : 127 × 88 × 3 mm, coins arrondis, 12 trous de 7,1, 51 trous de 5,1, 8 fentes. */
+  const kitPlate = () => {
+    const [w, h, r] = [PEN_PLATE.width / 2, PEN_PLATE.height / 2, 3]
+    const shape = new THREE.Shape()
+    for (const [x, y, a] of [[w - r, h - r, 0], [r - w, h - r, 1], [r - w, r - h, 2], [w - r, r - h, 3]]) shape.absarc(x, y, r, (a * Math.PI) / 2, ((a + 1) * Math.PI) / 2, false)
+    const round = (x: number, y: number, d: number) => shape.holes.push(new THREE.Path().absarc(x, y, d / 2, 0, 2 * Math.PI, true))
+    const slot = (x: number, y: number, length: number, d: number) => {
+      const k = (length - d) / 2
+      shape.holes.push(new THREE.Path().absarc(x + k, y, d / 2, Math.PI / 2, -Math.PI / 2, true).absarc(x - k, y, d / 2, -Math.PI / 2, Math.PI / 2, true) as THREE.Path)
+    }
+    const far = [19.85, 29.85, 39.85, 49.85]
+    for (const y of [-30.32, 0, 30.32]) for (const x of far) {
+      round(-x, y, 7.1)
+      round(x, y, 5.1)
+    }
+    for (const x of [-9.69, 0, 9.69]) round(x, 0, 5.1)
+    for (const s of [-1, 1]) {
+      for (const x of [...far.map((v) => -v), -9.69, 0, 9.69, ...far]) round(x, s * 20.32, 5.1)
+      for (const x of [-29.85, -19.85, 0, 19.85, 29.85]) round(x, s * 10, 5.1)
+      for (const x of [-14.82, 14.82]) round(x, s * 14.82, 5.1)
+      slot(0, s * 30.32, 25.4, 5)
+      for (const x of [-20, 0, 20]) slot(x, s * 38, 9.6, 3)
+    }
+    return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 3, bevelEnabled: false, curveSegments: 12 }).translate(0, 0, -1.5), MAT.black)
+  }
   /** Module de la CAO, tourné vers soi. */
   const module = (name: string, [x, y, z]: readonly [number, number, number]) => outward(take(name, [x, y, z]))
   const motor = () => module('moteur-gauche', CAD.motor)
@@ -260,7 +359,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
    * Vis M5 : `at`, sous la tête ; `out`, d'où sort la tête (repère three.js) ; `through`, ce qu'elle traverse, rondelle comprise.
    * `nut` : écrou en T dans la rainure (`flat` : rainure couchée), écrou freiné derrière la pièce, ou filet taillé dans le bout du rail.
    */
-  const bolt = (parent: THREE.Object3D, [x, y, z]: number[], out: [number, number, number], length: number, through: number, nut: 'T' | 'freiné' | 'taraudé', { washer = false, sunk = false, flat = false } = {}) => {
+  const bolt = (parent: THREE.Object3D, [x, y, z]: number[], out: [number, number, number], length: number, through: number, nut: 'T' | 'freiné' | 'taraudé', { washer = false, sunk = false, flat = false, id = 'fixations' } = {}) => {
     const g = new THREE.Group()
     const add = (o: THREE.Mesh, at: number) => {
       o.position.z = at
@@ -269,12 +368,15 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const under = washer ? 1.2 : 0
     if (washer) add(rod(7.5, 1.2, MAT.steel), 0.6)
     if (sunk) add(rod(4.6, 0.2, MAT.black), 0)
-    else add(rod(4.75, 2.75, MAT.black), under + 1.375)
+    else {
+      add(new THREE.Mesh(new THREE.CylinderGeometry(2.9, 4.75, 2.75, 24).rotateX(Math.PI / 2), length === 8 ? MAT.black : MAT.steel), under + 1.375)
+      add(new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.2, 6).rotateX(Math.PI / 2), MAT.black), under + 2.75)
+    }
     add(rod(2.5, length, MAT.steel), under - length / 2)
     if (nut === 'T') add(flat ? box(14, 8, 3, MAT.steel) : box(8, 14, 3, MAT.steel), under - through - 3.3)
     else if (nut === 'freiné') add(new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 5, 6).rotateX(Math.PI / 2), MAT.steel), under - through - 2.5)
     g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...out))
-    put(parent, 'fixations', '', g, x, y, z)
+    put(parent, id, '', g, x, y, z)
   }
   /** Équerre 20 × 20 × 17 mm contre un côté du montant : `side`, sa droite ou sa gauche ; angle à la hauteur `z`, elle s'étend vers `depth` ; vissée au montant par son écrou en T. */
   const bracket = (side: 1 | -1, y: number, z: number, depth: 1 | -1) => {
@@ -339,7 +441,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     for (const length of list) {
       const holes = wallHoles(length)
       unit(id, `Barre de ${nb(length)} mm`, () => {
-        put(group, id, '', new THREE.Mesh(bar(length).applyMatrix4(flat), MAT.alu), x, y, between(Z.rail))
+        put(group, id, '', new THREE.Mesh(bar(length).applyMatrix4(flat), [MAT.alu, MAT.bar]), x, y, between(Z.rail))
         for (const { at, row } of holes) put(group, id, '', rod(HOLE.through / 2, 0.2, MAT.black), x + at, y - row * 10, Z.rail[1] - HOLE.floor)
       })
       for (const { at, row } of holes)
@@ -357,7 +459,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const middle = inner + (side * SIDE.width) / 2
     let from = l.mast.y
     for (const length of cut.left) {
-      put(group, 'cotes', side < 0 ? 'Côté gauche' : 'Côté droit', new THREE.Mesh(bar(length).applyMatrix4(upright), MAT.alu), middle, from, between(Z.rail))
+      put(group, 'cotes', side < 0 ? 'Côté gauche' : 'Côté droit', new THREE.Mesh(bar(length).applyMatrix4(upright), [MAT.alu, MAT.bar]), middle, from, between(Z.rail))
       from += length
     }
     for (const at of jointsOf(cut.left)) for (const s of [-1, 1]) put(group, 'raccords', 'Raccord', joiner(true), middle + s * 10, l.mast.y + at, Z.rail[1] - 2.85)
@@ -369,7 +471,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   }
   let down = l.mast.y
   for (const length of cut.mast) {
-    put(carriage, 'montant', `Barre de ${nb(length)} mm`, new THREE.Mesh(bar(length).applyMatrix4(upright), MAT.alu), 0, down, between(Z.mast))
+    put(carriage, 'montant', `Barre de ${nb(length)} mm`, new THREE.Mesh(bar(length).applyMatrix4(upright), [MAT.alu, MAT.bar]), 0, down, between(Z.mast))
     down += length
   }
   for (const at of jointsOf(cut.mast)) {
@@ -380,16 +482,27 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     for (const s of [-1, 1]) put(carriage, 'raccords', 'Raccord', joiner(true), s * 10, l.mast.y + at, Z.mast[1] - 2.85)
   }
 
-  const wheels = (parent: THREE.Object3D, id: string, places: [number, number][], y: number, z: number, front: number, screw: number) => {
+  /** `back` : dos de la plaque ; `cam` : roues sur excentrique, qui se règlent en tournant l'écrou de 6 pans. */
+  const wheels = (parent: THREE.Object3D, id: string, places: readonly (readonly [number, number])[], y: number, z: number, [back, front]: readonly [number, number], cam: (x: number, y: number) => boolean) => {
     const geo = wheelGeometry()
+    const race = new THREE.LatheGeometry([[2.5, -5], [4.2, -5], [4.2, -4.6], [6.6, -4.6], [6.6, -5], [8, -5], [8, 5], [6.6, 5], [6.6, 4.6], [4.2, 4.6], [4.2, 5], [2.5, 5]].map(([r, h]) => new THREE.Vector2(r, h)), 28).rotateX(Math.PI / 2)
+    const from = z + WHEEL.width / 2
     for (const [wx, wy] of places)
-      unit(id, 'Roue', () => {
+      unit(id, cam(wx, wy) ? 'Roue sur excentrique' : 'Roue', () => {
         put(parent, id, '', new THREE.Mesh(geo, MAT.wheel), wx, y + wy, z)
-        put(parent, id, '', rod(5, 10.4, MAT.steel), wx, y + wy, z)
+        put(parent, id, '', new THREE.Mesh(race, MAT.steel), wx, y + wy, z)
         // tête côté mur
         put(parent, id, '', rod(4.7, 2.7, MAT.steel), wx, y + wy, z - 6.45)
-        put(parent, id, '', rod(2.5, screw, MAT.steel), wx, y + wy, z - 5.1 + screw / 2)
-        put(parent, id, '', rod(4.4, 5, MAT.steel), wx, y + wy, front + 2.5)
+        put(parent, id, '', rod(2.5, 40, MAT.steel), wx, y + wy, z - 5.1 + 20)
+        put(parent, id, '', new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 5, 6).rotateX(Math.PI / 2), MAT.steel), wx, y + wy, front + 2.5)
+        // entretoise en alu, puis l'excentrique ou la rondelle épaisse du kit, contre la plaque
+        const kit = back - 6.35
+        put(parent, id, '', rod(3.6, 1, MAT.steel), wx, y + wy, from + 0.5)
+        put(parent, id, '', rod(5, kit - from - 1, MAT.alu), wx, y + wy, (kit + from + 1) / 2)
+        if (cam(wx, wy)) {
+          put(parent, id, '', new THREE.Mesh(new THREE.CylinderGeometry(5.77, 5.77, 6.35, 6).rotateX(Math.PI / 2), MAT.steel), wx, y + wy, back - 3.175)
+          put(parent, id, '', rod(3.5, 2.5, MAT.steel), wx, y + wy, back + 1.25)
+        } else put(parent, id, '', rod(5, 6.35, MAT.steel), wx, y + wy, back - 3.175)
       })
   }
 
@@ -400,10 +513,21 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   for (const [id, motorId, y] of [['chariot-haut', 'moteur-haut', l.rail.top], ['chariot-bas', 'moteur-bas', l.rail.bottom]] as const) {
     // crans du bras du fil tendu, et en haut ceux du bras de la pièce ronde
     const wire = id === 'chariot-haut' ? LEAD.top : LEAD.bottom
-    const mortises = [[-75, wire - 4.5, -67, wire + 4.5], ...(id === 'chariot-haut' ? [[-15, -7], [7, 15]].map(([a, b]) => [SHEAVE.x - 3, SHEAVE.y - y + a, SHEAVE.x + 3, SHEAVE.y - y + b]) : [])]
-    put(carriage, id, 'Plaque', plank(CARRIAGE.width, CARRIAGE.height, 6, [[MOTOR.x, 0, PULLEY.hubRadius + 1.5]], mortises), 0, y, between(Z.plateX))
-    wheels(carriage, id, [[-55, -30], [55, -30], [-55, 30], [55, 30]], y, between(Z.rail), Z.plateX[1], 40)
-    put(carriage, id, 'Cale du moteur', plank(MOTOR.size, MOTOR.size, MOTOR.front - Z.plateX[1], [[0, 0, 11.2]]), MOTOR.x, y, (MOTOR.front + Z.plateX[1]) / 2)
+    /** Contact : sous l'axe du rail en haut, au-dessus en bas. */
+    const side = id === 'chariot-haut' ? 1 : -1
+    const mortises = [[-75, wire - 4.5, -67, wire + 4.5], [CONTACT.x, side * CONTACT_Y - 6, CONTACT.x + 6, side * CONTACT_Y + 6], ...(id === 'chariot-haut' ? [[-15, -7], [7, 15]].map(([a, b]) => [SHEAVE.x - 3, SHEAVE.y - y + a, SHEAVE.x + 3, SHEAVE.y - y + b]) : [])]
+    const places = [[-55, -30], [55, -30], [-55, 30], [55, 30]] as const
+    // goujons : quatre pour les deux couches de la plaque, deux qui traversent aussi la cale, pour centrer le moteur
+    const pins = [[-46, -37], [-46, 37], [70, -37], [70, 37]]
+    const deep = [-16.5, 16.5]
+    const box3 = ([x, py]: number[]) => [x - 1.5, py - 1.5, x + 1.5, py + 1.5]
+    put(carriage, id, 'Plaque', plank(CARRIAGE.width, CARRIAGE.height, 6, [[MOTOR.x, 0, PULLEY.hubRadius + 1.5], ...places.map(([x, py]): [number, number, number] => [x, py, py > 0 ? 3.55 : 2.55])], [...mortises, ...pins.map(box3), ...deep.map((d) => box3([MOTOR.x + d, 0]))]), 0, y, between(Z.plateX))
+    wheels(carriage, id, places, y, between(Z.rail), Z.plateX, (_, py) => py > 0)
+    put(carriage, id, 'Cale du moteur', plank(MOTOR.size, MOTOR.size, MOTOR.front - Z.plateX[1], [[0, 0, 11.2]], deep.map((d) => box3([d, 0]))), MOTOR.x, y, (MOTOR.front + Z.plateX[1]) / 2)
+    unit(id, 'Goujons', () => {
+      for (const [x, py] of pins) dowel(carriage, id, x, y + py, Z.plateX[0], Z.plateX[1])
+      for (const d of deep) dowel(carriage, id, MOTOR.x + d, y, Z.plateX[0], MOTOR.front)
+    })
     // celui du haut a sa prise vers le plafond : son câble arrive de là
     put(carriage, motorId, 'Moteur', new THREE.Group().add(motor()), MOTOR.x, y, MOTOR.front).rotation.z = motorId === 'moteur-haut' ? Math.PI : 0
     put(carriage, motorId, 'Poulie', gear(), MOTOR.x, y, between(Z.beltX))
@@ -419,10 +543,18 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       const mesh = put(group, 'courroies', 'Brin', new THREE.Mesh(geometry, RUBBER), side < 0 ? first : last, y + BELT_Y, between(Z.beltX))
       mesh.scale.x = -side
       strips.push({ side, geometry })
-      // à gauche, elle descend sous le rail : c'est la butée du contact
       // sur les deux rainures du rail : deux vis, elle ne peut pas pivoter
-      const [from, to] = [-17, side < 0 ? 28 : BELT_Y + 6]
-      put(group, 'courroies', side < 0 ? 'Attache et butée' : 'Attache', plank(16, to - from, 12), side < 0 ? first : last, y + (from + to) / 2, 26)
+      const x0 = side < 0 ? first : last
+      if (side > 0) put(group, 'courroies', 'Attache', plank(16, BELT_Y + 23, 12), x0, y + (BELT_Y - 11) / 2, 26)
+      else {
+        // à gauche elle s'élargit pour porter la butée, une plaque debout crantée dedans, loin des vis et de la courroie
+        const k = id === 'chariot-haut' ? 1 : -1
+        const outline = k > 0 ? [[-8, -17], [8, -17], [8, 22.5], [18.1, 22.5], [18.1, 44], [-8, 44]] : [[-8, -44], [18.1, -44], [18.1, -22.5], [8, -22.5], [8, BELT_Y + 6], [-8, BELT_Y + 6]]
+        const [a, b] = [CONTACT_Y - 6, CONTACT_Y + 6].map((v) => k * v)
+        put(group, 'courroies', 'Attache de la butée', cutOut(outline, 12, [[[9, a], [15, a], [15, b], [9, b]]]), x0, y, 26)
+        const c = k * CONTACT_Y
+        put(group, 'courroies', 'Butée', upright3([[20, c - 6], [32, c - 6], [32, c - 9.5], [48, c - 9.5], [48, c + 9.5], [32, c + 9.5], [32, c + 6], [20, c + 6]], 6), x0 + 12, y)
+      }
       unit('fixations', 'Vis d’une attache de courroie', () => {
         for (const row of [-10, 10]) bolt(group, [side < 0 ? first : last, y + row, 32], [0, 0, 1], 16, 12, 'T', { flat: true })
       })
@@ -430,17 +562,15 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     // le montant : quatre vis par l'arrière dans ses deux rainures, et une équerre de chaque côté
     unit('fixations', id === 'chariot-haut' ? 'Montant sur le chariot du haut' : 'Montant sur le chariot du bas', () => {
       for (const x of [-10, 10]) for (const d of [-30, 34]) bolt(carriage, [x, y + d, Z.plateX[0]], [0, 0, -1], 12, 7.2, 'T', { washer: true })
-      for (const [side, d] of [[-1, id === 'chariot-haut' ? -35 : 35], [1, -10]] as const) {
+      for (const [side, d] of [[-1, id === 'chariot-haut' ? -35 : 35], [1, id === 'chariot-haut' ? -30 : -10]] as const) {
         bracket(side, y + d, Z.plateX[1], 1)
         bolt(carriage, [side * 30, y + d, Z.plateX[1] + 3], [0, 0, 1], 16, 9, 'freiné')
       }
     })
-    // contact vissé sur le chariot ; sa lame touche la butée en bout de course
-    unit('contacts', id === 'chariot-haut' ? 'Contact du haut' : 'Contact du bas', () => {
-      put(carriage, 'contacts', '', box(20, 6, 10, MAT.black), -80, y + CONTACT_Y, 42)
-      put(carriage, 'contacts', '', box(9, 5, 0.6, MAT.steel), -94.3, y + CONTACT_Y, 38)
-      put(carriage, 'contacts', '', box(0.6, 5, 14, MAT.steel), -99.1, y + CONTACT_Y, 31)
-    })
+    // contact vissé sur une planche debout, crantée dans la plaque ; sa lame touche la butée en bout de course
+    const at = side * CONTACT_Y
+    put(carriage, 'contacts', id === 'chariot-haut' ? 'Support du contact du haut' : 'Support du contact du bas', upright3([[Z.plateX[0], at - 6], [Z.plateX[1], at - 6], [Z.plateX[1], at - 14], [46, at - 14], [46, at + 14], [Z.plateX[1], at + 14], [Z.plateX[1], at + 6], [Z.plateX[0], at + 6]], 6), CONTACT.x + 3, y)
+    contactBoard(carriage, id === 'chariot-haut' ? 'Contact du haut' : 'Contact du bas', [-1, 0, 0], CONTACT.x, y + at, CONTACT.z)
   }
 
   // ---- courroie du feutre, en boucle ----
@@ -518,7 +648,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   unit('coque', 'Paroi gauche', () => side(shell.left))
   unit('coque', 'Paroi droite', () => side(shell.right - 3))
   unit('coque', 'Appuis de la carte', () => {
-    for (const [x, y] of shell.feet) put(carriage, 'coque', '', plank(9, 9, shell.lift, [[0, 0, 1.6]]), BOARD_X + x, boardY + y, floor + shell.lift / 2)
+    for (const [x, y] of shell.feet) put(carriage, 'coque', '', plank(10, 10, shell.lift, [[0, 0, 1.6]]), BOARD_X + x, boardY + y, floor + shell.lift / 2)
   })
   // peignes : deux planches debout, percées d'une fente par câble, qui se retirent pour sortir la carte
   for (const [y, name] of [[shell.combs[0], 'Peigne du haut'], [shell.combs[1], 'Peigne du bas']] as const) {
@@ -558,26 +688,44 @@ export const createMachine = (l: Layout, take: TakeModule) => {
 
   // ---- chariot du feutre ----
   const front = Z.platePen[1]
-  put(pen, 'chariot-feutre', 'Plaque', box(PEN_PLATE.width, PEN_PLATE.height, 3, MAT.black), 0, 0, between(Z.platePen))
-  wheels(pen, 'chariot-feutre', [[-30, -30], [30, -30], [-30, 30], [30, 30]], 0, between(Z.mast), front, 40)
+  put(pen, 'chariot-feutre', 'Plaque', kitPlate(), 0, 0, between(Z.platePen))
+  wheels(pen, 'chariot-feutre', PEN_WHEELS, 0, between(Z.mast), Z.platePen, (x) => x < 0)
   put(pen, 'chariot-feutre', 'Pince de courroie', plank(14, 26, 9), 8, 0, 67.5)
   // deux planches guident le feutre ; celle de derrière est vissée sur la plaque, celle de devant s'arrête avant le pignon
   const hole = (from: number): [number, number, number][] => [[HOLDER.x - from, 0, PEN.tube + 0.2]]
   const springHoles = (from: number, r: number) => [-1, 1].map((s): [number, number, number] => [HOLDER.x - from, s * COLLAR.spring, r])
-  put(pen, 'chariot-feutre', 'Planche arrière', plank(57, 88, 3, [...hole(63.5), ...springHoles(63.5, 2), [HOLDER.x - PINION.x - 63.5, 0, PINION.hole]]), 63.5, 0, front + 1.5)
+  put(pen, 'chariot-feutre', 'Planche arrière', plank(57, 88, 3, [...hole(63.5), ...springHoles(63.5, 2)], CRADLE.dowels.map(([x, y]) => [x - 65, y - 1.5, x - 62, y + 1.5])), 63.5, 0, front + 1.5)
   put(pen, 'chariot-feutre', 'Planche avant', plank(31, 60, 3, [...hole(HOLDER.x), ...springHoles(HOLDER.x, 3)].map(([x, y, r]): [number, number, number] => [x, y + 5, r])), HOLDER.x, -5, GUIDE + 1.5)
   // trois entretoises en triangle autour du feutre ; celle du haut passe à droite du servo
   for (const [x, y] of [[0, -29], [-9, 18], [9, 18]]) put(pen, 'chariot-feutre', 'Entretoise', rod(3, GUIDE - front - 3, MAT.steel), HOLDER.x + x, y, (GUIDE + front + 3) / 2)
-  /** Contour en [x, z], de 6 mm d'épaisseur : l'axe z est celui du feutre. */
-  const flank = (outline: [number, number][]) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, z))), { depth: 6, bevelEnabled: false }).translate(0, 0, -3).rotateX(Math.PI / 2), [wood.face, wood.edge])
-  /** Une dent tombe pile dans un creux de la crémaillère quand le feutre est posé. */
-  const pinion = () => flank(pinionOutline(meshPhase(SLIDE.gap, HOLDER.z - SLIDE.from)))
-  /** Crémaillère debout, crantée dans la patte de deux anneaux ; dents vers l'extérieur, le long de l'axe du feutre. */
-  const rack = () => flank(rackOutline(SLIDE.gap, PEN.tube + 0.4, PINION.x - GEAR.radius))
+  /** Contour en [x, z], de largeur donnée : l'axe z est celui du feutre. */
+  const flank = (outline: [number, number][], width: number, bore = 0) => {
+    const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, z)))
+    if (bore) shape.holes = [new THREE.Path().absarc(0, 0, bore, 0, 2 * Math.PI, true)]
+    return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -width / 2).rotateX(Math.PI / 2), MAT.brass)
+  }
+  /** Pignon en laiton : une dent tombe pile dans un creux de la crémaillère quand le feutre est posé. Son moyeu, avec sa vis de serrage, est du côté opposé au servo. */
+  const pinion = () => {
+    const g = new THREE.Group()
+    g.add(flank(pinionOutline(meshPhase(SLIDE.gap, HOLDER.z - SLIDE.from)), GEAR.width, GEAR.bore))
+    const hub = new THREE.Mesh(new THREE.LatheGeometry([[GEAR.bore, 0], [GEAR.hub, 0], [GEAR.hub, GEAR.hubLength], [GEAR.bore, GEAR.hubLength], [GEAR.bore, 0]].map(([r, h]) => new THREE.Vector2(r, h)), 32), MAT.brass)
+    hub.position.y = GEAR.width / 2
+    const grub = rod(1.4, 1.5, MAT.black)
+    grub.position.set(0, GEAR.width / 2 + GEAR.hubLength / 2, GEAR.hub - 0.6)
+    // le moyeu du palonnier du servo, limé à 6 mm, remplit l'alésage
+    const horn = new THREE.Mesh(new THREE.CylinderGeometry(GEAR.bore, GEAR.bore, GEAR.width + GEAR.hubLength - 1, 24), MAT.white)
+    horn.position.y = GEAR.hubLength / 2 - 0.5
+    g.add(hub, grub, horn)
+    return g
+  }
+  /** Crémaillère en laiton, debout, collée dans la patte de deux anneaux ; dents vers l'extérieur, le long de l'axe du feutre. */
+  const rack = () => flank(rackOutline(SLIDE.gap, RACK_BACK, PINION.x - GEAR.radius), RACK.width)
   /** Anneaux collés autour du feutre, sur `d` mm. `tab` : patte percée où entre la crémaillère. */
   const rings = (d: number, tab = false) => {
-    const a = Math.asin(4.5 / PEN.tube)
-    const ring = tab ? new THREE.Shape().absarc(0, 0, PEN.tube, a, 2 * Math.PI - a, false).lineTo(14.5, -4.5).lineTo(14.5, -3).lineTo(PEN.tube + 0.4, -3).lineTo(PEN.tube + 0.4, 3).lineTo(14.5, 3).lineTo(14.5, 4.5) : new THREE.Shape().absarc(0, 0, PEN.tube, 0, 2 * Math.PI, false)
+    // la patte tient la crémaillère par son dos et ses flancs, sans atteindre les dents
+    const [half, slot, end] = [5.5, RACK.width / 2, RACK_BACK + 7.5]
+    const a = Math.asin(half / PEN.tube)
+    const ring = tab ? new THREE.Shape().absarc(0, 0, PEN.tube, a, 2 * Math.PI - a, false).lineTo(end, -half).lineTo(end, -slot).lineTo(RACK_BACK, -slot).lineTo(RACK_BACK, slot).lineTo(end, slot).lineTo(end, half) : new THREE.Shape().absarc(0, 0, PEN.tube, 0, 2 * Math.PI, false)
     ring.holes.push(new THREE.Path().absarc(0, 0, PEN.radius + 0.12, 0, 2 * Math.PI, true))
     return new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: d, bevelEnabled: false, curveSegments: 40 }), [wood.face, wood.edge])
   }
@@ -608,14 +756,19 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(mount, 'servo', 'Servo', module('servo', CAD.servo), CAD.servo[0], CAD.servo[2] - CAD.pen, HOLDER.z)
   /** Couche de bois à plat, de contour donné, percée aux vis de la bride. */
   const layer = (outline: readonly (readonly number[])[], z: number) => {
-    const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, -y)))
+    const points = outline.map(([x, y]) => new THREE.Vector2(x, -y))
+    const shape = new THREE.Shape(THREE.ShapeUtils.isClockWise(points) ? points.reverse() : points)
     shape.holes = CRADLE.screws.filter(([x, y]) => outline.some((p) => p[1] < y) && outline.some((p) => p[1] > y) && outline.some((p) => p[0] < x) && outline.some((p) => p[0] > x)).map(([x, y]) => new THREE.Path().absarc(x, -y, 1.6, 0, 2 * Math.PI, true))
-    const m = put(pen, 'chariot-feutre', '', new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 2.9, bevelEnabled: false, curveSegments: 20 }), [wood.face, wood.edge]), 0, 0, z)
+    if (outline.some((p) => p[1] < -43)) shape.holes.push(...CRADLE.dowels.map(([x, y]) => new THREE.Path(square(x, y).map(([u, v]) => new THREE.Vector2(u, -v)))))
+    const m = put(pen, 'chariot-feutre', '', new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 3, bevelEnabled: false, curveSegments: 20 }), [wood.face, wood.edge]), 0, 0, z)
     m.userData.outline = outline
   }
   unit('chariot-feutre', 'Berceau du servo', () => {
     for (const i of [0, 1]) layer(CRADLE.base, CRADLE.from + 3 * i)
     CRADLE.pocket.forEach((pieces, i) => pieces.forEach((o) => layer(o, CRADLE.from + 6 + 3 * i)))
+  })
+  unit('chariot-feutre', 'Goujons du berceau', () => {
+    for (const [x, y] of CRADLE.dowels) dowel(pen, 'chariot-feutre', x, y, front, CRADLE.from + 12)
   })
   // la bride appuie sur le servo ; ses têtes de vis sont noyées, la planche avant passe juste devant
   const strapZ = HOLDER.z + 6.2
@@ -629,37 +782,41 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   })
   unit('ressorts', 'Bague', () => {
     const outline = new THREE.Shape([[-14, -7], [-6, -13], [-5, -21], [5, -21], [6, -13], [12, -7], [12, 7], [6, 13], [5, 21], [-5, 21], [-6, 13], [-14, 7]].map(([x, y]) => new THREE.Vector2(x, y)))
-    outline.holes = [new THREE.Path().absarc(0, 0, PEN.radius + 0.12, 0, 2 * Math.PI, true), ...[-1, 1].map((s) => new THREE.Path().absarc(0, s * COLLAR.spring, 2, 0, 2 * Math.PI, true))]
+    outline.holes = [new THREE.Path().absarc(0, 0, PEN.radius + 0.12, 0, 2 * Math.PI, true), ...[-1, 1].map((s) => new THREE.Path().absarc(0, s * COLLAR.spring, 2.6, 0, 2 * Math.PI, true)), ...[-6.5, 6.5].map((y) => new THREE.Path(square(-10.5, y).map(([u, v]) => new THREE.Vector2(u, v))))]
     // trois couches de 3 mm : l'écrou est pris dans celle du milieu
-    for (let i = 0; i < 3; i++) put(float, 'ressorts', '', new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 2.98, bevelEnabled: false, curveSegments: 40 }), [wood.face, wood.edge]), 0, 0, COLLAR.from + 3 * i)
+    for (let i = 0; i < 3; i++) put(float, 'ressorts', '', new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 3, bevelEnabled: false, curveSegments: 40 }), [wood.face, wood.edge]), 0, 0, COLLAR.from + 3 * i)
     const z = COLLAR.from + COLLAR.depth / 2
     put(float, 'ressorts', '', rod(1.5, 12, MAT.steel), -14.4, 0, z).rotation.y = Math.PI / 2
-    put(float, 'ressorts', '', rod(5.5, 7, MAT.black), -20.5, 0, z).rotation.y = Math.PI / 2
+    // vis à main : tête cannelée de 13 mm
+    const knob = new THREE.Shape(Array.from({ length: 72 }, (_, i) => {
+      const [r, t] = [i % 4 < 2 ? 6.5 : 6, (i / 36) * Math.PI]
+      return new THREE.Vector2(r * Math.cos(t), r * Math.sin(t))
+    }))
+    put(float, 'ressorts', '', new THREE.Mesh(new THREE.ExtrudeGeometry(knob, { depth: 7, bevelEnabled: false }).rotateY(-Math.PI / 2), MAT.black), -17, 0, z)
+    for (const y of [-6.5, 6.5]) dowel(float, 'ressorts', -10.5, y, COLLAR.from, COLLAR.from + COLLAR.depth)
   })
   /** Ressort de traction, de la planche arrière à la bague : 1 mm de long, étiré ensuite. */
-  const coil = new THREE.TubeGeometry(new Helix(), TURNS * 14, 0.35, 6)
-  /** Longueur de l'enroulement et des deux crochets, feutre posé. */
-  const [WOUND, HOOK] = [21, 6]
+  const coil = new THREE.TubeGeometry(new Helix(), TURNS * 14, 0.28, 6)
+  /** Diamètre d'une boucle du ressort, et de quoi va la goupille arrière au ressort : une boucle de cordelette, qui règle la force. */
+  const LOOP = 3.2
+  const WOUND = SPRING.posed - 2 * LOOP
+  const [rearPin, frontPin] = [front - 0.7, COLLAR.from + COLLAR.depth + 0.7]
+  const hook = frontPin - SPRING.posed
   const springs = [-1, 1].map((s) => {
     const y = s * COLLAR.spring
-    let tail!: THREE.Mesh, body!: THREE.Mesh
+    const loop = () => new THREE.Mesh(new THREE.TorusGeometry(LOOP / 2, 0.25, 8, 20).rotateY(Math.PI / 2), MAT.black)
+    let body!: THREE.Mesh
     unit('ressorts', s < 0 ? 'Ressort du haut' : 'Ressort du bas', () => {
-      // crochets droits, retenus par une goupille derrière la planche et devant la bague
-      put(pen, 'ressorts', '', rod(0.7, 9, MAT.steel), HOLDER.x, y, front - 0.7).rotation.y = Math.PI / 2
-      put(float, 'ressorts', '', rod(0.7, 9, MAT.steel), 0, y, COLLAR.from + COLLAR.depth + 0.7).rotation.y = Math.PI / 2
-      put(pen, 'ressorts', '', rod(0.35, HOOK + 3.7, MAT.steel), HOLDER.x, y, front - 0.7 + (HOOK + 3.7) / 2)
-      body = put(pen, 'ressorts', '', new THREE.Mesh(coil, MAT.steel), HOLDER.x, y, front + 3 + HOOK)
-      tail = put(float, 'ressorts', '', rod(0.35, 1, MAT.steel), 0, y, 0)
+      // retenus par une goupille derrière la plaque et une devant la bague
+      put(pen, 'ressorts', '', rod(0.7, 9, MAT.steel), HOLDER.x, y, rearPin).rotation.y = Math.PI / 2
+      put(float, 'ressorts', '', rod(0.7, 9, MAT.steel), 0, y, frontPin).rotation.y = Math.PI / 2
+      put(pen, 'ressorts', '', rod(0.8, hook + 1 - rearPin, MAT.cord), HOLDER.x, y, (hook + 1 + rearPin) / 2)
+      put(pen, 'ressorts', '', loop(), HOLDER.x, y, hook + LOOP / 2)
+      body = put(pen, 'ressorts', '', new THREE.Mesh(coil, MAT.black), HOLDER.x, y, hook + LOOP)
+      put(float, 'ressorts', '', loop(), 0, y, frontPin - LOOP / 2)
     })
-    return { body, tail }
+    return { body }
   })
-  // l'enroulement prend tout l'allongement ; le crochet d'avant suit la bague
-  const wound = front + 3 + HOOK
-  for (const { tail } of springs) {
-    const end = COLLAR.from + COLLAR.depth + 0.7
-    tail.scale.z = end - wound - WOUND
-    tail.position.z = (end + wound + WOUND) / 2
-  }
   // retenues une fois pour toutes : la mise en orange change la matière des pièces
   const inks: THREE.MeshStandardMaterial[] = []
   felt.traverse((o) => {
@@ -670,12 +827,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const paint = (color: string) => inks.forEach((m) => m.color.set(color))
 
   // ---- contrepoids ----
-  /** Anneau, à plat face à soi. */
-  const ring = () => new THREE.Mesh(new THREE.TorusGeometry(3.6, 1.1, 10, 28), MAT.steel)
   unit('contrepoids', 'Poids', () => {
     put(weight, 'contrepoids', '', new THREE.Mesh(new THREE.CylinderGeometry(WEIGHT.radius, WEIGHT.radius, WEIGHT.length, 40), MAT.steel), 0, WEIGHT.length / 2, 0)
-    put(weight, 'contrepoids', '', new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 6, 16), MAT.steel), 0, -3, 0)
-    put(weight, 'contrepoids', '', ring(), 0, -9, 0)
+    eyeBolt(weight, 'contrepoids', 0, -EYE.neck, 0, 0)
   })
   /** Planche à plat : contour et trous en [x, z], autour du milieu du contrepoids ; `d` : épaisseur, en hauteur. */
   const shelf = (outline: number[][], holes: [number, number, number][], d: number) => {
@@ -684,7 +838,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 32 }).translate(0, 0, -d / 2).rotateX(Math.PI / 2), [wood.face, wood.edge])
   }
   const [left, right] = [WEIGHT.x - 15, WEIGHT.x + 15]
-  for (const y of [14, WEIGHT.length - 14]) put(weight, 'contrepoids', 'Planchette de guidage', shelf([[left, 56], [right, 56], [right, 97], [left, 97]], [[WEIGHT.x, WEIGHT.z, WEIGHT.radius + 0.1], [WEIGHT.x, LEAD.z, 1.4]], 6), 0, y, 0)
+  for (const y of [14, 40]) put(weight, 'contrepoids', 'Planchette de guidage', shelf([[left, 57], [right, 57], [right, 102], [left, 102]], [[WEIGHT.x, WEIGHT.z, WEIGHT.radius + 0.1], [WEIGHT.x, LEAD.z, 1.4]], 6), 0, y, 0)
   const [high, low] = [l.rail.top + LEAD.top, l.rail.bottom + LEAD.bottom]
   for (const y of [high, low]) put(carriage, 'contrepoids', 'Bras du fil tendu', shelf([[-78, 37], [-75, 37], [-75, 31], [-67, 31], [-67, 37], [-64, 37], [-64, 48], [-82, 68], [-94, 68], [-94, 56]], [[WEIGHT.x, LEAD.z, 1.1]], 9), WEIGHT.x, y, WEIGHT.z)
   unit('contrepoids', 'Fil tendu et ses nœuds', () => {
@@ -698,7 +852,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   for (const [r, z] of [[SHEAVE.flange, -3], [SHEAVE.radius, 0], [SHEAVE.flange, 3]]) {
     const disc = new THREE.Shape().absarc(0, 0, r, 0, 2 * Math.PI, false)
     disc.holes = [new THREE.Path([[-3, -9], [-3, 9], [3, 9], [3, -9]].map(([x, y]) => new THREE.Vector2(x, y)))]
-    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(disc, { depth: 2.98, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -1.49), [wood.face, wood.edge])
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(disc, { depth: 3, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -1.5), [wood.face, wood.edge])
     m.position.z = z
     sheave.add(m)
   }
@@ -710,10 +864,14 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     put(carriage, 'renvoi', '', upright3([[root0, -18], [behind, -14], [behind, -9], [tip, -9], [tip, 9], [behind, 9], [behind, 14], [root0, 18], [root0, 15], [back, 15], [back, 7], [root0, 7], [root0, -7], [back, -7], [back, -15], [root0, -15]], 6), SHEAVE.x, SHEAVE.y)
     put(carriage, 'renvoi', '', shelf([[-78, root0], [-64.5, root0], [-64.5, behind], [-78, behind]], [], 6), WEIGHT.x, SHEAVE.y, WEIGHT.z)
   })
-  // anneau vissé dans la plaque du feutre, au droit du brin
-  unit('renvoi', 'Anneau du chariot', () => {
-    put(pen, 'renvoi', '', rod(2, WEIGHT.z - Z.platePen[1] - 3, MAT.steel), SHEAVE.x + SHEAVE.radius, -CORD_EYE, (WEIGHT.z + Z.platePen[1] - 3) / 2)
-    put(pen, 'renvoi', '', ring(), SHEAVE.x + SHEAVE.radius, -CORD_EYE, WEIGHT.z).rotation.y = Math.PI / 2
+  // équerre dans un trou de la plaque du commerce ; l'anneau se règle en hauteur entre deux écrous, pile sous le brin
+  unit('renvoi', 'Équerre et anneau du chariot', () => {
+    const [x, hole] = [-49.85, -20.32]
+    const corner = hole + 11.5
+    angle(pen, 'renvoi', [0, 0, 1], [0, 1, 0], x, corner, Z.platePen[1])
+    bolt(pen, [x, hole, Z.platePen[1] + 3], [0, 0, 1], 12, 6, 'freiné', { id: 'renvoi' })
+    eyeBolt(pen, 'renvoi', x, -CORD_EYE, WEIGHT.z, EYE.thread)
+    for (const y of [corner - 5, corner + 2]) put(pen, 'renvoi', '', new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 4, 6), MAT.steel), x, y, WEIGHT.z)
   })
   // cordelette : demi-tour dans la gorge, deux brins droits, un nœud à chaque bout
   const CORD = 1
@@ -724,7 +882,15 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   current = null
 
   // ---- contact du haut, prise et câbles ----
-  put(carriage, 'contacts', 'Contact du feutre', box(20, 10, 29, MAT.black), 34, l.travel.y - PEN_PLATE.height / 2 - 14, 51.5)
+  // sous une planchette, tenue par une équerre au côté droit du montant ; le haut de la plaque du feutre vient pousser sa lame
+  const penContact = l.travel.y - PEN_PLATE.height / 2 - SWITCH.high - 3
+  unit('contacts', 'Support du contact du feutre', () => {
+    put(carriage, 'contacts', '', shelf([[22, 39], [56, 39], [56, 84], [22, 84]], [], 6), WEIGHT.x, penContact - 3, WEIGHT.z)
+    angle(carriage, 'contacts', [1, 0, 0], [0, 1, 0], 20, penContact - 6, between(Z.mast))
+    bolt(carriage, [23, penContact - 17.5, between(Z.mast)], [1, 0, 0], 8, 3, 'T')
+    bolt(carriage, [31.5, penContact - 9, between(Z.mast)], [0, 1, 0], 20, 11.4, 'freiné', { washer: true })
+  })
+  contactBoard(carriage, 'Contact du feutre', [0, -1, 0], 41.2, penContact, 73.5)
   const [plugX, plugY] = [l.wall.width + OUTLET.x, l.wall.height - OUTLET.height]
   put(group, 'cables', 'Prise de courant', box(80, 80, 8, MAT.white), plugX, plugY, 4)
   put(group, 'cables', 'Chargeur', box(34, 34, 40, MAT.black), plugX, plugY, 28)
@@ -809,18 +975,20 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   })
   unit('cables', 'Câble du contact du haut → prise X', () => {
     const [from, y] = [contactPlug('X'), l.rail.top + CONTACT_Y]
-    strands(carriage, PAIR, [[-76, y, 47], [-84, y, 47]], [-80, y, 56], [0, 0, 3])
-    sheath(carriage, 'contact du haut', 1.2, [from, ...straight(from, 73, RUN + 10), [19, boardY + 73, RUN + 10], [19, boardY + 73, Z1], [19, 31, Z1], [19, 31, 73], [-58, 31, 73], [-58, y, 73], [-80, y, 73], [-80, y, 56]])
+    const x = CONTACT.x - 4.5
+    strands(carriage, PAIR, [[x, y - 2.5, 55], [x, y + 2.5, 55]], [x, y, 63], [0, 0, 3])
+    sheath(carriage, 'contact du haut', 1.2, [from, ...straight(from, 73, RUN + 10), [19, boardY + 73, RUN + 10], [19, boardY + 73, Z1], [19, 31, Z1], [19, 31, 73], [-58, 31, 73], [-58, 85, 73], [-66.5, 85, 73], [-66.5, 95, 69], [-66.5, y, 69], [x, y, 69], [x, y, 63]])
   })
   unit('cables', 'Câble du contact du bas → prise Z', () => {
-    const [from, y] = [contactPlug('Z'), l.rail.bottom + CONTACT_Y]
-    strands(carriage, PAIR, [[-76, y, 47], [-84, y, 47]], [-80, y, 56], [0, 0, 3])
-    sheath(carriage, 'contact du bas', 1.2, [from, ...straight(from, 80, RUN + 10), [-90, boardY + 80, RUN + 10], [-90, boardY + 80, 73], [-90, y, 73], [-80, y, 73], [-80, y, 56]])
+    const [from, y] = [contactPlug('Z'), l.rail.bottom - CONTACT_Y]
+    const x = CONTACT.x - 4.5
+    strands(carriage, PAIR, [[x, y - 2.5, 55], [x, y + 2.5, 55]], [x, y, 63], [0, 0, 3])
+    sheath(carriage, 'contact du bas', 1.2, [from, ...straight(from, 80, RUN + 10), [-66.5, boardY + 80, RUN + 10], [-66.5, boardY + 80, 69], [-66.5, y, 69], [x, y, 69], [x, y, 63]])
   })
   unit('cables', 'Câble du contact du feutre → prise Y', () => {
-    const [from, y] = [contactPlug('Y'), l.travel.y - PEN_PLATE.height / 2 - 14]
-    strands(carriage, PAIR, [[31, y, 66], [37, y, 66]], [41.2, y - 6, 71], [0, 0, 2])
-    sheath(carriage, 'contact du feutre', 1.2, [from, ...straight(from, 45, RUN + 18), [41.2, boardY + 45, RUN + 18], [41.2, boardY + 45, 134], [41.2, 31, 134], [41.2, 31, 71], [41.2, y - 6, 71]])
+    const [from, y] = [contactPlug('Y'), penContact + 4.5]
+    strands(carriage, PAIR, [[38.7, y, 87], [43.7, y, 87]], [41.2, y, 95], [0, 0, 3])
+    sheath(carriage, 'contact du feutre', 1.2, [from, ...straight(from, 45, RUN + 18), [41.2, boardY + 45, RUN + 18], [41.2, boardY + 45, 134], [41.2, 31, 134], [41.2, 31, 103], [41.2, y, 103], [41.2, y, 95]])
   })
   // le servo : montée tendue, boucle qui pend, puis le tour du feutre jusqu'au servo
   current = newUnit('cables', 'Câble du servo → TTL S et Probe')
@@ -851,7 +1019,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     wheel.rotation.y = pinionTurn(lift)
     const top = weightTop(l, y)
     weight.position.set(WEIGHT.x, -top, WEIGHT.z)
-    ;[y - CORD_EYE - 3, top - 12].forEach((end, i) => {
+    ;[y - CORD_EYE - 6, top - EYE.neck - 6].forEach((end, i) => {
       cord[i].scale.y = end - SHEAVE.y
       cord[i].position.y = -(end + SHEAVE.y) / 2
       knots[i].position.y = -(end - 5)
