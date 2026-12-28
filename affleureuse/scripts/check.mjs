@@ -12,6 +12,7 @@ const { PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BLOCK, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
 const { buildCycle, poseAt } = await import('../src/calc/cycle.ts')
+const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
 const { layOut } = await import('../src/calc/sheets.ts')
 const { forces, SPEED, STEPS_PER_MM } = await import('../src/calc/forces.ts')
@@ -199,6 +200,10 @@ check('rails : trous au pas du commerce', (LIFT.rail.length - 2 * RAIL.end) % RA
 const f = forces()
 check('moteur : au moins 3 fois le poids à monter', f.push > 3 * f.weight, `${f.push.toFixed(0)} N pour ${f.weight.toFixed(0)}`)
 check('vis : retient le poids sans courant', f.leadAngle < f.slipAngle)
+
+// ---- râtelier ----
+check('râtelier : 12 fraises, au moins 3 mm entre deux', CUTTERS.length === 12 && CUTTERS.every((a, i) => CUTTERS.slice(i + 1).every((b) => Math.hypot(a.x - b.x, a.z - b.z) >= (a.diameter + b.diameter) / 2 + 3)))
+check('râtelier : hors du chemin du plateau et des bras', CUTTERS.every((c) => c.x - c.diameter / 2 > TABLE.half) && RACK.z[0] > -FENCE.min)
 
 // ---- réglages ----
 const s = (o) => solve({ job: 'feuillure', bit: 12, stick: STICK, height: 6.5, distance: 8, ...o })

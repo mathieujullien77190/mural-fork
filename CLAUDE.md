@@ -77,6 +77,7 @@ Les chemins de cette partie partent de `courroies/`.
 |---|---|
 | `src/calc/layout.ts` | **Source des cotes** : affleureuse, pièces du commerce, courses |
 | `src/calc/plates.ts` | **Source des planches** : contours et trous ; la 3D, les plans de découpe et les contrôles en sortent |
+| `src/calc/rack.ts` | Râtelier : les 12 fraises de l'utilisateur (coffret Tivoly), cotes du dos du coffret, queue estimée |
 | `src/calc/cables.ts` | Câbles : broches, fiches et trajets ; doit suivre `docs/cablage.md` (`npm run check`) |
 | `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans SVG à l'échelle 1 |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |

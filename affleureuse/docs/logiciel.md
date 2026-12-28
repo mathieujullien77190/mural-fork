@@ -57,6 +57,18 @@ FluidNC a des boutons à toi (macros) : gardes-y tes réglages les plus courants
 3. Change la fraise, enfonce sa queue d'au moins 20 mm, serre.
 4. Redescends, **puis** remets l'anneau, et refais le zéro de la hauteur.
 
+## Tes 12 fraises
+
+Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
+
+| Fraises | Sur cette table |
+|---|---|
+| Droites de 8, 10 et 16 mm ; à affleurer, queue d'aronde et en V de 12,7 mm ; à gorge de 15,8 mm | Passent dans l'anneau et dans l'ouverture de la butée |
+| Chanfrein de 30 mm | Passe dans l'anneau, **pas** dans l'ouverture de la butée : butée rangée, roulement contre la pièce |
+| Quart de rond de 31,8 ; à rainer de 32 ; doucines de 34,9 et 35 mm | **Ne passent pas** : il faut un second anneau, avec un trou de 40 mm |
+
+Avant chaque fraise large, lis la vitesse maximale écrite sur sa queue ou sa notice : l'affleureuse tourne **toujours à 32 000 tours par minute**. En dessous, ne l'utilise pas.
+
 ## Un écran sur la table, plus tard
 
 Il existe une molette à écran pour FluidNC, **FluidDial**, sur un M5Stack Dial. Je n'ai vérifié ni son branchement sur cette carte, ni son prix : commence avec le téléphone.

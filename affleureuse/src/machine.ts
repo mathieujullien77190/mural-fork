@@ -4,6 +4,7 @@ import { boardPrint, driver, material, outward, RoundedLine, woodMaterials } fro
 import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, COIL, JACK } from './calc/cables.ts'
 import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
+import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
 import { COLLAR_DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, PLATES, type Moving, type Plate } from './calc/plates.ts'
 
 export interface Part {
@@ -20,6 +21,8 @@ export const PARTS: Part[] = [
   { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches collées, 6 et 12 mm. Celle du dessus laisse un rebord où se pose l’anneau.' },
   { id: 'anneau', label: 'Anneau', group: 'Table', info: 'Se retire pour changer de fraise : trois vis. Refais-en avec un trou plus petit, juste plus grand que ta fraise : le bois est mieux tenu.' },
   { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en 12 mm. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
+  { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Sur le côté droit, sous le plateau : loin des copeaux, et hors du chemin de la butée. Douze trous de 6,5 mm, un par fraise du coffret.' },
+  { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 200 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
   { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids même sans courant. L’écrou à ressort supprime le jeu.' },
@@ -290,6 +293,21 @@ export const createMachine = (take: TakeModule) => {
     for (const k of [-1, 1]) add(box(r * 0.62, cut, Math.max(0.8, r * 0.22), M.steel), k * r * 0.68, stick - cut / 2, k * r * 0.12)
   }
   setBit(12, STICK)
+
+  // ---- fraises du coffret, dans leur râtelier ----
+  const paint = new THREE.MeshStandardMaterial({ color: 0x1f3fa8, roughness: 0.45 })
+  for (const c of CUTTERS) {
+    const o = new THREE.Group() // y = 0 : bas de la tête
+    const tip = Math.max(...c.profile.map(([, y]) => y))
+    const line = [[0, 0], ...c.profile, [0, tip]].map(([r, y]) => new THREE.Vector2(r, y))
+    at(o, new THREE.Mesh(new THREE.LatheGeometry(line, 40), paint), 0, 0, 0)
+    at(o, cyl(1, 3, SHANK, M.steel), 0, -SHANK / 2, 0)
+    if (c.bearing) {
+      at(o, cyl(1, 6.2, 5, M.brushed), 0, tip + 2.5, 0)
+      at(o, cyl(1, 2.5, 2, M.black, 6), 0, tip + 6, 0)
+    }
+    put(group, 'fraises', `Fraise : ${c.label}`, o, c.x, RACK.bottom + SHANK, c.z)
+  }
 
   // ---- contacts ----
   /** Contact : circuit à deux oreilles le long de x, prise vers -y, lame vers z. */
