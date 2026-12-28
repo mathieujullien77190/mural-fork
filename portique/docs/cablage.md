@@ -26,7 +26,7 @@ Poussé seulement par le haut, le montant traîne du bas et penche. Avec deux mo
 ## Le trajet des câbles
 
 - La carte est en bas, sur le montant : seul le câble d'alimentation traîne au sol.
-- La carte est dans une **coque** en bois. Le couvercle coulisse vers le bas et s'arrête avant les prises : tu débranches un câble sans l'ouvrir. Laisse ses trous et son dessous dégagés, les pilotes chauffent.
+- La carte est dans une **coque** en bois, ouverte devant. Deux **peignes** gardent les câbles droits et parallèles, une fente par câble : une secousse tire sur le peigne, pas sur la prise. Rien ne doit toucher les pilotes, ils chauffent.
 - **Tout passe devant**, rien derrière le montant ni les rails.
 - Les contacts des rails sont vissés **sur les chariots** : leurs fils suivent la machine. Chacun touche une butée au bout gauche de son rail.
 - Chaque contact prend deux fils : signal (`S`) et masse (`G`). La troisième broche reste vide.

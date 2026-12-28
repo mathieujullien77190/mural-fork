@@ -61,11 +61,11 @@ export const findCollisions = async (l) => {
           if (o.userData.cable) wires.push(o)
           if (id !== 'cables' && !partial) list.push([id, b.expandByScalar(-TOUCH), o.userData.unit.label, o])
         })
-        // câbles : aucun point dans une pièce, les fils nus au bout ne comptent pas, ils entrent dans les prises ; les bras en biais ont une boîte trop grande
+        // câbles : aucun point dans une pièce, les fils nus au bout ne comptent pas, ils entrent dans les prises ; les bras en biais et les peignes, fendus au droit des câbles, ont une boîte trop grande
         const v = new THREE.Vector3()
         for (const o of wires) {
           const own = new THREE.Box3().setFromObject(o, true)
-          const near = list.filter(([id, b, label]) => !label.startsWith('Bras') && b.intersectsBox(own))
+          const near = list.filter(([id, b, label]) => !/^(Bras|Peigne)/.test(label) && b.intersectsBox(own))
           const p = o.geometry.attributes.position
           for (let i = 0; i < p.count && near.length; i++) {
             v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)
@@ -124,7 +124,10 @@ export const findCollisions = async (l) => {
               const [board, part] = list[i][0] === 'carte' ? [list[i], list[j]] : [list[j], list[i]]
               const p = board[3].geometry.attributes.position
               const q = new THREE.Vector3()
-              for (let k = 0; k < p.count; k++) if (part[1].containsPoint(q.fromBufferAttribute(p, k).applyMatrix4(board[3].matrixWorld))) found.set(key, `${board[2]} dans ${part[2]}, en ${q.toArray().map((v) => v.toFixed(1)).join(', ')}`)
+              // un peigne passe au-dessus de la carte, seuls ses bouts descendent : on suit son contour
+              const { comb } = part[3].userData
+              const left = part[3].getWorldPosition(new THREE.Vector3()).x
+              for (let k = 0; k < p.count; k++) if (part[1].containsPoint(q.fromBufferAttribute(p, k).applyMatrix4(board[3].matrixWorld)) && (!comb || within(comb, q.x - left, q.z))) found.set(key, `${board[2]} dans ${part[2]}, en ${q.toArray().map((v) => v.toFixed(1)).join(', ')}`)
               continue
             }
             if (list[i][0] === list[j][0] || ALLOWED.has(key) || !list[i][1].intersectsBox(list[j][1])) continue

@@ -86,12 +86,12 @@ En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du h
 ## 6. Moteurs, courroies, câbles
 
 1. Fixe les moteurs. Visse chaque attache de courroie par **deux vis**, une dans chaque rainure du rail : avec une seule, la courroie la ferait tourner. Tends les courroies : elles sonnent un peu quand tu les pinces.
-2. **Coque de la carte** : visse le fond sur ses deux équerres, à droite du montant. Colle dessus les quatre parois, crans dans le fond et bouts emboîtés. Colle ensuite les **2 glissières** en C contre les parois gauche et droite, ouverture en bas : essaie le couvercle dedans avant que la colle prenne. Colle aux coins les **4 appuis** de 2 couches, avec un écrou M3 noyé sous la couche du haut.
+2. **Coque de la carte** : visse le fond sur ses deux équerres, à droite du montant. Colle dessus les quatre parois, crans dans le fond et bouts emboîtés. Colle aux coins les **4 appuis** de 2 couches, avec un écrou M3 noyé sous la couche du haut.
 3. Pose la **carte** sur les appuis et visse-la : **4 vis M3 × 6**. Rien ne doit toucher ses soudures. Enfiche ses trois pilotes.
 4. Enfonce et colle les deux bras des câbles, un en haut et un en bas. **Tends entre eux**, devant le feutre, le câble du moteur du haut et celui du servo, avec un collier à chaque bras.
 5. Fixe la potence en haut du montant, une vis dans chaque rainure, et laisse **pendre le câble du servo devant**. Déplace le chariot du feutre de haut en bas : le câble ne doit rien accrocher.
-6. Branche en suivant la page **Câblage**, courant coupé.
-7. Règle les pilotes et fais les mesures **avant** de fermer. Glisse le **couvercle** par le bas, à fond, puis pousse la **cheville de 3 mm** dans le trou de la paroi droite : elle l'empêche de redescendre. Pour ouvrir, **débranche l'alimentation** (son câble est sur le chemin), tire la cheville et fais descendre le couvercle avec le doigt. S'il force, ponce ses bords : la fente fait 3,4 mm pour du bois de 3 mm. Les prises restent accessibles devant.
+6. Branche en suivant la page **Câblage**, courant coupé. Enfonce ensuite les **2 peignes** dans les encoches des parois, puis couche chaque câble dans sa fente : il sort tout droit de sa prise et descend sans croiser les autres. Ne colle pas les peignes : il faut les retirer pour sortir la carte.
+7. Règle les pilotes et fais les mesures. Pas de couvercle : les pilotes chauffent, ils restent à l'air.
 
 ## 7. Premier essai
 
