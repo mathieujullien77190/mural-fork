@@ -13,7 +13,7 @@ const { createMachine } = await import('../src/machine.ts')
 const { layout, PEN } = await import('../src/calc/layout.ts')
 
 /** Contacts voulus : roue et rainure, axe et trou, courroie et poulie, pièce et son support. */
-const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-feutre|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur', 'chariot-haut|contacts', 'chariot-bas|contacts', 'contacts|courroies', 'feutre|ressorts', 'chariot-feutre|ressorts', 'chariot-feutre|pignons'])
+const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur', 'chariot-haut|contacts', 'chariot-bas|contacts', 'contacts|courroies', 'feutre|ressorts', 'chariot-feutre|ressorts', 'chariot-feutre|pignons'])
 /** Pénétration tolérée (mm) : sous ce seuil, les pièces se frôlent. */
 const TOUCH = 0.6
 
@@ -27,6 +27,12 @@ const axis = (o) => {
     return Array.from({ length: n }, (_, k) => pts[i - 1].clone().lerp(p, (k + 1) / n))
   })
 }
+
+/** Point (x, y) dans un contour, à plus de 0,3 mm du bord. */
+const within = (outline, x, y) => [[0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3]].every(([dx, dy]) => outline.reduce((inside, [ax, ay], i) => {
+  const [bx, by] = outline[(i + 1) % outline.length]
+  return ay > y + dy !== by > y + dy && x + dx < ((bx - ax) * (y + dy - ay)) / (by - ay) + ax ? !inside : inside
+}, false))
 
 export const findCollisions = async (l) => {
   const file = readFileSync(new URL('../../lib/cad/modules.glb', import.meta.url))
@@ -51,7 +57,7 @@ export const findCollisions = async (l) => {
           // les vis entrent dans le mur ; la prise est sur le mur voisin
           if (!partial && id !== 'vis-mur' && id !== 'cables' && (b.min.x < -1 || b.max.x > l.wall.width + 1 || b.min.y < -l.wall.height - 1 || b.max.y > 1 || b.min.z < -0.5)) outside.push(`${id} hors du mur`)
           if (o.userData.cable) wires.push(o)
-          if (id !== 'cables' && !partial) list.push([id, b.expandByScalar(-TOUCH), o.userData.unit.label])
+          if (id !== 'cables' && !partial) list.push([id, b.expandByScalar(-TOUCH), o.userData.unit.label, o])
         })
         // câbles : aucun point dans une pièce, les fils nus au bout ne comptent pas, ils entrent dans les prises ; les bras en biais ont une boîte trop grande
         const v = new THREE.Vector3()
@@ -79,14 +85,37 @@ export const findCollisions = async (l) => {
             // un feutre est rond : sa boîte a des coins vides
             const round = [list[i], list[j]].find((e) => e[0] === 'feutre')
             const other = round === list[i] ? list[j] : list[i]
-            // le feutre et son servo : placés comme dans la V1, seul un coin vide de la boîte dépasse
-            const own = round && other[0] === 'servo'
-            if (own) continue
+            // le feutre et son servo : leurs boîtes se croisent dans un coin vide, on regarde les vrais points du servo
+            if (round && other[0] === 'servo') {
+              const c = round[1].getCenter(new THREE.Vector3())
+              const r = round[1].getSize(new THREE.Vector3()).x / 2
+              const p = other[3].geometry.attributes.position
+              const q = new THREE.Vector3()
+              for (let k = 0; k < p.count; k++) {
+                q.fromBufferAttribute(p, k).applyMatrix4(other[3].matrixWorld)
+                if (q.z > round[1].min.z && q.z < round[1].max.z && Math.hypot(q.x - c.x, q.y - c.y) < r) found.set(key, 'le servo entre dans le feutre')
+              }
+              continue
+            }
             if (round) {
               const c = round[1].getCenter(new THREE.Vector3())
               const r = round[1].getSize(new THREE.Vector3()).x / 2
               const gap = Math.hypot(c.x - THREE.MathUtils.clamp(c.x, other[1].min.x, other[1].max.x), c.y - THREE.MathUtils.clamp(c.y, other[1].min.y, other[1].max.y))
               if (gap > r) continue
+            }
+            // le berceau entoure le servo : on regarde les vrais points du servo contre le contour de chaque couche, ou la boîte des autres pièces
+            const wood = [list[i], list[j]].find((e) => e[0] === 'chariot-feutre')
+            const motor = wood === list[i] ? list[j] : list[i]
+            if (wood && motor[0] === 'servo') {
+              const p = motor[3].geometry.attributes.position
+              const q = new THREE.Vector3()
+              const [ox, oy, b] = [x + fx * width, y + fy * height, wood[1]]
+              const outline = wood[3].userData.outline ?? [[b.min.x - ox, -b.max.y - oy], [b.max.x - ox, -b.max.y - oy], [b.max.x - ox, -b.min.y - oy], [b.min.x - ox, -b.min.y - oy]]
+              for (let k = 0; k < p.count; k++) {
+                q.fromBufferAttribute(p, k).applyMatrix4(motor[3].matrixWorld)
+                if (q.z > wood[1].min.z && q.z < wood[1].max.z && within(outline, q.x - ox, -q.y - oy)) found.set(key, `${wood[2]}, en ${(q.x - ox).toFixed(1)}, ${(-q.y - oy).toFixed(1)}, ${q.z.toFixed(1)}`)
+              }
+              continue
             }
             if (list[i][0] === list[j][0] || ALLOWED.has(key) || !list[i][1].intersectsBox(list[j][1])) continue
             const s = list[i][1].clone().intersect(list[j][1]).getSize(new THREE.Vector3())

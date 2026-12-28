@@ -27,7 +27,7 @@ export const partsOf = (l: Layout): Part[] => ([
   { id: 'eclisse', group: 'Profilés', label: 'Plaques derrière le montant', info: 'Bois de 9 mm : 3 couches de 3 mm collées, ou du contreplaqué épais. Une par joint. Elle raidit le montant, que le mur ne soutient pas : aussi raide que 3 mm d’acier.' },
   { id: 'chariot-haut', group: 'Chariots', label: 'Chariot du haut', info: 'Plaque de bois de 6 mm (2 couches de 3 mm, ou du contreplaqué épais) et 4 roues, qui roulent dans les rainures du rail. Le montant y est suspendu.' },
   { id: 'chariot-bas', group: 'Chariots', label: 'Chariot du bas', info: 'Le même. Il porte aussi le moteur du feutre et la carte.' },
-  { id: 'chariot-feutre', group: 'Chariots', label: 'Chariot du feutre', info: 'Plaque en alu du kit de roues (127 × 88 × 3 mm, comprise dans l’achat) et 4 roues, qui montent et descendent le long du montant. Deux planches de 3 mm guident le feutre.' },
+  { id: 'chariot-feutre', group: 'Chariots', label: 'Chariot du feutre', info: 'Plaque en alu du kit de roues (127 × 88 × 3 mm, comprise dans l’achat) et 4 roues, qui montent et descendent le long du montant. Deux planches de 3 mm guident le feutre. Le servo est encastré dans un berceau de bois, fermé par une bride.' },
   { id: 'moteur-haut', group: 'Moteurs et courroies', label: 'Moteur du montant, haut', info: 'NEMA 17, prise X-Motor. Il avance avec le chariot, le long d’une courroie qui ne bouge pas.' },
   { id: 'moteur-bas', group: 'Moteurs et courroies', label: 'Moteur du montant, bas', info: 'NEMA 17, prise Z-Motor. Il tourne avec celui du haut, pour que le montant reste droit.' },
   { id: 'moteur-feutre', group: 'Moteurs et courroies', label: 'Moteur du feutre', info: 'NEMA 17, prise Y1. En bas, près de la carte : ses fils sont courts et le montant reste léger.' },
@@ -36,7 +36,7 @@ export const partsOf = (l: Layout): Part[] => ([
   { id: 'feutre', group: 'Chariots', label: 'Feutre', info: 'Un seul, changé à la main à chaque couleur : la machine s’arrête et attend. Il sort par l’avant ; ses anneaux de bois restent en place. Deux petits groupes d’anneaux coulissent dans les planches, reliés par la crémaillère debout. Deux ressorts le poussent vers le mur, pour suivre les bosses.' },
   { id: 'ressorts', group: 'Chariots', label: 'Bague et ressorts', info: `Bague en bois serrée sur le feutre par une vis M3 : elle le règle toujours à la même place. Deux ressorts la tirent vers le mur. Feutre posé, les anneaux avancent encore de ${PEN.slack} mm : le feutre suit seul les creux et les bosses. Feutre levé, les anneaux poussent la bague et décollent la pointe de ${PEN.lift - PEN.slack} mm.` },
   { id: 'pignons', group: 'Chariots', label: 'Pignon et crémaillère', info: 'Le système de la V1 : le servo fait tourner un pignon, qui fait glisser la crémaillère. Debout, elle est crantée dans deux anneaux à patte, qui servent aussi de butées. Course de 8 mm.' },
-  { id: 'servo', group: 'Électronique', label: 'Servo', info: 'Il lève et pose le feutre. Branché comme sur la V1 : signal sur la broche S de la prise TTL, 5 V sur la prise Probe. Jamais le fil rouge sur la broche V de la prise TTL : elle sort du 12/24 V.' },
+  { id: 'servo', group: 'Électronique', label: 'Servo', info: 'Il lève et pose le feutre. Encastré jusqu’aux pattes dans son berceau, et serré par une bride : il ne bouge dans aucun sens. Branché comme sur la V1 : signal sur la broche S de la prise TTL, 5 V sur la prise Probe. Jamais le fil rouge sur la broche V de la prise TTL : elle sort du 12/24 V.' },
   { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 300 g : le poids du chariot du feutre. Il monte quand le feutre descend : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
   { id: 'renvoi', group: 'Chariots', label: 'Pièce ronde et cordelette', info: `Pièce ronde en bois, fixe et sans axe : trois disques collés, emboîtés sur le bras. La cordelette glisse dans sa gorge, bien poncée et cirée. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot du feutre, l’autre sur le contrepoids.` },
   { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Elle voyage avec le montant.' },
@@ -108,6 +108,22 @@ export const SLIDE = { from: 78, gap: 14, rings: 12 } as const
 
 /** Bague serrée sur le feutre, posé : début (z), épaisseur, et place des deux ressorts, au-dessus et au-dessous du feutre. */
 export const COLLAR = { from: SLIDE.from + SLIDE.gap + SLIDE.rings + PEN.slack, depth: 9, spring: 16.5 } as const
+/**
+ * Berceau du servo : quatre couches de 3 mm sur la planche arrière. Les deux du haut sont découpées à sa forme, pattes comprises ;
+ * contours [x, y] depuis le milieu du chariot, y vers le bas. `from` : début (z). Une bride le ferme devant.
+ */
+const EARS = { right: [[72.5, -11], [65.1, -11], [65.1, -13.9], [70, -13.9], [70, -16.65], [65.1, -16.65], [65.1, -34.7], [42.4, -34.7]], left: [[42.4, -16.65], [37.5, -16.65], [37.5, -13.9], [42.4, -13.9], [42.4, -11], [35, -11]] }
+export const CRADLE = {
+  from: 78,
+  screws: [[39, -22], [69, -22]],
+  base: [[35, -42], [72.5, -42], [72.5, -11], [35, -11]],
+  /** Couche du bas : creusée pour la sortie du câble. Couche du haut : ouverte à gauche, le câble y passe. */
+  pocket: [
+    [[[35, -42], [72.5, -42], ...EARS.right, [42.4, -32.5], [38.6, -32.5], [38.6, -28.5], [42.4, -28.5], ...EARS.left]],
+    [[[35, -42], [72.5, -42], ...EARS.right, [42.4, -32.5], [35, -32.5]], [[42.4, -28], ...EARS.left, [35, -28]]],
+  ],
+  strap: [[35, -28], [72.5, -28], [72.5, -17], [35, -17]],
+} as const
 /** Trou de la planche arrière où tourne le bord du pignon. */
 export const PINION = { x: 27.65, tip: 12.9, hole: 8 } as const
 
@@ -372,9 +388,10 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   // deux planches guident le feutre ; celle de derrière est vissée sur la plaque, celle de devant s'arrête avant le pignon
   const hole = (from: number): [number, number, number][] => [[HOLDER.x - from, 0, PEN.tube + 0.2]]
   const springHoles = (from: number, r: number) => [-1, 1].map((s): [number, number, number] => [HOLDER.x - from, s * COLLAR.spring, r])
-  put(pen, 'chariot-feutre', 'Planche arrière', plank(54, 88, 3, [...hole(65), ...springHoles(65, 2), [HOLDER.x - PINION.x - 65, 0, PINION.hole]]), 65, 0, front + 1.5)
-  put(pen, 'chariot-feutre', 'Planche avant', plank(31, 50, 3, [...hole(HOLDER.x), ...springHoles(HOLDER.x, 3)]), HOLDER.x, 0, GUIDE + 1.5)
-  for (const [x, y] of [[-9, -18], [9, -18], [-9, 18], [9, 18]]) put(pen, 'chariot-feutre', 'Entretoise', rod(3, GUIDE - front - 3, MAT.steel), HOLDER.x + x, y, (GUIDE + front + 3) / 2)
+  put(pen, 'chariot-feutre', 'Planche arrière', plank(57, 88, 3, [...hole(63.5), ...springHoles(63.5, 2), [HOLDER.x - PINION.x - 63.5, 0, PINION.hole]]), 63.5, 0, front + 1.5)
+  put(pen, 'chariot-feutre', 'Planche avant', plank(31, 60, 3, [...hole(HOLDER.x), ...springHoles(HOLDER.x, 3)].map(([x, y, r]): [number, number, number] => [x, y + 5, r])), HOLDER.x, -5, GUIDE + 1.5)
+  // trois entretoises en triangle autour du feutre ; celle du haut passe à droite du servo
+  for (const [x, y] of [[0, -29], [-9, 18], [9, 18]]) put(pen, 'chariot-feutre', 'Entretoise', rod(3, GUIDE - front - 3, MAT.steel), HOLDER.x + x, y, (GUIDE + front + 3) / 2)
   /** Dents : 24 au module 1, comme sur la V1 : 12 mm de rayon. */
   const pinion = () => {
     const pts = Array.from({ length: 96 }, (_, i) => {
@@ -422,7 +439,27 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   })
   const wheel = put(mount, 'pignons', 'Pignon', pinion(), PINION.x, 0, HOLDER.z)
   put(mount, 'servo', 'Servo', module('servo', CAD.servo), CAD.servo[0], CAD.servo[2] - CAD.pen, HOLDER.z)
-  put(mount, 'chariot-feutre', 'Cale du servo', plank(20, 20, 4.6), CAD.servo[0], 22, front + 5.3)
+  /** Couche de bois à plat, de contour donné, percée aux vis de la bride. */
+  const layer = (outline: readonly (readonly number[])[], z: number) => {
+    const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, -y)))
+    shape.holes = CRADLE.screws.filter(([x, y]) => outline.some((p) => p[1] < y) && outline.some((p) => p[1] > y) && outline.some((p) => p[0] < x) && outline.some((p) => p[0] > x)).map(([x, y]) => new THREE.Path().absarc(x, -y, 1.6, 0, 2 * Math.PI, true))
+    const m = put(pen, 'chariot-feutre', '', new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 2.98, bevelEnabled: false, curveSegments: 20 }), [wood.face, wood.edge]), 0, 0, z)
+    m.userData.outline = outline
+  }
+  unit('chariot-feutre', 'Berceau du servo', () => {
+    for (const i of [0, 1]) layer(CRADLE.base, CRADLE.from + 3 * i)
+    CRADLE.pocket.forEach((pieces, i) => pieces.forEach((o) => layer(o, CRADLE.from + 6 + 3 * i)))
+  })
+  // la bride appuie sur le servo ; ses têtes de vis sont noyées, la planche avant passe juste devant
+  const strapZ = HOLDER.z + 6.2
+  unit('chariot-feutre', 'Bride du servo', () => {
+    layer(CRADLE.strap, strapZ)
+    for (const [x, y] of CRADLE.screws) {
+      put(pen, 'chariot-feutre', '', rod(2.5, strapZ - CRADLE.from - 12, MAT.steel), x, y, (strapZ + CRADLE.from + 12) / 2)
+      put(pen, 'chariot-feutre', '', rod(1.5, 19.9, MAT.steel), x, y, strapZ + 3 - 10)
+      put(pen, 'chariot-feutre', '', rod(2.8, 0.4, MAT.steel), x, y, strapZ + 2.9)
+    }
+  })
   unit('ressorts', 'Bague', () => {
     const outline = new THREE.Shape([[-14, -7], [-6, -13], [-5, -21], [5, -21], [6, -13], [12, -7], [12, 7], [6, 13], [5, 21], [-5, 21], [-6, 13], [-14, 7]].map(([x, y]) => new THREE.Vector2(x, y)))
     outline.holes = [new THREE.Path().absarc(0, 0, PEN.radius + 0.12, 0, 2 * Math.PI, true), ...[-1, 1].map((s) => new THREE.Path().absarc(0, s * COLLAR.spring, 2, 0, 2 * Math.PI, true))]

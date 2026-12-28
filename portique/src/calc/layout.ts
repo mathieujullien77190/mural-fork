@@ -33,7 +33,7 @@ export const PEN_PLATE = { width: 127, height: 88 } as const
 /** Feutre : rayon, longueur, course du servo ; `slack` : ce que les anneaux avancent de plus une fois la pointe au mur, rattrapé par les ressorts. Son tube, comme celui de la V1. */
 export const PEN = { radius: 8.25, tube: 10.4, length: 114, lift: 8, slack: 3 } as const
 /** Le feutre, depuis le milieu du chariot : juste à droite de la plaque. `reach` : du feutre au bord droit de ses planches ; `z` : hauteur du pignon ; `turn` : quarts de tour du mécanisme, qui passe au-dessus de la plaque ; `axis` : sa lettre dans le G-code. */
-export const HOLDER = { x: 76, reach: 16, z: 89, turn: 2, axis: 'Z' } as const
+export const HOLDER = { x: 76, reach: 16, z: 90.1, turn: 2, axis: 'Z' } as const
 /** Changement de couleur : le chariot vient à cette hauteur au-dessus du sol (mm), à portée de main. */
 export const CHANGE_HEIGHT = 1300
 export const WHEEL = { radius: 12, width: 10.2 } as const

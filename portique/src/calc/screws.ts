@@ -14,7 +14,7 @@ interface Lot {
 /** Prise dans le filetage : au moins, au plus (fond du trou ou de la rainure). */
 export const GRIP = { 'écrou freiné': [5, 9], écrou: [2.4, 9], 'écrou de rainure': [2.9, 5.6], moteur: [2.5, 4.5] } as const
 
-/** Toutes les vis à acheter. Celles des raccords et du servo sont fournies avec eux. */
+/** Toutes les vis à acheter. Celles des raccords sont fournies avec eux ; le servo tient dans son berceau, sans ses vis. */
 export const screwLots = (l: Layout): Lot[] => {
   const lots: Lot[] = [
   { use: 'Roues des deux rails, tête côté mur', size: 'M5', length: 40, head: 'bombée', count: 8, through: 32.1, into: 'écrou freiné' },
@@ -31,7 +31,8 @@ export const screwLots = (l: Layout): Lot[] => {
   { use: 'Renvoi du haut, à travers le montant, tête noyée derrière', size: 'M3', length: 35, head: 'fraisée', count: 1, through: 29, into: 'écrou' },
   { use: 'Carte sur son support', size: 'M3', length: 12, head: 'cylindrique', count: 4, through: 8, into: 'écrou' },
   { use: 'Porte-feutre sur la plaque du feutre', size: 'M3', length: 12, head: 'cylindrique', count: 4, through: 6, into: 'écrou' },
-  { use: 'Les deux planches du porte-feutre, avec entretoises de 22 mm', size: 'M3', length: 35, head: 'cylindrique', count: 4, through: 28, into: 'écrou' },
+  { use: 'Les deux planches du porte-feutre, avec entretoises de 22 mm', size: 'M3', length: 35, head: 'cylindrique', count: 3, through: 28, into: 'écrou' },
+  { use: 'Bride du servo, avec entretoises de 6 mm, écrou noyé dans le berceau', size: 'M3', length: 20, head: 'fraisée', count: 2, through: 16, into: 'écrou' },
   { use: 'Pince de la courroie du feutre', size: 'M3', length: 16, head: 'cylindrique', count: 2, through: 12, into: 'écrou' },
 ]
   return lots.filter((s) => s.count > 0)
@@ -70,7 +71,7 @@ ${sorted.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}
 |---|---|---|
 ${lots.map((s) => `| ${s.use} | ${s.size} × ${s.length}, tête ${s.head}, dans ${s.into === 'moteur' ? 'le moteur' : `un ${s.into}`} | ${s.count} |`).join('\n')}
 
-Le servo et les raccords ont leurs vis. Les contacts : 2 petites vis M2 × 12 chacun, à vérifier sur les trous du modèle reçu.`
+Les raccords ont leurs vis. Celles du servo ne servent pas : son berceau et sa bride le tiennent. Les contacts : 2 petites vis M2 × 12 chacun, à vérifier sur les trous du modèle reçu.`
 }
 
 /** Coupe d'un rail à l'endroit d'une vis, en SVG. */
