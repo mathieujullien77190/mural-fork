@@ -84,7 +84,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   let ink: LineSegments2 | null = null
   let count: number[] = []
   let path: GantryPath | null = null
-  let colors = COLORS
   let view: View = 'wall'
   let followed: THREE.Vector3 | null = null
   let dirty = true
@@ -133,7 +132,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     root.add(wall, next, floor, ...front)
     machine = createMachine(l, take)
     machine.hide(hiddenParts, hiddenUnits)
-    machine.paint(colors[0])
+    machine.paint(COLORS[0])
     root.add(machine.group)
     const { x, y, width: aw, height: ah } = l.area
     const edge = bumps ? BUMP + 1 : 1 // devant les bosses
@@ -174,7 +173,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     if (!p) return
     const pos: number[] = []
     const tint: number[] = []
-    const rgb = colors.map((c) => new THREE.Color(c).toArray())
+    const rgb = COLORS.map((c) => new THREE.Color(c).toArray())
     count = [0]
     for (let i = 1; i < p.x.length; i++) {
       if (p.down[i]) {
@@ -198,7 +197,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const move = (x: number, y: number, down: boolean, pen: number, index = -1) => {
     machine?.move(x, y, down ? 0 : PEN.lift, surface(x + HOLDER.x, y))
     onSurface(relief && surface(x + HOLDER.x, y))
-    machine?.paint(colors[pen])
+    machine?.paint(COLORS[pen])
     live.visible = Boolean(path && down && index >= 0)
     // segment en cours : ses morceaux finis sont déjà dans le trait, `live` ne dessine que le dernier
     let [fromX, fromY, done] = [0, 0, 0]
@@ -216,7 +215,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
       ink.visible = count[index] + done > 0
     }
     if (path && live.visible) {
-      const c = new THREE.Color(colors[pen])
+      const c = new THREE.Color(COLORS[pen])
       for (const name of ['instanceColorStart', 'instanceColorEnd']) (live.geometry.attributes[name] as THREE.InterleavedBufferAttribute).setXYZ(0, c.r, c.g, c.b)
       ;(live.geometry.attributes.instanceColorStart as THREE.InterleavedBufferAttribute).data.needsUpdate = true
       const start = live.geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute
@@ -324,12 +323,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     pick,
     showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(hiddenUnits, u.key, on),
-    /** Les quatre couleurs ; le trajet doit être reposé ensuite. */
-    setColors: (list: string[]) => {
-      colors = list
-      machine?.paint(list[0])
-      redraw()
-    },
     showZone: (on: boolean) => {
       root.children.forEach((o) => {
         if (o.name === 'zone') o.visible = on

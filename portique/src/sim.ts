@@ -1,6 +1,6 @@
 import { pathAt, type Point } from '#lib/path'
 import { clock, createPlayer, createSource, download, nb, playerHtml, query, sourceHtml } from '#lib/ui'
-import { choosePens, COLORS, type Mode } from './calc/colors.ts'
+import { choosePens } from './calc/colors.ts'
 import { writeGcode } from './calc/gcode.ts'
 import { changeY, fitDrawing, type Layout } from './calc/layout.ts'
 import { buildPath, type GantryPath } from './calc/motion.ts'
@@ -15,10 +15,9 @@ interface SimScene {
 const PITCH = 4
 
 /** Page « Simulation » : choix du dessin, lecture, fichier pour la machine. */
-export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene, colors: () => string[]) => {
+export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene) => {
   host.innerHTML = `
     ${sourceHtml}
-    <label class="field">Couleurs<select id="sim-pens"><option value="bandes">Les quatre, en bandes (démonstration)</option><option value="dessin">Celles du SVG, au plus proche</option>${COLORS.map((_, i) => `<option value="${i}">Seulement la couleur ${i + 1}</option>`).join('')}</select></label>
     <label class="item"><input id="sim-auto" type="checkbox" checked />Taille automatique : le plus grand possible</label>
     <label class="field">Largeur du dessin (cm)<input id="sim-width" type="number" min="10" max="1000" /></label>
     <p id="sim-note" class="hint" role="status"></p>
@@ -26,8 +25,6 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene,
     ${playerHtml.progress}
     <button type="button" id="sim-save">Télécharger le fichier pour la machine (G-code)</button>`
   const [auto, width, note] = [query<HTMLInputElement>('#sim-auto', host), query<HTMLInputElement>('#sim-width', host), query('#sim-note', host)]
-  const mode = query<HTMLSelectElement>('#sim-pens', host)
-  let chosen = false // vrai : l'utilisateur a choisi lui-même les couleurs
   let layout: Layout | null = null
   let strokes: Point[][] = []
   let pens: number[] = []
@@ -49,9 +46,8 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene,
       const f = fitDrawing(layout, drawing.ratio, wanted())
       const cut = wanted() > f.width + 1 && !auto.checked
       if (auto.checked) width.value = String(Math.floor(f.width / 10))
-      if (!chosen) mode.value = new Set(drawing.colors).size > 1 ? 'dessin' : 'bandes'
       // une couleur après l'autre : le moins de changements possible
-      const order = choosePens(drawing, mode.value as Mode, colors()).map((pen, i) => ({ pen, i })).sort((a, b) => a.pen - b.pen)
+      const order = choosePens(drawing).map((pen, i) => ({ pen, i })).sort((a, b) => a.pen - b.pen)
       pens = order.map((o) => o.pen)
       strokes = order.map(({ i }) => drawing.strokes[i].map(([x, y]): Point => [f.x + x * f.width, f.y + y * f.width]))
       path = buildPath(strokes, pens, [layout.travel.x, layout.travel.y], changeY(layout))
@@ -68,10 +64,6 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene,
       note.textContent = message
     },
   })
-  mode.addEventListener('change', () => {
-    chosen = true
-    source.refresh()
-  })
   auto.addEventListener('change', source.refresh)
   width.addEventListener('change', () => {
     auto.checked = false // taille choisie à la main
@@ -85,8 +77,6 @@ export const createSim = (host: HTMLElement, view: HTMLElement, scene: SimScene,
   })
 
   return {
-    /** Refait le dessin : une couleur de feutre a changé. */
-    refresh: () => source.refresh(),
     setWall: (l: Layout) => {
       layout = l
       source.refresh()

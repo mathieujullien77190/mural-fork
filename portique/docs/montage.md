@@ -71,10 +71,13 @@ En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du h
 
 ## 6. Moteurs, courroies, câbles
 
-1. Fixe les moteurs. Visse chaque attache de courroie par **deux vis**, une dans chaque rainure du rail : avec une seule, la courroie la ferait tourner. Tends les courroies : elles sonnent un peu quand tu les pinces. Le support de la carte tient par ses deux équerres, sur le côté droit du montant.
-2. Enfonce et colle les deux bras des câbles, un en haut et un en bas. **Tends entre eux**, devant le feutre, le câble du moteur du haut et celui du servo, avec un collier à chaque bras.
-3. Fixe la potence en haut du montant, une vis dans chaque rainure, et laisse **pendre le câble du servo devant**. Déplace le chariot du feutre de haut en bas : le câble ne doit rien accrocher.
-4. Branche en suivant la page **Câblage**, courant coupé.
+1. Fixe les moteurs. Visse chaque attache de courroie par **deux vis**, une dans chaque rainure du rail : avec une seule, la courroie la ferait tourner. Tends les courroies : elles sonnent un peu quand tu les pinces.
+2. **Coque de la carte** : visse le fond sur ses deux équerres, à droite du montant. Colle dessus les quatre parois, crans dans le fond et bouts emboîtés. Colle aux coins les **4 appuis** de 2 couches, avec un écrou M3 noyé sous la couche du haut.
+3. Pose la **carte** sur les appuis et visse-la : **4 vis M3 × 6**. Rien ne doit toucher ses soudures. Enfiche ses trois pilotes.
+4. Enfonce et colle les deux bras des câbles, un en haut et un en bas. **Tends entre eux**, devant le feutre, le câble du moteur du haut et celui du servo, avec un collier à chaque bras.
+5. Fixe la potence en haut du montant, une vis dans chaque rainure, et laisse **pendre le câble du servo devant**. Déplace le chariot du feutre de haut en bas : le câble ne doit rien accrocher.
+6. Branche en suivant la page **Câblage**, courant coupé.
+7. Règle les pilotes et fais les mesures **avant** de fermer. Glisse un écrou dans chaque fente des parois, puis visse le **couvercle** : 4 vis M3 × 12. Les prises restent accessibles devant.
 
 ## 7. Premier essai
 

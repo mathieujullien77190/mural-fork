@@ -4,7 +4,7 @@ import { BOARD, PULLEY } from '#lib/hardware'
 import { beltStrip, beltVertices, boardPrint, driver, marker, material, outward, pulley, RUBBER, woodMaterials } from '#lib/three'
 import { nb } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SOCKETS, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
+import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SHELL, SOCKETS, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
 
 /** Ce qu'on peut cliquer : un nom et une fiche. */
 export interface Part {
@@ -40,7 +40,8 @@ export const partsOf = (l: Layout): Part[] => ([
   { id: 'servo', group: 'Électronique', label: 'Servo', info: 'Il lève et pose le feutre. Encastré jusqu’aux pattes dans son berceau, et serré par une bride : il ne bouge dans aucun sens. Branché comme sur la V1 : signal sur la broche S de la prise TTL, 5 V sur la prise Probe. Jamais le fil rouge sur la broche V de la prise TTL : elle sort du 12/24 V.' },
   { id: 'contrepoids', group: 'Chariots', label: 'Contrepoids', info: `Acier rond de 25 mm, long de ${WEIGHT.length} mm, environ 300 g : le poids du chariot du feutre. Il monte quand le feutre descend : courant coupé, rien ne tombe. Deux planchettes le font coulisser le long d’un fil tendu : sans lui, il se balancerait de 10 cm à chaque départ.` },
   { id: 'renvoi', group: 'Chariots', label: 'Pièce ronde et cordelette', info: `Pièce ronde en bois, fixe et sans axe : trois disques collés, emboîtés sur le bras. La cordelette glisse dans sa gorge, bien poncée et cirée. Cordelette tressée de 2 mm, ${nb(cordLength(l))} mm : un bout sur le chariot du feutre, l’autre sur le contrepoids.` },
-  { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Elle voyage avec le montant.' },
+  { id: 'carte', group: 'Électronique', label: 'Carte MKS DLC32', info: 'Avec ses 3 pilotes, à portée de main. Vissée sur quatre appuis de bois, à 6 mm du fond : ses soudures ne touchent rien et l’air passe dessous. Elle voyage avec le montant.' },
+  { id: 'coque', group: 'Électronique', label: 'Coque de la carte', info: 'Fond, quatre parois debout crantées et couvercle, en bois de 3 mm. Le couvercle tient par 4 vis M3 et s’arrête avant les prises : les câbles sortent devant et se débranchent sans l’ouvrir. Percé au-dessus des pilotes, qui chauffent. Ouverte en bas pour POWER, USB et la carte SD.' },
   { id: 'cables', group: 'Électronique', label: 'Câbles', info: 'Alimentation par le sol. Chaque câble va d’une prise de la carte à sa pièce. Tout passe devant : ceux du haut montent, tendus entre deux bras, devant le feutre. Celui du servo pend ensuite à une potence.' },
   { id: 'contacts', group: 'Électronique', label: 'Contacts de fin de course', info: 'Trois, tous portés par la machine : un sur chaque chariot des rails, qui touche une butée au bout gauche du rail, et un en haut du montant. La machine y trouve son zéro, et y redresse le montant.' },
 ] satisfies Part[]).filter(({ id }) => (id !== 'raccords' || joinerCount(l) > 0) && (id !== 'eclisse' || lengths(l).mast.length > 1))
@@ -409,7 +410,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(carriage, 'courroie-feutre', 'Renvoi', idler(), 0, l.belt.top, between(Z.beltY))
   put(carriage, 'courroie-feutre', 'Axe du renvoi', rod(1.5, 35, MAT.steel), 0, l.belt.top, 54.5)
   put(carriage, 'moteur-feutre', 'Poulie', gear(), 0, l.belt.bottom, between(Z.beltY))
-  put(carriage, 'moteur-feutre', 'Support', plank(52, 104, 3, [[0, 22, 11.2]]), 0, l.belt.bottom - 22, MOTOR.frontPen - 1.5)
+  put(carriage, 'moteur-feutre', 'Support', plank(46, 104, 3, [[0, 22, 11.2]]), 0, l.belt.bottom - 22, MOTOR.frontPen - 1.5)
   // au droit des deux rainures du montant ; tubes de 7 mm, la courroie passe entre eux
   for (const [x, y] of [[-10, -66], [10, -66], [-10, -40], [10, -40]]) {
     put(carriage, 'moteur-feutre', 'Entretoise', rod(3.5, 14, MAT.steel), x, l.belt.bottom + y, 64)
@@ -419,14 +420,73 @@ export const createMachine = (l: Layout, take: TakeModule) => {
 
   // ---- carte et ses trois pilotes ----
   const boardY = l.wall.height - 95
-  const boardZ = 66
-  put(carriage, 'carte', 'Support', plank(BOARD.width + 4, BOARD.height + 34, 3), BOARD_X, boardY + 15, 62)
-  put(carriage, 'carte', 'Cale', plank(32, 34, 3.5), 36, boardY - 20, 58.75)
+  const floor = SHELL.back + 3
+  const boardZ = floor + SHELL.lift
+  const lidZ = boardZ + SHELL.lid
+  /** Plaque de contour donné, percée de rectangles [u0, v0, u1, v1] et de trous ronds [u, v, rayon]. */
+  const panel = (outline: number[][], windows: number[][] = [], rounds: number[][] = []) => {
+    const shape = new THREE.Shape(outline.map(([u, v]) => new THREE.Vector2(u, v)))
+    shape.holes = [
+      ...windows.map(([a, b, c, d]) => new THREE.Path([[a, b], [a, d], [c, d], [c, b]].map(([u, v]) => new THREE.Vector2(u, v)))),
+      ...rounds.map(([u, v, r]) => new THREE.Path().absarc(u, v, r, 0, 2 * Math.PI, true)),
+    ]
+    return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 3, bevelEnabled: false, curveSegments: 20 }), [wood.face, wood.edge])
+  }
+  const shell = SHELL
+  const [tenon, through] = [shell.back - 0.05, floor]
+  /** Paroi debout vers le haut ou le bas de la carte, en [x, z] ; ses bouts entrent dans les parois des côtés. */
+  const across = (y: number, windows: number[][]) => {
+    const [a, b] = [shell.left + 3, shell.right - 3]
+    const out = [[a, through], [-34, through], [-34, tenon], [-14, tenon], [-14, through], [14, through], [14, tenon], [34, tenon], [34, through], [b, through], [b, 74], [b + 3.05, 74], [b + 3.05, 86], [b, 86], [b, lidZ], [a, lidZ], [a, 86], [a - 3.05, 86], [a - 3.05, 74], [a, 74]]
+    // extrudée vers le haut du mur, puis ramenée à sa place : elle occupe y à y + 3
+    const m = panel(out, windows)
+    m.geometry.rotateX(Math.PI / 2)
+    return put(carriage, 'coque', '', m, BOARD_X, boardY + y, 0)
+  }
+  /** Paroi d'un côté, en [y, z] : crans dans le fond, encoches des deux autres parois, et fente en croix pour la vis et l'écrou du couvercle. */
+  const side = (x: number) => {
+    const [a, b] = [shell.top, shell.bottom]
+    const slots = [...shell.screws].reverse().flatMap((y) => [[y + 1.6, lidZ], [y + 1.6, lidZ - 3], [y + 2.85, lidZ - 3], [y + 2.85, lidZ - 5.6], [y + 1.6, lidZ - 5.6], [y + 1.6, lidZ - 9.5], [y - 1.6, lidZ - 9.5], [y - 1.6, lidZ - 5.6], [y - 2.85, lidZ - 5.6], [y - 2.85, lidZ - 3], [y - 1.6, lidZ - 3], [y - 1.6, lidZ]])
+    const out = [[a, through], [0, through], [0, tenon], [26, tenon], [26, through], [b, through], [b, 74], [b - 3, 74], [b - 3, 86], [b, 86], [b, lidZ], ...slots, [a, lidZ], [a, 86], [a + 3, 86], [a + 3, 74], [a, 74]]
+    const m = panel(out)
+    // [y, z] vers le repère three.js : u devient -y, l'épaisseur va vers la droite
+    m.geometry.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0))).translate(3, 0, 0)
+    return put(carriage, 'coque', '', m, BOARD_X + x, boardY, 0)
+  }
+  // fond : il descend sous la coque pour porter le bras des câbles
+  put(carriage, 'coque', 'Fond', plank(shell.right - shell.left, 67 - shell.top, 3), BOARD_X, boardY + (67 + shell.top) / 2, shell.back + 1.5)
+  put(carriage, 'coque', 'Cale', plank(32, 34, 3.5), 36, boardY - 20, 58.75)
+  unit('coque', 'Paroi du haut', () => across(shell.top, []))
+  unit('coque', 'Paroi du bas', () => across(shell.bottom - 3, [[-31, boardZ + 0.5, -2, boardZ + 14.5], [8.5, boardZ + 0.5, 25, boardZ + 8]]))
+  unit('coque', 'Paroi gauche', () => side(shell.left))
+  unit('coque', 'Paroi droite', () => side(shell.right - 3))
+  unit('coque', 'Appuis de la carte', () => {
+    for (const [x, y] of shell.feet) put(carriage, 'coque', '', plank(9, 9, shell.lift, [[0, 0, 1.6]]), BOARD_X + x, boardY + y, floor + shell.lift / 2)
+  })
+  unit('coque', 'Couvercle', () => {
+    // il s'arrête avant les prises, plus bas à droite où sont les contacts et le servo
+    const out = [[shell.left, 27.5], [20, 27.5], [20, 16.5], [shell.right, 16.5], [shell.right, -shell.bottom], [shell.left, -shell.bottom]]
+    const vents = [-28.5, -12.2, 4].flatMap((x) => [-4, 0, 4].flatMap((dx) => [11, 16, 21].map((y) => [x + dx, y, 1.5])))
+    const screws = [shell.left + 1.5, shell.right - 1.5].flatMap((x) => shell.screws.map((y) => [x, -y, 1.6]))
+    put(carriage, 'coque', '', panel(out, [], [...vents, ...screws]), BOARD_X, boardY, lidZ)
+  })
+  /** Petite vis M3 à tête cylindrique et son écrou, tête vers soi ; `z` : sous la tête. */
+  const small = (x: number, y: number, z: number, length: number, nutZ: number) => {
+    put(carriage, 'fixations', '', rod(2.75, 3, MAT.black), x, y, z + 1.5)
+    put(carriage, 'fixations', '', rod(1.5, length, MAT.steel), x, y, z - length / 2)
+    put(carriage, 'fixations', '', new THREE.Mesh(new THREE.CylinderGeometry(3.17, 3.17, 2.4, 6).rotateX(Math.PI / 2), MAT.steel), x, y, nutZ)
+  }
+  unit('fixations', 'Vis de la carte', () => {
+    for (const [x, y] of shell.feet) small(BOARD_X + x, boardY + y, boardZ + 1.6, 6, floor + 4.2)
+  })
+  unit('fixations', 'Vis du couvercle', () => {
+    for (const x of [shell.left + 1.5, shell.right - 1.5]) for (const y of shell.screws) small(BOARD_X + x, boardY + y, lidZ + 3, 12, lidZ - 4.3)
+  })
   // elle dépasse à droite du montant : deux équerres côte à côte, sous l'arrivée des roues du feutre
   unit('fixations', 'Équerres de la carte', () => {
     for (const y of [boardY - 29.5, boardY - 12.5]) {
       bracket(1, y, Z.mast[1], -1)
-      bolt(carriage, [30, y, 63.5], [0, 0, 1], 16, 9.5, 'freiné', { sunk: true })
+      bolt(carriage, [30, y, floor], [0, 0, 1], 16, 9.5, 'freiné', { sunk: true })
     }
   })
   const onBoard = (o: THREE.Object3D) => {
@@ -678,7 +738,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const arm = () => upright3([[63, -10], [HANG.z - 4, -5], [HANG.z + 4, 0], [HANG.z, 6], [63, 10], [63, 7], [56.95, 7], [56.95, 2], [63, 2], [63, -2], [56.95, -2], [56.95, -7], [63, -7]], 6)
   put(carriage, 'montant', 'Bras de la potence', arm(), HANG.x - 3, 40)
   put(carriage, 'montant', 'Bras du haut des câbles', arm(), RISE.x, 40)
-  put(carriage, 'carte', 'Bras du bas des câbles', upright3([[63.5, -10], [HANG.z, -6], [HANG.z + 4, 0], [HANG.z - 4, 5], [63.5, 10], [63.5, 7], [60.45, 7], [60.45, 2], [63.5, 2], [63.5, -2], [60.45, -2], [60.45, -7], [63.5, -7]], 6), RISE.x, RISE.low)
+  put(carriage, 'coque', 'Bras du bas des câbles', upright3([[63.5, -10], [HANG.z, -6], [HANG.z + 4, 0], [HANG.z - 4, 5], [63.5, 10], [63.5, 7], [60.45, 7], [60.45, 2], [63.5, 2], [63.5, -2], [60.45, -2], [60.45, -7], [63.5, -7]], 6), RISE.x, RISE.low)
   const foot = RISE.low
   const Z1 = HANG.z
   unit('cables', 'Câble du moteur du haut → X-Motor', () => {

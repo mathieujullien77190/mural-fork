@@ -13,6 +13,7 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 | | V1, robot à courroies | V2, portique |
 |---|---|---|
 | Plus grand dessin sur 300 × 280 cm | environ 200 cm de large | 274 × 244 cm |
+| Avec trois barres de 2 m, pour commencer | | 176 × 177 cm |
 | Position | Pend, et penche sur les côtés | Tenu en haut et en bas, ne penche pas |
 | Précision | Varie selon l'endroit | La même partout |
 | Au mur | 2 clous | 2 rails de 3 m, à demeure |

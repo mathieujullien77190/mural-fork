@@ -54,7 +54,12 @@ export const SOCKETS = {
   power: [-25.3, 37.2],
 } as const
 /** Milieu de la carte, à droite du montant. */
-export const BOARD_X = 70
+export const BOARD_X = 73.5
+/**
+ * Coque de la carte, depuis le milieu de la carte (mm, y vers le bas) : dehors de ses quatre parois debout, de 3 mm.
+ * `back` : fond, contre les équerres ; `lift` : appuis sous la carte, 2 couches ; `lid` : du dessous de la carte au couvercle.
+ */
+export const SHELL = { left: -49, right: 49, top: -39, bottom: 41.5, back: 60.5, lift: 6, lid: 22, screws: [-8, 32], feet: [[-41, -31], [41, -31], [-41, 31], [41, 31]] } as const
 
 /** Axe du rail du haut sous le plafond, et axe du rail du bas au-dessus du sol. */
 const TOP = 70
@@ -66,6 +71,8 @@ const RAIL_END = 40
 /** Jeu entre deux pièces qui se croisent. */
 const CLEAR = 5
 
+/** Première machine : trois barres de 2 m, sans coupe ni raccord, et la place qu'elles prennent sur le mur. Les textes et `config.yaml` la suivent. */
+export const START = { width: 2020, height: 2130, bar: 2000 } as const
 export const MIN_WALL = { width: 1000, height: 1200 } as const
 
 export interface Layout {

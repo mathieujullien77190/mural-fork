@@ -26,13 +26,14 @@ Poussé seulement par le haut, le montant traîne du bas et penche. Avec deux mo
 ## Le trajet des câbles
 
 - La carte est en bas, sur le montant : seul le câble d'alimentation traîne au sol.
+- La carte est dans une **coque** en bois. Le couvercle s'arrête avant les prises : tu débranches un câble sans l'ouvrir. Laisse ses trous et son dessous dégagés, les pilotes chauffent.
 - **Tout passe devant**, rien derrière le montant ni les rails.
 - Les contacts des rails sont vissés **sur les chariots** : leurs fils suivent la machine. Chacun touche une butée au bout gauche de son rail.
 - Chaque contact prend deux fils : signal (`S`) et masse (`G`). La troisième broche reste vide.
 - Le moteur du haut a sa prise tournée vers le plafond, celui du bas vers le sol.
 - Le câble du moteur du haut monte **devant le feutre**, tendu entre deux bras de bois. Il ne bouge pas. Les fils du contact du haut et du contact du feutre montent à côté.
 - Le câble du servo a 3 fils : 5 V, masse et signal. Il monte à côté du premier, attaché aux mêmes bras, puis **pend devant**, accroché à une potence. C'est le seul qui plie sans arrêt : prends-le souple.
-- Il fait environ 6 m. Prends du 0,5 mm² pour le 5 V et la masse : plus fin, le servo manquerait de tension.
+- Il fait environ 5 m. Prends du 0,5 mm² pour le 5 V et la masse : plus fin, le servo manquerait de tension.
 
 ## À vérifier
 

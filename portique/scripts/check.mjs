@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { BOARD, PULLEY } from '#lib/hardware'
 import { forces } from '../src/calc/forces.ts'
 import { toMachine, writeGcode } from '../src/calc/gcode.ts'
-import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, changeY, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLDER, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, MOTOR, orderOf, OUTLET, PEN, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
+import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, changeY, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLDER, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, START, MOTOR, orderOf, OUTLET, PEN, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
 import { pathAt } from '#lib/path'
 import { buildPath, durations, MACHINE } from '../src/calc/motion.ts'
 import { choosePens, COLORS, nearest } from '../src/calc/colors.ts'
@@ -24,7 +24,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e
 const fr = (v) => v.toLocaleString('fr-FR', { minimumFractionDigits: 2 })
 
 // ---- 1. implantation, sur plusieurs murs ----
-for (const [w, h] of [[3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 2500], [10000, 5000]]) {
+for (const [w, h] of [[START.width, START.height], [3000, 2800], [MIN_WALL.width, MIN_WALL.height], [4500, 2500], [10000, 5000]]) {
   const l = layout(w, h)
   const a = l.area
   const t = l.travel
@@ -63,7 +63,7 @@ check('axes des moteurs : ils ne touchent ni le rail ni le montant', MOTOR.front
 }
 
 // une machine par processus léger : les quatre en même temps
-const machines = [[3000, 2800, 1000], [3000, 2800, 2000], [3000, 2800, BAR], [MIN_WALL.width, MIN_WALL.height, 500]]
+const machines = [[3000, 2800, 1000], [START.width, START.height, START.bar], [3000, 2800, BAR], [MIN_WALL.width, MIN_WALL.height, 500]]
 const results = await Promise.all(machines.map((size) => new Promise((resolve, reject) => {
   const worker = new Worker(new URL('./collisions.mjs', import.meta.url), { workerData: { collisions: size } })
   worker.once('message', resolve).once('error', reject).once('exit', (code) => reject(new Error(`contrôle 3D arrêté : ${code}`)))
@@ -74,7 +74,7 @@ for (const [i, [w, h, bar]] of machines.entries()) {
 }
 
 // ---- 2. efforts ----
-const l = layout(3000, 2800)
+const l = layout(START.width, START.height, START.bar)
 const f = forces(l)
 // celui du feutre fait aussi glisser la cordelette : on lui laisse un quart de marge
 check('moteurs : assez de force en mouvement', f.effortX < 0.5 && f.effortY < 0.75, `${Math.round(f.effortX * 100)} % et ${Math.round(f.effortY * 100)} %`)
@@ -114,11 +114,11 @@ const value = (name, key) => Number(axis(name).match(new RegExp(`^\\s+${key}: ([
 for (const name of ['montagne', 'monde', 'monde-gris']) {
   const d = JSON.parse(read(`../../lib/drawing/drawings/${name}.json`))
   const fit = fitDrawing(l, d.ratio)
-  const d2 = { ratio: d.ratio, strokes: d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [s[2 * i] / 10000, s[2 * i + 1] / 10000])) }
+  const d2 = { ratio: d.ratio, strokes: d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [s[2 * i] / 10000, s[2 * i + 1] / 10000])), colors: d.strokes.map((_, i) => COLORS[i % COLORS.length]) }
   const strokes = d.strokes.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [fit.x + (s[2 * i] / 10000) * fit.width, fit.y + (s[2 * i + 1] / 10000) * fit.width]))
   // les quatre couleurs servent toutes
   // une couleur après l'autre, comme dans la page « Simulation »
-  const order = choosePens(d2, 'bandes', COLORS).map((pen, i) => ({ pen, i })).sort((a, b) => a.pen - b.pen)
+  const order = choosePens(d2).map((pen, i) => ({ pen, i })).sort((a, b) => a.pen - b.pen)
   const pens = order.map((o) => o.pen)
   const code = writeGcode(l, order.map((o) => strokes[o.i]), pens)
   const [xs, ys] = ['X', 'Y'].map((c) => [...code.matchAll(new RegExp(`${c}(-?[\\d.]+)`, 'g'))].map((m) => Number(m[1])))
@@ -139,7 +139,7 @@ check('zéro de la machine en haut à gauche', toMachine(l, [home[0] + HOLDER.x,
 // ---- 5. réglages et textes ----
 const steps = MACHINE.stepsPerTurn / MACHINE.perTurn
 check('config.yaml : pas, vitesse et accélération', ['x', 'y'].every((n) => value(n, 'steps_per_mm') === steps && value(n, 'max_rate_mm_per_min') === MACHINE.moveSpeed * 60 && value(n, 'acceleration_mm_per_sec2') === MACHINE.acceleration))
-check('config.yaml : courses du mur de 300 × 280 cm', value('x', 'max_travel_mm') === l.travel.width && value('y', 'max_travel_mm') === l.travel.height && value(HOLDER.axis.toLowerCase(), 'max_travel_mm') === PEN.lift)
+check('config.yaml : courses de la machine de départ', value('x', 'max_travel_mm') === l.travel.width && value('y', 'max_travel_mm') === l.travel.height && value(HOLDER.axis.toLowerCase(), 'max_travel_mm') === PEN.lift)
 check('config.yaml : virages', Number(config.match(/junction_deviation_mm: ([\d.]+)/)?.[1]) === MACHINE.junction)
 const pins = [...config.matchAll(/_pin: ((?:gpio|I2SO)\.\d+)/g)].map((m) => m[1])
 check('config.yaml : aucune broche prise deux fois', new Set(pins).size === pins.length, `${pins.length} broches`)
@@ -194,13 +194,8 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
   check('mur bosselé : 3 mm au plus, à plat sous les rails, les ressorts suffisent', good && BUMP <= PEN.slack && PEN.lift - PEN.slack > BUMP)
 }
 check('galets : la tête de leur vis passe sous le rail', IDLER.y - 2.75 > 10)
+check('couleurs : un dessin sans couleurs prend un seul feutre', choosePens({ ratio: 1, notes: [], strokes: [[[0, 0], [1, 1]], [[0, 1], [1, 0]]] }).join() === '0,0')
 check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', COLORS) === 1 && nearest('#ff0000', COLORS) === 2 && nearest('#000000', COLORS) === 0 && nearest('#00aa44', COLORS) === 3)
-{
-  // feutre rouge passé en jaune : ses traits le suivent, ils ne passent pas au noir
-  const drawing = { ratio: 1, notes: [], strokes: COLORS.map(() => [[0, 0], [1, 1]]), colors: COLORS }
-  const pens = COLORS.map((c, i) => (i === 2 ? '#ffff00' : c))
-  check('couleurs : un feutre qui change de couleur garde ses traits', choosePens(drawing, 'dessin', pens).join() === '0,1,2,3')
-}
 check('achats : barres et courroies', shop.includes(`| ${orderOf(l).map(([v, n]) => `${n} × ${v} mm`).join(' et ')} |`) && joinerCount(l) === 0 && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
 const size = `${Math.round(l.area.width / 10)} × ${Math.round(l.area.height / 10)} cm`
 check('taille annoncée : la même partout', [read('../docs/calculs.md'), read('../../index.html')].every((t) => t.includes(size)), size)

@@ -6,10 +6,9 @@ import theory from '../docs/calculs.md?raw'
 import software from '../docs/logiciel.md?raw'
 import assembly from '../docs/montage.md?raw'
 import config from '../firmware/config.yaml?raw'
-import { COLORS } from './calc/colors.ts'
 import { screwTable, seatDrawing } from './calc/screws.ts'
 import { summary } from './calc/summary.ts'
-import { BAR, BARS, cutPlan, HOLDER, joinerCount, layout, MIN_WALL, orderOf, type Layout } from './calc/layout.ts'
+import { BAR, BARS, cutPlan, HOLDER, joinerCount, layout, MIN_WALL, orderOf, START, type Layout } from './calc/layout.ts'
 import { partsOf, type Part, type Unit } from './machine.ts'
 import { BUMP, createRelief } from './calc/relief.ts'
 import { createScene, type View } from './scene.ts'
@@ -22,11 +21,8 @@ const modules = await loadModules().catch((err: unknown) => {
 })
 status.hidden = true
 const scene = createScene($('#view'), modules)
-let colors = COLORS
-const sim = createSim($('#sim'), $('#view'), scene, () => colors)
-/** Barres courtes au départ : on voit bien comment elles s'enchaînent. */
-const FIRST_BAR = BAR
-let wall: Layout = layout(3000, 2800, FIRST_BAR)
+const sim = createSim($('#sim'), $('#view'), scene)
+let wall: Layout = layout(START.width, START.height, START.bar)
 let page = ''
 
 // ---- déplacer la machine à la main ----
@@ -47,21 +43,6 @@ pen.addEventListener('click', () => {
   pen.setAttribute('aria-pressed', String(down))
   place()
 })
-$('#colors').append(
-  'Couleurs :',
-  ...COLORS.map((color, i) => {
-    const input = document.createElement('input')
-    input.type = 'color'
-    input.value = color
-    input.setAttribute('aria-label', `Couleur ${i + 1}`)
-    input.addEventListener('change', () => {
-      colors = colors.map((c, k) => (k === i ? input.value : c))
-      scene.setColors(colors)
-      sim.refresh()
-    })
-    return input
-  }),
-)
 
 // ---- pièces cachées une par une ----
 const tip = $('#tip')
@@ -75,7 +56,7 @@ const hide = (u: Unit) => {
 
 // ---- mur ----
 const bar = $<HTMLSelectElement>('#bar')
-bar.append(...BARS.map((v) => new Option(v === BAR ? `sur mesure, jusqu’à ${number(v)} cm` : `${number(v)} cm, bout à bout`, String(v), v === FIRST_BAR, v === FIRST_BAR)))
+bar.append(...BARS.map((v) => new Option(v === BAR ? `sur mesure, jusqu’à ${number(v)} cm` : `${number(v)} cm, bout à bout`, String(v), v === START.bar, v === START.bar)))
 const [w, h, zone] = [$<HTMLInputElement>('#wall-w'), $<HTMLInputElement>('#wall-h'), $<HTMLInputElement>('#zone')]
 const bumpy = $<HTMLInputElement>('#bumpy')
 let seed = 1
@@ -137,7 +118,7 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 
 // ---- pages ----
 const DOCS: Record<string, () => string> = {
-  achats: () => purchases.replace('<!-- vis -->', () => screwTable(layout(3000, 2800))),
+  achats: () => purchases.replace('<!-- vis -->', () => screwTable(layout(START.width, START.height, START.bar))),
   montage: () => assembly.replace('<!-- coupe -->', () => seatDrawing()),
   cablage: () => wiring,
   logiciel: () => software.replace('<!-- config -->', () => `\`\`\`yaml\n${config}\`\`\``),

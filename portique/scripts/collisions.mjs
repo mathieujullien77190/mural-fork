@@ -14,7 +14,7 @@ const { BUMP } = await import('../src/calc/relief.ts')
 const { layout, PEN } = await import('../src/calc/layout.ts')
 
 /** Contacts voulus : roue et rainure, axe et trou, courroie et poulie, pièce et son support. */
-const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur', 'chariot-haut|contacts', 'chariot-bas|contacts', 'contacts|courroies', 'feutre|ressorts', 'chariot-feutre|ressorts', 'chariot-feutre|pignons', 'chariot-haut|fixations', 'chariot-bas|fixations', 'fixations|montant', 'fixations|rail-haut', 'fixations|rail-bas', 'carte|fixations', 'fixations|moteur-feutre', 'courroies|fixations', 'eclisse|fixations'])
+const ALLOWED = new Set(['chariot-haut|rail-haut', 'chariot-bas|rail-bas', 'chariot-feutre|montant', 'chariot-haut|courroies', 'chariot-bas|courroies', 'chariot-haut|moteur-haut', 'chariot-bas|moteur-bas', 'courroies|moteur-haut', 'courroies|moteur-bas', 'courroie-feutre|moteur-feutre', 'courroie-feutre|montant', 'chariot-feutre|courroie-feutre', 'chariot-feutre|feutre', 'feutre|pignons', 'pignons|servo', 'chariot-haut|contrepoids', 'chariot-bas|contrepoids', 'chariot-haut|renvoi', 'chariot-feutre|renvoi', 'contrepoids|renvoi', 'carte|montant', 'raccords|rail-haut', 'raccords|rail-bas', 'montant|raccords', 'rail-haut|vis-mur', 'rail-bas|vis-mur', 'chariot-haut|contacts', 'chariot-bas|contacts', 'contacts|courroies', 'feutre|ressorts', 'chariot-feutre|ressorts', 'chariot-feutre|pignons', 'chariot-haut|fixations', 'chariot-bas|fixations', 'fixations|montant', 'fixations|rail-haut', 'fixations|rail-bas', 'carte|fixations', 'fixations|moteur-feutre', 'courroies|fixations', 'eclisse|fixations', 'coque|fixations'])
 /** Pénétration tolérée (mm) : sous ce seuil, les pièces se frôlent. */
 const TOUCH = 0.6
 
@@ -117,6 +117,14 @@ export const findCollisions = async (l) => {
                 q.fromBufferAttribute(p, k).applyMatrix4(motor[3].matrixWorld)
                 if (q.z > wood[1].min.z && q.z < wood[1].max.z && within(outline, q.x - ox, -q.y - oy)) found.set(key, `${wood[2]}, en ${(q.x - ox).toFixed(1)}, ${(-q.y - oy).toFixed(1)}, ${q.z.toFixed(1)}`)
               }
+              continue
+            }
+            // soudures sous la carte : leur boîte couvre les appuis, on regarde leurs vrais points
+            if (key === 'carte|coque') {
+              const [board, part] = list[i][0] === 'carte' ? [list[i], list[j]] : [list[j], list[i]]
+              const p = board[3].geometry.attributes.position
+              const q = new THREE.Vector3()
+              for (let k = 0; k < p.count; k++) if (part[1].containsPoint(q.fromBufferAttribute(p, k).applyMatrix4(board[3].matrixWorld))) found.set(key, `${board[2]} dans ${part[2]}, en ${q.toArray().map((v) => v.toFixed(1)).join(', ')}`)
               continue
             }
             if (list[i][0] === list[j][0] || ALLOWED.has(key) || !list[i][1].intersectsBox(list[j][1])) continue
