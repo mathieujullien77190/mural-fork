@@ -5,8 +5,8 @@ import { INERTIA, PROFILE } from './rail.ts'
 import { boxOf, circle, nutSlot, outline, rect, tab, type Plate, type Point } from './plates.ts'
 
 /** Guide parallèle : ce qui s'ajoute au bois de `layout.ts`. Chaque pièce occupe une boîte ; la 3D, les plans et les contrôles en sortent. */
-export type FenceMaterial = 'alu' | 'steel' | 'dark' | 'ply' | 'belt' | 'red' | 'foam' | 'white'
-export type FenceId = 'rails-guide' | 'chariots' | 'molettes' | 'moteurs-guide' | 'courroies-guide' | 'contacts-guide' | 'carte'
+export type FenceMaterial = 'alu' | 'steel' | 'dark' | 'ply' | 'belt' | 'red' | 'foam' | 'white' | 'pine'
+export type FenceId = 'rails-guide' | 'chariots' | 'molettes' | 'moteurs-guide' | 'courroies-guide' | 'contacts-guide' | 'carte' | 'rail-traineau' | 'traineau'
 /** Ce qui s'ajoute plus tard : sans lui, le guide marche à la main. */
 export const KIT: readonly string[] = ['moteurs-guide', 'courroies-guide', 'contacts-guide', 'carte', 'cables-guide']
 /** Ce qui part quand on enlève le guide, à la demande de l'utilisateur : il se lève tout droit, les rails restent. */
@@ -20,8 +20,8 @@ export interface FencePart {
   material: FenceMaterial
   /** Se déplace avec le guide. */
   moving: boolean
-  /** Ce qui la porte : un des deux rails, le guide, ou le châssis. */
-  on: Side | 'guide' | 'châssis'
+  /** Ce qui la porte : un des deux rails, le guide, le châssis ; pour le traîneau (`sled.ts`), son rail et lui-même. */
+  on: Side | 'guide' | 'châssis' | 'gauche' | 'traineau'
   /** Cylindre, le long de cet axe ; `sides` : 6 pour un écrou. */
   round?: 0 | 1 | 2
   sides?: number
@@ -234,24 +234,22 @@ export interface Cut {
   items: { label: string; outline: Point[]; holes: Point[][]; at: Point }[]
 }
 const AREA = { width: 400, height: 320, margin: 5, gap: 4 }
-/** Une planche par épaisseur : d'abord le guide à la main, puis le kit moteur. */
-export const cuts = (l: Layout = layout(START)): Cut[] => {
-  const all = fenceParts(l).filter((p) => p.plate)
+/** Range des petites planches sur la zone du laser. Un groupe : titre, fichier, et ce qui y va selon la pièce et son épaisseur. */
+export const pack = (parts: FencePart[], groups: [string, string, (p: FencePart, thick: number) => boolean][]): Cut[] => {
+  const all = parts.filter((p) => p.plate)
   const thickOf = (p: FencePart) => Math.round((p.to[p.plate!.axis] - p.from[p.plate!.axis]) * 10) / 10
-  const groups: [string, string, (p: FencePart) => boolean][] = [
-    ['Chariots, contreplaqué de 5 mm', 'chariots-5mm', (p) => !KIT.includes(p.part) && thickOf(p) === SHEET_T],
-    ['Cales, contreplaqué de 3 mm', 'cales-3mm', (p) => thickOf(p) === THIN_T],
-    ['Kit moteur, contreplaqué de 5 mm', 'kit-5mm', (p) => KIT.includes(p.part) && thickOf(p) === SHEET_T],
-  ]
   return groups.flatMap(([title, file, mine]) => {
-    const items = all.filter(mine).map((p) => {
+    const items = all.filter((p) => mine(p, thickOf(p))).map((p) => {
       const { outline: line, holes } = p.plate!
       const us = line.map((q) => q[0])
       const vs = line.map((q) => q[1])
       const [u, v] = [Math.min(...us), Math.min(...vs)]
-      const move = (pts: Point[]) => pts.map(([a, b]): Point => [a - u, b - v])
-      const short: Record<string, string> = { 'rails-guide': '', chariots: 'CHARIOT', molettes: '', 'moteurs-guide': 'MOTEUR', 'courroies-guide': 'COURROIE', 'contacts-guide': 'CONTACT', carte: 'BOITE' }
-      return { label: `${short[p.part]}${p.on === 'devant' ? ' AVANT' : p.on === 'derrière' ? ' ARRIERE' : ''}`, outline: move(line), holes: holes.map(move), at: [0, 0] as Point, w: Math.max(...us) - u, h: Math.max(...vs) - v }
+      const [w, h] = [Math.max(...us) - u, Math.max(...vs) - v]
+      // trop haute pour la planche : couchée
+      const turned = h > AREA.height - 2 * AREA.margin
+      const move = (pts: Point[]) => pts.map(([a, b]): Point => (turned ? [b - v, w - (a - u)] : [a - u, b - v]))
+      const short: Record<string, string> = { 'rails-guide': '', chariots: 'CHARIOT', molettes: '', 'moteurs-guide': 'MOTEUR', 'courroies-guide': 'COURROIE', 'contacts-guide': 'CONTACT', carte: 'BOITE', 'rail-traineau': 'RAIL GAUCHE', traineau: 'TRAINEAU' }
+      return { label: `${short[p.part]}${p.on === 'devant' ? ' AVANT' : p.on === 'derrière' ? ' ARRIERE' : ''}`, outline: move(line), holes: holes.map(move), at: [0, 0] as Point, w: turned ? h : w, h: turned ? w : h }
     })
     items.sort((a, b) => b.h - a.h || b.w - a.w)
     const sheets: Cut[] = []
@@ -272,6 +270,13 @@ export const cuts = (l: Layout = layout(START)): Cut[] => {
     return sheets.map((s, i) => ({ ...s, thick: title.includes('3 mm') ? THIN_T : SHEET_T, title: sheets.length > 1 ? `${title}, ${i + 1} sur ${sheets.length}` : title, file: sheets.length > 1 ? `${file}-${i + 1}` : file }))
   })
 }
+/** Une planche par épaisseur : d'abord le guide à la main, puis le kit moteur. */
+export const cuts = (l: Layout = layout(START)): Cut[] =>
+  pack(fenceParts(l), [
+    ['Chariots, contreplaqué de 5 mm', 'chariots-5mm', (p, t) => !KIT.includes(p.part) && t === SHEET_T],
+    ['Cales, contreplaqué de 3 mm', 'cales-3mm', (_, t) => t === THIN_T],
+    ['Kit moteur, contreplaqué de 5 mm', 'kit-5mm', (p, t) => KIT.includes(p.part) && t === SHEET_T],
+  ])
 export const cutSvg = (c: Cut): string => {
   const n = (v: number) => String(Math.round(v * 100) / 100)
   const path = (pts: Point[], [x, y]: Point) => `M${pts.map(([a, b]) => `${n(a + x)} ${n(b + y)}`).join('L')}Z`

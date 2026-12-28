@@ -8,6 +8,8 @@ aside .hint { margin: 0; }
 .sheet svg { width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 @media (max-width: 800px) { #stage { grid-template-columns: 1fr; grid-template-rows: 48dvh minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid var(--line); } }
 #sim { display: grid; gap: 12px; }
-#sim[hidden], #tailles[hidden] { display: none; }
+#sim h3 { margin: 6px 0 0; }
+#sim [data-work], #sim [data-advice] { display: grid; gap: 10px; }
+#sim [hidden], #sim[hidden], #tailles[hidden] { display: none; }
 #sim .verdict { margin: 0; padding: 8px 10px; border-left: 4px solid #2d7a46; background: #eef5ee; }
 #sim .verdict.bad { border-color: #b3261e; background: #fbeceb; }

@@ -3,9 +3,12 @@ import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
 import { layout, SAW, type Layout, type P3, type Settings } from './calc/layout.ts'
-import { cutRange, START_CUT } from './calc/fence.ts'
+import { cutRange, LIFTED, START_CUT } from './calc/fence.ts'
 import { traits } from './calc/templates.ts'
 import { LEVEL, type Heights } from './calc/levels.ts'
+import { SLED, SLED_CLEAR } from './calc/sled.ts'
+import { bladeUp, poseAt, type Job } from './calc/work.ts'
+import { createWork, type Work } from './work.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
 export type View = 'tout' | 'dessous' | 'scie' | 'niveau' | 'arriere'
@@ -54,9 +57,19 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
   let sizes = createDimensions(dimensionsOf(plan))
   let measures = createDimensions(marksOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
-  const [state, highlight] = [{ sizes: false, measures: false, cut: START_CUT, heights: LEVEL }, createHighlight()]
+  const work = createWork()
+  const [state, highlight] = [{ sizes: false, measures: false, cut: START_CUT, heights: LEVEL, work: null as Work | null }, createHighlight()]
   const show = () => {
-    machine.hide(parts, units)
+    // le guide et le traîneau ne servent jamais ensemble
+    const w = state.work
+    const off = new Set(parts)
+    if (w) for (const id of [...LIFTED, 'traineau', 'lame']) off.delete(id)
+    if (w?.job.kind === 'traineau') for (const id of LIFTED) off.add(id)
+    else if (w || (state.cut < SLED_CLEAR && !parts.has('guide'))) off.add('traineau')
+    machine.hide(off, units)
+    machine.raise(w ? bladeUp(w.job) : SAW.blade.up)
+    machine.push(w?.job.kind === 'traineau' ? poseAt(w.job, w.cut, w.time).lead + w.job.long : SLED.rest)
+    work.show(plan, w, state.heights.pieds + state.heights.scie)
     machine.slide(state.cut)
     machine.level(state.heights)
     sizes.visible = state.sizes
@@ -64,7 +77,7 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
     ground.position.y = plan.floor - 0.5
     redraw()
   }
-  scene.add(machine.group, sizes, measures)
+  scene.add(machine.group, sizes, measures, work.group)
   show()
 
   let seen: { id: string; index: number } | null = null
@@ -209,6 +222,16 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
       state.cut = THREE.MathUtils.clamp(cut, min, max)
       show()
       return { cut: state.cut, min, max }
+    },
+    /** Coupe en cours dans la simulation ; `null` : rien. */
+    work: (w: Work | null) => {
+      state.work = w
+      show()
+    },
+    /** Recule assez pour voir tout le passage du bois. */
+    aimWork: (j: Job) => {
+      const guided = j.kind === 'guide'
+      look(new THREE.Vector3(guided ? 100 : -30, guided ? -250 : -60, guided ? -100 : 0), guided ? j.long * 1.55 : 1300, new THREE.Vector3(-0.75, 0.6, 1))
     },
     plan: () => plan,
     /** Monte ou descend la scie, les panneaux et les pieds. */

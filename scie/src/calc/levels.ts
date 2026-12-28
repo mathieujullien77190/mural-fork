@@ -45,5 +45,6 @@ export const verdicts = (l: Layout, h: Heights): Verdict[] => {
   ]
   if (gap < 0) lines.push({ ok: false, text: 'Le guide frotte sur la scie : ses rails suivent les panneaux, trop bas.' })
   else if (Math.abs(h.droite - h.sortie) >= 0.05) lines.push({ ok: false, text: 'Le guide penche d’un bout à l’autre : ses deux rails ne sont pas à la même hauteur.' })
+  if (Math.abs(h.droite - h.sortie) >= 0.05) lines.push({ ok: false, text: 'Le coin des deux rails force : desserre son équerre avant ce réglage, resserre après.' })
   return lines
 }

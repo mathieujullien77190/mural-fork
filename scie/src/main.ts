@@ -4,6 +4,7 @@ import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
 import fenceText from '../docs/guide.md?raw'
+import sledText from '../docs/traineau.md?raw'
 import jigs from '../docs/gabarits.md?raw'
 import assembly from '../docs/montage.md?raw'
 import levelling from '../docs/niveau.md?raw'
@@ -14,6 +15,7 @@ import { PARTS, type Part, type Unit } from './machine.ts'
 import config from '../firmware/config.yaml?raw'
 import { cuts, cutSvg, fenceList, fenceTable, KIT, kitList, LIFTED, START_CUT } from './calc/fence.ts'
 import { createScene, type View } from './scene.ts'
+import { sledCuts, sledList } from './calc/sled.ts'
 import { createSim } from './sim.ts'
 
 watchTrouble($('#view'))
@@ -100,7 +102,7 @@ const showPart = (id: string, unit?: Unit) => {
   off.addEventListener('click', () => unit && hide(unit))
   $('#card').replaceChildren(title, paragraph(p.info), ...(unit ? [off] : []))
 }
-const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Guide', 'Kit moteur, plus tard', 'Scie', 'Gabarits']
+const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Guide', 'Traîneau', 'Kit moteur, plus tard', 'Scie', 'Gabarits']
 createPartsList({
   host: $('#list'),
   groups: GROUPS.map((title) => ({ title, items: PARTS.filter((p) => p.group === title) })),
@@ -128,10 +130,12 @@ const showAll = (ids: readonly string[]) => (on: boolean) => {
 press('#motors', showAll(KIT))
 // le guide enlevé : ses rails restent sur la table
 press('#fence', showAll(LIFTED))
+press('#sled', showAll(['traineau']))
 $('#motors').click()
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----
+const CUTS = { guide: cuts, traineau: sledCuts }
 let slot = SLOT
 const slotPicker = () =>
   `<div class="row"><label>Largeur des fentes <select id="slot">${SLOTS.map((s) => `<option value="${s}"${s === slot ? ' selected' : ''}>${nb(s, 1)} mm</option>`).join('')}</select></label></div>`
@@ -148,22 +152,23 @@ $('#doc-text').addEventListener('click', (e) => {
   const i = e.target instanceof HTMLElement ? e.target.dataset.sheet : undefined
   const cut = e.target instanceof HTMLElement ? e.target.dataset.cut : undefined
   if (cut) {
-    const c = cuts()[Number(cut)]
+    const [set, n] = cut.split('-')
+    const c = CUTS[set as keyof typeof CUTS]()[Number(n)]
     download(`scie-${c.file}.svg`, cutSvg(c), 'image/svg+xml')
   }
   if (i) download(`scie-gabarits-${Number(i) + 1}.svg`, templateSvg(Number(i), slot), 'image/svg+xml')
 })
-const fencePlans = () =>
-  cuts()
-    .map((c, i) => `<div class="sheet"><h3>${c.title}</h3><div class="row"><button type="button" data-cut="${i}">Télécharger (SVG, échelle 1)</button></div>${cutSvg(c).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>`)
+const cutPlans = (set: keyof typeof CUTS) =>
+  CUTS[set]()
+    .map((c, i) => `<div class="sheet"><h3>${c.title}</h3><div class="row"><button type="button" data-cut="${set}-${i}">Télécharger (SVG, échelle 1)</button></div>${cutSvg(c).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>`)
     .join('')
 const fill = (text: string) => {
   const l = layout(settings)
-  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, guide: () => fenceTable(l), 'guide-pieces': () => fenceList(l), 'guide-kit': () => kitList(l), 'guide-plans': () => fencePlans(), config: () => `\`\`\`yaml\n${config}\`\`\``, plan: () => `<div id="plans">${plans()}</div>` }
+  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, guide: () => fenceTable(l), 'guide-pieces': () => fenceList(l), 'guide-kit': () => kitList(l), 'guide-plans': () => cutPlans('guide'), 'traineau-pieces': () => sledList(l), 'traineau-plans': () => cutPlans('traineau'), config: () => `\`\`\`yaml\n${config}\`\`\``, plan: () => `<div id="plans">${plans()}</div>` }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, guide: fenceText, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['simulation', 'Simulation'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['guide', 'Guide'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, guide: fenceText, traineau: sledText, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['simulation', 'Simulation'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['guide', 'Guide'], ['traineau', 'Traîneau'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')

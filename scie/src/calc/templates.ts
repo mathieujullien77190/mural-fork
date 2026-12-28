@@ -246,11 +246,17 @@ export const traits = (l: Layout): Trait[] => {
 /** Les repères gravés sur le dos : quels chevrons, et à quel bout. Les mêmes à toutes les tailles de table. */
 export const lettersOf = (j: Jig, l: Layout = layout(START)): string[] => {
   const mine = marks(l).filter((m) => m.jig.name === j.name)
-  const at = (where: Mark['where']) => [...new Set(mine.filter((m) => m.where === where).map((m) => m.piece.mark))].sort().join(' ')
+  const at = (where: Mark['where']) => [...new Set(mine.filter((m) => m.where === where).map((m) => m.piece.mark))].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })).join(' ')
   if (j.middle) return [at('slide')]
   const [first, last] = [at('first'), at('last')]
   const [a, b] = j.on === 'poutre' ? ['BOUT GAUCHE', 'BOUT DROIT'] : ['HAUT', 'BAS']
-  return [...(first ? [a, first] : []), ...(last ? [b, last] : [])]
+  /** Une liste trop longue passe à la ligne. */
+  const wrap = (list: string) => list.split(' ').reduce<string[]>((lines, m) => {
+    const line = lines.at(-1)
+    return line && line.length + m.length < 16 ? [...lines.slice(0, -1), `${line} ${m}`] : [...lines, m]
+  }, [])
+  if (first && first === last) return [j.on === 'poutre' ? 'DEUX BOUTS' : 'HAUT ET BAS', ...wrap(first)]
+  return [...(first ? [a, ...wrap(first)] : []), ...(last ? [b, ...wrap(last)] : [])]
 }
 const COLS = ['gauche', 'milieu', 'droite']
 const ROWS = ['Devant', 'Milieu', 'Arrière']

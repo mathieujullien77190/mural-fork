@@ -13,6 +13,8 @@ const glow = (m: THREE.Material): THREE.Material => {
     lit.color.lerp(GLOW, 0.55)
     lit.emissive.copy(GLOW)
     lit.emissiveIntensity = 0.45
+    // une pièce invisible, qui ne sert qu'au clic, se montre le temps d'être cherchée
+    if (lit.opacity === 0) lit.opacity = 0.8
   }
   glowing.set(m, lit)
   return lit

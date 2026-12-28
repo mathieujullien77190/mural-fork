@@ -2,7 +2,7 @@
 
 À chaque croisement d'une poutre et d'un poteau, il y a **deux trous en diagonale**. Le gabarit est un U en contreplaqué de 3 mm qui **s'emboîte au bout du chevron** : il se cale tout seul, et tu passes le critérium dans les croix. Elles sont des deux côtés : tu traces les deux faces sans le bouger.
 
-**Tout se trace et se perce avant le montage**, chevron par chevron. Chaque chevron a son repère, **A, B, C**… : écris-le dessus dès qu'il est coupé. Il est le même dans la vue 3D, dans les tableaux et sur les gabarits : le dos de chacun dit sur quels chevrons il sert, et à quel bout.
+**Tout se trace et se perce avant le montage**, chevron par chevron. Chaque chevron a son repère : **V** pour ceux qui sont debout, **H** pour les poutres couchées, **P** pour ceux qui portent un plateau, **S** sous la scie, **R** pour la barre du rail, **G** pour le guide, puis un numéro. Écris-le dessus dès qu'il est coupé. Il est le même dans la vue 3D, dans les tableaux et sur les gabarits : le dos de chacun dit sur quels chevrons il sert, et à quel bout.
 
 ## 1. Découper
 
@@ -45,7 +45,7 @@ C'est le point important : à l'envers, la diagonale est inversée et les trous 
 - **Bas d'un poteau :** demi-tour, le dos passe à gauche.
 - **Milieu :** trace le trait à l'équerre, à la distance donnée, et fais coulisser l'étui jusqu'à ce que son bord soit dessus. Pousse son dos contre le chevron. L'étui est du côté du croisement, **pas** du côté du bout mesuré.
 
-Dans la vue 3D, ces traits sont en rouge sur les chevrons, et le bouton **Mesures** écrit leur distance au bout.
+Dans la vue 3D, ces traits sont en rouge fin sur les chevrons, et le bouton **Mesures** écrit leur distance au bout.
 
 ## 4. Poutres
 

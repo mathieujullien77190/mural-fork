@@ -9,6 +9,8 @@ const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES,
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
+const { advice, bladeUp, bottomOf, duration, JOBS, MOST, mostCut, poseAt, sledStart } = await import('../src/calc/work.ts')
+const { JOINER, LEFT_SCREW, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
 const { AREA, PROFILE, SECTION } = await import('../src/calc/rail.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, LIFTED, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
@@ -118,6 +120,20 @@ for (const s of cases) {
     for (const q of [...still, ...fixed]) if (overlap(up, q) && !((p.part === 'molettes' || p.label === KEY) && q.part === 'rails-guide')) say('enlever', `${p.label} accroche ${q.label} (${at})`)
   }
   for (const q of fixed) if (q.to[1] > 0) say('enlever', `${q.label} dépasse du plateau (${at})`)
+  // traîneau : son rail ne touche que ses appuis ; lui, rien de sa première place à la dernière, guide enlevé ou au large
+  const sled = sledParts(l)
+  const railing = sled.filter((p) => !p.moving)
+  const slotted = (p) => p.label === JOINER || (p.round === 1 && p.part === 'rail-traineau')
+  for (const p of railing) for (const q of [...still, ...l.bolts.flatMap(solids).map((b) => ({ ...b, label: 'boulon' })), ...fixed])
+    if (overlap(p, q) && !(p.label === LEFT_SCREW && q.part === 'traverses') && !(slotted(p) && q.look === 'rail')) say('traîneau', `${p.label || p.key} dans ${q.label || q.key} (${at})`)
+  for (const p of railing) if (p.to[1] > 0) say('traîneau', `${p.label} dépasse du plateau (${at})`)
+  const parked = [...gear.filter((g) => g.moving && LIFTED.includes(g.part)), { ...beam, label: 'guide' }].map((p) => ({ ...p, from: [p.from[0] + SLED_CLEAR - START_CUT, p.from[1], p.from[2]], to: [p.to[0] + SLED_CLEAR - START_CUT, p.to[1], p.to[2]] }))
+  for (const ref of [0, SLED.rest, ...JOBS.filter((j) => j.kind === 'traineau').map(sledStart)])
+    for (const p of sled.filter((q) => q.moving)) {
+      const go = { ...p, from: [p.from[0], p.from[1], p.from[2] + ref - SLED.rest], to: [p.to[0], p.to[1], p.to[2] + ref - SLED.rest] }
+      // le protecteur est enlevé pour le traîneau : la notice le dit
+      for (const q of [...still.filter((s) => s.label !== 'protecteur'), ...fixed, ...railing, ...parked]) if (overlap(go, q) && !(p.label === TONGUE && q.look === 'rail')) say('traîneau', `${p.label} dans ${q.label || q.key}, butée à ${ref} (${at})`)
+    }
   // câbles : ni bois, ni boulon, ni pièce du guide sur toute sa course, ni autre câble
   const lines = cables(l).map((c) => ({ ...c, pts: c.way.slice(1).flatMap((b, i) => {
     const a = c.way[i]
@@ -159,6 +175,7 @@ check('boulons : assez longs', bag.longueurs ?? [])
 check('table de sortie : aucune traverse derrière les rainures de la scie', bag.glissières ?? [])
 check('guide : ne touche que ses rails, sur toute sa course ; interrupteur libre', bag.guide ?? [])
 check('guide : s’enlève tout droit vers le haut, et plus rien ne dépasse du plateau', bag.enlever ?? [])
+check('traîneau : ne touche que son rail, sur toute sa course ; rail sous le plateau, interrupteur libre', bag.traîneau ?? [])
 check('poutres : un vide entre deux qui se croisent bout à bout', bag.écarts ?? [])
 check('câbles : aucun ne touche une pièce, une vis ni un autre câble, à toutes les tailles', bag.câbles ?? [])
 check('repères : un par chevron', bag.repères ?? [])
@@ -311,7 +328,7 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
 // ---- petites planches : rangées sans se toucher, dans la zone du laser ----
 {
   const wrong = []
-  const plans = cuts()
+  const plans = [...cuts(), ...sledCuts()]
   for (const c of plans) {
     const boxes = c.items.map((i) => [0, 1].map((k) => [Math.min(...i.outline.map((p) => p[k])) + i.at[k], Math.max(...i.outline.map((p) => p[k])) + i.at[k]]))
     boxes.forEach((a, i) => {
@@ -323,8 +340,8 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
     if (!cutSvg(c).includes('width="400mm"')) wrong.push('échelle')
   }
   const count = plans.reduce((s, c) => s + c.items.length, 0)
-  if (count !== fenceParts(l).filter((p) => p.plate).length) wrong.push('planches oubliées')
-  check(`guide : ${count} petites planches sur ${plans.length} plans`, wrong)
+  if (count !== fenceParts(l).filter((p) => p.plate).length + sledParts(l).filter((p) => p.plate && p.key !== 'fond').length) wrong.push('planches oubliées')
+  check(`guide et traîneau : ${count} petites planches sur ${plans.length} plans`, wrong)
 }
 // ---- simulation : chaque réglage déplace ce qu'il porte, et rien d'autre ----
 {
@@ -352,6 +369,34 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
   check('simulation : chaque réglage déplace ce qu’il porte', wrong)
 }
 
+// ---- coupes de la simulation : le bois suit la lame et le guide, rien ne se perd ----
+{
+  const wrong = []
+  const half = SAW.blade.kerf / 2
+  for (const j of JOBS) {
+    const say = (t) => wrong.push(`${j.id} : ${t}`)
+    if (bladeUp(j) > MOST) say(`lame à ${bladeUp(j)} mm`)
+    if (j.cut > mostCut(j) || j.cut < cutRange(l).min) say('largeur de départ')
+    const area = (p) => (p.to[0] - p.from[0]) * (p.to[2] - p.from[2])
+    const phases = []
+    for (let i = 0; i <= 40; i++) {
+      const pose = poseAt(j, j.cut, (duration(j) * i) / 40)
+      phases.push(pose.phase)
+      const lost = j.long * j.wide - pose.pieces.reduce((s, p) => s + area(p), 0)
+      if (lost < -1e-6 || lost > j.long * SAW.blade.kerf + 1e-6) say('bois perdu')
+      if (!pose.pieces.every((p) => p.from[1] === bottomOf(j) && p.to[0] <= half + j.cut + 1e-9)) say('bois hors du guide')
+    }
+    if (phases[0] !== 'avant' || !phases.includes('coupe') || phases.at(-1) !== 'fini') say(`étapes ${[...new Set(phases)]}`)
+    for (const cas of cases) if (!advice(layout(cas), j, j.cut, true).length || (j.kind === 'guide' && advice(layout(cas), j, j.cut, false).every((v) => v.ok))) say('conseils')
+  }
+  // en fin de course, la lame au plus haut reste dans le cache
+  const reach = Math.sqrt(SAW.blade.radius ** 2 - (SAW.blade.radius - MOST) ** 2)
+  if (SLED.near - reach < 15) wrong.push(`lame à ${(SLED.near - reach).toFixed(0)} mm du bout du cache`)
+  // au départ, il ne bascule pas devant la scie
+  if (Math.max(...JOBS.filter((j) => j.kind === 'traineau').map(sledStart)) + (SLED.far + SLED.near) / 2 > SAW.depth / 2) wrong.push('le traîneau bascule au départ')
+  check(`coupes : ${JOBS.length} bois passent dans la lame, cache et bascule vérifiés`, wrong)
+}
+
 // ---- textes ----
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, read(`../docs/${f}`)]))
@@ -377,6 +422,9 @@ const must = [
   ['guide.md', 'La carte ne commande jamais la scie'],
   ['guide.md', '**Jamais refermé**'],
   ['niveau.md', '**Jamais plus haute que la scie**'],
+  ['traineau.md', 'Le protecteur de lame ne passe pas'],
+  ['traineau.md', 'L\'arrêt doit rester accessible'],
+  ['traineau.md', '**butée de fin de course**'],
 ]
 for (const [f, t] of must) if (!docs[f].includes(t)) text.push(`${f} : « ${t} » absent`)
 for (const c of cables(l)) if (!docs['guide.md'].split('\n').some((t) => t.startsWith(`| ${c.from} `) && t.includes(c.socket))) text.push(`guide.md : ${c.from} → ${c.socket} absent`)

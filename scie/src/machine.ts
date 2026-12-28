@@ -3,10 +3,11 @@ import type { TakeModule } from '#lib/cad'
 import { PULLEY } from '#lib/hardware'
 import { nb } from '#lib/ui'
 import { beltStrip, boardPrint, canvasTexture, driver, fuse, inkEdges, limitSwitch, material, outward, pulley, pulleyTurn, quality, RUBBER, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
-import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, RAIL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cables, jackAt } from './calc/cables.ts'
 import { BELT, fenceParts, IDLER_X, MOTOR_Y, motorX, outOf, railOf, SIDES, START_CUT, type FenceMaterial, type FencePart, type Side } from './calc/fence.ts'
 import { HOLES, SECTION } from './calc/rail.ts'
+import { SLED, sledParts } from './calc/sled.ts'
 import type { Heights } from './calc/levels.ts'
 import { PITCH } from './calc/summary.ts'
 import { EASE, JIGS, partsOf, PLY, TEXT, textOf, traits, type Point, type Shape } from './calc/templates.ts'
@@ -14,7 +15,7 @@ import { EASE, JIGS, partsOf, PLY, TEXT, textOf, traits, type Point, type Shape 
 export interface Part {
   id: string
   label: string
-  group: 'Rallonges' | 'Châssis' | 'Guide' | 'Kit moteur, plus tard' | 'Scie' | 'Gabarits'
+  group: 'Rallonges' | 'Châssis' | 'Guide' | 'Traîneau' | 'Kit moteur, plus tard' | 'Scie' | 'Gabarits'
   info: string
 }
 export const PARTS: Part[] = [
@@ -30,6 +31,8 @@ export const PARTS: Part[] = [
   { id: 'molettes', label: 'Molettes de blocage', group: 'Guide', info: 'Une à chaque bout du guide, sur le dessus. Pour celle du fond, fais le tour de la table. La tige M5 traverse le guide et se visse dans un écrou marteau, dans la fente du rail : serrer plaque le guide sur le rail. À desserrer avant de lancer les moteurs.' },
   { id: 'chariots', label: 'Chariots', group: 'Guide', info: 'Contreplaqué de 5 mm, au laser : semelle en deux couches collées, joues à tenons. Celui de devant serre le rail entre sa joue et une languette, sur 15 cm : il garde le guide d’équerre. Celui de derrière suit, avec du jeu. Les trous de la pince de courroie y sont déjà.' },
   { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé VEVOR 2040 en T, dessiné à la coupe du vendeur, debout : un devant la scie, un au bout de la table de sortie. Chacun est serré contre un chevron qui porte le panneau, pas contre les poteaux : il suit le plateau quand tu règles son inclinaison. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
+  { id: 'traineau', label: 'Traîneau', group: 'Traîneau', info: `Pour couper en travers, d’équerre. Il pose sur le plateau et ne suit qu’un rail, à gauche : sa languette de 60 cm l’empêche de pivoter. Pièces jusqu’à ${SLED.deep} mm de large. Il s’enlève en le levant. Enlève le guide avant : il ne se montre pas quand le guide est trop près de la lame.` },
+  { id: 'rail-traineau', label: 'Rail du traîneau', group: 'Traîneau', info: 'Le même profilé que le guide, à gauche du plateau, 12 mm plus bas. Il se visse à la table de sortie, et tient au rail de devant par une équerre au coin : son bout avant ne bouge plus de côté. **À vérifier sur ta scie :** le bout de devant passe au-dessus de l’interrupteur, à une place estimée.'.replaceAll('**', '') },
   { id: 'moteurs-guide', label: 'Moteurs du guide', group: 'Kit moteur, plus tard', info: 'Deux NEMA 17, un par rail, au bout droit. Le support se visse dans la fente du dessous : rien à percer. Ils avancent ensemble, et chacun s’arrête sur son contact à la prise d’origine : le guide se remet parallèle. Ils placent ; ce sont les molettes qui tiennent.' },
   { id: 'courroies-guide', label: 'Courroies du guide', group: 'Kit moteur, plus tard', info: 'GT2 de 6 mm, une boucle par rail, entre la poulie du moteur et un renvoi au bout gauche. Le support du renvoi coulisse sous le rail : c’est lui qui tend la courroie. Le chariot est pincé sur un seul brin.' },
   { id: 'contacts-guide', label: 'Contacts de fin de course', group: 'Kit moteur, plus tard', info: 'Un par rail, au bout droit, loin de la lame. En décaler un change le parallélisme du guide.' },
@@ -58,6 +61,7 @@ const M = {
   brass: material('laiton'),
   nylon: new THREE.MeshStandardMaterial({ color: 0x2b5fa8, roughness: 0.6 }),
   thread: new THREE.MeshStandardMaterial({ color: 0x9a9ea3, metalness: 0.9, roughness: 0.38 }),
+  clear: new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false }),
   red: new THREE.MeshStandardMaterial({ color: 0xc02a1d, roughness: 0.5 }),
   belt: new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.8 }),
   ply: underInk(new THREE.MeshStandardMaterial({ color: 0xc78a45, roughness: 0.8, side: THREE.DoubleSide })),
@@ -65,6 +69,19 @@ const M = {
   panel: underInk(new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.35 })),
 }
 let pine: THREE.Material | undefined
+const RED_LINE = new THREE.LineBasicMaterial({ color: 0xc02a1d })
+/** Trait de crayon tout autour d'un chevron, à plat sur ses faces ; dessiné autour du milieu de la boîte. */
+const redLine = (a: P3, b: P3, axis: 0 | 1 | 2) => {
+  const [u, v] = [0, 1, 2].filter((k) => k !== axis)
+  const half = b.map((e, k) => Math.abs(e - a[k]) / 2)
+  const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => {
+    const c = new THREE.Vector3()
+    c.setComponent(u, p * half[u])
+    c.setComponent(v, q * half[v])
+    return c
+  })
+  return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), RED_LINE)
+}
 
 /** Boîte extrudée le long de z, avec ses arêtes noires ; `grooves` : rainures de dessus. */
 const block = (from: P3, to: P3, m: THREE.Material, grooves: { at: number[]; width: number; depth: number } | null = null) => {
@@ -146,7 +163,7 @@ const letters = (l: Layout, p: Piece): THREE.Mesh[] => {
   if (!ink) {
     const map = canvasTexture(128, 128, (c) => {
       c.fillStyle = '#14202c'
-      c.font = `700 ${p.mark.length > 1 ? 78 : 112}px system-ui, sans-serif`
+      c.font = `700 ${p.mark.length > 2 ? 58 : 82}px system-ui, sans-serif`
       c.textAlign = 'center'
       c.textBaseline = 'middle'
       c.fillText(p.mark, 64, 70)
@@ -341,11 +358,13 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     put('gabarits', `gabarit-${i}`, `Gabarit ${j.name} : ${j.model === 1 ? 'poutres en largeur' : 'poutres en profondeur'}`, o, outTable)
   })
 
-  // ---- traits de pose, sur les chevrons : 2 mm, juste avant le gabarit ----
+  // ---- traits de pose, sur les chevrons : aussi fins que les arêtes. La boîte ne se voit pas : elle sert au clic et à « Voir » ----
   traits(l).forEach(({ piece, edge, axis, to }, i) => {
     const [a, b] = [piece.from.map((v) => v - 0.6) as P3, piece.to.map((v) => v + 0.6) as P3]
     ;[a[axis], b[axis]] = axis === 2 ? [to[2], to[2] + 2] : [to[axis] - 2, to[axis]]
-    put('traits', `trait-${i}`, `${piece.mark} · Trait à ${nb(edge)} mm ${axis === 1 ? 'du bas du poteau' : axis === 0 ? 'du bout gauche' : 'du bout de devant'}`, box([a, b], M.red))
+    const o = box([a, b], M.clear)
+    o.add(redLine(a, b, axis))
+    put('traits', `trait-${i}`, `${piece.mark} · Trait à ${nb(edge)} mm ${axis === 1 ? 'du bas du poteau' : axis === 0 ? 'du bout gauche' : 'du bout de devant'}`, o)
   })
 
   // ---- la scie ----
@@ -375,20 +394,21 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const blade = new THREE.Group()
   const { radius, kerf, up } = SAW.blade
   // seule la partie qui dépasse : le reste est caché dans la scie
-  const half = Math.acos((radius - up) / radius)
+  // un peu plus bas que le plateau : elle monte et descend dans la simulation
+  const half = Math.acos((radius - up - 25) / radius)
   const cap = new THREE.Shape()
   cap.absarc(0, 0, radius, Math.PI / 2 - half, Math.PI / 2 + half, false)
   cap.closePath()
   const disc = new THREE.Mesh(new THREE.ExtrudeGeometry(cap, { depth: kerf, bevelEnabled: false, curveSegments: 60 }).rotateY(Math.PI / 2), M.steel)
   disc.position.set(-kerf / 2, up - radius + 0.05, 0)
-  const knife = new THREE.Shape([[0, 0], [38, 0], [46, 34], [30, 78], [16, 70]].map(([u, v]) => new THREE.Vector2(u, v)))
+  const knife = new THREE.Shape([[0, -25], [38, -25], [46, 34], [30, 78], [16, 70]].map(([u, v]) => new THREE.Vector2(u, v)))
   const riving = new THREE.Mesh(new THREE.ExtrudeGeometry(knife, { depth: 2.2, bevelEnabled: false }).rotateY(Math.PI / 2), M.steel)
   riving.position.set(-1.1, 0.05, -118)
   blade.add(disc, riving)
   put('lame', 'lame', 'Lame et couteau diviseur', blade, saws)
 
   // ---- guide : rails, chariots, kit moteur ----
-  const looks: Record<FenceMaterial, THREE.Material> = { alu: M.alu, steel: M.steel, dark: M.dark, ply: M.ply, belt: M.belt, red: M.red, foam: M.foam, white: material('plastique-blanc') }
+  const looks: Record<FenceMaterial, THREE.Material> = { alu: M.alu, steel: M.steel, dark: M.dark, ply: M.ply, belt: M.belt, red: M.red, foam: M.foam, white: material('plastique-blanc'), pine: pine! }
   const pulleys: { o: THREE.Object3D; rest: number; turn: 1 | -1 }[] = []
   const middle = (p: FencePart) => p.to.map((v, i) => (v + p.from[i]) / 2) as P3
   /** Planche fine : contour, trous et arêtes. */
@@ -440,7 +460,15 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   }
   /** Pièce du commerce dessinée en détail, à sa place. */
   const drawn: Record<NonNullable<FencePart['look']>, (p: FencePart) => THREE.Object3D> = {
-    rail: (p) => profile(p.from, p.to),
+    rail: (p) => {
+      if (p.on !== 'gauche') return profile(p.from, p.to)
+      // le long de z : le même, tourné d'un quart de tour
+      const o = profile([0, p.from[1], -RAIL.wide / 2], [p.to[2] - p.from[2], p.to[1], RAIL.wide / 2])
+      const g = new THREE.Group().add(o)
+      g.rotation.y = Math.PI / 2
+      g.position.set((p.from[0] + p.to[0]) / 2, 0, p.to[2])
+      return g
+    },
     molette: (p) => {
       const g = star()
       g.position.set(...middle(p))
@@ -491,14 +519,17 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     },
   }
   const units = new Map<string, { part: string; label: string; to: THREE.Object3D; o: THREE.Group; small: THREE.Group }>()
-  for (const p of fenceParts(l)) {
+  const sled = new THREE.Group()
+  saws.add(sled)
+  for (const p of [...fenceParts(l), ...sledParts(l)]) {
     const key = `${p.key}${p.moving ? '-mobile' : ''}`
     let u = units.get(key)
     if (!u) {
-      const to = p.on === 'châssis' ? frame : p.on === 'guide' ? slides.guide : p.moving ? slides[p.on] : table[p.on]
+      const to = p.on === 'châssis' ? frame : p.on === 'traineau' ? sled : p.on === 'gauche' ? outTable : p.on === 'guide' ? slides.guide : p.moving ? slides[p.on] : table[p.on]
       units.set(key, (u = { part: p.part, label: p.label, to, o: new THREE.Group(), small: new THREE.Group() }))
     }
     if (p.plate) u.o.add(thin(p))
+    else if (p.material === 'pine') u.o.add(block(p.from, p.to, pine!))
     else if (p.look === 'poulie') {
       const o = drawn.poulie(p)
       const side = p.on as Side
@@ -573,6 +604,14 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       const notch = (Math.round((cut - START_CUT) / 2) * Math.PI) / 8
       for (const p of pulleys) p.o.rotation.y = p.rest + p.turn * notch
     },
+    /** Pousse le traîneau : place de la face de sa butée (z). */
+    push: (at: number) => {
+      sled.position.z = at - SLED.rest
+    },
+    /** Hauteur de la lame au-dessus du plateau. */
+    raise: (height: number) => {
+      blade.position.y = height - up
+    },
     /** Monte ou descend (mm) : les pieds portent tout ; la scie et chaque panneau, sur toutes leurs tiges à la fois. */
     level: ({ pieds, scie, droite, sortie }: Heights) => {
       frame.position.y = pieds
@@ -599,7 +638,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     },
     dispose: () => {
       group.traverse((o) => {
-        if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose()
+        if (o instanceof THREE.Mesh || o instanceof THREE.Line) o.geometry.dispose()
       })
     },
   }

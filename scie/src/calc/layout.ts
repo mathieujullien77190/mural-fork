@@ -2,7 +2,7 @@
 export type P3 = [x: number, y: number, z: number]
 export type Stock = 'chevron' | 'panneau'
 export interface Piece {
-  /** Repère écrit sur le chevron : A, B… Z, AA… Vide pour un panneau. */
+  /** Repère écrit sur le chevron, choix de l'utilisateur : une lettre par famille (`FAMILY`), puis un numéro. Vide pour un panneau. */
   mark: string
   part: 'poteaux' | 'poutres' | 'planches' | 'traverses' | 'guide' | 'panneau-droite' | 'panneau-sortie'
   /** Même nom : même pièce, à la même longueur. */
@@ -11,6 +11,8 @@ export interface Piece {
   from: P3
   to: P3
 }
+/** V : debout ; H : couché ; P : porte un plateau ; S : sous la scie ; G : guide. La barre du rail a le sien, R. */
+const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', traverses: 'P', planches: 'S', guide: 'G', 'panneau-droite': '', 'panneau-sortie': '' }
 export interface Bolt {
   use: 'Châssis' | 'Planches de la scie' | 'Scie' | 'Niveau' | 'Barre du rail'
   size: 'M8'
@@ -107,10 +109,15 @@ export const PAIR: Record<'largeur' | 'profondeur', [side: number, up: number][]
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []
   const bolts: Bolt[] = []
-  let marked = 0
-  const letters = (i: number): string => (i < 26 ? '' : letters(Math.floor(i / 26) - 1)) + String.fromCharCode(65 + (i % 26))
+  const counts = new Map<string, number>()
+  const markOf = (part: Piece['part'], name: string) => {
+    const family = name === 'Barre du rail' ? 'R' : FAMILY[part]
+    const count = (counts.get(family) ?? 0) + 1
+    counts.set(family, count)
+    return `${family}${count}`
+  }
   const add = (part: Piece['part'], name: string, stock: Stock, from: P3, to: P3): Piece => {
-    const p: Piece = { mark: stock === 'chevron' ? letters(marked++) : '', part, name, stock, from, to }
+    const p: Piece = { mark: stock === 'chevron' ? markOf(part, name) : '', part, name, stock, from, to }
     pieces.push(p)
     return p
   }
