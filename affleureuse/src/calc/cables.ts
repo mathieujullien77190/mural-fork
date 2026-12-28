@@ -1,17 +1,8 @@
-import { SOCKETS } from '#lib/hardware'
+import { COILS, CONTACT, contactEnd, MOTOR_PLUG, motorEnd, PAIR, SOCKETS, type End } from '#lib/hardware'
 import type { Vec } from './bolts.ts'
 import { BOARD_AT, FENCE, LIFT, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
 import { CORD, FENCE_SWITCH, LIFT_SWITCH } from './plates.ts'
 
-/** Un bout de câble : sa fiche, et ses fils nus de chaque broche jusqu'au départ de la gaine (`grip`). */
-export interface End {
-  matters: readonly string[]
-  pins: Vec[]
-  /** Par où les fils quittent la fiche. */
-  out: Vec
-  grip: Vec
-  plug: { at: Vec; size: Vec }
-}
 export interface Cable {
   /** Même nom que dans `docs/cablage.md`. */
   from: string
@@ -21,12 +12,6 @@ export interface Cable {
   way: Vec[]
   ends: End[]
 }
-
-/** Bobines 2B, 2A, 1A, 1B, dans l'ordre des broches de la carte ; couleurs de la V1. */
-const COILS = ['plastique-noir', 'fil-vert', 'fil-rouge', 'fil-bleu'] as const
-/** Signal, puis masse. */
-const PAIR = ['fil-bleu', 'plastique-noir'] as const
-const add = (a: Vec, b: Vec, k = 1): Vec => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 
 // ---- côté carte : vue de derrière, donc x retourné ; fiches enfoncées vers l'avant ----
 const [PIN_Z, PLUG_Z, GRIP_Z] = [BOARD_AT.z - 11.2, BOARD_AT.z - 7.25, BOARD_AT.z - 26]
@@ -47,18 +32,6 @@ const boardContact = (socket: 'X' | 'Y' | 'Z') => boardPair(SOCKETS.contacts[soc
 const rise = ({ grip: [x, y, z] }: End, from: number, depth = BACK): Vec[] => [...(depth === SLOT ? [] : [[x, from, depth] as Vec]), [x, from, SLOT], [x, -240, SLOT], [x, -228, z], [x, y, z]]
 
 // ---- côté machine ----
-/** Prise du moteur, relevée sur sa CAO : sous la face, devant l'axe ; quatre broches servent, sur six. */
-const MOTOR_PLUG = { down: 18.3, face: 25.65, pins: [-5.3, -1, 1.1, 5.3] } as const
-/** `face` : milieu de la prise ; `across` : le long des broches. */
-const motorEnd = (face: Vec, out: Vec, across: Vec, size: Vec): End => ({
-  matters: COILS, pins: MOTOR_PLUG.pins.map((k) => add(add(face, out, 3.4), across, k)), out, grip: add(face, out, 15), plug: { at: add(face, out, 1), size },
-})
-const contactEnd = (face: Vec, out: Vec, across: Vec, size: Vec): End => ({
-  matters: PAIR, pins: [-2.5, 2.5].map((k) => add(add(face, out, 2.8), across, k)), out, grip: add(face, out, 10), plug: { at: add(face, out, 1), size },
-})
-/** Du milieu du contact au bord de sa prise, et hauteur de la prise sur le circuit. */
-const CONTACT_PLUG = { edge: 14.5, high: 4.5 } as const
-
 const liftMotor = (): Cable => {
   const [a, b] = [motorEnd([0, LIFT.motor - MOTOR_PLUG.down, LIFT.z - MOTOR_PLUG.face], [0, 0, -1], [1, 0, 0], [13.6, 4, 5]), boardMotor('Z')]
   const y = a.grip[1]
@@ -66,7 +39,7 @@ const liftMotor = (): Cable => {
 }
 const liftContact = (): Cable => {
   const base = LIFT.home - 224 - SWITCH.high
-  const [a, b] = [contactEnd([LIFT_SWITCH[0] - CONTACT_PLUG.edge, base + CONTACT_PLUG.high, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4]), boardContact('Z')]
+  const [a, b] = [contactEnd([LIFT_SWITCH[0] - CONTACT.edge, base + CONTACT.plug, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4]), boardContact('Z')]
   const [, y, z] = a.grip
   return { from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b], way: [a.grip, [-112, y, z], [-112, -304, z], [-112, -304, -180], [-6, -304, -300], [-6, -304, SLOT], ...rise(b, -304, SLOT)] }
 }
@@ -75,7 +48,7 @@ const fenceMotor = (k: 1 | -1): Cable => {
   return { from: `Moteur de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: k > 0 ? 'X-Motor' : 'Y1', r: 2.5, ends: [a, b], way: [a.grip, [k * 236, FENCE.y, a.grip[2]], [k * 236, FENCE.y, BACK], [k * 236, -274, BACK], ...rise(b, -274)] }
 }
 const fenceContact = (k: 1 | -1): Cable => {
-  const [a, b] = [contactEnd([k * (FENCE_SWITCH[0] - CONTACT_PLUG.edge), FENCE_SWITCH[1], FENCE.bearing + CONTACT_PLUG.high], [-k, 0, 0], [0, 1, 0], [5, 8.4, 4.6]), boardContact(k > 0 ? 'X' : 'Y')]
+  const [a, b] = [contactEnd([k * (FENCE_SWITCH[0] - CONTACT.edge), FENCE_SWITCH[1], FENCE.bearing + CONTACT.plug], [-k, 0, 0], [0, 1, 0], [5, 8.4, 4.6]), boardContact(k > 0 ? 'X' : 'Y')]
   const y = k > 0 ? -258 : -266
   return { from: `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: `fin de course ${k > 0 ? 'X' : 'Y'}`, r: 1.4, ends: [a, b], way: [a.grip, [k * 221, a.grip[1], a.grip[2]], [k * 221, a.grip[1], BACK], [k * 221, y, BACK], ...rise(b, y)] }
 }

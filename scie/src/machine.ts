@@ -1,33 +1,39 @@
 import * as THREE from 'three'
+import type { TakeModule } from '#lib/cad'
+import { PULLEY } from '#lib/hardware'
 import { nb } from '#lib/ui'
-import { canvasTexture, fuse, inkEdges, material, quality, underInk, woodMaterials } from '#lib/three'
-import { DROP, FOOT, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
-import { fenceParts, START_CUT, type FenceMaterial } from './calc/fence.ts'
+import { beltStrip, boardPrint, canvasTexture, driver, fuse, inkEdges, limitSwitch, material, outward, pulley, pulleyTurn, quality, RUBBER, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
+import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { cables, jackAt } from './calc/cables.ts'
+import { BELT, fenceParts, IDLER_X, MOTOR_Y, motorX, outOf, railOf, SIDES, START_CUT, type FenceMaterial, type FencePart, type Side } from './calc/fence.ts'
+import type { Heights } from './calc/levels.ts'
+import { PITCH } from './calc/summary.ts'
 import { EASE, JIGS, partsOf, PLY, TEXT, textOf, traits, type Point, type Shape } from './calc/templates.ts'
 
 export interface Part {
   id: string
   label: string
-  group: 'Rallonges' | 'Châssis' | 'Guide' | 'Scie' | 'Gabarits'
+  group: 'Rallonges' | 'Châssis' | 'Guide' | 'Kit moteur, plus tard' | 'Scie' | 'Gabarits'
   info: string
 }
 export const PARTS: Part[] = [
-  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Posé ${String(DROP).replace('.', ',')} mm plus bas que la scie, exprès : la planche ne bute pas dessus. Elle vient contre la scie. Le guide d’angle de la scie ne peut pas dépasser dessus : elle n’a pas de rainures. Posée sur ses traverses : elle sera vissée, les vis ne sont pas encore dessinées.` },
+  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Pile au niveau de la scie, jamais plus haut : la planche buterait dessus. Elle vient contre la scie. Le guide d’angle de la scie ne peut pas dépasser dessus : elle n’a pas de rainures. Posée sur ses traverses : elle sera vissée, les vis ne sont pas encore dessinées.` },
   { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, pile au ras de la scie. Posé sur ses traverses : il sera vissé, les vis ne sont pas encore dessinées.` },
-  { id: 'traverses', label: 'Traverses', group: 'Rallonges', info: 'Chevrons sur chant, sous les panneaux. Elles les gardent plats, et reposent sur les points de niveau.' },
+  { id: 'traverses', label: 'Traverses', group: 'Rallonges', info: 'Chevrons sur chant, sous les panneaux. Elles les gardent plats, et reposent sur les points de niveau. Celle de devant à droite et la « barre du rail », derrière, portent chacune un rail du guide : quand tu règles un panneau, son rail suit.' },
   { id: 'niveau', label: 'Réglages des rallonges', group: 'Rallonges', info: 'Une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé. Deux écrous bloqués l’un contre l’autre font la tête ; un écrou frein, au-dessus de la poutre, l’empêche de redescendre. Elle se visse dans un insert de la traverse : elle pousse et retient, 1,25 mm par tour. Le contre-écrou bloque.' },
-  { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur. B, C, H et I montent plus haut : ils portent les rails du guide.` },
-  { id: 'poutres', label: 'Poutres', group: 'Châssis', info: `Les mêmes chevrons, sur chant (${TALL} mm de haut) : c’est dans ce sens qu’ils plient le moins.` },
+  { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur.` },
+  { id: 'poutres', label: 'Poutres', group: 'Châssis', info: `Les mêmes chevrons, sur chant (${TALL} mm de haut) : c’est dans ce sens qu’ils plient le moins. Un vide de quelques millimètres sépare celles qui se croisent : un chevron un peu trop long ne gêne pas.` },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 coupée à 150 mm, avec une rondelle et un écrou à chaque bout. Deux par croisement, décalées. Aucune vis à bois : tout se démonte et se resserre.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Un par poteau : le châssis pose partout, même si le sol n’est pas plat.' },
-  { id: 'guide', label: 'Guide parallèle', group: 'Guide', info: `Un chevron de ${THIN} × ${TALL}, le plus droit, à 1 mm au-dessus de la table. Il traverse toute la table, et glisse sur deux rails fixés au châssis. Le curseur « Largeur de coupe » le déplace. Lame arrêtée avant d’y toucher.` },
+  { id: 'guide', label: 'Guide parallèle', group: 'Guide', info: `Un chevron de ${THIN} × ${TALL}, le plus droit, à 1 mm au-dessus de la table. Il traverse toute la table, et glisse sur deux rails fixés sous les panneaux. Le curseur « Largeur de coupe » le déplace. Lame arrêtée avant d’y toucher.` },
   { id: 'molettes', label: 'Molettes de blocage', group: 'Guide', info: 'Une à chaque bout du guide, sur le dessus. Pour celle du fond, fais le tour de la table. La tige M5 traverse le guide et se visse dans un écrou marteau, dans la fente du rail : serrer plaque le guide sur le rail. À desserrer avant de lancer les moteurs.' },
-  { id: 'chariots', label: 'Chariots', group: 'Guide', info: 'Contreplaqué de 10 mm. Celui de devant serre le rail entre deux joues, sur 15 cm : il garde le guide d’équerre. Celui de derrière suit. Tous les deux passent sous le niveau de la table, et pincent un seul brin de leur courroie.' },
-  { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé alu 20 × 40, debout : un devant la scie, un au bout de la table de sortie. Serrés contre la face des poteaux B, C, H et I, par deux vis chacun : on règle leur hauteur depuis le plateau de la scie, puis on serre. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
-  { id: 'moteurs-guide', label: 'Moteurs du guide', group: 'Guide', info: 'Deux NEMA 17, un par rail, au bout droit. Ils avancent ensemble, et chacun s’arrête sur son contact à la prise d’origine : le guide se remet parallèle. Ils placent ; ce sont les molettes qui tiennent.' },
-  { id: 'courroies-guide', label: 'Courroies du guide', group: 'Guide', info: 'GT2 de 6 mm, une boucle par rail, entre la poulie du moteur et un renvoi au bout gauche.' },
-  { id: 'contacts-guide', label: 'Contacts de fin de course', group: 'Guide', info: 'Un par rail, au bout droit, loin de la lame. En décaler un change le parallélisme du guide.' },
-  { id: 'carte', label: 'Carte de commande', group: 'Guide', info: 'MKS DLC32 dans une boîte fermée, sur le poteau. Elle ne commande que les deux moteurs du guide, jamais la scie. Câbles pas encore dessinés.' },
+  { id: 'chariots', label: 'Chariots', group: 'Guide', info: 'Contreplaqué de 5 mm, au laser : semelle en deux couches collées, joues à tenons. Celui de devant serre le rail entre sa joue et une languette, sur 15 cm : il garde le guide d’équerre. Celui de derrière suit, avec du jeu. Les trous de la pince de courroie y sont déjà.' },
+  { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé alu 20 × 40, debout : un devant la scie, un au bout de la table de sortie. Chacun est serré contre un chevron qui porte le panneau, pas contre les poteaux : il suit le plateau quand tu règles son inclinaison. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
+  { id: 'moteurs-guide', label: 'Moteurs du guide', group: 'Kit moteur, plus tard', info: 'Deux NEMA 17, un par rail, au bout droit. Le support se visse dans la fente du dessous : rien à percer. Ils avancent ensemble, et chacun s’arrête sur son contact à la prise d’origine : le guide se remet parallèle. Ils placent ; ce sont les molettes qui tiennent.' },
+  { id: 'courroies-guide', label: 'Courroies du guide', group: 'Kit moteur, plus tard', info: 'GT2 de 6 mm, une boucle par rail, entre la poulie du moteur et un renvoi au bout gauche. Le support du renvoi coulisse sous le rail : c’est lui qui tend la courroie. Le chariot est pincé sur un seul brin.' },
+  { id: 'contacts-guide', label: 'Contacts de fin de course', group: 'Kit moteur, plus tard', info: 'Un par rail, au bout droit, loin de la lame. En décaler un change le parallélisme du guide.' },
+  { id: 'carte', label: 'Carte de commande', group: 'Kit moteur, plus tard', info: 'MKS DLC32 dans une boîte fermée, devant la poutre avant : cache le couvercle pour voir dedans. Elle ne commande que les deux moteurs du guide, jamais la scie.' },
+  { id: 'cables-guide', label: 'Câbles', group: 'Kit moteur, plus tard', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Guide. Ils longent les poutres : à attacher avec des colliers. Aucun ne bouge quand le guide avance.' },
   { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: `Contreplaqué de ${PLY} mm, au laser. Un U qui s’emboîte au bout du chevron ; le critérium passe dans les croix et marque les deux trous en diagonale, des deux côtés. Ceux marqués « milieu » sont des étuis fermés : ils coulissent sur le chevron jusqu’à un trait rouge. Posés ici sur la table, à leur taille ; plan et mode d’emploi dans la page Gabarits.` },
   { id: 'traits', label: 'Traits de pose', group: 'Gabarits', info: 'Trait à tracer sur le chevron, à l’équerre, là où se pose un gabarit « milieu ». Le bouton « Mesures » donne sa distance au bout du chevron. Le gabarit se pose après le trait, du côté du croisement.' },
   { id: 'planches', label: 'Planches de la scie', group: 'Scie', info: 'Deux chevrons à plat. Les réglages de la scie tournent dedans ; entre les deux, la sciure tombe.' },
@@ -53,6 +59,7 @@ const M = {
   red: new THREE.MeshStandardMaterial({ color: 0xc02a1d, roughness: 0.5 }),
   belt: new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.8 }),
   ply: underInk(new THREE.MeshStandardMaterial({ color: 0xc78a45, roughness: 0.8, side: THREE.DoubleSide })),
+  foam: new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 1 }),
   panel: underInk(new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.35 })),
 }
 let pine: THREE.Material | undefined
@@ -165,14 +172,23 @@ const letters = (l: Layout, p: Piece): THREE.Mesh[] => {
 }
 
 /** Toute la table, pour une implantation donnée. */
-export const createMachine = (l: Layout) => {
+export const createMachine = (l: Layout, take: TakeModule) => {
   pine ??= underInk(woodMaterials().face)
   const group = new THREE.Group()
   const meshes: THREE.Mesh[] = []
-  /** Tout ce qui suit le guide. */
-  const mobile = new THREE.Group()
-  group.add(mobile)
-  const put = (part: string, key: string, label: string, o: THREE.Object3D, parent = group) => {
+  /**
+   * Ce qui monte ensemble : le châssis sur ses pieds ; dessus, la scie, et chaque panneau avec ses traverses et son rail. Le guide pose sur les deux rails.
+   * Dans chaque rail, `slides` avance avec le guide.
+   */
+  const [frame, saws, sideTable, outTable, beam] = [0, 1, 2, 3, 4].map(() => new THREE.Group())
+  group.add(frame)
+  frame.add(saws, sideTable, outTable, beam)
+  const table: Record<Side, THREE.Group> = { devant: sideTable, derrière: outTable }
+  const slides: Record<Side | 'guide', THREE.Group> = { devant: new THREE.Group(), derrière: new THREE.Group(), guide: new THREE.Group() }
+  sideTable.add(slides.devant)
+  outTable.add(slides.derrière)
+  beam.add(slides.guide)
+  const put = (part: string, key: string, label: string, o: THREE.Object3D, parent: THREE.Object3D = frame) => {
     const unit: Unit = { key, label }
     o.traverse((c) => {
       if (!(c instanceof THREE.Mesh)) return
@@ -193,16 +209,21 @@ export const createMachine = (l: Layout) => {
     const o = new THREE.Group()
     o.add(block(p.from, p.to, panel ? M.panel : pine!))
     if (p.mark) o.add(...letters(l, p))
-    put(p.part, `bois-${i}`, label, o, p.part === 'guide' ? mobile : group)
+    const under = p.part === 'guide' ? slides.guide : p.part === 'panneau-droite' || p.name === 'Traverse de droite' ? sideTable : p.part === 'panneau-sortie' || p.part === 'traverses' ? outTable : frame
+    put(p.part, `bois-${i}`, label, o, under)
   })
 
   // ---- boulons : tête en y = 0, tige vers y ----
-  const ids = { Châssis: 'boulons', 'Planches de la scie': 'boulons', Scie: 'pieds-scie', Niveau: 'niveau' } as const
+  const ids = { Châssis: 'boulons', 'Barre du rail': 'boulons', 'Planches de la scie': 'boulons', Scie: 'pieds-scie', Niveau: 'niveau' } as const
+  /** Tiges de réglage : ce qu'elles montent, et leur position de départ. */
+  const screws: { o: THREE.Group; rest: THREE.Quaternion; moves: 'scie' | Side }[] = []
   l.bolts.forEach((b, i) => {
     const o = new THREE.Group()
+    /** Ce qui monte avec la pièce réglée. */
+    const top = new THREE.Group()
     const r = 4
-    const washer = (y: number) => o.add(rod(r * 2.1, WASHER, y, M.steel))
-    const nut = (y: number) => o.add(rod(HEX[b.size], NUT[b.size], y, M.steel, 6))
+    const washer = (y: number, g = o) => g.add(rod(r * 2.1, WASHER, y, M.steel))
+    const nut = (y: number, g = o) => g.add(rod(HEX[b.size], NUT[b.size], y, M.steel, 6))
     const stud = b.head === 'écrou'
     const at = thread(r, b.length)
     at.position.y = -b.over
@@ -210,8 +231,15 @@ export const createMachine = (l: Layout) => {
     if (b.head === 'écrou') {
       washer(-WASHER)
       nut(-WASHER - NUT.M8)
-      washer(b.grip)
-      nut(b.grip + WASHER)
+      if (b.use === 'Barre du rail') {
+        const barrel = rod(BAR_ROD.barrel.radius, BAR_ROD.barrel.length, 0, M.brass)
+        barrel.rotation.x = Math.PI / 2
+        barrel.position.set(0, b.grip, 0)
+        o.add(barrel)
+      } else {
+        washer(b.grip)
+        nut(b.grip + WASHER)
+      }
     } else {
       const wood = b.use === 'Niveau' ? TALL : THIN
       washer(-WASHER)
@@ -220,28 +248,34 @@ export const createMachine = (l: Layout) => {
       washer(wood)
       o.add(rod(HEX.M8, LOCKNUT - 2, wood + WASHER, M.steel, 6), rod(6, 2, wood + WASHER + LOCKNUT - 2, M.nylon))
       if (b.use === 'Niveau') {
-        washer(b.grip - WASHER)
-        nut(b.grip - WASHER - NUT.M8)
+        washer(b.grip - WASHER, top)
+        nut(b.grip - WASHER - NUT.M8, top)
       } else {
         // le manchon, puis le petit boulon qui le tient à la patte
         const foot = b.grip + SAW_ROD.sleeve + WASHER
-        o.add(rod(HEX.M8, SAW_ROD.sleeve, b.grip, M.brass, 6))
-        washer(foot - WASHER)
-        washer(foot + SAW_ROD.foot)
-        o.add(rod(HEX.M8, 5.3, foot + SAW_ROD.foot + WASHER, M.steel, 6))
+        top.add(rod(HEX.M8, SAW_ROD.sleeve, b.grip, M.brass, 6))
+        washer(foot - WASHER, top)
+        washer(foot + SAW_ROD.foot, top)
+        top.add(rod(HEX.M8, 5.3, foot + SAW_ROD.foot + WASHER, M.steel, 6))
       }
     }
-    fuse(o)
-    o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...b.dir))
-    o.position.set(...b.at)
-    put(ids[b.use], `boulon-${i}`, `${b.use === 'Niveau' ? 'Réglage de rallonge' : b.use === 'Scie' ? 'Réglage de la scie' : b.use} : tige filetée ${b.size}, ${b.length} mm`, o)
+    const name = `${b.use === 'Niveau' ? 'Réglage de rallonge' : b.use === 'Scie' ? 'Réglage de la scie' : b.use} : tige filetée ${b.size}, ${b.length} mm`
+    const moves = b.use === 'Scie' ? 'scie' : b.through[0].name === 'Traverse de droite' ? 'devant' : 'derrière'
+    for (const g of [o, top]) {
+      if (!g.children.length) continue
+      fuse(g)
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...b.dir))
+      g.position.set(...b.at)
+      put(ids[b.use], `boulon-${i}`, name, g, g === top ? (moves === 'scie' ? saws : table[moves]) : b.use === 'Barre du rail' ? outTable : frame)
+    }
+    if (b.head === 'réglage') screws.push({ o, rest: o.quaternion.clone(), moves })
   })
   l.posts.forEach((p, i) => {
     const o = new THREE.Group()
-    o.add(rod(5, FOOT - 8, 8, M.steel, 12), rod(24, 8, 0, M.dark), rod(9.5, 7, 22, M.steel, 6))
+    o.add(rod(5, FOOT + 12, 8, M.steel, 12), rod(24, 8, 0, M.dark), rod(9.5, 7, 22, M.steel, 6))
     fuse(o)
     o.position.set((p.from[0] + p.to[0]) / 2, l.floor, (p.from[2] + p.to[2]) / 2)
-    put('pieds', `pied-${i}`, 'Pied réglable M10', o)
+    put('pieds', `pied-${i}`, 'Pied réglable M10', o, group)
   })
 
   // ---- gabarits, posés sur la table de sortie ----
@@ -298,9 +332,9 @@ export const createMachine = (l: Layout) => {
     // debout sur ses flancs, le dos dessus, le texte AVANT ou DROITE devant
     o.rotation.x = Math.PI
     if (spot.x + j.length > 660) Object.assign(spot, { x: 0, z: spot.z - 105 })
-    o.position.set(l.right - 680 + spot.x, -DROP + j.cover + (j.middle ? EASE + PLY : 0) + 0.1, l.back - 40 + spot.z)
+    o.position.set(l.right - 680 + spot.x, j.cover + (j.middle ? EASE + PLY : 0) + 0.1, l.back - 40 + spot.z)
     spot.x += j.length + 30
-    put('gabarits', `gabarit-${i}`, `Gabarit ${j.name} : ${j.model === 1 ? 'poutres en largeur' : 'poutres en profondeur'}`, o)
+    put('gabarits', `gabarit-${i}`, `Gabarit ${j.name} : ${j.model === 1 ? 'poutres en largeur' : 'poutres en profondeur'}`, o, outTable)
   })
 
   // ---- traits de pose, sur les chevrons : 2 mm, juste avant le gabarit ----
@@ -313,8 +347,7 @@ export const createMachine = (l: Layout) => {
   // ---- la scie ----
   const B = SAW_BOXES
   const saw = new THREE.Group()
-  const table = block(B.table[0], B.table[1], M.plate, SAW.grooves)
-  put('scie', 'plateau', 'Plateau de la scie', table)
+  put('scie', 'plateau', 'Plateau de la scie', block(B.table[0], B.table[1], M.plate, SAW.grooves), saws)
   const [[x0, y0, z0], [x1, y1, z1]] = B.body
   saw.add(box([[x0 + 20, y0 + 60, z0 + 15], [x1 - 20, y1, z1 - 15]], M.green))
   // socle : un cadre ouvert, posé sur quatre pieds
@@ -333,7 +366,7 @@ export const createMachine = (l: Layout) => {
   knob.position.set(38, -160, 332)
   saw.add(outlet, wheel, axle, knob, box([[-215, -190, 265], [-145, -100, 285]], M.dark), box([[-207, -140, 285], [-153, -108, 295]], M.red), box([[-207, -182, 285], [-153, -150, 293]], M.alu))
   fuse(saw)
-  put('scie', 'scie', 'Scie Bosch GTS 10 J', saw)
+  put('scie', 'scie', 'Scie Bosch GTS 10 J', saw, saws)
 
   const blade = new THREE.Group()
   const { radius, kerf, up } = SAW.blade
@@ -348,33 +381,169 @@ export const createMachine = (l: Layout) => {
   const riving = new THREE.Mesh(new THREE.ExtrudeGeometry(knife, { depth: 2.2, bevelEnabled: false }).rotateY(Math.PI / 2), M.steel)
   riving.position.set(-1.1, 0.05, -118)
   blade.add(disc, riving)
-  put('lame', 'lame', 'Lame et couteau diviseur', blade)
+  put('lame', 'lame', 'Lame et couteau diviseur', blade, saws)
 
-  // ---- guide : rails, chariots, moteurs ----
-  const looks: Record<FenceMaterial, THREE.Material> = { alu: M.alu, steel: M.steel, dark: M.dark, ply: M.ply, belt: M.belt, red: M.red, brass: M.brass }
-  const units = new Map<string, { part: string; label: string; moving: boolean; o: THREE.Group }>()
+  // ---- guide : rails, chariots, kit moteur ----
+  const looks: Record<FenceMaterial, THREE.Material> = { alu: M.alu, steel: M.steel, dark: M.dark, ply: M.ply, belt: M.belt, red: M.red, foam: M.foam, white: material('plastique-blanc') }
+  const pulleys: { o: THREE.Object3D; rest: number; turn: 1 | -1 }[] = []
+  const middle = (p: FencePart) => p.to.map((v, i) => (v + p.from[i]) / 2) as P3
+  /** Planche fine : contour, trous et arêtes. */
+  const thin = ({ plate, from, to }: FencePart) => {
+    const { axis, outline, holes } = plate!
+    const shape = new THREE.Shape(flat(outline))
+    shape.holes = holes.map((h) => new THREE.Path(flat(h)))
+    const depth = to[axis] - from[axis]
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }), M.ply)
+    inkEdges(mesh, shape, depth, 1)
+    const [X, Y, Z] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => new THREE.Vector3(...v))
+    if (axis === 0) mesh.setRotationFromMatrix(new THREE.Matrix4().makeBasis(Z, Y, X.clone().negate()))
+    if (axis === 1) mesh.setRotationFromMatrix(new THREE.Matrix4().makeBasis(X, Z, Y.clone().negate()))
+    mesh.position.setComponent(axis, axis === 2 ? from[2] : to[axis])
+    return mesh
+  }
+  /** Courroie en boucle, dents en dedans ; sur la poulie du moteur, chaque dent tombe dans un creux. */
+  const belt = (side: Side) => {
+    const [a, b, z, s] = [IDLER_X, motorX(l), railOf(l, side) + outOf(side) * BELT.off, outOf(side)]
+    const R = PULLEY.radius
+    const arc = (x: number, from: number): [number, number][] => Array.from({ length: 25 }, (_, i) => {
+      const t = from + (i * Math.PI) / 24
+      return [x + R * Math.cos(t), z + R * Math.sin(t)]
+    })
+    const start: [number, number] = [START_CUT + 25, z - s * R]
+    const line = s > 0 ? [start, ...arc(b, -Math.PI / 2), ...arc(a, Math.PI / 2), start] : [start, ...arc(a, Math.PI / 2), ...arc(b, -Math.PI / 2), start]
+    const before = s > 0 ? b - start[0] : start[0] - a + Math.PI * R + b - a
+    return { line, turn: pulleyTurn(-Math.PI / 2, before) }
+  }
+  /** Poulie de renvoi : deux flasques, un galet lisse, un roulement. */
+  const idler = () => {
+    const at = (pts: [number, number][], m: THREE.Material) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 40), m)
+    const g = new THREE.Group()
+    g.add(at([[4, -4.5], [6.3, -4.5], [6.5, -4.2], [6.5, -3.5], [4.35, -3.4], [4.35, 3.4], [6.5, 3.5], [6.5, 4.2], [6.3, 4.5], [4, 4.5]], M.alu), at([[2.5, -4.3], [4, -4.3], [4, 4.3], [2.5, 4.3]], M.steel))
+    return g
+  }
+  /** Molette : tête à cinq lobes, axe vers le haut. */
+  const star = () => {
+    const pts = Array.from({ length: 60 }, (_, i) => {
+      const a = (i / 30) * Math.PI
+      const k = 17.5 + 2.4 * Math.cos(5 * a)
+      return new THREE.Vector2(k * Math.cos(a), k * Math.sin(a))
+    })
+    const g = new THREE.Group()
+    const top = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 9, bevelEnabled: true, bevelSize: 1, bevelThickness: 1, bevelSegments: 2 }).rotateX(-Math.PI / 2), M.red)
+    top.position.y = -2
+    g.add(top, rod(8, 6, -8, M.red))
+    return g
+  }
+  /** Pièce du commerce dessinée en détail, à sa place. */
+  const drawn: Record<NonNullable<FencePart['look']>, (p: FencePart) => THREE.Object3D> = {
+    rail: (p) => profile(p.from, p.to),
+    molette: (p) => {
+      const g = star()
+      g.position.set(...middle(p))
+      return g
+    },
+    contact: (p) => {
+      // lame vers la gauche, prise vers le dehors
+      const g = limitSwitch()
+      const s = outOf(p.on as Side)
+      g.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, s, 0), new THREE.Vector3(0, 0, -s), new THREE.Vector3(-1, 0, 0)))
+      g.position.set(p.to[0], (p.from[1] + p.to[1]) / 2, s > 0 ? p.from[2] + 3.5 : p.to[2] - 3.5)
+      return g
+    },
+    moteur: (p) => {
+      // dans la CAO, l'axe descend ; retourné, il monte, et la prise part vers la gauche
+      const m = take('moteur-gauche', [-44.75, 54, -42.72])
+      m.rotation.x = Math.PI
+      const g = new THREE.Group().add(m)
+      g.rotation.y = Math.PI / 2
+      g.position.set((p.from[0] + p.to[0]) / 2, MOTOR_Y, (p.from[2] + p.to[2]) / 2)
+      return g
+    },
+    poulie: (p) => {
+      // moyeu vers le bas, sur la partie longue de l'axe
+      const inner = pulley()
+      for (const c of inner.children) c.position.y -= 39.5
+      inner.rotation.x = Math.PI
+      const g = new THREE.Group().add(inner)
+      g.position.set((p.from[0] + p.to[0]) / 2, BELT.y, (p.from[2] + p.to[2]) / 2)
+      return g
+    },
+    renvoi: (p) => {
+      const g = idler()
+      g.position.set(...middle(p))
+      return g
+    },
+    courroie: () => new THREE.Group(),
+    carte: (p) => {
+      const g = new THREE.Group()
+      const centre = new THREE.Vector3(0, 6, 30.8)
+      for (const o of [boardPrint(), driver(-36.2), driver(-19.9)]) {
+        o.position.sub(centre)
+        g.add(outward(new THREE.Group().add(o)))
+      }
+      g.add(outward(take('carte', [0, 6, 30.8])))
+      g.position.set((p.from[0] + p.to[0]) / 2, (p.from[1] + p.to[1]) / 2, p.from[2])
+      return g
+    },
+  }
+  const units = new Map<string, { part: string; label: string; to: THREE.Object3D; o: THREE.Group; small: THREE.Group }>()
   for (const p of fenceParts(l)) {
-    let u = units.get(p.key)
-    if (!u) units.set(p.key, (u = { part: p.part, label: p.label, moving: p.moving, o: new THREE.Group() }))
-    const size = p.to.map((v, i) => v - p.from[i])
-    if (p.part === 'rails-guide' && p.round === undefined) {
-      u.o.add(profile(p.from, p.to))
-      continue
+    const key = `${p.key}${p.moving ? '-mobile' : ''}`
+    let u = units.get(key)
+    if (!u) {
+      const to = p.on === 'châssis' ? frame : p.on === 'guide' ? slides.guide : p.moving ? slides[p.on] : table[p.on]
+      units.set(key, (u = { part: p.part, label: p.label, to, o: new THREE.Group(), small: new THREE.Group() }))
     }
-    if (p.round === undefined) {
-      u.o.add(box([p.from, p.to], looks[p.material]))
-      continue
+    if (p.plate) u.o.add(thin(p))
+    else if (p.look === 'poulie') {
+      const o = drawn.poulie(p)
+      const side = p.on as Side
+      pulleys.push({ o, rest: belt(side).turn, turn: side === 'devant' ? -1 : 1 })
+      u.o.add(o)
+    } else if (p.look) u.small.add(drawn[p.look](p))
+    else if (p.round === undefined) u.small.add(box([p.from, p.to], looks[p.material]))
+    else {
+      const size = p.to.map((v, i) => v - p.from[i])
+      const k = p.round
+      const r = size[(k + 1) % 3] / 2
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, size[k], p.sides ?? 20), looks[p.material])
+      if (k === 0) mesh.rotation.z = Math.PI / 2
+      if (k === 2) mesh.rotation.x = Math.PI / 2
+      mesh.position.set(...middle(p))
+      u.small.add(mesh)
     }
-    const k = p.round
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(size[(k + 1) % 3] / 2, size[(k + 1) % 3] / 2, size[k], p.material === 'red' ? 10 : 20), looks[p.material])
-    if (k === 0) mesh.rotation.z = Math.PI / 2
-    if (k === 2) mesh.rotation.x = Math.PI / 2
-    mesh.position.set(...(p.to.map((v, i) => (v + p.from[i]) / 2) as P3))
-    u.o.add(mesh)
+  }
+  for (const side of SIDES) {
+    const mesh = new THREE.Mesh(beltStrip(belt(side).line), RUBBER)
+    mesh.position.y = BELT.y - 3
+    units.get(`courroie-${side}`)!.o.add(mesh)
   }
   for (const [key, u] of units) {
-    fuse(u.o)
-    put(u.part, key, u.label, u.o, u.moving ? mobile : group)
+    if (u.small.children.length) {
+      fuse(u.small)
+      u.o.add(u.small)
+    }
+    put(u.part, key, u.label, u.o, u.to)
+  }
+
+  // ---- câbles : le bout du côté rail monte avec lui, la gaine suit ----
+  const sheaths: { mesh: THREE.Mesh; c: ReturnType<typeof cables>[number] }[] = []
+  for (const c of cables(l)) {
+    const label = `${c.from} → ${c.socket}`
+    const o = new THREE.Group()
+    const sheath = new THREE.Mesh(tube(c.way, c.r), material('plastique-noir'))
+    o.add(sheath)
+    if (c.ends[1]) o.add(wireEnd(c.ends[1]))
+    if (c.socket === 'POWER') {
+      const j = jackAt(l)
+      const jack = rod(j.radius, j.length, 0, material('plastique-noir'))
+      jack.position.set(j.x, j.top - j.length / 2, j.z)
+      o.add(jack)
+    }
+    put('cables-guide', `cable-${c.from}`, label, o)
+    if (!c.rides) continue
+    sheaths.push({ mesh: sheath, c })
+    put('cables-guide', `cable-${c.from}`, label, wireEnd(c.ends[0]), table[c.rides.side])
   }
 
   const locate = (id: string): THREE.Box3[] => {
@@ -395,7 +564,29 @@ export const createMachine = (l: Layout) => {
     meshes,
     /** Place le guide pour une largeur de coupe. */
     slide: (cut: number) => {
-      mobile.position.x = cut - START_CUT
+      for (const g of Object.values(slides)) g.position.x = cut - START_CUT
+      // cran par cran, comme les dents : la courroie est toujours dans les creux
+      const notch = (Math.round((cut - START_CUT) / 2) * Math.PI) / 8
+      for (const p of pulleys) p.o.rotation.y = p.rest + p.turn * notch
+    },
+    /** Monte ou descend (mm) : les pieds portent tout ; la scie et chaque panneau, sur toutes leurs tiges à la fois. */
+    level: ({ pieds, scie, droite, sortie }: Heights) => {
+      frame.position.y = pieds
+      saws.position.y = scie
+      const up: Record<Side, number> = { devant: droite, derrière: sortie }
+      for (const side of SIDES) table[side].position.y = up[side]
+      // le guide pose sur les deux chariots : il penche s'ils ne sont pas à la même hauteur
+      const slope = (droite - sortie) / (l.rails.front - l.rails.rear)
+      beam.rotation.x = -Math.atan(slope)
+      beam.position.y = droite - slope * l.rails.front
+      for (const { o, rest, moves } of screws) o.quaternion.copy(rest).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ((moves === 'scie' ? scie : up[moves]) / PITCH) * 2 * Math.PI))
+      for (const { mesh, c } of sheaths) {
+        const { side, count } = c.rides!
+        if ((mesh.userData.up ?? 0) === up[side]) continue
+        mesh.userData.up = up[side]
+        mesh.geometry.dispose()
+        mesh.geometry = tube(c.way.map(([x, y, z], i) => [x, i < count ? y + up[side] : y, z]), c.r)
+      }
     },
     meshesOf: (id: string) => meshes.filter((m) => m.userData.part?.id === id),
     locate,

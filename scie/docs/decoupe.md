@@ -7,7 +7,7 @@
 1. Le plateau : largeur et profondeur.
 2. La hauteur, du dessous des pieds au dessus du plateau.
 3. Les trous de fixation des pieds : leur écart dans les deux sens, et leur diamètre.
-4. **Ce qui dépasse devant, derrière et à droite**, une fois le guide et les rails d'origine retirés. Il faut 5 mm libres devant, et rien qui dépasse derrière : la table de sortie vient contre la scie.
+4. **Ce qui dépasse devant, derrière et à droite**, une fois le guide et les rails d'origine retirés. Il faut que rien ne dépasse du bord de devant, entre 12 et 70 mm sous le plateau : le rail passe à 3 mm, et rien qui dépasse derrière : la table de sortie vient contre la scie.
 5. Les rainures du guide d'angle : largeur, profondeur, distance à la lame.
 6. La sortie de sciure : elle doit rester libre.
 
@@ -42,6 +42,7 @@ Coupe à la scie à métaux ou à la disqueuse, **avec des lunettes**. Visse un 
 | Tiges du châssis, en diagonale | 8,5 mm | Tracées avec les **Gabarits** (page suivante) |
 | Planches de la scie, sur leurs poutres | 8,5 mm | Les deux pièces serrées ensemble, percées d'un coup |
 | Réglages, dans les poutres et les planches | 8,5 mm | La tige doit y tourner librement |
+| Écrous à tourillon, dans le dessous des traverses de sortie | 16 mm, à mesurer sur les tiens | À 40 mm du bout de derrière et 15 mm à droite du milieu, 30 mm de profondeur ; puis un trou de 9 mm dans le bout, 17 mm au-dessus du dessous |
 | Inserts M8, dans le dessous des traverses | Celui de la notice de l'insert | 35 mm de profondeur, pour le bout de la tige |
 
 La perceuse à colonne n'ira pas toujours assez loin : perce la moitié d'un côté, retourne, et finis de l'autre.

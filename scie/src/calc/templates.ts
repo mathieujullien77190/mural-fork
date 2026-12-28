@@ -25,7 +25,7 @@ export interface Jig {
   on: 'poutre' | 'poteau'
   /** Étui fermé sur quatre côtés, pour un croisement au milieu de la pièce. */
   middle: boolean
-  /** Du fond au croisement : 0 au bout du chevron, plus pour un gabarit long. */
+  /** Du fond au croisement : plus pour un gabarit long ; un peu moins que 0 au bout d'une poutre, qui s'arrête juste avant le dehors du poteau. */
   offset: number
   /** Du fond au bord ouvert. */
   length: number
@@ -39,7 +39,7 @@ const jig = (model: 1 | 2, on: Jig['on'], offset: number, middle = false): Jig =
   const width = model === 1 ? THIN : TALL
   // vu de devant, la droite est +x ; vu du côté droit, la droite est −z
   const seen = PAIR[model === 1 ? 'largeur' : 'profondeur'].map(([side, up]): Point => [width / 2 + (model === 1 ? side : -side), TALL / 2 + up])
-  const name = `${model} ${on}${offset ? ` +${offset}` : ''}${middle ? ' milieu' : ''}`
+  const name = `${model} ${on}${offset > 0 ? ` +${offset}` : ''}${middle ? ' milieu' : ''}`
   // poutre : fond à gauche, dos dessus ; poteau : le même objet tourné d'un quart de tour, fond en haut, donc dos à droite (à gauche, il serait en miroir)
   return on === 'poutre'
     ? { name, model, on, middle, offset, length: offset + width, cover: TALL, between: THIN, holes: seen.map(([u, v]) => [offset + u, TALL - v]) }
@@ -72,7 +72,7 @@ const reach = (s: Spot) => {
 export const JIGS: Jig[] = ([1, 2] as const).flatMap((model) =>
   (['poutre', 'poteau'] as const).flatMap((on) => {
     const far = spots(layout(START)).filter((s) => s.model === model && s.on === on).map((s) => reach(s).offset)
-    return [...[...new Set([0, ...far.filter((d) => d <= FAR)])].sort((a, b) => a - b).map((offset) => jig(model, on, offset)), ...(far.some((d) => d > FAR) ? [jig(model, on, 0, true)] : [])]
+    return [...[...new Set(far.filter((d) => d <= FAR))].sort((a, b) => a - b).map((offset) => jig(model, on, offset)), ...(far.some((d) => d > FAR) ? [jig(model, on, 0, true)] : [])]
   }),
 )
 

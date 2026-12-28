@@ -19,3 +19,4 @@ export const SOCKETS = {
   probe: { x: 22.7, signal: -18.9, ground: -21.4 },
   power: [-25.3, 37.2],
 } as const
+export * from './wiring.ts'

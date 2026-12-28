@@ -12,7 +12,7 @@ export interface Piece {
   to: P3
 }
 export interface Bolt {
-  use: 'Châssis' | 'Planches de la scie' | 'Scie' | 'Niveau'
+  use: 'Châssis' | 'Planches de la scie' | 'Scie' | 'Niveau' | 'Barre du rail'
   size: 'M8'
   length: number
   /** « écrou » : tige filetée coupée à la longueur, un écrou à chaque bout. « réglage » : deux écrous bloqués l'un contre l'autre font la tête. */
@@ -60,14 +60,17 @@ export const SAW_BOXES: Record<'table' | 'body' | 'outlet' | 'crank', [P3, P3]> 
 export const PANEL = 19
 /** Chevrons de pin de 63 × 70 de l'utilisateur, une fois dégauchis. Toujours posés sur chant, sauf sous la scie. */
 export const [THIN, TALL] = [58, 64]
-/** Table de sortie : plus basse, exprès, pour que la planche ne bute pas dessus. */
-export const DROP = 0.5
 /** Vide entre le plateau et chaque rallonge, poussée contre la scie. Le guide et les rails d'origine sont démontés. */
 export const GAP = { right: 1, back: 1 }
-/** Rails du guide : profilé alu 20 × 40, debout, l'un devant la scie, l'autre au bout de la table de sortie. `out` : du bord de la table à leur milieu. */
-export const RAIL = { wide: 20, high: 40, top: -12, out: { front: 48, rear: 26 } }
-/** Dessus des poteaux qui portent un rail : sous les panneaux, et sous la petite joue du chariot. */
-export const BEARER = -26
+/**
+ * Rails du guide : profilé alu 20 × 40, debout, l'un devant la scie, l'autre au bout de la table de sortie. Chacun est serré contre un chevron
+ * posé sous le panneau, à la demande de l'utilisateur : quand on règle l'inclinaison du plateau, le rail suit. `out` : du bord de la table à leur milieu.
+ */
+export const RAIL = { wide: 20, high: 40, top: -12, out: 13 }
+/** Ce qui manque à chaque bout d'une poutre pour atteindre le dehors du poteau : deux poutres ne se touchent jamais bout contre côté, demande de l'utilisateur. */
+export const SHORT = { largeur: 2, profondeur: 3 }
+/** Barre qui porte le rail de derrière : tige M8 dans le bout de chaque traverse, prise dans un écrou à tourillon. De côté et en hauteur, elle évite la tige de réglage. */
+export const BAR_ROD = { length: 120, bite: 40, side: 15, y: -66, barrel: { radius: 8, length: 24 } }
 /** Poteaux en x, vus d'un autre fichier. */
 export const POST_X = { milieu: 330, droite: (l: { right: number }) => l.right - 16 - THIN }
 /** Les rails commencent juste à gauche de la lame : l'interrupteur de la scie, devant, reste libre. */
@@ -122,11 +125,10 @@ export const layout = (s: Settings) => {
   const seat = -SAW.height - SAW_ROD.play // dessus des planches
   const deck = seat - THIN
 
-  // ---- poteaux : trois rangs de trois ; celui de devant à gauche s'arrête sous la scie. Quatre montent plus haut : les rails du guide
-  // sont serrés contre leur face du dehors, demande de l'utilisateur. La hauteur du rail ne dépend plus de la longueur du poteau ----
-  const rails = { front: SAW.depth / 2 + RAIL.out.front, rear: end - RAIL.out.rear }
+  // ---- poteaux : trois rangs de trois ; celui de devant à gauche s'arrête sous la scie ----
+  const rails = { front: SAW.depth / 2 + RAIL.out, rear: end - RAIL.out }
   const X = { gauche: -290, milieu: POST_X.milieu, droite: POST_X.droite({ right }) }
-  const Z = { devant: rails.front - RAIL.wide / 2 - TALL, milieu: -460, arrière: rails.rear + RAIL.wide / 2 }
+  const Z = { devant: 291, milieu: -460, arrière: end }
   type Col = keyof typeof X
   type Row = keyof typeof Z
   const posts = {} as Record<Row, Record<Col, Piece>>
@@ -134,8 +136,7 @@ export const layout = (s: Settings) => {
     posts[row] = {} as Record<Col, Piece>
     for (const col of Object.keys(X) as Col[]) {
       const short = row === 'devant' && col === 'gauche'
-      const bears = !short && row !== 'milieu' && col !== 'gauche'
-      posts[row][col] = add('poteaux', short ? 'Poteau court' : bears ? 'Poteau, porte un rail' : 'Poteau', 'chevron', [X[col], floor + FOOT, Z[row]], [X[col] + THIN, short ? deck : bears ? BEARER : top, Z[row] + TALL])
+      posts[row][col] = add('poteaux', short ? 'Poteau court' : 'Poteau', 'chevron', [X[col], floor + FOOT, Z[row]], [X[col] + THIN, short ? deck : top, Z[row] + TALL])
     }
   }
 
@@ -160,21 +161,22 @@ export const layout = (s: Settings) => {
   /** Poutre de gauche à droite, contre une face d'un rang de poteaux. */
   const beamX = (name: string, y: number, row: Row, side: 'devant' | 'derrière', cols: Col[]) => {
     const z = side === 'devant' ? Z[row] + TALL : Z[row] - THIN
-    const b = add('poutres', name, 'chevron', [X[cols[0]], y - TALL, z], [X[cols[cols.length - 1]] + THIN, y, z + THIN])
+    const b = add('poutres', name, 'chevron', [X[cols[0]] + SHORT.largeur, y - TALL, z], [X[cols[cols.length - 1]] + THIN - SHORT.largeur, y, z + THIN])
     for (const col of cols) bolt(b, posts[row][col])
     return b
   }
   /** Poutre d'avant en arrière, contre une face d'une file de poteaux. */
   const beamZ = (name: string, y: number, col: Col, side: 'gauche' | 'droite', rows: Row[]) => {
     const x = side === 'droite' ? X[col] + THIN : X[col] - THIN
-    const b = add('poutres', name, 'chevron', [x, y - TALL, Z[rows[rows.length - 1]]], [x + THIN, y, Z[rows[0]] + TALL])
+    const b = add('poutres', name, 'chevron', [x, y - TALL, Z[rows[rows.length - 1]] + SHORT.profondeur], [x + THIN, y, Z[rows[0]] + TALL - SHORT.profondeur])
     for (const row of rows) bolt(b, posts[row][col])
     return b
   }
   const all: Col[] = ['gauche', 'milieu', 'droite']
   const outBeams = [beamX('Poutre de niveau, sortie', top, 'milieu', 'derrière', all), beamX('Poutre de niveau, sortie', top, 'arrière', 'devant', all)]
   const rightBeams = [beamZ('Poutre de niveau, droite', top, 'milieu', 'droite', ['devant', 'milieu']), beamZ('Poutre de niveau, droite', top, 'droite', 'gauche', ['devant', 'milieu'])]
-  beamX('Poutre avant', top - TALL, 'devant', 'derrière', ['milieu', 'droite'])
+  // bas, pour laisser passer la visseuse sous la traverse de devant ; elle porte la boîte de la carte
+  beamX('Poutre avant', deck - 37, 'devant', 'derrière', ['milieu', 'droite'])
   // elles passent sous les poutres de niveau de la sortie : elles les portent, comme en bas
   beamZ('Poutre haute de côté', top - TALL, 'gauche', 'droite', ['milieu', 'arrière'])
   beamZ('Poutre haute de côté', top - TALL, 'droite', 'gauche', ['milieu', 'arrière'])
@@ -197,26 +199,34 @@ export const layout = (s: Settings) => {
   }
 
   // ---- rallonges : panneau, traverses, points de niveau ----
-  const level = (stiffener: Piece, beam: Piece, x: number, z: number, drop: number) =>
-    bolts.push({ use: 'Niveau', size: 'M8', length: LEVEL_ROD, head: 'réglage', over: head, at: [x, beam.from[1], z], dir: [0, 1, 0], grip: TALL + PLAY - drop, through: [stiffener, beam] })
+  const level = (stiffener: Piece, beam: Piece, x: number, z: number) =>
+    bolts.push({ use: 'Niveau', size: 'M8', length: LEVEL_ROD, head: 'réglage', over: head, at: [x, beam.from[1], z], dir: [0, 1, 0], grip: TALL + PLAY, through: [stiffener, beam] })
   const mid = (p: Piece, axis: 0 | 2) => (p.from[axis] + p.to[axis]) / 2
 
   // les panneaux sont posés sur les traverses, pas fixés pour l'instant : l'utilisateur les vissera, à voir plus tard
   add('panneau-droite', 'Rallonge de droite', 'panneau', [rightFrom, -PANEL, -SAW.depth / 2], [right, 0, SAW.depth / 2])
-  for (const z of [140, -60, -275]) {
+  // celle de devant porte le rail : elle dépasse un peu du plateau, pour que le chariot passe devant le bord
+  for (const z of [rails.front - RAIL.wide / 2 - THIN / 2, 0, -275]) {
     const t = add('traverses', 'Traverse de droite', 'chevron', [rightFrom + 10, -PANEL - TALL, z - THIN / 2], [right - 10, -PANEL, z + THIN / 2])
-    for (const b of rightBeams) level(t, b, mid(b, 0), z, 0)
+    for (const b of rightBeams) level(t, b, mid(b, 0), z)
   }
 
-  add('panneau-sortie', 'Table de sortie', 'panneau', [left, -PANEL - DROP, end], [right, -DROP, back])
+  add('panneau-sortie', 'Table de sortie', 'panneau', [left, -PANEL, end], [right, 0, back])
   // jamais derrière une rainure de la scie, pour pouvoir y mettre une glissière plus tard : une au bord, une entre les deux, puis la suite. Celle du milieu évite
   // aussi le poteau et la poutre à sa droite, qui gêneraient la visseuse
   const [near, last] = [X.milieu - 30, X.droite - THIN - 45]
   const count = Math.ceil((last - near) / 420)
+  const barFrom = rails.rear + RAIL.wide / 2
+  const outs: Piece[] = []
   for (const x of [X.gauche + THIN / 2, 0, ...Array.from({ length: count + 1 }, (_, i) => near + ((last - near) * i) / count)]) {
-    const t = add('traverses', 'Traverse de sortie', 'chevron', [x - THIN / 2, -PANEL - DROP - TALL, end + 10], [x + THIN / 2, -PANEL - DROP, back - 10])
-    for (const b of outBeams) level(t, b, x, mid(b, 2), DROP)
+    const t = add('traverses', 'Traverse de sortie', 'chevron', [x - THIN / 2, -PANEL - TALL, barFrom + THIN], [x + THIN / 2, -PANEL, back - 10])
+    outs.push(t)
+    for (const b of outBeams) level(t, b, x, mid(b, 2))
   }
+  // la barre du rail, au bout des traverses : elle fait corps avec le plateau, et le rail avec elle
+  const bar = add('traverses', 'Barre du rail', 'chevron', [RAIL_X.from, -PANEL - TALL, barFrom], [RAIL_X.to({ right }), -PANEL, barFrom + THIN])
+  for (const t of outs.slice(1))
+    bolts.push({ use: 'Barre du rail', size: 'M8', length: BAR_ROD.length, head: 'écrou', over: WASHER + NUT.M8 + 2, at: [mid(t, 0) + BAR_ROD.side, BAR_ROD.y, barFrom], dir: [0, 0, 1], grip: THIN + BAR_ROD.bite, through: [bar, t] })
   // ---- guide, d'un bout à l'autre de la table ----
   add('guide', 'Guide', 'chevron', [FENCE_START, 1, rails.rear - 20], [FENCE_START + THIN, 1 + TALL, rails.front + 20])
   return { settings: s, rails, pieces, bolts, crossings, floor, left, right, back, end, posts: Object.values(posts).flatMap((r) => Object.values(r)) }

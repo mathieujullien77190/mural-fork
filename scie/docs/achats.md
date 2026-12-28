@@ -27,7 +27,7 @@ Achète aussi du chant à coller au fer : le bord nu du mélaminé s'écaille et
 
 - **Tige filetée** plutôt que des boulons longs : bien moins cher, et une seule sorte à acheter. Prends les écrous et les rondelles par boîtes de 100.
 - Les **écrous frein** ont une bague en nylon, souvent bleue : ils tiennent en place sans être serrés.
-- Les pièces du **guide motorisé** sont dans la page **Guide**.
+- Les pièces du **guide**, puis celles du **kit moteur** à ajouter plus tard, sont dans la page **Guide**.
 - Prends quelques écrous et rondelles de plus : il s'en perd toujours.
 
 ## Outils

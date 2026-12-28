@@ -31,9 +31,11 @@ Vise une hauteur qui laisse de la marge aux rallonges : le dessus du plateau à 
 
 ## Table de sortie
 
-Même méthode, mais **0,5 mm plus bas** que la scie : glisse sous la règle, côté table de sortie, une cale de 0,5 mm. Cinq feuilles de papier ordinaire font à peu près l'affaire.
+Même méthode, **pile au niveau** de la scie. **Jamais plus haute que la scie**, même d'un dixième : la planche buterait dessus en pleine coupe. Si tu hésites, garde-la une feuille de papier plus basse (0,1 mm).
 
 Commence par la rangée près de la scie, finis par celle du fond.
+
+Les rails du guide sont fixés sous les panneaux : **ils suivent ces réglages**. Contrôle le guide après chaque reprise de niveau. La page **Simulation** montre ce que chaque réglage fait bouger.
 
 ## Verrouiller
 

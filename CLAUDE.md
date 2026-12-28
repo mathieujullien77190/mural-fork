@@ -99,7 +99,10 @@ Les chemins de cette partie partent de `courroies/`.
 |---|---|
 | `src/calc/layout.ts` | **Source des cotes** : bois et boulons, pour une hauteur et deux tailles de rallonge ; `SAW`, `SAW_BOXES` : la scie |
 | `src/calc/summary.ts` | Barres, coupes, quincaillerie, poids, flexion ; tableaux des pages (`<!-- barres -->`…) |
-| `src/calc/fence.ts` | Guide : rails, chariots, molettes, deux moteurs, en boîtes ; la 3D et les contrôles en sortent. Son bois est dans `layout.ts` |
+| `src/calc/fence.ts` | Guide : rails, chariots, molettes, puis `KIT`, le kit moteur qui s'ajoute plus tard ; la 3D, les plans laser (`cuts`) et les contrôles en sortent. Son chevron est dans `layout.ts` |
+| `src/calc/plates.ts` | Contours des petites planches : tenons, entailles, écrous |
+| `src/calc/cables.ts` | Câbles du kit : broches et trajets ; doit suivre le tableau de `docs/guide.md` (`npm run check`) |
+| `src/calc/levels.ts`, `src/sim.ts` | Page « Simulation » : monter ou descendre chaque pièce, toutes ses tiges à la fois, et ce que ça donne |
 | `firmware/config.yaml` | FluidNC : X la largeur de coupe (deux moteurs), pour la table de départ ; doit suivre les cotes (`npm run check`) |
 | `src/calc/templates.ts` | Gabarits laser de 3 mm pour les deux trous en diagonale (`PAIR`), en U au bout d'un chevron, en étui fermé au milieu, son choix : plan SVG, et où les poser |
 | `src/machine.ts`, `scene.ts`, `main.ts` | Table en 3D et fiches ; vue ; pages. La vue se refait quand un curseur bouge |
@@ -107,8 +110,8 @@ Les chemins de cette partie partent de `courroies/`.
 - Repère (mm) : x droite, y haut, z vers soi. Origine : la lame, au ras du plateau de la scie.
 - Scie de l'utilisateur : GTS 10 J, ancienne version, verte. Plateau et hauteur pris sur la fiche de la version récente, forme estimée : le dire dans les textes tant qu'il n'a pas mesuré.
 - Bois : une seule section, les chevrons de pin de 63 × 70 de l'utilisateur, dégauchis à 58 × 64 (`THIN`, `TALL`). Tiges traversantes et inserts, aucune vis à bois. Seul le guide a des moteurs, à sa demande.
-- La scie repose sur quatre réglages (`SAW_ROD`), à la demande de l'utilisateur. Une fois réglée, elle est la référence : tout le reste se règle sur elle par des tiges filetées M8 (`LEVEL_ROD`) tournées à la visseuse par-dessous, à sa demande. Tiges filetées aussi dans le châssis (`FRAME_ROD`), au lieu de boulons longs : son choix, moins cher. Table de sortie 0,5 mm plus bas, exprès. Panneaux posés contre la scie, sans vis dessinée : il les vissera, à voir plus tard. Ni glissière ni panneau coulissant, idée abandonnée. Garder l'avertissement avant la première coupe. Pas de rainure dans la table de sortie, mais aucune traverse derrière celles de la scie. Chaque chevron a un repère (`mark`), le même dans la 3D, les tableaux et sur les gabarits.
-- La carte ne commande jamais la scie (230 V). Le guide traverse toute la table, d'un rail devant la scie à un rail au bout de la table de sortie, à sa demande. Les rails sont serrés contre la face du dehors des poteaux B, C, H et I, pas posés dessus et sans cale rapportée, à sa demande. Les rails s'arrêtent à gauche de la lame : l'interrupteur doit rester libre.
+- La scie repose sur quatre réglages (`SAW_ROD`), à la demande de l'utilisateur. Une fois réglée, elle est la référence : tout le reste se règle sur elle par des tiges filetées M8 (`LEVEL_ROD`) tournées à la visseuse par-dessous, à sa demande. Tiges filetées aussi dans le châssis (`FRAME_ROD`), au lieu de boulons longs : son choix, moins cher. Table de sortie pile au niveau de la scie, à sa demande ; les textes disent jamais plus haute. Deux poutres ne se touchent jamais bout contre côté (`SHORT`), à sa demande. Panneaux posés contre la scie, sans vis dessinée : il les vissera, à voir plus tard. Ni glissière ni panneau coulissant, idée abandonnée. Garder l'avertissement avant la première coupe. Pas de rainure dans la table de sortie, mais aucune traverse derrière celles de la scie. Chaque chevron a un repère (`mark`), le même dans la 3D, les tableaux et sur les gabarits.
+- La carte ne commande jamais la scie (230 V). Le guide traverse toute la table, d'un rail devant la scie à un rail au bout de la table de sortie, à sa demande. Les rails sont fixés sous les panneaux, pas aux poteaux, à sa demande : serrés contre la traverse de devant à droite et contre la « barre du rail » au bout des traverses de sortie, ils suivent le plateau quand on règle son inclinaison. Chariots et supports en contreplaqué de 5 mm. Le guide marche d'abord à la main ; le kit moteur doit pouvoir s'ajouter après, sans rien refaire. Les rails s'arrêtent à gauche de la lame : l'interrupteur doit rester libre.
 - Le protecteur de lame n'est pas dessiné, à sa demande ; les textes disent qu'il reste monté.
 - Ne jamais retirer les avertissements de sécurité (scie débranchée, couteau diviseur et protecteur, guide jamais refermé).
 - `scripts/check.mjs` cherche ce qui se traverse, écrous compris, sur toute la plage des curseurs (`LIMITS`).
@@ -118,8 +121,8 @@ Les chemins de cette partie partent de `courroies/`.
 | Entrée | Contenu |
 |---|---|
 | `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
-| `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte et ses prises, `SOCKETS`). Sans dépendance |
+| `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte et ses prises, `SOCKETS`), bouts de câbles (`motorEnd`, `contactEnd`). Sans dépendance |
 | `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
-| `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `quality` (ombres et finesse, réduites sur téléphone : sinon Chrome y coupe la 3D), `fuse` (un objet par matière), `createDimensions` (lignes de cote), `createHighlight` (pièce en orange par « Voir ») |
+| `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), contact (`limitSwitch`), fiches (`wireEnd`), `createStudio`, `quality` (ombres et finesse, réduites sur téléphone : sinon Chrome y coupe la 3D), `fuse` (un objet par matière), `createDimensions` (lignes de cote), `createHighlight` (pièce en orange par « Voir ») |
 | `#lib/cad` | Modules tirés de la CAO d'origine (`modules.glb`) ; `#lib/cad/read` : le même, hors navigateur |
 | `#lib/ui` | Lecteur, choix du dessin, survol et clic des pièces, nombres, Markdown, `watchTrouble` (erreur affichée sur la vue 3D) ; `base.css`, importé par la feuille de chaque projet |

@@ -1,6 +1,8 @@
 # Guide parallèle
 
-Un guide en bois, porté par la table et non par la scie. Il glisse sur deux rails alu, un devant la scie et un au bout de la table de sortie. Il traverse donc toute la table, et se bloque par **une molette sur le dessus à chaque bout**. Deux moteurs le placent.
+Un guide en bois, porté par la table et non par la scie. Il glisse sur deux rails alu, un devant la scie et un au bout de la table de sortie. Il traverse donc toute la table, et se bloque par **une molette sur le dessus à chaque bout**.
+
+**Il se construit en deux fois** : d'abord à la main, puis, quand tu veux, un kit moteur s'ajoute dessus. Tout est prévu dès le départ : le kit se visse dans les fentes des rails et dans des trous déjà découpés, sans rien démonter du châssis.
 
 > **Ne bouge le guide que lame arrêtée, scie débranchée ou lame descendue.** Rien n'empêche les moteurs de tourner pendant que la scie coupe : c'est à toi de l'arrêter d'abord. La carte ne commande jamais la scie (230 V).
 
@@ -12,7 +14,7 @@ Un guide en bois, porté par la table et non par la scie. Il glisse sur deux rai
 
 Le guide et les rails d'origine se démontent : les nouveaux rails prennent leur place. Garde-les. **Vérifie sur ta scie que rien ne dépasse** du plateau devant et derrière une fois les rails retirés. Le couteau diviseur et le protecteur, eux, **restent en place**.
 
-## Pièces
+## Pièces, pour commencer
 
 <!-- guide-pieces -->
 
@@ -20,12 +22,17 @@ Le bois du guide est dans la page **Découpe**, avec son repère.
 
 ## Monter
 
-1. **Les poteaux B, C, H et I** montent plus haut que les autres. Les rails se serrent **contre leur face du dehors**, pas dessus : la longueur des poteaux ne compte plus. C'est cette face qui fait la précision : dégauchis-la bien, et aligne les poteaux à la règle avant de serrer le châssis.
-2. **Les rails.** Deux vis M5 par poteau, à travers le bois, dans la fente basse du rail. Perce le poteau à **8 mm** pour des vis de 5, avec une rondelle large : le rail peut monter ou descendre de 1,5 mm. Règle son dessus **12 mm sous le plateau de la scie**, avec la règle posée sur le plateau et une cale de 12, puis serre.
-3. **Les chariots.** Devant, une semelle et deux joues qui serrent le rail, celle du dedans plus courte pour passer au-dessus des poteaux : c'est lui qui tient le guide d'équerre. Colle du ruban glissant sur les faces qui frottent, et ponce jusqu'à ce que ça coulisse sans jeu. Derrière, une semelle seule : elle suit.
-4. **Le guide.** Il est long : au milieu, il plie un peu si tu pousses fort dessus. Choisis ton chevron **le plus droit**, et repasse sa face de gauche à la dégauchisseuse. Il passe à 1 mm au-dessus de la table, sans la toucher.
+1. **Où se fixent les rails.** Pas aux poteaux : sous les panneaux. Celui de devant se serre contre la première traverse de droite, celui de derrière contre la **barre du rail**, au bout des traverses de sortie. Quand tu règles un panneau, son rail suit. **Règle et visse donc les panneaux d'abord.**
+2. **Les rails.** Des vis M5 × 70 à travers le chevron, dans la fente basse du rail. Perce le chevron à **8 mm**, avec une rondelle large : le rail peut monter ou descendre de 1,5 mm. Règle son dessus **12 mm sous le plateau**, avec la règle posée sur le plateau et une cale de 12, puis serre.
+3. **Les chariots.** Contreplaqué de 5 mm, au laser ; colle les couches et les tenons, à l'équerre. Devant, la joue et la languette serrent le rail : c'est lui qui tient le guide d'équerre. Colle du ruban glissant sur ce qui frotte, et ponce jusqu'à ce que ça coulisse sans jeu. Derrière, il y a du jeu exprès : il suit.
+4. **Le guide.** Il est long : au milieu, il plie un peu si tu pousses fort dessus. Choisis ton chevron **le plus droit**, et repasse sa face de gauche à la dégauchisseuse. Il passe à 1 mm au-dessus de la table, sans la toucher. Mets-le d'équerre sur le chariot de devant, puis serre les deux vis fraisées : le trou large de la semelle laisse régler.
 5. **Les molettes.** La tige traverse le guide et le chariot, et se visse dans un écrou marteau glissé dans le rail. Serrer la molette plaque le tout sur le rail.
-6. **Les courroies.** Une boucle par rail. Le chariot est pincé sur **un seul des deux brins**, sinon rien ne bouge.
+
+## Planches à découper
+
+À l'échelle 1, pour ta zone de 400 × 320 mm. Contours aux cotes exactes : essaie un tenon dans une chute avant de tout couper.
+
+<!-- guide-plans -->
 
 ## Rendre le guide parallèle
 
@@ -33,7 +40,18 @@ Scie débranchée. Mesure l'écart entre le guide et **la même dent**, devant p
 
 - Vise pareil devant et derrière, ou **0,1 mm de plus derrière**, au maximum.
 - **Jamais refermé** vers l'arrière : la planche se coincerait et te reviendrait dessus.
-- Pour corriger, décale un des deux contacts, puis relance la prise d'origine.
+- Pour corriger à la main : desserre les deux vis du chariot de devant, tourne le guide, resserre. Avec les moteurs : décale un des deux contacts, puis relance la prise d'origine.
+
+## Plus tard : le kit moteur
+
+<!-- guide-kit -->
+
+1. **Les supports des moteurs** se vissent sous les rails, au bout droit. Le moteur s'emboîte dans la couche du bas.
+2. **Les renvois**, au bout gauche. Laisse leurs deux vis un peu lâches.
+3. **La pince** se visse contre la joue de chaque chariot. Mets les vis par l'intérieur : soulève le chariot pour ça.
+4. **Les courroies.** Une boucle par rail, les deux bouts dans la pince. Elle prend **un seul des deux brins**, sinon rien ne bouge. Tire le renvoi vers la gauche pour tendre, puis serre ses vis.
+5. **Les contacts**, au bout droit. Il faut deux trous taraudés M5 au bout de chaque rail : demande-les à l'achat, ou taraude-les à la main.
+6. **La boîte de la carte** se visse devant la poutre avant. Les câbles entrent par-dessous, à travers une mousse fendue : la sciure reste dehors.
 
 ## Brancher
 
@@ -48,9 +66,13 @@ Scie débranchée. Mesure l'écart entre le guide et **la même dent**, devant p
 - **Ne débranche jamais un moteur sous tension** : le pilote peut griller.
 - Interrupteurs des pilotes sur OFF (1/8 de pas).
 - Les deux moteurs doivent pousser le guide **du même côté**. Essaie-les un par un, courroies retirées. À l'envers : retourne la fiche, courant coupé.
-- Les câbles ne sont pas encore dessinés dans la vue 3D. Garde-les loin de la lame et du passage des planches.
+- Suis le trajet des câbles de la vue 3D : le long des poutres, tenus par des colliers. Garde-les loin de la lame et du passage des planches.
 
 ## S'en servir
+
+À la main : lame arrêtée, desserre les deux molettes, pousse, mesure devant et derrière, serre.
+
+Avec les moteurs :
 
 1. **Lame arrêtée**, desserre les deux molettes. Serrées, les moteurs forcent et perdent leur place.
 2. Au démarrage, lance la prise d'origine (`$H`) : le guide va au bout droit et se remet parallèle.
@@ -60,7 +82,7 @@ Scie débranchée. Mesure l'écart entre le guide et **la même dent**, devant p
 
 **Zéro, une seule fois :** coupe une chute, mesure-la. Trouvé 250,4 au lieu de 250 : envoie `G10 L20 P1 X250.4` sans rien bouger.
 
-Sans courant, le guide reste utilisable à la main : desserre, pousse, mesure, serre.
+Sans courant, le guide reste utilisable à la main.
 
 ## Le fichier `config.yaml`
 

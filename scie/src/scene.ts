@@ -1,9 +1,11 @@
 import * as THREE from 'three'
+import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
 import { layout, SAW, type Layout, type P3, type Settings } from './calc/layout.ts'
 import { cutRange, START_CUT } from './calc/fence.ts'
 import { traits } from './calc/templates.ts'
+import { LEVEL, type Heights } from './calc/levels.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
 export type View = 'tout' | 'dessous' | 'scie' | 'niveau' | 'arriere'
@@ -26,7 +28,8 @@ const dimensionsOf = (l: Layout): Dimension[] => {
 const marksOf = (l: Layout): Dimension[] => traits(l).map(({ piece, edge, from, to, off }) => ({ label: `${piece.mark} : ${nb(edge)} mm`, from, to, off }))
 
 /** Vue 3D de la table ; se refait quand les tailles changent. */
-export const createScene = (host: HTMLElement, start: Settings) => {
+export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh[]) => {
+  const take = takeFrom(modules)
   const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 40, far: 20000, closest: 120, farthest: 9000 })
   const sun = new THREE.DirectionalLight(0xfff1de, 2.2)
   sun.position.set(900, 2200, 1500)
@@ -47,14 +50,15 @@ export const createScene = (host: HTMLElement, start: Settings) => {
   controls.addEventListener('change', redraw)
 
   let plan = layout(start)
-  let machine = createMachine(plan)
+  let machine = createMachine(plan, take)
   let sizes = createDimensions(dimensionsOf(plan))
   let measures = createDimensions(marksOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
-  const [state, highlight] = [{ sizes: false, measures: false, cut: START_CUT }, createHighlight()]
+  const [state, highlight] = [{ sizes: false, measures: false, cut: START_CUT, heights: LEVEL }, createHighlight()]
   const show = () => {
     machine.hide(parts, units)
     machine.slide(state.cut)
+    machine.level(state.heights)
     sizes.visible = state.sizes
     measures.visible = state.measures
     ground.position.y = plan.floor - 0.5
@@ -143,10 +147,12 @@ export const createScene = (host: HTMLElement, start: Settings) => {
     redraw()
   }).observe(host)
   let last = performance.now()
+  let frame: ((seconds: number) => void) | null = null
   renderer.setAnimationLoop((t: number) => {
     const seconds = Math.min(0.1, Math.max(0, t - last) / 1000)
     last = t
     if (!host.clientWidth) return
+    frame?.(seconds)
     if (flight) {
       flight.done = Math.min(1, flight.done + seconds / 0.7)
       const k = THREE.MathUtils.smoothstep(flight.done, 0, 1)
@@ -183,7 +189,7 @@ export const createScene = (host: HTMLElement, start: Settings) => {
           }
         })
       plan = layout(s)
-      machine = createMachine(plan)
+      machine = createMachine(plan, take)
       sizes = createDimensions(dimensionsOf(plan))
       measures = createDimensions(marksOf(plan))
       scene.add(machine.group, sizes, measures)
@@ -203,6 +209,15 @@ export const createScene = (host: HTMLElement, start: Settings) => {
       state.cut = THREE.MathUtils.clamp(cut, min, max)
       show()
       return { cut: state.cut, min, max }
+    },
+    plan: () => plan,
+    /** Monte ou descend la scie, les panneaux et les pieds. */
+    level: (heights: Heights) => {
+      state.heights = heights
+      show()
+    },
+    onFrame: (run: (seconds: number) => void) => {
+      frame = run
     },
     showPart: (id: string, on: boolean) => toggle(parts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(units, u.key, on),

@@ -8,7 +8,7 @@ Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en 
 
 ## 2. Debout
 
-Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. En bas, celles-ci **se posent sur** les poutres en profondeur. En haut, les deux poutres de niveau de la sortie se posent pareil sur les poutres de côté. Elles ne se vissent pas entre elles : seulement aux poteaux.
+Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. Les poutres sont un peu plus courtes que le châssis : garde un vide de 2 ou 3 mm entre deux poutres qui se croisent bout contre côté. En bas, celles-ci **se posent sur** les poutres en profondeur. En haut, les deux poutres de niveau de la sortie se posent pareil sur les poutres de côté. Elles ne se vissent pas entre elles : seulement aux poteaux.
 
 ## 3. D'équerre
 
@@ -45,6 +45,8 @@ Si les pattes de ta scie n'ont pas de trou utilisable, ne perce rien dedans avan
 3. Pose la traverse sur ses deux tiges, et tourne-les à la visseuse, **un peu l'une, un peu l'autre**. Arrête-toi à 25 mm entre la poutre et la traverse.
 
 ## 8. Les panneaux
+
+Avant de les poser, assemble la **barre du rail** au bout des traverses de sortie : une tige M8 de 120 mm par traverse (sauf celle du bord gauche), prise dans un écrou à tourillon glissé dans un trou de 16 mm, percé par-dessous à 40 mm du bout. Son dessus doit être au ras de celui des traverses.
 
 Pose les panneaux sur les traverses. Pousse-les tous les deux **contre la scie**. **Ils se visseront par-dessous**, mais les vis ne sont pas encore choisies. Passe ensuite à la page **Mise à niveau**.
 

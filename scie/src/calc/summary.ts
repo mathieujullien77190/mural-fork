@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BITE, DROP, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, SAW, SAW_ROD, TALL, THIN, WASHER, type Bolt, type Layout, type Piece } from './layout.ts'
+import { BITE, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, SAW, SAW_ROD, TALL, THIN, WASHER, type Bolt, type Layout, type Piece } from './layout.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
 /** Longueur d'un chevron du commerce ; par pièce, la lame et ce qu'on coupe en trop avant de dégauchir. */
@@ -57,6 +57,7 @@ const ROD = { length: 1000, cut: 3 }
 /** Le reste de la quincaillerie. */
 export const hardware = (l: Layout) => {
   const of = (use: Bolt['use']) => l.bolts.filter((b) => b.use === use).length
+  const bar = of('Barre du rail')
   const [frame, saw, level] = [of('Châssis') + of('Planches de la scie'), of('Scie'), of('Niveau')]
   // chaque longueur se coupe dans ses propres barres : un compte un peu large
   const lengths = new Map<number, number>()
@@ -65,10 +66,11 @@ export const hardware = (l: Layout) => {
   return {
     rods,
     // châssis : un à chaque bout ; réglages : deux pour la tête, et un contre-écrou aux rallonges
-    nuts: 2 * frame + 2 * saw + 3 * level,
+    nuts: 2 * frame + 2 * saw + 3 * level + bar,
+    barrels: bar,
     locknuts: saw + level,
     // réglages : sous la tête, sous l'écrou frein, et sous le contre-écrou ou de part et d'autre de la patte
-    washers: 2 * frame + 4 * saw + 3 * level,
+    washers: 2 * frame + 4 * saw + 3 * level + bar,
     sleeves: saw,
     levelInserts: level,
     feet: l.posts.length,
@@ -121,6 +123,7 @@ export const boltTable = (l: Layout) => {
     ['Écrou frein M8', `**${h.locknuts}**`, 'Un par tige de réglage'],
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque écrou qui touche du bois ou du métal'],
     ['Insert à visser M8 × 18, pour bois', `**${h.levelInserts}**`, 'Dessous des traverses'],
+    ['Écrou à tourillon M8, 16 mm de diamètre', `**${h.barrels}**`, 'Bout des traverses de sortie, pour la barre du rail'],
     ['Manchon taraudé M8, long de 40 mm', `**${h.sleeves}**`, 'Sous les pattes de la scie'],
     ['Boulon M8 × 25, tête hexagonale', `**${h.sleeves}**`, 'Tient le manchon à la patte'],
     ['Pied réglable M10, avec son insert', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm`],
@@ -136,7 +139,7 @@ export const summary = (l: Layout) => {
     ['Un tour de réglage', `${nb(PITCH, 2)} mm ; un huitième de tour : ${nb(PITCH / 8, 2)} mm`],
     ['Course de chaque réglage de la scie', `${nb(Math.floor(sawTravel.up + 1e-6))} mm vers le haut, ${nb(Math.floor(sawTravel.down + 1e-6))} mm vers le bas`],
     ['Course de chaque réglage de rallonge', `${nb(Math.floor(travel.up + 1e-6))} mm vers le haut, ${nb(Math.floor(travel.down + 1e-6))} mm vers le bas`],
-    ['Table de sortie sous le plateau', mm(DROP)],
+    ['Table de sortie et rallonge', 'pile au niveau de la scie'],
     [`Panneau, ${b.load / 10} kg entre deux traverses`, `plie de ${mm(b.panel)}`],
     [`Traverse, ${b.load / 10} kg au milieu`, `plie de ${mm(b.stiffener)}`],
   ])

@@ -1,3 +1,4 @@
+import { loadModules } from '#lib/cad'
 import { createHidden, createPartsList, download, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -11,12 +12,17 @@ import { boltTable, cutTable, panelTable, summary, woodTable } from './calc/summ
 import { markTable, sheets, SLOT, SLOTS, templateSvg } from './calc/templates.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
 import config from '../firmware/config.yaml?raw'
-import { fenceList, fenceTable, START_CUT } from './calc/fence.ts'
+import { cuts, cutSvg, fenceList, fenceTable, KIT, kitList, START_CUT } from './calc/fence.ts'
 import { createScene, type View } from './scene.ts'
+import { createSim } from './sim.ts'
 
 watchTrouble($('#view'))
 const settings: Settings = { ...START }
-const scene = createScene($('#view'), settings)
+const modules = await loadModules().catch((err: unknown) => {
+  $('#status').textContent = 'Les modules n’ont pas pu être chargés (lib/cad/modules.glb).'
+  throw err
+})
+const scene = createScene($('#view'), settings, modules)
 $('#status').hidden = true
 
 const paragraph = (text: string, className = '') => {
@@ -47,6 +53,7 @@ const slide = (cut: number) => {
 }
 cutInput.addEventListener('input', () => slide(Number(cutInput.value)))
 slide(START_CUT)
+const sim = createSim($('#sim'), scene)
 
 // ---- tailles : la vue et les listes suivent ----
 let waiting = false
@@ -93,7 +100,7 @@ const showPart = (id: string, unit?: Unit) => {
   off.addEventListener('click', () => unit && hide(unit))
   $('#card').replaceChildren(title, paragraph(p.info), ...(unit ? [off] : []))
 }
-const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Guide', 'Scie', 'Gabarits']
+const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Guide', 'Kit moteur, plus tard', 'Scie', 'Gabarits']
 createPartsList({
   host: $('#list'),
   groups: GROUPS.map((title) => ({ title, items: PARTS.filter((p) => p.group === title) })),
@@ -111,6 +118,13 @@ createPartsList({
 const jigBox = $<HTMLInputElement>('#list input[value="gabarits"]')
 $('#jigs').addEventListener('click', () => jigBox.click())
 jigBox.click()
+// le kit moteur se cache d'un bloc : on voit le guide à la main
+press('#motors', (on) => {
+  for (const id of KIT) {
+    const input = $<HTMLInputElement>(`#list input[value="${id}"]`)
+    if (input.checked !== on) input.click()
+  }
+})
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----
@@ -128,15 +142,24 @@ $('#doc-text').addEventListener('change', (e) => {
 })
 $('#doc-text').addEventListener('click', (e) => {
   const i = e.target instanceof HTMLElement ? e.target.dataset.sheet : undefined
+  const cut = e.target instanceof HTMLElement ? e.target.dataset.cut : undefined
+  if (cut) {
+    const c = cuts()[Number(cut)]
+    download(`scie-${c.file}.svg`, cutSvg(c), 'image/svg+xml')
+  }
   if (i) download(`scie-gabarits-${Number(i) + 1}.svg`, templateSvg(Number(i), slot), 'image/svg+xml')
 })
+const fencePlans = () =>
+  cuts()
+    .map((c, i) => `<div class="sheet"><h3>${c.title}</h3><div class="row"><button type="button" data-cut="${i}">Télécharger (SVG, échelle 1)</button></div>${cutSvg(c).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>`)
+    .join('')
 const fill = (text: string) => {
   const l = layout(settings)
-  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, guide: () => fenceTable(l), 'guide-pieces': () => fenceList(l), config: () => `\`\`\`yaml\n${config}\`\`\``, plan: () => `<div id="plans">${plans()}</div>` }
+  const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), fente: slotPicker, guide: () => fenceTable(l), 'guide-pieces': () => fenceList(l), 'guide-kit': () => kitList(l), 'guide-plans': () => fencePlans(), config: () => `\`\`\`yaml\n${config}\`\`\``, plan: () => `<div id="plans">${plans()}</div>` }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
 const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, guide: fenceText, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['guide', 'Guide'], ['calculs', 'Calculs']]
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['simulation', 'Simulation'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['guide', 'Guide'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')
@@ -151,6 +174,11 @@ const open = () => {
   const doc = DOCS[id]
   $('#stage').hidden = Boolean(doc)
   $('#doc').hidden = !doc
+  const simulating = id === 'simulation'
+  $('#sim').hidden = !simulating
+  $('#list').hidden = $('#tailles').hidden = simulating
+  if (simulating) sim.open(Number(cutInput.value))
+  else sim.close()
   if (!doc) return
   $('#doc-text').innerHTML = fill(doc)
   $('#doc').scrollTop = 0

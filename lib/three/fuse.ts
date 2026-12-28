@@ -17,5 +17,9 @@ export const fuse = (group: THREE.Group): void => {
     byMaterial.set(o.material, [...(byMaterial.get(o.material) ?? []), g])
   })
   group.clear()
-  for (const [material, list] of byMaterial) group.add(new THREE.Mesh(mergeGeometries(list), material))
+  for (const [material, list] of byMaterial) {
+    // les pièces de la CAO n'ont pas de coordonnées de texture : sans elles pour tout le lot
+    if (list.some((g) => !g.attributes.uv)) for (const g of list) g.deleteAttribute('uv')
+    group.add(new THREE.Mesh(mergeGeometries(list), material))
+  }
 }

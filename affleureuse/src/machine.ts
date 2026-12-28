@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { boardPrint, driver, fuse, inkEdges, material, outward, quality, RoundedLine, underInk, woodMaterials } from '#lib/three'
+import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, COIL, JACK, routerCord } from './calc/cables.ts'
 import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, PHONE, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
@@ -48,11 +48,6 @@ export const PARTS: Part[] = [
 ]
 const PAIR = new Map(PARTS.map((p) => [p.id, p]))
 
-/** Tube qui suit des points, coins arrondis. */
-const tube = (way: Vec[], r: number, bend = 14): THREE.TubeGeometry => {
-  const path = new RoundedLine(way.map((v) => new THREE.Vector3(...v)), bend)
-  return new THREE.TubeGeometry(path, path.pts.length - 1, r, 12)
-}
 class Helix extends THREE.Curve<THREE.Vector3> {
   r: number
   length: number
@@ -333,25 +328,12 @@ export const createMachine = (take: TakeModule) => {
   }
 
   // ---- contacts ----
-  /** Contact : circuit à deux oreilles le long de x, prise vers -y, lame vers z. */
-  const contact = () => {
-    const c = new THREE.Group()
-    const s = new THREE.Shape()
-    s.absarc(-10, 0, 3.5, Math.PI / 2, 1.5 * Math.PI, false).lineTo(-6.5, -3.5).lineTo(-6.5, -14.5).lineTo(6.5, -14.5).lineTo(6.5, -3.5).absarc(10, 0, 3.5, -Math.PI / 2, Math.PI / 2, false)
-    s.holes = [-1, 1].map((k) => new THREE.Path().absarc(k * SWITCH.holes, 0, 1.5, 0, 2 * Math.PI, true))
-    c.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 1.6, bevelEnabled: false, curveSegments: 16 }), M.black))
-    at(c, box(12.8, 5.8, 6.5, M.black), 0, 0, 4.85)
-    at(c, box(1.4, 2.6, 1.2, M.red), -2, 0, 8.7)
-    at(c, box(13, 4, 0.4, M.steel), 0, 0, SWITCH.high - 2.4).rotation.y = -0.2
-    at(c, box(9.8, 6, 5.8, M.white), 0, -11.5, 4.5)
-    return c
-  }
   const base = LIFT.home - 224 - SWITCH.high
-  const low = contact()
+  const low = limitSwitch()
   low.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)))
   put(group, 'contacts', 'Contact de la hauteur', low, LIFT_SWITCH[0], base, LIFT_SWITCH[1])
   for (const k of [-1, 1]) {
-    const c = contact()
+    const c = limitSwitch()
     c.rotation.z = k > 0 ? -Math.PI / 2 : Math.PI / 2
     put(group, 'contacts', `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, c, k * FENCE_SWITCH[0], FENCE_SWITCH[1], FENCE.bearing)
   }
@@ -371,10 +353,7 @@ export const createMachine = (take: TakeModule) => {
   for (const c of CABLES) {
     const o = new THREE.Group()
     o.add(new THREE.Mesh(tube(c.way, c.r), M.black))
-    for (const { pins, matters, out, grip, plug } of c.ends) {
-      at(o, box(...plug.size, M.white), ...plug.at)
-      pins.forEach((pin, i) => o.add(new THREE.Mesh(tube([pin, [pin[0] + out[0] * 5, pin[1] + out[1] * 5, pin[2] + out[2] * 5], grip], 0.6, 5), material(matters[i]))))
-    }
+    for (const end of c.ends) o.add(wireEnd(end))
     if (c.socket === 'POWER') at(o, cyl(1, JACK.radius, JACK.length, M.black), JACK.x, JACK.top - JACK.length / 2, JACK.z)
     if (c.socket === 'Probe') {
       // enroulé derrière la table ; se déroule pour faire le zéro
