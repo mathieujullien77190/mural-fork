@@ -1,13 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { openFluidnc } from '../../helpers/fluidnc.ts'
+import Guide from '../Guide/index.ts'
 import Screen from '../Screen/index.ts'
 import Settings from '../Settings/index.ts'
-import Square from '../Square/index.ts'
 import Sheet from '../ui/Sheet/index.ts'
 import type { AppProps } from './types.ts'
 
 export const App = ({ controller }: AppProps) => {
-  const { live, tool, zeroed, square } = useSyncExternalStore(controller.subscribe, controller.read)
+  const { live, tool, zeroed, guide } = useSyncExternalStore(controller.subscribe, controller.read)
   const [settings, setSettings] = useState(false)
   useEffect(() => {
     const stop = controller.start()
@@ -35,18 +35,20 @@ export const App = ({ controller }: AppProps) => {
               controller.choose(next, done)
               close()
             }}
-            onSquare={() => {
+            onZeros={(next, done, limits) => {
+              controller.bound(limits)
+              controller.choose(next, done)
               close()
-              controller.openSquare()
+              controller.openGuide()
             }}
             onFluidnc={openFluidnc}
             onClose={close}
           />
         </Sheet>
       )}
-      {square && (
-        <Sheet label="Calibrer la butée" onClose={controller.closeSquare}>
-          <Square live={live} calibration={square} onUnplug={controller.unplug} onLaunch={controller.launch} onClose={controller.closeSquare} />
+      {guide && (
+        <Sheet label="Trouver les zéros" onClose={controller.closeGuide}>
+          <Guide live={live} guide={guide} onChoose={controller.pickGuide} onNext={controller.nextStep} onStop={controller.stopGuide} onClose={controller.closeGuide} />
         </Sheet>
       )}
     </>

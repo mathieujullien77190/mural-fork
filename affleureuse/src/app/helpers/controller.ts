@@ -3,7 +3,8 @@ import type { Act, State, Tool } from '../types.ts'
 import { createLink } from './link.ts'
 import { save, saved } from './memory.ts'
 import { LIFT } from '../../calc/layout.ts'
-import { arrived, FEED, free, type Leg, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, SQUARE, square, START, toLive, trip, type Way, wrong } from './state.ts'
+import { ADVANCE, blocked, current, FIND, type Guide, type Kind, leave, lower, type Move, place, RISE, rise, STEPS, there } from './guide.ts'
+import { arrived, FEED, free, type Leg, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, START, toLive, trip, type Way, wrong } from './state.ts'
 
 // L'état de l'application et ce que font ses boutons, sans rien dessiner. React l'écoute par `subscribe` et `read`.
 
@@ -15,14 +16,12 @@ export const createController = (host: string | null) => {
   let zeroAt: number | null = saved('zero') === '' ? null : Number(saved('zero'))
   const first = TOOLS.find((t) => t.label === saved('fraise')) ?? TOOLS.find((t) => t.diameter === USUAL) ?? TOOLS[0]
   const kept: Limits = { high: limit(saved('sortie')), low: limit(saved('rentree')) }
-  let state: State = { live: { ...START, bit: first.diameter, limits: wrong(kept) ? START.limits : kept }, tool: first, zeroed: zeroAt === null, square: null }
+  let state: State = { live: { ...START, bit: first.diameter, limits: wrong(kept) ? START.limits : kept }, tool: first, zeroed: zeroAt === null, guide: null }
   /** Essai : où va la fausse machine. */
   let goal = { height: START.carriage, fence: START.fence }
   const listeners = new Set<() => void>()
   const set = (next: Partial<State>) => {
     state = { ...state, ...next }
-    // contact vu une fois : la plaque et la tige sont bien reliées à la carte
-    if (state.square && !state.square.busy && !state.square.tested && state.live.probe) state = { ...state, square: { ...state.square, tested: true } }
     for (const f of listeners) f()
   }
   const show = (next: Partial<Live>) => set({ live: { ...state.live, ...next } })
@@ -69,9 +68,97 @@ export const createController = (host: string | null) => {
       warn('En haut. Débranche la table du mur avant de toucher à la fraise.', LONG)
     }
   }
-  const finish = (ok: boolean) => {
-    set({ square: null })
-    warn(ok ? 'Butée réglée. Range la plaque et les pinces, retire la tige.' : 'Pas de contact : le zéro n’a pas changé. Recommence.')
+  // ---- guide des zéros ----
+  /** Trajets en cours, puis la suite ; `touch` : recherche en cours, `ok` null tant que la carte n'a rien dit. */
+  let moves: Move[] = []
+  let after: (() => void) | null = null
+  let touch: { ok: boolean | null } | null = null
+  /** Chariot quand la tige ou la fraise a touché la plaque. */
+  let contact: number | null = null
+  const lead = (next: Partial<Guide>) => state.guide && set({ guide: { ...state.guide, ...next } })
+  /** `ok` : la hauteur affichée est celle de la fraise choisie. */
+  const mark = (ok: boolean) => {
+    remember(ok ? null : (reading.wco?.[2] ?? NaN))
+    set({ zeroed: ok, live: { ...state.live, stale: !ok } })
+  }
+  const settle = () => {
+    ;[moves, after, touch] = [[], null, null]
+  }
+  /** La machine s'arrête là ; l'étape peut se refaire. */
+  const fail = (why: string) => {
+    settle()
+    lead({ busy: false })
+    warn(why, LONG)
+  }
+  const quit = (why = '') => {
+    settle()
+    // la tige n'est pas la fraise : sa hauteur ne vaut rien pour la suite
+    if (state.guide?.kind === 'butee' && contact !== null) mark(false)
+    contact = null
+    set({ guide: null })
+    if (why) warn(why, LONG)
+  }
+  const send = () => {
+    const [m] = moves
+    if (trial) goal = { ...goal, [m.axis]: m.axis === 'fence' ? m.to - state.live.shift : m.to }
+    else if (!link.jog(m.command)) fail('Pas envoyé : la carte répond mal. Réessaie.')
+  }
+  const travel = (list: Move[], then: () => void) => {
+    ;[moves, after] = [list, then]
+    lead({ busy: true })
+    if (moves.length) send()
+  }
+  const seek = (command: string, then: () => void) => {
+    // la pince a pu toucher la plaque en route : la carte se mettrait en alarme
+    if (state.live.probe) return fail('La pince touche déjà la plaque : écarte-la, puis recommence.')
+    ;[touch, after] = [{ ok: null }, then]
+    if (trial) {
+      goal = command === RISE ? { ...goal, height: 0 } : { ...goal, fence: FIND.at }
+      touch = { ok: true }
+    } else if (!link.touch(command)) fail('Pas envoyé : la carte répond mal. Réessaie.')
+  }
+  const forward = () => state.guide && lead({ step: state.guide.step + 1, busy: false })
+  /** À chaque message de la carte : le bout suivant ne part que si le précédent est arrivé. */
+  const proceed = () => {
+    const { live, guide } = state
+    if (!guide) return
+    if (guide.step > 0 && !live.known) return quit('Position perdue. Refais $H, puis recommence.')
+    if (!guide.busy) {
+      if (current(guide)?.task === 'contact' && live.probe) forward()
+      return
+    }
+    if (live.mode !== 'Idle') return
+    if (touch) {
+      if (touch.ok === null) return
+      const { ok } = touch
+      touch = null
+      if (!ok) {
+        // butée ratée : on reprend du début, car le protecteur est serré
+        if (current(guide)?.task === 'avance') return travel(leave(), () => quit('Pas de contact : la butée n’a pas changé. Desserre le protecteur, puis recommence du début.'))
+        // redescend avant qu'on y touche : la fraise a pu soulever le protecteur
+        return travel(place(), () => {
+          lead({ step: STEPS[guide.kind ?? 'hauteur'].findIndex((s) => s.task === 'contact'), busy: false })
+          warn('Pas de contact : le zéro n’a pas changé. Regarde les deux pinces.', LONG)
+        })
+      }
+    } else if (moves.length) {
+      if (!there(live, moves[0])) return
+      moves = moves.slice(1)
+      if (moves.length) return send()
+    }
+    const then = after
+    after = null
+    then?.()
+  }
+  const launch = (guide: Guide & { kind: Kind }) => {
+    const task = current(guide)?.task
+    if (task === 'place') return travel(place(), forward)
+    if (task === 'monte') return travel(place(), () => seek(RISE, () => {
+      contact = state.live.carriage
+      if (guide.kind === 'hauteur') mark(true)
+      travel(lower(guide.kind, contact), forward)
+    }))
+    if (task === 'avance' && contact !== null) travel(rise(contact), () => seek(ADVANCE, () => travel(leave(), forward)))
   }
 
   const link = createLink(
@@ -79,34 +166,44 @@ export const createController = (host: string | null) => {
       reading = r
       const z = r.wco?.[2]
       if (zeroAt !== null && z !== undefined && !(Math.abs(z - zeroAt) <= 0.004)) remember(Number.isNaN(zeroAt) ? z : null)
+      // avec la tige, un nouveau zéro n'est pas celui de la fraise
+      if (state.guide?.kind === 'butee' && contact !== null) zeroAt = z ?? NaN
       set({ live: toLive(r, 'direct', state.tool.diameter, zeroAt !== null, state.live), zeroed: zeroAt === null })
       follow()
+      proceed()
     },
     (ever) => {
       legs = []
+      if (state.guide?.step) quit(ever ? 'Carte perdue. Refais $H, puis recommence.' : '')
       const to = ever ? 'perdu' : 'recherche'
       if (state.live.link !== to) show({ link: to, known: false, probe: false, ready: false })
     },
     (line) => {
       legs = []
-      if (state.square?.busy) finish(false)
-      warn(/^ALARM/.test(line) ? 'La carte s’est mise en alarme.' : `La carte a refusé (${line}).`)
+      const why = /^ALARM/.test(line) ? 'La carte s’est mise en alarme. Refais $H.' : `La carte a refusé (${line}).`
+      if (state.guide?.busy) fail(why)
+      else warn(why)
     },
     (ok) => {
-      if (state.square?.busy) finish(ok)
+      if (touch) touch.ok = ok
     },
   )
 
+  let wait = 0
   /** Essai : la fausse machine va où on l'envoie, à la vitesse de la vraie. */
   const play = (seconds: number) => {
     const { live } = state
     const go = (a: number, b: number, feed: number) => a + Math.min(Math.abs(b - a), (feed / 60) * seconds) * Math.sign(b - a)
     const [height, fence] = [go(live.carriage, goal.height, FEED.Z), go(live.fence, goal.fence, FEED.X)]
     const mode = height !== goal.height || fence !== goal.fence ? 'Jog' : 'Idle'
-    if (live.link === 'essai' && height === live.carriage && fence === live.fence && mode === live.mode) return
+    // rien de vrai à toucher : l'essai voit le contact tout seul
+    if (state.guide && !state.guide.busy && current(state.guide)?.task === 'contact') wait += seconds
+    else wait = 0
+    if (wait > 2) forward()
+    if (live.link === 'essai' && !state.guide?.busy && height === live.carriage && fence === live.fence && mode === live.mode) return
     show({ link: 'essai', known: true, mode, tip: height, carriage: height, fence })
-    if (state.square?.busy && mode === 'Idle') finish(true)
     follow()
+    proceed()
   }
   const stay = () => {
     goal = { height: state.live.carriage, fence: state.live.fence }
@@ -132,7 +229,14 @@ export const createController = (host: string | null) => {
         link.stop()
       }
     },
-    lock: () => unlock(false),
+    /** Téléphone rangé : personne ne regarde plus. Une recherche en cours se termine seule, sa course est bornée. */
+    lock: () => {
+      unlock(false)
+      if (!state.guide?.busy || touch) return
+      link.halt()
+      stay()
+      fail('Arrêté : le téléphone a été mis en veille.')
+    },
     act: (a: Act) => {
       const { live } = state
       if (a.do === 'pas') return show({ steps: { ...live.steps, [a.axis]: a.step } })
@@ -185,27 +289,36 @@ export const createController = (host: string | null) => {
       save('rentree', limits.low === null ? '' : String(limits.low))
       show({ limits })
     },
-    // ---- calibrage de la butée ----
-    // en essai, pas de vraie plaque à toucher
-    openSquare: () => set({ square: { unplugged: false, tested: trial, busy: false } }),
-    closeSquare: () => {
-      if (!state.square?.busy) set({ square: null })
+    // ---- guide des zéros ----
+    openGuide: () => {
+      unlock(false)
+      show({ say: '' })
+      contact = null
+      set({ guide: { kind: null, step: 0, busy: false } })
     },
-    unplug: (unplugged: boolean) => state.square && set({ square: { ...state.square, unplugged } }),
-    launch: () => {
-      const { live, square: s } = state
-      if (!s) return
-      if (s.busy) {
+    closeGuide: () => {
+      if (!state.guide?.busy) quit()
+    },
+    pickGuide: (kind: Kind) => lead({ kind }),
+    nextStep: () => {
+      const { live, guide } = state
+      if (!guide?.kind || guide.busy) return
+      const task = current(guide)?.task
+      if (task === 'fin') return quit(guide.kind === 'butee' ? 'Butée réglée. Monte ta fraise, puis refais la hauteur.' : 'Hauteur réglée.')
+      if (task === 'contact' || blocked(live, guide)) return
+      show({ say: '' })
+      if (task === 'suite') return forward()
+      launch({ ...guide, kind: guide.kind })
+    },
+    stopGuide: () => {
+      if (!state.guide?.busy) return
+      stay()
+      if (touch) {
         link.hold()
-        stay()
-        set({ square: null })
-        return warn(trial ? 'Arrêté.' : 'Arrêté. Éteins et rallume la carte, puis refais $H.')
+        return quit(trial ? 'Arrêté.' : 'Arrêté. Éteins et rallume la carte, puis refais $H.')
       }
-      const go = square(live, s.unplugged, s.tested)
-      if ('why' in go) return
-      if (trial) goal = { height: live.carriage, fence: SQUARE.at }
-      else if (!link.touch(go.command)) return warn('Pas envoyé : la carte répond mal. Réessaie.')
-      set({ square: { ...s, busy: true } })
+      link.halt()
+      fail('Arrêté. Touche le bouton pour reprendre cette étape.')
     },
   }
 }

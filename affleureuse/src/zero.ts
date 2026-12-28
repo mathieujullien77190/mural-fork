@@ -47,7 +47,7 @@ const HOME: Vec = [REST.x + 5, REST.finger[1] - 5, REST.finger[0]]
 const [gx, gz] = GROUND
 /** Pince noire rangée : couchée sur le plateau, au bord de son trou. */
 const LAID: Vec = [gx - 24, 0.6, gz]
-/** Butée quand le zéro est montré, et pince noire sur le bout de la vis de gauche. */
+/** Butée quand le zéro est montré, et pince noire sur le haut de la vis. */
 export const SHOWN_AT = 33
 const BITE: Vec = [-ZERO.screw - 10, 17.5, ZERO.deep - SHOWN_AT]
 /** Le noir, contre le fond jusqu'à son dernier petit U, par-dessus les câbles de la butée. */
@@ -59,11 +59,11 @@ export const STORED: { blue: Vec[]; black: Vec[] } = {
   // le mou pend sous la table, puis remonte par le trou
   black: [...up, [-168, -62, -304], [-164, -262, -302], [gx, -262, gz], [gx, 3, gz], [LAID[0] + 18, 3, gz]],
 }
-/** Plaque de zéro, sous la tablette du protecteur ; origine : sa face de dessous, au devant de la butée. Deux trous fraisés. */
+/** Plaque de zéro, sous la tablette du protecteur ; origine : sa face de dessous, au devant de la butée. Un trou taraudé. */
 export const createPlate = (M: Matters): THREE.Mesh => {
   const { half, back, edge, plate } = GAUGE
   const s = new THREE.Shape([[-half, -edge], [half, -edge], [half, -back], [-half, -back]].map(([x, y]) => new THREE.Vector2(x, y)))
-  s.holes = [-1, 1].map((k) => new THREE.Path().absarc(k * ZERO.screw, -ZERO.deep, 3.1, 0, 2 * Math.PI, true))
+  s.holes = [-1].map((k) => new THREE.Path().absarc(k * ZERO.screw, -ZERO.deep, 1.5, 0, 2 * Math.PI, true))
   return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: plate, bevelEnabled: false }).rotateX(-Math.PI / 2), M.brushed)
 }
 const CLIP = -STICK + 12
@@ -89,7 +89,7 @@ export const storedZero = (M: Matters): ZeroPiece[] => {
   ]
 }
 
-/** En place : protecteur baissé, sa plaque sur la table, au-dessus de la fraise ; la pince bleue sur la queue de la fraise, sous la table, la noire sur une vis de la plaque. */
+/** En place : protecteur baissé, sa plaque sur la table, au-dessus de la fraise ; la pince bleue sur la queue de la fraise, sous la table, la noire sur la vis de la plaque. */
 export const usedZero = (M: Matters): ZeroPiece[] => {
   const clip = crocodile(M, 2.4)
   // pointe vers le fond, mâchoires de chaque côté de la queue

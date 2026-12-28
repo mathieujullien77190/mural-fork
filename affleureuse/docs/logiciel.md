@@ -21,11 +21,8 @@ Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, 
 ## À chaque mise en route
 
 1. Lance la prise d'origine (`$H`) : la fraise rentre sous la table, puis la butée va au fond et se remet d'équerre.
-2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**. Amène la butée à **33 mm** environ : la plaque du protecteur est alors au-dessus de la fraise. Baisse le protecteur **jusqu'à la table** et **laisse ses molettes desserrées**. Tire le fil **noir** de son trou et pince le bout de la vis de la plaque. Mets la pince du fil **bleu** sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant.
-   **Essaie le contact d'abord :** touche la fraise et la plaque avec une clé, l'application doit dire « touche la plaque de zéro ». Puis envoie :
-   `G21 G91 G38.2 Z70 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
-   À lancer **juste après `$H`**, fraise tout en bas : de plus haut, la carte refuserait une si longue montée. La fraise monte, touche la plaque, et s'arrête. Molettes desserrées, le protecteur tient par son poids : si le contact ne marche pas, il se soulève au lieu de forcer. Arrête alors tout de suite.
-   Dans la vue 3D, le bouton **Zéro en place** montre le protecteur baissé et les deux pinces.
+2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Dans l'application : bouton **Fraise**, **Trouver les zéros**, **La hauteur**. L'écran dit quoi faire, **une étape à la fois**, avec un dessin qui suit la machine. Dans la vue 3D, le bouton **Zéro en place** montre le protecteur baissé et les deux pinces.
+   **Sans l'application** : affleureuse débranchée, juste après `$H`, butée à 33 mm, protecteur baissé jusqu'à la table, molettes **desserrées**, les deux pinces en place, contact essayé. Puis `G21 G91 G38.2 Z51 F100 P0`, puis `G90`. Si le protecteur se soulève, le contact ne marche pas : arrête tout de suite.
 3. Retire les deux pinces : la bleue sur sa languette, sous la table ; la noire, lâche-la, son fil redescend dans le trou. **Remonte le protecteur** et serre ses molettes. **Regarde que rien ne touche la fraise** avant de rebrancher.
 
 ## Zéro de la butée
@@ -34,13 +31,19 @@ Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, 
 
 **Le bon endroit :** le devant de la butée, pile au milieu de la fraise. Les distances affichées et la sécurité qui empêche de toucher partent de là. Pour l'aligner : une tige bien droite dans la pince, affleureuse **débranchée**, et une règle contre la butée.
 
-### Plus précis : le calibrage guidé
+### Plus précis : le guide
 
-Bouton **Fraise** en haut à droite, puis **Calibrer la butée**.
+Bouton **Fraise**, **Trouver les zéros**, puis **La butée**. Il trouve les deux zéros à la suite, étape par étape.
 
-- Une tige de 6 mm remplace la fraise : un **foret à métal de 6 mm**, bien droit, queue dans la pince. **Ne lance jamais l'affleureuse avec** : enlève-le avant de la rebrancher. Le protecteur, baissé jusqu'à la table et serré, sert de cale : le bord avant de sa plaque est à 60 mm de la butée, plus 3 mm de demi-tige = **63 mm** de l'axe. Pince bleue sur la tige, pince noire sur la vis de la plaque.
-- La butée avance doucement, touche, s'arrête, et la carte retient 63 mm. Sans contact, elle s'arrête 3 mm plus loin et ne change rien.
-- La précision vient du foret et du bord de la plaque : **mesure-les**, du devant de la butée au bord avant de la plaque, une fois pour toutes. Autres cotes : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais la page (`npm run app`).
+1. Une **tige lisse de 6 mm** remplace la fraise, le temps du réglage. Un foret à métal va aussi, **à l'envers** : la partie torsadée dans la pince, la queue lisse en haut. **Ne lance jamais l'affleureuse avec.**
+2. Protecteur baissé, **molettes desserrées** : la tige monte doucement et touche la plaque. C'est la hauteur.
+3. Protecteur **serré** : la butée avance doucement et le bord de la plaque touche la tige. Elle est alors à **63 mm** de l'axe : 60 mm de plaque et 3 mm de demi-tige.
+4. Tout s'écarte. Retire la tige, monte ta fraise, et refais **La hauteur** avec elle.
+
+- **Pourquoi pas la fraise ?** Selon l'angle où elle s'arrête, ses dents touchent plus ou moins tôt. Et pour toucher sa queue, il faudrait la monter si haut que la pince bleue cognerait l'anneau.
+- Sans contact, la machine s'arrête d'elle-même et ne change rien : 21 mm au-dessus du zéro d'origine pour la fraise, 3 mm après le contact attendu pour la butée.
+- **Mesure les 60 mm** une fois pour toutes, du devant de la butée au bord avant de la plaque. Autre cote : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais la page (`npm run app`).
+- **Arrêter** pendant une recherche met la carte en pause : éteins-la, rallume-la, refais `$H`.
 - Jamais essayé sur la vraie machine. Première fois : main sur l'arrêt d'urgence, il coupe aussi les moteurs.
 
 ### Vérifier, ou faire sans l'application
@@ -123,7 +126,7 @@ Quelque chose cloche ? Rien n'est perdu : la liste des fichiers s'ouvre toujours
 2. Garde l'adresse sur l'écran d'accueil : menu du navigateur, « Ajouter à l'écran d'accueil ».
 3. Touche le bouton **Fraise**, en haut à droite, et choisis celle qui est montée : l'application s'en sert pour ne pas la laisser toucher la butée. À chaque changement, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
 
-Le même bouton mène à **Calibrer la butée** et à la **Page de FluidNC**, pour `$H` et les commandes. Une page web ne peut pas garder l'écran allumé : allonge la mise en veille dans les réglages du téléphone.
+Le même bouton mène à **Trouver les zéros** et à la **Page de FluidNC**, pour `$H` et les commandes. Une page web ne peut pas garder l'écran allumé : allonge la mise en veille dans les réglages du téléphone.
 
 ### Changer la fraise, et ranger
 
@@ -147,7 +150,7 @@ L'application s'arrête aussi toute seule avant que l'affleureuse pousse l'annea
 
 ### S'en servir
 
-1. Fais la prise d'origine et les zéros, plus haut dans cette page : l'application ne les fait pas.
+1. Fais la prise d'origine (`$H`, dans la page de FluidNC), puis **Trouver les zéros**.
 2. Fraise arrêtée, molettes desserrées : touche **J'ai arrêté la fraise**.
 3. Choisis le pas, puis règle. Un appui, un pas.
 4. **Resserre les molettes**, touche **Je lance la fraise**, puis mets-la en route à son interrupteur.

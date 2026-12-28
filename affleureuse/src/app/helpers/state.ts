@@ -1,4 +1,4 @@
-import { FENCE, GAUGE, LIFT, ROUTER } from '../../calc/layout.ts'
+import { FENCE, LIFT, ROUTER } from '../../calc/layout.ts'
 import { GUARD, type Pose, refusal } from '../../calc/moves.ts'
 
 // Ce que dit la carte, et ce qu'on en affiche. Sans écran ni réseau : contrôlé par `scripts/check.mjs`.
@@ -138,24 +138,6 @@ export const trip = (l: Live, way: Way): { legs: Leg[] } | { why: string } => {
   return { legs: [...(l.fence + l.shift < real ? [back] : []), lift(LIFT.max)].filter((g) => !arrived(l, g)) }
 }
 
-/**
- * Butée à zéro : protecteur baissé, le bord avant de sa plaque vient toucher une tige de 6 mm, montée à la place de la fraise, et la butée s'arrête au contact.
- * La face est alors à la longueur de la plaque et une demi-tige de l'axe : FluidNC pose ce chiffre lui-même (`P`), et ne change rien s'il n'a pas touché.
- * Bornes de départ : hauteur du chariot, distance affichée ; `extra` : au-delà du contact attendu.
- */
-export const SQUARE = { at: GAUGE.edge + GAUGE.pin / 2, low: 8, high: 17, near: 66, far: 82, extra: 3, feed: 100 } as const
-/** `unplugged` : l'utilisateur l'a confirmé ; `tested` : la carte a vu la plaque toucher la tige. */
-export const square = (l: Live, unplugged: boolean, tested: boolean): { command: string } | { why: string } => {
-  if (!l.known) return { why: 'Position inconnue : refais la prise d’origine ($H).' }
-  if (l.mode !== 'Idle') return { why: 'La machine bouge ou n’est pas prête.' }
-  if (!unplugged) return { why: 'Débranche l’affleureuse, puis coche la case.' }
-  if (l.carriage < SQUARE.low || l.carriage > SQUARE.high) return { why: `Règle la hauteur entre ${SQUARE.low} et ${SQUARE.high} mm.` }
-  if (l.fence < SQUARE.near || l.fence > SQUARE.far) return { why: `Mets la butée entre ${Math.ceil(SQUARE.near)} et ${Math.floor(SQUARE.far)} mm.` }
-  if (!tested) return { why: 'Touche la tige et la plaque avec une clé : la carte doit voir le contact.' }
-  if (l.probe) return { why: 'La plaque touche encore la tige : écarte-la.' }
-  return { command: `G38.3 G21 G91 X-${(l.fence - SQUARE.at + SQUARE.extra).toFixed(3)} F${SQUARE.feed} P${SQUARE.at.toFixed(3)}` }
-}
-
 export interface Measure { name: string; value: string; note: string }
 const mm = (v: number) => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 /** Les deux mesures : hauteur de sortie de la fraise, distance de la butée. `note` : seulement sous la table, où le chiffre s'écrit sans moins. */
@@ -199,6 +181,6 @@ export const advice = (l: Live): string => {
   if (l.mode === 'Alarm') return 'La carte a perdu sa position. Refais la prise d’origine ($H).'
   if (!l.known && l.link === 'direct') return l.mode === 'Home' ? 'Prise d’origine en cours.' : 'Attend la position de la carte.'
   if (l.probe) return 'La fraise touche la plaque de zéro.'
-  if (l.stale) return 'Fraise changée : refais le zéro de la hauteur.'
+  if (l.stale) return 'Fraise changée : bouton Fraise, puis Trouver les zéros.'
   return ''
 }

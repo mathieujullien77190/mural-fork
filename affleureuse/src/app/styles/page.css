@@ -28,3 +28,21 @@ dialog button:disabled { background: #2c3947; color: #8fa1b3; }
 ol { margin: 8px 0; padding-left: 24px; }
 li { margin: 4px 0; }
 small, .hint { color: #a9b8c6; margin: 0; font-size: 15px; }
+/* guide des zéros : une étape à la fois */
+.guide { display: grid; gap: 12px; }
+.guide h2 { margin: 0 0 6px; font-size: 24px; }
+.guide ul { margin: 0; padding-left: 20px; }
+.guide .choice { display: grid; gap: 2px; padding: 12px; font-weight: 500; font-size: 16px; }
+.guide .choice b { font-size: 21px; }
+.guide .dots { display: flex; align-items: center; gap: 7px; color: #a9b8c6; }
+.guide .dots i { flex: 1; height: 7px; border-radius: 4px; background: #2c3947; }
+.guide .dots .done { background: #3ecf73; }
+.guide .dots .now { background: #ffb52e; }
+.guide .step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: center; min-height: 190px; }
+.guide svg { width: 100%; background: #1a232c; border-radius: 12px; }
+.guide .guard { transition: transform 0.8s; }
+.guide .busy { font-size: 21px; margin: 0; color: #ffb52e; }
+.guide .why { margin: 8px 0 0; color: #ff8a80; }
+.guide .wait { margin: 0; display: grid; place-items: center; color: #ffb52e; font-weight: 700; }
+.guide .stop { background: #ff5a4f; }
+@media (orientation: portrait) { .guide .step { grid-template-columns: 1fr; } }

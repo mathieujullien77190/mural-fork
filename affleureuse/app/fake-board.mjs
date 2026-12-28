@@ -1,12 +1,14 @@
 // Fausse carte, pour essayer l'application sans la machine : `node affleureuse/app/fake-board.mjs [port]`, puis `http://<ce poste>:8080/` depuis le téléphone.
-// Elle répond à « ? » comme FluidNC, en binaire et en coupant ses lignes ; exécute les petits déplacements `$J=`, leur arrêt et les deux mises à zéro de la butée ; note tout le reste : il ne doit pas y en avoir.
+// Elle répond à « ? » comme FluidNC, en binaire et en coupant ses lignes ; exécute les petits déplacements `$J=`, leur arrêt et les mises à zéro ; note tout le reste : il ne doit pas y en avoir.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 
 const port = Number(process.argv[2] ?? 8080)
+/** Plus vite que la vraie, pour un essai : deuxième argument. */
+const hurry = Number(process.argv[3] ?? 1)
 /** Position lue par le téléphone : butée et pointe ; le zéro de pièce est décalé, comme en vrai. */
-const state = { mode: 'Alarm', fence: 40, tip: 0, pins: '', wco: [1.25, 0, 0.75], pin: 7.3 }
+const state = { mode: 'Alarm', fence: 40, tip: 0, pins: '', wco: [1.25, 0, 0.75], pin: 64.2, plate: 1.4 }
 const report = (withOffset) => {
   const { mode, fence, tip, pins, wco } = state
   return `<${mode}|MPos:${(fence + wco[0]).toFixed(3)},0.000,${(tip + wco[2]).toFixed(3)}|FS:0,0${pins && `|Pn:${pins}`}${withOffset ? `|WCO:${wco.map((v) => v.toFixed(3)).join(',')}` : '|Ov:100,100,100'}>\r\n`
@@ -17,7 +19,7 @@ setInterval(() => {
   if (!jog) return
   const shift = state.wco[jog.key === 'fence' ? 0 : 2]
   const left = jog.to - shift - state[jog.key]
-  const step = Math.min(Math.abs(left), jog.speed * 0.05)
+  const step = Math.min(Math.abs(left), jog.speed * 0.05 * hurry)
   state[jog.key] += Math.sign(left) * step
   if (Math.abs(left) - step < 1e-6) {
     const { done } = jog
@@ -31,7 +33,7 @@ const server = createServer((req, res) => {
   if (req.url === '/fluidnc.html') return res.writeHead(200, { 'Content-Disposition': 'attachment' }).end(`<h1>FluidNC</h1><!--${'-'.repeat(30000)}-->`)
   // réglage de l'essai : /set?mode=Idle&tip=6.5&fence=2
   const url = new URL(req.url, 'http://x')
-  for (const [k, v] of url.searchParams) state[k] = ['fence', 'tip', 'pin'].includes(k) ? Number(v) : k === 'wcoz' ? state[k] : v
+  for (const [k, v] of url.searchParams) state[k] = ['fence', 'tip', 'pin', 'plate'].includes(k) ? Number(v) : k === 'wcoz' ? state[k] : v
   if (url.searchParams.has('wcoz')) state.wco[2] = Number(url.searchParams.get('wcoz'))
   res.end(JSON.stringify(state))
 })
@@ -61,14 +63,15 @@ server.on('upgrade', (req, socket) => {
         }
         continue
       }
-      const touch = /^G38\.3 G21 G91 X-([\d.]+) F(\d+) P([\d.]+)\nG90\n$/.exec(text)
+      const touch = /^G38\.3 G21 G91 ([XZ])(-?[\d.]+) F(\d+) P([\d.]+)\nG90\n$/.exec(text)
       if (code === 1 && touch) {
-        // la tige est en vrai à `pin` de la face affichée : au contact, le zéro est refait
+        // la plaque est à `plate` au-dessus de la pointe affichée 0 ; la tige, à `pin` de la face affichée. Au contact, le zéro est refait
         console.log(`${text.trim().replace('\n', ' ; ')} (${state.mode})`)
-        const [from, far] = [state.fence, Number(touch[1])]
-        const hit = from - far <= state.pin
-        ;[state.mode, jog] = ['Run', { key: 'fence', to: (hit ? state.pin : from - far) + state.wco[0], speed: Number(touch[2]) / 60, done: () => {
-          if (hit) [state.wco[0], state.fence] = [state.wco[0] + state.fence - Number(touch[3]), Number(touch[3])]
+        const [key, i, wall] = touch[1] === 'X' ? ['fence', 0, state.pin] : ['tip', 2, state.plate]
+        const [to, way] = [state[key] + Number(touch[2]), Math.sign(Number(touch[2]))]
+        const hit = (to - wall) * way >= 0
+        ;[state.mode, jog] = ['Run', { key, to: (hit ? wall : to) + state.wco[i], speed: Number(touch[3]) / 60, done: () => {
+          if (hit) [state.wco[i], state[key], count] = [state.wco[i] + state[key] - Number(touch[4]), Number(touch[4]), 0]
           send(`[PRB:0.000,0.000,0.000:${hit ? 1 : 0}]\r\n`)
         } }]
         continue

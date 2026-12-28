@@ -91,7 +91,7 @@ Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-je
 <details>
 <summary class="buy"><b>12. Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 60 écrous et 110 rondelles M3. La boîte a 30 vis de 20, 30 vis de 30, 300 écrous et 300 rondelles : **le compte y est**, mais sans vis de 20 en trop. N'en perds pas.
+Il faut : **M3 × 20 (30)**, **M3 × 30 (29)**, 59 écrous et 109 rondelles M3. La boîte a 30 vis de 20, 30 vis de 30, 300 écrous et 300 rondelles : **le compte y est**, mais sans vis de 20 en trop. N'en perds pas.
 
 </details>
 
@@ -123,7 +123,7 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 60 écrous et 110 rondelles M3. 
 <details>
 <summary class="buy"><b>16. Pinces crocodile (2)</b><span><a href="https://www.amazon.fr/dp/B0GYLV367N">Cobee, 35 mm, lot de 40</a></span><span>6,78 €<small>utilisé : 0,34 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur une vis de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
+**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur la vis de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
 
 </details>
 
@@ -278,8 +278,8 @@ La tête coulisse dans une rainure du bois et ne peut pas y tourner : tu serres 
 </details>
 
 <details>
-<summary class="buy"><b>35. Vis M3 × 25 fraisée (2)</b><span>Tête conique, inox ou acier</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>35. Tige lisse de 6 mm (1)</b><span>Acier, 8 à 10 cm</span><span>—</span><span>En magasin</span></summary>
 
-**Pourquoi :** elles tiennent la plaque de zéro sous le protecteur, en plus de la colle. Tête noyée dans la plaque ; leur bout dépasse de l'écrou, et la pince noire le mord. Pas de tête ronde : elle toucherait la planche. Écrous et rondelles : ceux de la boîte n° 12.
+**Pourquoi :** elle remplace la fraise, une seule fois, pour trouver le zéro de la butée. Un foret à métal de 6 mm que tu as déjà va aussi, **à l'envers** : la partie torsadée dans la pince, la queue lisse en haut. **À vérifier :** bien droite, 6,0 mm au pied à coulisse.
 
 </details>

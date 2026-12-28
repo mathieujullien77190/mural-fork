@@ -325,7 +325,7 @@ for (const b of BOLTS) {
   const size = Number(b.size.slice(1))
   // une rondelle sous chaque écrou
   const hold = b.length - b.grip - (b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu' ? 0.5 : 0)
-  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 20] }[b.into]
+  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 20], plaque: [2.9, 3] }[b.into]
   if (hold < least || hold > most) wrong.add(`${b.use} : ${hold.toFixed(1)} mm de filet pris, attendu ${least} à ${most}`)
 }
 check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...wrong].slice(0, 12).join('\n      '))
@@ -344,6 +344,7 @@ check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...w
     const [head, nut] = [wood(b, b.washer ? 0.7 : 0.2, r), wood(b, b.grip - 0.2, r)]
     if (b.washer && head < 12) loose.add(`${b.use} : tête, ${head} points sur 12`)
     if (b.into === 'écrou' && nut < 12) loose.add(`${b.use} : écrou, ${nut} points sur 12`)
+    if (b.into === 'plaque' && (nut < 12 || wood(b, b.grip - PLY + 0.2, r) < 12 || wood(b, b.grip - PLY - 0.3, r))) loose.add(`${b.use} : bois autour, ${nut} points sur 12`)
     // fentes : il reste deux bords
     if (b.into === 'molette' && (nut < 6 || head < 6)) loose.add(`${b.use} : molette ${nut}, tête ${head} points sur 12`)
     // rien ne doit gêner l'écrou ni sa rondelle
@@ -368,7 +369,7 @@ check('hauteur : jusqu’à `ring`, l’affleureuse ne touche pas l’anneau', L
 {
   // le zéro part d'en bas : la fraise la plus courte atteint la plaque, et l'anneau n'est jamais poussé
   const reach = LIFT.home + 1 + Number(read('../docs/logiciel.md').match(/G38\.2 Z(\d+)/)[1])
-  check('zéro de la hauteur : assez long pour la fraise la plus courte, sans pousser l’anneau', reach >= STICK - STICKS.least + GAUGE.plate + 5 && reach <= LIFT.ring, `${reach}`)
+  check('zéro de la hauteur : assez long pour la fraise la plus courte, sans pousser l’anneau', reach >= STICK - STICKS.least + 2 && reach <= LIFT.ring, `${reach}`)
 }
 check('rails : trous au pas du commerce', (LIFT.rail.length - 2 * RAIL.end) % RAIL.pitch === 0 && (FENCE.rail.length - 2 * RAIL.end) % RAIL.pitch === 0)
 const f = forces()
@@ -484,6 +485,15 @@ console.log(`      ${sizes.join(' ; ')}`)
   const { JOIN } = await import('../src/calc/mains.ts')
   check('trou des câbles 230 V : au plus juste, mais la fiche de la multiprise y passe', [x1 - x0, z1 - z0].every((w) => w >= 2 * JOIN.radius + 3 && w <= 2 * JOIN.radius + 6))
   check('crochets : chaque long câble est tenu', !free.length, free.map((w) => w.label).join(', '))
+}
+{
+  // réglé à la main dans la Simulation : il descend jusqu'au bout, et la plaque se pose
+  machine.move(0, 40)
+  machine.slide('protecteur', BLOCKS.protecteur.min)
+  machine.group.updateMatrixWorld(true)
+  const plate = new THREE.Box3().setFromObject(goods.find((o) => o.userData.unit.label.startsWith('Plaque de zéro')))
+  check('protecteur baissé à fond : la plaque touche la table, et rien ne le refuse', near(plate.min.y, 0, 0.01) && !refusal({ height: 0, fence: 40 }, BLOCKS.protecteur.min) && refusal({ height: 0.5, fence: 40 }, BLOCKS.protecteur.min) !== '', plate.min.y)
+  machine.slide('protecteur', 0)
 }
 // ---- zéro : le fil noir pend sous la table, sa pince couchée au bord du trou ----
 {

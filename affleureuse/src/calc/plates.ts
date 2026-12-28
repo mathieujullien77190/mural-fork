@@ -221,7 +221,7 @@ export const PHONE_HOLE = { x: 114, z: -288, radius: 11, sink: { radius: 14.7, d
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
-/** Plaque de zéro, sous le protecteur : ses deux vis à tête fraisée (x de chaque côté, z). Leur bout dépasse des écrous : la pince noire mord celui de gauche. */
+/** Plaque de zéro, sous le protecteur : sa seule vis, à gauche (x, z), vissée dans le métal par le dessus : ce qui dépasse est la prise de la pince noire. À la demande de l'utilisateur. */
 export const ZERO = { screw: 36, deep: 48 } as const
 /** Trou du plateau pour le fil noir (x, z, rayon), derrière la butée même reculée à fond, à la demande de l'utilisateur : le fil pend sous la table, on le tire pour le pincer sur la plaque, puis il redescend tout seul. La pince, elle, ne passe pas. */
 export const GROUND = [-150, -288, 1.6] as const
@@ -443,7 +443,7 @@ const fence: Plate[] = [
   },
   { label: 'Cadre du téléphone', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holder(), round: [], slots: [] },
   { label: 'Cadre du téléphone, coin', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holderCorner(), round: [], slots: [] },
-  ...hold('Protecteur', 'protecteur', [-GUARD_HALF, GUARD_HALF], GUARD_DEEP - 0.5, [[-GUARD[0], GUARD[1]], GUARD], [[-45, -20], [20, 45]], undefined, GUARD_LOW + GAUGE.plate, [-1, 1].map((k) => [k * ZERO.screw, ZERO.deep, 1.6])),
+  ...hold('Protecteur', 'protecteur', [-GUARD_HALF, GUARD_HALF], GUARD_DEEP - 0.5, [[-GUARD[0], GUARD[1]], GUARD], [[-45, -20], [20, 45]], undefined, GUARD_LOW + GAUGE.plate, [[-ZERO.screw, ZERO.deep, 1.6]]),
   ...pressers,
   ...pressers.map((p) => flip(p, p.label.replace('droite', 'gauche'))),
 ]

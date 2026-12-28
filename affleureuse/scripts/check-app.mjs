@@ -1,12 +1,15 @@
 // Application du téléphone : lecture des messages de la carte, mesures affichées, et boutons : rien d'autre qu'un petit déplacement permis.
 import { readdirSync, readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { advice, bounds, edge, FEED, free, limit, measures, NOTHING, nudge, read, square, SQUARE, START, status, STEPS, toLive, trip, wrong } from '../src/app/helpers/state.ts'
+import { advice, bounds, edge, FEED, free, limit, measures, NOTHING, nudge, read, START, status, STEPS, toLive, trip, wrong } from '../src/app/helpers/state.ts'
 import { doors, JOG, TOUCH } from '../src/app/helpers/link.ts'
-import { FENCE, LIFT } from '../src/calc/layout.ts'
+import { ADVANCE, blocked, FIND, FITS, leave, lower, place, RISE, rise, STEPS as GUIDE, there } from '../src/app/helpers/guide.ts'
+import { FENCE, GAUGE, LIFT, STICK, STICKS } from '../src/calc/layout.ts'
 import { refusal } from '../src/calc/moves.ts'
 
 let bad = 0
+/** Épaisseur de l'anneau. */
+const LIFT_RING = 10
 const check = (name, ok, detail = '') => {
   if (!ok) bad++
   console.log(`${ok ? 'ok   ' : 'ECHEC'} ${name}${ok ? '' : ` : ${detail}`}`)
@@ -103,21 +106,57 @@ check('application : vitesses sous les limites de la carte', FEED.X <= rates[0] 
 
 const text = readFileSync(new URL('../src/app/helpers/link.ts', import.meta.url), 'utf8')
 const all = readdirSync(new URL('../src/app/', import.meta.url), { recursive: true }).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(new URL(`../src/app/${f.replaceAll('\\', '/')}`, import.meta.url), 'utf8')).join('\n')
-check('application : n’envoie que la question, le petit déplacement, les deux zéros de la butée et leurs arrêts', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,HERE,HOLD,`${command}\\n${BACK}\\n`,`${command}\\n`' && /if \(!TOUCH\.test\(command\)\) throw/.test(text) && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && [...all.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]).join() === 'FLUIDNC' && !/XMLHttpRequest/.test(all))
+check('application : n’envoie que la question, le petit déplacement, « Ici = 0 », les deux recherches de zéro et leurs arrêts', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,HERE,HOLD,`${command}\\n${BACK}\\n`,`${command}\\n`' && /if \(!TOUCH\.includes\(command\)\) throw/.test(text) && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && [...all.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]).join() === 'FLUIDNC' && !/XMLHttpRequest/.test(all))
 check('application : seuls les déplacements d’un axe vers un point fixe passent', ['$H', '$X', 'M3', 'G0 X0', '$J=G91 X1 F100', '$J=G53 G21 G90 X1.000 Z2.000 F100', '$J=G53 G21 G90 X1.000 F100\nM3'].every((c) => !JOG.test(c)))
 {
-  const set = (o, unplugged = true, tested = true) => square({ ...on({ carriage: 12, fence: 72, ready: false }), ...o }, unplugged, tested)
-  check('butée à zéro : avance au plus de 3 mm après le contact attendu, et pose la plaque et une demi-tige', set({}).command === 'G38.3 G21 G91 X-12.000 F100 P63.000' && SQUARE.at === 63)
-  check('butée à zéro : refusée sans position, affleureuse branchée, contact pas vu, mal placée ou déjà en contact', [set({ known: false }), set({}, false), set({}, true, false), set({ mode: 'Jog' }), set({ carriage: 0 }), set({ carriage: 18 }), set({ fence: 90 }), set({ fence: 60 }), set({ probe: true })].every((r) => r.why && !r.command))
-  let fine = true
-  for (let fence = SQUARE.near; fence <= SQUARE.far; fence += 0.37) fine &&= TOUCH.test(set({ fence }).command)
-  check('butée à zéro : un seul ordre possible, court', fine && ['G38.3 G21 G91 X-40.000 F100 P63.000', 'G38.3 G21 G91 X12.000 F100 P63.000', 'G38.3 G21 G91 Z-12.000 F100 P63.000', 'G38.3 G21 G91 X-12.000 F100 P6.000'].every((c) => !TOUCH.test(c)))
+  // ---- guide des zéros : suivi pas à pas, pour toutes les longueurs de fraise ou de tige ----
+  check('zéros : deux ordres fixes, courts, qui posent 0 et 63', TOUCH.join() === 'G38.3 G21 G91 Z51.000 F100 P0.000,G38.3 G21 G91 X-14.000 F100 P63.000' && FIND.at === GAUGE.edge + 3 && FITS)
+  const bad = new Set()
+  for (const kind of ['hauteur', 'butee']) for (let stick = STICKS.least; stick <= STICKS.most; stick += 2) for (const from of [{ height: LIFT.min, fence: 140 }, { height: 10, fence: 100 }]) {
+    const pose = { ...from }
+    const tip = () => pose.height + stick - STICK
+    // protecteur sur la table : la plaque couvre de `back` à `edge`, devant la butée
+    const covered = () => pose.fence > GAUGE.back + 12.5 && pose.fence < GAUGE.edge - 12.5
+    const go = (moves, down) => {
+      for (const m of moves) {
+        if (!JOG.test(m.command)) bad.add(m.command)
+        const old = { ...pose }
+        pose[m.axis] = m.to
+        if (down && m.axis === 'height' && m.to > old.height && !(pose.fence - GAUGE.edge > 10)) bad.add('monte dans la plaque')
+        if (down && m.axis === 'fence' && tip() > -1 && m.to < old.fence) bad.add(`avance sur la pointe, sortie ${stick}`)
+      }
+    }
+    go(place(), false)
+    if (tip() > -1 || !covered()) bad.add(`mal placée, sortie ${stick}`)
+    const touchAt = STICK - stick
+    if (touchAt > pose.height + 51 || touchAt < pose.height) bad.add(`plaque hors d’atteinte, sortie ${stick}`)
+    pose.height = touchAt
+    // sans contact, le protecteur se soulève sans arriver au bout de ses fentes
+    if (FIND.top + stick - STICK > 55) bad.add('protecteur au bout')
+    const back = lower(kind, touchAt)
+    // la fraise redescend avant que la butée bouge
+    if (back[0].axis !== 'height') bad.add('ordre')
+    go(back, true)
+    if (kind === 'hauteur') continue
+    go(rise(touchAt), true)
+    if (Math.abs(tip() - 12) > 0.01 || pose.fence !== 74) bad.add('tige mal placée')
+    // la pince bleue, 6 mm de haut contre l'écrou, reste sous l'anneau
+    if (stick >= 40 && tip() - stick + 8 > -LIFT_RING) bad.add('pince bleue dans l’anneau')
+    pose.fence = 63
+    const out = leave()
+    if (out[0].axis !== 'fence' || out[0].to <= 63) bad.add('la butée doit reculer d’abord')
+  }
+  check('zéros : le guide ne touche rien, fraise sortie de 20 à 60 mm', !bad.size, [...bad].join(' ; '))
+  const at = (o, g) => blocked(on(o), { kind: 'hauteur', step: 5, busy: false, ...g })
+  check('zéros : ne part pas sans position, en mouvement, déjà en contact, ou fraise interdite', !at({}) && at({ known: false }) && at({ mode: 'Jog' }) && at({ probe: true }) && at({ bit: 30 }) && !at({ bit: 30 }, { kind: 'butee', step: 6 }))
+  check('zéros : contact vu avant de chercher, molettes desserrées puis serrées, pinces rangées à la fin', Object.values(GUIDE).every((list) => /Débranche/.test(list[0].title) && list.findIndex((s) => s.task === 'contact') < list.findIndex((s) => s.task === 'monte') && list.at(-1).task === 'fin' && /remonte le protecteur/i.test(list.at(-1).lines.join())) && /desserrées/.test(GUIDE.butee.find((s) => /Baisse/.test(s.title)).lines.join()) && /serre/.test(GUIDE.butee.find((s) => s.task === 'avance').lines.join()))
+  check('zéros : arrivée jugée sur la position de la carte, pas sur le zéro', there(on({ fence: 33, shift: 0 }), place()[1]) && there(on({ fence: 30, shift: 3 }), place()[1]) && !there(on({ fence: 33, shift: 3 }), place()[1]))
 }
 check('application : adresses essayées', doors('192.168.1.20').join() === 'ws://192.168.1.20/?independent_session,ws://192.168.1.20:81/' && doors('10.0.2.2:8080').join() === 'ws://10.0.2.2:8080/?independent_session')
 {
   const packed = readFileSync(new URL('../app/index.html.gz', import.meta.url))
   const page = gunzipSync(packed).toString()
-  check('application : page de la carte en un seul fichier, assez petite pour elle', packed.length < 40000 && !/<script[^>]+src=|<link/.test(page) && page.includes('G38.3 G21 G91'))
+  check('application : page de la carte en un seul fichier, assez petite pour elle', packed.length < 40000 && !/<script[^>]+src=|<link/.test(page) && page.includes('G38.3 G21 G91') && page.includes('Pince noire sur la vis'))
   check('butée : « Ici = 0 » ne bouge rien, un seul ordre fixe', text.includes("const HERE = 'G10 L20 P1 X0\\n'"))
   const moved = (o) => nudge(on({ carriage: 0, tip: 0, ...o }), 'fence', o.by)
   check('butée : zéro posé ailleurs, elle reste dans sa vraie course et ne touche pas', 'why' in moved({ fence: 0, shift: FENCE.min, by: -1 }) && moved({ fence: 0, shift: 40, by: -10 }).command === `$J=G53 G21 G90 X30.000 F${FEED.X}` && 'why' in moved({ fence: 0, shift: FENCE.max, by: 1 }) && 'why' in moved({ carriage: 40, tip: 40, fence: 90, shift: -18, by: -10 }))

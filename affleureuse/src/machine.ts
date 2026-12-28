@@ -43,7 +43,7 @@ export const PARTS: Part[] = [
   { id: 'butee', label: 'Butée', group: 'Butée', info: 'Face et semelle à l’équerre, quatre renforts. Elle glisse à 1 mm au-dessus de la table.' },
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
   { id: 'telephone', label: 'Support du téléphone', group: 'Butée', info: 'Ton Crosscall posé à plat sur le carter, dans un cadre de bois à sa taille exacte, collé contre la butée. Côté boutons, pas de bois, sauf aux deux coins : tu appuies sans gêne. Ouvert à droite pour la prise. Touche-le seulement fraise arrêtée : il est derrière elle.' },
-  { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Dessous, une plaque de métal collée et vissée sert au zéro : la fraise ne doit jamais la toucher en tournant. Deux molettes la montent, ou la descendent jusqu’à la table, fraise rentrée : pour travailler, 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
+  { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Dessous, une plaque de métal collée sert au zéro : la fraise ne doit jamais la toucher en tournant. Deux molettes la montent, ou la descendent jusqu’à la table, fraise rentrée : pour travailler, 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
   { id: 'presseurs', label: 'Cales de côté', group: 'Butée', info: 'Deux petits blocs vers les bouts de la butée. Pose leur tablette juste sur la planche : elle ne se soulève pas, avant comme après la fraise. Sans appuyer : la planche doit glisser.' },
   { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur, et une molette pour le bloquer.' },
   { id: 'rails-butee', label: 'Rails et patins', group: 'Butée', info: 'Un rail MGN12 de 300 mm par côté, deux patins longs.' },
@@ -439,7 +439,7 @@ export const createMachine = (take: TakeModule) => {
   }
   place(stored, storedZero(M))
   // la plaque suit le protecteur
-  put(fence, 'protecteur', 'Plaque de zéro, collée et vissée dessous', createPlate(M), 0, GUARD_LOW).userData.guard = GUARD_LOW
+  put(fence, 'protecteur', 'Plaque de zéro, collée dessous', createPlate(M), 0, GUARD_LOW).userData.guard = GUARD_LOW
   let zeroing = false
   let ridden = 0
 
@@ -495,9 +495,6 @@ export const createMachine = (take: TakeModule) => {
     if (v.head === 'cylindrique') {
       at(o, cyl(2, r * 1.83, 2 * r, M.bolt, 24), 0, 0, -r)
       at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
-    } else if (v.head === 'fraisée') {
-      // noyée dans la plaque de métal
-      at(o, new THREE.Mesh(new THREE.CylinderGeometry(r, 2 * r, 1.7, 28).rotateX(Math.PI / 2), M.bolt), 0, 0, 0.87)
     } else at(o, along(hexagon(10, 4)), 0, 0, -4).rotation.z = v.use === 'Blocage de la butée' ? Math.PI / 6 : 0 // plats contre les bords de la rainure
     if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
     const across = { M3: 5.5, M4: 7, M6: 10 }[v.size]
@@ -505,6 +502,11 @@ export const createMachine = (take: TakeModule) => {
       const under = 0.5
       at(o, cyl(2, r * 2.3, under, M.bolt, 24), 0, 0, v.grip + under / 2)
       at(o, along(hexagon(across, v.size === 'M6' ? 6 : 1.6 * r)), 0, 0, v.grip + under)
+    }
+    if (v.into === 'plaque') {
+      // l'écrou serre la tablette par le dessus
+      at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, v.grip - PLY - 0.25)
+      at(o, along(hexagon(across, 1.6 * r)), 0, 0, v.grip - PLY - 0.5 - 1.6 * r)
     }
     if (v.into === 'molette') {
       // cotes de l'annonce : 32 mm, 12 d'épaisseur dont 3,5 de moyeu, percée de part en part

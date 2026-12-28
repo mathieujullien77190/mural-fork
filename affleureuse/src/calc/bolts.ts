@@ -6,14 +6,14 @@ export interface Bolt {
   use: string
   size: 'M3' | 'M4' | 'M6'
   length: number
-  head: 'cylindrique' | 'six pans' | 'fraisée'
+  head: 'cylindrique' | 'six pans'
   group: Moving
   /** Sous la tête, et vers où va la pointe. */
   at: Vec
   dir: Vec
   /** Rondelle sous la tête. Sous chaque écrou, il y en a toujours une, en plus de `grip`. */
   washer?: true
-  into: 'écrou' | 'écrou freiné' | 'patin' | 'moteur' | 'écrou anti-jeu' | 'molette'
+  into: 'écrou' | 'écrou freiné' | 'patin' | 'moteur' | 'écrou anti-jeu' | 'molette' | 'plaque'
   /** De sous la tête à l'entrée du filet qui la reçoit. */
   grip: number
 }
@@ -42,8 +42,8 @@ export const BOLTS: Bolt[] = [
   ...R.flatMap((a) => R.map((b): Bolt => ({ use: 'Carte, sur entretoises de 10 mm', size: 'M3', length: 30, head: 'cylindrique', group: 'fixe', at: [a * 41, BOARD_AT.y + b * 31, BOARD_AT.z - 1.6], dir: [0, 0, 1], into: 'écrou', grip: PLY + 11.6 }))),
   // interrupteur : ses pattes font environ 4 mm
   ...[STOP_AT.top, STOP_AT.bottom].map((y): Bolt => ({ use: 'Arrêt d’urgence', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [STOP_AT.x, y, STOP_AT.z + 4], dir: [0, 0, -1], into: 'écrou', grip: PLY + 4 })),
-  // plaque de zéro : en plus de la colle, car elle est au-dessus de la fraise ; têtes noyées dans le métal, dessous ; le bout dépasse, pour la pince
-  ...R.map((k): Bolt => ({ use: 'Plaque de zéro', size: 'M3', length: 25, head: 'fraisée', group: 'butee', at: [k * ZERO.screw, GUARD_LOW, ZERO.deep], dir: [0, 1, 0], into: 'écrou', grip: PLY + GAUGE.plate })),
+  // plaque de zéro : une vis de la boîte, par le dessus, vissée dans le métal ; un écrou la bloque contre la tablette, et ce qui dépasse est la prise de la pince
+  { use: 'Plaque de zéro', size: 'M3', length: 30, head: 'cylindrique', group: 'butee', at: [-ZERO.screw, GUARD_LOW + 30, ZERO.deep], dir: [0, -1, 0], into: 'plaque', grip: 30 - GAUGE.plate },
   // à la main : tout en M6, une seule taille de molette. Tête à six pans dans une rainure de la couche de derrière (`GROOVE`), où elle ne tourne pas ; longueurs d'une seule boîte (40, 50 et 60), les plus courtes possible pour que le bout dépasse peu, à la demande de l'utilisateur
   { use: 'Serrage du collier', size: 'M6', length: 60, head: 'six pans', group: 'chariot', at: [-CLAMP.half, CLAMP.y, CLAMP.z], dir: [1, 0, 0], into: 'écrou freiné', grip: 2 * CLAMP.half },
   ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 50, head: 'six pans', group: 'butee', at: [k * (INNER + PLY), LOCK[1], LOCK[0]], dir: [k, 0, 0], into: 'molette', grip: 301 - INNER })),
@@ -52,7 +52,7 @@ export const BOLTS: Bolt[] = [
 /** Rondelles et écrous par taille : une rondelle sous chaque écrou, et sous les têtes qui appuient sur le bois. */
 export const smallParts = (size: Bolt['size']): { washers: number; nuts: number } => {
   const list = BOLTS.filter((b) => b.size === size)
-  const nuts = list.filter((b) => b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu').length
+  const nuts = list.filter((b) => b.into === 'plaque' || (b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu')).length
   return { nuts, washers: nuts + list.filter((b) => b.washer).length }
 }
 /** Compte par taille et longueur, dans l'ordre. */
