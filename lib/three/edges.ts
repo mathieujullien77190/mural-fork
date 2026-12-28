@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 // un trait fait 1 pixel, le minimum : la transparence l'affine encore
-const ink = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false })
+const ink = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.13, depthWrite: false })
 
 /** Trait noir sur chaque arête vive d'une pièce. Il la suit et se cache avec elle, sans gêner le survol ni le clic. */
 export const inkEdges = (mesh: THREE.Mesh) => {
