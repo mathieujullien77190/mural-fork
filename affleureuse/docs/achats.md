@@ -17,9 +17,9 @@
 </details>
 
 <details>
-<summary class="buy"><b>2. Vis T8 au pas de 2 mm (3)</b><span><a href="https://www.amazon.fr/dp/B0C5M7NDJD">300 mm, lot de 2 : <b>en prendre 2</b>, à 14,28 € pièce</a> <mark>À vérifier</mark></span><span>28,56 €<small>utilisé : 21,42 €</small></span><span>31 déc.</span></summary>
+<summary class="buy"><b>2. Vis T8 au pas de 2 mm (3)</b><span><a href="https://www.amazon.fr/dp/B0C5M411FP">Tr8 × 2, 300 mm, lot de 2 : <b>en prendre 2</b>, à 14,28 € pièce</a></span><span>28,56 €<small>utilisé : 21,42 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** une par moteur, à recouper à **250 mm**. Le titre dit à la fois « Tr8 x 8 » et « pas de 2 mm, 1 filet ».
+**Pourquoi :** une par moteur, à recouper à **250 mm**. Choisis bien **300 mm** et **TR8X2** : la même page vend aussi la « TR8X8 », qui peut avancer de 8 mm par tour.
 
 **À la réception :** fais faire **un tour** à l'écrou : il doit avancer de **2 mm**. S'il avance de 8 mm, renvoie : la fraise descendrait toute seule.
 
