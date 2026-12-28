@@ -408,10 +408,10 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
   const reach = Math.sqrt(SAW.blade.radius ** 2 - (SAW.blade.radius - MOST) ** 2)
   const inside = SLED.near - SLED.base - reach
   if (inside < 15) wrong.push(`lame à ${inside.toFixed(0)} mm du fond de la boîte`)
-  // fendues par le couteau diviseur, la butée garde de quoi relier les deux moitiés ; il passe sous la boîte
+  // fendues par le couteau diviseur, la butée et la planche du bout gardent de quoi relier les deux moitiés ; il passe sous la boîte
   if (SLED.base + SLED.tall + SLED.more - (MOST + 18) < 40) wrong.push('butée fendue presque jusqu’en haut')
   if (MOST > SLED.base + SLED.tall - 20) wrong.push('la lame est trop près du dessus de la boîte')
-  for (const j of JOBS.filter((q) => q.kind === 'traineau')) if (j.long > -SLED.far) wrong.push(`${j.id} : bois trop large pour le traîneau`)
+  for (const j of JOBS.filter((q) => q.kind === 'traineau')) if (j.long > -SLED.far - SLED.fence) wrong.push(`${j.id} : bois trop large pour le traîneau`)
   // au départ, il ne bascule pas devant la scie
   if (Math.max(...JOBS.filter((j) => j.kind === 'traineau').map(sledStart)) + (SLED.far + SLED.near) / 2 > SAW.depth / 2) wrong.push('le traîneau bascule au départ')
   check(`coupes : ${JOBS.length} bois passent dans la lame, boîte et bascule vérifiées`, wrong)
