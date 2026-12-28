@@ -278,6 +278,9 @@ export const createMachine = (take: TakeModule) => {
   bit.add(cutter)
   const spindle = put(lift, 'fraise', 'Fraise', bit, 0, -STICK, 0)
   let shown = [0, 0]
+  /** Fraise en route : le volume que balaient les dents, comme l'œil le voit à cette vitesse. */
+  const haze = new THREE.MeshStandardMaterial({ color: 0xd9dde2, roughness: 0.4, transparent: true, opacity: 0.45, depthWrite: false })
+  let whirling = false
   /** Fraise droite à deux dents : queue, corps, deux plaquettes. */
   const setBit = (diameter: number, stick: number) => {
     if (shown[0] === diameter && shown[1] === stick) return
@@ -295,6 +298,11 @@ export const createMachine = (take: TakeModule) => {
     add(cyl(1, ROUTER.shank / 2, stick - cut + 14, M.steel), 0, (stick - cut - 14) / 2, 0)
     add(cyl(1, r * 0.72, cut - 0.3, M.red), 0, stick - cut / 2 - 0.15, 0)
     for (const k of [-1, 1]) add(box(r * 0.62, cut, Math.max(0.8, r * 0.22), M.steel), k * r * 0.68, stick - cut / 2, k * r * 0.12)
+    const blur = cyl(1, r, cut, haze)
+    add(blur, 0, stick - cut / 2, 0)
+    blur.castShadow = false
+    blur.visible = whirling
+    blur.userData.blur = true
   }
   setBit(12, STICK)
 
@@ -492,6 +500,10 @@ export const createMachine = (take: TakeModule) => {
   const spin = (angle: number) => {
     cutter.rotation.y = (cutter.rotation.y + angle) % (2 * Math.PI)
   }
+  const whirl = (on: boolean) => {
+    whirling = on
+    for (const o of cutter.children) if (o.userData.blur) o.visible = on
+  }
   /** Boîte de toute la machine, câbles non compris. */
   const bounds = () => {
     group.updateMatrixWorld(true)
@@ -499,6 +511,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, screen, bounds, move, zero, used, spin, setBit, locate, meshesOf, hide }
+  return { group, screen, bounds, move, zero, used, spin, whirl, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

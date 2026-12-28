@@ -79,7 +79,9 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 ## L'application du téléphone
 
-Elle montre la machine en 3D, dans sa position du moment, et trois mesures : hauteur de la fraise, distance de la butée, et largeur de la feuillure ou place de la rainure. Le téléphone de la **vue 3D** et de la **Simulation** affiche la même : bouton **Téléphone**, puis touche « Fraise » ou « Machine » sur son écran.
+Elle montre la machine en 3D, dans sa position du moment, et trois mesures : hauteur de la fraise, distance de la butée, et largeur de la feuillure ou place de la rainure. Le téléphone de la **vue 3D** et de la **Simulation** affiche la même : bouton **Téléphone**, puis touche « Simple », « Fraise » ou « Machine » sur son écran.
+
+La vue **Simple** n'a que deux grands nombres, sans 3D : la hauteur de sortie de la fraise, et la distance de la butée à l'**axe** de la fraise, le `X` de la carte. En dessous, la distance au **bord** de la fraise. L'application s'ouvre dessus, puis sur la dernière vue choisie.
 
 - [Télécharger l'application Android](APK)
 - [L'essayer ici, sans machine](app/index.html)

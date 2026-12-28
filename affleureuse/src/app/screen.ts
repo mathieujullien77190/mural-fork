@@ -1,11 +1,13 @@
 import * as THREE from 'three'
 import { createModel } from './model.ts'
-import { advice, drawn, type Live, measures, START, status, type Tone } from './state.ts'
+import { advice, drawn, edge, type Live, measures, START, status, type Tone } from './state.ts'
 
 // L'écran de l'application : la machine en 3D, et les mesures par-dessus. Le même pour le vrai téléphone et pour celui de la vue 3D,
 // où il est dessiné dans une texture : rien ici ne suppose une page.
 
-export type Zone = 'fraise' | 'machine' | 'reglages'
+/** `simple` : les deux distances en très grand, sans 3D. */
+export type View = 'simple' | 'fraise' | 'machine'
+export type Zone = View | 'reglages'
 type Eye = { target: THREE.Vector3; size: number; yaw: number; pitch: number }
 const eyes = (): Record<'fraise' | 'machine', Eye> => ({
   fraise: { target: new THREE.Vector3(0, 10, -16), size: 150, yaw: 0.72, pitch: 0.42 },
@@ -36,12 +38,13 @@ export const createScreen = (width: number, height: number) => {
   const flatEye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
 
   let live: Live = START
-  let view: 'fraise' | 'machine' = 'fraise'
+  let view: View = 'fraise'
   let eye = eyes()
   let zones: { id: Zone; x: number; y: number; w: number; h: number }[] = []
   let dirty = true
 
   const aim = () => {
+    if (view === 'simple') return
     const { target, size, yaw, pitch } = eye[view]
     const far = size / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(target)
@@ -74,8 +77,29 @@ export const createScreen = (width: number, height: number) => {
     }
     pen.clearRect(0, 0, width, height)
     const list = measures(live)
+    if (view === 'simple') {
+      pen.fillStyle = '#10161d'
+      pen.fillRect(0, 0, width, height)
+      const half = width / 2
+      const big = Math.min(140 * s, half * 0.27)
+      list.slice(0, 2).forEach(({ name, value, note }, i) => {
+        const x = i * half + 28 * s
+        font(30, 700)
+        write(name, x, 128 * s, ['#ffd23f', '#5cc8ff'][i])
+        pen.font = `700 ${big}px system-ui, Roboto, sans-serif`
+        write(value, x, 262 * s, live.known ? '#ffffff' : '#5d6c7b')
+        const after = x + pen.measureText(value).width + 12 * s
+        font(32, 600)
+        write('mm', after, 262 * s, '#8fa1b3')
+        font(24, 500)
+        write(note, x, 308 * s, '#a9b8c6', 'left', half - 40 * s)
+        if (i) write(edge(live), x, 342 * s, '#a9b8c6', 'left', half - 40 * s)
+      })
+      pen.fillStyle = '#2c3947'
+      pen.fillRect(half, 90 * s, 2 * s, 262 * s)
+    }
     // position inconnue : la 3D passe derrière un voile, elle ne montre plus rien de sûr
-    if (!live.known) {
+    if (!live.known && view !== 'simple') {
       pen.fillStyle = 'rgba(16,22,29,.72)'
       pen.fillRect(0, 0, width, height)
     }
@@ -126,9 +150,11 @@ export const createScreen = (width: number, height: number) => {
     // mesures, à droite
     const x = width * (1 - PANEL)
     const w = width - x
-    pen.fillStyle = 'rgba(10,15,21,.88)'
-    pen.fillRect(x, 0, w, height)
-    list.forEach(({ name, value, note }, i) => {
+    if (view !== 'simple') {
+      pen.fillStyle = 'rgba(10,15,21,.88)'
+      pen.fillRect(x, 0, w, height)
+    }
+    if (view !== 'simple') list.forEach(({ name, value, note }, i) => {
       const y = i * (height / 3)
       if (i) {
         pen.fillStyle = '#2c3947'
@@ -147,7 +173,7 @@ export const createScreen = (width: number, height: number) => {
     // boutons, en bas à gauche
     zones = []
     let left = 14 * s
-    for (const [id, label] of [['fraise', 'Fraise'], ['machine', 'Machine'], ['reglages', 'Réglages']] as const) {
+    for (const [id, label] of [['simple', 'Simple'], ['fraise', 'Fraise'], ['machine', 'Machine'], ['reglages', 'Réglages']] as const) {
       font(21, 600)
       const bw = pen.measureText(label).width + 34 * s
       const [y, h] = [height - 62 * s, 48 * s]
@@ -201,8 +227,10 @@ export const createScreen = (width: number, height: number) => {
       const [before, clear] = [renderer.getRenderTarget(), renderer.autoClear]
       renderer.setRenderTarget(target)
       renderer.autoClear = true
-      renderer.render(scene, camera)
-      renderer.autoClear = false
+      if (view !== 'simple') {
+        renderer.render(scene, camera)
+        renderer.autoClear = false
+      }
       renderer.render(over, flatEye)
       renderer.autoClear = clear
       renderer.setRenderTarget(before)
@@ -211,21 +239,27 @@ export const createScreen = (width: number, height: number) => {
     press: (u: number, v: number): Zone | null => {
       const [x, y] = [u * width, v * height]
       const hit = zones.find((z) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h)?.id ?? null
-      if (hit === 'fraise' || hit === 'machine') {
+      if (hit && hit !== 'reglages') {
         // un deuxième appui remet la vue de départ
-        if (hit === view) eye = { ...eye, [hit]: eyes()[hit] }
+        if (hit === view && hit !== 'simple') eye = { ...eye, [hit]: eyes()[hit] }
         view = hit
         dirty = true
       }
       return hit
     },
+    show: (next: View) => {
+      view = next
+      dirty = true
+    },
     turn: (dx: number, dy: number) => {
+      if (view === 'simple') return
       const e = eye[view]
       e.yaw -= dx * 3
       e.pitch = THREE.MathUtils.clamp(e.pitch + dy * 2, -0.5, 1.5)
       dirty = true
     },
     zoom: (k: number) => {
+      if (view === 'simple') return
       const e = eye[view]
       e.size = THREE.MathUtils.clamp(e.size * k, 50, 1600)
       dirty = true

@@ -1,9 +1,13 @@
 import { query } from '#lib/ui'
 import { CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
+/** Vitesse de l'affleureuse, à vide, d'après sa plaque : 32 000 tours par minute, en radians par seconde. */
+const TURN = (32000 / 60) * 2 * Math.PI
+
 interface SimScene {
   pose: (height: number, fence: number) => void
   spin: (angle: number) => void
+  whirl: (on: boolean) => void
   onFrame: (tick: (seconds: number) => void) => void
   /** Ce que l'application du téléphone reçoit de la carte. */
   tell: (state: { mode: string }) => void
@@ -38,6 +42,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   }
   const spin = (on: boolean) => {
     spinning = on
+    scene.whirl(on)
     spinner.setAttribute('aria-pressed', String(on))
   }
   const goTo = (to: Pose) => {
@@ -64,12 +69,13 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     if (!spinning && now.height > 40) return say('Refusé : la pince est sortie, on ne démarre pas.')
     path = []
     scene.tell({ mode: 'Idle' })
-    say('')
     spin(!spinning)
+    if (spinning) say('Fraise en route', '32 000 tours par minute : on ne voit plus les dents. Pour l’arrêter, reclique.')
+    else say('')
   })
   scene.onFrame((seconds) => {
     if (!active) return
-    if (spinning) scene.spin(seconds * 12)
+    if (spinning) scene.spin(seconds * TURN)
     if (!path.length) return
     now = step(now, path[0], seconds)
     if (now.height === path[0].height && now.fence === path[0].fence) path.shift()

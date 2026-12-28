@@ -1,6 +1,6 @@
 // Application du téléphone : lecture des messages de la carte, mesures affichées, et rien d'envoyé qui fasse bouger la machine.
 import { existsSync, readFileSync } from 'node:fs'
-import { advice, drawn, measures, NOTHING, read, START, status, toLive } from '../src/app/state.ts'
+import { advice, drawn, edge, measures, NOTHING, read, START, status, toLive } from '../src/app/state.ts'
 import { doors } from '../src/app/link.ts'
 import { FENCE, LIFT } from '../src/calc/layout.ts'
 
@@ -25,6 +25,7 @@ const values = (l) => measures(l).map((m) => m.value).join(' ')
 check('application : feuillure, fraise de 12, butée à 2 mm : 8 mm de large', values(live(first)) === '6,50 2,00 8,00' && names(live(first)).endsWith('FEUILLURE'), values(live(first)))
 const groove = live(say('<Idle|MPos:31,0,8|WCO:0,0,0>'))
 check('application : rainure, butée à 31 mm : à 25 mm du bord', values(groove) === '8,00 31,00 25,00' && names(groove).endsWith('RAINURE'), values(groove))
+check('application : distance au bord de la fraise', edge(groove) === 'bord de la fraise à 25,00 mm' && edge(live(first)) === 'la fraise sort de 8,00 mm' && edge(START) === '')
 const low = live(say('<Idle|MPos:40,0,-6|WCO:0,0,0>'))
 check('application : dit quand la fraise est sous la table', measures(low)[0].value === '6,00' && measures(low)[0].note === 'sous la table')
 

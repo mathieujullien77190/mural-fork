@@ -83,6 +83,12 @@ export const measures = (l: Live): Measure[] => {
     { name: rebate ? 'FEUILLURE' : 'RAINURE', value: v(rebate ? l.fence + r : l.fence - r), note: rebate ? 'de large' : 'du bord de la pièce' },
   ]
 }
+/** Du devant de la butée au bord de la fraise ; quand la fraise est en partie dans la butée, ce qui en sort. */
+export const edge = (l: Live): string => {
+  if (!l.known) return ''
+  const gap = l.fence - l.bit / 2
+  return gap >= 0 ? `bord de la fraise à ${mm(gap)} mm` : `la fraise sort de ${mm(Math.max(0, l.fence + l.bit / 2))} mm`
+}
 const MODES: Record<string, string> = { Idle: 'Prête', Run: 'Bouge', Jog: 'Bouge', Hold: 'En pause', Home: 'Prise d’origine', Alarm: 'Alarme', Check: 'Essai à blanc', Door: 'Porte ouverte', Sleep: 'En veille' }
 export type Tone = 'ok' | 'move' | 'bad' | 'off'
 export const status = (l: Live): { text: string; tone: Tone } => {

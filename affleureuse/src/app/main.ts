@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { CUTTERS } from '../calc/rack.ts'
 import { FENCE, LIFT } from '../calc/layout.ts'
 import { createLink } from './link.ts'
-import { createScreen } from './screen.ts'
+import { createScreen, type View } from './screen.ts'
 import { advice, type Live, measures, NOTHING, type Reading, START, status, toLive } from './state.ts'
 
 // L'application du téléphone. Sur le site, en https, le navigateur interdit de parler à la carte : elle montre seulement un essai.
@@ -32,6 +32,9 @@ const canvas = find<HTMLCanvasElement>('#screen')
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
 renderer.setPixelRatio(1)
 const screen = createScreen(100, 50)
+// rouvre sur la dernière vue choisie
+const asked = saved('vue', 'simple')
+screen.show((['simple', 'fraise', 'machine'] as View[]).find((v) => v === asked) ?? 'simple')
 const fit = () => {
   const k = Math.min(devicePixelRatio, 2)
   renderer.setSize(Math.round(innerWidth * k), Math.round(innerHeight * k), false)
@@ -149,7 +152,10 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerup', (e) => {
   const f = fingers.get(e.pointerId)
   fingers.delete(e.pointerId)
-  if (f && Math.hypot(e.clientX - f.from[0], e.clientY - f.from[1]) < 10 && screen.press(e.clientX / innerWidth, e.clientY / innerHeight) === 'reglages') settings()
+  if (!f || Math.hypot(e.clientX - f.from[0], e.clientY - f.from[1]) >= 10) return
+  const zone = screen.press(e.clientX / innerWidth, e.clientY / innerHeight)
+  if (zone === 'reglages') settings()
+  else if (zone) save('vue', zone)
 })
 canvas.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId))
 canvas.addEventListener('wheel', (e) => screen.zoom(1.1 ** Math.sign(e.deltaY)), { passive: true })

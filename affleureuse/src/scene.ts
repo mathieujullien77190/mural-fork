@@ -183,6 +183,11 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     visit,
     pick,
     pose,
+    /** Fraise en route ou arrêtée. */
+    whirl: (on: boolean) => {
+      machine.whirl(on)
+      redraw()
+    },
     spin: (angle: number) => {
       machine.spin(angle)
       redraw()
