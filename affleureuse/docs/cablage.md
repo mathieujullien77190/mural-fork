@@ -16,7 +16,7 @@ Mur → arrêt d’urgence → multiprise → affleureuse, chargeur de la carte 
 
 - **Que des fiches** : n'ouvre rien, ne coupe et ne rallonge aucun de ces câbles.
 - **La rallonge** se branche dans la fiche de l'arrêt d'urgence, **dans le caisson**, posée sur deux crochets. Elle sort par l'encoche sous le dos et s'enroule autour du rond, derrière, à droite quand tu regardes le dos. **Déroule-la entièrement avant de te servir de la table** : un câble enroulé chauffe.
-- **La multiprise** est bloquée par deux serflex de 300 mm, qui traversent le fond de la niche.
+- **La multiprise** est bloquée par deux serflex de 250 mm au moins, qui traversent le fond de la niche.
 - L'aspirateur se branche **ailleurs** : trop puissant pour rester avec le reste.
 - La niche s'ouvre sans outil : **débranche du mur avant**, chaque fois, et aspire la poussière dedans de temps en temps.
 - Les câbles 230 V courent le long du côté droit et du dos, dans leurs crochets, **loin de la fraise et des vis**. N'en laisse aucun pendre au milieu.

@@ -3,10 +3,10 @@ import type { TakeModule } from '#lib/cad'
 import { boardPrint, driver, fuse, hexagon, inkEdges, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
-import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
+import { BEARING, BENCH, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
+import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
@@ -29,6 +29,7 @@ export const PARTS: Part[] = [
   { id: 'pieds', label: 'Pieds réglables', group: 'Table', info: 'Quatre pieds M8 en acier et caoutchouc, dans les coins. Ils rattrapent un établi qui n’est pas plat : la table ne boite plus. L’air et les copeaux passent dessous. L’écrou du dessous règle, celui du dessus bloque.' },
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
+  { id: 'cles', label: 'Clés de la pince', group: 'Table', info: 'Pendues devant, sous le bord du plateau, sur deux tourillons de 6 mm collés dans le bandeau. Rien ne dépasse du plateau. Remets-les là avant de rebrancher : jamais sur la pince ni sur la table.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide. En bas du dos, une languette percée de deux trous tient les câbles du moteur et du contact.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 300 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
   { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids sans courant, avec peu de marge ; le moteur, alimenté pendant la coupe, tient le reste. L’écrou à ressort supprime le jeu.' },
@@ -148,6 +149,27 @@ export const createMachine = (take: TakeModule) => {
     const mid = from + length / 2
     const [axis, spot]: [0 | 1 | 2, Vec] = plane === 'xy' ? [2, [u, v, mid]] : plane === 'zy' ? [0, [mid, v, u]] : [1, [u, mid, v]]
     put(home[g], part, 'Goujon de 8 mm', cyl(axis, DOWEL.radius, length, M.birch, ROUND), ...spot)
+  }
+
+  // ---- clés pendues : trou en haut, mâchoire de travers en bas ----
+  const wrench = () => {
+    const { down, up, half, thick } = HANGERS.wrench
+    const [mid, tilt] = [half - down, (12 * Math.PI) / 180]
+    const turned = (x: number, y: number): [number, number] => [x * Math.cos(tilt) - y * Math.sin(tilt), mid + x * Math.sin(tilt) + y * Math.cos(tilt)]
+    const s = new THREE.Shape()
+    s.absarc(0, 0, up, 0, Math.PI, false)
+    s.lineTo(-10.5, mid + 9.3)
+    s.absarc(0, mid, half, Math.PI - 0.72, 1.5 * Math.PI + tilt - 0.52, false)
+    for (const [x, y] of [[-6.5, 2], [-3, 0.6], [3, 0.6], [6.5, 2]]) s.lineTo(...turned(x, y))
+    s.absarc(0, mid, half, 1.5 * Math.PI + tilt + 0.52, 2 * Math.PI + 0.72, false)
+    s.lineTo(up, 0)
+    s.holes.push(new THREE.Path().absarc(0, 0, HANGERS.radius + 0.1, 0, 2 * Math.PI, true))
+    return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false, curveSegments: ROUND / 2 }), M.black)
+  }
+  for (const x of HANGERS.x) {
+    const long = 2 * PLY + HANGERS.out
+    put(group, 'cles', 'Tourillon de 6 mm', cyl(2, HANGERS.radius, long, M.birch, ROUND), x, HANGERS.y, CASE.front - 2 * PLY + long / 2)
+    put(group, 'cles', 'Clé plate', wrench(), x, HANGERS.y, CASE.front + 1)
   }
 
   // ---- téléphone, sur sa feutrine ; son écran montre l'application en simulation (`scene.ts`), noir ailleurs ----

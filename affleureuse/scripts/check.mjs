@@ -151,7 +151,7 @@ for (const o of goods) {
   units.set(o.userData.unit.key, u)
 }
 /** Éléments faits pour se toucher : sur le même rail, la même vis, le même corps. */
-const SAME = new Set(['zero|zero', 'telephone|telephone', 'moteur-hauteur|vis-hauteur', 'moteurs-butee|vis-butee', 'affleureuse|fraise', 'protecteur|protecteur'])
+const SAME = new Set(['zero|zero', 'cles|cles', 'telephone|telephone', 'moteur-hauteur|vis-hauteur', 'moteurs-butee|vis-butee', 'affleureuse|fraise', 'protecteur|protecteur'])
 const crossed = new Set()
 for (const pose of POSES) {
   const list = [...units.values()].map((u) => {
@@ -191,7 +191,7 @@ for (const c of lines)
     }
   }
 // câble de l'affleureuse : suit le chariot, vérifié à chaque hauteur ; et loin de ceux de la carte
-const { CORD, REEL } = await import('../src/calc/plates.ts')
+const { CORD, HANGERS, REEL } = await import('../src/calc/plates.ts')
 for (const pose of POSES)
   for (const [n, [x, y, z]] of walk(routerCord(pose[0])).entries()) {
     const last = Math.hypot(...walk(routerCord(pose[0])).at(-1).map((c, k) => c - [x, y, z][k])) < 14
@@ -340,6 +340,10 @@ console.log(`      ${sizes.join(' ; ')}`)
     const used = c.way.reduce((n, p, i) => n + (i ? Math.hypot(...p.map((v, k) => v - c.way[i - 1][k])) : 0), 0) + c.coiled
     check(`${c.label} : ${Math.round(used)} mm sur ${c.length}`, used < c.length)
   }
+}
+{
+  const hung = [...units.values()].filter((u) => u.id === 'cles').flatMap((u) => u.list)
+  check('clés : pendues devant sans dépasser du plateau, ni se toucher', hung.length === 4 && hung.every((b) => b.max.z < TABLE.front - 3 && b.max.y < -2 * PLY) && HANGERS.x[1] - HANGERS.x[0] > 2 * HANGERS.wrench.half + 20)
 }
 // ---- crochets ----
 {

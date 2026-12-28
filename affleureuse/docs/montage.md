@@ -51,6 +51,8 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 2. Colle le plateau dessus, avec le module de la hauteur dans ses fentes.
 3. Visse les rails de la butée sur les côtés, à la même distance du plateau des deux côtés.
 
+   Colle les deux tourillons de **6 mm** dans les trous du bandeau, au ras derrière : ils dépassent de 15 mm devant. Pends-y les deux clés. Le trou des clés fait à peine plus de 6 mm : si ça force, ponce le tourillon.
+
 4. Râtelier des fraises : colle deux pieds sous chaque tablette, puis pose l'ensemble à cheval sur la traverse du bas et colle-le. **Mesure la queue de tes fraises** avant : je l'ai estimée à 32 mm. Des copeaux tomberont dessus : un coup d'aspirateur de temps en temps.
 
 5. **La niche.** Colle le fond, les deux côtés, le dessus, le dessous et la cloison, puis colle cette boîte derrière la fenêtre du dos, **avant** de fermer le caisson. Le couvercle a la taille exacte de la fenêtre, coins ronds, et tient **en force**, sans vis. S'il flotte, colle une bande de ruban sur sa tranche ; s'il force trop, ponce.

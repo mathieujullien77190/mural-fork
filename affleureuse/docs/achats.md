@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **372,09 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **285,26 €** |
+| **Total à payer**, lots complets | **365,90 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **285,14 €** |
 | Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
 L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, d'après le titre des annonces : seule la fiche des écrous anti-jeu a été lue en entier. **Clique sur une ligne** pour le détail.
@@ -128,18 +128,15 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 59 écrous et 44 rondelles M3. C
 </details>
 
 <details>
-<summary class="buy"><b>Serflex de 300 mm (2)</b><span><a href="https://www.amazon.fr/dp/B0GSDJRNLF">GRIFEMA, 300 × 4,8 mm, lot de 100</a></span><span>6,19 €<small>utilisé : 0,12 €</small></span><span>31 déc.</span></summary>
-
-**Pourquoi :** ils bloquent la multiprise contre le fond de la niche. Le tour fait **196 mm** : ceux de 200 mm seraient trop courts.
-
-</details>
-
-<details>
 <summary class="buy"><b>Pinces crocodile (2)</b><span><a href="https://www.amazon.fr/dp/B0GYLV367N">Cobee, 35 mm, lot de 40</a></span><span>6,78 €<small>utilisé : 0,34 €</small></span><span>31 déc.</span></summary>
 
 **Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur la vis de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
 
 </details>
+
+## Déjà chez toi
+
+- **2 serflex**, pour bloquer la multiprise dans la niche. Le tour fait **196 mm** : il en faut de **250 mm de long au moins**, 5 mm de large au plus. Ceux de 200 mm sont trop courts.
 
 ## À trouver en magasin de bricolage
 
@@ -147,6 +144,7 @@ Pas chiffré :
 
 - **Contreplaqué de bouleau** de 10 mm, en planches de 400 × 320 mm : le nombre est dans la page **Découpe**. Garde les plus plates pour le dessus du plateau et le devant de la butée.
 - Colle à bois, et **2,5 mètres de tourillon de 8 mm** : 88 goujons, 87 de 20 mm et un de 30 mm pour l'enrouleur.
+- Deux bouts de **tourillon de 6 mm**, longs de 35 mm, pour pendre les deux clés.
 - Vis M4 × 20 (8) avec 8 écrous, pour les paliers et l'arrêt d'urgence.
 - 4 écrous et 8 rondelles M8 pour les pieds : le lot n'a qu'un écrou par pied.
 - Pour le téléphone : un **petit chargeur USB** à lui (40 mm de large et 34 de haut au plus) et un **câble USB-C de 2 m**, si possible avec des fiches coudées. Pas une deuxième sortie du chargeur de la carte : en branchant le téléphone, beaucoup de chargeurs coupent un instant, et la carte perdrait sa position.

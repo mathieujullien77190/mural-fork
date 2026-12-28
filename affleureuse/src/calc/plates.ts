@@ -198,6 +198,11 @@ const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
 /** Plaque de zéro, dans un logement rond devant, à gauche, creusé dans la couche de dehors du bandeau : son fil noir s'y enroule autour d'elle. `screw` : vis où se pince le fil ; `exit` : trou du fil. */
 export const ZERO = { at: [-125, -74], pocket: 43, size: GAUGE.size, thick: GAUGE.plate, screw: [-106, -55], exit: [-166, -74, 1.8], z: CASE.front - T } as const
+/**
+ * Les deux clés de la pince, pendues devant sur deux tourillons de 6 mm, à sa demande. Milieux (x), hauteur, rayon ; `out` : ce qui dépasse du bandeau, moins que le plateau.
+ * `wrench` : lu sur sa photo avec une règle ; du trou au bout, du trou au haut, demi-largeur de la tête, épaisseur estimée.
+ */
+export const HANGERS = { x: [46, 110], y: -32, radius: 3, out: 15, wrench: { down: 111, up: 7, half: 14, thick: 3 } } as const
 /** Support de la pince de zéro, sous le plateau, à gauche de la fraise, à sa demande : le fil bleu sort par son trou, la pince se range sur sa languette. `finger` : milieu (z), bout (y), épaisseur. */
 export const REST = { x: -118, z: [70, 104], hole: [95, -32, 2.5], finger: [87, -124, 4] } as const
 /** Multiprise : milieu (x), haut, et hauteur de ses trois prises ; un collier passe à chaque creux. */
@@ -239,7 +244,7 @@ const fixed: Plate[] = [
   }))),
   ...doubled({ label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy' }, [...mirrored([[250, -40], [72, -45], [72, -105], [20, -45], [20, -105]]), [150, -40], [150, -105], [-250, -105], [250, -66]], [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }), // la plaque de zéro : creusée dehors, son fil arrive par derrière
-    round: k ? [[...ZERO.exit]] : [], slots: k ? [] : [platePocket], cuts: joints(k),
+    round: [...HANGERS.x.map((x): [number, number, number] => [x, HANGERS.y, HANGERS.radius]), ...(k ? [[...ZERO.exit] as [number, number, number]] : [])], slots: k ? [] : [platePocket], cuts: joints(k),
   }))),
   ...doubled({ label: 'Traverse du bas', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[212, -330], [150, -330], [72, -330], [20, -330]]), [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, floor, INNER, -310, { left: [[-340, -320, D]], right: [[-340, -320, D]] }), round: [], slots: [], cuts: joints(k),
