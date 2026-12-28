@@ -53,6 +53,8 @@ export interface Live {
   bit: number
   /** Fraise changée, zéro pas refait. */
   stale: boolean
+  /** Protecteur remonté d'autant ; dans la vraie application, toujours 0 : elle ne peut pas le voir. */
+  raise: number
   /** Boutons déverrouillés : quelqu'un vient de dire que la fraise est arrêtée. La carte, elle, ne le sait pas. */
   ready: boolean
   /** Pas d'un appui, en mm. */
@@ -61,7 +63,7 @@ export interface Live {
   say: string
 }
 export const STEPS = [0.1, 1, 10] as const
-export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, ready: false, step: 1, say: '' }
+export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, step: 1, say: '' }
 
 /** Sans décalage reçu, ou après une alarme, la carte ne sait pas où est la fraise : rien n'est affiché comme sûr. */
 export const toLive = (r: Reading, link: Link, bit: number, stale: boolean, last: Live): Live => {
@@ -99,8 +101,8 @@ export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; comm
 /** Les règles de la page Simulation valent pour une fraise de 12 ; une plus grosse demande plus de recul. */
 const clash = (l: Live, p: Pose): string => {
   const more = Math.max(0, l.bit / 2 - 6)
-  if (p.height > GUARD.low && p.fence - more < GUARD.fence) return refusal({ height: Math.min(p.height, LIFT.work), fence: Math.min(p.fence - more, GUARD.fence - 1) }).replace(String(GUARD.fence), String(Math.ceil(GUARD.fence + more)))
-  return refusal(p)
+  if (p.height > GUARD.low + l.raise && p.fence - more < GUARD.fence) return refusal({ height: Math.min(p.height, LIFT.work), fence: Math.min(p.fence - more, GUARD.fence - 1) }, l.raise).replace(String(GUARD.fence), String(Math.ceil(GUARD.fence + more)))
+  return refusal(p, l.raise)
 }
 
 export interface Measure { name: string; value: string; note: string }

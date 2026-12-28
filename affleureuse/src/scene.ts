@@ -186,6 +186,13 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     visit,
     pick,
     pose,
+    /** Réglages faits à la main : protecteur, cales de côté, pieds. */
+    adjust: (id: 'protecteur' | 'presseurs' | 'pieds', mm: number) => {
+      if (id === 'pieds') machine.stand(mm)
+      else machine.slide(id, mm)
+      if (id === 'protecteur') tell({ raise: mm })
+      redraw()
+    },
     /** Fraise en route ou arrêtée. */
     whirl: (on: boolean) => {
       machine.whirl(on)

@@ -13,12 +13,15 @@ export const GUARD = { low: 17, fence: 76 } as const
 /** Vitesses montrées (mm/s) : plus vite que les vrais moteurs, pour ne pas attendre. */
 export const SHOWN = { height: 25, fence: 50 } as const
 
+/** Protecteur et cales de côté, réglés à la main dans leurs fentes : de combien ils descendent ou montent. */
+export const BLOCKS = { min: -15, max: 35 } as const
+
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 export const clampPose = (p: Pose): Pose => ({ height: clamp(p.height, LIFT.home, LIFT.max), fence: clamp(p.fence, FENCE.min, FENCE.home) })
-/** Pourquoi cette position est interdite ; vide si elle est permise. */
-export const refusal = ({ height, fence }: Pose): string => {
+/** Pourquoi cette position est interdite ; vide si elle est permise. `raise` : protecteur remonté d'autant. */
+export const refusal = ({ height, fence }: Pose, raise = 0): string => {
   if (height > LIFT.work && fence < FENCE.clear) return `Refusé : au-dessus de ${LIFT.work} mm, la pince toucherait la butée. Recule-la d’abord à ${FENCE.clear} mm.`
-  if (height > GUARD.low && fence < GUARD.fence) return `Refusé : la fraise toucherait le protecteur. Garde-la sous ${GUARD.low} mm, ou recule la butée à ${GUARD.fence} mm.`
+  if (height > GUARD.low + raise && fence < GUARD.fence) return `Refusé : la fraise toucherait le protecteur. Garde-la sous ${GUARD.low + raise} mm, ou recule la butée à ${GUARD.fence} mm.`
   return ''
 }
 /** Trajet sans rien toucher : pour monter, la butée d'abord ; pour descendre, la fraise d'abord. */

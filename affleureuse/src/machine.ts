@@ -3,7 +3,7 @@ import type { TakeModule } from '#lib/cad'
 import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, plugBody, strand, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
-import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH } from './calc/layout.ts'
+import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
 import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
@@ -41,7 +41,7 @@ export const PARTS: Part[] = [
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
   { id: 'telephone', label: 'Support du téléphone', group: 'Butée', info: 'Ton Crosscall posé à plat sur le carter, dans un cadre de bois collé contre la butée. Creux pour les boutons et les doigts, ouvert à droite pour la prise. Touche-le seulement fraise arrêtée : il est derrière elle.' },
   { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Deux molettes la montent ou la descendent : 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
-  { id: 'presseurs', label: 'Presseurs', group: 'Butée', info: 'Deux petits blocs vers les bouts de la butée. Pose leur tablette juste sur la planche : elle ne se soulève pas, avant comme après la fraise. Sans appuyer : la planche doit glisser.' },
+  { id: 'presseurs', label: 'Cales de côté', group: 'Butée', info: 'Deux petits blocs vers les bouts de la butée. Pose leur tablette juste sur la planche : elle ne se soulève pas, avant comme après la fraise. Sans appuyer : la planche doit glisser.' },
   { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur, et une molette pour le bloquer.' },
   { id: 'rails-butee', label: 'Rails et patins', group: 'Butée', info: 'Un rail MGN12 de 300 mm par côté, deux patins longs.' },
   { id: 'vis-butee', label: 'Vis, écrous et paliers', group: 'Butée', info: 'La même vis que pour la hauteur, une de chaque côté.' },
@@ -389,7 +389,14 @@ export const createMachine = (take: TakeModule) => {
   joint.rotation.y = Math.PI / 2
   put(group, 'multiprise', 'Fiche du câble du mur et prise de la rallonge', joint, (EXTENSION.start + EXTENSION.end) / 2, EXTENSION.y, EXTENSION.z)
   put(group, 'multiprise', 'Rallonge vers le mur, 230 V', new THREE.Mesh(strand(extension(), EXTENSION.r, 12), M.black)).userData.cable = 'rallonge'
-  for (const x of [-1, 1]) for (const z of FEET.z) put(group, 'pieds', 'Pied réglable M8', createFoot(M), x * FEET.x, BENCH, z)
+  const pads: THREE.Object3D[] = []
+  for (const x of [-1, 1]) for (const z of FEET.z) {
+    const foot = createFoot(M)
+    pads.push(put(group, 'pieds', 'Pied réglable M8', foot.pad, x * FEET.x, BENCH, z))
+    put(group, 'pieds', 'Écrous du pied', foot.nuts, x * FEET.x, BENCH, z)
+  }
+  /** `rise` : du bas du caisson à l'établi. */
+  const stand = (rise: number) => pads.forEach((o) => (o.position.y = TABLE.floor - rise))
 
   // ---- vis ----
   const Z = new THREE.Vector3(0, 0, 1)
@@ -421,6 +428,15 @@ export const createMachine = (take: TakeModule) => {
     fuse(o)
     o.quaternion.setFromUnitVectors(Z, dir)
     put(v.use === ZERO_BOLT ? stored : home[v.group], 'fixations', `${v.use} : ${v.size} × ${v.length}`, o, ...v.at).userData.bolt = v
+  }
+
+  /** Protecteur ou cales de côté, avec leurs boulons, `raise` plus haut que leur place de départ. */
+  const slide = (id: 'protecteur' | 'presseurs', raise: number) => {
+    for (const o of fence.children) {
+      if (o.userData.plate?.part === id) o.position.y = o.userData.plate.plane === 'xz' ? o.userData.plate.from + raise : raise
+      const bolt = o.userData.bolt
+      if (bolt?.use === (id === 'protecteur' ? 'Protecteur' : 'Cales de côté')) o.position.y = bolt.at[1] + raise
+    }
   }
 
   /** Anneau et ses vis : retirés quand la pince sort de la table. */
@@ -512,6 +528,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, screen, bounds, move, zero, used, spin, whirl, setBit, locate, meshesOf, hide }
+  return { group, screen, bounds, move, zero, used, spin, whirl, slide, stand, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

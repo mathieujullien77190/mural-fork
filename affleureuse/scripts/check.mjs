@@ -15,7 +15,7 @@ const { createMachine } = await import('../src/machine.ts')
 const { DOWEL, DOWELS, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BENCH, BLOCK, CASE, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
-const { CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
+const { BLOCKS, CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
 const { layOut, SHEET } = await import('../src/calc/sheets.ts')
@@ -403,6 +403,24 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
   }
   check('simulation : aucun bouton ne fait toucher la butée', !bad.size && !refusal(REST) && !refusal(CHANGE), [...bad].slice(0, 4).join(' ; '))
   check('simulation : la fraise ne touche jamais le protecteur', all.every((p) => refusal(p) || p.height < under - 2 || p.fence > boxes.get(PLATES.find((q) => q.label === 'Protecteur, tablette')).max.z + 15), `dessous à ${under}`)
+}
+{
+  // protecteur et cales : leurs vis restent dans les fentes, et la 3D les déplace avec leurs boulons
+  const slots = PLATES.filter((p) => p.label.startsWith('Face de la butée')).flatMap((p) => p.slots)
+  const held = BOLTS.filter((b) => ['Protecteur', 'Cales de côté'].includes(b.use))
+  check('protecteur et cales : vis dans leurs fentes, en bas comme en haut', held.length === 4 && held.every((b) => slots.some((s) => { const [xs, ys] = [s.map((q) => q[0]), s.map((q) => q[1])]; return Math.min(...xs) <= b.at[0] - 2.5 && Math.max(...xs) >= b.at[0] + 2.5 && Math.min(...ys) <= b.at[1] + BLOCKS.min - 2.5 && Math.max(...ys) >= b.at[1] + BLOCKS.max + 2.5 })))
+  const low = (id) => Math.min(...machine.meshesOf(id).map((m) => new THREE.Box3().setFromObject(m).min.y))
+  const before = ['protecteur', 'presseurs', 'pieds'].map(low)
+  machine.slide('protecteur', BLOCKS.min)
+  machine.slide('presseurs', BLOCKS.max)
+  machine.stand(FEET.most)
+  machine.group.updateMatrixWorld(true)
+  const after = ['protecteur', 'presseurs', 'pieds'].map(low)
+  check('simulation : protecteur, cales et pieds bougent de ce qui est demandé, sans toucher la table', near(after[0] - before[0], BLOCKS.min, 0.01) && near(after[1] - before[1], BLOCKS.max, 0.01) && near(after[2] - before[2], FEET.rise - FEET.most, 0.01) && after[0] > 3, `${before} ; ${after}`)
+  machine.slide('protecteur', 0)
+  machine.slide('presseurs', 0)
+  machine.stand(FEET.rise)
+  check('simulation : protecteur remonté, la fraise peut monter d’autant', !refusal({ height: RULE.low + 10, fence: 40 }, 10) && refusal({ height: RULE.low + 11, fence: 40 }, 10) && refusal({ height: 5, fence: 40 }, -15))
 }
 check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 

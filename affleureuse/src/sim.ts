@@ -1,16 +1,27 @@
 import { query } from '#lib/ui'
-import { ROUTER } from './calc/layout.ts'
+import { FEET, ROUTER, TABLE } from './calc/layout.ts'
+import { GUARD_LOW } from './calc/plates.ts'
 import type { Zone } from './app/screen.ts'
 import { free, type Live, nudge } from './app/state.ts'
-import { CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
+import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
 /** Vitesse de l'affleureuse, à vide, d'après sa plaque : 32 000 tours par minute, en radians par seconde. */
 const TURN = (ROUTER.rpm / 60) * 2 * Math.PI
+
+type ByHand = 'protecteur' | 'presseurs' | 'pieds'
+const BY_HAND: Record<ByHand, { title: string; start: number; min: number; max: number; step: number; text: (mm: number) => string }> = {
+  protecteur: { title: 'Protecteur', start: 0, ...BLOCKS, step: 5, text: (mm) => `à ${GUARD_LOW + mm} mm de la table` },
+  presseurs: { title: 'Cales de côté', start: 0, ...BLOCKS, step: 5, text: (mm) => `à ${GUARD_LOW + mm} mm de la table` },
+  pieds: { title: 'Pieds de la table', start: FEET.rise, min: FEET.least, max: FEET.most, step: 2, text: (mm) => `${mm} mm ; dessus de la table à ${mm - TABLE.floor} mm` },
+}
+const HANDS = Object.keys(BY_HAND) as ByHand[]
 
 interface SimScene {
   pose: (height: number, fence: number) => void
   spin: (angle: number) => void
   whirl: (on: boolean) => void
+  /** Réglages faits à la main, sans moteur. */
+  adjust: (id: ByHand, mm: number) => void
   onFrame: (tick: (seconds: number) => void) => void
   /** Ce que l'application du téléphone reçoit de la carte. */
   tell: (state: Partial<Live>) => void
@@ -27,6 +38,8 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       <div class="row"><button type="button" data-by="fence:10">Reculer</button><button type="button" data-by="fence:-10">Avancer</button></div></section>
     <section class="move"><strong>Aller à</strong>
       <div class="row"><button type="button" data-go="change">Changer de fraise</button><button type="button" data-go="rest">Repos</button></div></section>
+    ${HANDS.map((id) => `<section class="move"><strong>${BY_HAND[id].title}</strong> <output data-out="${id}"></output>
+      <div class="row"><button type="button" data-hand="${id}:1">Monter</button><button type="button" data-hand="${id}:-1">Descendre</button></div></section>`).join('')}
     <p id="step" role="status"></p>`
   const note = query('#step', host)
   const spinner = query('[data-spin]', host)
@@ -34,6 +47,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   let now: Pose = { ...REST }
   let path: Pose[] = []
   let spinning = false
+  const hands: Record<ByHand, number> = { protecteur: 0, presseurs: 0, pieds: FEET.rise }
 
   const say = (title: string, text = '') => {
     const b = document.createElement('strong')
@@ -54,7 +68,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   }
   const goTo = (to: Pose) => {
     const goal = clampPose(to)
-    const why = refusal(goal)
+    const why = refusal(goal, hands.protecteur)
     if (why) return say(why)
     if (spinning) {
       spin(false)
@@ -70,6 +84,26 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       goTo({ ...from, [axis]: from[axis] + Number(by) })
     }),
   )
+  /** Réglé à la main : protecteur, cales, pieds. */
+  const adjust = (id: ByHand, mm: number) => {
+    hands[id] = mm
+    scene.adjust(id, mm)
+    query(`[data-out="${id}"]`, host).textContent = BY_HAND[id].text(mm)
+  }
+  host.querySelectorAll<HTMLButtonElement>('[data-hand]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const [id, way] = (b.dataset.hand ?? '').split(':') as [ByHand, string]
+      const { min, max, step: by } = BY_HAND[id]
+      const to = Math.min(max, Math.max(min, hands[id] + Number(way) * by))
+      if (to === hands[id]) return say(Number(way) > 0 ? 'Tout en haut.' : 'Tout en bas.')
+      const why = id === 'protecteur' ? refusal(path.at(-1) ?? now, to) || refusal(now, to) : ''
+      if (why) return say(why)
+      if (spinning) spin(false)
+      say('Réglé à la main', id === 'pieds' ? 'Tourne l’écrou du dessous, puis bloque avec celui du dessus.' : 'Desserre la molette, fais glisser, resserre. Fraise arrêtée.')
+      adjust(id, to)
+    }),
+  )
+  HANDS.forEach((id) => adjust(id, BY_HAND[id].start))
   query('[data-go="change"]', host).addEventListener('click', () => goTo(CHANGE))
   query('[data-go="rest"]', host).addEventListener('click', () => goTo(REST))
   spinner.addEventListener('click', () => {
@@ -119,6 +153,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       scene.tell({ mode: 'Idle', ready: false, say: '' })
       spin(false)
       now = { ...REST }
+      HANDS.forEach((id) => adjust(id, BY_HAND[id].start))
       say('')
       scene.pose(REST.height, REST.fence)
     },

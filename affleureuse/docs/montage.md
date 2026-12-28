@@ -68,7 +68,7 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
 4. Passe les deux boulons de blocage depuis l'intérieur, et mets les molettes.
 5. Colle la tablette du protecteur sur son montant, et monte-le avec ses deux boulons, **têtes derrière, molettes devant**. Règle-la à 2 mm au-dessus de ta planche. **Si la fraise doit monter plus haut que la tablette, remonte la tablette d'abord.** L'application, elle, la croit toujours à 20 mm de la table.
-6. Pareil pour les deux petits presseurs, vers les bouts de la butée : colle, puis un boulon chacun. Tiens-les droits en serrant la molette : un seul axe, ils peuvent pivoter. Leur tablette touche la planche **sans la serrer** : elle doit glisser.
+6. Pareil pour les deux petites cales de côté, vers les bouts de la butée : colle, puis un boulon chacune. Tiens-les droites en serrant la molette : un seul axe, ils peuvent pivoter. Leur tablette touche la planche **sans la serrer** : elle doit glisser.
 
 ## 8. L'affleureuse
 

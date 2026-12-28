@@ -157,8 +157,10 @@ export const createSlack = (M: Matters): THREE.Group => {
 }
 
 /** Pied réglable ; y = 0 : l'établi. */
-export const createFoot = (M: Matters): THREE.Group => {
+/** `pad` : socle et tige, qui montent et descendent ; `nuts` : écrous et rondelles contre le bois. */
+export const createFoot = (M: Matters): { pad: THREE.Group; nuts: THREE.Group } => {
   const { g, add } = kit()
+  const fixed = kit()
   const rubber = new THREE.MeshStandardMaterial({ color: 0xf06a1c, roughness: 0.8 })
   const { radius: r, base, total, rise } = FEET
   const stud = total - base
@@ -168,14 +170,15 @@ export const createFoot = (M: Matters): THREE.Group => {
   const post = add(new THREE.CylinderGeometry(3.5, 3.5, stud, 20), M.steel, 0, base + stud / 2, 0)
   post.name = 'tige'
   for (let y = 0.7; y < stud - 0.5; y += 1.25) add(new THREE.TorusGeometry(3.6, 0.42, 5, 20).rotateX(Math.PI / 2), M.steel, 0, base + y, 0)
-  const nut = (y: number, h: number) => add(new THREE.CylinderGeometry(7.5, 7.5, h, 6), M.brushed, 0, y + h / 2, 0)
-  const washer = (y: number) => add(new THREE.CylinderGeometry(8.5, 8.5, 1.6, 32), M.steel, 0, y + 0.8, 0)
-  nut(base, 6)
+  const nut = (y: number, h: number, to = fixed.add) => to(new THREE.CylinderGeometry(7.5, 7.5, h, 6), M.brushed, 0, y + h / 2, 0)
+  const washer = (y: number) => fixed.add(new THREE.CylinderGeometry(8.5, 8.5, 1.6, 32), M.steel, 0, y + 0.8, 0)
+  nut(base, 6, add)
   // sous le bois, puis dessus
   nut(rise - 1.6 - 6, 6)
   washer(rise - 1.6)
   washer(rise + 2 * PLY)
   nut(rise + 2 * PLY + 1.6, 6.5)
   fuse(g)
-  return g
+  fuse(fixed.g)
+  return { pad: g, nuts: fixed.g }
 }
