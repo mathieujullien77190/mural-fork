@@ -3,11 +3,11 @@
 
 /**
  * Affleureuse Metabo FM 500-6. De sa notice et de sa plaque : pince, clés, vitesse, puissance, poids, plus grosse fraise.
- * `grip` : mesuré par l'utilisateur, à peu près (le calcul sur ses photos donne 67 à 70). Le reste est ESTIMÉ sur ses photos, avec la règle gravée sur le corps.
+ * `grip` et `gripLength` : mesurés par l'utilisateur, 205 mm de tour au papier et 82 mm de haut. Le reste est ESTIMÉ sur ses photos, avec la règle gravée sur le corps.
  */
 export const ROUTER = {
-  /** Corps vert là où sa semelle se serre : diamètre du trou du collier. */
-  grip: 70,
+  /** Corps vert là où sa semelle se serre : diamètre, et hauteur libre. */
+  grip: 65.3,
   gripLength: 82,
   /** Tête, plus large, carrée aux coins ronds ; sa partie verte, puis longueur totale sans le câble. */
   body: 76,
@@ -26,6 +26,11 @@ export const ROUTER = {
   rpm: 32000,
   watts: 500,
 } as const
+/**
+ * Trou du collier et sa fente. Un peu plus grand que le corps, à la demande de l'utilisateur : le serrage rattrape l'écart.
+ * Fente fermée, le trou perd fente ÷ π : il tient un corps de 64,4 à 66 mm.
+ */
+export const COLLAR_HOLE = { diameter: 66, slit: 5 } as const
 /** Longueur de fraise sortie de la pince, sur le dessin. */
 export const STICK = 38
 

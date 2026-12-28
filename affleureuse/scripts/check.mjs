@@ -14,7 +14,7 @@ const { JOIN, MAINS, STOP, TURN } = await import('../src/calc/mains.ts')
 const { createMachine } = await import('../src/machine.ts')
 const { DOWEL, DOWELS, GUARD_LOW, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
-const { BENCH, BLOCK, CASE, GAUGE, INSERT, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
+const { BENCH, BLOCK, CASE, COLLAR_HOLE, GAUGE, INSERT, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
 const { BLOCKS, CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
@@ -506,6 +506,15 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
   const arm = PLATES.filter((p) => p.label.startsWith('Bras'))
   check('butée : la couche de devant couvre le bout des bras', arm.length === 2 && arm.every((p) => !solidAt(p, -PLY / 2, 45) && solidAt(p, -PLY - 5, 10)))
 }
+{
+  // tour mesuré à 2 mm près : l'affleureuse entre toujours, et la fente la serre toujours
+  const [small, big] = [205 - 2, 205 + 2].map((c) => c / Math.PI)
+  const { diameter, slit } = COLLAR_HOLE
+  check('collier : le serrage rattrape l’erreur de mesure', diameter > big && diameter - slit / Math.PI < small && Math.abs(ROUTER.grip - 205 / Math.PI) < 0.1, `${small.toFixed(1)} à ${big.toFixed(1)}`)
+  const layers = PLATES.filter((p) => p.part === 'collier' && p.plane === 'xz')
+  const rim = -STICK - ROUTER.collet
+  check('collier : ses quatre couches sont sur la partie droite du corps', layers.length === 4 && Math.max(...layers.map((p) => p.from + p.t)) <= rim && Math.min(...layers.map((p) => p.from)) >= rim - ROUTER.gripLength, `${rim}`)
+}
 check('achats : autant de goujons que sur le modèle', read('../docs/achats.md').includes(`${DOWELS.length} goujons`))
 check(`planches : toutes en ${PLY} mm`, PLATES.every((p) => p.t === PLY))
 // une fente au ras du bord est une encoche : à dessiner dans le contour, sinon la 3D scintille et la fraise coupe à côté
@@ -533,7 +542,7 @@ check('achats : total juste', docs.achats.includes(`**${total} €**`), total)
 const asins = [...docs.achats.matchAll(/summary.*?dp\/(\w+)/g)].map((m) => m[1])
 check('achats : aucun produit en double', new Set(asins).size === asins.length)
 for (const { name, count } of boltCounts()) check(`achats : vis ${name}, ${count}`, docs.achats.includes(`${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count})`), `« ${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count}) » absent`)
-check('textes : sécurité et mesures à prendre', docs.montage.includes('Débranche') && docs.logiciel.includes('fraise arrêtée') && docs.achats.includes('Mesure') && docs.decoupe.includes(`${ROUTER.grip} mm`))
+check('textes : sécurité et mesures à prendre', docs.montage.includes('Débranche') && docs.logiciel.includes('fraise arrêtée') && docs.achats.includes('Mesure') && docs.decoupe.includes(`${COLLAR_HOLE.diameter} mm`))
 check('textes : support interdit par la notice, fraises de 25 mm au plus', ['achats', 'montage'].every((n) => docs[n].includes('Ne pas utiliser la machine dans un support')) && docs.logiciel.includes(`${ROUTER.maxBit} mm`))
 check('textes : arrêt d’urgence, multiprise et pieds achetés et branchés', ['Arrêt d’urgence', 'Multiprise', 'Pieds réglables'].every((n) => rows.some((r) => r[0].startsWith(n))) && /mur.*arrêt d’urgence.*multiprise/i.test(docs.cablage))
 check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22'].every((p) => docs.cablage.includes(p)))

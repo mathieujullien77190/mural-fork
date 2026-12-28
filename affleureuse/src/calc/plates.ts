@@ -1,4 +1,4 @@
-import { BLOCK, BOARD_AT, CASE, FEET, FENCE, GAUGE, INSERT, LIFT, NICHE, NUT8, PHONE, PLY, RAIL, ROUTER, SWITCH, TABLE } from './layout.ts'
+import { BLOCK, BOARD_AT, CASE, COLLAR_HOLE, FEET, FENCE, GAUGE, INSERT, LIFT, NICHE, NUT8, PHONE, PLY, RAIL, ROUTER, SWITCH, TABLE } from './layout.ts'
 import { CUTTERS, RACK } from './rack.ts'
 
 export type Point = [number, number]
@@ -307,13 +307,14 @@ const fin: Plate = { label: 'Joue du module, droite', part: 'module-hauteur', gr
 
 /** Collier : quatre couches collées, ouvertes devant et serrées par un boulon. */
 const collar = (tenon: boolean): Point[] => {
-  const [r, R, e] = [ROUTER.grip / 2, 50, CLAMP.half]
+  const [r, R, e] = [COLLAR_HOLE.diameter / 2, 50, CLAMP.half]
   const [a0, a1] = [Math.asin(-4 / R), Math.asin(Math.sqrt(R * R - e * e) / R)]
-  const gap = Math.asin(1.5 / r)
+  const s = COLLAR_HOLE.slit / 2
+  const gap = Math.asin(s / r)
   return [
     [-80, FRONT], ...(tenon ? ([[-30, FRONT], [-30, BLOCK_FACE], [30, BLOCK_FACE], [30, FRONT]] as Point[]) : []), [80, FRONT], [80, -12],
-    ...arc(R, a0, a1, 14), [e, 64], [1.5, 64],
-    ...arc(r, Math.PI / 2 - gap, Math.PI / 2 + gap - 2 * Math.PI, 72), [-1.5, 64], [-e, 64],
+    ...arc(R, a0, a1, 14), [e, 64], [s, 64],
+    ...arc(r, Math.PI / 2 - gap, Math.PI / 2 + gap - 2 * Math.PI, 72), [-s, 64], [-e, 64],
     ...arc(R, Math.PI - a1, Math.PI - a0, 14), [-80, -12],
   ]
 }

@@ -2,7 +2,7 @@
 
 > **La notice de ton affleureuse dit : « Ne pas utiliser la machine dans un support. »** C'est exactement ce que fait cette table. Metabo ne couvre donc rien, et ton assurance peut faire pareil. Lis le début de la page **Montage** avant d'acheter quoi que ce soit.
 
-> **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. **Mesure d'abord ton affleureuse** : son diamètre, là où sa semelle se serre, commande tout le collier. J'ai pris tes 70 mm. Pour vérifier, enroule une bande de papier autour et mesure sa longueur : **220 mm** pour 70 mm de diamètre.
+> **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. **Mesure d'abord ton affleureuse** : son diamètre, là où sa semelle se serre, commande tout le collier. Tu as trouvé **205 mm** de tour avec une bande de papier, donc **65,3 mm** de diamètre, sur 82 mm de haut.
 
 | | |
 |---|---|
