@@ -42,7 +42,7 @@
 2. Colle les cales de blocage sur les bras, avec 1 mm de feutrine côté caisson.
 3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
 4. Passe les deux boulons de blocage depuis l'intérieur, et mets les molettes.
-5. Monte la vitre du protecteur.
+5. Colle la tablette du protecteur sur son montant, et monte-le avec ses deux molettes. Règle-la à 2 mm au-dessus de ta planche. **Si la fraise doit monter plus haut que la tablette, remonte la tablette d'abord.**
 
 ## 7. L'affleureuse
 

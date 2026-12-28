@@ -80,13 +80,14 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/calc/cables.ts` | Câbles : broches, fiches et trajets ; doit suivre `docs/cablage.md` (`npm run check`) |
 | `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans SVG à l'échelle 1 |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
-| `src/machine.ts`, `scene.ts`, `main.ts` | Machine en 3D et fiches ; vue ; page et réglages gardés |
+| `src/calc/cycle.ts`, `sim.ts` | Page « Simulation » : étapes d'un travail, positions dans le temps |
+| `src/machine.ts`, `scene.ts`, `main.ts` | Machine en 3D et fiches ; vue ; pages |
 | `firmware/config.yaml` | FluidNC : X la butée (deux moteurs), Z la hauteur ; doit suivre les cotes (`npm run check`) |
 
 - Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0.
 - `ROUTER` est estimé sur photo : le dire dans les textes tant que l'utilisateur n'a pas mesuré.
 - La carte ne commande jamais l'affleureuse (230 V). Arrêt d'urgence retiré à la demande de l'utilisateur, à revoir plus tard ; les textes disent qu'il en faut un avant la première coupe. Ne jamais retirer les avertissements de sécurité.
-- Ordre pour changer de fraise : la butée recule (`FENCE.clear`), puis la fraise monte ; sinon elle touche la vitre.
+- Ordre pour changer de fraise : la butée recule (`FENCE.clear`), puis la fraise monte ; sinon elle touche le protecteur.
 - `scripts/check.mjs` cherche le bois traversé, vis comprises, dans toute la course.
 
 ## `lib/`

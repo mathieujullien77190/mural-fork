@@ -66,7 +66,9 @@ export const FENCE_SWITCH: Point = [250, FENCE.y]
 export const CLAMP = { y: -100, z: 54, half: 24 } as const
 /** Boulon de blocage de la butée (z, y), et vis du protecteur (x, y). */
 export const LOCK: Point = [-62, -145]
-export const GUARD: Point = [56, 74]
+export const GUARD: Point = [56, 44]
+/** Dessous de la tablette du protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter ou descendre. */
+export const GUARD_LOW = 20
 export const COLLAR_DOWELS: Point[] = [[-70, -38], [70, -38]]
 
 const fixed: Plate[] = [
@@ -165,7 +167,7 @@ const fence: Plate[] = [
     label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy', from: -12, t: 12,
     outline: comb(-301, 1, 301, 90, { left: [[25, 65, 12]], right: [[25, 65, 12]], bottom: [[-half, half, 1 - height], ...both([[130, 190, -12]])] }),
     round: [],
-    slots: [-1, 1].flatMap((k) => [box(k * 38 - 6, 30, k * 38 + 6, 60), box(k * 206 - 6, 40, k * 206 + 6, 65), box(k * GUARD[0] - 2.6, 55, k * GUARD[0] + 2.6, 84)]),
+    slots: [-1, 1].flatMap((k) => [box(k * 38 - 6, 30, k * 38 + 6, 60), box(k * 206 - 6, 40, k * 206 + 6, 65), box(k * GUARD[0] - 2.6, 26, k * GUARD[0] + 2.6, 84)]),
   },
   {
     label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz', from: 1, t: 12,
@@ -174,8 +176,8 @@ const fence: Plate[] = [
   },
   { label: 'Fond du carter', part: 'aspiration', group: 'butee', plane: 'xy', from: -95, t: 12, outline: comb(-32, 13, 32, 73, { bottom: [[-20, 20, 12]] }), round: [[0, 43, 18]], slots: [] },
   { label: 'Dessus du carter', part: 'aspiration', group: 'butee', plane: 'xz', from: 73, t: 6, outline: box(-44, -95, 44, -12), round: [], slots: [] },
-  { label: 'Protecteur, montant', part: 'protecteur', group: 'butee', plane: 'xy', from: 0, t: 12, outline: comb(-70, 62, 70, 86, { bottom: both([[20, 45, 12]]) }), round: [[-GUARD[0], GUARD[1], 2.6], [GUARD[0], GUARD[1], 2.6]], slots: [] },
-  { label: 'Protecteur, tablette', part: 'protecteur', group: 'butee', plane: 'xz', from: 50, t: 12, outline: comb(-70, 0, 70, 30, { bottom: both([[20, 45, -12]]) }), round: [[-58, 20, M3], [58, 20, M3]], slots: [] },
+  { label: 'Protecteur, montant', part: 'protecteur', group: 'butee', plane: 'xy', from: 0, t: 12, outline: comb(-70, GUARD_LOW + 12, 70, GUARD_LOW + 36, { bottom: both([[20, 45, 12]]) }), round: [[-GUARD[0], GUARD[1], 2.6], [GUARD[0], GUARD[1], 2.6]], slots: [] },
+  { label: 'Protecteur, tablette', part: 'protecteur', group: 'butee', plane: 'xz', from: GUARD_LOW, t: 12, outline: comb(-70, 0, 70, 30, { bottom: both([[20, 45, -12]]) }), round: [], slots: [] },
 ]
 const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: 12, outline: comb(-95, 13, -12, 73, { bottom: [[-75, -50, 12]], right: [[30, 60, 12]] }), round: [], slots: [] }
 const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: 12, outline: [[-95, 13], [-70, 13], [-70, 1], [-40, 1], [-40, 13], [-12, 13], [-12, 40], [0, 40], [0, 65], [-12, 65], [-12, 85], [-24, 85], [-95, 25]], round: [], slots: [] }

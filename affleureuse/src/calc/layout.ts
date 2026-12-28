@@ -56,7 +56,7 @@ export const FENCE = {
   min: -10,
   max: 140,
   home: 141.5,
-  /** Reculée d'au moins ça pour changer de fraise : sinon la vitre du protecteur est sur son chemin. */
+  /** Reculée d'au moins ça pour changer de fraise : sinon le protecteur est sur son chemin. */
   clear: 90,
   rail: { y: -60, back: -270, length: 300 },
   blocks: [-32, -92],
@@ -66,7 +66,8 @@ export const FENCE = {
   screwBack: -250,
   bearing: -224,
   motor: -276,
-  opening: { half: 26, height: 46 },
+  /** Ouverture de la face devant la fraise : petite, pour bien tenir la planche et aspirer fort. Limite la fraise et la hauteur de coupe quand la fraise entre dans la butée (`solve`). */
+  opening: { half: 16, height: 26 },
 } as const
 /** Boîte de la carte, derrière la table. */
 export const BOARD_AT = { y: -190, z: -355 } as const

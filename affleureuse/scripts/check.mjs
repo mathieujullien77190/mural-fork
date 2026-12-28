@@ -11,7 +11,8 @@ const { createMachine } = await import('../src/machine.ts')
 const { PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BLOCK, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
-const { command, nudge, solve } = await import('../src/calc/setup.ts')
+const { buildCycle, poseAt } = await import('../src/calc/cycle.ts')
+const { command, solve } = await import('../src/calc/setup.ts')
 const { layOut } = await import('../src/calc/sheets.ts')
 const { forces, SPEED, STEPS_PER_MM } = await import('../src/calc/forces.ts')
 
@@ -24,7 +25,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replaceAll
 const near = (a, b, d = 1e-6) => Math.abs(a - b) < d
 
 // ---- planches entre elles : du bois au même endroit, dans toute la course ----
-const POSES = [LIFT.home, 0, 25, LIFT.work, LIFT.max].flatMap((h) => (h > LIFT.work ? [FENCE.clear, FENCE.home] : [FENCE.min, 40, FENCE.home]).map((d) => [h, d]))
+const POSES = [LIFT.home, 0, 25, LIFT.work, LIFT.max].flatMap((h) => (h > LIFT.work ? [FENCE.clear, FENCE.home] : h > FENCE.opening.height - 2 ? [40, FENCE.home] : [FENCE.min, 40, FENCE.home]).map((d) => [h, d]))
 const shift = (g, [h, d]) => (g === 'chariot' ? [0, h, 0] : g === 'butee' ? [0, 0, -d] : [0, 0, 0])
 const boxOf = (p) => {
   const us = p.outline.map((q) => q[0])
@@ -205,9 +206,14 @@ check('feuillure : la fraise dépasse de la butée de la largeur voulue', near(s
 check('rainure : bord proche à la bonne distance', near(s({ job: 'rainure', distance: 25 }).fence - 6, 25))
 check('fraise sortie plus court : le chariot compense', near(s({ stick: 30 }).height, 6.5 + STICK - 30))
 check('réglages impossibles refusés', [{ height: 60 }, { distance: 200 }, { bit: 40 }, { height: NaN }, { distance: -1 }, { bit: NaN }, { stick: NaN }, { distance: NaN }].every((o) => s(o).errors.length))
-const base = { job: 'feuillure', bit: 12, stick: STICK, height: 6.5, distance: 8 }
-const far = (key, by) => Array.from({ length: 800 }).reduce((o) => nudge(o, key, by), base)
-check('boutons : un pas, puis arrêt au bout de la course', nudge(base, 'height', 0.5).height === 7 && far('height', -0.5).height === 0 && far('height', 0.5).height > 35 && !solve(far('height', 0.5)).errors.length && !solve(far('distance', 1)).errors.length && !solve(far('distance', -1)).errors.length && far('distance', 1).distance > 140)
+check('butée : la fraise ne touche pas le bord de son ouverture', s({ height: 24 }).errors.length === 0 && s({ height: 25 }).errors.length > 0 && s({ height: 25, job: 'rainure', distance: 25 }).errors.length === 0)
+const cycle = buildCycle()
+const end = cycle.at(-1).start + cycle.at(-1).duration
+const path = Array.from({ length: 2000 }, (_, i) => poseAt(cycle, (i / 1999) * end))
+check('simulation : dans les courses, butée reculée avant de sortir la pince', path.every((p) => p.height >= LIFT.home && p.height <= LIFT.max && p.fence >= FENCE.min && p.fence <= FENCE.home && (p.height <= LIFT.work || p.fence >= FENCE.clear)))
+const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) => boxes.get(p).min.y))
+check('simulation : la fraise ne touche jamais le protecteur', path.every((p) => p.height < under - 2 || p.fence > 30 + 15), `dessous à ${under}`)
+check('simulation : rien ne bouge fraise en route, aucun saut', cycle.every((c, i) => (!c.spin || (c.from.height === c.to.height && c.from.fence === c.to.fence)) && (!i || (cycle[i - 1].to.height === c.from.height && cycle[i - 1].to.fence === c.from.fence))))
 check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 
 // ---- découpe ----

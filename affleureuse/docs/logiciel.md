@@ -22,25 +22,38 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 
 ## Zéro de la butée, une seule fois
 
-1. Fais une feuillure de 8 mm dans une chute, avec la commande donnée par la page **Vue 3D et réglages**.
+1. Fais une feuillure de 8 mm dans une chute, fraise de 12, passe de 3 mm : `G21 G90 G0 X2 Z3`.
 2. Mesure sa vraie largeur. Trouvé 8,3 au lieu de 8 : la butée est 0,3 mm trop loin.
 3. Envoie `G10 L20 P1 X…` avec la position affichée **plus** l'écart, ici 2 + 0,3 = `X2.3`. Refais une coupe pour vérifier.
 
 ## Régler
 
-1. Page **Vue 3D et réglages** : choisis le travail, tape la fraise et les cotes. Le modèle se place, et la commande s'écrit.
-2. **Copie** la commande, colle-la dans la page de FluidNC, envoie.
-3. Serre les deux molettes de la butée, puis mets l'affleureuse en route.
-4. Pour la passe suivante, **fraise arrêtée**, change seulement `Z`.
+Une seule commande place tout : `G21 G90 G0 X… Z…`, en mm.
+
+| Travail | `X`, la butée | `Z`, la hauteur |
+|---|---|---|
+| Feuillure, une marche au bord | largeur voulue **moins** le rayon de la fraise | profondeur de la passe |
+| Rainure, un creux loin du bord | distance du bord à la rainure **plus** le rayon | profondeur de la passe |
+| Fraise à roulement | `140`, butée rangée | profondeur de la passe |
+
+Exemple : feuillure de 8 mm, fraise de 12, donc rayon 6. `X` = 8 − 6 = 2, et la première passe s'écrit `G21 G90 G0 X2 Z3`.
+
+1. Affleureuse arrêtée, envoie la commande depuis la page de FluidNC.
+2. Serre les deux molettes de la butée, puis mets l'affleureuse en route.
+3. Pour la passe suivante, **fraise arrêtée**, change seulement `Z`, de 3 mm au plus.
+
+**Limite :** pour une feuillure, `Z` ne dépasse pas **24** et la fraise **20 mm** de diamètre. L'ouverture de la butée est petite, pour bien tenir la planche.
+
+La page **Simulation** montre ces étapes dans l'ordre.
 
 **Desserre les molettes** avant de bouger la butée : sinon les moteurs forcent et perdent leur place. Refais alors `$H`.
 
-Les réglages gardés restent dans **ce navigateur**. FluidNC a aussi des boutons à toi (macros) pour les plus courants.
+FluidNC a des boutons à toi (macros) : gardes-y tes réglages les plus courants.
 
 ## Changer de fraise
 
 1. Arrête et **débranche** l'affleureuse. Retire l'anneau.
-2. Bouton **Changer de fraise** : recule d'abord la butée, puis monte. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait la vitre.
+2. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z60`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
 3. Change la fraise, enfonce sa queue d'au moins 20 mm, serre.
 4. Redescends, **puis** remets l'anneau, et refais le zéro de la hauteur.
 

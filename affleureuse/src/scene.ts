@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createHighlight, createStudio } from '#lib/three'
-import { LIFT, TABLE } from './calc/layout.ts'
+import { REST } from './calc/cycle.ts'
+import { TABLE } from './calc/layout.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
 export type View = 'tout' | 'fraise' | 'dessous' | 'cote' | 'arriere'
@@ -105,13 +106,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     return hit ? { part: hit.object.userData.part as Part, unit: hit.object.userData.unit as Unit } : null
   }
 
-  // ---- réglages : la machine va vers sa cible, comme les moteurs ----
-  const now = { height: 0, fence: 40 }
-  const goal = { ...now }
-  const place = () => {
-    machine.move(now.height, now.fence)
+  const pose = (height: number, fence: number) => {
+    machine.move(height, fence)
     redraw()
   }
+  const ticks: ((seconds: number) => void)[] = []
+
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host
     if (!w || !h) return
@@ -124,27 +124,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     redraw()
   }
   new ResizeObserver(resize).observe(host)
-  let spinning = false
   let last = performance.now()
   renderer.setAnimationLoop((t: number) => {
     const seconds = Math.min(0.1, Math.max(0, t - last) / 1000)
     last = t
     if (!host.clientWidth) return
-    // la butée recule avant que la fraise monte tout en haut : la vitre est sur son chemin
-    const order = goal.height > LIFT.work && now.fence < goal.fence ? (['fence'] as const) : (['height', 'fence'] as const)
-    for (const k of order) {
-      if (k === 'fence' && now.height > LIFT.work && goal.fence < now.fence) continue
-      const speed = k === 'height' ? 45 : 90
-      const d = goal[k] - now[k]
-      if (!d) continue
-      now[k] = still || Math.abs(d) <= speed * seconds ? goal[k] : now[k] + Math.sign(d) * speed * seconds
-      place()
-    }
-    // 2 tours par seconde : à la vraie vitesse, on ne verrait rien
-    if (spinning) {
-      machine.spin(seconds * 4 * Math.PI)
-      redraw()
-    }
+    for (const tick of ticks) tick(seconds)
     if (flight) {
       flight.done = Math.min(1, flight.done + seconds / 0.7)
       const k = THREE.MathUtils.smoothstep(flight.done, 0, 1)
@@ -159,24 +144,19 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     highlight.sync()
     renderer.render(scene, camera)
   })
-  place()
+  pose(REST.height, REST.fence)
   return {
     canvas: renderer.domElement,
     aim,
     visit,
     pick,
-    setBit: (d: number, stick: number) => {
-      // la fraise est refaite : son orange aussi
-      if (seen?.id === 'fraise') unlight()
-      machine.setBit(d, stick)
+    pose,
+    spin: (angle: number) => {
+      machine.spin(angle)
       redraw()
     },
-    spin: (on: boolean) => {
-      spinning = on
-    },
-    go: (height: number, fence: number) => {
-      goal.height = height
-      goal.fence = fence
+    onFrame: (tick: (seconds: number) => void) => {
+      ticks.push(tick)
     },
     showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(hiddenUnits, u.key, on),

@@ -44,16 +44,13 @@ export const solve = (s: Setup): Position => {
   const carriage = s.height + STICK - s.stick
   if (carriage < LIFT.min || carriage > LIFT.max) errors.push('Le chariot n’a pas assez de course pour cette longueur de fraise.')
   if (fence < FENCE.min || fence > FENCE.max) errors.push(`Butée hors de sa course : ${nb(fence)} mm, pour ${FENCE.min} à ${FENCE.max}.`)
+  if (fence < r && s.height > FENCE.opening.height - 2) errors.push(`Contre la butée, ${FENCE.opening.height - 2} mm de haut au plus : au-dessus, la fraise touche le bord de son ouverture.`)
+  if (fence < r && s.bit > 2 * FENCE.opening.half - 4) errors.push(`Contre la butée, fraise de ${2 * FENCE.opening.half - 4} mm au plus.`)
   if (s.job === 'feuillure' && s.distance > s.bit) notes.push('Feuillure plus large que la fraise : il reste une bande de bois contre la butée. Fais d’abord une passe plus étroite.')
   if (s.job === 'roulement') notes.push('Fraise à roulement : la butée se range au fond, le roulement suit le gabarit. Travaille avec une tige de départ.')
   const count = Math.max(1, Math.ceil(s.height / PASS - 1e-9))
   const passes = Array.from({ length: count }, (_, i) => round(Math.min(s.height, (i + 1) * PASS)))
   return { height: round(carriage), fence: round(fence), passes, errors, notes }
-}
-/** Un petit pas (mm) sur la hauteur ou la butée ; le même réglage si la machine ne peut pas aller plus loin. */
-export const nudge = (s: Setup, key: 'height' | 'distance', by: number): Setup => {
-  const next = { ...s, [key]: Math.max(0, round(s[key] + by)) }
-  return solve(next).errors.length ? s : next
 }
 /** Commande pour FluidNC : X la butée, Z la hauteur de la pointe, après un zéro sur la plaque. */
 export const command = (fence: number, tip: number): string => `G21 G90 G0 X${round(fence)} Z${round(tip)}`

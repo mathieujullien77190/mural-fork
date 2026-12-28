@@ -30,7 +30,7 @@ export const PARTS: Part[] = [
   { id: 'fraise', label: 'Fraise', group: 'Hauteur de la fraise', info: 'Queue de 6 mm. Son diamètre suit celui que tu tapes.' },
   { id: 'butee', label: 'Butée', group: 'Butée', info: 'Face et semelle à l’équerre, quatre renforts. Elle glisse à 1 mm au-dessus de la table.' },
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
-  { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Vitre au-dessus de la fraise, réglable en hauteur par deux molettes. Descends-la au ras de la pièce.' },
+  { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Deux molettes la montent ou la descendent : 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
   { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur, et une molette pour le bloquer.' },
   { id: 'rails-butee', label: 'Rails et patins', group: 'Butée', info: 'Un rail MGN12 de 300 mm par côté, deux patins longs.' },
   { id: 'vis-butee', label: 'Vis, écrous et paliers', group: 'Butée', info: 'La même vis que pour la hauteur, une de chaque côté.' },
@@ -79,7 +79,6 @@ export const createMachine = (take: TakeModule) => {
     white: material('plastique-blanc'),
     red: material('plastique-rouge'),
     green: new THREE.MeshStandardMaterial({ color: 0x1d4a3c, roughness: 0.55 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0xbfe0ea, roughness: 0.08, transparent: true, opacity: 0.35, depthWrite: false }),
     birch: new THREE.MeshStandardMaterial({ color: 0xe6cfa3, roughness: 0.8 }),
   }
   const group = new THREE.Group()
@@ -292,8 +291,7 @@ export const createMachine = (take: TakeModule) => {
   }
   setBit(12, STICK)
 
-  // ---- vitre, contacts ----
-  put(fence, 'protecteur', 'Vitre en acrylique de 3 mm', box(140, 3, 65, M.glass), 0, 48.5, 32.5)
+  // ---- contacts ----
   /** Contact : circuit à deux oreilles le long de x, prise vers -y, lame vers z. */
   const contact = () => {
     const c = new THREE.Group()

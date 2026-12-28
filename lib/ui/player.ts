@@ -8,8 +8,8 @@ export const playerHtml = {
   progress: '<label>Avancement <output data-player="time"></output><input data-player="progress" type="range" min="0" max="1000" value="0" /></label>',
 }
 
-/** Lecture d'un dessin dans le temps. `show` place la machine à l'heure donnée (s). */
-export const createPlayer = (host: HTMLElement, show: (time: number) => void) => {
+/** Lecture d'un travail dans le temps. `show` place la machine à l'heure donnée (s) ; `start` : mot du bouton de départ. */
+export const createPlayer = (host: HTMLElement, show: (time: number) => void, start = 'Dessiner') => {
   const $ = <T extends HTMLElement>(name: string) => query<T>(`[data-player="${name}"]`, host)
   const [play, progress, speed] = [$<HTMLButtonElement>('play'), $<HTMLInputElement>('progress'), $<HTMLSelectElement>('speed')]
   let [time, total, playing] = [0, 0, false]
@@ -20,7 +20,7 @@ export const createPlayer = (host: HTMLElement, show: (time: number) => void) =>
   }
   const setPlaying = (on: boolean) => {
     playing = on
-    play.textContent = on ? 'Pause' : time > 0 && time < total ? 'Continuer' : 'Dessiner'
+    play.textContent = on ? 'Pause' : time > 0 && time < total ? 'Continuer' : start
   }
   const jump = (to: number) => {
     time = to

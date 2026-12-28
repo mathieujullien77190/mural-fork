@@ -107,7 +107,7 @@ Déjà câblés, rien à souder. S'il t'en reste 3 de la V2, ils suffisent.
 <details>
 <summary class="buy"><b>Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a> <mark>À compléter</mark></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 16 (50)**, **M3 × 20 (48)**, **M3 × 30 (4)**, 55 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 50 vis de 16 et 48 de 20. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
+Il faut : **M3 × 16 (50)**, **M3 × 20 (46)**, **M3 × 30 (4)**, 53 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 50 vis de 16 et 46 de 20. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
 
 </details>
 
@@ -124,7 +124,6 @@ Pas chiffré :
 - Vis M4 × 25 (6) avec écrous, pour les paliers.
 - Boulons à collet carré M5 × 40 (2) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
 - Molettes : 2 en M5, 2 en M6. Un écrou frein M6.
-- Acrylique transparent de 3 mm, 140 × 65 mm.
 - 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 1 mm pour les cales de blocage.
 - Une petite plaque de métal bien plate, environ 80 × 80 mm, et une pince crocodile : c'est la plaque de zéro.
 

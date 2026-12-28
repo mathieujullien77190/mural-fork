@@ -44,7 +44,6 @@ export const BOLTS: Bolt[] = [
   { use: 'Serrage du collier', size: 'M6', length: 60, head: 'japy', group: 'chariot', at: [-CLAMP.half, CLAMP.y, CLAMP.z], dir: [1, 0, 0], into: 'écrou freiné', grip: 2 * CLAMP.half },
   ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 60, head: 'japy', group: 'butee', at: [k * 276, LOCK[1], LOCK[0]], dir: [k, 0, 0], into: 'molette', grip: 37 })),
   ...R.map((k): Bolt => ({ use: 'Protecteur', size: 'M5', length: 40, head: 'japy', group: 'butee', at: [k * GUARD[0], GUARD[1], 12], dir: [0, 0, -1], into: 'molette', grip: 24 })),
-  ...R.map((k): Bolt => ({ use: 'Vitre du protecteur', size: 'M3', length: 20, head: 'cylindrique', group: 'butee', at: [k * 58, 47, 20], dir: [0, 1, 0], into: 'écrou', grip: 15 })),
 ]
 /** Compte par taille et longueur, dans l'ordre. */
 export const boltCounts = (): { name: string; count: number; uses: string[] }[] => {
