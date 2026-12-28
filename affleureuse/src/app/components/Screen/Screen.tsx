@@ -40,7 +40,6 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
               <div className="top">
                 <h2><b>{name}</b> {note}</h2>
                 <div className="steps" role="group" aria-label={`Pas, en mm : ${name}`}>
-                  <span>Pas</span>
                   {STEPS[axis].map((step) => <Button key={step} pressed={step === live.steps[axis]} onPress={() => act({ do: 'pas', axis, step })}>{step.toLocaleString('fr-FR')}</Button>)}
                 </div>
               </div>

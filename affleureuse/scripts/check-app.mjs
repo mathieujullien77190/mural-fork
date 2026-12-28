@@ -26,7 +26,7 @@ const groove = live(say('<Idle|MPos:31,0,8|WCO:0,0,0>'))
 check('application : deux mesures, à deux décimales', values(live(first)) === '6,50 2,00' && values(groove) === '8,00 31,00')
 check('application : distance au bord de la fraise', edge(groove) === 'bord de la fraise à 25,00 mm' && edge(live(first)) === 'la fraise sort de 8,00 mm' && edge(START) === '')
 const low = live(say('<Idle|MPos:40,0,-6|WCO:0,0,0>'))
-check('application : dit quand la fraise est sous la table', measures(low)[0].value === '6,00' && measures(low)[0].note === 'sous la table')
+check('application : dit quand la fraise est sous la table', measures(low)[0].value === '6,00' && measures(low)[0].note === 'sous la table' && measures({ ...low, tip: 6 }).every((m) => !m.note))
 
 const blank = (l) => !l.known && measures(l).every((m) => m.value === '—')
 check('application : aucune mesure sans position sûre', [

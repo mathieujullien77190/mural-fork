@@ -158,12 +158,12 @@ export const square = (l: Live, unplugged: boolean, tested: boolean): { command:
 
 export interface Measure { name: string; value: string; note: string }
 const mm = (v: number) => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-/** Les deux mesures : hauteur de sortie de la fraise, distance de la butée. */
+/** Les deux mesures : hauteur de sortie de la fraise, distance de la butée. `note` : seulement sous la table, où le chiffre s'écrit sans moins. */
 export const measures = (l: Live): Measure[] => {
   const v = (n: number) => (l.known ? mm(n) : '—')
   return [
-    { name: 'FRAISE', value: v(Math.abs(l.tip)), note: l.known && l.tip < -0.005 ? 'sous la table' : 'au-dessus de la table' },
-    { name: 'BUTÉE', value: v(l.fence), note: 'de l’axe de la fraise' },
+    { name: 'FRAISE', value: v(Math.abs(l.tip)), note: l.known && l.tip < -0.005 ? 'sous la table' : '' },
+    { name: 'BUTÉE', value: v(l.fence), note: '' },
   ]
 }
 /** Du devant de la butée au bord de la fraise ; quand la fraise est en partie dans la butée, ce qui en sort. */
