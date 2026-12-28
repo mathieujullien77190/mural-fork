@@ -1,6 +1,6 @@
 import { along, CONTACT, contactEnd, MOTOR_PLUG, motorEnd, COILS, PAIR, SOCKETS, type End, type Vec } from '#lib/hardware'
 import { BELT, BOX, boxAt, MOTOR_Y, motorX, outOf, railOf, socketX, SWITCH_AT, type Side } from './fence.ts'
-import { RAIL_X, type Layout } from './layout.ts'
+import { RAIL_X, TALL, type Layout } from './layout.ts'
 
 export interface Cable {
   /** Même nom que dans `docs/guide.md`. */
@@ -43,7 +43,8 @@ export const cables = (l: Layout): Cable[] => {
     const centre: Vec = [x1 - CONTACT.plug, SWITCH_AT.y, railOf(l, side) + outOf(side) * SWITCH_AT.off]
     return contactEnd(along(centre, out, CONTACT.edge), out, [0, 1, 0], [4.6, 8.4, 5])
   }
-  const [low, side, up] = [by - 60, post - 61, by - 44]
+  // `up` : juste sous la poutre avant ; à la plus petite hauteur de table, 15 mm la séparent de celle du bas
+  const [low, side, up] = [by - 60, post - 61, by - BOX.up - TALL / 2 - 4.5]
 
   const frontMotor = (): Cable => {
     const [a, b] = [railMotor('devant'), boardMotor('X')]
@@ -69,7 +70,7 @@ export const cables = (l: Layout): Cable[] => {
     const [x, y, z] = a.grip
     return {
       from: 'Contact de derrière', socket: 'fin de course Y', r: 1.4, ends: [a, b], rides: { side: 'derrière', count: 2 },
-      way: [[x, y, z], [x1 + 10, y, z - 6], [x1 + 10, -121, z - 6], [x1 + 10, -121, rear - 12], [side, -121, rear - 12], [side, -234, rear - 12], [side, -234, -375], [side, -170, -375], [side, -170, 194], [side, up - 9, 194], [post - 41, up - 9, 230], [post - 41, up - 9, bz + 14], [post - 41, low - 46, bz + 14], ...rise(b, low - 46)],
+      way: [[x, y, z], [x1 + 10, y, z - 6], [x1 + 10, -121, z - 6], [x1 + 10, -121, rear - 12], [side, -121, rear - 12], [side, -234, rear - 12], [side, -234, -375], [side, -170, -375], [side, -170, 194], [side, up - 5.5, 194], [post - 41, up - 5.5, 230], [post - 41, up - 5.5, bz + 14], [post - 41, low - 46, bz + 14], ...rise(b, low - 46)],
     }
   }
   const power = (): Cable => {

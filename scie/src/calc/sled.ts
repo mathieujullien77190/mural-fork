@@ -5,17 +5,19 @@ import { boxOf, circle, outline, rect, tab, type Plate, type Point } from './pla
 import { PROFILE } from './rail.ts'
 
 /**
- * Traîneau de coupe en travers, tout en contreplaqué de 10 mm, à la demande de l'utilisateur, guidé par un seul rail à gauche du plateau. La lame y est dans une boîte.
+ * Traîneau de coupe en travers, tout en contreplaqué de 10 mm, à la demande de l'utilisateur, guidé par un seul rail à gauche du plateau. Rien au-dessus du bois, choix de l'utilisateur ; une boîte cache la lame là où elle ressort, derrière la butée.
  * `u` : distance à la face de la butée (0), positive vers soi. `rest` : place de cette face (z) quand il ne sert pas.
  */
 export const SLED = {
   left: -350, right: 290, far: -450, near: 150, base: 10, slot: 1.6, rest: 170,
   /** Plus grande pièce, de l'avant à l'arrière : au-delà, il bascule devant la scie au départ. */
   deep: 300,
-  /** Butée et traverse du fond : deux couches ; leur hauteur, et la face avant de la traverse. */
-  fence: 20, tall: 100, back: -390,
-  /** Boîte de la lame : demi-largeur dedans, hauteur d'une joue, axe de ses molettes, et son jeu au-dessus du bois. */
-  box: 50, cheek: 85, knob: 100, gap: 3,
+  /** Butée : deux couches, et leur hauteur. Rien d'autre ne dépasse du fond, à la demande de l'utilisateur : la sortie est plate. */
+  fence: 20, tall: 100,
+  /** Elle est plus haute au-dessus de la lame : c'est elle qui relie les deux moitiés du fond, une fois fendu. Moitié de la largeur, et hauteur en plus. */
+  hump: 80, more: 40,
+  /** Boîte de la lame : demi-largeur dedans. */
+  box: 50,
 }
 /** Rail de gauche : son milieu en x, son bout avant. Quatre millimètres le séparent du plateau de la scie. */
 export const LEFT = { x: -335, front: 340 }
@@ -23,9 +25,6 @@ export const LEFT = { x: -335, front: 340 }
 export const SLED_CLEAR = SLED.right + 2
 export const TONGUE = 'Languette du traîneau'
 export const LEFT_SCREW = 'Vis M5 × 100 du rail de gauche, à travers la traverse'
-export const CHEEK = 'Joue réglable de la boîte : à descendre au ras du bois'
-/** Bas des joues quand il ne sert pas : réglé pour du 18 mm. */
-export const CHEEK_REST = SLED.base + 18 + SLED.gap
 export const JOINER = 'Raccord droit de 100 mm, dans les fentes'
 export const leftRailEnd = (l: Layout): number => Math.max(LEFT.front - PROFILE.bar, l.end)
 /** Cales entre la traverse de gauche et le rail (z). */
@@ -94,43 +93,26 @@ export const sledParts = (l: Layout): FencePart[] => {
     for (const [a, b] of cutAt(joint)) plate('traineau', 'semelle', 'Semelle du traîneau, deux couches de 5 mm', 1, [y, y + SHEET_T], rect(x0, x1, a, b), within(a, b).map(([p, q]) => rect(LEFT.x - THIN_T, LEFT.x + THIN_T, p, q)), on)
   for (const [x, joint] of [[LEFT.x - THIN_T, -230], [LEFT.x, -90]])
     for (const [a, b] of cutAt(joint)) plate('traineau', 'languette', TONGUE, 0, [x, x + THIN_T], outline(a, b, top - 4.5, -2 * SHEET_T, { high: within(a, b).map(([p, q]) => tab(p, q, 2 * SHEET_T)) }), [], on)
-  // ---- butée et traverse du fond : deux couches collées, des goussets les tiennent debout ----
+  // ---- butée : deux couches collées, des goussets la tiennent debout ----
   const H = B + SLED.tall
-  const wall = rect(SLED.left, SLED.right, B, H)
-  for (const [key, label, u] of [['butee', 'Butée, deux couches de 10 mm, d’équerre avec la lame', 0], ['traverse', 'Traverse du fond, deux couches de 10 mm : elle relie les deux moitiés', SLED.back - SLED.fence]] as const)
-    for (const k of [0, B]) plate('traineau', key, label, 2, [z(u + k), z(u + k + B)], wall, [], on)
-  for (const x of [-300, -170, 170, 270]) {
+  const wall = outline(SLED.left, SLED.right, B, H, { high: [[[-SLED.hump - 40, 0], [-SLED.hump, SLED.more], [SLED.hump, SLED.more], [SLED.hump + 40, 0]]] })
+  for (const k of [0, B]) plate('traineau', 'butee', 'Butée, deux couches de 10 mm, d’équerre avec la lame : elle relie les deux moitiés du fond', 2, [z(k), z(k + B)], wall, [], on)
+  for (const x of [-300, -170, 170, 270])
     plate('traineau', `gousset-${x}`, 'Gousset', 0, [x, x + B], [[z(SLED.fence), B], [z(SLED.fence + 70), B], [z(SLED.fence + 15), H - 10], [z(SLED.fence), H - 10]], [], on)
-    const o = SLED.back - SLED.fence
-    plate('traineau', `gousset-${x}`, 'Gousset', 0, [x, x + B], [[z(o - 40), B], [z(o), B], [z(o), H - 10], [z(o - 10), H - 10]], [], on)
-  }
-  // ---- boîte de la lame : couvercle d'un bout à l'autre ; derrière la butée, deux flancs et un fond où la lame finit sa course ----
+  // ---- boîte de la lame, derrière la butée : elle y finit sa course ----
   const w = SLED.box
-  plate('traineau', 'couvercle', 'Couvercle de la boîte : il passe au-dessus de toute la ligne de coupe', 1, [H, H + B], rect(-w, w, z(SLED.back - SLED.fence), z(SLED.near)), [], on)
+  const box = 'Boîte de la lame, derrière la butée'
+  plate('traineau', 'boite-lame', box, 1, [H, H + B], rect(-w, w, z(SLED.fence), z(SLED.near)), [], on)
   const grip: Point = [B + 25, B + 75]
   for (const s of [-1, 1]) {
     const at: Point = s < 0 ? [-w - B, -w] : [w, w + B]
-    plate('traineau', 'boite-lame', 'Boîte de la lame, derrière la butée', 0, at, outline(z(SLED.fence), z(SLED.near), B, H + B, { right: [tab(...grip, -B)] }), [], on)
-    // joue : elle monte et descend, deux molettes dans un tasseau collé sous le couvercle
-    const knobs = [-340, -50]
-    const low = CHEEK_REST
-    plate('traineau', `joue${s}`, CHEEK, 0, at, rect(z(SLED.back + 1), z(-1), low, low + SLED.cheek), knobs.map((u) => rect(z(u - 2.75), z(u + 2.75), low + 15, low + 80)), on)
-    for (const k of [0, B]) {
-      const x = s < 0 ? -w + k : w - B - k
-      plate('traineau', 'tasseau', 'Tasseau des joues, deux couches de 10 mm', 0, [x, x + B], rect(z(SLED.back), z(0), H - 20, H), [], on)
-    }
-    for (const u of knobs) {
-      const turn = (material: FencePart['material'], r: number, a: number, b: number) => add('traineau', 'molette-joue', 'Molette M5 × 25, dans un insert du tasseau', material, [Math.min(s * a, s * b), SLED.knob - r, z(u) - r], [Math.max(s * a, s * b), SLED.knob + r, z(u) + r], { ...on, round: 0 })
-      turn('steel', 2.5, w - 14, w + B + 1.2)
-      turn('steel', 7.5, w + B, w + B + 1.2)
-      turn('red', 10, w + B + 1.2, w + B + 13)
-    }
+    plate('traineau', 'boite-lame', box, 0, at, outline(z(SLED.fence), z(SLED.near), B, H + B, { right: [tab(...grip, -B)] }), [], on)
   }
   plate('traineau', 'boite-lame', '', 2, [z(SLED.near - B), z(SLED.near)], outline(-w, w, B, H, { left: [tab(...grip, B)], right: [tab(...grip, B)] }), [], on)
   return out
 }
-/** Trop longues pour le laser, ou de simples bandes : à la scie. */
-export const SAWN: readonly string[] = ['fond', 'butee', 'traverse', 'couvercle', 'tasseau']
+/** Trop longues pour le laser : à la scie. */
+export const SAWN: readonly string[] = ['fond', 'butee']
 export const sledCuts = (l: Layout = layout(START)): Cut[] =>
   pack(sledParts(l), [
     ['Traîneau, contreplaqué de 5 mm', 'traineau-5mm', (p, t) => t === SHEET_T],
@@ -146,11 +128,8 @@ export const sledList = (l: Layout): string => {
     ['Vis M5 × 16, écrou marteau', 4, 'Équerre du coin'],
     ['Vis M5 × 10, écrou marteau', 1, 'Butée de fin de course'],
     [`Contreplaqué de ${SLED.base} mm, à la scie : fond`, `${SLED.right - SLED.left} × ${SLED.near - SLED.far} mm`, 'Trop grand pour le laser'],
-    [`Contreplaqué de ${SLED.base} mm, à la scie : bandes`, `4 × ${SLED.right - SLED.left} × ${SLED.tall} mm`, 'Butée et traverse du fond, collées deux par deux'],
-    [`Contreplaqué de ${SLED.base} mm, à la scie : couvercle`, `${SLED.near - SLED.back + SLED.fence} × ${2 * SLED.box} mm`, 'Boîte de la lame'],
-    [`Contreplaqué de ${SLED.base} mm, à la scie : tasseaux`, `4 × ${-SLED.back} × 20 mm`, 'Sous le couvercle, collés deux par deux'],
-    [`Contreplaqué de ${SLED.base} mm, au laser`, 'plans plus bas', 'Joues, goussets, flancs et fond de la boîte'],
-    ['Molette M5 × 25, rondelle large, insert M5 pour bois', 4, 'Joues de la boîte'],
+    [`Contreplaqué de ${SLED.base} mm, à la scie : bandes`, `2 × ${SLED.right - SLED.left} × ${SLED.tall + SLED.more} mm`, 'Butée, collées ensemble ; le milieu reste haut'],
+    [`Contreplaqué de ${SLED.base} mm, au laser`, 'plans plus bas', 'Goussets, boîte de la lame'],
     ['Contreplaqué de 5 mm et de 3 mm', '1 planche et 1 chute', 'Semelle, languette, équerre, butée de fin'],
   ]
   return ['| Pièce | Nombre | Où |', '|---|---|---|', ...rows.map(([a, b, c]) => `| ${a} | **${b}** | ${c} |`)].join('\n')

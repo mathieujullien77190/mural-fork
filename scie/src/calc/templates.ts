@@ -25,7 +25,7 @@ export interface Jig {
   on: 'poutre' | 'poteau'
   /** Étui fermé sur quatre côtés, pour un croisement au milieu de la pièce. */
   middle: boolean
-  /** Du fond au croisement : plus pour un gabarit long ; un peu moins que 0 au bout d'une poutre, qui s'arrête juste avant le dehors du poteau. */
+  /** Du fond au croisement : plus pour un gabarit long. */
   offset: number
   /** Du fond au bord ouvert. */
   length: number
@@ -71,7 +71,7 @@ const reach = (s: Spot) => {
 /** Un gabarit court par sorte, un long par distance qui sert, un sans fond s'il y a un croisement au milieu ; les mêmes à toutes les tailles de table. */
 export const JIGS: Jig[] = ([1, 2] as const).flatMap((model) =>
   (['poutre', 'poteau'] as const).flatMap((on) => {
-    const far = spots(layout(START)).filter((s) => s.model === model && s.on === on).map((s) => reach(s).offset)
+    const far = spots(layout(START)).filter((s) => s.model === model && s.on === on).map((s) => Math.max(0, reach(s).offset))
     return [...[...new Set(far.filter((d) => d <= FAR))].sort((a, b) => a - b).map((offset) => jig(model, on, offset)), ...(far.some((d) => d > FAR) ? [jig(model, on, 0, true)] : [])]
   }),
 )
@@ -202,14 +202,16 @@ export interface Mark {
   where: 'first' | 'last' | 'slide'
   /** Sans fond : du bout gauche, ou du bas, au trait ; le gabarit se pose après le trait. */
   edge: number
+  /** Cale à glisser au fond du gabarit : le chevron s'arrête d'autant avant le dehors du poteau. */
+  shim: number
 }
 export const marks = (l: Layout): Mark[] =>
   spots(l).map((s): Mark => {
     const { offset, first } = reach(s)
     const kind = JIGS.filter((j) => j.model === s.model && j.on === s.on)
-    const fitted = kind.find((j) => !j.middle && Math.abs(j.offset - offset) < 0.01)
-    if (fitted) return { piece: s.piece, jig: fitted, where: (s.on === 'poutre') === first ? 'first' : 'last', edge: 0 }
-    return { piece: s.piece, jig: kind.find((j) => j.middle)!, where: 'slide', edge: s.at }
+    const fitted = kind.find((j) => !j.middle && Math.abs(j.offset - Math.max(0, offset)) < 0.01)
+    if (fitted) return { piece: s.piece, jig: fitted, where: (s.on === 'poutre') === first ? 'first' : 'last', edge: 0, shim: Math.max(0, -offset) }
+    return { piece: s.piece, jig: kind.find((j) => j.middle)!, where: 'slide', edge: s.at, shim: 0 }
   })
 /** Les traits à tracer : là où se pose un gabarit sans fond. `from` : bout mesuré ; `to` : le trait ; `off` : côté libre de la pièce. */
 export interface Trait {
@@ -269,7 +271,8 @@ export const markTable = (l: Layout, on: Jig['on']): string => {
     const how = [...new Set(mine.map((m) => m.jig))].flatMap((j) => {
       const [fitted, slid] = [mine.filter((m) => m.jig === j && m.where !== 'slide'), mine.filter((m) => m.jig === j && m.where === 'slide')]
       const at = fitted.length === 2 ? (on === 'poutre' ? 'aux deux bouts' : 'en haut et en bas') : fitted.length ? ends[fitted[0].where as 'first' | 'last'] : ''
-      return [...(at ? [`**${j.name}** : ${at}`] : []), ...slid.map((m) => `**${j.name}** : trait à **${nb(m.edge)} mm**`)]
+      const shims = fitted.filter((m) => m.shim).map((m) => `, avec **cale de ${nb(m.shim)} mm** ${fitted.length === 2 ? `au ${ends[m.where as 'first' | 'last']}` : 'au fond'}`).join('')
+      return [...(at ? [`**${j.name}** : ${at}${shims}`] : []), ...slid.map((m) => `**${j.name}** : trait à **${nb(m.edge)} mm**`)]
     })
     const i = l.posts.indexOf(p)
     const name = on === 'poutre' ? `${p.name} (${Math.round(longest(p))} mm)` : `${ROWS[Math.floor(i / 3)]}, ${COLS[i % 3]}`

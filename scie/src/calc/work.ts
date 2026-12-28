@@ -71,8 +71,6 @@ export const effort = (l: Layout, j: Job): { front: number; rear: number } => {
   const [first, last] = [NEAR + j.long / 2, PAST - j.long / 2]
   return { front: (m * Math.max(0, first - table)) / (NEAR + j.long - table), rear: (m * Math.max(0, l.end - last)) / (PAST - l.end) }
 }
-/** Bas des joues de la boîte, au ras du bois. */
-export const cheekAt = (j: Job): number => SLED.base + j.thick + SLED.gap
 export const advice = (l: Layout, j: Job, cut: number, stands: boolean): Verdict[] => {
   const m = (mm: number) => `${nb(mm / 1000, 1)} m`
   const kg = (v: number) => `${nb(v, 1)} kg`
@@ -80,9 +78,8 @@ export const advice = (l: Layout, j: Job, cut: number, stands: boolean): Verdict
   if (j.kind === 'traineau')
     return [
       ...lines,
-      { ok: true, text: 'Le guide parallèle est enlevé. La butée de fin arrête le traîneau avant que la lame sorte de la boîte.' },
-      { ok: true, text: `Joues de la boîte descendues à ${SLED.gap} mm du bois : on ne peut pas y glisser un doigt.` },
-      { ok: false, text: 'La boîte remplace le protecteur, qui ne passe pas avec le traîneau. Garde quand même les mains hors de la ligne de coupe, et le bois contre la butée. Arrête la scie avant de reprendre les morceaux.' },
+      { ok: true, text: 'Le guide parallèle est enlevé. La butée de fin arrête le traîneau avant que la lame sorte de sa boîte, derrière elle.' },
+      { ok: false, text: 'Le protecteur ne passe pas avec le traîneau : la lame est découverte au-dessus du bois. Garde les mains à plus de 15 cm, hors de la ligne de coupe, et le bois contre la butée. Arrête la scie avant de reprendre les morceaux.' },
     ]
   lines[0].text = lines[0].text.replace('Couteau diviseur en place.', 'Couteau diviseur et protecteur en place.')
   const [need, at] = [effort(l, j), standsAt(l, j)]

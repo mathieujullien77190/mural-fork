@@ -49,7 +49,7 @@ Dans la vue 3D, ces traits sont en rouge fin sur les chevrons, et le bouton **Me
 
 ## 4. Poutres
 
-Aux bouts, le gabarit s'emboîte jusqu'au fond : rien à mesurer. **Milieu** : le trait se mesure depuis le bout gauche, et le gabarit se pose à droite du trait. Vu du côté droit, le bout gauche est celui de devant.
+Aux bouts, le gabarit s'emboîte jusqu'au fond : rien à mesurer. **Avec cale** : ce bout s'arrête 3 mm avant le dehors du poteau. Glisse une chute du contreplaqué de 3 mm entre le fond et le chevron, et garde-la serrée. **Milieu** : le trait se mesure depuis le bout gauche, et le gabarit se pose à droite du trait. Vu du côté droit, le bout gauche est celui de devant.
 
 <!-- poutres -->
 

@@ -69,8 +69,11 @@ export const GAP = { right: 1, back: 1 }
  * posé sous le panneau, à la demande de l'utilisateur : quand on règle l'inclinaison du plateau, le rail suit. `out` : du bord de la table à leur milieu.
  */
 export const RAIL = { wide: 20, high: 40, top: -12, out: 13 }
-/** Ce qui manque à chaque bout d'une poutre pour atteindre le dehors du poteau : deux poutres ne se touchent jamais bout contre côté, demande de l'utilisateur. */
-export const SHORT = { largeur: 2, profondeur: 3 }
+/**
+ * Les poutres arrivent à fleur des poteaux, à la demande de l'utilisateur. Seule exception : un bout qui tomberait contre le côté d'une autre poutre s'arrête avant,
+ * de l'épaisseur du contreplaqué des gabarits. Un chevron un peu trop long ne pousse alors rien.
+ */
+export const SHORT = 3
 /** Barre qui porte le rail de derrière : tige M8 dans le bout de chaque traverse, prise dans un écrou à tourillon. De côté et en hauteur, elle évite la tige de réglage. */
 export const BAR_ROD = { length: 120, bite: 40, side: 15, y: -66, barrel: { radius: 8, length: 24 } }
 /** Poteaux en x, vus d'un autre fichier. */
@@ -168,22 +171,23 @@ export const layout = (s: Settings) => {
   /** Poutre de gauche à droite, contre une face d'un rang de poteaux. */
   const beamX = (name: string, y: number, row: Row, side: 'devant' | 'derrière', cols: Col[]) => {
     const z = side === 'devant' ? Z[row] + TALL : Z[row] - THIN
-    const b = add('poutres', name, 'chevron', [X[cols[0]] + SHORT.largeur, y - TALL, z], [X[cols[cols.length - 1]] + THIN - SHORT.largeur, y, z + THIN])
+    const b = add('poutres', name, 'chevron', [X[cols[0]], y - TALL, z], [X[cols[cols.length - 1]] + THIN, y, z + THIN])
     for (const col of cols) bolt(b, posts[row][col])
     return b
   }
   /** Poutre d'avant en arrière, contre une face d'une file de poteaux. */
-  const beamZ = (name: string, y: number, col: Col, side: 'gauche' | 'droite', rows: Row[]) => {
+  const beamZ = (name: string, y: number, col: Col, side: 'gauche' | 'droite', rows: Row[], short = 0) => {
     const x = side === 'droite' ? X[col] + THIN : X[col] - THIN
-    const b = add('poutres', name, 'chevron', [x, y - TALL, Z[rows[rows.length - 1]] + SHORT.profondeur], [x + THIN, y, Z[rows[0]] + TALL - SHORT.profondeur])
+    const b = add('poutres', name, 'chevron', [x, y - TALL, Z[rows[rows.length - 1]] + short], [x + THIN, y, Z[rows[0]] + TALL])
     for (const row of rows) bolt(b, posts[row][col])
     return b
   }
   const all: Col[] = ['gauche', 'milieu', 'droite']
   const outBeams = [beamX('Poutre de niveau, sortie', top, 'milieu', 'derrière', all), beamX('Poutre de niveau, sortie', top, 'arrière', 'devant', all)]
-  const rightBeams = [beamZ('Poutre de niveau, droite', top, 'milieu', 'droite', ['devant', 'milieu']), beamZ('Poutre de niveau, droite', top, 'droite', 'gauche', ['devant', 'milieu'])]
-  // bas, pour laisser passer la visseuse sous la traverse de devant ; elle porte la boîte de la carte
-  beamX('Poutre avant', deck - 37, 'devant', 'derrière', ['milieu', 'droite'])
+  // leur bout de derrière tombe contre la première poutre de la sortie
+  const rightBeams = [beamZ('Poutre de niveau, droite', top, 'milieu', 'droite', ['devant', 'milieu'], SHORT), beamZ('Poutre de niveau, droite', top, 'droite', 'gauche', ['devant', 'milieu'], SHORT)]
+  // bas, pour laisser passer la visseuse sous la traverse de devant ; elle porte la boîte de la carte. Elle passe sous les poutres de la scie : son bout gauche vient à fleur sans buter dedans
+  beamX('Poutre avant', deck - TALL, 'devant', 'derrière', ['milieu', 'droite'])
   // elles passent sous les poutres de niveau de la sortie : elles les portent, comme en bas
   beamZ('Poutre haute de côté', top - TALL, 'gauche', 'droite', ['milieu', 'arrière'])
   beamZ('Poutre haute de côté', top - TALL, 'droite', 'gauche', ['milieu', 'arrière'])

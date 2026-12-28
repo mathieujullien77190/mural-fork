@@ -51,11 +51,11 @@ export const KEY = 'Languette du chariot de devant'
 export const motorX = (l: Layout): number => RAIL_X.to(l) - 29
 /** Contact : milieu de ses oreilles, vers le dehors, et hauteur. */
 export const SWITCH_AT = { off: 14, y: -18.5 }
-/** Boîte de la carte : vissée devant la poutre avant, entre les poteaux. `n` : distance à la poutre. */
-export const BOX = { half: [70, 60], deep: 55, board: 15 } as const
+/** Boîte de la carte : vissée devant la poutre avant, entre les poteaux ; `up` : plus haut que le milieu de la poutre, pour que les câbles passent dessous. */
+export const BOX = { half: [70, 60], deep: 55, board: 15, up: 27, bolts: -12 } as const
 export const boxAt = (l: Layout): P3 => {
   const beam = l.pieces.find((p) => p.name === 'Poutre avant')!
-  return [l.right - 204, (beam.from[1] + beam.to[1]) / 2, beam.to[2]]
+  return [l.right - 204, (beam.from[1] + beam.to[1]) / 2 + BOX.up, beam.to[2]]
 }
 /** Largeur de coupe quand le guide touche les contacts, au bout droit. */
 export const homeOf = (l: Layout): number => RAIL_X.to(l) - CONTACT.high - SHOE.long - half
@@ -200,7 +200,7 @@ export const fenceParts = (l: Layout): FencePart[] => {
     add(key, label, 'ply', from, to, { plate: p })
   }
   const [grips, name] = [[[-40, -15], [15, 40]] as Point[], 'Boîte de la carte']
-  const bolts: Point[] = [[-57, 0], [57, 0]]
+  const bolts: Point[] = [[-57, BOX.bolts], [57, BOX.bolts]]
   const pillars: Point[] = [-41, 41].flatMap((x) => [-31, 31].map((y): Point => [x, y]))
   wall('boite', name, 2, [0, T], outline(-hx, hx, -hy, hy, { low: [tab(-15, 15, -T)], high: [tab(-15, 15, -T)], left: grips.map(([a, b]) => tab(a, b, -T)), right: grips.map(([a, b]) => tab(a, b, -T)) }), [...bolts.map((p) => circle(...p, 2.75)), ...pillars.map((p) => circle(...p, 1.7))])
   for (const k of [-1, 1]) wall('boite', name, 0, k < 0 ? [-hx, T - hx] : [hx - T, hx], outline(T, BOX.deep - T, -hy, hy, { left: grips.map(([a, b]) => tab(a, b, T)), high: [tab(20, 35, -T)], low: [tab(7, 14, -T)], right: [nutSlot(-30), nutSlot(30)] }))

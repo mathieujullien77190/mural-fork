@@ -7,7 +7,7 @@ import { cutRange, LIFTED, START_CUT } from './calc/fence.ts'
 import { traits } from './calc/templates.ts'
 import { LEVEL, type Heights } from './calc/levels.ts'
 import { SLED, SLED_CLEAR } from './calc/sled.ts'
-import { bladeUp, cheekAt, poseAt, type Job } from './calc/work.ts'
+import { bladeUp, poseAt, type Job } from './calc/work.ts'
 import { createWork, type Work } from './work.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
@@ -68,7 +68,7 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
     else if (w || (state.cut < SLED_CLEAR && !parts.has('guide'))) off.add('traineau')
     machine.hide(off, units)
     machine.raise(w ? bladeUp(w.job) : SAW.blade.up)
-    machine.push(w?.job.kind === 'traineau' ? poseAt(w.job, w.cut, w.time).lead + w.job.long : SLED.rest, w?.job.kind === 'traineau' ? cheekAt(w.job) : undefined)
+    machine.push(w?.job.kind === 'traineau' ? poseAt(w.job, w.cut, w.time).lead + w.job.long : SLED.rest)
     work.show(plan, w, state.heights.pieds + state.heights.scie)
     machine.slide(state.cut)
     machine.level(state.heights)

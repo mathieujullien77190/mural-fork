@@ -5,12 +5,12 @@ import * as THREE from 'three'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
-const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
+const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, SHORT, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
-const { advice, bladeUp, bottomOf, cheekAt, duration, JOBS, MOST, mostCut, poseAt, sledStart } = await import('../src/calc/work.ts')
-const { CHEEK, JOINER, SAWN, LEFT_SCREW, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
+const { advice, bladeUp, bottomOf, duration, JOBS, MOST, mostCut, poseAt, sledStart } = await import('../src/calc/work.ts')
+const { JOINER, SAWN, LEFT_SCREW, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
 const { AREA, PROFILE, SECTION } = await import('../src/calc/rail.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, LIFTED, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
@@ -98,6 +98,20 @@ for (const s of cases) {
   // deux poutres ne se touchent jamais bout contre côté
   const beams = l.pieces.filter((p) => p.part === 'poutres')
   for (const a of beams) for (const b of beams) if (a !== b && near(a.from[2], b.to[2], 1.5) && overlap({ from: [a.from[0], a.from[1], 0], to: [a.to[0], a.to[1], 1] }, { from: [b.from[0], b.from[1], 0], to: [b.to[0], b.to[1], 1] })) say('écarts', `${a.mark} touche ${b.mark} (${at})`)
+  for (const a of beams) for (const b of beams) if (a !== b && near(a.from[0], b.to[0], 1.5) && overlap({ from: [0, a.from[1], a.from[2]], to: [1, a.to[1], a.to[2]] }, { from: [0, b.from[1], b.from[2]], to: [1, b.to[1], b.to[2]] })) say('écarts', `${a.mark} touche ${b.mark} (${at})`)
+  // les autres bouts : à fleur des poteaux ; un bout en retrait l'est parce qu'une autre poutre est juste là
+  for (const { beam, post, alongX } of l.crossings) {
+    const k = alongX ? 0 : 2
+    for (const [end, dir] of [['from', -1], ['to', 1]]) {
+      const back = (post[end][k] - beam[end][k]) * dir
+      if (near(back, 0) || back < -20) continue
+      const longer = { from: [...beam.from], to: [...beam.to] }
+      longer[end][k] = post[end][k] + dir
+      const blocked = beams.some((q) => q !== beam && overlap(longer, q))
+      if (back > 20) continue
+      if (back !== SHORT || !blocked) say('écarts', `${beam.mark} : ${back} mm en retrait de ${post.mark} (${at})`)
+    }
+  }
   // guide, de la plus petite coupe à la plus grande : il ne touche que ses rails
   const { min, max } = cutRange(l)
   if (max - min < 200) say('guide', `course de ${max - min} mm (${at})`)
@@ -176,7 +190,7 @@ check('table de sortie : aucune traverse derrière les rainures de la scie', bag
 check('guide : ne touche que ses rails, sur toute sa course ; interrupteur libre', bag.guide ?? [])
 check('guide : s’enlève tout droit vers le haut, et plus rien ne dépasse du plateau', bag.enlever ?? [])
 check('traîneau : ne touche que son rail, sur toute sa course ; rail sous le plateau, interrupteur libre', bag.traîneau ?? [])
-check('poutres : un vide entre deux qui se croisent bout à bout', bag.écarts ?? [])
+check('poutres : à fleur des poteaux, sauf un vide là où un bout tombe contre une autre', bag.écarts ?? [])
 check('câbles : aucun ne touche une pièce, une vis ni un autre câble, à toutes les tailles', bag.câbles ?? [])
 check('repères : un par chevron', bag.repères ?? [])
 check('réglages : la visseuse passe tout droit par-dessous', bag.visseuse ?? [])
@@ -202,8 +216,9 @@ check('réglages : au moins 5 mm de course dans chaque sens', [travel, sawTravel
     if (all.length !== pairs.length || all.length !== 2 * l.crossings.length) wrong.push(`${all.length} poses pour ${pairs.length} tiges`)
     l.crossings.forEach(({ beam, post }, i) => {
       const own = pairs.filter((b) => b.through[0] === beam && b.through[1] === post)
-      for (const { jig, piece, where, edge } of [all[2 * i], all[2 * i + 1]]) {
+      for (const { jig, piece, where, edge, shim } of [all[2 * i], all[2 * i + 1]]) {
         const beamy = jig.on === 'poutre'
+        if (shim && shim !== PLY) wrong.push(`${piece.name} : cale de ${shim} mm`)
         if ((where === 'slide') !== jig.middle) wrong.push(`gabarit ${jig.name} mal choisi`)
         // vu de devant (modèle 1) ou du côté droit (modèle 2) : u vers la droite, y vers le haut, depuis le coin bas gauche de la pièce
         const seen = jig.model === 1 ? piece.from[0] : -piece.to[2]
@@ -214,7 +229,7 @@ check('réglages : au moins 5 mm de course dans chaque sens', [travel, sawTravel
         const [s, c] = HELD[jig.on][where]
         const last = where === 'last'
         // le coin entre fond et dos
-        const corner = beamy ? [last ? size : where === 'slide' ? edge : 0, last ? 0 : wide] : [last ? 0 : wide, last ? 0 : where === 'slide' ? edge + jig.length : size]
+        const corner = beamy ? [last ? size + shim : where === 'slide' ? edge : -shim, last ? 0 : wide] : [last ? 0 : wide, last ? 0 : where === 'slide' ? edge + jig.length : size]
         for (const [along, across] of jig.holes) {
           const [u, y] = [0, 1].map((k) => corner[k] + s[k] * along + c[k] * across)
           if (!own.some((b) => near(jig.model === 1 ? b.at[0] : -b.at[2], seen + u) && near(b.at[1], piece.from[1] + y))) wrong.push(`gabarit ${jig.name}, ${piece.name}, ${where}`)
@@ -393,18 +408,10 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
   const reach = Math.sqrt(SAW.blade.radius ** 2 - (SAW.blade.radius - MOST) ** 2)
   const inside = SLED.near - SLED.base - reach
   if (inside < 15) wrong.push(`lame à ${inside.toFixed(0)} mm du fond de la boîte`)
-  // boîte : le couteau diviseur passe dessous ; les joues, réglées au bois, gardent leurs molettes dans leurs fentes et touchent le couvercle
-  const roof = SLED.base + SLED.tall
-  if (MOST + 18 > roof - 5) wrong.push('le couteau diviseur touche le couvercle')
-  const cheek = sledParts(l).find((p) => p.label === CHEEK)
-  const slot = [0, 1].map((k) => Math[k ? 'max' : 'min'](...cheek.plate.holes[0].map((p) => p[1])) - cheek.from[1])
-  for (const j of JOBS.filter((q) => q.kind === 'traineau')) {
-    const low = cheekAt(j)
-    if (SLED.knob - low < slot[0] + 2.7 || SLED.knob - low > slot[1] - 2.7) wrong.push(`${j.id} : molette hors de la fente de la joue`)
-    if (low + SLED.cheek < roof) wrong.push(`${j.id} : jour entre la joue et le couvercle`)
-    if (SLED.base + j.thick > roof - 20) wrong.push(`${j.id} : bois trop épais pour la boîte`)
-    if (j.long > -SLED.back) wrong.push(`${j.id} : bois trop large pour le traîneau`)
-  }
+  // fendues par le couteau diviseur, la butée garde de quoi relier les deux moitiés ; il passe sous la boîte
+  if (SLED.base + SLED.tall + SLED.more - (MOST + 18) < 40) wrong.push('butée fendue presque jusqu’en haut')
+  if (MOST > SLED.base + SLED.tall - 20) wrong.push('la lame est trop près du dessus de la boîte')
+  for (const j of JOBS.filter((q) => q.kind === 'traineau')) if (j.long > -SLED.far) wrong.push(`${j.id} : bois trop large pour le traîneau`)
   // au départ, il ne bascule pas devant la scie
   if (Math.max(...JOBS.filter((j) => j.kind === 'traineau').map(sledStart)) + (SLED.far + SLED.near) / 2 > SAW.depth / 2) wrong.push('le traîneau bascule au départ')
   check(`coupes : ${JOBS.length} bois passent dans la lame, boîte et bascule vérifiées`, wrong)

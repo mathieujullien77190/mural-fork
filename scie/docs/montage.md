@@ -8,7 +8,7 @@ Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en 
 
 ## 2. Debout
 
-Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. Les poutres sont un peu plus courtes que le châssis : garde un vide de 2 ou 3 mm entre deux poutres qui se croisent bout contre côté. En bas, celles-ci **se posent sur** les poutres en profondeur. En haut, les deux poutres de niveau de la sortie se posent pareil sur les poutres de côté. Elles ne se vissent pas entre elles : seulement aux poteaux.
+Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. Chaque poutre arrive **à fleur** du poteau : passe la main, le bout ne doit pas dépasser. Deux s'arrêtent **3 mm avant** à l'arrière, exprès : **H3** et **H4**, contre H1. Un chevron un peu trop long ne pousse alors rien. En bas, celles-ci **se posent sur** les poutres en profondeur. En haut, les deux poutres de niveau de la sortie se posent pareil sur les poutres de côté. Elles ne se vissent pas entre elles : seulement aux poteaux.
 
 ## 3. D'équerre
 
