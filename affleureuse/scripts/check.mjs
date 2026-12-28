@@ -244,7 +244,7 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
   check(`${DOWELS.length} goujons : chacun traverse deux couches`, crossed.every((l) => l.length === 2))
   const thin = DOWELS.filter((d, i) => crossed[i].some((p) => Array.from({ length: 24 }, (_, k) => (k * Math.PI) / 12).some((a) => !solidAt(p, d.u + 7 * Math.cos(a), d.v + 7 * Math.sin(a)))))
   check('goujons : au moins 3 mm de bois autour', !thin.length, thin.map((d) => `${d.part} ${d.u}, ${d.v}`).join(' ; '))
-  const parts = PLATES.filter((p) => / \d$/.test(p.label) && !/^(Râtelier|Collier)/.test(p.label))
+  const parts = PLATES.filter((p) => / \d$/.test(p.label) && !/^(Râtelier|Collier|Plateau)/.test(p.label))
   const few = parts.filter((p) => crossed.filter((l) => l.includes(p)).length < 2)
   check(`${parts.length} morceaux : au moins deux goujons chacun`, parts.length > 30 && !few.length, few.map((p) => p.label).join(', '))
   // deux morceaux voisins d'une couche sont pontés par un même morceau de l'autre, goujonné des deux côtés du joint
@@ -254,6 +254,28 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
     if (a.from !== b.from || a.plane !== b.plane || a.label.replace(/ \d$/, '') !== b.label.replace(/ \d$/, '') || !touches(a, b)) return
     if (!parts.some((c) => linked(a, c) && linked(b, c))) open.push(`${a.label} | ${b.label}`)
   }))
+  // plateau, sans goujon : sous chaque joint, un même morceau de l'autre couche dépasse des deux côtés
+  const LAP = 40
+  const tops = PLATES.filter((p) => p.part === 'table')
+  const rect = (p) => [0, 1].map((k) => [Math.min(...p.outline.map((q) => q[k])), Math.max(...p.outline.map((q) => q[k]))])
+  const holds = (p, q) => rect(p).every(([a, b], k) => q[k] >= a && q[k] <= b)
+  let seams = 0
+  tops.forEach((a, i) => tops.slice(i + 1).forEach((b) => {
+    if (a.from !== b.from) return
+    const [ra, rb] = [rect(a), rect(b)]
+    for (const k of [0, 1]) {
+      const at = [ra[k][1], ra[k][0]].find((v, n) => near(v, rb[k][n]))
+      const [low, high] = [Math.max(ra[1 - k][0], rb[1 - k][0]), Math.min(ra[1 - k][1], rb[1 - k][1])]
+      if (at === undefined || high - low < 1) continue
+      seams++
+      for (let n = 1; n < 20; n++) {
+        const w = low + ((high - low) * n) / 20
+        const pts = [-LAP, LAP].map((d) => (k ? [w, at + d] : [at + d, w]))
+        if (!tops.some((c) => c.from !== a.from && pts.every((q) => holds(c, q)))) return void open.push(`${a.label} | ${b.label}`)
+      }
+    }
+  }))
+  check(`plateau : ${tops.length} morceaux sans goujon`, tops.length === 9 && seams >= 9 && !DOWELS.some((d) => d.part === 'table'), `${tops.length}, ${seams} joints`)
   check('joints : décalés, chacun ponté par l’autre couche', !open.length, open.join(', '))
 }
 check('achats : autant de goujons que sur le modèle', read('../docs/achats.md').includes(`${DOWELS.length} goujons`))

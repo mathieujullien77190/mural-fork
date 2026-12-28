@@ -18,7 +18,7 @@ export interface Unit {
   label: string
 }
 export const PARTS: Part[] = [
-  { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches de 10 mm, collées et goujonnées. Dessus, une plaque de 39 × 31 cm d’un seul morceau au milieu, et des bouts autour. Celle du dessus laisse un rebord où se pose l’anneau.' },
+  { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches de 10 mm collées, sans goujon. Dessus, une plaque de 39 × 31 cm d’un seul morceau autour de la fraise, et quatre bouts. Celle du dessus laisse un rebord où se pose l’anneau.' },
   { id: 'anneau', label: 'Anneau', group: 'Table', info: 'Se retire pour changer de fraise : trois vis. Refais-en avec un trou plus petit, juste plus grand que ta fraise : le bois est mieux tenu.' },
   { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en deux couches de 10 mm, en morceaux aux joints décalés. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },

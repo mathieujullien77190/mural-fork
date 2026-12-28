@@ -4,19 +4,22 @@
 
 ## 1. Les grandes planches
 
-Plateau, dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode pour toutes.
+Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode pour toutes. Le plateau, sans goujon, est à l'étape suivante.
 
 1. Coupe les goujons à 20 mm dans le tourillon de 8 mm. Un peu court vaut mieux qu'un peu long.
 2. Pose les morceaux d'une couche à plat, sur un film plastique, bord contre bord. Le nom de chaque pièce est sur le plan.
 3. À blanc, pose l'autre couche dessus et enfonce **tous les goujons** : ils mettent les morceaux en face. Rien ne doit forcer ni flotter.
 4. Démonte, encolle toute la surface, les bords des joints et les goujons, puis remonte. Serre à plat, avec des poids ou des serre-joints entre deux planches bien droites, jusqu'au lendemain.
-5. Ponce les goujons au ras. Pour le dessus du plateau et le devant de la butée, ponce aussi les joints : **une marche accroche la pièce de bois**. Contrôle avec une règle.
+5. Ponce les goujons au ras. Sur le devant de la butée, ponce aussi les joints : **une marche accroche la pièce de bois**. Contrôle avec une règle.
 
 ## 2. Le plateau
 
-1. Vérifie que les deux couches sont **trou sur trou** : celui du dessus est plus grand, il laisse un rebord de 9,5 mm pour l'anneau.
-2. Pose l'anneau. Il est dessiné sans jeu : le trait du laser en laisse un peu, sinon ponce son bord. Il doit être **exactement au ras** : ponce son dessous s'il dépasse, cale-le avec du ruban s'il est trop bas. Une marche accroche la pièce de bois.
-3. Mets trois écrous M3 sous le rebord et visse l'anneau avec trois vis fraisées, têtes noyées.
+1. Pose les 5 morceaux du dessus **face visible en bas**, sur une surface bien plate couverte d'un film plastique, serrés bord contre bord.
+2. Encolle toute la surface et les joints, puis pose les 4 morceaux du dessous. Aligne les **bords extérieurs**. Sans goujon, la colle fait glisser les pièces : bloque-les avec des tasseaux tout autour, puis charge avec des poids jusqu'au lendemain.
+3. Retourne et ponce les joints au ras : **une marche accroche la pièce de bois**. Contrôle avec une règle.
+4. Vérifie que les deux couches sont **trou sur trou** : celui du dessus est plus grand, il laisse un rebord de 9,5 mm pour l'anneau.
+5. Pose l'anneau. Il est dessiné sans jeu : le trait du laser en laisse un peu, sinon ponce son bord. Il doit être **exactement au ras** : ponce son dessous s'il dépasse, cale-le avec du ruban s'il est trop bas. Une marche accroche la pièce de bois.
+6. Mets trois écrous M3 sous le rebord et visse l'anneau avec trois vis fraisées, têtes noyées.
 
 ## 3. Le module de la hauteur
 

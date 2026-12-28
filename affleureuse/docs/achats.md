@@ -127,7 +127,7 @@ Il faut : **M3 × 20 (22)**, **M3 × 30 (24)**, **M3 × 40 (4)**, 53 écrous et 
 Pas chiffré :
 
 - **Contreplaqué de bouleau** de 10 mm, en planches de 400 × 320 mm : le nombre est dans la page **Découpe**. Garde les plus plates pour le dessus du plateau et le devant de la butée.
-- Colle à bois, et **4 mètres de tourillon de 8 mm** : 147 goujons de 20 mm, et 2 de 40 mm pour le collier.
+- Colle à bois, et **3 mètres de tourillon de 8 mm** : 101 goujons de 20 mm, et 2 de 40 mm pour le collier.
 - Vis M4 × 20 (6) avec écrous, pour les paliers.
 - Boulons à collet carré M5 × 40 (2) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
 - Molettes : 2 en M5, 2 en M6. Un écrou frein M6.

@@ -110,7 +110,7 @@ const clip = (p: Plate, [axis, at]: Cut, side: 1 | -1): Plate => {
 export interface Dowel { part: string; group: Moving; plane: Plane; from: number; u: number; v: number }
 export const DOWEL = { radius: 4, length: D } as const
 export const DOWELS: Dowel[] = []
-/** Grande planche : deux couches collées et goujonnées, chacune en morceaux qui passent sur la machine, joints décalés d'une couche à l'autre. */
+/** Grande planche : deux couches collées, goujonnées sauf le plateau, chacune en morceaux qui passent sur la machine, joints décalés d'une couche à l'autre. */
 const doubled = (base: Pick<Plate, 'label' | 'part' | 'group' | 'plane'>, dowels: Point[], layers: (Pick<Plate, 'from' | 'outline' | 'round' | 'slots'> & { name: string; cuts: Cut[] })[]): Plate[] => {
   const from = Math.min(...layers.map((l) => l.from))
   DOWELS.push(...dowels.map(([u, v]) => ({ part: base.part, group: base.group, plane: base.plane, from, u, v })))
@@ -150,18 +150,13 @@ export const COLLAR_DOWELS: Point[] = [[-70, -38], [70, -38]]
 /** Dehors : deux morceaux. Dedans : trois, dont le milieu couvre le joint. */
 const joints = (inner: number, middle = 0): Cut[] => (inner ? [['u', -92], ['u', 92]] : [['u', middle]])
 
-/** Dessus du plateau : une plaque d'un seul morceau au milieu, la plus grande que la machine coupe, et des bouts autour. */
-const CENTRE = { x: 195, back: -230, front: 80 } as const
+/** Dessus du plateau : la plus grande plaque que la machine coupe, centrée en largeur, du bord avant à `back` ; un bout de chaque côté, deux derrière. */
+const CENTRE = { x: 195, back: -110 } as const
 const fixed: Plate[] = [
-  ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, mirrored([
-    // bouts de côté, plaque du centre, bout de derrière, bout de devant
-    [260, -320], [215, -250], [260, -170], [215, -95], [260, -30], [215, -5], [215, 45], [260, 75], [260, 160],
-    [175, -205], [175, -95], [175, -40], [175, 55], [75, -205], [75, 55], [75, -45], [15, -95],
-    [175, -255], [75, -255], [100, -320], [175, 105], [75, 105], [100, 155],
-  ]), [
-    { name: 'dessus', from: -TABLE.top, outline: box(-W, back, W, front), round: [[0, 0, INSERT.seat]], slots: [], cuts: [['u', -CENTRE.x], ['u', CENTRE.x], ['v', 20, -W, -CENTRE.x], ['v', 20, CENTRE.x, W], ['v', CENTRE.back, -CENTRE.x, CENTRE.x], ['v', CENTRE.front, -CENTRE.x, CENTRE.x]] },
+  ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
+    { name: 'dessus', from: -TABLE.top, outline: box(-W, back, W, front), round: [[0, 0, INSERT.seat]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
     {
-      name: 'dessous', from: under, outline: box(-W, back, W, front), cuts: [['u', 56], ['v', -66]],
+      name: 'dessous', from: under, outline: box(-W, back, W, front), cuts: [['u', 56], ['v', -66, -W, 56], ['v', 20, 56, W]],
       round: [[0, 0, INSERT.through], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])],
       slots: [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
