@@ -10,7 +10,7 @@ const HALT = '\u0085'
 /** Position absolue, un seul axe : reçu deux fois, il ne fait pas deux fois le chemin. */
 export const JOG = /^\$J=G53 G21 G90 [XZ]-?\d+\.\d{3} F\d+$/
 /** Avance la butée jusqu'au contact, 25 mm au plus, et pose le zéro ; puis revient aux positions absolues. */
-export const TOUCH = /^G38\.3 G21 G91 X-(1?\d|2[0-4])\.\d{3} F100 P6\.000$/
+export const TOUCH = /^G38\.3 G21 G91 X-(1?\d|2[0-4])\.\d{3} F100 P63\.000$/
 const BACK = 'G90'
 /** La position actuelle de la butée devient 0 ; la carte s'en souvient, même éteinte. */
 const HERE = 'G10 L20 P1 X0\n'

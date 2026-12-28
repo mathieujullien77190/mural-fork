@@ -6,12 +6,13 @@ import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, phoneCord, phoneFeed, POWER, routerLoop, routerSpool, SOCKET } from './calc/cables.ts'
 import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
+import { BLOCKS } from './calc/moves.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CLIPS, COIL, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PHONE_HOLE, PLATES, POWER_TIES, POWER_TILT, SPOOL, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
+import { CLIPS, COIL, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, GUARD_LOW, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PHONE_HOLE, PLATES, POWER_TIES, POWER_TILT, SPOOL, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip, createTie } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
-import { storedZero, usedBlue, usedZero, type ZeroPiece } from './zero.ts'
+import { createPlate, SHOWN_AT, storedZero, usedBlue, usedZero, type ZeroPiece } from './zero.ts'
 
 export interface Part {
   id: string
@@ -42,7 +43,7 @@ export const PARTS: Part[] = [
   { id: 'butee', label: 'Butée', group: 'Butée', info: 'Face et semelle à l’équerre, quatre renforts. Elle glisse à 1 mm au-dessus de la table.' },
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
   { id: 'telephone', label: 'Support du téléphone', group: 'Butée', info: 'Ton Crosscall posé à plat sur le carter, dans un cadre de bois à sa taille exacte, collé contre la butée. Côté boutons, pas de bois, sauf aux deux coins : tu appuies sans gêne. Ouvert à droite pour la prise. Touche-le seulement fraise arrêtée : il est derrière elle.' },
-  { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Deux molettes la montent, ou la descendent jusqu’à la table, fraise rentrée : pour travailler, 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
+  { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Dessous, une plaque de métal collée et vissée sert au zéro : la fraise ne doit jamais la toucher en tournant. Deux molettes la montent, ou la descendent jusqu’à la table, fraise rentrée : pour travailler, 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
   { id: 'presseurs', label: 'Cales de côté', group: 'Butée', info: 'Deux petits blocs vers les bouts de la butée. Pose leur tablette juste sur la planche : elle ne se soulève pas, avant comme après la fraise. Sans appuyer : la planche doit glisser.' },
   { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur, et une molette pour le bloquer.' },
   { id: 'rails-butee', label: 'Rails et patins', group: 'Butée', info: 'Un rail MGN12 de 300 mm par côté, deux patins longs.' },
@@ -53,7 +54,7 @@ export const PARTS: Part[] = [
   { id: 'boite', label: 'Niche de la carte et du 230 V', group: 'Électronique', info: 'Rentrée dans le dos du caisson, fermée par un couvercle aux coins ronds, au ras, qui tient en force : tire-le par son trou. La carte d’un côté, le 230 V de l’autre, une cloison entre les deux. Les câbles passent derrière le module et entrent par-dessous.' },
   { id: 'arret', label: 'Arrêt d’urgence', group: 'Électronique', info: 'Devant, à droite, dans un logement : rien ne dépasse du plateau. Une tape sur le clapet rouge coupe tout : l’affleureuse et la carte. Après une coupure de courant, rien ne repart seul. La fraise tourne encore quelques secondes. Forme et place des vis estimées sur l’annonce.' },
   { id: 'multiprise', label: 'Multiprise et câbles 230 V', group: 'Électronique', info: 'Dans la niche : l’affleureuse, le chargeur de la carte et celui du téléphone s’y branchent. Un seul câble va au mur, celui de l’arrêt d’urgence. Que des fiches, aucun fil à nu.' },
-  { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : pince crocodile sur le coin plié de la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, la plaque est dans le bandeau, son fil enroulé sur quatre tourillons et sa pince sur l’un d’eux, couchée sur la plaque pour la retenir ; la pince bleue est sur une languette, sous la table, près de la fraise : attrape-la et pince l’axe. Le bouton « Zéro en place » les montre en service, plateau caché : plaque sur l’anneau, une pince sur son coin plié, l’autre sur la queue de la fraise.' },
+  { id: 'zero', label: 'Pinces et fils de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. La plaque de métal est sous le protecteur : baisse-le jusqu’à la table, elle est pile à zéro. Fil noir : broche G de la prise Probe ; il pend sous la table, sa pince couchée au bord d’un petit trou, derrière à gauche. Tire dessus, pince le bout de la vis de la plaque ; après, laisse-le redescendre. Fil bleu : pince crocodile, broche S, rangée sur une languette sous la table, près de la fraise. Le bouton « Zéro en place » montre le réglage, plateau caché.' },
   { id: 'enrouleur', label: 'Enrouleur de la rallonge', group: 'Électronique', info: 'Trois disques de contreplaqué collés sur la face arrière. Le câble du mur s’enroule autour, la joue le retient. Déroule-le entièrement avant de te servir de la table.' },
   { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Les petits U de 3 mm, tous pareils, tiennent les autres câbles contre les parois.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
@@ -179,7 +180,6 @@ export const createMachine = (take: TakeModule) => {
     put(group, 'cles', 'Clé plate', key, -CASE.side - 1, HANGERS.y, z)
   }
 
-  for (const [x, y] of PEGS.at) put(group, 'zero', 'Tourillon de 6 mm : le fil noir s’enroule autour', cyl(2, PEGS.radius, PEGS.length, M.birch, ROUND), x, y, CASE.front - PEGS.length / 2)
 
   // ---- téléphone, dans son cadre ; son écran montre l'application en simulation (`scene.ts`), noir ailleurs ----
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width, SCREEN.height), new THREE.MeshBasicMaterial({ color: 0x000000 }))
@@ -438,6 +438,8 @@ export const createMachine = (take: TakeModule) => {
     }
   }
   place(stored, storedZero(M))
+  // la plaque suit le protecteur
+  put(fence, 'protecteur', 'Plaque de zéro, collée et vissée dessous', createPlate(M), 0, GUARD_LOW).userData.guard = GUARD_LOW
   let zeroing = false
   let ridden = 0
 
@@ -493,6 +495,9 @@ export const createMachine = (take: TakeModule) => {
     if (v.head === 'cylindrique') {
       at(o, cyl(2, r * 1.83, 2 * r, M.bolt, 24), 0, 0, -r)
       at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
+    } else if (v.head === 'fraisée') {
+      // noyée dans la plaque de métal
+      at(o, new THREE.Mesh(new THREE.CylinderGeometry(r, 2 * r, 1.7, 28).rotateX(Math.PI / 2), M.bolt), 0, 0, 0.87)
     } else at(o, along(hexagon(10, 4)), 0, 0, -4).rotation.z = v.use === 'Blocage de la butée' ? Math.PI / 6 : 0 // plats contre les bords de la rainure
     if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
     const across = { M3: 5.5, M4: 7, M6: 10 }[v.size]
@@ -518,13 +523,16 @@ export const createMachine = (take: TakeModule) => {
   }
 
   /** Protecteur ou cales de côté, avec leurs boulons, `raise` plus haut que leur place de départ. */
-  const slide = (id: 'protecteur' | 'presseurs', raise: number) => {
+  const lower = (id: 'protecteur' | 'presseurs', raise: number) => {
     for (const o of fence.children) {
       if (o.userData.plate?.part === id) o.position.y = o.userData.plate.plane === 'xz' ? o.userData.plate.from + raise : raise
       const bolt = o.userData.bolt
-      if (bolt?.use === (id === 'protecteur' ? 'Protecteur' : 'Cales de côté')) o.position.y = bolt.at[1] + raise
+      if ((id === 'protecteur' ? ['Protecteur', 'Plaque de zéro'] : ['Cales de côté']).includes(bolt?.use)) o.position.y = bolt.at[1] + raise
+      if (id === 'protecteur' && o.userData.guard !== undefined) o.position.y = o.userData.guard + raise
     }
   }
+  /** Où l'utilisateur a mis le protecteur. */
+  let raised = 0
 
   /** Anneau : retiré quand la pince sort de la table. */
   const ring = new Set<THREE.Object3D>()
@@ -538,9 +546,9 @@ export const createMachine = (take: TakeModule) => {
     spindle.visible = !off.parts.has('fraise') && !off.units.has('fraise')
   }
 
-  /** En place seulement fraise au ras et butée assez loin : ailleurs, la plaque serait sur leur chemin. */
+  /** En place seulement fraise au ras, sous la plaque : protecteur baissé jusqu'à la table. */
   const showZero = (height: number, distance: number) => {
-    const on = zeroing && height <= 0 && distance >= 100
+    const on = zeroing && height <= 0 && Math.abs(distance - SHOWN_AT) < 0.5
     if (on && height !== ridden) {
       ridden = height
       for (const { object, y, wire } of riders) {
@@ -554,7 +562,12 @@ export const createMachine = (take: TakeModule) => {
     if (on === used.visible) return
     used.visible = on
     stored.visible = !on
+    lower('protecteur', on ? BLOCKS.protecteur.min : raised)
     refresh()
+  }
+  const slide = (id: 'protecteur' | 'presseurs', raise: number) => {
+    if (id === 'protecteur') raised = raise
+    lower(id, raise)
   }
   const zero = (on: boolean) => {
     zeroing = on

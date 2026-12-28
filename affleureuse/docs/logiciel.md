@@ -21,11 +21,12 @@ Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, 
 ## À chaque mise en route
 
 1. Lance la prise d'origine (`$H`) : la fraise rentre sous la table, puis la butée va au fond et se remet d'équerre.
-2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, coin plié en l'air**, le milieu au-dessus de la fraise. Mets la pince du fil **noir** sur le coin plié de la plaque, et celle du fil **bleu** sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
+2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**. Amène la butée à **33 mm** environ : la plaque du protecteur est alors au-dessus de la fraise. Baisse le protecteur **jusqu'à la table** et **laisse ses molettes desserrées**. Tire le fil **noir** de son trou et pince le bout de la vis de la plaque. Mets la pince du fil **bleu** sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant.
+   **Essaie le contact d'abord :** touche la fraise et la plaque avec une clé, l'application doit dire « touche la plaque de zéro ». Puis envoie :
    `G21 G91 G38.2 Z70 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
-   À lancer **juste après `$H`**, fraise tout en bas : de plus haut, la carte refuserait une si longue montée. La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
-   Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince.
-3. Retire la plaque et les deux pinces. La bleue retourne sur sa languette, sous la table ; la plaque dans le bandeau, son fil enroulé autour. **Regarde que rien ne reste sur la table** avant de rebrancher.
+   À lancer **juste après `$H`**, fraise tout en bas : de plus haut, la carte refuserait une si longue montée. La fraise monte, touche la plaque, et s'arrête. Molettes desserrées, le protecteur tient par son poids : si le contact ne marche pas, il se soulève au lieu de forcer. Arrête alors tout de suite.
+   Dans la vue 3D, le bouton **Zéro en place** montre le protecteur baissé et les deux pinces.
+3. Retire les deux pinces : la bleue sur sa languette, sous la table ; la noire, lâche-la, son fil redescend dans le trou. **Remonte le protecteur** et serre ses molettes. **Regarde que rien ne touche la fraise** avant de rebrancher.
 
 ## Zéro de la butée
 
@@ -37,9 +38,9 @@ Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, 
 
 Bouton **Fraise** en haut à droite, puis **Calibrer la butée**.
 
-- Une tige de 6 mm remplace la fraise : un **foret à métal de 6 mm**, bien droit, queue dans la pince. **Ne lance jamais l'affleureuse avec** : enlève-le avant de la rebrancher. La plaque de zéro, debout contre la butée, sert de cale : 3 mm de plaque + 3 mm de demi-tige = **6 mm** de l'axe.
-- La butée avance doucement, touche, s'arrête, et la carte retient 6 mm. Sans contact, elle s'arrête 3 mm plus loin et ne change rien.
-- La précision vient du foret et de la plaque : **mesure-les**. La plaque touche les arêtes du foret, tiens-la bien à plat contre la butée. Autres cotes : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais la page (`npm run app`).
+- Une tige de 6 mm remplace la fraise : un **foret à métal de 6 mm**, bien droit, queue dans la pince. **Ne lance jamais l'affleureuse avec** : enlève-le avant de la rebrancher. Le protecteur, baissé jusqu'à la table et serré, sert de cale : le bord avant de sa plaque est à 60 mm de la butée, plus 3 mm de demi-tige = **63 mm** de l'axe.
+- La butée avance doucement, touche, s'arrête, et la carte retient 63 mm. Sans contact, elle s'arrête 3 mm plus loin et ne change rien.
+- La précision vient du foret et du bord de la plaque : **mesure-les**, du devant de la butée au bord avant de la plaque, une fois pour toutes. Autres cotes : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais la page (`npm run app`).
 - Jamais essayé sur la vraie machine. Première fois : main sur l'arrêt d'urgence, il coupe aussi les moteurs.
 
 ### Vérifier, ou faire sans l'application

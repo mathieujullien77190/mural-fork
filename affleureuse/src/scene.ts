@@ -1,3 +1,4 @@
+import { SHOWN_AT } from './zero.ts'
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
@@ -225,10 +226,10 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     onPhone: (act: typeof onPhone) => {
       onPhone = act
     },
-    /** Plaque sur l'anneau et pince sur la fraise ; plateau et bandeau cachés, pour voir les deux. */
+    /** Protecteur baissé, plaque sur la table, et pince sur la fraise ; plateau et bandeau cachés, pour voir les deux. */
     showZero: (on: boolean) => {
       machine.zero(on)
-      pose(0, on ? 110 : REST.fence)
+      pose(0, on ? SHOWN_AT : REST.fence)
       if (on) look(new THREE.Vector3(-60, -30, 50), 330, new THREE.Vector3(-0.45, 0.3, 1))
     },
     showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),

@@ -106,12 +106,12 @@ const all = readdirSync(new URL('../src/app/', import.meta.url), { recursive: tr
 check('application : n’envoie que la question, le petit déplacement, les deux zéros de la butée et leurs arrêts', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,HERE,HOLD,`${command}\\n${BACK}\\n`,`${command}\\n`' && /if \(!TOUCH\.test\(command\)\) throw/.test(text) && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && [...all.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]).join() === 'FLUIDNC' && !/XMLHttpRequest/.test(all))
 check('application : seuls les déplacements d’un axe vers un point fixe passent', ['$H', '$X', 'M3', 'G0 X0', '$J=G91 X1 F100', '$J=G53 G21 G90 X1.000 Z2.000 F100', '$J=G53 G21 G90 X1.000 F100\nM3'].every((c) => !JOG.test(c)))
 {
-  const set = (o, unplugged = true, tested = true) => square({ ...on({ carriage: 12, fence: 15, ready: false }), ...o }, unplugged, tested)
-  check('butée à zéro : avance au plus de 3 mm après le contact attendu, et pose une plaque et une demi-tige', set({}).command === 'G38.3 G21 G91 X-12.000 F100 P6.000' && SQUARE.at === 6)
-  check('butée à zéro : refusée sans position, affleureuse branchée, contact pas vu, mal placée ou déjà en contact', [set({ known: false }), set({}, false), set({}, true, false), set({ mode: 'Jog' }), set({ carriage: 0 }), set({ carriage: 18 }), set({ fence: 40 }), set({ fence: 6 }), set({ probe: true })].every((r) => r.why && !r.command))
+  const set = (o, unplugged = true, tested = true) => square({ ...on({ carriage: 12, fence: 72, ready: false }), ...o }, unplugged, tested)
+  check('butée à zéro : avance au plus de 3 mm après le contact attendu, et pose la plaque et une demi-tige', set({}).command === 'G38.3 G21 G91 X-12.000 F100 P63.000' && SQUARE.at === 63)
+  check('butée à zéro : refusée sans position, affleureuse branchée, contact pas vu, mal placée ou déjà en contact', [set({ known: false }), set({}, false), set({}, true, false), set({ mode: 'Jog' }), set({ carriage: 0 }), set({ carriage: 18 }), set({ fence: 90 }), set({ fence: 60 }), set({ probe: true })].every((r) => r.why && !r.command))
   let fine = true
   for (let fence = SQUARE.near; fence <= SQUARE.far; fence += 0.37) fine &&= TOUCH.test(set({ fence }).command)
-  check('butée à zéro : un seul ordre possible, court', fine && ['G38.3 G21 G91 X-40.000 F100 P6.000', 'G38.3 G21 G91 X12.000 F100 P6.000', 'G38.3 G21 G91 Z-12.000 F100 P6.000'].every((c) => !TOUCH.test(c)))
+  check('butée à zéro : un seul ordre possible, court', fine && ['G38.3 G21 G91 X-40.000 F100 P63.000', 'G38.3 G21 G91 X12.000 F100 P63.000', 'G38.3 G21 G91 Z-12.000 F100 P63.000', 'G38.3 G21 G91 X-12.000 F100 P6.000'].every((c) => !TOUCH.test(c)))
 }
 check('application : adresses essayées', doors('192.168.1.20').join() === 'ws://192.168.1.20/?independent_session,ws://192.168.1.20:81/' && doors('10.0.2.2:8080').join() === 'ws://10.0.2.2:8080/?independent_session')
 {

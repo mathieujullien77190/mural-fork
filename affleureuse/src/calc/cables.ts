@@ -2,7 +2,7 @@ import { bundle, COILS, CONTACT, contactEnd, lengthOf, MOTOR_PLUG, motorEnd, PAI
 import type { Vec } from './bolts.ts'
 import { BOARD_AT, FENCE, LIFT, PHONE, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
 import { CHARGER, CUBE, PLUG, portOf } from './mains.ts'
-import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, PHONE_AT, PHONE_HOLE, SPOOL, ZERO } from './plates.ts'
+import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, PHONE_AT, PHONE_HOLE, SPOOL } from './plates.ts'
 
 export interface Cable {
   /** Même nom que dans `docs/cablage.md`. */
@@ -155,16 +155,15 @@ const fenceContact = (k: 1 | -1): Plain => {
     : [[x, y, z], [x, RUNS.left.contact, z - 20], [x, RUNS.left.contact, RUNS.back], ...drop('contact -1', RUNS.left.contact)]
   return fit({ from: `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: `fin de course ${k > 0 ? 'X' : 'Y'}`, r: 1.4, ends: [a, b] }, (r) => [...way, ...climb(`contact ${k}`, b, r)])
 }
-/** Dans l'angle de devant, à gauche : les deux fils du zéro montent contre le côté et se séparent ici. `zero.ts` les continue. */
-export const SPLIT: Vec = [RUNS.side, -122, RUNS.up]
+/** Contre le fond, à gauche de la niche : les deux fils du zéro se séparent ici, le bleu vers le devant, le noir vers le haut. `zero.ts` les continue. */
+export const SPLIT: Vec = [-150, RUNS.low, RUNS.back]
 export const PROBE_END: End = {
-  matters: PAIR, pins: [1, -1].map((k): Vec => [SPLIT[0] + k * 0.9, SPLIT[1], SPLIT[2]]), out: [0, -1, 0],
-  grip: [SPLIT[0], SPLIT[1] - 12, SPLIT[2]], plug: { at: [0, 0, 0], size: [0, 0, 0] },
+  matters: PAIR, pins: [1, -1].map((k): Vec => [SPLIT[0], SPLIT[1] + k * 0.9, SPLIT[2]]), out: [1, 0, 0],
+  grip: [SPLIT[0] + 12, SPLIT[1], SPLIT[2]], plug: { at: [0, 0, 0], size: [0, 0, 0] },
 }
 const probe = (): Plain => {
   const b = boardPair(SOCKETS.probe.x, SOCKETS.probe.signal, SOCKETS.probe.ground)
-  const { side, back, low, up } = RUNS
-  return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [[side, low, up], [side, low, back], ...drop('zéro', low), ...climb('zéro', b, 0.1)] }
+  return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [...drop('zéro', RUNS.low), ...climb('zéro', b, 0.1)] }
 }
 /** Fiche ronde coudée de l'alimentation, d'après l'annonce : axe ; `y` : hauteur de son câble, qui part vers l'arrière ; `down` : corps ; `length` : de l'axe au bout du manchon. */
 export const JACK = { x: -SOCKETS.power[0], z: BOARD_AT.z - 6.7, top: BOARD_AT.y - SOCKETS.power[1], y: BOARD_AT.y - SOCKETS.power[1] - 11, down: 11, length: 13, radius: 4.5 } as const

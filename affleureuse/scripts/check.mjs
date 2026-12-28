@@ -152,7 +152,7 @@ for (const o of goods) {
   units.set(o.userData.unit.key, u)
 }
 /** Éléments faits pour se toucher : sur le même rail, la même vis, le même corps. */
-const SAME = new Set(['zero|zero', 'cles|cles', 'telephone|telephone', 'moteur-hauteur|vis-hauteur', 'moteurs-butee|vis-butee', 'affleureuse|fraise', 'protecteur|protecteur'])
+const SAME = new Set(['zero|zero', 'cles|cles', 'telephone|telephone', 'moteur-hauteur|vis-hauteur', 'moteurs-butee|vis-butee', 'affleureuse|fraise', 'protecteur|protecteur', 'affleureuse|protecteur'])
 const crossed = new Set()
 for (const pose of POSES) {
   const list = [...units.values()].map((u) => {
@@ -165,6 +165,20 @@ for (const pose of POSES) {
     if (SAME.has(key) || (a.label.startsWith('Rail') !== b.label.startsWith('Rail') && a.id === b.id)) return
     if (a.list.some((p) => b.list.some((q) => p.intersectsBox(q)))) crossed.add(`${a.label} | ${b.label}, hauteur ${pose[0]}, butée ${pose[1]}`)
   }))
+}
+{
+  // boîtes trop grosses ici : la pince est bien plus fine que le corps. Mesuré sur ses vrais sommets
+  let gap = Infinity
+  const plate = [...units.values()].find((u) => u.label.startsWith('Plaque de zéro')).list[0]
+  for (const pose of POSES) {
+    const [s, s0] = [shift('butee', pose), shift('butee', [0, 40])]
+    const b = plate.clone().translate(new THREE.Vector3(...s).sub(v.set(...s0)))
+    for (const o of goods) if (o.userData.unit.label.startsWith('Affleureuse')) {
+      const pos = o.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++) gap = Math.min(gap, b.distanceToPoint(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).add(new THREE.Vector3(0, pose[0], 0))))
+    }
+  }
+  check('zéro : l’affleureuse passe à 5 mm au moins de la plaque, dans toute la course', gap >= 5 && gap < 1000, gap)
 }
 check('pièces du commerce : aucune n’en touche une autre', !crossed.size, [...crossed].slice(0, 10).join('\n      '))
 
@@ -192,7 +206,7 @@ for (const c of lines)
     }
   }
 // câble de l'affleureuse : suit le chariot, vérifié à chaque hauteur ; et loin de ceux de la carte
-const { CORD, HANGERS, PEGS, REEL, ZERO } = await import('../src/calc/plates.ts')
+const { CORD, GROUND, HANGERS, REEL, ZERO } = await import('../src/calc/plates.ts')
 for (const pose of POSES)
   for (const [n, [x, y, z]] of walk(routerCord(pose[0])).entries()) {
     const last = Math.hypot(...walk(routerCord(pose[0])).at(-1).map((c, k) => c - [x, y, z][k])) < 14
@@ -387,14 +401,6 @@ console.log(`      ${sizes.join(' ; ')}`)
   const hung = [...units.values()].filter((u) => u.id === 'cles').flatMap((u) => u.list)
   check('clés : pendues à gauche, sous le plateau, sans se toucher ni dépasser des bras de la butée', hung.length === 4 && hung.every((b) => b.max.x < 0 && b.min.x > -311 && b.max.y < -2 * PLY) && HANGERS.z[1] - HANGERS.z[0] > 2 * HANGERS.wrench.half + 5)
 }
-{
-  // entre la plaque et le dernier tour du fil, sans dépasser du bandeau
-  const off = PEGS.at.map(([x, y]) => [x - ZERO.at[0], y - ZERO.at[1]])
-  const turn = ZERO.at[0] - ZERO.exit[0] - 4
-  // au contact d'un bord, assez loin de son milieu ; deux bloquent la rotation dans un sens, deux dans l'autre
-  const way = ([u, v]) => (Math.abs(u) > Math.abs(v) ? -Math.sign(u * v) : Math.sign(u * v))
-  check('zéro : quatre tourillons au contact de la plaque, qui la bloquent, et le fil autour', off.length === 4 && off.every(([u, v]) => near(Math.max(Math.abs(u), Math.abs(v)) - PEGS.radius, ZERO.size / 2) && Math.min(Math.abs(u), Math.abs(v)) > 10 && Math.hypot(u, v) + PEGS.radius < turn - 2) && off.filter((p) => way(p) > 0).length === 2)
-}
 // ---- serflex : leur boîte contient les câbles qu'ils serrent, donc mesurés sur leurs vrais triangles ----
 {
   const { STORED, wholeWire } = await import('../src/zero.ts')
@@ -479,29 +485,26 @@ console.log(`      ${sizes.join(' ; ')}`)
   check('trou des câbles 230 V : au plus juste, mais la fiche de la multiprise y passe', [x1 - x0, z1 - z0].every((w) => w >= 2 * JOIN.radius + 3 && w <= 2 * JOIN.radius + 6))
   check('crochets : chaque long câble est tenu', !free.length, free.map((w) => w.label).join(', '))
 }
-// ---- plaque et pince de zéro, rangées : la pince mord un tourillon, couchée sur la plaque ----
+// ---- zéro : le fil noir pend sous la table, sa pince couchée au bord du trou ----
 {
-  const { STORED, storedZero, wholeWire } = await import('../src/zero.ts')
-  const { material } = await import('#lib/three')
-  const m = material('#888888')
-  const box = (name) => { const p = storedZero({ steel: m, brushed: m, black: m }).find((o) => o.label.startsWith(name)); p.object.position.set(...p.at); p.object.updateMatrixWorld(true); return new THREE.Box3().setFromObject(p.object) }
-  const [plate, clip] = [box('Plaque'), box('Pince crocodile : fil noir')]
-  const [px, py] = PEGS.at[0]
-  const face = ZERO.z + ZERO.thick
-  check('zéro : rangé, le fil noir ne traverse aucun tourillon', walk(wholeWire(1, STORED.black, 5)).every(([x, y, z]) => z < ZERO.z || PEGS.at.every(([u, w]) => Math.hypot(x - u, y - w) > PEGS.radius + 0.6)))
-  check('zéro : rangée, la pince tient un tourillon et retient la plaque, sans dépasser du bandeau', clip.containsPoint(v.set(px, py, ZERO.z + 6)) && clip.min.z > face && clip.min.z < face + 0.5 && clip.min.y < plate.max.y - 15 && clip.max.z < CASE.front + 0.1 && PEGS.at.every(([x, y], i) => i === 0 || x + 3 < clip.min.x || x - 3 > clip.max.x || y + 3 < clip.min.y || y - 3 > clip.max.y), `${clip.min.toArray()} ; ${clip.max.toArray()}`)
+  const { STORED } = await import('../src/zero.ts')
+  const behind = Math.min(...PLATES.filter((p) => p.group === 'butee').map((p) => boxes.get(p).min.z)) - FENCE.home
+  check('zéro : le trou du fil noir est derrière la butée, même reculée à fond, et la pince n’y passe pas', GROUND[1] + 8 < behind && GROUND[2] < 2, `${GROUND[1]} pour ${behind}`)
+  check('zéro : le fil noir pend sans toucher l’établi', Math.min(...STORED.black.map((p) => p[1])) > BENCH + 40)
 }
 
 // ---- plaque et pince de zéro, en place ----
 {
+  const { SHOWN_AT } = await import('../src/zero.ts')
   machine.zero(true)
-  machine.move(0, 110)
+  machine.move(0, SHOWN_AT)
   machine.group.updateMatrixWorld(true)
   const of = (name) => new THREE.Box3().setFromObject(machine.used.children.find((o) => o.userData.unit?.label.startsWith(name) || o.children[0]?.userData.unit?.label.startsWith(name)))
-  const [plate, clip, ground] = [of('Plaque'), of('Pince crocodile : fil bleu'), of('Pince crocodile : fil noir')]
-  check('zéro : la plaque touche la pointe de la fraise, la pince tient sa queue', near(plate.min.y, 0, 0.1) && clip.max.y < -20 && clip.min.y > -STICK && clip.containsPoint(v.set(0, (clip.min.y + clip.max.y) / 2, 0)), `${plate.min.y} ; ${clip.min.y} à ${clip.max.y}`)
-  check('zéro : l’autre pince tient le coin plié de la plaque, au-dessus de la table', ground.min.y > 4 && ground.min.x < -17 && ground.max.x > -16 && ground.min.z < 16)
-  check('zéro : la plaque couvre le trou de l’anneau, et entre debout sous le protecteur remonté', GAUGE.size / 2 > INSERT.hole + 5 && GAUGE.size < GUARD_LOW + BLOCKS.protecteur.max)
+  const plate = new THREE.Box3().setFromObject(machine.group.children[1].children.find((o) => o.userData.guard !== undefined))
+  const [clip, ground] = [ of('Pince crocodile : fil bleu'), of('Pince crocodile : fil noir')]
+  check('zéro : la plaque touche la pointe de la fraise, la pince tient sa queue', near(plate.min.y, 0, 0.01) && plate.min.z < -INSERT.hole && plate.max.z > INSERT.hole && clip.max.y < -20 && clip.min.y > -STICK && clip.containsPoint(v.set(0, (clip.min.y + clip.max.y) / 2, 0)), `${plate.min.y} ; ${clip.min.y} à ${clip.max.y}`)
+  check('zéro : l’autre pince tient le bout de la vis de la plaque', ground.containsPoint(v.set(-ZERO.screw, 20, ZERO.deep - SHOWN_AT)) && ground.min.y > PLY + GAUGE.plate + 2.9, `${ground.min.toArray()} ; ${ground.max.toArray()}`)
+  check('zéro : la plaque dépasse de la tablette, juste de quoi toucher la tige la première', near(GAUGE.edge, 60) && near(plate.max.z + SHOWN_AT, GAUGE.edge, 0.01))
   const inside = new Set()
   machine.used.traverse((o) => {
     if (!o.isMesh) return
@@ -509,13 +512,14 @@ console.log(`      ${sizes.join(' ; ')}`)
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)
       for (const p of PLATES) {
-        const s = shift(p.group, [0, 110])
+        const s = shift(p.group, [0, SHOWN_AT])
+        if (p.part === 'protecteur') s[1] += BLOCKS.protecteur.min
         if (inPlate(p, v.x - s[0], v.y - s[1], v.z - s[2])) inside.add(`${o.userData.unit.label} dans ${p.label} en ${v.toArray().map(Math.round)}`)
       }
     }
   })
   check('zéro : en place, rien ne traverse le bois', !inside.size, [...inside].slice(0, 8).join('\n      '))
-  machine.move(20, 110)
+  machine.move(10, SHOWN_AT)
   check('zéro : se range dès que la fraise bouge', !machine.used.visible)
   machine.zero(false)
 }
@@ -724,6 +728,7 @@ check('achats : aucun produit en double', new Set(asins).size === asins.length)
 for (const { name, count } of boltCounts()) check(`achats : vis ${name}, ${count}`, docs.achats.includes(`${name.replace(/ (cylindrique|six pans)/, '')} (${count})`), `« ${name.replace(/ (cylindrique|six pans)/, '')} (${count}) » absent`)
 check('textes : sécurité et mesures à prendre', docs.montage.includes('Débranche') && docs.logiciel.includes('fraise arrêtée') && docs.achats.includes('Mesure'))
 check('textes : les dangers restent en rouge', [['logiciel', 'Ne règle que fraise arrêtée'], ['logiciel', 'Elle ne sait pas si la fraise tourne'], ['logiciel', 'n\'est un arrêt d\'urgence']].every(([n, t]) => read(`../docs/${n}.md`).split('\n').some((l) => l.startsWith('> ') && l.includes(t))))
+check('textes : la fraise ne tourne jamais contre la plaque', docs.montage.includes('ne doit jamais toucher la plaque en tournant'))
 check('textes : fraises de 25 mm au plus', docs.logiciel.includes(`${ROUTER.maxBit} mm`))
 check('textes : arrêt d’urgence, multiprise et pieds achetés et branchés', ['Arrêt d’urgence', 'Multiprise', 'Pieds réglables'].every((n) => rows.some((r) => r[0].startsWith(n))) && /mur.*arrêt d’urgence.*multiprise/i.test(docs.cablage))
 check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22'].every((p) => docs.cablage.includes(p)))

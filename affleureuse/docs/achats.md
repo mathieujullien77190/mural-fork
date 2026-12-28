@@ -91,7 +91,7 @@ Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-je
 <details>
 <summary class="buy"><b>12. Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 58 écrous et 108 rondelles M3. La boîte a 30 vis de 20, 30 vis de 30, 300 écrous et 300 rondelles : **le compte y est**, mais sans vis de 20 en trop. N'en perds pas.
+Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 60 écrous et 110 rondelles M3. La boîte a 30 vis de 20, 30 vis de 30, 300 écrous et 300 rondelles : **le compte y est**, mais sans vis de 20 en trop. N'en perds pas.
 
 </details>
 
@@ -123,16 +123,16 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 58 écrous et 108 rondelles M3. 
 <details>
 <summary class="buy"><b>16. Pinces crocodile (2)</b><span><a href="https://www.amazon.fr/dp/B0GYLV367N">Cobee, 35 mm, lot de 40</a></span><span>6,78 €<small>utilisé : 0,34 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur le coin plié de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
+**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur une vis de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
 
 </details>
 
 <details>
 <summary class="buy"><b>17. Plaque de zéro (1)</b><span><a href="https://www.amazon.fr/dp/B0GWM3NLBS">Lalago, alu de 3 mm, 150 × 150, lot de 2</a></span><span>11,99 €<small>utilisé : 6,00 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** la fraise la touche pour trouver son zéro. Coupe un carré de **50 × 50 mm** dedans, à la scie à métaux, lime les bords, et plie un coin de 11 mm : la pince se met dessus (page **Montage**). Plus grand, il ne passerait pas debout sous le protecteur. Pas de bavure dessous : elle fausserait la hauteur.
+**Pourquoi :** la fraise la touche pour trouver son zéro. Coupe un rectangle de **100 × 55 mm** dedans, à la scie à métaux, et lime les bords. Il se colle et se visse **sous le protecteur** (page **Montage**), sans rien plier. Pas de bavure : elle fausserait la hauteur.
 
-**À vérifier :** enlève le film des **deux côtés**. Au multimètre, le courant doit passer d'une face à l'autre. Mesure l'épaisseur : si ce n'est pas 3,0 mm, c'est la vraie valeur qu'il faut dans l'application.
+**À vérifier :** enlève le film des **deux côtés**. Au multimètre, le courant doit passer d'une face à l'autre. Son épaisseur ne compte pas : c'est le dessous qui touche la fraise.
 
 **Tu as déjà un bout de métal plat de 3 mm, nu ?** Acier, inox ou alu, tout va, et tu n'achètes rien.
 
@@ -274,5 +274,12 @@ La tête coulisse dans une rainure du bois et ne peut pas y tourner : tu serres 
 <summary class="buy"><b>34. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Un peu, sur les vis T8.
+
+</details>
+
+<details>
+<summary class="buy"><b>35. Vis M3 × 25 fraisée (2)</b><span>Tête conique, inox ou acier</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** elles tiennent la plaque de zéro sous le protecteur, en plus de la colle. Tête noyée dans la plaque ; leur bout dépasse de l'écrou, et la pince noire le mord. Pas de tête ronde : elle toucherait la planche. Écrous et rondelles : ceux de la boîte n° 12.
 
 </details>

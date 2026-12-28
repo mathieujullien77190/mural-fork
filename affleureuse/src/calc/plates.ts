@@ -201,9 +201,9 @@ export const LOCK: Point = [-62, -145]
 /** Rainure d'une tête M6 à six pans, 10 mm sur plats et 11,6 sur angles : demi-largeur, et ce qu'il faut au-delà de l'axe au bout. Elle y coulisse sans tourner, à la demande de l'utilisateur. */
 export const GROOVE = { half: 5.15, end: 6.5 } as const
 export const GUARD: Point = [56, 50]
-/** Dessous de la tablette du protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter, ou descendre jusqu'à la table, à la demande de l'utilisateur. */
+/** Dessous de la plaque de métal collée sous le protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter, ou descendre jusqu'à la table, à la demande de l'utilisateur. */
 export const GUARD_LOW = 20
-/** Tablette du protecteur : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
+/** Tablette du protecteur, plaque comprise, qui en dépasse de 0,5 mm : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
 export const [GUARD_HALF, GUARD_DEEP] = [80, 60]
 /** Vis de la cale de droite (x, hauteur), une seule, à sa demande ; la même à gauche. La cale descend jusqu'à la table, à sa demande. */
 export const PRESSER: Point = [260, 50]
@@ -221,8 +221,10 @@ export const PHONE_HOLE = { x: 114, z: -288, radius: 11, sink: { radius: 14.7, d
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
-/** Plaque de zéro, dans un logement rond devant, à gauche, creusé dans la couche de dehors du bandeau : son fil noir s'y enroule autour d'elle. `exit` : trou du fil. Coin plié en haut à droite. */
-export const ZERO = { at: [-125, -74], pocket: 43, size: GAUGE.size, thick: GAUGE.plate, exit: [-166, -74, 1.8], z: CASE.front - T } as const
+/** Plaque de zéro, sous le protecteur : ses deux vis à tête fraisée (x de chaque côté, z). Leur bout dépasse des écrous : la pince noire mord celui de gauche. */
+export const ZERO = { screw: 36, deep: 48 } as const
+/** Trou du plateau pour le fil noir (x, z, rayon), derrière la butée même reculée à fond, à la demande de l'utilisateur : le fil pend sous la table, on le tire pour le pincer sur la plaque, puis il redescend tout seul. La pince, elle, ne passe pas. */
+export const GROUND = [-150, -288, 1.6] as const
 /**
  * Les deux clés de la pince, pendues dehors, sur le côté gauche, vers l'avant, à sa demande, sur deux tourillons de 6 mm. Milieux (z), hauteur, rayon ; `out` : ce qui dépasse du côté, moins que les bras de la butée.
  * `wrench` : lu sur sa photo avec une règle ; du trou au bout, du trou au haut, demi-largeur de la tête, épaisseur estimée.
@@ -260,19 +262,15 @@ const CORNER = 15
 const TOP: Point[] = ([[W, front], [-W, front], [-W, back], [W, back]] as Point[]).flatMap(([x, z], i) =>
   arc(CORNER, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2, 12).map(([u, v]): Point => [x - Math.sign(x) * CORNER + u, z - Math.sign(z) * CORNER + v]),
 )
-/** Quatre tourillons de 6 mm au contact de la plaque de zéro, par deux autour de deux coins opposés, à sa demande : elle ne peut ni glisser ni tourner, et le fil noir s'enroule dessus. Collés dans la couche de dedans, au ras du bandeau. */
-export const PEGS = { radius: 3, length: D, at: [[-14, 28], [-28, 14], [14, -28], [28, -14]].map(([u, v]): Point => [ZERO.at[0] + u, ZERO.at[1] + v]) }
-/** Logement de la plaque de zéro et de son fil. */
-const platePocket: Point[] = arc(ZERO.pocket, 0, 2 * Math.PI, 90).slice(0, -1).map(([u, v]): Point => [ZERO.at[0] + u, ZERO.at[1] + v])
 /** Tenons des cales des pieds, et leurs mortaises dans la couche de dedans. */
 const footTab = (mid: number): Tab => [mid - FEET.tenon / 2, mid + FEET.tenon / 2, T]
 const footSlot = (mid: number) => box(mid - FEET.tenon / 2, floor + FEET.up, mid + FEET.tenon / 2, floor + FEET.up + 2 * T)
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
-    { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
+    { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius], [...GROUND]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
     {
       name: 'dessous', from: under, outline: TOP, cuts: [['u', 56], ['v', -66, -W, 56], ['v', 20, 56, W]],
-      round: [[0, 0, INSERT.through], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under]],
+      round: [[0, 0, INSERT.through], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under], [...GROUND]],
       slots: [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
         ...[-345, CASE.front - T].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
@@ -289,8 +287,8 @@ const fixed: Plate[] = [
     round: [], slots: [opening(k ? NICHE.lip : 0), ...(k ? [...DOS_TABS.map(([x, y]) => box(x, y, x + T, y + T)), footSlot(FEET.x), footSlot(-FEET.x)] : [])],
   }))),
   ...doubled({ label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy' }, [...mirrored([[250, -40], [72, -45], [72, -105], [20, -45], [20, -105]]), [150, -40], [150, -105], [-250, -105], [250, -66]], [0, T].map((k) => ({
-    name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }), // la plaque de zéro : creusée dehors, son fil arrive par derrière
-    round: k ? [[...ZERO.exit], ...PEGS.at.map(([x, y]): [number, number, number] => [x, y, PEGS.radius])] : [], slots: k ? [] : [platePocket], cuts: k ? [['u', -82], ['u', 82]] : joints(k), // joints de dedans à côté des tourillons du fil
+    name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }),
+    round: [], slots: [], cuts: k ? [['u', -82], ['u', 82]] : joints(k),
   }))),
   ...doubled({ label: 'Traverse du bas', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[212, -330], [150, -330], [72, -330], [20, -330]]), [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, floor, INNER, -310, { left: [[-340, -320, D]], right: [[-340, -320, D]] }), round: [], slots: k ? [footSlot(FEET.x), footSlot(-FEET.x)] : [], cuts: joints(k),
@@ -418,9 +416,9 @@ const holder = (): Point[] => soften([
 ], [[-TRAY_X, TRAY_BACK, 8]])
 const holderCorner = (): Point[] => soften([[KEYS, TRAY_BACK], [TRAY_X, TRAY_BACK], [TRAY_X, PLUG_BACK], [HOLD.x, PLUG_BACK], [HOLD.x, HOLD.back], [KEYS, HOLD.back]], [[TRAY_X, TRAY_BACK, 8]])
 /** Bloc réglable en hauteur devant la butée : un montant vissé dans deux fentes, et une tablette au-dessus du bois. */
-const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: Point[], tabs: Point[], high = GUARD[1] + 8): Plate[] => [
-  { label: `${name}, montant`, part, group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(a, GUARD_LOW + T, b, high, { bottom: tabs.map(([u, v]): Tab => [u, v, T]) }), [[a, high, 8], [b, high, 8]]), round: screws.map(([x, y]) => [x, y, 3.1]), slots: [] },
-  { label: `${name}, tablette`, part, group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: soften(comb(a, 0, b, deep, { bottom: tabs.map(([u, v]): Tab => [u, v, -T]) }), [[a, deep, 8], [b, deep, 8]]), round: [], slots: [] },
+const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: Point[], tabs: Point[], high = GUARD[1] + 8, low: number = GUARD_LOW, holes: [number, number, number][] = []): Plate[] => [
+  { label: `${name}, montant`, part, group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(a, low + T, b, high, { bottom: tabs.map(([u, v]): Tab => [u, v, T]) }), [[a, high, 8], [b, high, 8]]), round: screws.map(([x, y]) => [x, y, 3.1]), slots: [] },
+  { label: `${name}, tablette`, part, group: 'butee', plane: 'xz', from: low, t: PLY, outline: soften(comb(a, 0, b, deep, { bottom: tabs.map(([u, v]): Tab => [u, v, -T]) }), [[a, deep, 8], [b, deep, 8]]), round: holes, slots: [] },
 ]
 /** Deux petits blocs vers les bouts de la butée, à sa demande : ils tiennent la planche à plat avant et après la fraise. */
 const pressers = hold('Cale de côté droite', 'presseurs', [PRESSER[0] - 28, PRESSER[0] + 28], 40, [PRESSER], [[PRESSER[0] - 20, PRESSER[0] - 7], [PRESSER[0] + 7, PRESSER[0] + 20]], PRESSER[1] + 16)
@@ -445,7 +443,7 @@ const fence: Plate[] = [
   },
   { label: 'Cadre du téléphone', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holder(), round: [], slots: [] },
   { label: 'Cadre du téléphone, coin', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holderCorner(), round: [], slots: [] },
-  ...hold('Protecteur', 'protecteur', [-GUARD_HALF, GUARD_HALF], GUARD_DEEP, [[-GUARD[0], GUARD[1]], GUARD], [[-45, -20], [20, 45]]),
+  ...hold('Protecteur', 'protecteur', [-GUARD_HALF, GUARD_HALF], GUARD_DEEP - 0.5, [[-GUARD[0], GUARD[1]], GUARD], [[-45, -20], [20, 45]], undefined, GUARD_LOW + GAUGE.plate, [-1, 1].map((k) => [k * ZERO.screw, ZERO.deep, 1.6])),
   ...pressers,
   ...pressers.map((p) => flip(p, p.label.replace('droite', 'gauche'))),
 ]
@@ -514,7 +512,7 @@ const near = (w: Wall) => WALLS[w][0] + WALLS[w][1] * CLIP.mid
  * sans U, qu'il ne pourrait pas y coller, puis dans la descente commune. `down` : place de chacun dans cette descente (x) ; `gate` : sa hauteur en entrant dans la niche. Le plus à droite entre le plus haut : rien ne se croise.
  */
 export const RUNS = {
-  side: near('side'), niche: near('niche'), back: near('back'), front: near('front'), low: -204, up: 138, blue: -43, black: -88,
+  side: near('side'), niche: near('niche'), back: near('back'), front: near('front'), low: -204, up: 138, blue: -43,
   left: { motor: -57, contact: -84 }, over: { y: NICHE.high + T + 3.6, motor: -316, contact: -309 },
   down: { 'moteur 1': -95, 'contact 1': -99.4, 'moteur -1': -103.8, 'contact -1': -108.2, 'zéro': -111.4 },
   gate: { 'moteur 1': -217, 'contact 1': -221.4, 'moteur -1': -225.8, 'contact -1': -230.2, 'zéro': -233.5, 'contact 0': -236.8, 'moteur 0': -241.2 },
@@ -531,17 +529,16 @@ const clipOn = (onto: Wall, run: Clip['run'], at: readonly [number, number], hol
   const plane = run === 'x' ? 'zy' : run === 'y' ? 'xz' : 'xy'
   return { wall: onto, run, at, holds, plate: { label: 'Petit U', part: 'crochets', group: 'fixe', plane, from: at[0] - CLIP.t / 2, t: CLIP.t, round: [], slots: [], outline } }
 }
-const pair: Wire[] = ['bleu', 'noir']
 const RIGHT: Wire[] = ['moteur 1', 'contact 1']
 /** Toujours un juste avant et un juste après un angle, à sa demande : les fils suivent les bords sans couper. */
 export const HELD: Clip[] = [
   ...[-244, -185].map((x) => clipOn('front', 'x', [x, RUNS.blue], ['bleu'])),
-  ...[-244, -205].map((x) => clipOn('front', 'x', [x, RUNS.black], ['noir'])),
-  ...[-143, -189].map((y) => clipOn('side', 'y', [y, RUNS.up], pair)),
-  ...[113, 20, -75, -165, -240, -311].map((z) => clipOn('side', 'z', [z, RUNS.low], pair)),
-  ...[-243, -190, -130].map((x) => clipOn('back', 'x', [x, RUNS.low], pair)),
+  ...[-155, -70].map((y) => clipOn('back', 'y', [y, -168], ['noir'])),
+  ...[-143, -189].map((y) => clipOn('side', 'y', [y, RUNS.up], ['bleu'])),
+  ...[113, 20, -75, -165, -240, -311].map((z) => clipOn('side', 'z', [z, RUNS.low], ['bleu'])),
+  ...[-243, -194].map((x) => clipOn('back', 'x', [x, RUNS.low], ['bleu'])), clipOn('back', 'x', [-130, RUNS.low], ['bleu', 'noir']),
   clipOn('back', 'y', [-78.5, -243], ['moteur -1']), ...[-205, -135].map((x) => clipOn('back', 'x', [x, RUNS.left.motor], ['moteur -1'])),
-  ...[-185, -150].map((x) => clipOn('back', 'x', [x, RUNS.left.contact], ['contact -1'])),
+  ...[-194, -142].map((x) => clipOn('back', 'x', [x, RUNS.left.contact], ['contact -1'])),
   clipOn('back', 'y', [-68, 243], ['moteur 1']),
   clipOn('back', 'y', [-64, -103], [...RIGHT, 'moteur -1']), ...[-122, -182].map((y) => clipOn('back', 'y', [y, -103], [...RIGHT, 'moteur -1', 'contact -1'])),
   clipOn('niche', 'z', [-255, -238], ['contact 0', 'moteur 0']),
