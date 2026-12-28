@@ -475,7 +475,7 @@ export const createMachine = (take: TakeModule) => {
     if (v.head === 'cylindrique') {
       at(o, cyl(2, r * 1.83, 2 * r, M.bolt, 24), 0, 0, -r)
       at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
-    } else at(o, new THREE.Mesh(new THREE.SphereGeometry(r * 2.3, 24, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, 0.55, 1).rotateX(-Math.PI / 2), M.bolt), 0, 0, 0)
+    } else at(o, along(hexagon(10, 4)), 0, 0, -4).rotation.z = v.use === 'Blocage de la butée' ? Math.PI / 6 : 0 // plats contre les bords de la rainure
     if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
     const across = { M3: 5.5, M4: 7, M6: 10 }[v.size]
     if (v.into === 'écrou' || v.into === 'écrou freiné') {

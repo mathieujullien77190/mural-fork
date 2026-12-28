@@ -297,7 +297,7 @@ for (const b of BOLTS) {
   const size = Number(b.size.slice(1))
   // une rondelle sous chaque écrou
   const hold = b.length - b.grip - (b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu' ? 0.5 : 0)
-  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 30] }[b.into]
+  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 18] }[b.into]
   if (hold < least || hold > most) wrong.add(`${b.use} : ${hold.toFixed(1)} mm de filet pris, attendu ${least} à ${most}`)
 }
 check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...wrong].slice(0, 12).join('\n      '))
@@ -485,14 +485,35 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
   const held = BOLTS.filter((b) => ['Protecteur', 'Cales de côté'].includes(b.use))
   const faces = PLATES.filter((p) => p.label.startsWith('Face de la butée'))
   const free = (x, y) => [[2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]].every(([a, b]) => faces.every((p) => !solidAt(p, x + a, y + b)))
+  // tête à six pans, angles dans le sens de la rainure : rayon dans la direction `a`, compté depuis x
+  const hex = (a) => 5 / Math.cos((((a % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3)) - Math.PI / 6 - (Math.PI / 6) * Math.sign(((((a % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3)) - Math.PI / 6) || 1))
+  {
+    const bad = new Set()
+    for (const b of BOLTS.filter((v) => v.into === 'molette')) {
+      const lock = b.use === 'Blocage de la butée'
+      const { min, max } = lock ? { min: FENCE.min, max: FENCE.max } : BLOCKS[b.use === 'Protecteur' ? 'protecteur' : 'presseurs']
+      const woods = PLATES.filter((p) => (lock ? p.label.startsWith('Côté ') : p.label.startsWith('Face de la butée')))
+      const hits = (move, turn) => Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36).filter((a) => {
+        const [across, down] = [hex(a) * Math.cos(a + turn), hex(a) * Math.sin(a + turn)]
+        const q = lock ? [b.at[0] - 2 * b.dir[0], b.at[1] + across, b.at[2] - move + down] : [b.at[0] + across, b.at[1] + move + down, b.at[2] - 2]
+        return woods.some((p) => inPlate(p, ...q))
+      }).length
+      for (let move = min; move <= max; move++) {
+        if (hits(move, 0)) bad.add(`${b.use} : la tête touche à ${move}`)
+        if (!hits(move, Math.PI / 12) || !hits(move, -Math.PI / 12)) bad.add(`${b.use} : la tête tourne à ${move}`)
+      }
+    }
+    check('réglages à la main : les têtes coulissent dans leur rainure sans pouvoir tourner', !bad.size, [...bad].slice(0, 6).join('\n      '))
+    check('réglages à la main : le bout des vis dépasse de 5 mm au plus', BOLTS.every((b) => b.into !== 'molette' || b.length - b.grip - 13 <= 5))
+  }
   const along = (b, from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i).every((k) => free(b.at[0], b.at[1] + k))
   check('protecteur et cales : vis dans leurs fentes, en bas comme en haut', held.length === 4 && held.every((b) => { const { min, max } = BLOCKS[b.use === 'Protecteur' ? 'protecteur' : 'presseurs']; return along(b, min, max) }))
   {
     // la tige, puis la tête derrière, montent tout droit hors de la butée et par les encoches du support du téléphone
     const stuck = new Set()
     const fixed = PLATES.filter((p) => p.group === 'butee' && !['protecteur', 'presseurs'].includes(p.part))
-    for (const b of held) for (let up = 0; up < 110; up++) for (let z = -23.2; z < 0; z += 0.4) for (let a = 0; a < 12; a++) {
-      const r = z < -2 * PLY ? 5.7 : 2.5
+    for (const b of held) for (let up = 0; up < 110; up++) for (let z = -PLY - 4; z < 0; z += 0.4) for (let a = 0; a < 12; a++) {
+      const r = z < -PLY ? hex((a * Math.PI) / 6) : 3
       const [x, y] = [b.at[0] + r * Math.cos((a * Math.PI) / 6), b.at[1] + up + r * Math.sin((a * Math.PI) / 6)]
       for (const p of fixed) if (inPlate(p, x, y, z)) stuck.add(`${b.use} : ${p.label}`)
     }
@@ -617,7 +638,7 @@ check('achats : une seule liste, numérotée sans trou', [...docs.achats.matchAl
 check('achats : total juste', docs.achats.includes(`**${total} €**`), total)
 const asins = [...docs.achats.matchAll(/summary.*?dp\/(\w+)/g)].map((m) => m[1])
 check('achats : aucun produit en double', new Set(asins).size === asins.length)
-for (const { name, count } of boltCounts()) check(`achats : vis ${name}, ${count}`, docs.achats.includes(`${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count})`), `« ${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count}) » absent`)
+for (const { name, count } of boltCounts()) check(`achats : vis ${name}, ${count}`, docs.achats.includes(`${name.replace(/ (cylindrique|six pans)/, '')} (${count})`), `« ${name.replace(/ (cylindrique|six pans)/, '')} (${count}) » absent`)
 check('textes : sécurité et mesures à prendre', docs.montage.includes('Débranche') && docs.logiciel.includes('fraise arrêtée') && docs.achats.includes('Mesure'))
 check('textes : les dangers restent en rouge', [['montage', 'Ne pas utiliser la machine dans un support'], ['logiciel', 'Ne règle que fraise arrêtée'], ['logiciel', 'Elle ne sait pas si la fraise tourne'], ['logiciel', 'n\'est un arrêt d\'urgence']].every(([n, t]) => read(`../docs/${n}.md`).split('\n').some((l) => l.startsWith('> ') && l.includes(t))))
 check('textes : support interdit par la notice, fraises de 25 mm au plus', docs.montage.includes('Ne pas utiliser la machine dans un support') && docs.logiciel.includes(`${ROUTER.maxBit} mm`))

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **464,91 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **349,99 €** |
+| **Total à payer**, lots complets | **458,92 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **348,49 €** |
 
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
@@ -174,7 +174,7 @@ Pour tout ce qui n'est pas du M3. Il faut, et la boîte les a :
 - **4 écrous et 8 rondelles M8**, pour les pieds : elle en a 20 de chaque.
 - **7 rondelles M6**, sous les molettes et l'écrou du collier : elle en a 20.
 
-Elle n'a pas les boulons à collet carré : c'est le n° 24.
+Les vis M6 à tête six pans sont à part : c'est le n° 25.
 
 </details>
 
@@ -195,18 +195,22 @@ Elle n'a pas les boulons à collet carré : c'est le n° 24.
 </details>
 
 <details>
-<summary class="buy"><b>24. Boulons M6 × 60 à collet carré (7)</b><span><a href="https://www.amazon.fr/dp/B0H2H58DS5">Inox, lot de 28 avec leurs écrous</a></span><span>5,99 €<small>utilisé : 1,50 €</small></span><span>2 janv.</span></summary>
+<summary class="buy"><b>24. Molettes M6 (6)</b><span><a href="https://www.amazon.fr/dp/B0HJG7PT9P">Étoile de 32 mm, percées, lot de 10</a></span><span>5,99 €<small>utilisé : 3,59 €</small></span><span>2 janv.</span></summary>
 
-**Pourquoi :** tête ronde, et un carré dessous qui se bloque dans le bois : le boulon ne tourne pas quand tu serres la molette.
-
-**M6 × 60 (7)**, rien à couper : 1 pour le collier, 2 pour bloquer la butée, 2 pour le protecteur, 2 pour les cales de côté. Sur le collier, deux écrous du lot, serrés l'un contre l'autre.
+**Pourquoi :** protecteur, cales de côté et blocage de la butée : tout se règle à la main, avec la même molette partout. S'il n'y en a plus : [le même modèle, lot de 6](https://www.amazon.fr/dp/B0G8JRP35C).
 
 </details>
 
 <details>
-<summary class="buy"><b>25. Molettes M6 (6)</b><span><a href="https://www.amazon.fr/dp/B0HJG7PT9P">Étoile de 32 mm, percées, lot de 10</a></span><span>5,99 €<small>utilisé : 3,59 €</small></span><span>2 janv.</span></summary>
+<summary class="buy"><b>25. Vis M6 à tête six pans (7)</b><span>Filetées sur toute la longueur, à la pièce</span><span>—</span><span>En magasin</span></summary>
 
-**Pourquoi :** protecteur, cales de côté et blocage de la butée : tout se règle à la main, avec la même molette partout. Le trou traverse, le boulon peut dépasser. S'il n'y en a plus : [le même modèle, lot de 6](https://www.amazon.fr/dp/B0G8JRP35C).
+Des vis ordinaires, la tête de 10 mm :
+
+- **M6 × 30 (4)** : protecteur et cales de côté.
+- **M6 × 50 (2)** : blocage de la butée.
+- **M6 × 60 (1)** : collier, avec deux écrous M6 de la boîte n° 21, serrés l'un contre l'autre.
+
+La tête coulisse dans une rainure du bois et ne peut pas y tourner : tu serres la molette d'une main, sans clé.
 
 </details>
 
