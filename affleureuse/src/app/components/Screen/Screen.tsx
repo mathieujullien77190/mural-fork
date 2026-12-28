@@ -1,0 +1,49 @@
+import { advice, edge, free, measures, moving, status, STEPS } from '../../helpers/state.ts'
+import Button from '../ui/Button/index.ts'
+import { SIDES } from './constants.ts'
+import type { ScreenProps } from './types.ts'
+
+/** L'écran : deux mesures et leurs boutons. Le même sur le vrai téléphone et sur celui de la vue 3D. */
+export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
+  const { text, tone } = status(live)
+  const open = free(live)
+  const extra = [live.probe ? 'touche la plaque de zéro' : live.known && live.stale ? 'fraise changée : refais son zéro' : '', edge(live)]
+  const said = live.known ? live.say : advice(live)
+  return (
+    <main className="screen">
+      <header>
+        <p className={`state ${tone}`}><i />{text}</p>
+        <div className="steps" role="group" aria-label="Pas, en mm">
+          <span>Pas</span>
+          {STEPS.map((step) => <Button key={step} pressed={step === live.step} onPress={() => onAct({ do: 'pas', step })}>{step.toLocaleString('fr-FR')}</Button>)}
+        </div>
+        {settings && <Button className="tool" onPress={() => onAct({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>}
+      </header>
+      <div className="sides">
+        {measures(live).map(({ name, value, note }, i) => {
+          const { axis, less, more } = SIDES[i]
+          return (
+            <section key={axis} className={axis} aria-label={name}>
+              <h2><b>{name}</b> {note}</h2>
+              <p className="value"><b>{value}</b> mm</p>
+              <p className="extra">{extra[i]}</p>
+              <div className="moves">
+                <Button disabled={!open} onPress={() => onAct({ do: 'bouge', axis, by: -live.step })}>{less}</Button>
+                {axis === 'fence' && <Button className="nil" disabled={!open || Math.abs(live.fence) < 0.005} onPress={() => onAct({ do: 'bouge', axis, by: -live.fence })}>0 mm</Button>}
+                <Button disabled={!open} onPress={() => onAct({ do: 'bouge', axis, by: live.step })}>{more}</Button>
+              </div>
+            </section>
+          )
+        })}
+      </div>
+      {said
+        ? <p className={`bar ${tone === 'bad' ? 'bad' : ''}`} role="status">{said}</p>
+        : (
+          // en plein mouvement, bloquer n'attend pas que le doigt se lève
+          <Button key={live.ready ? 'bloque' : 'ouvre'} className={`bar ${live.ready ? 'go' : 'bad'}`} now={live.ready && moving(live)} onPress={() => onAct({ do: 'serrure' })}>
+            {live.ready ? 'Je lance la fraise : bloquer les boutons' : 'J’ai arrêté la fraise : débloquer les boutons'}
+          </Button>
+        )}
+    </main>
+  )
+}

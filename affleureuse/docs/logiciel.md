@@ -31,11 +31,11 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 
 ## Zéro de la butée
 
-À faire une fois, puis si tu démontes la butée ou si une coupe tombe à côté. Le plus simple : dans l'application, le bouton **Mettre à 0**, à droite de la mesure de la butée. Il te guide.
+À faire une fois, puis si tu démontes la butée ou si une coupe tombe à côté. Le plus simple : dans l'application, bouton **Fraise** en haut à droite, puis **Calibrer la butée**. Elle te guide. À ne pas confondre avec le bouton **0 mm**, qui déplace seulement la butée.
 
 - Une **tige lisse de 6 mm** remplace la fraise. La plaque de zéro, debout contre la butée, sert de cale : 3 mm de plaque + 3 mm de demi-tige = **6 mm** de l'axe.
 - La butée avance doucement, touche, s'arrête, et la carte retient 6 mm. Sans contact, elle s'arrête 3 mm plus loin et ne change rien.
-- La précision vient de la tige et de la plaque : **mesure-les**. Autres cotes : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais l'application.
+- La précision vient de la tige et de la plaque : **mesure-les**. Autres cotes : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais la page (`npm run app`).
 - Jamais essayé sur la vraie machine. Première fois : main sur l'arrêt d'urgence, il coupe aussi les moteurs.
 
 ### Vérifier, ou faire sans l'application
@@ -88,12 +88,12 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 ## L'application du téléphone
 
-Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1, 1 ou 10 mm. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**.
+Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1, 1 ou 10 mm ; et **0 mm**, qui amène la butée à 0. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**.
 
-- [Télécharger l'application Android](APK)
+- <a href="PAGE" download="index.html.gz">Télécharger la page pour la carte (index.html.gz)</a>
 - [L'essayer ici, sans machine](app/index.html)
 
-> **Jamais essayée avec la vraie carte.** Elle a marché dans un téléphone virtuel, avec une fausse carte qui répond comme FluidNC. Premier essai : **affleureuse débranchée**, main sur l'arrêt d'urgence.
+> **Jamais essayée avec la vraie carte.** Essayée seulement avec une fausse carte, qui répond comme FluidNC. L'envoi du fichier sur la carte suit le code de FluidNC 4.1.1, sans essai non plus. Premier essai : **affleureuse débranchée**, main sur l'arrêt d'urgence.
 
 > **Elle ne sait pas si la fraise tourne.** **Elle ne la lance pas et ne l'arrête pas non plus** : ça se fait à l'interrupteur de l'affleureuse. Le grand bouton du bas sert à le lui dire : **J'ai arrêté la fraise** débloque les réglages, **Je lance la fraise** les bloque tous. **Regarde** que la fraise est arrêtée avant de débloquer. Ils se rebloquent aussi après une minute sans appui.
 
@@ -101,13 +101,26 @@ Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la but�
 
 > **Les mesures viennent des moteurs, pas d'un palpeur.** Si un moteur force et perd des pas, l'écran ne le voit pas. Vérifie la première coupe au pied à coulisse.
 
-### Installer
+### Mettre la page sur la carte
 
-1. Ouvre cette page sur le téléphone et télécharge le fichier. Android demande d'autoriser l'installation depuis le navigateur : accepte, installe, puis retire l'autorisation si tu veux.
-2. Mets le téléphone sur le même Wi-Fi que la carte.
-   - **Au garage, sans le Wi-Fi de la maison :** la carte fait le sien, nommé `FluidNC`, mot de passe d'origine `12345678`. Change-le dans la page de la carte : avec lui, n'importe qui à portée peut bouger la machine. Android prévient qu'il n'y a pas internet : reste connecté.
-   - **Sur le Wi-Fi de la maison :** si `fluidnc.local` ne marche pas, touche **Adresse**, en haut à droite, et mets les nombres que ta box donne à la carte.
+Une seule fois, puis à chaque nouvelle version (étape 3 seulement). FluidNC n'affiche que sa page d'accueil : la nôtre prend cette place, et celle de FluidNC reste à côté, sous un autre nom.
+
+1. Télécharge `index.html.gz` ci-dessus, **sans l'ouvrir ni le décompresser**.
+2. Ouvre la page de la carte. Dans son terminal, envoie : `$LocalFS/Rename=index.html.gz>fluidnc.html.gz`. Une seule fois : sinon tu écrases la page de FluidNC avec la nôtre.
+3. Recharge la page : la carte montre une page simple, avec la liste de ses fichiers. Envoie-lui `index.html.gz`. Plus tard, cette liste s'ouvre par l'adresse de la carte suivie de `/?forcefallback=yes`.
+4. Recharge encore : l'application s'affiche.
+
+Quelque chose cloche ? Rien n'est perdu : la liste des fichiers s'ouvre toujours, et le câble USB permet de tout remettre.
+
+### L'ouvrir
+
+1. Mets le téléphone sur le même Wi-Fi que la carte.
+   - **Au garage, sans le Wi-Fi de la maison :** la carte fait le sien, nommé `FluidNC`, mot de passe d'origine `12345678`. Change-le dans la page de FluidNC : avec lui, n'importe qui à portée peut bouger la machine. Puis ouvre `http://192.168.0.1`. Android prévient qu'il n'y a pas internet : reste connecté. Si la page ne vient pas, coupe les données mobiles.
+   - **Sur le Wi-Fi de la maison :** ouvre `http://fluidnc.local`, ou les quatre nombres que ta box donne à la carte.
+2. Garde l'adresse sur l'écran d'accueil : menu du navigateur, « Ajouter à l'écran d'accueil ».
 3. Touche le bouton **Fraise**, en haut à droite, et choisis celle qui est montée : l'application s'en sert pour ne pas la laisser toucher la butée. À chaque changement, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
+
+Le même bouton mène à **Calibrer la butée** et à la **Page de FluidNC**, pour `$H` et les commandes. Une page web ne peut pas garder l'écran allumé : allonge la mise en veille dans les réglages du téléphone.
 
 ### S'en servir
 
@@ -120,7 +133,7 @@ L'application refuse de sortir des courses, et de faire toucher la fraise ou la 
 
 | L'écran dit | Pourquoi |
 |---|---|
-| Cherche la carte… | Machine éteinte, autre Wi-Fi, ou mauvaise adresse |
+| Cherche la carte… | Machine éteinte, ou téléphone passé sur un autre Wi-Fi |
 | Carte perdue | Plus de réponse depuis 1,5 s : les mesures s'effacent. Un pas déjà parti se termine tout seul |
 | Alarme | Position perdue, après un arrêt d'urgence par exemple : refais `$H` |
 
@@ -136,13 +149,13 @@ Il est aussi dans `affleureuse/firmware/config.yaml`.
 
 ## Changer le logiciel par Wi-Fi
 
-Le câble USB ne sert que la **première fois**, pour installer FluidNC. Ensuite, tout passe par le Wi-Fi, depuis la page de la carte (`http://fluidnc.local`, ou `http://192.168.0.1` sur son propre Wi-Fi) :
+Le câble USB ne sert que la **première fois**, pour installer FluidNC. Ensuite, tout passe par le Wi-Fi, depuis la page de FluidNC : bouton **Fraise**, puis **Page de FluidNC** dans l'application.
 
 | Quoi | Comment |
 |---|---|
 | **Les réglages** (`config.yaml`) : vitesses, courses, broches | Télécharge le fichier plus haut dans cette page, envoie-le dans les fichiers de la carte (mémoire interne, pas la carte SD), puis redémarre-la |
 | **FluidNC lui-même** | Bouton de mise à jour de la page de la carte, avec le fichier `firmware.bin` de la version « wifi » |
-| **L'application** | Télécharge la nouvelle depuis cette page et installe-la par-dessus : elle garde ses réglages |
+| **L'application** | Télécharge le nouvel `index.html.gz` plus haut, et envoie-le comme à l'étape 3 de « Mettre la page sur la carte » |
 
 - Affleureuse **débranchée**, et rien d'autre en route. **Ne coupe pas le courant** pendant une mise à jour de FluidNC.
 - Garde une copie de l'ancien `config.yaml`. Après un mauvais fichier, la carte démarre en alarme, mais sa page marche d'habitude encore : renvoie l'ancien. Sinon, il reste le câble USB.

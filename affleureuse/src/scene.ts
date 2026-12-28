@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
-import { createScreen, type Zone } from './app/screen.ts'
-import { type Live, START } from './app/state.ts'
+import { type Live, START } from './app/helpers/state.ts'
+import { createPhone } from './app/phone.tsx'
+import type { Act } from './app/types.ts'
 import { SCREEN } from './calc/layout.ts'
 import { REST } from './calc/moves.ts'
 import { PHONE_AT } from './calc/plates.ts'
@@ -34,20 +35,19 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   // pas d'établi dessiné : on regarde aussi par-dessous
   scene.add(machine.group)
 
-  // ---- application du téléphone : dessinée sur un canevas, posée sur son écran ----
-  const paper = document.createElement('canvas')
-  const phone = createScreen(paper, false)
-  phone.resize(SCREEN.width * (quality.small ? 5 : 8), SCREEN.height * (quality.small ? 5 : 8))
-  const glass = new THREE.CanvasTexture(paper)
+  // ---- application du téléphone : la vraie, copiée en image sur son écran ----
+  let onPhone: (act: Act, live: Live) => void = () => {}
+  const phone = createPhone(SCREEN.width / SCREEN.height, quality.small ? 0.8 : 1.3, (act) => onPhone(act, live), () => {
+    glass.needsUpdate = true
+    redraw()
+  })
+  const glass = new THREE.CanvasTexture(phone.paper)
   glass.colorSpace = THREE.SRGBColorSpace
   glass.anisotropy = renderer.capabilities.getMaxAnisotropy()
   let live: Live = { ...START, link: 'direct', mode: 'Idle', known: true }
-  let onPhone: (zone: Zone, live: Live) => void = () => {}
   const tell = (next: Partial<Live>) => {
     live = { ...live, ...next }
     phone.set(live)
-    glass.needsUpdate = true
-    redraw()
   }
   machine.screen.material = new THREE.MeshBasicMaterial({ map: glass, toneMapped: false })
 
@@ -117,8 +117,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
     const hit = ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
     if (hit?.object !== machine.screen || !hit.uv) return
-    const zone = phone.at(hit.uv.x, 1 - hit.uv.y)
-    if (zone) onPhone(zone, live)
+    phone.press(hit.uv.x, 1 - hit.uv.y)
   })
 
   const [hiddenParts, hiddenUnits] = [new Set<string>(), new Set<string>()]

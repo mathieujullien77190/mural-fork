@@ -17,15 +17,12 @@ const HOLD = '!'
 /** Demande la position toutes les 200 ms ; sans réponse depuis 1,5 s, les mesures ne valent plus rien. */
 const [EVERY, SILENCE] = [200, 1500]
 
-/** Adresses à essayer : même port que la page de la carte (FluidNC 4), puis le port 81 (versions d'avant) ; et, sans adresse choisie, celle de la carte sur son propre Wi-Fi. */
-export const doors = (address: string): string[] => {
-  const host = address.trim().replace(/^\w+:\/\//, '').replace(/\/.*$/, '')
-  return /:\d+$/.test(host) ? [`ws://${host}/?independent_session`] : [`ws://${host}/?independent_session`, `ws://${host}:81/`, ...(host === 'fluidnc.local' ? ['ws://192.168.0.1/?independent_session'] : [])]
-}
+/** Adresses à essayer : la même que la page, donnée par la carte (FluidNC 4), puis le port 81 (versions d'avant). */
+export const doors = (host: string): string[] => [`ws://${host}/?independent_session`, ...(/:\d+$/.test(host) ? [] : [`ws://${host}:81/`])]
 
 export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolean) => void, refuse: (line: string) => void, touched: (ok: boolean) => void) => {
   let socket: WebSocket | null = null
-  let timer = 0
+  let timer: ReturnType<typeof setInterval> | undefined
   let list: string[] = []
   let turn = 0
   let heard = 0
@@ -108,13 +105,13 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
     halt: () => {
       if (socket?.readyState === WebSocket.OPEN) socket.send(HALT)
     },
-    start: (address: string) => {
+    start: (host: string) => {
       stop()
-      list = doors(address)
+      list = doors(host)
       turn = 0
       ever = false
       open()
-      timer = window.setInterval(beat, EVERY)
+      timer = setInterval(beat, EVERY)
     },
     stop,
   }

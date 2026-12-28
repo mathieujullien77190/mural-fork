@@ -1,7 +1,8 @@
 // Application du téléphone : lecture des messages de la carte, mesures affichées, et boutons : rien d'autre qu'un petit déplacement permis.
-import { existsSync, readFileSync } from 'node:fs'
-import { advice, edge, FEED, free, measures, NOTHING, nudge, read, square, SQUARE, START, status, STEPS, toLive } from '../src/app/state.ts'
-import { doors, JOG, TOUCH } from '../src/app/link.ts'
+import { readdirSync, readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { advice, edge, FEED, free, measures, NOTHING, nudge, read, square, SQUARE, START, status, STEPS, toLive } from '../src/app/helpers/state.ts'
+import { doors, JOG, TOUCH } from '../src/app/helpers/link.ts'
 import { FENCE, LIFT } from '../src/calc/layout.ts'
 import { refusal } from '../src/calc/moves.ts'
 
@@ -67,9 +68,9 @@ const yaml = readFileSync(new URL('../firmware/config.yaml', import.meta.url), '
 const rates = [...yaml.matchAll(/max_rate_mm_per_min: ([\d.]+)/g)].map((m) => Number(m[1]))
 check('application : vitesses sous les limites de la carte', FEED.X <= rates[0] && FEED.Z <= rates[1], rates.join())
 
-const text = readFileSync(new URL('../src/app/link.ts', import.meta.url), 'utf8')
-const all = ['link', 'main', 'screen', 'state'].map((f) => readFileSync(new URL(`../src/app/${f}.ts`, import.meta.url), 'utf8')).join('\n')
-check('application : n’envoie que la question, le petit déplacement, le zéro de la butée et leurs arrêts', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,HOLD,`${command}\\n${BACK}\\n`,`${command}\\n`' && /if \(!TOUCH\.test\(command\)\) throw/.test(text) && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && !/fetch\(|XMLHttpRequest/.test(all))
+const text = readFileSync(new URL('../src/app/helpers/link.ts', import.meta.url), 'utf8')
+const all = readdirSync(new URL('../src/app/', import.meta.url), { recursive: true }).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(new URL(`../src/app/${f.replaceAll('\\', '/')}`, import.meta.url), 'utf8')).join('\n')
+check('application : n’envoie que la question, le petit déplacement, le zéro de la butée et leurs arrêts', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,HOLD,`${command}\\n${BACK}\\n`,`${command}\\n`' && /if \(!TOUCH\.test\(command\)\) throw/.test(text) && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && [...all.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]).join() === 'FLUIDNC' && !/XMLHttpRequest/.test(all))
 check('application : seuls les déplacements d’un axe vers un point fixe passent', ['$H', '$X', 'M3', 'G0 X0', '$J=G91 X1 F100', '$J=G53 G21 G90 X1.000 Z2.000 F100', '$J=G53 G21 G90 X1.000 F100\nM3'].every((c) => !JOG.test(c)))
 {
   const set = (o, unplugged = true, tested = true) => square({ ...on({ carriage: 12, fence: 15, ready: false }), ...o }, unplugged, tested)
@@ -79,6 +80,11 @@ check('application : seuls les déplacements d’un axe vers un point fixe passe
   for (let fence = SQUARE.near; fence <= SQUARE.far; fence += 0.37) fine &&= TOUCH.test(set({ fence }).command)
   check('butée à zéro : un seul ordre possible, court', fine && ['G38.3 G21 G91 X-40.000 F100 P6.000', 'G38.3 G21 G91 X12.000 F100 P6.000', 'G38.3 G21 G91 Z-12.000 F100 P6.000'].every((c) => !TOUCH.test(c)))
 }
-check('application : adresses essayées', doors(' http://192.168.1.20/ ').join() === 'ws://192.168.1.20/?independent_session,ws://192.168.1.20:81/' && doors('10.0.2.2:8080').join() === 'ws://10.0.2.2:8080/?independent_session' && doors('fluidnc.local').at(-1) === 'ws://192.168.0.1/?independent_session')
-check('application : fichier Android présent', existsSync(new URL('../app/table-affleureuse.apk', import.meta.url)))
+check('application : adresses essayées', doors('192.168.1.20').join() === 'ws://192.168.1.20/?independent_session,ws://192.168.1.20:81/' && doors('10.0.2.2:8080').join() === 'ws://10.0.2.2:8080/?independent_session')
+{
+  const packed = readFileSync(new URL('../app/index.html.gz', import.meta.url))
+  const page = gunzipSync(packed).toString()
+  check('application : page de la carte en un seul fichier, assez petite pour elle', packed.length < 40000 && !/<script[^>]+src=|<link/.test(page) && page.includes('G38.3 G21 G91'))
+  check('butée : le bouton 0 mm l’amène à 0, ou refuse si elle toucherait', nudge(on({ carriage: 3, tip: 3, fence: 40 }), 'fence', -40).to === 0 && nudge(on({ carriage: 3, tip: 3, fence: -20 }), 'fence', 20).to === 0 && 'why' in nudge(on({ carriage: 40, tip: 40, fence: 90 }), 'fence', -90) && 'why' in nudge(on({ bit: 35 }), 'fence', -40))
+}
 if (bad) process.exit(1)

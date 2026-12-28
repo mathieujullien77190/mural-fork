@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- la table, la butée, la fraise et sa cote -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#E2C79C" android:pathData="M24,62h22v8h-22z M62,62h22v8h-22z" />
-    <path android:fillColor="#C99A62" android:pathData="M66,36h16v26h-16z" />
-    <path android:fillColor="#C21D2B" android:pathData="M48,42h12v22h-12z" />
-    <path android:fillColor="#C3C8CE" android:pathData="M51,64h6v18h-6z" />
-    <path android:fillColor="#FFD23F" android:pathData="M36,42h3v20h-3z M32,42h11v3h-11z M32,59h11v3h-11z" />
-</vector>

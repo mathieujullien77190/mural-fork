@@ -1,7 +1,7 @@
 import { query } from '#lib/ui'
 import { FEET, LIFT, ROUTER } from './calc/layout.ts'
-import type { Zone } from './app/screen.ts'
-import { free, type Live, nudge } from './app/state.ts'
+import { free, type Live, nudge } from './app/helpers/state.ts'
+import type { Act } from './app/types.ts'
 import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
 /** Vitesse de l'affleureuse, à vide, d'après sa plaque : 32 000 tours par minute, en radians par seconde. */
@@ -25,7 +25,7 @@ interface SimScene {
   /** Ce que l'application du téléphone reçoit de la carte. */
   tell: (state: Partial<Live>) => void
   /** Bouton touché sur le téléphone dessiné. */
-  onPhone: (act: (zone: Zone, live: Live) => void) => void
+  onPhone: (hear: (act: Act, live: Live) => void) => void
 }
 
 /** Page « Simulation » : un bouton par mouvement. */
@@ -115,14 +115,14 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     else say('')
   }
   spinner.addEventListener('click', toggle)
-  scene.onPhone((zone, live) => {
+  scene.onPhone((act, live) => {
     if (!active) return scene.tell({ say: 'Ouvre la page Simulation pour essayer les boutons.' })
-    if (zone.do === 'pas') scene.tell({ step: zone.step })
-    if (zone.do === 'serrure') toggle()
-    if (zone.do !== 'bouge' || !free(live)) return
-    const move = nudge(live, zone.axis, zone.sign * live.step)
+    if (act.do === 'pas') scene.tell({ step: act.step })
+    if (act.do === 'serrure') toggle()
+    if (act.do !== 'bouge' || !free(live)) return
+    const move = nudge(live, act.axis, act.by)
     if ('why' in move) scene.tell({ say: move.why })
-    else goTo({ ...now, [zone.axis]: move.to })
+    else goTo({ ...now, [act.axis]: move.to })
   })
   scene.onFrame((seconds) => {
     if (!active) return

@@ -12,7 +12,7 @@ let links = 0
 for (const [name, path] of Object.entries(entries)) if (!existsSync(resolve(root, path))) bad.push(`package.json : ${name} → ${path} absent`)
 for (const owner of [...PROJECTS, 'lib'])
   for (const f of readdirSync(resolve(root, owner), { recursive: true })) {
-    if (!/\.(ts|mjs|html|css)$/.test(f)) continue
+    if (!/\.(tsx?|mjs|html|css)$/.test(f)) continue
     const file = resolve(root, owner, f)
     const text = readFileSync(file, 'utf8')
     const say = (path, why) => bad.push(`${relative(root, file)} → ${path} : ${why}`)

@@ -1,6 +1,6 @@
 import { loadModules } from '#lib/cad'
 import { createHidden, createPartsList, download, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
-import apk from '../app/table-affleureuse.apk?url'
+import page from '../app/index.html.gz?url'
 import purchases from '../docs/achats.md?raw'
 import wiring from '../docs/cablage.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -92,7 +92,7 @@ const DOCS: Record<string, () => string> = {
   decoupe: () => html(cutting.replace('<!-- planches -->', plateTable)).replace('<!-- plans -->', plans),
   montage: () => html(assembly),
   cablage: () => html(wiring),
-  logiciel: () => html(software.replace('(APK)', () => `(${apk})`).replace('<!-- config -->', () => `\`\`\`yaml\n${config}\`\`\``)),
+  logiciel: () => html(software.replace('"PAGE"', () => `"${page}"`).replace('<!-- config -->', () => `\`\`\`yaml\n${config}\`\`\``)),
   calculs: () => html(theory.replace('<!-- mesures -->', summary)),
 }
 const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['simulation', 'Simulation'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['montage', 'Montage'], ['cablage', 'Câblage'], ['logiciel', 'Logiciel'], ['calculs', 'Calculs']]

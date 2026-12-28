@@ -1,5 +1,5 @@
-import { FENCE, GAUGE, LIFT, ROUTER } from '../calc/layout.ts'
-import { GUARD, type Pose, refusal } from '../calc/moves.ts'
+import { FENCE, GAUGE, LIFT, ROUTER } from '../../calc/layout.ts'
+import { GUARD, type Pose, refusal } from '../../calc/moves.ts'
 
 // Ce que dit la carte, et ce qu'on en affiche. Sans écran ni réseau : contrôlé par `scripts/check.mjs`.
 
@@ -150,7 +150,7 @@ export const status = (l: Live): { text: string; tone: Tone } => {
 }
 /** Une seule consigne à la fois, la plus grave. */
 export const advice = (l: Live): string => {
-  if (l.link === 'recherche') return 'Allume la machine, puis vérifie le Wi-Fi. Adresse de la carte : bouton en haut à droite.'
+  if (l.link === 'recherche') return 'Allume la machine, puis vérifie que le téléphone est sur le Wi-Fi de la carte.'
   if (l.link === 'perdu') return 'Mesures effacées : elles ne seraient plus vraies. Pour arrêter : arrêt d’urgence.'
   if (l.mode === 'Alarm') return 'La carte a perdu sa position. Refais la prise d’origine ($H).'
   if (!l.known && l.link === 'direct') return l.mode === 'Home' ? 'Prise d’origine en cours.' : 'Attend la position de la carte.'
