@@ -65,7 +65,9 @@ export const DROP = 0.5
 /** Vide entre le plateau et chaque rallonge, poussée contre la scie. Le guide et les rails d'origine sont démontés. */
 export const GAP = { right: 1, back: 1 }
 /** Rails du guide : profilé alu 20 × 40, debout, l'un devant la scie, l'autre au bout de la table de sortie. `out` : du bord de la table à leur milieu. */
-export const RAIL = { wide: 20, high: 40, top: -12, out: { front: 25, rear: 26 } }
+export const RAIL = { wide: 20, high: 40, top: -12, out: { front: 48, rear: 26 } }
+/** Dessus des poteaux qui portent un rail : sous les panneaux, et sous la petite joue du chariot. */
+export const BEARER = -26
 /** Poteaux en x, vus d'un autre fichier. */
 export const POST_X = { milieu: 330, droite: (l: { right: number }) => l.right - 16 - THIN }
 /** Les rails commencent juste à gauche de la lame : l'interrupteur de la scie, devant, reste libre. */
@@ -120,12 +122,11 @@ export const layout = (s: Settings) => {
   const seat = -SAW.height - SAW_ROD.play // dessus des planches
   const deck = seat - THIN
 
-  // ---- poteaux : trois rangs de trois ; celui de devant à gauche s'arrête sous la scie. Quatre montent jusque sous les rails du guide
-  // et les portent, sans cale rapportée : demande de l'utilisateur. Leur face du dehors dépasse le rail de 5 mm, pour l'équerre du moteur ----
+  // ---- poteaux : trois rangs de trois ; celui de devant à gauche s'arrête sous la scie. Quatre montent plus haut : les rails du guide
+  // sont serrés contre leur face du dehors, demande de l'utilisateur. La hauteur du rail ne dépend plus de la longueur du poteau ----
   const rails = { front: SAW.depth / 2 + RAIL.out.front, rear: end - RAIL.out.rear }
-  const railSeat = RAIL.top - RAIL.high
   const X = { gauche: -290, milieu: POST_X.milieu, droite: POST_X.droite({ right }) }
-  const Z = { devant: rails.front + 15 - TALL, milieu: -460, arrière: rails.rear - 15 }
+  const Z = { devant: rails.front - RAIL.wide / 2 - TALL, milieu: -460, arrière: rails.rear + RAIL.wide / 2 }
   type Col = keyof typeof X
   type Row = keyof typeof Z
   const posts = {} as Record<Row, Record<Col, Piece>>
@@ -134,7 +135,7 @@ export const layout = (s: Settings) => {
     for (const col of Object.keys(X) as Col[]) {
       const short = row === 'devant' && col === 'gauche'
       const bears = !short && row !== 'milieu' && col !== 'gauche'
-      posts[row][col] = add('poteaux', short ? 'Poteau court' : bears ? 'Poteau, porte un rail' : 'Poteau', 'chevron', [X[col], floor + FOOT, Z[row]], [X[col] + THIN, short ? deck : bears ? railSeat : top, Z[row] + TALL])
+      posts[row][col] = add('poteaux', short ? 'Poteau court' : bears ? 'Poteau, porte un rail' : 'Poteau', 'chevron', [X[col], floor + FOOT, Z[row]], [X[col] + THIN, short ? deck : bears ? BEARER : top, Z[row] + TALL])
     }
   }
 

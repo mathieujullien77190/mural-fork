@@ -20,9 +20,9 @@ Le bois du guide est dans la page **Découpe**, avec son repère.
 
 ## Monter
 
-1. **Les poteaux B, C, H et I** montent plus haut que les autres, et portent les rails : aucune pièce rapportée. **Coupe les quatre ensemble, avec une butée** : les rails seront droits tout seuls.
-2. **Les rails.** Pose-les sur le bout des poteaux, le dessus **12 mm sous le plateau de la scie**. Rattrape l'écart avec des cales fines. Fixe-les par-dessous, avec des équerres et des écrous marteau.
-3. **Les chariots.** Devant, une semelle et deux joues qui serrent le rail : c'est lui qui tient le guide d'équerre. Colle du ruban glissant sur les faces qui frottent, et ponce jusqu'à ce que ça coulisse sans jeu. Derrière, une semelle seule : elle suit.
+1. **Les poteaux B, C, H et I** montent plus haut que les autres. Les rails se serrent **contre leur face du dehors**, pas dessus : la longueur des poteaux ne compte plus. C'est cette face qui fait la précision : dégauchis-la bien, et aligne les poteaux à la règle avant de serrer le châssis.
+2. **Les rails.** Deux vis M5 par poteau, à travers le bois, dans la fente basse du rail. Perce le poteau à **8 mm** pour des vis de 5, avec une rondelle large : le rail peut monter ou descendre de 1,5 mm. Règle son dessus **12 mm sous le plateau de la scie**, avec la règle posée sur le plateau et une cale de 12, puis serre.
+3. **Les chariots.** Devant, une semelle et deux joues qui serrent le rail, celle du dedans plus courte pour passer au-dessus des poteaux : c'est lui qui tient le guide d'équerre. Colle du ruban glissant sur les faces qui frottent, et ponce jusqu'à ce que ça coulisse sans jeu. Derrière, une semelle seule : elle suit.
 4. **Le guide.** Il est long : au milieu, il plie un peu si tu pousses fort dessus. Choisis ton chevron **le plus droit**, et repasse sa face de gauche à la dégauchisseuse. Il passe à 1 mm au-dessus de la table, sans la toucher.
 5. **Les molettes.** La tige traverse le guide et le chariot, et se visse dans un écrou marteau glissé dans le rail. Serrer la molette plaque le tout sur le rail.
 6. **Les courroies.** Une boucle par rail. Le chariot est pincé sur **un seul des deux brins**, sinon rien ne bouge.

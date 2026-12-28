@@ -23,7 +23,7 @@ export const PARTS: Part[] = [
   { id: 'guide', label: 'Guide parallèle', group: 'Guide', info: `Un chevron de ${THIN} × ${TALL}, le plus droit, à 1 mm au-dessus de la table. Il traverse toute la table, et glisse sur deux rails fixés au châssis. Le curseur « Largeur de coupe » le déplace. Lame arrêtée avant d’y toucher.` },
   { id: 'molettes', label: 'Molettes de blocage', group: 'Guide', info: 'Une à chaque bout du guide, sur le dessus. Pour celle du fond, fais le tour de la table. La tige M5 traverse le guide et se visse dans un écrou marteau, dans la fente du rail : serrer plaque le guide sur le rail. À desserrer avant de lancer les moteurs.' },
   { id: 'chariots', label: 'Chariots', group: 'Guide', info: 'Contreplaqué de 10 mm. Celui de devant serre le rail entre deux joues, sur 15 cm : il garde le guide d’équerre. Celui de derrière suit. Tous les deux passent sous le niveau de la table, et pincent un seul brin de leur courroie.' },
-  { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé alu 20 × 40, debout : un devant la scie, un au bout de la table de sortie. Posés directement sur les poteaux B, C, H et I. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
+  { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé alu 20 × 40, debout : un devant la scie, un au bout de la table de sortie. Serrés contre la face des poteaux B, C, H et I, par deux vis chacun : on règle leur hauteur depuis le plateau de la scie, puis on serre. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
   { id: 'moteurs-guide', label: 'Moteurs du guide', group: 'Guide', info: 'Deux NEMA 17, un par rail, au bout droit. Ils avancent ensemble, et chacun s’arrête sur son contact à la prise d’origine : le guide se remet parallèle. Ils placent ; ce sont les molettes qui tiennent.' },
   { id: 'courroies-guide', label: 'Courroies du guide', group: 'Guide', info: 'GT2 de 6 mm, une boucle par rail, entre la poulie du moteur et un renvoi au bout gauche.' },
   { id: 'contacts-guide', label: 'Contacts de fin de course', group: 'Guide', info: 'Un par rail, au bout droit, loin de la lame. En décaler un change le parallélisme du guide.' },
@@ -357,7 +357,7 @@ export const createMachine = (l: Layout) => {
     let u = units.get(p.key)
     if (!u) units.set(p.key, (u = { part: p.part, label: p.label, moving: p.moving, o: new THREE.Group() }))
     const size = p.to.map((v, i) => v - p.from[i])
-    if (p.part === 'rails-guide') {
+    if (p.part === 'rails-guide' && p.round === undefined) {
       u.o.add(profile(p.from, p.to))
       continue
     }

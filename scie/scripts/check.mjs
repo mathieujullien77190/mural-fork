@@ -7,7 +7,7 @@ globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
 const { BITE, DROP, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
-const { cutRange, fenceParts, HOME, PULLOFF, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
+const { cutRange, fenceParts, HOME, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
 const { EASE, JIGS, lettersOf, marks, partsOf, PLY, SHEET, sheets, TAIL, templateSvg, TEXT, textOf, traits } = await import('../src/calc/templates.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
@@ -77,8 +77,8 @@ for (const s of cases) {
   for (const t of l.pieces.filter((p) => p.part === 'traverses')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.name} sans ses deux points (${at})`)
   // aucune traverse derrière une rainure de la scie : la place d'une glissière, plus tard
   for (const t of l.pieces.filter((p) => p.name === 'Traverse de sortie')) for (const x of SAW.grooves.at) if (t.to[0] > x - 32 && t.from[0] < x + 32) say('glissières', `traverse derrière une rainure (${at})`)
-  // rails posés sur quatre poteaux, B, C, H et I
-  const under = l.pieces.filter((p) => p.part === 'poteaux' && fenceParts(l).some((q) => q.part === 'rails-guide' && near(q.from[1], p.to[1]) && p.from[2] <= q.from[2] && p.to[2] >= q.to[2]))
+  // rails serrés contre quatre poteaux, B, C, H et I, sur 20 mm de haut au moins
+  const under = l.pieces.filter((p) => p.part === 'poteaux' && fenceParts(l).some((q) => q.part === 'rails-guide' && q.round === undefined && p.to[1] - q.from[1] >= 20 && (near(q.from[2], p.to[2]) || near(q.to[2], p.from[2]))))
   if (under.map((p) => p.mark).join('') !== 'BCHI') say('guide', `rails portés par ${under.map((p) => p.mark)} (${at})`)
   // guide, de la plus petite coupe à la plus grande : il ne touche que ses rails
   const { min, max } = cutRange(l)
@@ -87,7 +87,7 @@ for (const s of cases) {
   const beam = l.pieces.find((p) => p.part === 'guide')
   const still = [...l.pieces.filter((p) => p !== beam).map((p) => ({ ...p, label: p.name })), ...Object.entries(SAW_BOXES).map(([label, [from, to]]) => ({ label, from, to })), { label: 'interrupteur', from: [-215, -190, 265], to: [-145, -60, 420] }, { label: 'protecteur', from: [-14, 0, -160], to: [14, 91, 127] }, ...parts.flatMap((q, i) => q.map((o) => ({ ...o, label: `${l.bolts[i].use}, ${o.what}` })))]
   const fixed = gear.filter((p) => !p.moving)
-  for (const p of fixed) for (const q of still) if (overlap(p, q)) say('guide', `${p.label} dans ${q.label} (${at})`)
+  for (const p of fixed) for (const q of still) if (overlap(p, q) && !(p.label === RAIL_SCREW && q.part === 'poteaux')) say('guide', `${p.label} dans ${q.label} (${at})`)
   for (const cut of [min, START_CUT, (min + max) / 2, max, HOME - START_CUT > 0 && s === START ? HOME : max]) {
     const go = (p) => ({ ...p, from: [p.from[0] + cut - START_CUT, p.from[1], p.from[2]], to: [p.to[0] + cut - START_CUT, p.to[1], p.to[2]] })
     for (const p of [...gear.filter((g) => g.moving), { ...beam, label: 'guide' }].map(go)) {

@@ -22,6 +22,7 @@ const SHOE = { top: -1, long: 150 }
 /** Axes des poulies, debout : distance au milieu du rail, vers le dehors, et hauteur des dents. Pareil devant et derrière. */
 const DRIVE = { off: 39, y: -40 }
 const IDLER_X = -45
+export const RAIL_SCREW = 'Vis M5 × 80 du rail, à travers le poteau'
 /** Largeur de coupe : de la dent de droite à la face du guide (mm). */
 export const cutRange = (l: Layout) => ({ min: 20, max: Math.floor((RAIL_X.to(l) - SHOE.long - half) / 10) * 10 })
 export const START_CUT = FENCE_START - half
@@ -53,10 +54,19 @@ export const fenceParts = (l: Layout): FencePart[] => {
     }
     slab('rails-guide', 'rail', `Rail ${side} : profilé alu 20 × 40, ${nb(x1 - x0)} mm`, 'alu', [x0, x1], [railBottom, RAIL.top], [-w, w])
 
-    // ---- chariot : une semelle ; devant, deux joues en plus, qui gardent le guide d'équerre. Celui de derrière suit, sans forcer ----
+    // vis du rail : à travers le poteau, dans la fente basse. Trou large dans le bois : le rail se règle en hauteur
+    for (const post of [POST_X.milieu, right])
+      for (const x of [post + THIN / 2 - 15, post + THIN / 2 + 15]) {
+        const screw = (material: FenceMaterial, radius: number, a: number, b: number) => rod('rails-guide', `vis-rail-${side}-${x}`, RAIL_SCREW, material, radius, 2, [x, RAIL.top - 30, z(a, b)[0]], b - a)
+        screw('steel', 2.5, -w - TALL - 1, -w + 5)
+        screw('steel', 7.5, -w - TALL - 1.2, -w - TALL)
+        screw('steel', 4.2, -w - TALL - 6.2, -w - TALL - 1.2)
+      }
+
+    // ---- chariot : une semelle ; devant, deux joues en plus (celle du dedans est courte : elle passe au-dessus des poteaux), qui gardent le guide d'équerre. Celui de derrière suit, sans forcer ----
     const long: [number, number] = [f, f + SHOE.long]
     slab('chariots', 'chariot', `Chariot ${side}, contreplaqué de 10 mm`, 'ply', long, [RAIL.top, SHOE.top], [-19, 20], true)
-    if (side === 'devant') slab('chariots', 'chariot', '', 'ply', long, [-45, RAIL.top], [-20, -10], true)
+    if (side === 'devant') slab('chariots', 'chariot', '', 'ply', long, [RAIL.top - 10, RAIL.top], [-20, -10], true)
     // dehors : la joue entière devant, une patte courte derrière, avec du jeu sur le rail
     slab('chariots', 'chariot', '', 'ply', side === 'devant' ? long : [f + 5, f + 45], [-45, RAIL.top], side === 'devant' ? [10, 20] : [12, 20], true)
     slab('chariots', 'chariot', 'Cale de 2 mm sous le guide', 'alu', [f, f + THIN], [SHOE.top, 1], [-15, 15], true)
@@ -76,11 +86,10 @@ export const fenceParts = (l: Layout): FencePart[] => {
     rod('moteurs-guide', `moteur-${side}`, `Moteur NEMA 17, ${side}`, 'steel', r - 0.7, 1, [motorX, DRIVE.y - 4, axis], 8)
     rod('courroies-guide', `renvoi-${side}`, 'Poulie de renvoi', 'steel', r - 0.7, 1, [IDLER_X, DRIVE.y - 4, axis], 8)
 
-    // ---- moteur debout, son équerre contre le poteau ----
-    const [m, deck] = [NEMA17.size / 2, -55]
+    // ---- moteur debout, pendu à une plaque vissée sous le rail ----
+    const [m, deck] = [NEMA17.size / 2, railBottom - 4]
     slab('moteurs-guide', 'moteur', '', 'dark', [motorX - m, motorX + m], [deck - NEMA17.body, deck], [DRIVE.off - m, DRIVE.off + m])
-    slab('moteurs-guide', 'moteur', '', 'steel', [motorX - 25, motorX + 25], [deck, deck + 3], [15, 60])
-    slab('moteurs-guide', 'moteur', '', 'steel', [motorX - 25, motorX + 25], [deck - 50, deck], [15, 17.8])
+    slab('moteurs-guide', 'moteur', '', 'alu', [motorX - 29, motorX + 29], [deck, railBottom], [-w, 60])
     rod('moteurs-guide', `moteur-${side}`, '', 'steel', 2.5, 1, [motorX, deck, axis], NEMA17.shaft)
     slab('courroies-guide', 'renvoi', 'Patte du renvoi', 'steel', [x0, x0 + 32], [railBottom - 4, railBottom], [-18, 48])
     rod('courroies-guide', `renvoi-${side}`, 'Axe du renvoi', 'steel', 2.5, 1, [IDLER_X, railBottom - 8, axis], 26)
@@ -89,7 +98,7 @@ export const fenceParts = (l: Layout): FencePart[] => {
     slab('contacts-guide', 'contact', `Contact de fin de course, ${side}`, 'dark', [x1, x1 + 12], [-26, -2], [-w, w])
   }
   // ---- la carte, sur le poteau de devant à droite ----
-  add('carte', 'carte', 'Boîte de la carte MKS DLC32', 'dark', [right - 45, -375, 246], [right, -255, 356])
+  add('carte', 'carte', 'Boîte de la carte MKS DLC32', 'dark', [right - 45, -375, 245], [right, -255, 355])
   return out
 }
 
@@ -121,7 +130,8 @@ export const fenceList = (l: Layout): string => {
   const rows: [string, number | string, string][] = [
     [`Profilé alu 20 × 40, fente de 6, ${nb(long)} mm`, 2, 'Les deux rails'],
     ['Moteur NEMA 17 plat', 2, 'Un par rail'],
-    ['Équerre métal pour NEMA 17', 2, 'Tient le moteur'],
+    ['Plaque alu de 4 mm, 58 × 70 mm', 2, 'Tient le moteur, sous le rail'],
+    ['Vis M5 × 80 et rondelle large', 8, 'Deux par poteau, B, C, H et I'],
     ['Poulie GT2 de 16 dents, axe de 5 mm', 2, 'Sur les moteurs'],
     ['Poulie de renvoi lisse, axe de 5 mm', 2, 'Au bout gauche des rails'],
     ['Courroie GT2 de 6 mm', `${nb((2 * loop(right + THIN / 2)) / 1000, 2)} m`, 'Deux boucles, le chariot ferme chacune'],
@@ -129,7 +139,7 @@ export const fenceList = (l: Layout): string => {
     ['Carte MKS DLC32 V2.1, 2 pilotes TMC2209', 1, 'Dans une boîte fermée, à l’abri de la sciure'],
     ['Alimentation 20 V', 1, 'La même que les autres machines'],
     ['Molette M5, tige M5 de 90 mm, rondelle', 2, 'Le blocage, dessus'],
-    ['Écrou marteau M5 pour fente de 6', 10, 'Molettes, rails sur les poteaux, pattes'],
+    ['Écrou marteau M5 pour fente de 6', 18, 'Vis des rails, molettes, plaques des moteurs et des renvois'],
     ['Contreplaqué de 10 mm', '1 chute', 'Les deux chariots'],
   ]
   return ['| Pièce | Nombre | Où |', '|---|---|---|', ...rows.map(([a, b, c]) => `| ${a} | **${b}** | ${c} |`)].join('\n')
