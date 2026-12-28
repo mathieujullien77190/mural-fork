@@ -73,5 +73,7 @@ export const FENCE = {
   /** Ouverture de la face devant la fraise : petite, pour bien tenir la planche et aspirer fort. Limite la fraise et la hauteur de coupe quand la fraise entre dans la butée (`solve`). */
   opening: { half: 16, height: 26 },
 } as const
+/** Téléphone posé à plat sur le carter d'aspiration : Crosscall Core-M6, cotes des revendeurs. Le Stellar-M6 est plus petit (165,8 × 78 × 12,3) et y entre aussi. */
+export const PHONE = { length: 172.8, width: 81.5, thick: 13.9, play: 1, felt: 2 } as const
 /** Boîte de la carte, derrière la table. */
 export const BOARD_AT = { y: -190, z: -355 } as const

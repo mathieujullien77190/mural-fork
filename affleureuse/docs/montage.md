@@ -53,17 +53,17 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 ## 7. La butée
 
-1. Colle la semelle et la face, puis les quatre renforts et le carter. Contrôle l'équerre avec la table.
+1. Colle la semelle et la face, puis les quatre renforts et le carter. Contrôle l'équerre avec la table. Le dessus du carter porte aussi le téléphone : colle-le aussi contre la butée, puis son cadre dessus, ouverture à droite, et 2 mm de feutrine au fond, contre les vibrations.
 2. Colle les cales de blocage sur les bras, avec 2 mm de feutrine côté caisson.
 3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
 4. Passe les deux boulons de blocage depuis l'intérieur, et mets les molettes.
-5. Colle la tablette du protecteur sur son montant, et monte-le avec ses deux molettes. Règle-la à 2 mm au-dessus de ta planche. **Si la fraise doit monter plus haut que la tablette, remonte la tablette d'abord.**
+5. Colle la tablette du protecteur sur son montant, et monte-le avec ses deux boulons, **têtes derrière, molettes devant**. Règle-la à 2 mm au-dessus de ta planche. **Si la fraise doit monter plus haut que la tablette, remonte la tablette d'abord.**
 
 ## 8. L'affleureuse
 
 1. **Débranche** l'affleureuse. Retire sa semelle transparente.
 2. Glisse-la **par-dessous** dans le collier, pince en haut, et serre. Elle ne doit ni tourner ni glisser quand tu tires fort dessus. Ne serre pas au point de coincer le moteur : l'axe doit tourner librement à la main.
-3. Laisse ses fentes d'air libres. Attache son câble, avec assez de mou pour toute la course.
+3. Laisse ses fentes d'air libres. Fais passer son câble à droite du module, au ras de l'établi, puis dehors par **l'encoche au bas du dos** : soulève la table pour passer la fiche. Attache-le près de l'encoche, avec assez de mou pour toute la course.
 4. **Avant la première coupe**, il faut pouvoir la couper d'un geste, sans passer la main sous la table. L'arrêt d'urgence reste à choisir.
 
 ## 9. Électronique

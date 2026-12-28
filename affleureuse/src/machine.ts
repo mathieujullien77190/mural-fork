@@ -2,10 +2,10 @@ import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
 import { boardPrint, driver, inkEdges, material, outward, RoundedLine, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
-import { CABLES, COIL, JACK } from './calc/cables.ts'
-import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
+import { CABLES, COIL, JACK, routerCord } from './calc/cables.ts'
+import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, PHONE, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CLAMP, COLLAR_DOWELS, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PLATES, type Moving, type Plate } from './calc/plates.ts'
+import { CLAMP, COLLAR_DOWELS, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, type Moving, type Plate } from './calc/plates.ts'
 
 export interface Part {
   id: string
@@ -29,10 +29,11 @@ export const PARTS: Part[] = [
   { id: 'moteur-hauteur', label: 'Moteur', group: 'Hauteur de la fraise', info: 'NEMA 17 du lot de 5 déjà commandé pour la V1.' },
   { id: 'chariot', label: 'Chariot', group: 'Hauteur de la fraise', info: 'Monte et descend de 60 mm. Tout en haut, la pince dépasse de la table pour changer de fraise.' },
   { id: 'collier', label: 'Collier', group: 'Hauteur de la fraise', info: 'Quatre couches de 10 mm collées sur deux tourillons, serrées par un boulon M6. Diamètre estimé à 65 mm : mesure le tien avant de découper.' },
-  { id: 'affleureuse', label: 'Affleureuse', group: 'Hauteur de la fraise', info: 'Metabo FM 500-6, sans sa semelle, la pince en haut. Forme et cotes estimées sur photo.' },
+  { id: 'affleureuse', label: 'Affleureuse', group: 'Hauteur de la fraise', info: 'Metabo FM 500-6, sans sa semelle, la pince en haut. Son câble sort derrière, au ras de l’établi. Forme et cotes estimées sur photo.' },
   { id: 'fraise', label: 'Fraise', group: 'Hauteur de la fraise', info: 'Queue de 6 mm. Son diamètre suit celui que tu tapes.' },
   { id: 'butee', label: 'Butée', group: 'Butée', info: 'Face et semelle à l’équerre, quatre renforts. Elle glisse à 1 mm au-dessus de la table.' },
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
+  { id: 'telephone', label: 'Support du téléphone', group: 'Butée', info: 'Ton Crosscall posé à plat sur le carter, dans un cadre de bois collé contre la butée. Creux pour les boutons et les doigts, ouvert à droite pour la prise. Touche-le seulement fraise arrêtée : il est derrière elle.' },
   { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Deux molettes la montent ou la descendent : 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
   { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur, et une molette pour le bloquer.' },
   { id: 'rails-butee', label: 'Rails et patins', group: 'Butée', info: 'Un rail MGN12 de 300 mm par côté, deux patins longs.' },
@@ -152,6 +153,14 @@ export const createMachine = (take: TakeModule) => {
     put(home[g], part, 'Goujon de 8 mm', cyl(axis, DOWEL.radius, DOWEL.length, M.birch, ROUND), ...spot)
   }
   for (const [x, z] of COLLAR_DOWELS) put(lift, 'collier', 'Tourillon de 8 mm', cyl(1, 4, 4 * PLY, M.birch, ROUND), x, CLAMP.y + PLY / 2, z)
+
+  // ---- téléphone, sur sa feutrine ----
+  {
+    const phone = new THREE.Group()
+    at(phone, box(PHONE.length, PHONE.thick, PHONE.width, M.black), 0, PHONE.felt + PHONE.thick / 2, 0)
+    at(phone, box(PHONE.length - 26, 0.4, PHONE.width - 12, new THREE.MeshStandardMaterial({ color: 0x23394d, roughness: 0.15 })), 0, PHONE.felt + PHONE.thick, 0)
+    put(fence, 'telephone', 'Crosscall Core-M6', phone, 0, PHONE_AT.y, PHONE_AT.z)
+  }
 
   // ---- rails : trous lamés, patin avec ses deux bouts noirs ----
   const rail = (length: number, holes: number[]) => {
@@ -278,8 +287,11 @@ export const createMachine = (take: TakeModule) => {
   at(router, box(8, 12, 3, M.red), 0, end + 18, b - 1.5)
   at(router, cyl(1, 8, 9, M.steel), 0, face + 4.5, 0)
   at(router, cyl(1, ROUTER.colletNut / 2 / Math.cos(Math.PI / 6), 12, M.steel, 6), 0, -6, 0)
-  at(router, new THREE.Mesh(tube([[0, end, 0], [0, end - 26, 0], [0, end - 40, 30], [0, end - 40, 90]], 4, 22), M.black), 0, 0, 0)
   put(lift, 'affleureuse', 'Affleureuse', router, 0, -STICK, 0)
+  const cordAt = (h: number) => tube(routerCord(h), CORD.radius, 22)
+  const cord = put(group, 'affleureuse', 'Câble de l’affleureuse, 230 V', new THREE.Mesh(cordAt(0), M.black))
+  cord.userData.cable = 'affleureuse'
+  let cordHeight = 0
   const bit = new THREE.Group()
   const cutter = new THREE.Group()
   bit.add(cutter)
@@ -420,6 +432,11 @@ export const createMachine = (take: TakeModule) => {
   /** `height` : montée du chariot ; `distance` : de l'axe de la fraise à la butée. */
   const move = (height: number, distance: number) => {
     lift.position.y = height
+    if (height !== cordHeight) {
+      cordHeight = height
+      cord.geometry.dispose()
+      cord.geometry = cordAt(height)
+    }
     if (open !== height > LIFT.work) {
       open = !open
       refresh()
@@ -452,7 +469,7 @@ export const createMachine = (take: TakeModule) => {
   const bounds = () => {
     group.updateMatrixWorld(true)
     const b = new THREE.Box3()
-    for (const { mesh, part } of meshes) if (part !== 'cables') b.union(new THREE.Box3().setFromObject(mesh))
+    for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
   return { group, bounds, move, spin, setBit, locate, meshesOf, hide }

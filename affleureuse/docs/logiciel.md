@@ -4,6 +4,8 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 
 > **Jamais essayé.** Le fichier suit l'exemple officiel de la carte et la documentation, mais il n'a tourné sur aucune machine.
 
+> **Téléphone derrière la fraise.** Son support est sur le carter d'aspiration : pour le toucher, ta main passe au-dessus de la fraise. Attends qu'elle soit **complètement arrêtée**.
+
 > **Ne règle que fraise arrêtée.** Les moteurs peuvent bouger pendant que l'affleureuse tourne : rien ne l'empêche. C'est à toi de l'arrêter d'abord.
 
 ## Installer

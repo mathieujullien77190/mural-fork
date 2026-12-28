@@ -1,4 +1,4 @@
-import { BLOCK, BOARD_AT, CASE, FENCE, INSERT, LIFT, NUT8, PLY, RAIL, ROUTER, SWITCH, TABLE } from './layout.ts'
+import { BLOCK, BOARD_AT, CASE, FENCE, INSERT, LIFT, NUT8, PHONE, PLY, RAIL, ROUTER, SWITCH, TABLE } from './layout.ts'
 import { CUTTERS, RACK } from './rack.ts'
 
 export type Point = [number, number]
@@ -160,6 +160,8 @@ export const LIFT_SWITCH: Point = [-77, -56]
 export const FENCE_SWITCH: Point = [250, FENCE.y]
 /** Serrage du collier : hauteur (au milieu de sa deuxième couche) et profondeur du boulon. */
 export const CLAMP = { y: COLLAR + 1.5 * T, z: 54, half: 24 } as const
+/** Câble de l'affleureuse : il sort derrière, par une encoche au bas du dos, assez grande pour lui. La fiche passe dessous, table soulevée. */
+export const CORD = { x: 130, radius: 4 } as const
 /** Boulon de blocage de la butée (z, y), et vis du protecteur (x, y). */
 export const LOCK: Point = [-62, -145]
 export const GUARD: Point = [56, 44]
@@ -193,7 +195,7 @@ const fixed: Plate[] = [
   { label: 'Anneau', part: 'anneau', group: 'fixe', plane: 'xz', from: -TABLE.top, t: PLY, outline: arc(INSERT.disc, 0, 2 * Math.PI, 80).slice(0, -1), round: [[0, 0, INSERT.hole], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])], slots: [] },
   ...doubled({ label: 'Dos', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[250, -180], [180, -60], [180, -300], [110, -180], [76, -50], [76, -310], [0, -60]]), [T, 0].map((k) => ({
     // la couche de dehors porte les tenons du plateau
-    name: k ? 'dedans' : 'dehors', from: -345 + k, outline: comb(-INNER, floor, INNER, under, { top: k ? [] : LONG_TABS, left: BACK_TABS, right: BACK_TABS }), cuts: joints(k, 20),
+    name: k ? 'dedans' : 'dehors', from: -345 + k, outline: comb(-INNER, floor, INNER, under, { top: k ? [] : LONG_TABS, left: BACK_TABS, right: BACK_TABS, bottom: [[CORD.x - 12, CORD.x + 12, -25]] }), cuts: joints(k, 20),
     round: [[0, -310, 14], ...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3]))],
     slots: [box(-250, -110, -216, -90), box(216, -110, 250, -90)],
   }))),
@@ -277,6 +279,25 @@ const rib: Plate = {
 const { half, height } = FENCE.opening
 /** Fente d'une planche debout qui commence à `x`, à droite (1) ou en miroir (-1). */
 const ear = (k: number, x: number, v0: number, v1: number) => box(Math.min(k * x, k * (x + T)), v0, Math.max(k * x, k * (x + T)), v1)
+/** Support du téléphone, collé contre la butée : bord avant ; dedans et dehors du cadre (x, et z avant et arrière). */
+const TRAY_FRONT = -D
+const RIM = 12
+const HOLD = { x: PHONE.length / 2 + PHONE.play, front: TRAY_FRONT - RIM, back: TRAY_FRONT - RIM - PHONE.width - 2 * PHONE.play } as const
+const [TRAY_X, TRAY_BACK] = [HOLD.x + RIM, HOLD.back - RIM]
+/** Bord avant du support : deux encoches laissent monter les têtes des boulons du protecteur. */
+const TRAY_EDGE: Point[] = [-1, 1].flatMap((k): Point[] => [[GUARD[0] * k - 8, TRAY_FRONT], [GUARD[0] * k - 8, TRAY_FRONT - 6], [GUARD[0] * k + 8, TRAY_FRONT - 6], [GUARD[0] * k + 8, TRAY_FRONT]])
+/** Milieu du téléphone (z), et bois sur lequel il repose. */
+export const PHONE_AT = { y: 83, z: (HOLD.front + HOLD.back) / 2 } as const
+/** Cadre : creusé derrière, pour les boutons et les doigts ; ouvert à droite pour la prise. */
+const holder = (): Point[] => {
+  const [m, d] = [55, RIM / 2]
+  const [a, b] = [PHONE_AT.z - 20, PHONE_AT.z + 20]
+  return soften([
+    [TRAY_X, b], [TRAY_X, TRAY_FRONT], ...[...TRAY_EDGE].reverse(), [-TRAY_X, TRAY_FRONT], [-TRAY_X, TRAY_BACK], [TRAY_X, TRAY_BACK], [TRAY_X, a], [HOLD.x, a],
+    [HOLD.x, HOLD.back], [m, HOLD.back], [m, HOLD.back - d], [-m, HOLD.back - d], [-m, HOLD.back], [-HOLD.x, HOLD.back],
+    [-HOLD.x, HOLD.front], [HOLD.x, HOLD.front], [HOLD.x, b],
+  ], [[-TRAY_X, TRAY_BACK, 8], [TRAY_X, TRAY_BACK, 8]])
+}
 const fence: Plate[] = [
   // joints à 75 mm du milieu, et jamais face à face : à l'ouverture, là où ça plie le plus, les deux couches sont entières
   ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[280, 45], [240, 30], [240, 75], [160, 45], [100, 25], [100, 75], [20, 45], [0, 78]]), [0, T].map((k) => ({
@@ -290,7 +311,11 @@ const fence: Plate[] = [
     slots: [-1, 1].flatMap((m) => [ear(m, 32, -75, -50), ear(m, 200, -70, -40)]),
   }))),
   { label: 'Fond du carter', part: 'aspiration', group: 'butee', plane: 'xy', from: -95, t: PLY, outline: comb(-32, SOLE, 32, 73, { bottom: [[-20, 20, D]] }), round: [[0, 43, 18]], slots: [] },
-  { label: 'Dessus du carter', part: 'aspiration', group: 'butee', plane: 'xz', from: 73, t: PLY, outline: box(-32 - T, -95, 32 + T, -D), round: [], slots: [] },
+  { label: 'Dessus du carter', part: 'aspiration', group: 'butee', plane: 'xz', from: PHONE_AT.y - T, t: PLY, round: [], slots: [],
+    // porte aussi le téléphone : plus large que le carter
+    outline: soften([[-TRAY_X, TRAY_FRONT], ...TRAY_EDGE, [TRAY_X, TRAY_FRONT], [TRAY_X, TRAY_BACK], [-TRAY_X, TRAY_BACK]], [[TRAY_X, TRAY_BACK, 8], [-TRAY_X, TRAY_BACK, 8]]),
+  },
+  { label: 'Cadre du téléphone', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holder(), round: [], slots: [] },
   { label: 'Protecteur, montant', part: 'protecteur', group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(-70, GUARD_LOW + T, 70, GUARD_LOW + 36, { bottom: both([[20, 45, T]]) }), [[-70, GUARD_LOW + 36, 8], [70, GUARD_LOW + 36, 8]]), round: [[-GUARD[0], GUARD[1], 2.6], [GUARD[0], GUARD[1], 2.6]], slots: [] },
   { label: 'Protecteur, tablette', part: 'protecteur', group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: soften(comb(-70, 0, 70, 30, { bottom: both([[20, 45, -T]]) }), [[-70, 30, 8], [70, 30, 8]]), round: [], slots: [] },
 ]

@@ -13,7 +13,7 @@ Langue : français (interface, commentaires, docs), code en anglais. Commits : C
 
 ## Commandes
 
-`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies`, `check:portique` et `check:affleureuse`), `npm run build` : les trois derniers après tout changement. L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
+`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies`, `check:portique` et `check:affleureuse`), `npm run build` : les trois derniers après tout changement. Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`). L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
 
 ## V1, `courroies/`
 

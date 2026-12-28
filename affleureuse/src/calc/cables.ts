@@ -1,7 +1,7 @@
 import { SOCKETS } from '#lib/hardware'
 import type { Vec } from './bolts.ts'
-import { BOARD_AT, FENCE, LIFT, SWITCH, TABLE } from './layout.ts'
-import { FENCE_SWITCH, LIFT_SWITCH } from './plates.ts'
+import { BOARD_AT, FENCE, LIFT, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
+import { CORD, FENCE_SWITCH, LIFT_SWITCH } from './plates.ts'
 
 /** Un bout de câble : sa fiche, et ses fils nus de chaque broche jusqu'au départ de la gaine (`grip`). */
 export interface End {
@@ -92,5 +92,11 @@ const power = (): Cable => ({
   from: 'Câble 20 V', socket: 'POWER', r: 2.2, ends: [],
   way: [[JACK.x, JACK.top - JACK.length, JACK.z], [JACK.x, TABLE.floor + 3, JACK.z], [JACK.x, TABLE.floor + 3, -470]],
 })
+/** Câble 230 V de l'affleureuse, à la hauteur `h` : à droite du module, posé sur l'établi, puis dehors par le dos. Loin de ceux de la carte. */
+export const routerCord = (h: number): Vec[] => {
+  const end = h - STICK - ROUTER.collet - ROUTER.length
+  const low = TABLE.floor + CORD.radius + 1
+  return [[0, end, 0], [0, end - 28, 0], [60, end - 42, 20], [CORD.x, low + 25, 10], [CORD.x, low, -60], [CORD.x, low, TABLE.back - 90]]
+}
 /** Câbles, de la machine à la carte. Aucun ne bouge. */
 export const CABLES: Cable[] = [liftMotor(), fenceMotor(1), fenceMotor(-1), liftContact(), fenceContact(1), fenceContact(-1), probe(), power()]

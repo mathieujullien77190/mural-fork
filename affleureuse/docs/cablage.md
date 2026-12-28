@@ -38,7 +38,7 @@ Comme dans la vue 3D. Pour les moteurs, de gauche à droite sur la prise de la c
 - La carte est **derrière** le caisson, dans une boîte ouverte seulement par-dessous et par des fentes : la sciure n'y tombe pas.
 - Les trois moteurs et les trois contacts sont **fixes** : aucun de ces câbles ne plie.
 - Le câble de zéro reste enroulé derrière la table, avec sa plaque et sa pince : déroule-le pour faire le zéro.
-- Seul le câble de l'affleureuse bouge, de 60 mm. Garde-le loin des vis.
+- Seul le câble de l'affleureuse bouge, de 60 mm. Il sort derrière, par l'encoche au bas du dos, à l'écart des câbles de la carte. Garde-le loin des vis.
 - Les câbles des moteurs et des contacts sortent par les trous du dos et remontent sous la boîte.
 
 ## Si un moteur tourne à l'envers

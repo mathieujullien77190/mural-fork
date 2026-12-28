@@ -131,7 +131,7 @@ Pas chiffré :
 - Vis M4 × 20 (6) avec écrous, pour les paliers.
 - Boulons à collet carré M5 × 40 (2) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
 - Molettes : 2 en M5, 2 en M6. Un écrou frein M6.
-- 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 2 mm pour les cales de blocage.
+- 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 2 mm pour les cales de blocage et le support du téléphone.
 - Une petite plaque de métal bien plate, environ 80 × 80 mm, et une pince crocodile : c'est la plaque de zéro.
 
 ## Toutes les vis

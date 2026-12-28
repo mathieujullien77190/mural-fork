@@ -6,7 +6,7 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
 const { readModules, takeFrom } = await import('#lib/cad/read')
-const { CABLES } = await import('../src/calc/cables.ts')
+const { CABLES, routerCord } = await import('../src/calc/cables.ts')
 const { dimensionsOf } = await import('../src/dimensions.ts')
 const { createMachine } = await import('../src/machine.ts')
 const { DOWEL, DOWELS, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
@@ -184,6 +184,22 @@ for (const c of lines)
       for (const u of moving) if (!/^(Carte|Moteur|Contact)/.test(u.label) && u.list.some((b) => b.containsPoint(v.set(x - u.s[0] + u.s0[0], y - u.s[1] + u.s0[1], z - u.s[2] + u.s0[2])))) wires.add(`${c.label} dans ${u.label} en ${[x, y, z].map(Math.round)}`)
     }
   }
+// câble de l'affleureuse : suit le chariot, vérifié à chaque hauteur ; et loin de ceux de la carte
+const { CORD } = await import('../src/calc/plates.ts')
+for (const pose of POSES)
+  for (const [n, [x, y, z]] of walk(routerCord(pose[0])).entries()) {
+    const r = CORD.radius
+    for (const p of PLATES) {
+      const s = shift(p.group, pose)
+      if ([[0, 0, 0], [r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]].some(([a, b, d]) => inPlate(p, x + a - s[0], y + b - s[1], z + d - s[2]))) wires.add(`affleureuse dans ${p.label} en ${[x, y, z].map(Math.round)}`)
+    }
+    for (const u of units.values()) {
+      if (u.id === 'affleureuse' && n < 5) continue
+      const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]
+      if (u.list.some((b) => b.clone().expandByScalar(r).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) wires.add(`affleureuse dans ${u.label} en ${[x, y, z].map(Math.round)}, hauteur ${pose[0]}`)
+    }
+    for (const c of lines) if (c.pts.some((q) => Math.hypot(q[0] - x, q[1] - y, q[2] - z) < c.r + r)) wires.add(`affleureuse | ${c.label}`)
+  }
 lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => a.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)) && wires.add(`${a.label} | ${b.label}`)))
 check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, [...wires].slice(0, 10).join('\n      '))
 
@@ -237,6 +253,15 @@ console.log(`      ${sizes.join(' ; ')}`)
 // ---- râtelier ----
 check('râtelier : 12 fraises, au moins 3 mm entre deux', CUTTERS.length === 12 && CUTTERS.every((a, i) => CUTTERS.slice(i + 1).every((b) => Math.hypot(a.x - b.x, a.z - b.z) >= (a.diameter + b.diameter) / 2 + 3)))
 check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < CASE.side - 2 * PLY) && 2 * RACK.x[0] > ROUTER.length + 20)
+
+// ---- téléphone ----
+{
+  const { PHONE } = await import('../src/calc/layout.ts')
+  const frame = PLATES.find((p) => p.part === 'telephone')
+  const z = (Math.min(...frame.outline.map((q) => q[1])) + Math.max(...frame.outline.map((q) => q[1]))) / 2
+  const free = (l, w) => Array.from({ length: 41 }, (_, i) => i / 20 - 1).every((k) => [-1, 1].every((e) => !solidAt(frame, (k * l) / 2, z + (e * w) / 2) && !solidAt(frame, (e * l) / 2, z + (k * w) / 2)))
+  check('téléphone : entre dans son cadre, tenu de chaque côté', free(PHONE.length + 1, PHONE.width + 1) && !free(PHONE.length + 3, PHONE.width) && !free(PHONE.length, PHONE.width + 3))
+}
 
 // ---- réglages ----
 const s = (o) => solve({ job: 'feuillure', bit: 12, stick: STICK, height: 6.5, distance: 8, ...o })
