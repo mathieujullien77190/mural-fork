@@ -1,12 +1,12 @@
 import * as THREE from 'three'
-import { fuse, print, text } from '#lib/three'
+import { fuse, hexagon, print, text, threadedRod } from '#lib/three'
 import { FEET, PLY } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, PLUG, SLACK, STOP } from './calc/mains.ts'
 import { STRIP } from './calc/plates.ts'
 
 // Pièces du 230 V et pieds, dessinés d'après les images des annonces.
 
-type Matters = Record<'steel' | 'brushed' | 'black' | 'mark' | 'red' | 'white', THREE.Material>
+type Matters = Record<'steel' | 'bolt' | 'brushed' | 'black' | 'mark' | 'red' | 'white', THREE.Material>
 const kit = () => {
   const g = new THREE.Group()
   const add = (geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
@@ -166,12 +166,11 @@ export const createFoot = (M: Matters): { pad: THREE.Group; nuts: THREE.Group } 
   const stud = total - base
   const turned = (pts: number[][], m: THREE.Material) => add(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 48), m)
   turned([[0, 0], [r - 1, 0], [r, 1], [r, 7], [0, 7]], rubber)
-  turned([[r - 0.4, 7], [r - 0.4, 17], [9, base - 0.1], [0, base]], M.steel)
-  const post = add(new THREE.CylinderGeometry(3.5, 3.5, stud, 20), M.steel, 0, base + stud / 2, 0)
+  turned([[r - 0.4, 7], [r - 0.4, 17], [9, base - 0.1], [0, base]], M.bolt)
+  const post = add(threadedRod(8, stud).clone(), M.bolt, 0, base, 0)
   post.name = 'tige'
-  for (let y = 0.7; y < stud - 0.5; y += 1.25) add(new THREE.TorusGeometry(3.6, 0.42, 5, 20).rotateX(Math.PI / 2), M.steel, 0, base + y, 0)
-  const nut = (y: number, h: number, to = fixed.add) => to(new THREE.CylinderGeometry(7.5, 7.5, h, 6), M.brushed, 0, y + h / 2, 0)
-  const washer = (y: number) => fixed.add(new THREE.CylinderGeometry(8.5, 8.5, 1.6, 32), M.steel, 0, y + 0.8, 0)
+  const nut = (y: number, h: number, to = fixed.add) => to(hexagon(13, h).clone(), M.bolt, 0, y, 0)
+  const washer = (y: number) => fixed.add(new THREE.CylinderGeometry(8.5, 8.5, 1.6, 32), M.bolt, 0, y + 0.8, 0)
   nut(base, 6, add)
   // sous le bois, puis dessus
   nut(rise - 1.6 - 6, 6)

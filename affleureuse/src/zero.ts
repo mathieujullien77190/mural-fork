@@ -1,13 +1,13 @@
 import * as THREE from 'three'
 import { PAIR, rounded, type Vec } from '#lib/hardware'
-import { fuse, material, strand } from '#lib/three'
+import { fuse, hexagon, material, strand, threadedRod } from '#lib/three'
 import { CABLES, PROBE_END, SPLIT } from './calc/cables.ts'
 import { STICK } from './calc/layout.ts'
 import { REST, ZERO } from './calc/plates.ts'
 
 // Plaque et pince de zéro : rangées, l'une dans le bandeau, l'autre sous le plateau, puis en place pour régler la hauteur. Fil bleu : la pince. Fil noir : la plaque.
 
-type Matters = Record<'steel' | 'brushed' | 'black', THREE.Material>
+type Matters = Record<'steel' | 'bolt' | 'brushed' | 'black', THREE.Material>
 export interface ZeroPiece {
   label: string
   object: THREE.Object3D
@@ -47,8 +47,8 @@ const square = (M: Matters, screw: boolean): THREE.Group => {
   }
   add(new THREE.BoxGeometry(SIZE - 0.4, ZERO.thick, SIZE - 0.4), M.brushed, 0, ZERO.thick / 2, 0)
   if (screw) {
-    add(new THREE.CylinderGeometry(1.5, 1.5, 15.9, 16), M.steel, STUD[0], 8.05, STUD[1])
-    add(new THREE.CylinderGeometry(3.2, 3.2, 3.4, 6), M.steel, STUD[0], ZERO.thick + 1.7, STUD[1])
+    add(threadedRod(3, 15.9).clone(), M.bolt, STUD[0], 0.1, STUD[1])
+    add(hexagon(5.5, 2.4).clone(), M.bolt, STUD[0], ZERO.thick + 1, STUD[1])
   }
   fuse(g)
   return g

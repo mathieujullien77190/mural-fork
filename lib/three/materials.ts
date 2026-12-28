@@ -4,6 +4,8 @@ import * as THREE from 'three'
 const TABLE: Record<string, THREE.MeshPhysicalMaterialParameters> = {
   acier: { color: 0xc3c6ca, metalness: 1, roughness: 0.28 },
   'acier-brosse': { color: 0xd8d8d4, metalness: 1, roughness: 0.38 },
+  /** Visserie zinguée, mate : pas de reflets, ses arêtes et ses filets se lisent. */
+  visserie: { color: 0x9b9fa4, metalness: 0.1, roughness: 0.75 },
   alu: { color: 0xdadde0, metalness: 1, roughness: 0.22 },
   or: { color: 0xe3b04b, metalness: 1, roughness: 0.25 },
   laiton: { color: 0xcfa650, metalness: 1, roughness: 0.3 },

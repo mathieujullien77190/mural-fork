@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, plugBody, strand, tube, underInk, woodMaterials } from '#lib/three'
+import { boardPrint, driver, fuse, hexagon, inkEdges, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
 import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
@@ -82,6 +82,7 @@ export const createMachine = (take: TakeModule) => {
   const wood = { face: underInk(woodMaterials().face), edge: underInk(new THREE.MeshStandardMaterial({ color: 0xa9743f, roughness: 0.9, side: THREE.DoubleSide })) }
   const M = {
     steel: material('acier'),
+    bolt: material('visserie'),
     brushed: material('acier-brosse'),
     alu: material('alu'),
     brass: material('laiton'),
@@ -400,22 +401,24 @@ export const createMachine = (take: TakeModule) => {
 
   // ---- vis ----
   const Z = new THREE.Vector3(0, 0, 1)
-  const radius = { M3: 1.5, M4: 2, M5: 2.5, M6: 3 } as const
+  const sizes = { M3: 3, M4: 4, M5: 5, M6: 6 } as const
+  /** De l'axe y des pièces de la bibliothèque à l'axe z d'ici. */
+  const along = (geo: THREE.BufferGeometry) => new THREE.Mesh(geo.clone().rotateX(Math.PI / 2), M.bolt)
   for (const v of BOLTS) {
     const o = new THREE.Group() // pointe vers z, sous la tête en z = 0
-    const r = radius[v.size]
+    const r = sizes[v.size] / 2
     const dir = new THREE.Vector3(...v.dir)
-    at(o, cyl(2, r, v.length, M.steel, 16), 0, 0, v.length / 2)
+    at(o, along(threadedRod(sizes[v.size], v.length)), 0, 0, 0)
     if (v.head === 'cylindrique') {
-      at(o, cyl(2, r * 1.83, 2 * r, M.steel, 24), 0, 0, -r)
+      at(o, cyl(2, r * 1.83, 2 * r, M.bolt, 24), 0, 0, -r)
       at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
     } else if (v.head === 'fraisée') {
-      const cone = new THREE.Mesh(new THREE.CylinderGeometry(r, 2 * r, r, 24).rotateX(Math.PI / 2), M.steel)
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(r, 2 * r, r, 24).rotateX(Math.PI / 2), M.bolt)
       at(o, cone, 0, 0, r / 2 - 0.15) // à peine au-dessus du bois, qui n'est pas fraisé dans le modèle
-    } else at(o, new THREE.Mesh(new THREE.SphereGeometry(r * 2.3, 24, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, 0.55, 1).rotateX(-Math.PI / 2), M.steel), 0, 0, 0)
-    if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.steel, 24), 0, 0, 0.25)
-    const flats = { M3: 2.75, M4: 3.5, M5: 4, M6: 5 }[v.size] / Math.cos(Math.PI / 6)
-    if (v.into === 'écrou' || v.into === 'écrou freiné') at(o, cyl(2, flats, v.size === 'M6' ? 6 : 1.6 * r, M.steel, 6), 0, 0, v.grip + (v.size === 'M6' ? 3 : 0.8 * r))
+    } else at(o, new THREE.Mesh(new THREE.SphereGeometry(r * 2.3, 24, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, 0.55, 1).rotateX(-Math.PI / 2), M.bolt), 0, 0, 0)
+    if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
+    const across = { M3: 5.5, M4: 7, M5: 8, M6: 10 }[v.size]
+    if (v.into === 'écrou' || v.into === 'écrou freiné') at(o, along(hexagon(across, v.size === 'M6' ? 6 : 1.6 * r)), 0, 0, v.grip)
     if (v.into === 'molette') {
       const lobes = new THREE.Shape(Array.from({ length: 60 }, (_, i) => {
         const a = (i / 30) * Math.PI
@@ -423,7 +426,7 @@ export const createMachine = (take: TakeModule) => {
         return new THREE.Vector2(k * Math.cos(a), k * Math.sin(a))
       }))
       at(o, new THREE.Mesh(new THREE.ExtrudeGeometry(lobes, { depth: 12, bevelEnabled: false }), M.black), 0, 0, v.grip + 1)
-      at(o, cyl(2, r * 2.2, 1, M.steel), 0, 0, v.grip + 0.5)
+      at(o, cyl(2, r * 2.2, 1, M.bolt), 0, 0, v.grip + 0.5)
     }
     fuse(o)
     o.quaternion.setFromUnitVectors(Z, dir)

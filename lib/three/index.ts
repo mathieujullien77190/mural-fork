@@ -3,6 +3,7 @@ export { beltStrip, beltVertices, boardPrint, driver, marker, motorPrint, nut, o
 export { inkEdges, underInk } from './edges.ts'
 export { createDimensions, type Dimension } from './dimensions.ts'
 export { createStudio } from './studio.ts'
+export { hexagon, threadedRod } from './fasteners.ts'
 export { fuse } from './fuse.ts'
 export { quality } from './quality.ts'
 export { RoundedLine } from './line.ts'
