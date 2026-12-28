@@ -376,8 +376,9 @@ const fence: Plate[] = [
   // joints à 75 mm du milieu, et jamais face à face : à l'ouverture, là où ça plie le plus, les deux couches sont entières
   ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[280, 45], [240, 30], [240, 75], [160, 45], [100, 25], [100, 75], [20, 45], [0, 78]]), [0, T].map((k) => ({
     name: k ? 'derrière' : 'devant', from: -T - k, round: [], cuts: [['u', k ? -75 : 75]],
-    outline: comb(-301, 1, 301, 90, { left: [[25, 65, T]], right: [[25, 65, T]], bottom: [[-half, half, 1 - height], ...both([[130, 190, -T]])] }),
-    slots: [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65), ...[GUARD, PRESSER].map(([x]) => box(m * x - 2.6, 26, m * x + 2.6, 84))]),
+    // fentes des cales de côté ouvertes en haut, à sa demande : elles s'enlèvent en les levant
+    outline: comb(-301, 1, 301, 90, { left: [[25, 65, T]], right: [[25, 65, T]], top: both([[PRESSER[0] - 2.6, PRESSER[0] + 2.6, 26 - 90]]), bottom: [[-half, half, 1 - height], ...both([[130, 190, -T]])] }),
+    slots: [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65), box(m * GUARD[0] - 2.6, 26, m * GUARD[0] + 2.6, 84)]),
   }))),
   ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({
     name: k ? 'dessus' : 'dessous', from: 1 + k, round: [], cuts: [['u', k ? -75 : 75]],

@@ -412,9 +412,12 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
 }
 {
   // protecteur et cales : leurs vis restent dans les fentes, et la 3D les déplace avec leurs boulons
-  const slots = PLATES.filter((p) => p.label.startsWith('Face de la butée')).flatMap((p) => p.slots)
   const held = BOLTS.filter((b) => ['Protecteur', 'Cales de côté'].includes(b.use))
-  check('protecteur et cales : vis dans leurs fentes, en bas comme en haut', held.length === 4 && held.every((b) => slots.some((s) => { const { min, max } = BLOCKS[b.use === 'Protecteur' ? 'protecteur' : 'presseurs']; const [xs, ys] = [s.map((q) => q[0]), s.map((q) => q[1])]; return Math.min(...xs) <= b.at[0] - 2.5 && Math.max(...xs) >= b.at[0] + 2.5 && Math.min(...ys) <= b.at[1] + min - 2.5 && Math.max(...ys) >= b.at[1] + max + 2.5 })))
+  const faces = PLATES.filter((p) => p.label.startsWith('Face de la butée'))
+  const free = (x, y) => [[2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]].every(([a, b]) => faces.every((p) => !solidAt(p, x + a, y + b)))
+  const along = (b, from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i).every((k) => free(b.at[0], b.at[1] + k))
+  check('protecteur et cales : vis dans leurs fentes, en bas comme en haut', held.length === 4 && held.every((b) => { const { min, max } = BLOCKS[b.use === 'Protecteur' ? 'protecteur' : 'presseurs']; return along(b, min, max) }))
+  check('cales de côté : s’enlèvent par le haut, le protecteur non', held.every((b) => along(b, 0, 50) === (b.use === 'Cales de côté')))
   const low = (id) => Math.min(...machine.meshesOf(id).map((m) => new THREE.Box3().setFromObject(m).min.y))
   const before = ['protecteur', 'presseurs', 'pieds'].map(low)
   machine.slide('protecteur', BLOCKS.protecteur.min)
