@@ -178,6 +178,35 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
   // le pignon mord la crémaillère sur toute la course, et son bord tourne dans le trou de la planche sans toucher la plaque en alu
   const deep = Z.platePen[1] + 3 - HOLDER.z
   check('pignon : dans la crémaillère et dans son trou', HOLDER.z - SLIDE.from <= SLIDE.gap && HOLDER.z - SLIDE.from - PEN.lift >= 2 && HOLDER.z - PINION.tip > Z.platePen[1] + 0.5 && Math.sqrt(PINION.tip ** 2 - deep ** 2) < PINION.hole - 0.5)
+  {
+    // les vrais contours, sur toute la course : jamais l'un dans l'autre, et toujours en prise des deux côtés d'une dent
+    const { GEAR, meshPhase, pinionOutline, pinionTurn, rackOutline } = await import('../src/calc/gear.ts')
+    const dense = (list) => list.flatMap(([x, z], i) => {
+      const [u, v] = list[(i + 1) % list.length]
+      return Array.from({ length: 8 }, (_, k) => [x + ((u - x) * k) / 8, z + ((v - z) * k) / 8])
+    })
+    const inside = (list, [x, z]) => list.reduce((odd, [ax, az], i) => {
+      const [bx, bz] = list[(i + 1) % list.length]
+      return az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !odd : odd
+    }, false)
+    const far = (list, [x, z]) => Math.min(...list.map(([ax, az], i) => {
+      const [bx, bz] = list[(i + 1) % list.length]
+      const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2 || 1)))
+      return Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))
+    }))
+    const rack = rackOutline(SLIDE.gap, PEN.tube + 0.4, PINION.x - GEAR.radius)
+    const gear = dense(pinionOutline(meshPhase(SLIDE.gap, HOLDER.z - SLIDE.from)))
+    let [deep, loose] = [0, 0]
+    for (let lift = 0; lift <= PEN.lift; lift += 0.25) {
+      const a = pinionTurn(lift)
+      // rotation autour de y, puis repère de la crémaillère
+      const placed = gear.map(([x, z]) => [PINION.x + x * Math.cos(a) + z * Math.sin(a), HOLDER.z - SLIDE.from - lift - x * Math.sin(a) + z * Math.cos(a)]).filter(([x]) => x < PINION.x - GEAR.radius + 1.5)
+      const gaps = placed.map((p) => (inside(rack, p) ? -1 : 1) * far(rack, p))
+      deep = Math.max(deep, -Math.min(...gaps))
+      loose = Math.max(loose, Math.min(...gaps))
+    }
+    check('pignon : ses dents suivent celles de la crémaillère sur toute la course', deep < 0.03 && loose < 0.05, `chevauchement ${deep.toFixed(3)} mm, écart ${loose.toFixed(3)} mm`)
+  }
   check('ressorts : la bague laisse le feutre avancer dans un creux, puis le lève', COLLAR.from - front[1] === PEN.slack && COLLAR.from < PEN.length - 5 && PEN.lift - PEN.slack >= 5)
   // servo courant : environ 90° pour 1000 µs
   const turn = ((value('z', 'max_pulse_us') - value('z', 'min_pulse_us')) * Math.PI) / 2000

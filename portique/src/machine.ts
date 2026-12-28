@@ -4,6 +4,7 @@ import { BOARD, PULLEY } from '#lib/hardware'
 import { beltStrip, beltVertices, boardPrint, driver, marker, material, outward, pulley, RUBBER, woodMaterials } from '#lib/three'
 import { nb } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
+import { GEAR, meshPhase, pinionOutline, pinionTurn, rackOutline } from './calc/gear.ts'
 import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SHELL, SOCKETS, SIDE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
 
 /** Ce qu'on peut cliquer : un nom et une fiche. */
@@ -128,7 +129,7 @@ export const CRADLE = {
   strap: [[35, -28], [72.5, -28], [72.5, -17], [35, -17]],
 } as const
 /** Trou de la planche arrière où tourne le bord du pignon. */
-export const PINION = { x: 27.65, tip: 12.9, hole: 8 } as const
+export const PINION = { x: 27.65, tip: GEAR.tip, hole: 8 } as const
 
 /** Spires d'un ressort, d'axe z, sur 1 mm de long. */
 const TURNS = 16
@@ -555,21 +556,12 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(pen, 'chariot-feutre', 'Planche avant', plank(31, 60, 3, [...hole(HOLDER.x), ...springHoles(HOLDER.x, 3)].map(([x, y, r]): [number, number, number] => [x, y + 5, r])), HOLDER.x, -5, GUIDE + 1.5)
   // trois entretoises en triangle autour du feutre ; celle du haut passe à droite du servo
   for (const [x, y] of [[0, -29], [-9, 18], [9, 18]]) put(pen, 'chariot-feutre', 'Entretoise', rod(3, GUIDE - front - 3, MAT.steel), HOLDER.x + x, y, (GUIDE + front + 3) / 2)
-  /** Dents : 24 au module 1, comme sur la V1 : 12 mm de rayon. */
-  const pinion = () => {
-    const pts = Array.from({ length: 96 }, (_, i) => {
-      const [a, r] = [(i * Math.PI) / 48, i % 4 < 2 ? 12.9 : 10.9]
-      return new THREE.Vector2(r * Math.cos(a), r * Math.sin(a))
-    })
-    return new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 6, bevelEnabled: false }).translate(0, 0, -3).rotateX(Math.PI / 2), [wood.face, wood.edge])
-  }
+  /** Contour en [x, z], de 6 mm d'épaisseur : l'axe z est celui du feutre. */
+  const flank = (outline: [number, number][]) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, z))), { depth: 6, bevelEnabled: false }).translate(0, 0, -3).rotateX(Math.PI / 2), [wood.face, wood.edge])
+  /** Une dent tombe pile dans un creux de la crémaillère quand le feutre est posé. */
+  const pinion = () => flank(pinionOutline(meshPhase(SLIDE.gap, HOLDER.z - SLIDE.from)))
   /** Crémaillère debout, crantée dans la patte de deux anneaux ; dents vers l'extérieur, le long de l'axe du feutre. */
-  const rack = () => {
-    const pts = [[PEN.tube + 0.4, 0], [14.6, 0]]
-    for (let z = 0.8; z + 2 < SLIDE.gap; z += Math.PI) pts.push([14.6, z], [16.6, z + 0.6], [16.6, z + 1.4], [14.6, z + 2])
-    pts.push([14.6, SLIDE.gap], [PEN.tube + 0.4, SLIDE.gap])
-    return new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z))), { depth: 6, bevelEnabled: false }).translate(0, 0, -3).rotateX(Math.PI / 2), [wood.face, wood.edge])
-  }
+  const rack = () => flank(rackOutline(SLIDE.gap, PEN.tube + 0.4, PINION.x - GEAR.radius))
   /** Anneaux collés autour du feutre, sur `d` mm. `tab` : patte percée où entre la crémaillère. */
   const rings = (d: number, tab = false) => {
     const a = Math.asin(4.5 / PEN.tube)
@@ -842,7 +834,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const up = Math.max(surface, lift - PEN.slack)
     float.position.z = up
     for (const { body } of springs) body.scale.z = WOUND + up
-    wheel.rotation.y = -lift / 12
+    wheel.rotation.y = pinionTurn(lift)
     const top = weightTop(l, y)
     weight.position.set(WEIGHT.x, -top, WEIGHT.z)
     ;[y - CORD_EYE - 3, top - 12].forEach((end, i) => {
