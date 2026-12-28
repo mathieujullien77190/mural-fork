@@ -78,7 +78,7 @@ export const PLAY = 25
 /** Écrou frein M8, et sa rondelle. */
 export const LOCKNUT = 8
 /** Tige du châssis : la même longueur partout. */
-export const FRAME_ROD = 145
+export const FRAME_ROD = 150
 /** Tige de réglage d'une rallonge : elle tourne sur place dans la poutre, et se visse dans un insert de la traverse. */
 export const LEVEL_ROD = 120
 /**
@@ -148,10 +148,10 @@ export const layout = (s: Settings) => {
     for (const col of cols) bolt(b, posts[row][col])
     return b
   }
-  /** Poutre d'avant en arrière, contre une face d'une file de poteaux. */
-  const beamZ = (name: string, y: number, col: Col, side: 'gauche' | 'droite', rows: Row[]) => {
+  /** Poutre d'avant en arrière, contre une face d'une file de poteaux ; `past` : ce qui dépasse à chaque bout. */
+  const beamZ = (name: string, y: number, col: Col, side: 'gauche' | 'droite', rows: Row[], past = 0) => {
     const x = side === 'droite' ? X[col] + THIN : X[col] - THIN
-    const b = add('poutres', name, 'chevron', [x, y - TALL, Z[rows[rows.length - 1]]], [x + THIN, y, Z[rows[0]] + TALL])
+    const b = add('poutres', name, 'chevron', [x, y - TALL, Z[rows[rows.length - 1]] - past], [x + THIN, y, Z[rows[0]] + TALL + past])
     for (const row of rows) bolt(b, posts[row][col])
     return b
   }
@@ -163,12 +163,17 @@ export const layout = (s: Settings) => {
   beamZ('Poutre haute de côté', top - TALL, 'droite', 'gauche', ['milieu', 'arrière'])
   const deckBeams = [beamZ('Poutre sous la scie', deck, 'gauche', 'droite', ['devant', 'milieu']), beamZ('Poutre sous la scie', deck, 'milieu', 'gauche', ['devant', 'milieu'])]
   const low = floor + 150
-  beamZ('Poutre basse, en profondeur', low, 'gauche', 'droite', ['devant', 'milieu', 'arrière'])
-  beamZ('Poutre basse, en profondeur', low, 'milieu', 'droite', ['devant', 'milieu', 'arrière'])
-  beamZ('Poutre basse, en profondeur', low, 'droite', 'gauche', ['devant', 'milieu', 'arrière'])
-  // devant les poteaux : la visseuse passe derrière, sous les vis de la scie
-  beamX('Poutre basse, en largeur', low + TALL, 'devant', 'devant', all)
-  beamX('Poutre basse, en largeur', low + TALL, 'arrière', 'derrière', all)
+  // les poutres en profondeur dépassent, et passent sous celles en largeur : elles les portent, une tige debout les serre ensemble
+  const under = [
+    beamZ('Poutre basse, en profondeur', low, 'gauche', 'droite', ['devant', 'milieu', 'arrière'], THIN),
+    beamZ('Poutre basse, en profondeur', low, 'milieu', 'droite', ['devant', 'milieu', 'arrière'], THIN),
+    beamZ('Poutre basse, en profondeur', low, 'droite', 'gauche', ['devant', 'milieu', 'arrière'], THIN),
+  ]
+  // devant les poteaux : la visseuse passe derrière, sous les réglages de la scie
+  const over = [beamX('Poutre basse, en largeur', low + TALL, 'devant', 'devant', all), beamX('Poutre basse, en largeur', low + TALL, 'arrière', 'derrière', all)]
+  for (const a of over)
+    for (const b of under)
+      bolts.push({ use: 'Châssis', size: 'M8', length: FRAME_ROD, head: 'écrou', over: WASHER + NUT.M8 + 2, at: [(b.from[0] + b.to[0]) / 2, a.to[1], (a.from[2] + a.to[2]) / 2], dir: [0, -1, 0], grip: 2 * TALL, through: [a, b] })
 
   // ---- planches qui portent la scie ----
   for (const z of [SAW.feet.z, -SAW.feet.z]) {

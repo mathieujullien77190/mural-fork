@@ -4,11 +4,11 @@
 
 ## 1. Les côtés
 
-Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en arrière. À chaque croisement : deux tiges de 145 mm, avec une rondelle et un écrou à chaque bout. **Ne serre pas encore à fond.**
+Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en arrière. À chaque croisement : deux tiges de 150 mm, avec une rondelle et un écrou à chaque bout. **Ne serre pas encore à fond.**
 
 ## 2. Debout
 
-Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite.
+Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. En bas, celles-ci **se posent sur le bout** des poutres en profondeur : serre-les ensemble avec une tige debout à chaque croisement.
 
 ## 3. D'équerre
 
