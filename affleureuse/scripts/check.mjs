@@ -394,6 +394,19 @@ console.log(`      ${sizes.join(' ; ')}`)
   const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté)/.test(w.label))
   check('crochets : chaque long câble est tenu', !free.length, free.map((w) => w.label).join(', '))
 }
+// ---- plaque et pince de zéro, rangées : la pince mord un tourillon, couchée sur la plaque ----
+{
+  const { STORED, storedZero, wholeWire } = await import('../src/zero.ts')
+  const { material } = await import('#lib/three')
+  const m = material('#888888')
+  const box = (name) => { const p = storedZero({ steel: m, brushed: m, black: m }).find((o) => o.label.startsWith(name)); p.object.position.set(...p.at); p.object.updateMatrixWorld(true); return new THREE.Box3().setFromObject(p.object) }
+  const [plate, clip] = [box('Plaque'), box('Pince crocodile : fil noir')]
+  const [px, py] = PEGS.at[0]
+  const face = ZERO.z + ZERO.thick
+  check('zéro : rangé, le fil noir ne traverse aucun tourillon', walk(wholeWire(1, STORED.black, 5)).every(([x, y, z]) => z < ZERO.z || PEGS.at.every(([u, w]) => Math.hypot(x - u, y - w) > PEGS.radius + 0.6)))
+  check('zéro : rangée, la pince tient un tourillon et retient la plaque, sans dépasser du bandeau', clip.containsPoint(v.set(px, py, ZERO.z + 6)) && clip.min.z > face && clip.min.z < face + 0.5 && clip.min.y < plate.max.y - 15 && clip.max.z < CASE.front + 0.1 && PEGS.at.every(([x, y], i) => i === 0 || x + 3 < clip.min.x || x - 3 > clip.max.x || y + 3 < clip.min.y || y - 3 > clip.max.y), `${clip.min.toArray()} ; ${clip.max.toArray()}`)
+}
+
 // ---- plaque et pince de zéro, en place ----
 {
   machine.zero(true)

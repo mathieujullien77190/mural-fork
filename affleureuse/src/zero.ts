@@ -3,7 +3,7 @@ import { PAIR, rounded, type Vec } from '#lib/hardware'
 import { fuse, material, strand } from '#lib/three'
 import { CABLES, PROBE_END, SPLIT } from './calc/cables.ts'
 import { GAUGE, STICK } from './calc/layout.ts'
-import { REST, ZERO } from './calc/plates.ts'
+import { PEGS, REST, ZERO } from './calc/plates.ts'
 
 // Plaque et pince de zéro : rangées, l'une dans le bandeau, l'autre sous le plateau, puis en place pour régler la hauteur. Fil bleu : la pince. Fil noir : la plaque.
 
@@ -62,6 +62,9 @@ const square = (M: Matters): THREE.Group => {
   return g
 }
 
+/** Pince noire rangée, à sa demande : elle mord un tourillon par le dessous, couchée sur la plaque, qui ne peut plus sortir. Milieu de la pince. */
+const HELD: Vec = [PEGS.at[0][0], PEGS.at[0][1] - 11, ZERO.z + ZERO.thick + 0.5]
+
 const [sx, sy, sz] = SPLIT
 const [HX, HY] = ZERO.exit
 /** De la séparation au trou du support, sous le plateau, puis de l'autre côté. */
@@ -75,8 +78,8 @@ const HOME: Vec = [REST.x + 5, REST.finger[1] - 5, REST.finger[0]]
 /** Chemins des deux fils après leur séparation, rangés puis en place. */
 export const STORED = ((): { blue: Vec[]; black: Vec[] } => {
   const [cx, cy] = ZERO.at
-  const [on, high] = [ZERO.z + 1.5, ZERO.z + GRIP]
-  // noir : deux tours autour de la plaque, vers elle, puis la pince mord son coin plié
+  const [on, high] = [ZERO.z + 1.5, HELD[2] + 3]
+  // noir : presque deux tours autour de la plaque, puis il monte sur elle, jusqu'à la pince
   const turns = Array.from({ length: 2 * 40 + 1 }, (_, i): Vec => {
     const r = cx - HX - (2 * i) / 40
     return [cx - r * Math.cos((2 * Math.PI * i) / 40), cy + r * Math.sin((2 * Math.PI * i) / 40), on]
@@ -84,7 +87,7 @@ export const STORED = ((): { blue: Vec[]; black: Vec[] } => {
   return {
     // bleu : une boucle courte pend sous le support, jusqu'à la pince
     blue: [...toRest, [-98, HOME[1] - 48, hz], [HOME[0], HOME[1] - 48, HOME[2]], [HOME[0], HOME[1] - 17, HOME[2]]],
-    black: [...toPlate, [HX, HY, on], ...turns.slice(2), [cx - 36, cy + 10, on + 3], [cx - 26, cy + 28, high], [cx - 13, cy + 40, high], [cx - STUD[0] - FAR, cy + STUD[1] + FAR, high]],
+    black: [...toPlate, [HX, HY, on], ...turns.slice(2, 73), [cx - 19, cy - 32, on + 2], [HELD[0], cy - 20, high], [HELD[0], HELD[1] - 17, high]],
   }
 })()
 const CLIP = -STICK + 12
@@ -100,17 +103,17 @@ export const usedBlue = (height: number) => strand(wholeWire(0, usedWays(height)
 
 export const storedZero = (M: Matters): ZeroPiece[] => {
   const [cx, cy] = ZERO.at
-  // coin plié en haut à droite ; la pince le prend par le haut, à côté des tourillons
+  // coin plié en haut à droite
   const plate = square(M)
   plate.rotation.set(Math.PI / 2, Math.PI, 0)
-  const ground = crocodile(M, 1, BLACK)
-  ground.rotation.z = -Math.PI / 4
+  const ground = crocodile(M, 2.4, BLACK)
+  ground.rotation.z = Math.PI / 2
   // pointe en haut, une mâchoire de chaque côté de la languette
   const clip = crocodile(M, 1.6)
   clip.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)))
   return [
     { label: labels.plate, object: plate, at: [cx, cy, ZERO.z + 0.05] },
-    { label: labels.ground, object: ground, at: [cx - STUD[0] - NEAR, cy + STUD[1] + NEAR, ZERO.z + GRIP - 3] },
+    { label: labels.ground, object: ground, at: HELD },
     { label: labels.clip, object: clip, at: [HOME[0] - 3, HOME[1], HOME[2]] },
     { label: labels.blue, object: wire(0, STORED.blue, 10), at: [0, 0, 0], wire: true },
     { label: labels.black, object: wire(1, STORED.black, 6), at: [0, 0, 0], wire: true },
