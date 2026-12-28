@@ -55,7 +55,7 @@ export const CASE = { side: 288, front: 180 } as const
 export const INSERT = { seat: 48, disc: 48, hole: 16, through: 38.5 } as const
 
 /** Pour les zéros : plaque de métal carrée (côté, épaisseur), et tige lisse montée à la place de la fraise pour régler la butée (diamètre). */
-export const GAUGE = { size: 50, plate: 3, pin: 6 } as const
+export const GAUGE = { size: 50, plate: 3, pin: 6, bend: 11 } as const
 
 /** Rail MGN12 et son patin long (MGN12H). `height` : du bois au dessus du patin. */
 export const RAIL = { width: 12, height: 8, pitch: 25, end: 12.5 } as const

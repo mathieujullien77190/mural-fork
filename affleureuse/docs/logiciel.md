@@ -21,7 +21,7 @@ Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, 
 ## À chaque mise en route
 
 1. Lance la prise d'origine (`$H`) : la fraise rentre sous la table, puis la butée va au fond et se remet d'équerre.
-2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, vis en haut**, le milieu au-dessus de la fraise. Mets la pince du fil **noir** sur la vis de la plaque, et celle du fil **bleu** sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
+2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, coin plié en l'air**, le milieu au-dessus de la fraise. Mets la pince du fil **noir** sur le coin plié de la plaque, et celle du fil **bleu** sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
    `G21 G91 G38.2 Z70 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
    À lancer **juste après `$H`**, fraise tout en bas : de plus haut, la carte refuserait une si longue montée. La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
    Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince.

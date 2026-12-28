@@ -11,7 +11,7 @@ export const Square = ({ live, calibration: { unplugged, tested, busy }, onUnplu
       <ol>
         <li>Affleureuse débranchée. Monte la <b>tige lisse de 6 mm</b> à la place de la fraise. Remonte le protecteur tout en haut.</li>
         <li>Avec les boutons, mets la hauteur entre 10 et 15 mm, et la butée entre 10 et 25 mm. Desserre ses molettes.</li>
-        <li>Pince bleue sur la tige, pince noire sur la vis de la plaque.</li>
+        <li>Pince bleue sur la tige, pince noire sur le coin plié de la plaque.</li>
         <li>Touche la tige avec la plaque. <b>{tested ? 'Contact vu.' : 'Contact pas encore vu.'}</b></li>
         <li>Pose la plaque debout sur la table, <b>face lisse contre la butée</b>, devant la tige. Tiens-la par ses bords.</li>
       </ol>

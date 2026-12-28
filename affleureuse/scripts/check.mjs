@@ -311,7 +311,7 @@ check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...w
     return Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6).filter((a) => PLATES.some((p) => (p.group === b.group || b.use === 'Blocage de la butée') && inPlate(p, ...b.at.map((c, k) => c + b.dir[k] * t + r * (Math.cos(a) * u[k] + Math.sin(a) * v[k]))))).length
   }
   for (const b of BOLTS) {
-    if (b.use === 'Plaque de zéro' || b.use === 'Serrage du collier') continue
+    if (b.use === 'Serrage du collier') continue
     const r = Number(b.size.slice(1)) * 0.9
     const [head, nut] = [wood(b, b.washer ? 0.7 : 0.2, r), wood(b, b.grip - 0.2, r)]
     if (b.washer && head < 12) loose.add(`${b.use} : tête, ${head} points sur 12`)
@@ -375,9 +375,11 @@ console.log(`      ${sizes.join(' ; ')}`)
 }
 {
   // entre la plaque et le dernier tour du fil, sans dépasser du bandeau
-  const off = PEGS.at.map(([x, y]) => Math.hypot(x - ZERO.at[0], y - ZERO.at[1]))
+  const off = PEGS.at.map(([x, y]) => [x - ZERO.at[0], y - ZERO.at[1]])
   const turn = ZERO.at[0] - ZERO.exit[0] - 4
-  check('zéro : quatre tourillons entre la plaque et son fil', off.length === 4 && off.every((d) => d - PEGS.radius > ZERO.size / 2 + 2 && d + PEGS.radius < turn - 2))
+  // au contact d'un bord, assez loin de son milieu ; deux bloquent la rotation dans un sens, deux dans l'autre
+  const way = ([u, v]) => (Math.abs(u) > Math.abs(v) ? -Math.sign(u * v) : Math.sign(u * v))
+  check('zéro : quatre tourillons au contact de la plaque, qui la bloquent, et le fil autour', off.length === 4 && off.every(([u, v]) => near(Math.max(Math.abs(u), Math.abs(v)) - PEGS.radius, ZERO.size / 2) && Math.min(Math.abs(u), Math.abs(v)) > 10 && Math.hypot(u, v) + PEGS.radius < turn - 2) && off.filter((p) => way(p) > 0).length === 2)
 }
 // ---- crochets ----
 {
@@ -400,7 +402,7 @@ console.log(`      ${sizes.join(' ; ')}`)
   const of = (name) => new THREE.Box3().setFromObject(machine.used.children.find((o) => o.userData.unit?.label.startsWith(name) || o.children[0]?.userData.unit?.label.startsWith(name)))
   const [plate, clip, ground] = [of('Plaque'), of('Pince crocodile : fil bleu'), of('Pince crocodile : fil noir')]
   check('zéro : la plaque touche la pointe de la fraise, la pince tient sa queue', near(plate.min.y, 0, 0.1) && clip.max.y < -20 && clip.min.y > -STICK && clip.containsPoint(v.set(0, (clip.min.y + clip.max.y) / 2, 0)), `${plate.min.y} ; ${clip.min.y} à ${clip.max.y}`)
-  check('zéro : l’autre pince tient la vis de la plaque, au-dessus de la table', ground.min.y > 4 && ground.min.x < -19 && ground.max.x > -19 && ground.min.z < 19)
+  check('zéro : l’autre pince tient le coin plié de la plaque, au-dessus de la table', ground.min.y > 4 && ground.min.x < -17 && ground.max.x > -16 && ground.min.z < 16)
   check('zéro : la plaque couvre le trou de l’anneau, et entre debout sous le protecteur remonté', GAUGE.size / 2 > INSERT.hole + 5 && GAUGE.size < GUARD_LOW + BLOCKS.protecteur.max)
   const inside = new Set()
   machine.used.traverse((o) => {

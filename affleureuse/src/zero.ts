@@ -1,13 +1,13 @@
 import * as THREE from 'three'
 import { PAIR, rounded, type Vec } from '#lib/hardware'
-import { fuse, hexagon, material, strand, threadedRod } from '#lib/three'
+import { fuse, material, strand } from '#lib/three'
 import { CABLES, PROBE_END, SPLIT } from './calc/cables.ts'
-import { STICK } from './calc/layout.ts'
+import { GAUGE, STICK } from './calc/layout.ts'
 import { REST, ZERO } from './calc/plates.ts'
 
 // Plaque et pince de zéro : rangées, l'une dans le bandeau, l'autre sous le plateau, puis en place pour régler la hauteur. Fil bleu : la pince. Fil noir : la plaque.
 
-type Matters = Record<'steel' | 'bolt' | 'brushed' | 'black', THREE.Material>
+type Matters = Record<'steel' | 'brushed' | 'black', THREE.Material>
 export interface ZeroPiece {
   label: string
   object: THREE.Object3D
@@ -18,7 +18,7 @@ export interface ZeroPiece {
 }
 const [BLUE, BLACK] = PAIR
 const SIZE = ZERO.size
-const labels = { plate: 'Plaque de zéro', ground: 'Pince crocodile : fil noir, à pincer sur la vis de la plaque', clip: 'Pince crocodile : fil bleu, à pincer sur la queue de la fraise', black: 'Fil noir : de la carte (G) à sa pince', blue: 'Fil bleu : de la carte (S) à la pince' }
+const labels = { plate: 'Plaque de zéro', ground: 'Pince crocodile : fil noir, à pincer sur le coin plié de la plaque', clip: 'Pince crocodile : fil bleu, à pincer sur la queue de la fraise', black: 'Fil noir : de la carte (G) à sa pince', blue: 'Fil bleu : de la carte (S) à la pince' }
 const PROBE = CABLES.find((c) => c.socket === 'Probe')!.wires!
 /** Un fil d'un seul tenant : de la carte à la séparation, puis par `way`. `k` : 0 le bleu, 1 le noir. */
 export const wholeWire = (k: 0 | 1, way: Vec[], bend: number): Vec[] => [...[...PROBE.wires[k]].reverse(), ...rounded([PROBE_END.pins[k], ...way], bend, 3).slice(1)]
@@ -40,25 +40,27 @@ const crocodile = (M: Matters, open: number, sleeve: typeof BLUE | typeof BLACK 
   fuse(g)
   return g
 }
-/** Plaque carrée, face lisse en y = 0 ; `screw` : dessine aussi sa vis, au coin devant à gauche. */
-const square = (M: Matters, screw: boolean): THREE.Group => {
+/** Milieu du coin plié, à plat (x, z), et hauteur de la pince sur lui, depuis la face lisse. Il est plié droit, à `GAUGE.bend` de sa pointe. */
+const FOLD = SIZE / 2 - GAUGE.bend / Math.SQRT2
+const STUD = [-(FOLD - ZERO.thick / 2 / Math.SQRT2), FOLD - ZERO.thick / 2 / Math.SQRT2] as const
+const GRIP = 8
+/** Distance de ce milieu à celui de la pince, puis à son fil, comptée sur chaque axe : elle arrive le long du pli. */
+const [NEAR, FAR] = [12 / Math.SQRT2, 29 / Math.SQRT2]
+/** Plaque carrée, face lisse en y = 0, le coin devant à gauche plié vers le haut. */
+const square = (M: Matters): THREE.Group => {
   const g = new THREE.Group()
-  const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
-    const o = new THREE.Mesh(geo, m)
-    o.position.set(x, y, z)
-    g.add(o)
-  }
-  add(new THREE.BoxGeometry(SIZE - 0.4, ZERO.thick, SIZE - 0.4), M.brushed, 0, ZERO.thick / 2, 0)
-  if (screw) {
-    add(threadedRod(3, 15.9).clone(), M.bolt, STUD[0], 0.1, STUD[1])
-    add(hexagon(5.5, 2.4).clone(), M.bolt, STUD[0], ZERO.thick + 1, STUD[1])
-  }
+  const [h, cut, t] = [SIZE / 2 - 0.2, FOLD - GAUGE.bend / Math.SQRT2, ZERO.thick]
+  const flat = new THREE.Shape([[-h, h], [h, h], [h, -h], [-cut, -h], [-h, -cut]].map(([x, y]) => new THREE.Vector2(x, y)))
+  g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(flat, { depth: t, bevelEnabled: false }).rotateX(-Math.PI / 2), M.brushed))
+  // le coin, debout sur la ligne du pli
+  const flap = new THREE.Shape([[-GAUGE.bend, 0.3], [GAUGE.bend, 0.3], [1.5, GAUGE.bend], [-1.5, GAUGE.bend]].map(([x, y]) => new THREE.Vector2(x, y)))
+  const o = new THREE.Mesh(new THREE.ExtrudeGeometry(flap, { depth: t, bevelEnabled: false }).translate(0, 0, -t / 2), M.brushed)
+  o.rotation.y = -Math.PI / 4
+  o.position.set(STUD[0], 0, STUD[1])
+  g.add(o)
   fuse(g)
   return g
 }
-/** Vis de la plaque posée sur la table (x, z), et hauteur de la pince sur elle, depuis la face lisse. */
-const STUD = [-19, 19] as const
-const GRIP = 10
 
 const [sx, sy, sz] = SPLIT
 const [HX, HY] = ZERO.exit
@@ -73,9 +75,8 @@ const HOME: Vec = [REST.x + 5, REST.finger[1] - 5, REST.finger[0]]
 /** Chemins des deux fils après leur séparation, rangés puis en place. */
 export const STORED = ((): { blue: Vec[]; black: Vec[] } => {
   const [cx, cy] = ZERO.at
-  const [ux, uy] = ZERO.screw
   const [on, high] = [ZERO.z + 1.5, ZERO.z + GRIP]
-  // noir : deux tours autour de la plaque, vers elle, puis la pince mord sa vis
+  // noir : deux tours autour de la plaque, vers elle, puis la pince mord son coin plié
   const turns = Array.from({ length: 2 * 40 + 1 }, (_, i): Vec => {
     const r = cx - HX - (2 * i) / 40
     return [cx - r * Math.cos((2 * Math.PI * i) / 40), cy + r * Math.sin((2 * Math.PI * i) / 40), on]
@@ -83,7 +84,7 @@ export const STORED = ((): { blue: Vec[]; black: Vec[] } => {
   return {
     // bleu : une boucle courte pend sous le support, jusqu'à la pince
     blue: [...toRest, [-98, HOME[1] - 48, hz], [HOME[0], HOME[1] - 48, HOME[2]], [HOME[0], HOME[1] - 17, HOME[2]]],
-    black: [...toPlate, [HX, HY, on], ...turns.slice(2), [cx - 34, cy + 9, on + 4], [cx - 27, uy, high], [ux - 29, uy, high]],
+    black: [...toPlate, [HX, HY, on], ...turns.slice(2), [cx - 36, cy + 10, on + 3], [cx - 26, cy + 28, high], [cx - 13, cy + 40, high], [cx - STUD[0] - FAR, cy + STUD[1] + FAR, high]],
   }
 })()
 const CLIP = -STICK + 12
@@ -91,7 +92,7 @@ const CLIP = -STICK + 12
 export const usedWays = (height = 0): { blue: Vec[]; black: Vec[] } => {
   const front = ZERO.z + 22
   return {
-    black: [...toPlate, [HX, HY, front], [HX, -50, front + 14], [HX, 14, 214], [-120, 1.2, 176], [-30, 1.2, 104], [STUD[0], GRIP, 70], [STUD[0], GRIP, STUD[1] + 29]],
+    black: [...toPlate, [HX, HY, front], [HX, -50, front + 14], [HX, 14, 214], [-120, 1.2, 176], [-30, 1.2, 104], [STUD[0] + FAR + 14, GRIP, STUD[1] + FAR + 18], [STUD[0] + FAR, GRIP, STUD[1] + FAR]],
     blue: [...toRest, [-60, -50, 86], [0, CLIP + height - 3, 62], [0, CLIP + height - 3, 26.5]],
   }
 }
@@ -99,29 +100,34 @@ export const usedBlue = (height: number) => strand(wholeWire(0, usedWays(height)
 
 export const storedZero = (M: Matters): ZeroPiece[] => {
   const [cx, cy] = ZERO.at
-  const [ux, uy] = ZERO.screw
-  const plate = square(M, false)
-  plate.rotation.x = Math.PI / 2
+  // coin plié en haut à droite ; la pince le prend par le haut, à côté des tourillons
+  const plate = square(M)
+  plate.rotation.set(Math.PI / 2, Math.PI, 0)
+  const ground = crocodile(M, 1, BLACK)
+  ground.rotation.z = -Math.PI / 4
   // pointe en haut, une mâchoire de chaque côté de la languette
   const clip = crocodile(M, 1.6)
   clip.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)))
   return [
     { label: labels.plate, object: plate, at: [cx, cy, ZERO.z + 0.05] },
-    { label: labels.ground, object: crocodile(M, 1, BLACK), at: [ux - 12, uy, ZERO.z + GRIP - 3] },
+    { label: labels.ground, object: ground, at: [cx - STUD[0] - NEAR, cy + STUD[1] + NEAR, ZERO.z + GRIP - 3] },
     { label: labels.clip, object: clip, at: [HOME[0] - 3, HOME[1], HOME[2]] },
     { label: labels.blue, object: wire(0, STORED.blue, 10), at: [0, 0, 0], wire: true },
     { label: labels.black, object: wire(1, STORED.black, 6), at: [0, 0, 0], wire: true },
   ]
 }
 
-/** En place : plaque sur l'anneau, face lisse dessous, une pince sur sa vis ; l'autre sur la queue de la fraise, sous la table. Fraise au ras, butée reculée. */
+/** En place : plaque sur l'anneau, face lisse dessous, une pince sur son coin plié ; l'autre sur la queue de la fraise, sous la table. Fraise au ras, butée reculée. */
 export const usedZero = (M: Matters): ZeroPiece[] => {
   const [clip, ground] = [crocodile(M, 2.4), crocodile(M, 1, BLACK)]
   // pointe vers le fond, mâchoires de chaque côté de la queue
-  for (const o of [clip, ground]) o.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0)))
+  clip.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0)))
+  // l'autre arrive le long du pli
+  const k = Math.SQRT1_2
+  ground.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-k, 0, -k), new THREE.Vector3(k, 0, -k), new THREE.Vector3(0, -1, 0)))
   return [
-    { label: labels.plate, object: square(M, true), at: [0, 0.05, 0] },
-    { label: labels.ground, object: ground, at: [STUD[0], GRIP + 3, STUD[1] + 12] },
+    { label: labels.plate, object: square(M), at: [0, 0.05, 0] },
+    { label: labels.ground, object: ground, at: [STUD[0] + NEAR, GRIP + 3, STUD[1] + NEAR] },
     { label: labels.clip, object: clip, at: [0, CLIP, 9], rides: true },
     { label: labels.black, object: wire(1, usedWays().black, 12), at: [0, 0, 0], wire: true },
     { label: labels.blue, object: wire(0, usedWays().blue, 14), at: [0, 0, 0], wire: true, rides: true },

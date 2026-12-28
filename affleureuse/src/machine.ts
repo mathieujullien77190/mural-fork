@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
 import { boardPrint, driver, fuse, hexagon, inkEdges, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
-import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
+import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
 import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
@@ -52,7 +52,7 @@ export const PARTS: Part[] = [
   { id: 'boite', label: 'Niche de la carte et du 230 V', group: 'Électronique', info: 'Rentrée dans le dos du caisson, fermée par un couvercle aux coins ronds, au ras, qui tient en force : tire-le par son trou. La carte d’un côté, le 230 V de l’autre, une cloison entre les deux. Les câbles passent derrière le module et entrent par-dessous.' },
   { id: 'arret', label: 'Arrêt d’urgence', group: 'Électronique', info: 'Devant, à droite, dans un logement : rien ne dépasse du plateau. Une tape sur le clapet rouge coupe tout : l’affleureuse et la carte. Après une coupure de courant, rien ne repart seul. La fraise tourne encore quelques secondes. Forme et place des vis estimées sur l’annonce.' },
   { id: 'multiprise', label: 'Multiprise et câbles 230 V', group: 'Électronique', info: 'Dans la niche : l’affleureuse, le chargeur de la carte et celui du téléphone s’y branchent. Un seul câble va au mur, celui de l’arrêt d’urgence. Que des fiches, aucun fil à nu.' },
-  { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : pince crocodile sur la vis de la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, la plaque est dans le bandeau, son fil enroulé sur quatre tourillons, et la pince sur une languette, sous la table, près de la fraise : attrape-la et pince l’axe. Le bouton « Zéro en place » les montre en service, plateau caché : plaque sur l’anneau, une pince sur sa vis, l’autre sur la queue de la fraise.' },
+  { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : pince crocodile sur le coin plié de la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, la plaque est dans le bandeau, son fil enroulé sur quatre tourillons, et la pince sur une languette, sous la table, près de la fraise : attrape-la et pince l’axe. Le bouton « Zéro en place » les montre en service, plateau caché : plaque sur l’anneau, une pince sur son coin plié, l’autre sur la queue de la fraise.' },
   { id: 'enrouleur', label: 'Enrouleur de la rallonge', group: 'Électronique', info: 'Trois disques de contreplaqué collés sur la face arrière. Le câble du mur s’enroule autour, la joue le retient. Déroule-le entièrement avant de te servir de la table.' },
   { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Fermés pour les autres : leur petite fiche passe par le trou, et rien n’en sort tout seul.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
@@ -462,16 +462,12 @@ export const createMachine = (take: TakeModule) => {
     if (v.head === 'cylindrique') {
       at(o, cyl(2, r * 1.83, 2 * r, M.bolt, 24), 0, 0, -r)
       at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
-    } else if (v.head === 'fraisée') {
-      const cone = new THREE.Mesh(new THREE.CylinderGeometry(r, 2 * r, r, 24).rotateX(Math.PI / 2), M.bolt)
-      at(o, cone, 0, 0, r / 2 - 0.15) // à peine au-dessus du bois, qui n'est pas fraisé dans le modèle
     } else at(o, new THREE.Mesh(new THREE.SphereGeometry(r * 2.3, 24, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, 0.55, 1).rotateX(-Math.PI / 2), M.bolt), 0, 0, 0)
     if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
     const across = { M3: 5.5, M4: 7, M5: 8, M6: 10 }[v.size]
     if (v.into === 'écrou' || v.into === 'écrou freiné') {
-      // la rondelle de la plaque de zéro est déjà comptée dans son serrage
-      const under = v.use === ZERO_BOLT ? 0 : 0.5
-      if (under) at(o, cyl(2, r * 2.3, under, M.bolt, 24), 0, 0, v.grip + under / 2)
+      const under = 0.5
+      at(o, cyl(2, r * 2.3, under, M.bolt, 24), 0, 0, v.grip + under / 2)
       at(o, along(hexagon(across, v.size === 'M6' ? 6 : 1.6 * r)), 0, 0, v.grip + under)
     }
     if (v.into === 'molette') {
@@ -485,7 +481,7 @@ export const createMachine = (take: TakeModule) => {
     }
     fuse(o)
     o.quaternion.setFromUnitVectors(Z, dir)
-    put(v.use === ZERO_BOLT ? stored : home[v.group], 'fixations', `${v.use} : ${v.size} × ${v.length}`, o, ...v.at).userData.bolt = v
+    put(home[v.group], 'fixations', `${v.use} : ${v.size} × ${v.length}`, o, ...v.at).userData.bolt = v
   }
 
   /** Protecteur ou cales de côté, avec leurs boulons, `raise` plus haut que leur place de départ. */

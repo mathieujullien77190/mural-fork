@@ -91,7 +91,7 @@ Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-je
 <details>
 <summary class="buy"><b>12. Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 59 écrous et 109 rondelles M3. La boîte a 30 vis de 20, 30 vis de 30, 300 écrous et 300 rondelles : **le compte y est**, mais sans vis de 20 en trop. N'en perds pas.
+Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 58 écrous et 108 rondelles M3. La boîte a 30 vis de 20, 30 vis de 30, 300 écrous et 300 rondelles : **le compte y est**, mais sans vis de 20 en trop. N'en perds pas.
 
 </details>
 
@@ -123,14 +123,14 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 59 écrous et 109 rondelles M3. 
 <details>
 <summary class="buy"><b>16. Pinces crocodile (2)</b><span><a href="https://www.amazon.fr/dp/B0GYLV367N">Cobee, 35 mm, lot de 40</a></span><span>6,78 €<small>utilisé : 0,34 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur la vis de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
+**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur le coin plié de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
 
 </details>
 
 <details>
 <summary class="buy"><b>17. Plaque de zéro (1)</b><span><a href="https://www.amazon.fr/dp/B0GWM3NLBS">Lalago, alu de 3 mm, 150 × 150, lot de 2</a></span><span>11,99 €<small>utilisé : 6,00 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** la fraise la touche pour trouver son zéro. Coupe un carré de **50 × 50 mm** dedans, à la scie à métaux, et lime les bords. Plus grand, il ne passerait pas debout sous le protecteur. Pas de bavure dessous : elle fausserait la hauteur.
+**Pourquoi :** la fraise la touche pour trouver son zéro. Coupe un carré de **50 × 50 mm** dedans, à la scie à métaux, lime les bords, et plie un coin de 11 mm : la pince se met dessus (page **Montage**). Plus grand, il ne passerait pas debout sous le protecteur. Pas de bavure dessous : elle fausserait la hauteur.
 
 **À vérifier :** enlève le film des **deux côtés**. Au multimètre, le courant doit passer d'une face à l'autre. Mesure l'épaisseur : si ce n'est pas 3,0 mm, c'est la vraie valeur qu'il faut dans l'application.
 
@@ -207,18 +207,17 @@ Aucune vis ne prend dans le bois : toutes serrent, avec un écrou, une molette o
 | 27 | Boulons « japy » M6 × 60 (3) | Collier, et blocage de la butée |
 | 28 | Molettes | 4 en M5, 2 en M6 |
 | 29 | Écrou frein M6 | 1, pour le collier. Ou deux écrous M6 de la boîte n° 21, serrés l'un contre l'autre |
-| 30 | Vis fraisée M3 × 16 (1), pour la plaque de zéro | 1 |
-| 31 | Entretoises M3 de 10 mm, pour la carte | 4 |
-| 32 | **Frein-filet moyen, le bleu** | 1 petit flacon. L'affleureuse vibre : une goutte sur chaque vis M3 et M4 |
+| 30 | Entretoises M3 de 10 mm, pour la carte | 4 |
+| 31 | **Frein-filet moyen, le bleu** | 1 petit flacon. L'affleureuse vibre : une goutte sur chaque vis M3 et M4 |
 
 ### Électricité
 
 | N° | Quoi | Combien |
 |---|---|---|
-| 33 | **Rallonge avec terre, 3 × 1,5 mm²**, une seule prise | 1 de 3 m, câble de 8,6 mm d'épaisseur au plus. Pas une deuxième multiprise |
-| 34 | Serflex | 2, de **250 mm au moins**, 5 mm de large au plus : le tour de la multiprise fait 196 mm |
-| 35 | Petits dominos ou manchons à sertir | 2, pour rallonger les fils du zéro |
-| 36 | Ruban isolant bleu et noir | Pour repérer les deux pinces |
+| 32 | **Rallonge avec terre, 3 × 1,5 mm²**, une seule prise | 1 de 3 m, câble de 8,6 mm d'épaisseur au plus. Pas une deuxième multiprise |
+| 33 | Serflex | 2, de **250 mm au moins**, 5 mm de large au plus : le tour de la multiprise fait 196 mm |
+| 34 | Petits dominos ou manchons à sertir | 2, pour rallonger les fils du zéro |
+| 35 | Ruban isolant bleu et noir | Pour repérer les deux pinces |
 
 Les fils du zéro, 1,5 m chacun, ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop. Mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu, avec du ruban bleu aux deux bouts. Coupe le rouge.
 
@@ -226,18 +225,19 @@ Les fils du zéro, 1,5 m chacun, ne s'achètent pas : le lot de contacts laisse 
 
 | N° | Quoi | Combien |
 |---|---|---|
-| 37 | **Tige lisse en acier de 6 mm**, longue de 50 environ | 1 : goupille cylindrique, ou la queue d'une vieille fraise. Pour mettre la butée à 0 |
-| 38 | Feutrine de 2 mm | Un petit carré : cales de blocage et support du téléphone |
-| 39 | Velcro autocollant | Un point, derrière la plaque de zéro |
-| 40 | Graisse sèche au PTFE, ou huile fine | Un peu, sur les vis T8 |
+| 36 | **Tige lisse en acier de 6 mm**, longue de 50 environ | 1 : goupille cylindrique, ou la queue d'une vieille fraise. Pour mettre la butée à 0 |
+| 37 | Feutrine de 2 mm | Un petit carré : cales de blocage et support du téléphone |
+| 38 | Velcro autocollant | Un point, seulement si la plaque de zéro flotte entre ses tourillons |
+| 39 | Graisse sèche au PTFE, ou huile fine | Un peu, sur les vis T8 |
 
 ### Outils
 
 | N° | Quoi | Pour |
 |---|---|---|
-| 41 | Clé Allen de 2,5 et de 3, clé plate de 5,5 et de 7 | Vis M3 et M4 |
-| 42 | Clés de 10 et de 13 | Écrous M6 et M8 |
-| 43 | Forets de 3 et de 6 mm, fraise à fraiser | Plaque de zéro, oreilles du collier |
+| 40 | Clé Allen de 2,5 et de 3, clé plate de 5,5 et de 7 | Vis M3 et M4 |
+| 41 | Clés de 10 et de 13 | Écrous M6 et M8 |
+| 42 | Foret de 6 mm | Oreilles du collier |
+| 43 | Étau et marteau | Plier le coin de la plaque de zéro |
 | 44 | Scie à métaux et lime | Couper les 3 vis T8 à 250 mm |
 | 45 | Serre-joints, 4 au moins, ou des poids | Coller les couches |
 | 46 | Règle, équerre, pied à coulisse | Mesurer, mettre droit |

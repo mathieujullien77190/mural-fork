@@ -65,13 +65,13 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
   | Fil | Un bout | L'autre bout |
   |---|---|---|
-  | Noir | Serré dans une **pince crocodile**, à mettre sur la vis de la **plaque** | Broche `G` de la prise **Probe** |
+  | Noir | Serré dans une **pince crocodile**, à mettre sur le coin plié de la **plaque** | Broche `G` de la prise **Probe** |
   | Bleu | Serré dans une **pince crocodile**, à mettre sur la queue de la **fraise** | Broche `S` de la prise **Probe** |
 
   Les deux pinces ne servent que pendant le réglage. Le reste du temps, la bleue est pincée sur une languette de bois, **sous la table, à gauche de la fraise** : tu l'attrapes par l'ouverture de devant et tu pinces la queue de la fraise. **Remets-la sur sa languette avant de rebrancher l'affleureuse** : son fil ne doit jamais pendre près de la fraise. Quand la fraise monte et touche la plaque, le courant passe : la carte sait que la pointe est au ras de la table, et s'arrête.
 - Les câbles du moteur et du contact de la **hauteur** passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
 - Deux crochets fermés, collés **sous la niche**, tiennent tous les câbles de la carte.
-- **Fils du zéro :** ils se séparent derrière le bandeau, à gauche. Le **noir** traverse le bandeau et s'enroule deux fois autour de la plaque, rangée dans son creux rond ; sa pince mord la vis. Le **bleu** passe sous le plateau, sort par le trou du support de la pince et fait une courte boucle : juste de quoi atteindre la fraise, pas plus. Un point de colle dans le trou l'empêche de glisser. Pour sortir la plaque, tire-la par sa vis : le fil se déroule.
+- **Fils du zéro :** ils se séparent derrière le bandeau, à gauche. Le **noir** traverse le bandeau et s'enroule deux fois autour de la plaque, rangée dans son creux rond ; sa pince mord le coin plié. Le **bleu** passe sous le plateau, sort par le trou du support de la pince et fait une courte boucle : juste de quoi atteindre la fraise, pas plus. Un point de colle dans le trou l'empêche de glisser. Pour sortir la plaque, tire-la par son coin : le fil se déroule.
 - **Câble du téléphone** : il descend de la niche, longe le dos et sort par un trou de 14 mm dans le **côté droit, derrière le moteur**. Il passe ensuite sur le plateau, derrière la butée, jusqu'à la prise du téléphone. Laisse une boucle : il suit la butée sur 150 mm. Un nœud lâche ou un collier serré dessus, à l'intérieur, près du trou, l'empêche de tirer sur le chargeur.
 - Le câble de l'affleureuse bouge aussi, de 60 mm. Il passe à droite du module, dans un crochet sous la niche, puis monte dedans. Il ne traîne pas sur l'établi. Garde-le loin des vis.
 - Les câbles des moteurs et des contacts passent **derrière le module**, dans le caisson, et montent dans la niche par sa fente du dessous. Aucun ne sort de la table.

@@ -196,8 +196,8 @@ export const PHONE_HOLE = { z: -312, y: -55, radius: 7 } as const
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
-/** Plaque de zéro, dans un logement rond devant, à gauche, creusé dans la couche de dehors du bandeau : son fil noir s'y enroule autour d'elle. `screw` : vis où se pince le fil ; `exit` : trou du fil. */
-export const ZERO = { at: [-125, -74], pocket: 43, size: GAUGE.size, thick: GAUGE.plate, screw: [-106, -55], exit: [-166, -74, 1.8], z: CASE.front - T } as const
+/** Plaque de zéro, dans un logement rond devant, à gauche, creusé dans la couche de dehors du bandeau : son fil noir s'y enroule autour d'elle. `exit` : trou du fil. Coin plié en haut à droite. */
+export const ZERO = { at: [-125, -74], pocket: 43, size: GAUGE.size, thick: GAUGE.plate, exit: [-166, -74, 1.8], z: CASE.front - T } as const
 /**
  * Les deux clés de la pince, pendues dehors, sur le côté gauche, vers l'avant, à sa demande, sur deux tourillons de 6 mm. Milieux (z), hauteur, rayon ; `out` : ce qui dépasse du côté, moins que les bras de la butée.
  * `wrench` : lu sur sa photo avec une règle ; du trou au bout, du trou au haut, demi-largeur de la tête, épaisseur estimée.
@@ -219,8 +219,8 @@ const CORNER = 15
 const TOP: Point[] = ([[W, front], [-W, front], [-W, back], [W, back]] as Point[]).flatMap(([x, z], i) =>
   arc(CORNER, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2, 12).map(([u, v]): Point => [x - Math.sign(x) * CORNER + u, z - Math.sign(z) * CORNER + v]),
 )
-/** Quatre tourillons de 6 mm autour de la plaque de zéro, à sa demande : le fil noir s'enroule dessus et ne tombe plus. Collés dans la couche de dedans, au ras du bandeau. */
-export const PEGS = { radius: 3, length: D, at: [[-31, 0], [31, 0], [0, 31], [0, -31]].map(([u, v]): Point => [ZERO.at[0] + u, ZERO.at[1] + v]) }
+/** Quatre tourillons de 6 mm au contact de la plaque de zéro, par deux autour de deux coins opposés, à sa demande : elle ne peut ni glisser ni tourner, et le fil noir s'enroule dessus. Collés dans la couche de dedans, au ras du bandeau. */
+export const PEGS = { radius: 3, length: D, at: [[-14, 28], [-28, 14], [14, -28], [28, -14]].map(([u, v]): Point => [ZERO.at[0] + u, ZERO.at[1] + v]) }
 /** Logement de la plaque de zéro et de son fil. */
 const platePocket: Point[] = arc(ZERO.pocket, 0, 2 * Math.PI, 90).slice(0, -1).map(([u, v]): Point => [ZERO.at[0] + u, ZERO.at[1] + v])
 /** Tenons des cales des pieds, et leurs mortaises dans la couche de dedans. */
