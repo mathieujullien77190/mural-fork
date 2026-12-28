@@ -15,7 +15,7 @@ const VIEWS: Record<View, { target: [number, number, number]; size: number; from
 
 /** Vue 3D de la table. */
 export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
-  const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 5, far: 9000, closest: 60, farthest: 3500 })
+  const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 20, far: 9000, closest: 60, farthest: 3500 })
   const sun = new THREE.DirectionalLight(0xfff1de, 2.2)
   sun.position.set(500, 900, 700)
   sun.castShadow = true

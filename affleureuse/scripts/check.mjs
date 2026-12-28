@@ -6,7 +6,8 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
 const { readModules, takeFrom } = await import('#lib/cad/read')
-const { CABLES, createMachine } = await import('../src/machine.ts')
+const { CABLES } = await import('../src/calc/cables.ts')
+const { createMachine } = await import('../src/machine.ts')
 const { PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BLOCK, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
@@ -82,7 +83,7 @@ for (const pose of POSES) {
   machine.move(...pose)
   machine.group.updateMatrixWorld(true)
   for (const o of goods) {
-    if (owner(o) === 'fixe' && pose !== POSES[0] && !['rails-hauteur', 'rails-butee', 'vis-hauteur', 'vis-butee', 'moteur-hauteur', 'moteurs-butee', 'contacts', 'interrupteur'].includes(o.userData.part.id)) continue
+    if (owner(o) === 'fixe' && pose !== POSES[0] && !['rails-hauteur', 'rails-butee', 'vis-hauteur', 'vis-butee', 'moteur-hauteur', 'moteurs-butee', 'contacts'].includes(o.userData.part.id)) continue
     const id = o.userData.part.id
     const own = new THREE.Box3().setFromObject(o)
     const near = PLATES.filter((p) => {
@@ -143,7 +144,7 @@ const walk = (way) => way.flatMap((p, i) => {
   const n = Math.ceil(Math.hypot(...p.map((c, k) => c - a[k])) / 2)
   return Array.from({ length: n }, (_, k) => p.map((c, m) => a[m] + ((c - a[m]) * (k + 1)) / n))
 })
-const lines = CABLES.map((c) => ({ ...c, pts: walk(c.way) }))
+const lines = CABLES.map((c) => ({ ...c, label: c.from, pts: walk(c.way) }))
 const wires = new Set()
 for (const c of lines)
   for (const pose of POSES) {
@@ -158,6 +159,17 @@ for (const c of lines)
   }
 lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => a.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)) && wires.add(`${a.label} | ${b.label}`)))
 check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, [...wires].slice(0, 10).join('\n      '))
+
+// fiches : hors du bois, et chaque fil du côté machine part bien de la prise de son moteur ou de son contact
+const loose = new Set()
+for (const c of CABLES)
+  for (const { pins, grip, plug } of c.ends) {
+    for (const [x, y, z] of [...pins, grip]) if (PLATES.some((p) => p.group === 'fixe' && inPlate(p, x, y, z))) loose.add(`${c.from} : fil dans le bois en ${[x, y, z].map(Math.round)}`)
+    const body = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(...plug.at), new THREE.Vector3(...plug.size))
+    if (![...units.values()].some((u) => /^(Carte|Moteur|Contact)/.test(u.label) && u.list.some((b) => b.intersectsBox(body)))) loose.add(`${c.from} : fiche en l’air`)
+  }
+check('câbles : chaque fiche est dans une prise', !loose.size, [...loose].join('\n      '))
+check('câblage : la 3D et la notice disent la même prise', CABLES.every((c) => read('../docs/cablage.md').split('\n').some((l) => l.startsWith(`| ${c.from} `) && l.includes(c.socket))), CABLES.map((c) => `${c.from} → ${c.socket}`).join(', '))
 
 // ---- vis : le bois est percé là où elles passent, et elles prennent assez de filet ----
 const wrong = new Set()
@@ -204,6 +216,13 @@ for (const t of [6, 12]) {
   const over = pieces.some((a, i) => a.x < 0 || a.x + a.width > 1220 || pieces.slice(i + 1).some((b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height))
   check(`découpe de ${t} mm : toutes les pièces, aucune l’une sur l’autre`, !over && pieces.length === PLATES.filter((p) => p.t === t).length)
 }
+// une fente au ras du bord est une encoche : à dessiner dans le contour, sinon la 3D scintille et la fraise coupe à côté
+const rim = PLATES.filter((p) => p.slots.some((h) => h.some(([u, v]) => p.outline.some(([a, b], i) => {
+  const [c, d] = p.outline[(i + 1) % p.outline.length]
+  const t = Math.max(0, Math.min(1, ((u - a) * (c - a) + (v - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 || 1)))
+  return Math.hypot(u - a - t * (c - a), v - b - t * (d - b)) < 0.5
+}))))
+check('planches : aucune fente au ras du bord', !rim.length, rim.map((p) => p.label).join(', '))
 check('planches : pas de surface nulle', PLATES.every((p) => area(p) > 200))
 
 // ---- fichier et textes ----

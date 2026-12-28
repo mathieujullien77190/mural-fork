@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { boardPrint, driver, material, outward, woodMaterials } from '#lib/three'
+import { boardPrint, driver, material, outward, RoundedLine, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
+import { CABLES, COIL, JACK } from './calc/cables.ts'
 import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
 import { COLLAR_DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, PLATES, type Moving, type Plate } from './calc/plates.ts'
 
@@ -19,7 +20,6 @@ export const PARTS: Part[] = [
   { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches collées, 6 et 12 mm. Celle du dessus laisse un rebord où se pose l’anneau.' },
   { id: 'anneau', label: 'Anneau', group: 'Table', info: 'Se retire pour changer de fraise : trois vis. Refais-en avec un trou plus petit, juste plus grand que ta fraise : le bois est mieux tenu.' },
   { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en 12 mm. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
-  { id: 'interrupteur', label: 'Arrêt d’urgence', group: 'Table', info: 'Coupe l’affleureuse d’un coup de poing, et ne la relance pas après une coupure de courant. Forme simplifiée.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 200 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
   { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids même sans courant. L’écrou à ressort supprime le jeu.' },
@@ -39,26 +39,15 @@ export const PARTS: Part[] = [
   { id: 'carte', label: 'Carte', group: 'Électronique', info: 'MKS DLC32, la même que les robots, avec trois pilotes.' },
   { id: 'boite', label: 'Boîte de la carte', group: 'Électronique', info: 'Derrière la table, loin des copeaux. Les câbles sortent par-dessous.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
-  { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Trois moteurs et trois contacts, tous fixes : rien ne plie quand la machine bouge.' },
+  { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Tous fixes : rien ne plie quand la machine bouge.' },
   { id: 'fixations', label: 'Vis et boulons', group: 'Électronique', info: 'Quantités dans la page Achats.' },
 ]
 const PAIR = new Map(PARTS.map((p) => [p.id, p]))
 
 /** Tube qui suit des points, coins arrondis. */
 const tube = (way: Vec[], r: number, bend = 14): THREE.TubeGeometry => {
-  const p = way.map((v) => new THREE.Vector3(...v))
-  const path = new THREE.CurvePath<THREE.Vector3>()
-  let last = p[0]
-  for (let i = 1; i < p.length - 1; i++) {
-    const [a, b] = [p[i - 1].clone().sub(p[i]), p[i + 1].clone().sub(p[i])]
-    const d = Math.min(bend, a.length() / 2, b.length() / 2)
-    const [from, to] = [p[i].clone().addScaledVector(a.normalize(), d), p[i].clone().addScaledVector(b.normalize(), d)]
-    path.add(new THREE.LineCurve3(last, from))
-    path.add(new THREE.QuadraticBezierCurve3(from, p[i], to))
-    last = to
-  }
-  path.add(new THREE.LineCurve3(last, p[p.length - 1]))
-  return new THREE.TubeGeometry(path, way.length * 24, r, 10)
+  const path = new RoundedLine(way.map((v) => new THREE.Vector3(...v)), bend)
+  return new THREE.TubeGeometry(path, path.pts.length - 1, r, 12)
 }
 class Helix extends THREE.Curve<THREE.Vector3> {
   r: number
@@ -76,14 +65,6 @@ class Helix extends THREE.Curve<THREE.Vector3> {
   }
 }
 
-/** Câbles : départ au moteur ou au contact, arrivée sous la boîte de la carte. Aucun ne bouge. */
-export const CABLES: { label: string; r: number; way: Vec[] }[] = [
-  { label: 'Câble du moteur de la hauteur', r: 2.5, way: [[0, -308.5, -101], [0, -308.5, -120], [6, -308.5, -160], [6, -308.5, -362], [6, -252, -368], [6, -240, -368]] },
-  ...[1, -1].map((k) => ({ label: `Câble du moteur de la butée, ${k > 0 ? 'droite' : 'gauche'}`, r: 2.5, way: [[k * 260, -100, -288], [k * 240, -100, -288], [k * 240, -100, -356], [k * 240, k > 0 ? -270 : -282, -356], [k * 28, k > 0 ? -270 : -282, -362], [k * 28, -240, -368]] as Vec[] })),
-  { label: 'Câble du contact de la hauteur', r: 1.4, way: [[-93, -239, -56], [-112, -239, -56], [-112, -304, -56], [-112, -304, -180], [-6, -304, -300], [-6, -304, -360], [-6, -252, -368], [-6, -240, -368]] },
-  ...[1, -1].map((k) => ({ label: `Câble du contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, r: 1.4, way: [[k * 234, -100, -219], [k * 224, -100, -219], [k * 224, -100, -356], [k * 224, k > 0 ? -260 : -266, -356], [k * 42, k > 0 ? -260 : -266, -362], [k * 42, -240, -368]] as Vec[] })),
-]
-
 /** La table et ses deux réglages. */
 export const createMachine = (take: TakeModule) => {
   const wood = woodMaterials()
@@ -93,10 +74,11 @@ export const createMachine = (take: TakeModule) => {
     alu: material('alu'),
     brass: material('laiton'),
     black: material('plastique-noir'),
+    /** Creux dessinés en noir, posés sur une face : passent devant elle, sinon ils scintillent de loin. */
+    mark: new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }),
     white: material('plastique-blanc'),
     red: material('plastique-rouge'),
     green: new THREE.MeshStandardMaterial({ color: 0x1d4a3c, roughness: 0.55 }),
-    yellow: new THREE.MeshStandardMaterial({ color: 0xe8b51a, roughness: 0.5 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xbfe0ea, roughness: 0.08, transparent: true, opacity: 0.35, depthWrite: false }),
     birch: new THREE.MeshStandardMaterial({ color: 0xe6cfa3, roughness: 0.8 }),
   }
@@ -163,7 +145,7 @@ export const createMachine = (take: TakeModule) => {
     const g = new THREE.Group() // le long de y, du bois (z = 0) vers z
     const shape = new THREE.Shape([[-6, 0], [6, 0], [6, 2.6], [5, 3.6], [5, 5], [6, 6], [6, 7.6], [5.6, 8], [-5.6, 8], [-6, 7.6], [-6, 6], [-5, 5], [-5, 3.6], [-6, 2.6]].map(([x, z]) => new THREE.Vector2(x, -z)))
     g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false }).translate(0, 0, -length / 2).rotateX(-Math.PI / 2), M.steel))
-    for (const h of holes) at(g, cyl(2, 3, 0.1, M.black, 24), 0, h, 8)
+    for (const h of holes) at(g, cyl(2, 3, 0.3, M.mark, 24), 0, h, 8)
     return g
   }
   const block = () => {
@@ -230,7 +212,7 @@ export const createMachine = (take: TakeModule) => {
     for (let y = 8; y <= 17; y += 2.4) line.push([R, y], [R - 2.4, y + 0.2], [R - 2.4, y + 0.9], [R, y + 1.1])
     line.push([R, L], [4, L], [4, 0])
     g.add(new THREE.Mesh(new THREE.LatheGeometry(line.map(([r, y]) => new THREE.Vector2(r, y)), 36), M.alu))
-    for (const y of [3.5, L - 3.5]) at(g, cyl(0, 1.5, 0.4, M.black), R, y, 0)
+    for (const y of [3.5, L - 3.5]) at(g, cyl(0, 1.5, 0.4, M.mark), R, y, 0)
     return g
   }
   /** Moteur, face en y = 0, axe vers le haut ; prise vers +z. */
@@ -310,7 +292,7 @@ export const createMachine = (take: TakeModule) => {
   }
   setBit(12, STICK)
 
-  // ---- vitre, contacts, arrêt d'urgence ----
+  // ---- vitre, contacts ----
   put(fence, 'protecteur', 'Vitre en acrylique de 3 mm', box(140, 3, 65, M.glass), 0, 48.5, 32.5)
   /** Contact : circuit à deux oreilles le long de x, prise vers -y, lame vers z. */
   const contact = () => {
@@ -334,12 +316,6 @@ export const createMachine = (take: TakeModule) => {
     c.rotation.z = k > 0 ? -Math.PI / 2 : Math.PI / 2
     put(group, 'contacts', `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, c, k * FENCE_SWITCH[0], FENCE_SWITCH[1], FENCE.bearing)
   }
-  const stop = new THREE.Group()
-  at(stop, box(56, 96, 44, M.yellow), 0, 0, 22)
-  at(stop, cyl(2, 9, 10, M.black), 0, 16, 49)
-  at(stop, cyl(2, 20, 12, M.red), 0, 16, 60)
-  at(stop, box(16, 16, 4, M.green), 0, -30, 46)
-  put(group, 'interrupteur', 'Arrêt d’urgence', stop, 190, -76, 180)
 
   // ---- carte : couchée contre le dos, côté composants vers l'arrière ----
   const circuit = new THREE.Group()
@@ -352,7 +328,26 @@ export const createMachine = (take: TakeModule) => {
   put(group, 'carte', 'Carte et ses trois pilotes', circuit, 0, BOARD_AT.y, BOARD_AT.z)
   for (const x of [-41, 41]) for (const y of [-31, 31]) put(group, 'carte', 'Entretoise de 10 mm', cyl(2, 3, 10, M.white), x, BOARD_AT.y + y, -350)
 
-  for (const c of CABLES) put(group, 'cables', c.label, new THREE.Mesh(tube(c.way, c.r), M.black)).userData.cable = c
+  // ---- câbles : gaine, puis à chaque bout les fils nus et leur fiche ----
+  for (const c of CABLES) {
+    const o = new THREE.Group()
+    o.add(new THREE.Mesh(tube(c.way, c.r), M.black))
+    for (const { pins, matters, out, grip, plug } of c.ends) {
+      at(o, box(...plug.size, M.white), ...plug.at)
+      pins.forEach((pin, i) => o.add(new THREE.Mesh(tube([pin, [pin[0] + out[0] * 5, pin[1] + out[1] * 5, pin[2] + out[2] * 5], grip], 0.6, 5), material(matters[i]))))
+    }
+    if (c.socket === 'POWER') at(o, cyl(1, JACK.radius, JACK.length, M.black), JACK.x, JACK.top - JACK.length / 2, JACK.z)
+    if (c.socket === 'Probe') {
+      // enroulé derrière la table ; se déroule pour faire le zéro
+      for (const k of [0, 1, 2]) at(o, new THREE.Mesh(new THREE.TorusGeometry(COIL.radius - k * 3, 1.4, 10, 64), M.black), ...COIL.at)
+      const [x, y, z] = COIL.at
+      o.add(new THREE.Mesh(tube([[x, y + 20, z], [x, y + 60, z]], 0.8), material('plastique-noir')))
+      o.add(new THREE.Mesh(tube([[x, y - 20, z], [x, y - 38, z]], 0.8), material('fil-bleu')))
+      at(o, box(7, 24, 7, M.red), x, y - 48, z)
+      at(o, box(80, 80, 3, M.brushed), x, y + 90, z + 2.5)
+    }
+    put(group, 'cables', `${c.from} → ${c.socket}`, o).userData.cable = c
+  }
 
   // ---- vis ----
   const Z = new THREE.Vector3(0, 0, 1)
@@ -364,10 +359,10 @@ export const createMachine = (take: TakeModule) => {
     at(o, cyl(2, r, v.length, M.steel, 16), 0, 0, v.length / 2)
     if (v.head === 'cylindrique') {
       at(o, cyl(2, r * 1.83, 2 * r, M.steel, 24), 0, 0, -r)
-      at(o, cyl(2, r * 0.95, 0.1, M.black, 6), 0, 0, -2 * r)
+      at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
     } else if (v.head === 'fraisée') {
       const cone = new THREE.Mesh(new THREE.CylinderGeometry(r, 2 * r, r, 24).rotateX(Math.PI / 2), M.steel)
-      at(o, cone, 0, 0, r / 2 + 0.05)
+      at(o, cone, 0, 0, r / 2 - 0.15) // à peine au-dessus du bois, qui n'est pas fraisé dans le modèle
     } else at(o, new THREE.Mesh(new THREE.SphereGeometry(r * 2.3, 24, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, 0.55, 1).rotateX(-Math.PI / 2), M.steel), 0, 0, 0)
     if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.steel, 24), 0, 0, 0.25)
     const flats = { M3: 2.75, M4: 3.5, M5: 4, M6: 5 }[v.size] / Math.cos(Math.PI / 6)

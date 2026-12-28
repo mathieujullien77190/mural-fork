@@ -69,7 +69,7 @@ Les chemins de cette partie partent de `courroies/`.
 
 - Les pièces achetées sont dessinées aux cotes de leur fiche (`docs/achats.md`) : plaque percée du kit de roues, excentriques, contacts, anneaux, ressorts, pignon et crémaillère en laiton (`gear.ts`). Changer de produit : reprendre ses cotes.
 - Goujons (`dowel` dans `machine.ts`) dans les piles qui doivent tomber juste : plaques des rails et cale du moteur, berceau du servo, bague. Lamelle de 3,4 mm, trou de 3 × 3 mm, au ras.
-- `scripts/collisions.mjs` construit la vraie machine 3D et cherche les pièces qui se traversent. Un nouveau contact voulu s'ajoute à `ALLOWED`. Les câbles (`sheath` dans `machine.ts`) ne touchent ni pièce ni autre câble ; leurs prises (`SOCKETS` dans `layout.ts`) suivent `docs/cablage.md`.
+- `scripts/collisions.mjs` construit la vraie machine 3D et cherche les pièces qui se traversent. Un nouveau contact voulu s'ajoute à `ALLOWED`. Les câbles (`sheath` dans `machine.ts`) ne touchent ni pièce ni autre câble ; leurs prises (`SOCKETS` dans `#lib/hardware`) suivent `docs/cablage.md`.
 
 ## Table, `affleureuse/`
 
@@ -77,6 +77,7 @@ Les chemins de cette partie partent de `courroies/`.
 |---|---|
 | `src/calc/layout.ts` | **Source des cotes** : affleureuse, pièces du commerce, courses |
 | `src/calc/plates.ts` | **Source des planches** : contours et trous ; la 3D, les plans de découpe et les contrôles en sortent |
+| `src/calc/cables.ts` | Câbles : broches, fiches et trajets ; doit suivre `docs/cablage.md` (`npm run check`) |
 | `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans SVG à l'échelle 1 |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
 | `src/machine.ts`, `scene.ts`, `main.ts` | Machine en 3D et fiches ; vue ; page et réglages gardés |
@@ -84,7 +85,7 @@ Les chemins de cette partie partent de `courroies/`.
 
 - Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0.
 - `ROUTER` est estimé sur photo : le dire dans les textes tant que l'utilisateur n'a pas mesuré.
-- La carte ne commande jamais l'affleureuse (230 V, arrêt d'urgence acheté tout fait). Ne jamais retirer les avertissements de sécurité.
+- La carte ne commande jamais l'affleureuse (230 V). Arrêt d'urgence retiré à la demande de l'utilisateur, à revoir plus tard ; les textes disent qu'il en faut un avant la première coupe. Ne jamais retirer les avertissements de sécurité.
 - Ordre pour changer de fraise : la butée recule (`FENCE.clear`), puis la fraise monte ; sinon elle touche la vitre.
 - `scripts/check.mjs` cherche le bois traversé, vis comprises, dans toute la course.
 
@@ -93,7 +94,7 @@ Les chemins de cette partie partent de `courroies/`.
 | Entrée | Contenu |
 |---|---|
 | `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
-| `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte). Sans dépendance |
+| `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte et ses prises, `SOCKETS`). Sans dépendance |
 | `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
 | `#lib/three` | Matières, pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `createHighlight` (pièce en orange par « Voir ») |
 | `#lib/cad` | Modules tirés de la CAO d'origine (`modules.glb`) ; `#lib/cad/read` : le même, hors navigateur |

@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **351,69 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **269,79 €** |
+| **Total à payer**, lots complets | **319,20 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **237,30 €** |
 | Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
 L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, d'après le titre des annonces : seule la fiche des écrous anti-jeu a été lue en entier. **Clique sur une ligne** pour le détail.
@@ -105,20 +105,15 @@ Déjà câblés, rien à souder. S'il t'en reste 3 de la V2, ils suffisent.
 </details>
 
 <details>
-<summary class="buy"><b>Arrêt d'urgence avec prise</b><span><a href="https://www.amazon.fr/dp/B07CJR5LJR">Bloc interrupteur-prise DZ08-2, 230 V, KOA2Y</a> <mark>Obligatoire</mark></span><span>32,49 €<small>utilisé : 32,49 €</small></span><span>31 déc.</span></summary>
-
-**Pourquoi :** l'affleureuse se branche dans sa prise. Un coup de poing l'arrête, et elle **ne repart pas seule** après une coupure de courant.
-
-**Avant de payer :** vérifie que la prise et la fiche sont françaises. **N'ouvre pas et ne modifie pas son câblage** : c'est du 230 V. Ses dimensions ne sont pas relevées : le dessin 3D est simplifié.
-
-</details>
-
-<details>
 <summary class="buy"><b>Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a> <mark>À compléter</mark></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
 Il faut : **M3 × 16 (50)**, **M3 × 20 (48)**, **M3 × 30 (4)**, 55 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 50 vis de 16 et 48 de 20. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
 
 </details>
+
+## À voir plus tard
+
+- **Arrêt d'urgence.** Mis de côté : ni dans le modèle, ni dans le total. À choisir **avant la première coupe** : sous la table, l'interrupteur de l'affleureuse est difficile à atteindre, et elle peut repartir seule après une coupure de courant.
 
 ## À trouver en magasin de bricolage
 

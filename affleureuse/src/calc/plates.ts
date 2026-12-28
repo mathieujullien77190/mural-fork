@@ -98,7 +98,7 @@ const fixed: Plate[] = [
   // boîte de la carte
   { label: 'Boîte, dessus', part: 'boite', group: 'fixe', plane: 'xz', from: -136, t: 6, outline: box(-76, -391, 76, -345), round: [], slots: [] },
   { label: 'Boîte, dessous', part: 'boite', group: 'fixe', plane: 'xz', from: -250, t: 6, outline: box(-76, -391, 76, -345), round: [], slots: [box(-50, -378, 50, -358)] },
-  { label: 'Boîte, couvercle', part: 'boite', group: 'fixe', plane: 'xy', from: -397, t: 6, outline: box(-76, -250, 76, -130), round: [], slots: [box(-76, -200, -70, -180), box(70, -200, 76, -180), ...[-24, -12, 0, 12, 24].map((x) => box(x - 2.5, -225, x + 2.5, -155))] },
+  { label: 'Boîte, couvercle', part: 'boite', group: 'fixe', plane: 'xy', from: -397, t: 6, outline: comb(-76, -250, 76, -130, { left: [[-200, -180, -6]], right: [[-200, -180, -6]] }), round: [], slots: [...[-24, -12, 0, 12, 24].map((x) => box(x - 2.5, -225, x + 2.5, -155))] },
 ]
 const boxSide: Plate = { label: 'Boîte, côté droit', part: 'boite', group: 'fixe', plane: 'zy', from: 70, t: 6, outline: comb(-391, -244, -345, -136, { left: [[-200, -180, 6]] }), round: [], slots: [] }
 

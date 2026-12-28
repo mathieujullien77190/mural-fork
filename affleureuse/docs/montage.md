@@ -49,7 +49,7 @@
 1. **Débranche** l'affleureuse. Retire sa semelle transparente.
 2. Glisse-la **par-dessous** dans le collier, pince en haut, et serre. Elle ne doit ni tourner ni glisser quand tu tires fort dessus. Ne serre pas au point de coincer le moteur : l'axe doit tourner librement à la main.
 3. Laisse ses fentes d'air libres. Attache son câble, avec assez de mou pour toute la course.
-4. Branche-la dans la prise de l'arrêt d'urgence, jamais directement au mur.
+4. **Avant la première coupe**, il faut pouvoir la couper d'un geste, sans passer la main sous la table. L'arrêt d'urgence reste à choisir.
 
 ## 8. Électronique
 
