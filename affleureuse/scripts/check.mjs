@@ -18,7 +18,7 @@ const { BENCH, BLOCK, CASE, COLLAR_HOLE, GAUGE, INSERT, STICKS, FEET, NICHE, PLY
 const { BLOCKS, CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
-const { layOut, SHEET } = await import('../src/calc/sheets.ts')
+const { BOARD, layOut, PIECES, pieceSvg, SHEET } = await import('../src/calc/sheets.ts')
 const { forces, SPEED, STEPS_PER_MM } = await import('../src/calc/forces.ts')
 
 let bad = 0
@@ -469,10 +469,16 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 
 // ---- découpe ----
 {
-  const { pieces } = layOut()
-  const over = pieces.some((a, i) => pieces.slice(i + 1).some((b) => a.sheet === b.sheet && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height))
-  check('découpe : toutes les pièces, aucune l’une sur l’autre', !over && pieces.length === PLATES.length)
-  check(`découpe : tout passe sur la machine, ${SHEET.width} × ${SHEET.height} mm, marge de ${SHEET.margin}`, pieces.every((a) => a.x >= SHEET.margin && a.y >= SHEET.margin && a.x + a.width <= SHEET.width - SHEET.margin && a.y + a.height <= SHEET.height - SHEET.margin))
+  const { pieces, count } = layOut()
+  const near4 = (a, b) => a.x < b.x + b.width + SHEET.gap - 1e-6 && b.x < a.x + a.width + SHEET.gap - 1e-6 && a.y < b.y + b.height + SHEET.gap - 1e-6 && b.y < a.y + a.height + SHEET.gap - 1e-6
+  const over = pieces.some((a, i) => pieces.slice(i + 1).some((b) => a.board === b.board && a.piece === b.piece && near4(a, b)))
+  check(`découpe : chaque pièce une fois, sans se toucher, sur ${count} planches`, pieces.length === PLATES.length && new Set(pieces.map((p) => p.plate)).size === PLATES.length && !over)
+  check(`découpe : quatre morceaux par planche de ${BOARD.width} × ${BOARD.height}, trait compris, qui entrent dans la machine`, PIECES.every((p) => p.width <= SHEET.width && p.height <= SHEET.height && p.x + p.width <= BOARD.width && p.y + p.height <= BOARD.height) && near(PIECES[3].x - PIECES[0].width, BOARD.kerf) && near(PIECES[3].y - PIECES[0].height, BOARD.kerf))
+  check(`découpe : tout tient dans son morceau, marge de ${SHEET.margin}`, pieces.every(({ outline, piece }) => outline.every(([x, y]) => x >= SHEET.margin - 1e-6 && y >= SHEET.margin - 1e-6 && x <= PIECES[piece].width - SHEET.margin + 1e-6 && y <= PIECES[piece].height - SHEET.margin + 1e-6)))
+  const turned = (line) => Math.sign(line.reduce((sum, [x, y], i) => { const [u, v] = line[(i + 1) % line.length]; return sum + x * v - u * y }, 0))
+  check('découpe : aucune pièce en miroir', pieces.every((p) => turned(p.outline) === -turned(p.plate.outline)))
+  check('découpe : les fichiers de la machine ont toutes les pièces', Array.from({ length: count }, (_, b) => PIECES.map((_, i) => pieceSvg(b, i).split('<path').length - 1)).flat().reduce((a, b) => a + b, 0) === PLATES.length)
+  check('découpe : la page Achats donne le bon nombre de planches', readFileSync(new URL('../docs/achats.md', import.meta.url), 'utf8').includes(`le plan en remplit **${count}**`))
 }
 // ---- grandes planches : deux couches goujonnées ----
 {
@@ -562,6 +568,7 @@ const asins = [...docs.achats.matchAll(/summary.*?dp\/(\w+)/g)].map((m) => m[1])
 check('achats : aucun produit en double', new Set(asins).size === asins.length)
 for (const { name, count } of boltCounts()) check(`achats : vis ${name}, ${count}`, docs.achats.includes(`${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count})`), `« ${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count}) » absent`)
 check('textes : sécurité et mesures à prendre', docs.montage.includes('Débranche') && docs.logiciel.includes('fraise arrêtée') && docs.achats.includes('Mesure') && docs.decoupe.includes(`${COLLAR_HOLE.diameter} mm`))
+check('textes : les dangers restent en rouge', [['achats', 'Ne pas utiliser la machine dans un support'], ['montage', 'Ne pas utiliser la machine dans un support'], ['logiciel', 'Ne règle que fraise arrêtée'], ['logiciel', 'Elle ne sait pas si la fraise tourne'], ['logiciel', 'n\'est un arrêt d\'urgence']].every(([n, t]) => read(`../docs/${n}.md`).split('\n').some((l) => l.startsWith('> ') && l.includes(t))))
 check('textes : support interdit par la notice, fraises de 25 mm au plus', ['achats', 'montage'].every((n) => docs[n].includes('Ne pas utiliser la machine dans un support')) && docs.logiciel.includes(`${ROUTER.maxBit} mm`))
 check('textes : arrêt d’urgence, multiprise et pieds achetés et branchés', ['Arrêt d’urgence', 'Multiprise', 'Pieds réglables'].every((n) => rows.some((r) => r[0].startsWith(n))) && /mur.*arrêt d’urgence.*multiprise/i.test(docs.cablage))
 check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22'].every((p) => docs.cablage.includes(p)))

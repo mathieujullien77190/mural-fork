@@ -2,11 +2,9 @@
 
 La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est l'axe `X`, la hauteur l'axe `Z`. Tu règles depuis un téléphone ou un ordinateur, par Wi-Fi.
 
-> **Jamais essayé.** Le fichier suit l'exemple officiel de la carte et la documentation, mais il n'a tourné sur aucune machine.
+Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, mais n'a tourné sur aucune machine.
 
-> **Téléphone derrière la fraise.** Son support est sur le carter d'aspiration : pour le toucher, ta main passe au-dessus de la fraise. Attends qu'elle soit **complètement arrêtée**.
-
-> **Ne règle que fraise arrêtée.** Les moteurs peuvent bouger pendant que l'affleureuse tourne : rien ne l'empêche. C'est à toi de l'arrêter d'abord.
+> **Ne règle que fraise arrêtée.** Les moteurs peuvent bouger pendant que l'affleureuse tourne : rien ne l'empêche. C'est à toi de l'arrêter d'abord. Pour toucher le téléphone aussi : son support est derrière la fraise, ta main passe au-dessus. Attends qu'elle soit **complètement arrêtée**.
 
 ## Installer
 
@@ -99,13 +97,11 @@ Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le n
 - <a href="PAGE" download="index.html.gz">Télécharger la page pour la carte (index.html.gz)</a>
 - [L'essayer ici, sans machine](app/index.html)
 
-> **Jamais essayée avec la vraie carte.** Essayée seulement avec une fausse carte, qui répond comme FluidNC. L'envoi du fichier sur la carte suit le code de FluidNC 4.1.1, sans essai non plus. Premier essai : **affleureuse débranchée**, main sur l'arrêt d'urgence.
+**Jamais essayée avec la vraie carte.** Essayée seulement avec une fausse carte, qui répond comme FluidNC. L'envoi du fichier sur la carte suit le code de FluidNC 4.1.1, sans essai non plus. Premier essai : **affleureuse débranchée**, main sur l'arrêt d'urgence.
 
-> **Elle ne sait pas si la fraise tourne.** **Elle ne la lance pas et ne l'arrête pas non plus** : ça se fait à l'interrupteur de l'affleureuse. Le grand bouton du bas sert à le lui dire : **J'ai arrêté la fraise** débloque les réglages, **Je lance la fraise** les bloque tous. **Regarde** que la fraise est arrêtée avant de débloquer. Ils se rebloquent aussi après une minute sans appui.
+> **Elle ne sait pas si la fraise tourne.** **Elle ne la lance pas et ne l'arrête pas non plus** : ça se fait à l'interrupteur de l'affleureuse. Le grand bouton du bas sert à le lui dire : **J'ai arrêté la fraise** débloque les réglages, **Je lance la fraise** les bloque tous. **Regarde** que la fraise est arrêtée avant de débloquer. Ils se rebloquent aussi après une minute sans appui. **Rien sur l'écran n'est un arrêt d'urgence.** Pendant un réglage, **Je lance la fraise** arrête aussi le moteur du réglage, par le Wi-Fi, jamais la fraise. Pour un danger : l'arrêt d'urgence, devant à droite.
 
-> **Rien sur l'écran n'est un arrêt d'urgence.** Pendant un réglage, **Je lance la fraise** arrête aussi le moteur du réglage, par le Wi-Fi, jamais la fraise. Pour un danger : l'arrêt d'urgence, devant à droite.
-
-> **Les mesures viennent des moteurs, pas d'un palpeur.** Si un moteur force et perd des pas, l'écran ne le voit pas. Vérifie la première coupe au pied à coulisse.
+**Les mesures viennent des moteurs, pas d'un palpeur.** Si un moteur force et perd des pas, l'écran ne le voit pas. Vérifie la première coupe au pied à coulisse.
 
 ### Mettre la page sur la carte
 

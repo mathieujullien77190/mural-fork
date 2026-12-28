@@ -1,6 +1,6 @@
 # Câblage
 
-> **Le 230 V reste à part.** L'affleureuse garde son câble et sa prise d'origine. **Rien ne la relie à la carte** : la carte ne peut ni la lancer, ni l'arrêter.
+**Le 230 V reste à part.** L'affleureuse garde son câble et sa prise d'origine. **Rien ne la relie à la carte** : la carte ne peut ni la lancer, ni l'arrêter.
 
 ## Le 230 V
 

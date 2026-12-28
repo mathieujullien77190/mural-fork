@@ -2,8 +2,6 @@
 
 > **La notice de ton affleureuse dit : « Ne pas utiliser la machine dans un support. »** C'est exactement ce que fait cette table. Metabo ne couvre donc rien, et ton assurance peut faire pareil. Lis le début de la page **Montage** avant d'acheter quoi que ce soit.
 
-> **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. **Mesure d'abord ton affleureuse** : son diamètre, là où sa semelle se serre, commande tout le collier. Tu as trouvé **205 mm** de tour avec une bande de papier, donc **65,3 mm** de diamètre, sur 82 mm de haut.
-
 | | |
 |---|---|
 | **Total à payer**, lots complets | **365,90 €** |
@@ -142,7 +140,7 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 59 écrous et 44 rondelles M3. C
 
 Pas chiffré :
 
-- **Contreplaqué de bouleau** de 10 mm, en planches de 400 × 320 mm : le nombre est dans la page **Découpe**. Garde les plus plates pour le dessus du plateau et le devant de la butée.
+- **Contreplaqué de bouleau** de 10 mm, en planches de 800 × 600 mm : le plan en remplit **8** (page **Planches**). Prends-en **9**, pour les essais et les ratés. Garde les plus plates pour le dessus du plateau et le devant de la butée.
 - Colle à bois, et **2,5 mètres de tourillon de 8 mm** : 88 goujons, 87 de 20 mm et un de 30 mm pour l'enrouleur.
 - **20 cm de tourillon de 6 mm** : deux bouts de 35 mm pour pendre les deux clés, quatre de 20 mm autour de la plaque de zéro.
 - Vis M4 × 20 (8) avec 8 écrous, pour les paliers et l'arrêt d'urgence.

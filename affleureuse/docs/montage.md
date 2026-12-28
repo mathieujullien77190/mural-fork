@@ -2,7 +2,7 @@
 
 > **Metabo l'interdit.** La notice de la FM 500-6 dit : **« Ne pas utiliser la machine dans un support. »** Cette table en est un. Si tu la construis avec cette affleureuse, c'est à tes risques, sans garantie. Ce que la table y change : arrêt d'urgence devant, protecteur, petites passes. Ça réduit le risque, ça ne rend pas l'usage autorisé. La solution propre : un **moteur de fraisage à col de 43 mm**, vendu pour être fixé dans une machine. Il faudrait refaire le collier.
 
-> **Jamais construit.** Cette notice vient du modèle 3D. Fais chaque étape à blanc, sans colle, avant de la coller.
+**Jamais construit.** Cette notice vient du modèle 3D. Fais chaque étape à blanc, sans colle, avant de la coller.
 
 ## 1. Les grandes planches
 
