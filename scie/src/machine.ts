@@ -33,7 +33,7 @@ export const PARTS: Part[] = [
   { id: 'planches', label: 'Planches de la scie', group: 'Scie', info: 'Deux chevrons à plat. Les réglages de la scie tournent dedans ; entre les deux, la sciure tombe.' },
   { id: 'pieds-scie', label: 'Réglages de la scie', group: 'Scie', info: 'Un par coin : une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé, 1,25 mm par tour. Elle tourne sur place dans la planche et se visse dans un manchon tenu sous la patte de la scie : elle la monte, la descend et la retient. Le trou de la patte est estimé : mesure le tien.' },
   { id: 'scie', label: 'Scie Bosch GTS 10 J', group: 'Scie', info: `Plateau de ${SAW.width} × ${SAW.depth} mm et ${SAW.height} mm de haut, d’après la fiche de la version récente. Le reste de la forme est estimé : mesure la tienne.` },
-  { id: 'lame', label: 'Lame, couteau et protecteur', group: 'Scie', info: 'Lame de 254 mm. Le couteau diviseur, derrière elle, empêche la planche de se refermer dessus : il reste toujours en place, comme le protecteur.' },
+  { id: 'lame', label: 'Lame et couteau diviseur', group: 'Scie', info: 'Lame de 254 mm. Le couteau diviseur, derrière elle, empêche la planche de se refermer dessus : il reste toujours en place. Le protecteur de lame n’est pas dessiné, pour mieux voir, mais il reste monté sur la vraie scie.' },
 ]
 export interface Unit {
   key: string
@@ -51,7 +51,6 @@ const M = {
   nylon: new THREE.MeshStandardMaterial({ color: 0x2b5fa8, roughness: 0.6 }),
   thread: new THREE.MeshStandardMaterial({ color: 0x9a9ea3, metalness: 0.9, roughness: 0.38 }),
   red: new THREE.MeshStandardMaterial({ color: 0xc02a1d, roughness: 0.5 }),
-  clear: new THREE.MeshStandardMaterial({ color: 0xffb27a, roughness: 0.2, transparent: true, opacity: 0.35, depthWrite: false }),
   belt: new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.8 }),
   ply: underInk(new THREE.MeshStandardMaterial({ color: 0xc78a45, roughness: 0.8, side: THREE.DoubleSide })),
   panel: underInk(new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.35 })),
@@ -348,8 +347,8 @@ export const createMachine = (l: Layout) => {
   const knife = new THREE.Shape([[0, 0], [38, 0], [46, 34], [30, 78], [16, 70]].map(([u, v]) => new THREE.Vector2(u, v)))
   const riving = new THREE.Mesh(new THREE.ExtrudeGeometry(knife, { depth: 2.2, bevelEnabled: false }).rotateY(Math.PI / 2), M.steel)
   riving.position.set(-1.1, 0.05, -118)
-  blade.add(disc, riving, box([[-14, 26, -150], [-11, 88, 110]], M.clear), box([[11, 26, -150], [14, 88, 110]], M.clear), box([[-14, 88, -150], [14, 91, 110]], M.clear))
-  put('lame', 'lame', 'Lame, couteau et protecteur', blade)
+  blade.add(disc, riving)
+  put('lame', 'lame', 'Lame et couteau diviseur', blade)
 
   // ---- guide : rails, chariots, moteurs ----
   const looks: Record<FenceMaterial, THREE.Material> = { alu: M.alu, steel: M.steel, dark: M.dark, ply: M.ply, belt: M.belt, red: M.red, brass: M.brass }
