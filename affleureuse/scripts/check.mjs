@@ -441,9 +441,12 @@ check('râtelier : entre les côtés, et milieu libre pour passer l’affleureus
 // ---- téléphone ----
 {
   const { PHONE } = await import('../src/calc/layout.ts')
-  const frame = PLATES.find((p) => p.part === 'telephone')
+  const frames = PLATES.filter((p) => p.part === 'telephone')
+  const frame = { outline: frames.flatMap((p) => p.outline) }
+  const wood = (u, w) => frames.some((p) => solidAt(p, u, w))
   const z = (Math.min(...frame.outline.map((q) => q[1])) + Math.max(...frame.outline.map((q) => q[1]))) / 2
-  const free = (l, w) => Array.from({ length: 41 }, (_, i) => i / 20 - 1).every((k) => [-1, 1].every((e) => !solidAt(frame, (k * l) / 2, z + (e * w) / 2) && !solidAt(frame, (e * l) / 2, z + (k * w) / 2)))
+  const free = (l, w) => Array.from({ length: 41 }, (_, i) => i / 20 - 1).every((k) => [-1, 1].every((e) => !wood((k * l) / 2, z + (e * w) / 2) && !wood((e * l) / 2, z + (k * w) / 2)))
+  check('téléphone : rien ne gêne les boutons, derrière', Array.from({ length: 131 }, (_, i) => i - 65).every((x) => !wood(x, z - PHONE.width / 2 - 1)))
   check('téléphone : son cadre est à sa taille exacte', free(PHONE.length - 0.1, PHONE.width - 0.1) && !free(PHONE.length + 0.1, PHONE.width - 0.1) && !free(PHONE.length - 0.1, PHONE.width + 0.1))
 }
 

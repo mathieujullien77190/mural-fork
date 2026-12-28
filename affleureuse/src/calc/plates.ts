@@ -363,16 +363,13 @@ const [TRAY_X, TRAY_BACK] = [HOLD.x + RIM, HOLD.back - RIM]
 const TRAY_EDGE: Point[] = [-1, 1].flatMap((k): Point[] => [[GUARD[0] * k - 8, TRAY_FRONT], [GUARD[0] * k - 8, TRAY_FRONT - 6], [GUARD[0] * k + 8, TRAY_FRONT - 6], [GUARD[0] * k + 8, TRAY_FRONT]])
 /** Milieu du téléphone (z), et bois sur lequel il repose. */
 export const PHONE_AT = { y: 83, z: (HOLD.front + HOLD.back) / 2 } as const
-/** Cadre : creusé derrière, pour les boutons et les doigts ; ouvert à droite pour la prise. */
-const holder = (): Point[] => {
-  const [m, d] = [55, RIM / 2]
-  const [a, b] = [PHONE_AT.z - 20, PHONE_AT.z + 20]
-  return soften([
-    [TRAY_X, b], [TRAY_X, TRAY_FRONT], ...[...TRAY_EDGE].reverse(), [-TRAY_X, TRAY_FRONT], [-TRAY_X, TRAY_BACK], [TRAY_X, TRAY_BACK], [TRAY_X, a], [HOLD.x, a],
-    [HOLD.x, HOLD.back], [m, HOLD.back], [m, HOLD.back - d], [-m, HOLD.back - d], [-m, HOLD.back], [-HOLD.x, HOLD.back],
-    [-HOLD.x, HOLD.front], [HOLD.x, HOLD.front], [HOLD.x, b],
-  ], [[-TRAY_X, TRAY_BACK, 8], [TRAY_X, TRAY_BACK, 8]])
-}
+/** Cadre, en deux morceaux : derrière, côté boutons, il n'y a de bois qu'aux deux coins, à la demande de l'utilisateur ; ouvert à droite pour la prise. */
+const [PLUG_BACK, PLUG_FRONT, KEYS] = [PHONE_AT.z - 20, PHONE_AT.z + 20, HOLD.x - 18]
+const holder = (): Point[] => soften([
+  [TRAY_X, PLUG_FRONT], [TRAY_X, TRAY_FRONT], ...[...TRAY_EDGE].reverse(), [-TRAY_X, TRAY_FRONT], [-TRAY_X, TRAY_BACK], [-KEYS, TRAY_BACK], [-KEYS, HOLD.back], [-HOLD.x, HOLD.back],
+  [-HOLD.x, HOLD.front], [HOLD.x, HOLD.front], [HOLD.x, PLUG_FRONT],
+], [[-TRAY_X, TRAY_BACK, 8]])
+const holderCorner = (): Point[] => soften([[KEYS, TRAY_BACK], [TRAY_X, TRAY_BACK], [TRAY_X, PLUG_BACK], [HOLD.x, PLUG_BACK], [HOLD.x, HOLD.back], [KEYS, HOLD.back]], [[TRAY_X, TRAY_BACK, 8]])
 /** Bloc réglable en hauteur devant la butée : un montant vissé dans deux fentes, et une tablette au-dessus du bois. */
 const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: Point[], tabs: Point[], high = GUARD_LOW + 36): Plate[] => [
   { label: `${name}, montant`, part, group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(a, GUARD_LOW + T, b, high, { bottom: tabs.map(([u, v]): Tab => [u, v, T]) }), [[a, high, 8], [b, high, 8]]), round: screws.map(([x, y]) => [x, y, 2.6]), slots: [] },
@@ -400,6 +397,7 @@ const fence: Plate[] = [
     outline: soften([[-TRAY_X, TRAY_FRONT], ...TRAY_EDGE, [TRAY_X, TRAY_FRONT], [TRAY_X, TRAY_BACK], [-TRAY_X, TRAY_BACK]], [[TRAY_X, TRAY_BACK, 8], [-TRAY_X, TRAY_BACK, 8]]),
   },
   { label: 'Cadre du téléphone', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holder(), round: [], slots: [] },
+  { label: 'Cadre du téléphone, coin', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holderCorner(), round: [], slots: [] },
   ...hold('Protecteur', 'protecteur', [-GUARD_HALF, GUARD_HALF], GUARD_DEEP, [[-GUARD[0], GUARD[1]], GUARD], [[-45, -20], [20, 45]]),
   ...pressers,
   ...pressers.map((p) => flip(p, p.label.replace('droite', 'gauche'))),
