@@ -1,6 +1,6 @@
 import { along, CONTACT, contactEnd, MOTOR_PLUG, motorEnd, COILS, PAIR, SOCKETS, type End, type Vec } from '#lib/hardware'
 import { BELT, BOX, boxAt, MOTOR_Y, motorX, outOf, railOf, socketX, SWITCH_AT, type Side } from './fence.ts'
-import { RAIL_X, TALL, type Layout } from './layout.ts'
+import { PANEL, PLAY, RAIL_X, TALL, type Layout } from './layout.ts'
 
 export interface Cable {
   /** Même nom que dans `docs/guide.md`. */
@@ -47,15 +47,17 @@ export const cables = (l: Layout): Cable[] => {
   // `up` : juste sous la poutre basse de devant
   const [low, side, up] = [by - 60, post - 61, by - BOX.up - TALL / 2 - 4.5]
 
+  // dessus des poutres de niveau : les câbles de devant passent juste au-dessus
+  const over = -PANEL - TALL - PLAY
   const frontMotor = (): Cable => {
     const [a, b] = [railMotor('devant'), boardMotor('X')]
     const [x, y, z] = a.grip
-    return { from: 'Moteur de devant', socket: 'X-Motor', r: 2.5, ends: [a, b], rides: { side: 'devant', count: 1 }, way: [[x, y, z], [x - 6, -98, z], [post - 71, -98, front], [post - 71, low - 18, front], [b.grip[0], low - 18, front], ...rise(b, low - 18)] }
+    return { from: 'Moteur de devant', socket: 'X-Motor', r: 2.5, ends: [a, b], rides: { side: 'devant', count: 1 }, way: [[x, y, z], [x - 6, over + 9, z], [post - 71, over + 9, front], [post - 71, low - 18, front], [b.grip[0], low - 18, front], ...rise(b, low - 18)] }
   }
   const frontContact = (): Cable => {
     const [a, b] = [railContact('devant'), boardContact('X')]
     const [x, y, z] = a.grip
-    return { from: 'Contact de devant', socket: 'fin de course X', r: 1.4, ends: [a, b], rides: { side: 'devant', count: 2 }, way: [[x, y, z], [x1 + 10, y, z + 6], [x1 + 10, -105, z + 6], [post - 64, -105, front], [post - 64, low - 25, front], ...rise(b, low - 25)] }
+    return { from: 'Contact de devant', socket: 'fin de course X', r: 1.4, ends: [a, b], rides: { side: 'devant', count: 2 }, way: [[x, y, z], [x1 + 10, y, z + 6], [x1 + 10, over + 2, z + 6], [post - 64, over + 2, front], [post - 64, low - 25, front], ...rise(b, low - 25)] }
   }
   // ceux de derrière longent la poutre haute de côté, puis la poutre de niveau de droite, et passent sous la poutre basse de devant
   const rearMotor = (): Cable => {

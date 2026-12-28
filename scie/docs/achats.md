@@ -15,7 +15,7 @@ Les quantités suivent les tailles choisies dans la page **Vue 3D**. Tout se tro
 
 ## Panneaux
 
-**Deux plaques de contreplaqué de 18 mm, 1600 × 800 mm.** La table de sortie prend une plaque **entière** :
+**Deux plaques de contreplaqué de 15 mm, 1600 × 800 mm.** La table de sortie prend une plaque **entière** :
 
 <!-- panneaux -->
 

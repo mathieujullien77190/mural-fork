@@ -62,8 +62,8 @@ export const SAW_BOXES: Record<'table' | 'body' | 'outlet' | 'crank', [P3, P3]> 
   outlet: [[-35, -265, -385], [35, -195, -280]],
   crank: [[-60, -240, 280], [60, -120, 345]],
 }
-/** Contreplaqué, choix de l'utilisateur : l'épaisseur la plus courante, à mesurer sur la plaque. */
-export const PANEL = 18
+/** Contreplaqué, choix de l'utilisateur : le plus épais de son magasin, à mesurer sur la plaque. */
+export const PANEL = 15
 /** Chevrons de pin de 63 × 70 de l'utilisateur, une fois dégauchis. Toujours posés sur chant, sauf sous la scie. */
 export const [THIN, TALL] = [58, 64]
 /** Vide entre le plateau et chaque rallonge, poussée contre la scie. Le guide et les rails d'origine sont démontés. */

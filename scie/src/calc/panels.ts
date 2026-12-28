@@ -6,7 +6,7 @@ import { BAR_ROD, PANEL, SAW_BOXES, TALL, type Layout, type P3, type Piece } fro
  * Vis des plateaux : par-dessous, à travers chaque traverse, à la demande de l'utilisateur. Rien ne se voit dessus.
  * `grip` : bois de la traverse sous la tête, qui est au fond d'un trou large ; `bite` : ce qui entre dans le contreplaqué.
  */
-export const PANEL_SCREW = { size: 5, length: 50, grip: 36, bite: 14, hole: 6, well: 6, head: 4.8 }
+export const PANEL_SCREW = { size: 5, length: 50, grip: 39, bite: 11, hole: 6, well: 6, head: 4.8 }
 export const WELL_DEPTH = TALL - PANEL_SCREW.grip
 /** Au moins ça entre deux vis d'une traverse. */
 export const APART = 60

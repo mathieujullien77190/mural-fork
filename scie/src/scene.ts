@@ -19,7 +19,8 @@ const dimensionsOf = (l: Layout): Dimension[] => {
   const one = (name: string, from: P3, to: P3, off: P3): Dimension => ({ label: `${name} : ${cm(Math.hypot(...to.map((v, i) => v - from[i])))}`, from, to, off })
   return [
     one('Largeur', [l.left, 0, l.end], [l.right, 0, l.end], [0, 0, -120]),
-    one('Rallonge', [l.right - l.settings.right, 0, front], [l.right, 0, front], [0, 0, 130]),
+    one('Rallonge, longueur', [l.right - l.settings.right, 0, front], [l.right, 0, front], [0, 0, 130]),
+    one('Rallonge, largeur', [l.right, 0, front], [l.right, 0, -front], [120, 0, 0]),
     one('Scie', [l.left, 0, front], [-l.left, 0, front], [0, 0, 130]),
     one('Sortie', [l.right, 0, l.back], [l.right, 0, l.end], [120, 0, 0]),
     one('Profondeur', [l.right, 0, front], [l.right, 0, l.end], [320, 0, 0]),

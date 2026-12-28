@@ -51,7 +51,7 @@ Coupe à la scie à métaux ou à la disqueuse, **avec des lunettes**. Visse un 
 
 ### Vis des plateaux, dans les traverses
 
-Par-dessous, à la colonne : d'abord le logement de **12 mm**, profond de **28 mm**, puis un trou de 6 mm au même centre, de part en part. Il reste 36 mm de bois sous la tête : **vérifie-le sur chaque trou**, avec moins la vis sortirait dessus.
+Par-dessous, à la colonne : d'abord le logement de **12 mm**, profond de **25 mm**, puis un trou de 6 mm au même centre, de part en part. Il reste 39 mm de bois sous la tête : **vérifie-le sur chaque trou**, avec moins la vis sortirait dessus.
 
 <!-- vis-plateaux -->
 
