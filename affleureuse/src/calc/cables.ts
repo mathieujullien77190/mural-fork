@@ -2,7 +2,7 @@ import { bundle, COILS, CONTACT, contactEnd, lengthOf, MOTOR_PLUG, motorEnd, PAI
 import type { Vec } from './bolts.ts'
 import { BOARD_AT, FENCE, LIFT, PHONE, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
 import { CHARGER, CUBE, PLUG, portOf } from './mains.ts'
-import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, PHONE_AT, PHONE_HOLE, ZERO } from './plates.ts'
+import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, PHONE_AT, PHONE_HOLE, SPOOL, ZERO } from './plates.ts'
 
 export interface Cable {
   /** Même nom que dans `docs/cablage.md`. */
@@ -168,26 +168,71 @@ const probe = (): Plain => {
 }
 /** Fiche ronde coudée de l'alimentation, d'après l'annonce : axe ; `y` : hauteur de son câble, qui part vers l'arrière ; `down` : corps ; `length` : de l'axe au bout du manchon. */
 export const JACK = { x: -SOCKETS.power[0], z: BOARD_AT.z - 6.7, top: BOARD_AT.y - SOCKETS.power[1], y: BOARD_AT.y - SOCKETS.power[1] - 11, down: 11, length: 13, radius: 4.5 } as const
+/** Rouleau : `turns` tours en `layers` couches, vers le centre puis en revenant, à partir de l'angle `from` (en tours). `z` : milieu de la première couche et de la dernière. */
+const coil = ({ x, y, z, r, turns, pitch, layers, from }: { x: number; y: number; z: readonly [number, number]; r: number; turns: number; pitch: number; layers: number; from: number }): Vec[] => {
+  const each = turns / layers
+  return Array.from({ length: Math.round(turns * 24) + 1 }, (_, i): Vec => {
+    const t = i / 24
+    const layer = Math.min(layers - 1, Math.floor(t / each))
+    const within = t - layer * each
+    const a = 2 * Math.PI * (from + t)
+    const now = r - pitch * (layer % 2 ? each - within : within)
+    // on change de couche en un quart de tour
+    const climb = layer < layers - 1 && within > each - 0.25 ? (within - each + 0.25) * 4 : 0
+    return [x + now * Math.cos(a), y + now * Math.sin(a), z[0] + ((z[1] - z[0]) * (layer + climb)) / (layers - 1)]
+  })
+}
+/** Valeur, entre `low` et `high`, qui donne la longueur `goal`. */
+const grow = (low: number, high: number, length: (v: number) => number, goal: number): number => {
+  for (let i = 0; i < 20; i++) {
+    const v = (low + high) / 2
+    if (length(v) < goal) low = v
+    else high = v
+  }
+  return low
+}
+/** Câble 20 V vendu : 2 m. Il en faut 25 cm : le reste est roulé contre le fond de la niche, côté chargeur. */
+export const POWER = { length: 2000, x: SPOOL.x, y: SPOOL.y, z: [-238.7, -258.7], turns: 14.5, pitch: 3.8 } as const
+const powerWay = (r: number): Vec[] => [
+  [JACK.x, JACK.y, JACK.z - JACK.length], [JACK.x, JACK.y, -280], [46, -206, -300], [90, -206, -300], [96, -190, -270], [98, POWER.y - r, POWER.z[0]],
+  ...coil({ ...POWER, r, layers: 6, from: -0.25 }),
+  [94, POWER.y + r + 2, POWER.z[1]], [88, -108, -285], [88, -84, portOf(CHARGER)[2]], portOf(CHARGER),
+]
+const POWER_RADIUS = grow(16, 34, (r) => lengthOf(rounded(powerWay(r), BEND)), POWER.length)
+/** Prise du plateau : son câble de 30 cm, combien il descend avant de remonter. Câble du dessus : 50 cm vendus, moins ses deux fiches. */
+const PHONE_DIP = 62
+const PHONE_CORD = 460
 const power = (): Plain => ({
   from: 'Câble 20 V', socket: 'POWER', r: 1.8, ends: [],
-  // au plus court, par le trou de la cloison
-  way: [[JACK.x, JACK.y, JACK.z - JACK.length], [JACK.x, JACK.y, -280], [50, -222, -300], [75, -206, -300], [98, -180, -303], [98, -84, portOf(CHARGER)[2]], portOf(CHARGER)],
+  // par le trou de la cloison, puis le surplus roulé contre le fond de la niche
+  way: powerWay(POWER_RADIUS),
 })
-/** Câble 230 V de l'affleureuse, à la hauteur `h` : à droite du module, sans toucher l'établi, dans son crochet, puis dans la niche par-dessous, jusqu'à la prise du bas. */
-export const routerCord = (h: number): Vec[] => {
+/** Câble 230 V de l'affleureuse, à la hauteur `h` : la partie qui bouge, de la machine au rouleau. Elle passe à droite du module, sans toucher l'établi. */
+export const routerLoop = (h: number): Vec[] => {
   const end = h - STICK - ROUTER.collet - ROUTER.length
-  // posé dans son crochet, sous la niche
   const low = -304 + CORD.radius
   const back = -ROUTER.cordBack
-  return [[0, end, back], [0, end - 28, back], [60, end - 42, 20], [CORD.x - 4, low, -80], [CORD.x, low, -205], [CORD.x, low, -240], [120, -250, -300], [140, -205, -325], [PLUG.x, PLUG.y - 12, -325], [PLUG.x, PLUG.y, PLUG.end]]
+  const side = SPOOL.x + SPOOL_RADIUS
+  return [[0, end, back], [0, end - 28, back], [60, end - 42, 20], [CORD.x - 4, low, -80], [side, low, -165], [side, -270, -208], [side, -240, -208], [side, SPOOL.y - 30, SPOOL.z[0]]]
 }
+/** La partie fixe : le rouleau, puis la niche par-dessous, jusqu'à la prise du bas. `r` : rayon du tour de dehors. */
+const spooled = (r: number): Vec[] => {
+  const roll = coil({ ...SPOOL, r, layers: 2, from: 0 })
+  return [[SPOOL.x + r, SPOOL.y - 30, SPOOL.z[0]], ...roll, [130, SPOOL.y - r - 2, SPOOL.z[1]], [134, -236, -208], [132, -274, -208], [122, -274, -262], [122, -250, -300], [140, -205, -325], [PLUG.x, PLUG.y - 12, -325], [PLUG.x, PLUG.y, PLUG.end]]
+}
+/** Rayon du rouleau qui donne au câble sa longueur : la partie qui bouge fait 430 mm, 25 de plus quand l'affleureuse est tout en haut. */
+const SPOOL_RADIUS: number = grow(40, 62, (r) => lengthOf(rounded(spooled(r), 22)) + 430, CORD.length)
+export const routerSpool = (): Vec[] => spooled(SPOOL_RADIUS)
+/** Le câble entier. */
+export const routerCord = (h: number): Vec[] => [...routerLoop(h), ...routerSpool().slice(1)]
 /** Prise du plateau : ses hauteurs (dessous du corps, haut de la fiche branchée dessus). */
 export const SOCKET = { bottom: -31, plug: 25 } as const
 /** Du chargeur du téléphone à la prise du plateau, tout droit, dans la niche. Ne bouge pas. */
 export const phoneFeed = (): Vec[] => {
   const { x, z } = PHONE_HOLE
   const [from, back] = [portOf(CUBE), portOf(CUBE)[2]]
-  return [from, [105, CUBE.y, back], [105, CUBE.y, z], [x, CUBE.y + 14, z], [x, SOCKET.bottom, z]]
+  // le câble vendu avec la prise fait 30 cm : il descend et remonte
+  return [from, [112, CUBE.y, back], [112, CUBE.y - PHONE_DIP, back], [112, CUBE.y - PHONE_DIP, back + 24], [112, CUBE.y, back + 24], [x, CUBE.y + 24, z], [x, SOCKET.bottom, z]]
 }
 /** Câble court, butée à `d` : de la prise du plateau au téléphone. Il se pose sur le plateau quand la butée s'éloigne. */
 export const phoneCord = (d: number): Vec[] => {
@@ -196,7 +241,9 @@ export const phoneCord = (d: number): Vec[] => {
   const up = PHONE_AT.y + PHONE.thick / 2
   const top = SOCKET.plug + 21
   const low = top - 36 * Math.min(1, (-134 - d - z) / 100)
-  return [[x, SOCKET.plug, z], [x, top, z], [x + 14, top, z + 16], [136, low, -118 - d], [130, up, port - 12], [115, up, port], [PHONE.length / 2, up, port]]
+  // le câble vendu fait 50 cm, fiches comprises : ce qui dépasse fait une boucle à droite, posée sur le plateau
+  const way = (b: number): Vec[] => [[x, SOCKET.plug, z], [x, top, z], [x + 14, top, z + 16], [136 + b, low, Math.min(-140 - d, z + 40)], [136 + b, low, -118 - d], [130, up, port - 12], [115, up, port], [PHONE.length / 2, up, port]]
+  return way(grow(0, 170, (b) => lengthOf(rounded(way(b), 12)), PHONE_CORD))
 }
 /** Câbles, de la machine à la carte. Aucun ne bouge. */
 export const CABLES: Cable[] = [liftMotor(), fenceMotor(1), fenceMotor(-1), liftContact(), fenceContact(1), fenceContact(-1), probe(), power()].map((c) => {

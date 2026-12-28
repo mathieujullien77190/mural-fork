@@ -187,7 +187,15 @@ export const CLAMP = { y: COLLAR + 1.5 * T, z: 54, half: 24 } as const
 export const REEL = { x: -180, y: -190, core: 30, cheek: 72, deep: 2 * T } as const
 /** Encoche sous le dos, par où la rallonge sort. */
 export const EXIT = -200
-export const CORD = { x: 112, radius: 4 } as const
+export const CORD = { x: 112, radius: 4, length: 1800 } as const
+/** Trous des deux serflex du câble 20 V, roulé derrière au même endroit, un de chaque côté, à la demande de l'utilisateur (x, y). En biais : à plat, celui de gauche tomberait dans la cloison. */
+export const POWER_TILT = Math.PI / 6
+export const POWER_TIES: Point[] = [11.5, 28.5, -11.5, -28.5].map((d) => [110 + d * Math.cos(POWER_TILT), -150 + d * Math.sin(POWER_TILT)])
+/**
+ * Surplus du câble de l'affleureuse, 1,80 m, mesuré par l'utilisateur : roulé à plat, en deux couches, devant la niche. `turns` : tours, moitié vers le centre, moitié en revenant ; `z` : milieu de chaque couche.
+ * `ties` : trous de deux serflex, en haut et en bas du rouleau (x, y).
+ */
+export const SPOOL = { x: 110, y: -150, turns: 3.75, z: [-219, -210.6], pitch: 8.4, ties: [[110, -91], [110, -120], [110, -180], [110, -209]] } as const
 /** Boulon de blocage de la butée (z, y), et vis du protecteur (x, y). */
 export const LOCK: Point = [-62, -145]
 /** Rainure d'une tête M6 à six pans, 10 mm sur plats et 11,6 sur angles : demi-largeur, et ce qu'il faut au-delà de l'axe au bout. Elle y coulisse sans tourner, à la demande de l'utilisateur. */
@@ -300,11 +308,11 @@ const fixed: Plate[] = [
     ],
   },
   // niche de la carte et du 230 V
-  { label: 'Niche, fond', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.right, NICHE.high, { left: [[-180, -120, T]], right: [[-180, -120, T]], top: NICHE_TABS, bottom: NICHE_TABS }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...COIL.holes.map(([x, y]): [number, number, number] => [x, y, 2.5]), ...STRIP_TIES.map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(-40, COIL.floor, -10, COIL.floor + T), box(25, COIL.floor, 55, COIL.floor + T), box(NICHE.wall, -180, NICHE.wall + T, -120)] },
+  { label: 'Niche, fond', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.right, NICHE.high, { left: [[-180, -120, T]], right: [[-180, -120, T]], top: NICHE_TABS, bottom: NICHE_TABS }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...COIL.holes.map(([x, y]): [number, number, number] => [x, y, 2.5]), ...[...STRIP_TIES, ...SPOOL.ties, ...POWER_TIES].map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(-40, COIL.floor, -10, COIL.floor + T), box(25, COIL.floor, 55, COIL.floor + T), box(NICHE.wall, -180, NICHE.wall + T, -120)] },
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
     label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under]],
     // dessous : une fente pour les fils de la carte, contre le mur, une petite pour son alimentation, une grande pour les fiches 230 V
-    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(92, -315, 190, -246), box(120, -230, 130, -220)] : [])],
+    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(92, -315, 190, -246)] : [])],
   })),
   ...[NICHE.left - T, NICHE.right].map((from, right): Plate => ({ label: `Niche, côté ${right ? '230 V' : 'carte'}`, part: 'boite', group: 'fixe', plane: 'zy', from, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: right ? [] : COIL.ties.map(([z, y]): [number, number, number] => [z, y, 2.5]), slots: [box(NICHE.back, -180, NICHE.back + T, -120), ...(right ? [] : [box(COIL.gate[2], COIL.gate[0], COIL.gate[3], COIL.gate[1]), box(-285, COIL.floor, -250, COIL.floor + T)])] })),
   // le câble 20 V la traverse, au plus court, à la demande de l'utilisateur
@@ -396,8 +404,10 @@ const TRAY_FRONT = -D
 const RIM = 12
 const HOLD = { x: PHONE.length / 2, front: TRAY_FRONT - RIM, back: TRAY_FRONT - RIM - PHONE.width } as const
 const [TRAY_X, TRAY_BACK] = [HOLD.x + RIM, HOLD.back - RIM]
-/** Milieu du téléphone (z), et bois sur lequel il repose. */
-export const PHONE_AT = { y: 83, z: (HOLD.front + HOLD.back) / 2 } as const
+/** Haut de la butée. */
+export const FENCE_TOP = 90
+/** Milieu du téléphone (z), et bois sur lequel il repose : le dessus de son cadre arrive pile au haut de la butée, à la demande de l'utilisateur. */
+export const PHONE_AT = { y: FENCE_TOP - T, z: (HOLD.front + HOLD.back) / 2 } as const
 /** Cadre, en deux morceaux : derrière, côté boutons, il n'y a de bois qu'aux deux coins, à la demande de l'utilisateur ; ouvert à droite pour la prise. */
 const [PLUG_BACK, PLUG_FRONT, KEYS] = [PHONE_AT.z - 20, PHONE_AT.z + 20, HOLD.x - 18]
 const holder = (): Point[] => soften([
@@ -418,7 +428,7 @@ const fence: Plate[] = [
   ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[240, 75], [100, 75], [0, 78]]), [0, T].map((k) => ({
     name: k ? 'derrière' : 'devant', from: -T - k, round: [], cuts: [['u', k ? -75 : 75]],
     // fentes du protecteur et des cales de côté ouvertes en haut, à sa demande : ils s'enlèvent en les levant
-    outline: comb(k ? -301 : -301 - T, 1, k ? 301 : 301 + T, 90, { ...(k ? { left: [[25, 65, T]], right: [[25, 65, T]] } : {}), top: both([GUARD, PRESSER].map(([x]): Tab => (k ? [x - GROOVE.half, x + GROOVE.half, 23.5 - 90] : [x - 3.1, x + 3.1, 26 - 90]))), bottom: [[-half, half, 1 - height], ...(k ? both([[130, 190, -T]]) : [])] }),
+    outline: comb(k ? -301 : -301 - T, 1, k ? 301 : 301 + T, FENCE_TOP, { ...(k ? { left: [[25, 65, T]], right: [[25, 65, T]] } : {}), top: both([GUARD, PRESSER].map(([x]): Tab => (k ? [x - GROOVE.half, x + GROOVE.half, 23.5 - FENCE_TOP] : [x - 3.1, x + 3.1, 26 - FENCE_TOP]))), bottom: [[-half, half, 1 - height], ...(k ? both([[130, 190, -T]]) : [])] }),
     slots: k ? [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65)]) : [],
   }))),
   ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({
@@ -426,7 +436,7 @@ const fence: Plate[] = [
     outline: comb(-301, -95, 301, -D, { left: [[-75, -35, T]], right: [[-75, -35, T]], top: [[-half, half, D - 45], ...(k ? [] : both([[130, 190, T]]))], bottom: [[-20, 20, -T]] }),
     slots: [-1, 1].flatMap((m) => [ear(m, 32, -75, -50), ear(m, 200, -70, -40)]),
   }))),
-  { label: 'Fond du carter', part: 'aspiration', group: 'butee', plane: 'xy', from: -95, t: PLY, outline: comb(-32, SOLE, 32, 73, { bottom: [[-20, 20, D]] }), round: [[0, 43, 18]], slots: [] },
+  { label: 'Fond du carter', part: 'aspiration', group: 'butee', plane: 'xy', from: -95, t: PLY, outline: comb(-32, SOLE, 32, PHONE_AT.y - T, { bottom: [[-20, 20, D]] }), round: [[0, 43, 18]], slots: [] },
   { label: 'Dessus du carter', part: 'aspiration', group: 'butee', plane: 'xz', from: PHONE_AT.y - T, t: PLY, round: [], slots: [],
     // porte aussi le téléphone : plus large que le carter
     outline: soften([[-TRAY_X, TRAY_FRONT], [TRAY_X, TRAY_FRONT], [TRAY_X, TRAY_BACK], [-TRAY_X, TRAY_BACK]], [[TRAY_X, TRAY_BACK, 8], [-TRAY_X, TRAY_BACK, 8]]),
@@ -437,7 +447,7 @@ const fence: Plate[] = [
   ...pressers,
   ...pressers.map((p) => flip(p, p.label.replace('droite', 'gauche'))),
 ]
-const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, 73, { bottom: [[-75, -50, D]], right: [[30, 60, T]] }), round: [], slots: [] }
+const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, PHONE_AT.y - T, { bottom: [[-75, -50, D]], right: [[30, 60, T]] }), round: [], slots: [] }
 const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: soften([[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [-T, 40], [-T, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], [[-32, 85, 8], [-95, 32, 8]]), round: [], slots: [] }
 const arm: Plate = {
   label: 'Bras droit', part: 'bras', group: 'butee', plane: 'zy', from: 301, t: PLY,
@@ -480,13 +490,12 @@ const reel: Plate[] = [0, 1, 2].map((i) => ({
 DOWELS.push({ part: 'enrouleur', group: 'fixe', plane: 'xy', from: -345 - 3 * T, u: REEL.x, v: REEL.y, length: 3 * T })
 const hooks: Plate[] = [
   ...SIDE_HOOKS.map((z, i) => sideHook(z, i === 2)),
-  { label: 'Crochet ouvert, affleureuse', part: 'crochets', group: 'fixe', plane: 'xy', from: -230, t: PLY, outline: [[130, -260], [130, -250], [120, -250], [120, -304], [104, -304], [104, -290], [97, -290], [97, -312], [130, -312]], round: [], slots: [] },
   // sur le dos : le câble du mur, celui de la multiprise, et son rouleau
   { label: 'Crochet ouvert, dos, haut', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[-335, -292], [-304, -292], [-304, -272], [-311, -272], [-311, -282], [-335, -282]], round: [], slots: [] },
   { label: 'Crochet ouvert, dos, bas', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[-335, -323], [-298, -323], [-298, -304], [-305, -304], [-305, -313], [-335, -313]], round: [], slots: [] },
   // dans le caisson : la prise de la rallonge est posée dessus
   ...[-108, -160].map((x, i): Plate => ({ label: `Crochet ouvert, prise de la rallonge, ${i ? 'droite' : 'gauche'}`, part: 'crochets', group: 'fixe', plane: 'zy', from: x, t: PLY, outline: [[-335, -340], [-255, -340], [-255, -308], [-265, -308], [-265, -330], [-335, -330]], round: [], slots: [] })),
-  { label: 'Crochet ouvert, rouleau', part: 'crochets', group: 'fixe', plane: 'zy', from: -5, t: PLY, outline: [[-335, -307], [-299, -307], [-299, -289], [-306, -289], [-306, -297], [-335, -297]], round: [], slots: [] },
+  { label: 'Crochet ouvert, rouleau', part: 'crochets', group: 'fixe', plane: 'zy', from: -5, t: PLY, outline: [[-335, -307], [-291, -307], [-291, -289], [-298, -289], [-298, -297], [-335, -297]], round: [], slots: [] },
 ]
 
 /**

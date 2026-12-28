@@ -1,13 +1,14 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
+import { rounded } from '#lib/hardware'
 import { boardPrint, driver, fuse, hexagon, inkEdges, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
-import { CABLES, centreOf, JACK, phoneCord, phoneFeed, routerCord, SOCKET } from './calc/cables.ts'
+import { CABLES, centreOf, JACK, phoneCord, phoneFeed, POWER, routerLoop, routerSpool, SOCKET } from './calc/cables.ts'
 import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CLIPS, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PHONE_HOLE, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
-import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
+import { CLIPS, COIL, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PHONE_HOLE, PLATES, POWER_TIES, POWER_TILT, SPOOL, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
+import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip, createTie } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
 import { storedZero, usedBlue, usedZero, type ZeroPiece } from './zero.ts'
@@ -36,7 +37,7 @@ export const PARTS: Part[] = [
   { id: 'moteur-hauteur', label: 'Moteur', group: 'Hauteur de la fraise', info: 'NEMA 17, le même modèle que pour la V1.' },
   { id: 'chariot', label: 'Chariot', group: 'Hauteur de la fraise', info: 'Monte et descend de 95 mm. Tout en haut, la pince dépasse de la table pour changer de fraise.' },
   { id: 'collier', label: 'Collier', group: 'Hauteur de la fraise', info: 'Quatre couches de 10 mm, enfilées sur les deux équerres qui les traversent : ce sont elles qui les alignent. Serrées par un boulon M6. Trou de 66 mm pour un corps de 65,3, d’après ton tour de 20,5 cm : la fente de 5 mm rattrape l’écart au serrage. Essaie une couche avant de couper les autres.' },
-  { id: 'affleureuse', label: 'Affleureuse', group: 'Hauteur de la fraise', info: 'Metabo FM 500-6, sans sa semelle, la pince en haut, son interrupteur rouge devant. Dessinée d’après tes photos : corps et hauteur de serrage mesurés par toi, le reste calculé sur la photo avec la règle, à quelques millimètres près. Sa notice interdit de s’en servir dans un support : lis la page Montage avant de décider.' },
+  { id: 'affleureuse', label: 'Affleureuse', group: 'Hauteur de la fraise', info: 'Metabo FM 500-6, sans sa semelle, la pince en haut, son interrupteur rouge devant. Dessinée d’après tes photos : corps et hauteur de serrage mesurés par toi, le reste calculé sur la photo avec la règle, à quelques millimètres près. Sa notice interdit de s’en servir dans un support.' },
   { id: 'fraise', label: 'Fraise', group: 'Hauteur de la fraise', info: 'Queue de 6 mm. Son diamètre suit celui que tu tapes.' },
   { id: 'butee', label: 'Butée', group: 'Butée', info: 'Face et semelle à l’équerre, quatre renforts. Elle glisse à 1 mm au-dessus de la table.' },
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
@@ -317,9 +318,25 @@ export const createMachine = (take: TakeModule) => {
   // ---- affleureuse, la tête en bas ; y = 0 : le bout de l'écrou de sa pince ----
   const router = createRouter(M)
   put(lift, 'affleureuse', 'Affleureuse', router, 0, -STICK, 0)
-  const cordAt = (h: number) => tube(routerCord(h), CORD.radius, 22)
+  // le rouleau ne bouge pas : seule la boucle est refaite quand la hauteur change
+  const cordAt = (h: number) => tube(routerLoop(h), CORD.radius, 22)
   const cord = put(group, 'affleureuse', 'Câble de l’affleureuse, 230 V', new THREE.Mesh(cordAt(0), M.black))
   cord.userData.cable = 'affleureuse'
+  put(group, 'multiprise', 'Câble de l’affleureuse, roulé devant la niche', new THREE.Mesh(strand(rounded(routerSpool(), 22), CORD.radius, 12), M.black)).userData.cable = 'affleureuse'
+  // serflex, chacun à travers ses deux trous : le rouleau de l'affleureuse, celui du câble 20 V derrière, les câbles de la carte contre le mur
+  const tied = (part: string, label: string, at: Vec, turn: Vec, gap: number, deep: number) => put(group, part, label, createTie(M, gap, deep), ...at).rotation.set(...turn)
+  for (const k of [0, 2]) {
+    const [[x, a], [, b]] = [SPOOL.ties[k], SPOOL.ties[k + 1]]
+    tied('multiprise', 'Serflex du câble de l’affleureuse', [x, (a + b) / 2, NICHE.back + PLY], [0, Math.PI, Math.PI / 2], a - b, SPOOL.z[1] + CORD.radius - NICHE.back - PLY)
+  }
+  for (const k of [0, 2]) {
+    const [[x, y], [u, v]] = [POWER_TIES[k], POWER_TIES[k + 1]]
+    tied('cables', 'Serflex du câble 20 V', [(x + u) / 2, (y + v) / 2, NICHE.back], [0, 0, POWER_TILT], Math.hypot(u - x, v - y), NICHE.back - POWER.z[1] + 2)
+  }
+  for (const k of [0, 2]) {
+    const [[a, y], [b]] = [COIL.ties[k], COIL.ties[k + 1]]
+    tied('cables', 'Serflex des câbles de la carte', [NICHE.left, y, (a + b) / 2], [0, -Math.PI / 2, 0], a - b, 15)
+  }
   let cordHeight = 0
   const bit = new THREE.Group()
   const cutter = new THREE.Group()

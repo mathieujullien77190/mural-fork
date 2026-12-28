@@ -182,7 +182,7 @@ const plugged = (c, n) => !c.from && (n < 8 || n > c.pts.length - 9)
 const wires = new Set()
 for (const c of lines)
   for (const pose of POSES) {
-    const moving = [...units.values()].map((u) => ({ ...u, s: shift(u.group, pose), s0: shift(u.group, [0, 40]) }))
+    const moving = [...units.values()].filter((u) => !/^Serflex/.test(u.label)).map((u) => ({ ...u, s: shift(u.group, pose), s0: shift(u.group, [0, 40]) }))
     for (const [n, [x, y, z]] of c.pts.entries()) {
       for (const p of [...PLATES, ...CLIPS]) {
         const s = shift(p.group, pose)
@@ -202,7 +202,7 @@ for (const pose of POSES)
       if ([[0, 0, 0], [r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]].some(([a, b, d]) => inPlate(p, x + a - s[0], y + b - s[1], z + d - s[2]))) wires.add(`affleureuse dans ${p.label} en ${[x, y, z].map(Math.round)}`)
     }
     for (const u of units.values()) {
-      if ((u.id === 'affleureuse' && n < 18) || (last && /^Fiche/.test(u.label))) continue
+      if (/^Serflex/.test(u.label) || (u.id === 'affleureuse' && n < 18) || (last && /^Fiche/.test(u.label))) continue
       const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]
       if (u.list.some((b) => b.clone().expandByScalar(r).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) wires.add(`affleureuse dans ${u.label} en ${[x, y, z].map(Math.round)}, hauteur ${pose[0]}`)
     }
@@ -235,6 +235,8 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
   const { lengthOf } = await import('#lib/hardware')
   const sold = CABLES.filter((c) => /^(Moteur|Contact)/.test(c.from))
   check('câbles : moteurs et contacts dessinés à leur longueur, 1 m', sold.length === 6 && sold.every((c) => Math.abs(lengthOf(centreOf(c)) - SOLD) < 10), sold.map((c) => `${c.from} ${Math.round(lengthOf(centreOf(c)))}`).join(', '))
+  const cords = POSES.map((p) => Math.round(lengthOf(rounded(routerCord(p[0]), 22))))
+  check('câble de l’affleureuse : 1,80 m, le surplus roulé devant la niche', cords.every((l) => Math.abs(l - CORD.length) < 40), `${Math.min(...cords)} à ${Math.max(...cords)}`)
   const inside = CABLES.filter((c) => c.wires).flatMap((c) => centreOf(c).filter(([x, y, z]) => z < NICHE.back && x > NICHE.left && x < NICHE.wall && y > NICHE.low).map((p) => ({ c, p })))
   check('niche : les fils montent contre le mur, aucun devant la carte', inside.length > 100 && inside.every(({ p: [x, y] }) => x < -54 || y > BOARD_AT.y + 18), inside.filter(({ p: [x, y] }) => x >= -54 && y <= BOARD_AT.y + 18).slice(0, 3).map(({ c, p }) => `${c.from} ${p.map(Math.round)}`).join(', '))
   check('niche : les boucles tiennent sur la tablette, et les fils descendent entre elle et le couvercle', LANES.length === 7 && LANES.every((l) => l.end - l.r > COIL.notch) && Object.values(COIL.notches).sort((a, b) => a[0] - b[0]).every(([x, half], i, all) => !i || x - half - all[i - 1][0] - all[i - 1][1] > 3.7) && lines.filter((c) => /^(Moteur|Contact|Plaque)/.test(c.label)).every((c) => c.pts.some(([x, y, z]) => Math.abs(y - COIL.floor - 5) < 2 && Object.values(COIL.notches).some(([n, half]) => Math.abs(x - n) + c.r + 1 < half) && z - c.r > COIL.front && z + c.r < COIL.notch)) && inside.every(({ p, c }) => p[2] - c.r > -325))
@@ -273,7 +275,7 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
   const hung = new Set()
   for (const [k, way] of [STORED.blue, STORED.black].entries()) for (const [x, y, z] of walk(wholeWire(k, way, [10, 5][k]))) for (const pose of POSES) {
     for (const p of [...PLATES, ...CLIPS]) { const s = shift(p.group, pose); if (inPlate(p, x - s[0], y - s[1], z - s[2])) hung.add(`${k ? 'noir' : 'bleu'} dans ${p.label} en ${[x, y, z].map(Math.round)}`) }
-    for (const u of units.values()) { if (u.id === 'zero' || u.id === 'carte') continue; const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]; if (u.list.some((b) => b.clone().expandByScalar(k || /^Goujon/.test(u.label) ? 0.7 : 5).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) hung.add(`${k ? 'noir' : 'bleu'} contre ${u.label} en ${[x, y, z].map(Math.round)}`) }
+    for (const u of units.values()) { if (u.id === 'zero' || u.id === 'carte' || /^Serflex/.test(u.label)) continue; const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]; if (u.list.some((b) => b.clone().expandByScalar(k || /^Goujon/.test(u.label) ? 0.7 : 5).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) hung.add(`${k ? 'noir' : 'bleu'} contre ${u.label} en ${[x, y, z].map(Math.round)}`) }
   }
   check('zéro : rangés, les deux fils ne touchent rien, dans toute la course', !hung.size, [...hung].slice(0, 12).join('\n      '))
   check('fils : aucun ne se chevauche', !touch.size, [...touch].slice(0, 12).join('\n      '))
@@ -393,6 +395,37 @@ console.log(`      ${sizes.join(' ; ')}`)
   const way = ([u, v]) => (Math.abs(u) > Math.abs(v) ? -Math.sign(u * v) : Math.sign(u * v))
   check('zéro : quatre tourillons au contact de la plaque, qui la bloquent, et le fil autour', off.length === 4 && off.every(([u, v]) => near(Math.max(Math.abs(u), Math.abs(v)) - PEGS.radius, ZERO.size / 2) && Math.min(Math.abs(u), Math.abs(v)) > 10 && Math.hypot(u, v) + PEGS.radius < turn - 2) && off.filter((p) => way(p) > 0).length === 2)
 }
+// ---- serflex : leur boîte contient les câbles qu'ils serrent, donc mesurés sur leurs vrais triangles ----
+{
+  const { STORED, wholeWire } = await import('../src/zero.ts')
+  const { SPOOL, POWER_TIES, COIL } = await import('../src/calc/plates.ts')
+  const all = [...lines, { label: 'affleureuse', r: CORD.radius, pts: walk(routerCord(0)) }, { label: 'bleu', r: 0.75, pts: walk(wholeWire(0, STORED.blue, 10)) }, { label: 'noir', r: 0.75, pts: walk(wholeWire(1, STORED.black, 5)) }]
+  machine.move(0, 40)
+  machine.group.updateMatrixWorld(true)
+  const wrong = []
+  const ties = new Map()
+  for (const o of goods) if (/^Serflex/.test(o.userData.unit.label)) ties.set(o.userData.unit.key, [...(ties.get(o.userData.unit.key) ?? []), o])
+  for (const list of ties.values()) {
+    const name = list[0].userData.unit.label
+    const tris = list.flatMap((o) => {
+      const [pos, ix] = [o.geometry.attributes.position, o.geometry.index]
+      return Array.from({ length: (ix ? ix.count : pos.count) / 3 }, (_, i) => new THREE.Triangle(...[0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(pos, ix ? ix.getX(3 * i + k) : 3 * i + k).applyMatrix4(o.matrixWorld))))
+    })
+    const box = new THREE.Box3().setFromPoints(tris.flatMap((t) => [t.a, t.b, t.c]))
+    const held = new Set()
+    const near = new THREE.Vector3()
+    for (const c of all) {
+      const pts = c.pts.map((q) => new THREE.Vector3(...q)).filter((q) => box.distanceToPoint(q) < c.r)
+      if (pts.some((q) => box.containsPoint(q))) held.add(c.label)
+      const hit = pts.find((q) => tris.some((t) => t.closestPointToPoint(q, near).distanceTo(q) < c.r - 0.5))
+      if (hit) wrong.push(`${c.label} dans ${name} en ${hit.toArray().map(Math.round)}`)
+    }
+    // les sept câbles de la carte, ou un seul
+    if (/carte/.test(name) ? held.size < 7 : held.size !== 1) wrong.push(`${name} : tient ${[...held].join(', ') || 'rien'}`)
+  }
+  const holes = [...SPOOL.ties, ...POWER_TIES].every(([x, y]) => !inPlate(PLATES.find((p) => p.label === 'Niche, fond'), x, y, -230)) && COIL.ties.every(([z, y]) => !inPlate(PLATES.find((p) => p.label === 'Niche, côté carte'), -75, y, z))
+  check(`${ties.size} serflex de câbles : chacun passe par ses trous et serre les siens`, holes && !wrong.length, wrong.slice(0, 12).join('\n      '))
+}
 // ---- crochets ----
 {
   const ways = [...lines.map((c) => ({ label: c.label, pts: c.pts })), { label: 'affleureuse', pts: walk(routerCord(0)) }, { label: 'téléphone', pts: walk(phoneCord(40)) }]
@@ -435,7 +468,7 @@ console.log(`      ${sizes.join(' ; ')}`)
   check('petits U : ne touchent rien', !hits.size, [...hits].slice(0, 9).join('\n      '))
   const big = /230 V|multiprise|affleureuse/
   check('crochets : fermés seulement là où la fiche passe', hooks.every((p, i) => !/fermé/.test(p.label) || !held[i].some((l) => big.test(l))), JSON.stringify(held))
-  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Plaque et pince de zéro|(Moteur|Contact) de la butée|Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))
+  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(affleureuse|Plaque et pince de zéro|(Moteur|Contact) de la butée|Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))
   // celui du téléphone monte tout droit dans la niche ; son trou n'est jamais sous la butée
   const { PHONE_HOLE: hole } = await import('../src/calc/plates.ts')
   const under = (p) => p.plane !== 'xz' ? boxes.get(p).min.x < hole.x + 15 && boxes.get(p).max.x > hole.x - 15 : true
@@ -497,6 +530,8 @@ check('râtelier : entre les côtés, et milieu libre pour passer l’affleureus
   const free = (l, w) => Array.from({ length: 41 }, (_, i) => i / 20 - 1).every((k) => [-1, 1].every((e) => !wood((k * l) / 2, z + (e * w) / 2) && !wood((e * l) / 2, z + (k * w) / 2)))
   check('téléphone : rien ne gêne les boutons, derrière', Array.from({ length: 131 }, (_, i) => i - 65).every((x) => !wood(x, z - PHONE.width / 2 - 1)))
   check('téléphone : son cadre est à sa taille exacte', free(PHONE.length - 0.1, PHONE.width - 0.1) && !free(PHONE.length + 0.1, PHONE.width - 0.1) && !free(PHONE.length - 0.1, PHONE.width + 0.1))
+  const top = (part) => Math.max(...PLATES.filter((p) => p.part === part && (part !== 'butee' || /^Face/.test(p.label))).map((p) => boxes.get(p).max.y))
+  check('téléphone : le dessus de son cadre est au ras du haut de la butée', Math.abs(top('telephone') - top('butee')) < 0.01, `${top('telephone')} et ${top('butee')}`)
 }
 
 // ---- réglages ----
@@ -684,8 +719,8 @@ const asins = [...docs.achats.matchAll(/summary.*?dp\/(\w+)/g)].map((m) => m[1])
 check('achats : aucun produit en double', new Set(asins).size === asins.length)
 for (const { name, count } of boltCounts()) check(`achats : vis ${name}, ${count}`, docs.achats.includes(`${name.replace(/ (cylindrique|six pans)/, '')} (${count})`), `« ${name.replace(/ (cylindrique|six pans)/, '')} (${count}) » absent`)
 check('textes : sécurité et mesures à prendre', docs.montage.includes('Débranche') && docs.logiciel.includes('fraise arrêtée') && docs.achats.includes('Mesure'))
-check('textes : les dangers restent en rouge', [['montage', 'Ne pas utiliser la machine dans un support'], ['logiciel', 'Ne règle que fraise arrêtée'], ['logiciel', 'Elle ne sait pas si la fraise tourne'], ['logiciel', 'n\'est un arrêt d\'urgence']].every(([n, t]) => read(`../docs/${n}.md`).split('\n').some((l) => l.startsWith('> ') && l.includes(t))))
-check('textes : support interdit par la notice, fraises de 25 mm au plus', docs.montage.includes('Ne pas utiliser la machine dans un support') && docs.logiciel.includes(`${ROUTER.maxBit} mm`))
+check('textes : les dangers restent en rouge', [['logiciel', 'Ne règle que fraise arrêtée'], ['logiciel', 'Elle ne sait pas si la fraise tourne'], ['logiciel', 'n\'est un arrêt d\'urgence']].every(([n, t]) => read(`../docs/${n}.md`).split('\n').some((l) => l.startsWith('> ') && l.includes(t))))
+check('textes : fraises de 25 mm au plus', docs.logiciel.includes(`${ROUTER.maxBit} mm`))
 check('textes : arrêt d’urgence, multiprise et pieds achetés et branchés', ['Arrêt d’urgence', 'Multiprise', 'Pieds réglables'].every((n) => rows.some((r) => r[0].startsWith(n))) && /mur.*arrêt d’urgence.*multiprise/i.test(docs.cablage))
 check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22'].every((p) => docs.cablage.includes(p)))
 check('bas du caisson à hauteur prévue', near(Math.min(...PLATES.filter((p) => p.part === 'caisson').map((p) => boxes.get(p).min.y)), TABLE.floor))

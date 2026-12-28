@@ -79,7 +79,7 @@ const tie = (M: Matters, half: number, front: number, back: number): THREE.Group
   add(new THREE.BoxGeometry(2.2, 3.4, 3.4), M.black, hx - 0.9, 0, hz - 2)
   // bout coupé ras, et les crans de la bande
   add(new THREE.BoxGeometry(thick, wide, 8), M.black, hx + 1.2, 0, hz - 4)
-  for (let i = 0; i < 12; i++) add(new THREE.BoxGeometry(0.5, 3, 0.3), M.black, hx - 7 - i * 1.6, 0, hz - 0.1)
+  for (let i = 0; i < 12 && hx - 7 - i * 1.6 > -half + 3; i++) add(new THREE.BoxGeometry(0.5, 3, 0.3), M.black, hx - 7 - i * 1.6, 0, hz - 0.1)
   return g
 }
 
@@ -113,6 +113,8 @@ export const createStrip = (M: Matters): THREE.Group => {
   fuse(g)
   return g
 }
+/** Serflex passé dans deux trous d'une planche, écartés de `gap`, autour de câbles épais de `deep`. Origine : la face de la planche, câbles vers -z. */
+export const createTie = (M: Matters, gap: number, deep: number): THREE.Group => tie(M, gap / 2 - 1, -deep - 0.3, PLY + 0.1)
 /** Chargeur au port sur le bout, son adaptateur coudé et la fiche du câble, vers la gauche. Origine : son milieu. */
 const brick = ({ width: w, height: h, depth: d }: { width: number; height: number; depth: number }, body: THREE.Material, M: Matters): THREE.Group => {
   const { g, add } = kit()
@@ -152,7 +154,7 @@ export const createJoin = (M: Matters): THREE.Group => {
 export const createSlack = (M: Matters): THREE.Group => {
   const { g, add } = kit()
   for (let i = 0; i < SLACK.turns; i++) add(new THREE.TorusGeometry(SLACK.radius - (i % 2) * 6.6, 3.3, 12, 64), M.white, 0, 0, (i >> 1) * 6.6)
-  add(new THREE.BoxGeometry(18, 3, 15), M.black, 0, SLACK.radius - 3.3, 3.3)
+  add(new THREE.BoxGeometry(18, 3, 21), M.black, 0, SLACK.radius - 3.3, 6.6)
   fuse(g)
   return g
 }

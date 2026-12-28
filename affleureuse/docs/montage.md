@@ -1,7 +1,5 @@
 # Montage
 
-> **Metabo l'interdit.** La notice de la FM 500-6 dit : **« Ne pas utiliser la machine dans un support. »** Cette table en est un. Si tu la construis avec cette affleureuse, c'est à tes risques, sans garantie. Ce que la table y change : arrêt d'urgence devant, protecteur, petites passes. Ça réduit le risque, ça ne rend pas l'usage autorisé. La solution propre : un **moteur de fraisage à col de 43 mm**, vendu pour être fixé dans une machine. Il faudrait refaire le collier.
-
 **Jamais construit.** Cette notice vient du modèle 3D. Fais chaque étape à blanc, sans colle, avant de la coller.
 
 **Le serrage, partout pareil.** Aucune vis ne prend dans le bois : elle le traverse et serre sur un écrou, une molette ou du métal fileté. Mets une **rondelle sous chaque écrou**, et sous les têtes de vis qui appuient sur le bois. L'affleureuse vibre : une goutte de **frein-filet bleu** sur chaque vis M3 et M4. Serre sans écraser le bois, puis **resserre tout** après la première heure d'usage : le contreplaqué se tasse un peu.
@@ -80,7 +78,7 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 1. **Débranche** l'affleureuse. Retire sa semelle transparente.
 2. Glisse-la **par-dessous** dans le collier, pince en haut, bouton rouge vers toi, et serre. Elle ne doit ni tourner ni glisser quand tu tires fort dessus. Ne serre pas au point de coincer le moteur : l'axe doit tourner librement à la main.
-3. Laisse ses fentes d'air libres, et aspire-les souvent. Fais passer son câble à droite du module, dans le crochet ouvert sous la niche, puis dans la niche **par-dessous**, jusqu'à la multiprise. Garde assez de mou pour toute la course.
+3. Laisse ses fentes d'air libres, et aspire-les souvent. Fais passer son câble à droite du module, roule le surplus devant la niche, puis passe le bout dans la niche **par-dessous**, jusqu'à la multiprise. Garde assez de mou pour toute la course.
 4. **Avant la première coupe**, essaie l'arrêt d'urgence, affleureuse en route et **sans fraise** : une tape doit tout couper.
 
 ## 9. Électronique

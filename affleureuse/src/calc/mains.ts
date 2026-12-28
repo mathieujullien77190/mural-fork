@@ -21,7 +21,7 @@ export const PLUG = { x: STRIP.x, y: STRIP.outlets[2], radius: 18, length: 34, e
 /** Fiche de la multiprise dans la prise de l'interrupteur, le long du côté droit (z, de la prise à la fiche). */
 export const JOIN = { x: 243, y: -215, radius: 23, front: -115, middle: -165, back: -205 } as const
 /** Surplus du câble de la multiprise, enroulé dans le caisson, contre le bas du dos. */
-export const SLACK = { at: [0, -313, -319] as Vec, radius: 27, turns: 4 } as const
+export const SLACK = { at: [0, -313, -319] as Vec, radius: 27, turns: 6 } as const
 
 /** Rallonge, prise dans la fiche du câble de l'arrêt d'urgence, couchée dans le caisson : x de ses deux bouts, axe. `turns` : tours sur l'enrouleur, vers le noyau puis en revenant. */
 export const EXTENSION = { start: -84, end: -174, y: -307, z: -290, r: 4.3, length: 3000, turns: [3.5, 3] } as const
@@ -42,9 +42,9 @@ const mid = STOP.z + STOP.depth / 2
 const low = BENCH + 5
 export const MAINS: Mains[] = [
   { label: 'Câble vers le mur, 230 V', r: 3.7, length: 1000, coiled: 0, way: [[STOP_AT.x - STOP.glands, gland, mid], [STOP_AT.x - STOP.glands, -282, mid], [251, -260.2, 72], [251, -260.2, 40], [251, -260.2, -175], [251, -276, -300], [238, -278, -318], [70, -278.5, -318], [-30, -278.5, -312], [-62, -307, -290], [EXTENSION.start, EXTENSION.y, EXTENSION.z]] },
-  { label: 'Prise de l’arrêt d’urgence, 230 V', r: 3.7, length: 500, coiled: 0, way: [[STOP_AT.x + STOP.glands, gland, mid], [STOP_AT.x + STOP.glands, -262, mid], [251, -211.2, 72], [251, -211.2, -60], [JOIN.x, JOIN.y, JOIN.front + 22], [JOIN.x, JOIN.y, JOIN.front]] },
+  { label: 'Prise de l’arrêt d’urgence, 230 V', r: 3.7, length: 500, coiled: 0, way: [[STOP_AT.x + STOP.glands, gland, mid], [STOP_AT.x + STOP.glands, -262, mid], [251, -211.2, 72], [251, -211.2, 20], [243, -218, 14], [243, -290, 10], [243, -290, -18], [243, -218, -22], [251, -211.2, -30], [251, -211.2, -60], [JOIN.x, JOIN.y, JOIN.front + 22], [JOIN.x, JOIN.y, JOIN.front]] },
   {
-    label: 'Câble de la multiprise, 230 V', r: 3.3, length: 1500, coiled: 2 * Math.PI * SLACK.radius * SLACK.turns,
+    label: 'Câble de la multiprise, 230 V', r: 3.3, length: 1500, coiled: Math.PI * (2 * SLACK.radius - 6.6) * SLACK.turns,
     way: [[JOIN.x, JOIN.y, JOIN.back], [JOIN.x, JOIN.y, JOIN.back - 14], [JOIN.x, -298, JOIN.back - 14], [222, -309.6, -262], [210, -309.6, -310], [120, -309.6, -310], [50, SLACK.at[1], SLACK.at[2]], [SLACK.at[0] + SLACK.radius, SLACK.at[1], SLACK.at[2]]],
   },
   { label: 'Câble de la multiprise, côté prises', r: 3.3, length: 1500, coiled: 0, way: [[SLACK.at[0], SLACK.at[1] + SLACK.radius, SLACK.at[2]], [125, -286, -306], [STRIP.x, -286, -262], [STRIP.x, STRIP.bottom, -254]] },
