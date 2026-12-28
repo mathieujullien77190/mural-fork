@@ -8,7 +8,7 @@ globalThis.self ??= globalThis
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { lengthOf, rounded } = await import('#lib/hardware')
 const { extension, EXTENSION } = await import('../src/calc/mains.ts')
-const { CABLES, centreOf, phoneCord, routerCord } = await import('../src/calc/cables.ts')
+const { CABLES, centreOf, phoneCord, phoneFeed, routerCord } = await import('../src/calc/cables.ts')
 const { dimensionsOf } = await import('../src/dimensions.ts')
 const { JOIN, MAINS, STOP, TURN } = await import('../src/calc/mains.ts')
 const { createMachine } = await import('../src/machine.ts')
@@ -41,6 +41,7 @@ const boxOf = (p) => {
 }
 const inPlate = (p, x, y, z) => {
   const [u, v, n] = toPlate(p.plane, x, y, z)
+  if (p.sunk && Math.hypot(u - p.sunk[0], v - p.sunk[1]) < p.sunk[2] && n > p.from + p.t - p.sunk[3]) return false
   return n > p.from + 0.02 && n < p.from + p.t - 0.02 && solidAt(p, u, v)
 }
 /** Points d'une boîte, tous les 1,5 mm environ, à l'écart de ses faces. */
@@ -208,8 +209,7 @@ for (const pose of POSES)
     for (const c of lines) if (c.pts.some((q) => Math.hypot(q[0] - x, q[1] - y, q[2] - z) < c.r + r)) wires.add(`affleureuse | ${c.label}`)
   }
 // câble du téléphone : suit la butée
-for (const pose of POSES) {
-  const way = walk(phoneCord(pose[1]))
+for (const pose of POSES) for (const way of [walk(phoneCord(pose[1])), walk(phoneFeed())]) {
   for (const [n, [x, y, z]] of way.entries()) {
     const r = 2
     for (const p of PLATES) {
@@ -394,8 +394,9 @@ console.log(`      ${sizes.join(' ; ')}`)
   const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))
   // celui du téléphone monte tout droit dans la niche ; son trou n'est jamais sous la butée
   const { PHONE_HOLE: hole } = await import('../src/calc/plates.ts')
-  const under = (p) => p.plane !== 'xz' ? boxes.get(p).min.x < hole.x + 7 && boxes.get(p).max.x > hole.x - 7 : true
-  check('trou du téléphone : derrière la butée, même reculée à fond', Math.min(...PLATES.filter((p) => p.group === 'butee' && boxes.get(p).min.y < 60 && under(p)).map((p) => boxes.get(p).min.z)) - FENCE.home > hole.z + hole.radius + 5)
+  const under = (p) => p.plane !== 'xz' ? boxes.get(p).min.x < hole.x + 15 && boxes.get(p).max.x > hole.x - 15 : true
+  check('prise du plateau : l’écrou serre 8 mm de bois, et passe dans la couche du dessous et la niche', PLY - hole.sink.depth <= 8 && hole.under > 26 / Math.sqrt(3) + 1.5 && PLATES.filter((p) => p.sunk).length === 1)
+  check('trou du téléphone : derrière la butée, même reculée à fond', Math.min(...PLATES.filter((p) => p.group === 'butee' && boxes.get(p).min.y < 60 && under(p)).map((p) => boxes.get(p).min.z)) - FENCE.home > hole.z + hole.sink.radius + 5)
   check('crochets : chaque long câble est tenu', !free.length, free.map((w) => w.label).join(', '))
 }
 // ---- plaque et pince de zéro, rangées : la pince mord un tourillon, couchée sur la plaque ----

@@ -8,6 +8,6 @@ Traits rouges : la scie. Pour chaque planche de 800 × 600 :
 
 Prévu pour un trait de scie de **3 mm au plus**. Ne coupe pas les 600 mm au milieu : la grande plaque du plateau fait 310 mm. **Coupe droit et d'équerre :** elle n'a que 4 mm de marge de chaque côté. Mesure aussi tes planches : elles doivent faire 800 × 600 en vrai.
 
-Les pièces d'une même partie sont ensemble, une couleur chacune. Quelques petites bouchent les trous ailleurs.
+Les pièces d'une même partie sont ensemble, une couleur chacune. Quelques petites bouchent les trous ailleurs. Rond en pointillés, sur le plateau : un creux de 2 mm, pas un trou.
 
 <!-- plans -->

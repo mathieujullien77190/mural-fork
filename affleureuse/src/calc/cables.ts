@@ -85,13 +85,22 @@ export const routerCord = (h: number): Vec[] => {
   const back = -ROUTER.cordBack
   return [[0, end, back], [0, end - 28, back], [60, end - 42, 20], [CORD.x - 4, low, -80], [CORD.x, low, -205], [CORD.x, low, -240], [120, -250, -300], [140, -205, -325], [PLUG.x, PLUG.y - 12, -325], [PLUG.x, PLUG.y, PLUG.end]]
 }
-/** Câble USB du téléphone, butée à `d` : de son chargeur, dans la niche, il monte tout droit par le trou du plateau, puis suit la butée. */
+/** Prise du plateau : ses hauteurs (dessous du corps, haut de la fiche branchée dessus). */
+export const SOCKET = { bottom: -31, plug: 25 } as const
+/** Du chargeur du téléphone à la prise du plateau, tout droit, dans la niche. Ne bouge pas. */
+export const phoneFeed = (): Vec[] => {
+  const { x, z } = PHONE_HOLE
+  const [from, back] = [portOf(CUBE), portOf(CUBE)[2]]
+  return [from, [105, CUBE.y, back], [105, CUBE.y, z], [x, CUBE.y + 14, z], [x, SOCKET.bottom, z]]
+}
+/** Câble court, butée à `d` : de la prise du plateau au téléphone. Il se pose sur le plateau quand la butée s'éloigne. */
 export const phoneCord = (d: number): Vec[] => {
   const { x, z } = PHONE_HOLE
   const port = PHONE_AT.z - d
   const up = PHONE_AT.y + PHONE.thick / 2
-  const [from, back] = [portOf(CUBE), portOf(CUBE)[2]]
-  return [from, [105, CUBE.y, back], [105, CUBE.y, z], [x, CUBE.y + 14, z], [x, 4, z], [130, 4, z + 24], [136, 10, -118 - d], [130, up, port - 12], [115, up, port], [PHONE.length / 2, up, port]]
+  const top = SOCKET.plug + 21
+  const low = top - 36 * Math.min(1, (-134 - d - z) / 100)
+  return [[x, SOCKET.plug, z], [x, top, z], [x + 14, top, z + 16], [136, low, -118 - d], [130, up, port - 12], [115, up, port], [PHONE.length / 2, up, port]]
 }
 /** Câbles, de la machine à la carte. Aucun ne bouge. */
 export const CABLES: Cable[] = [liftMotor(), fenceMotor(1), fenceMotor(-1), liftContact(), fenceContact(1), fenceContact(-1), probe(), power()].map((c) => {

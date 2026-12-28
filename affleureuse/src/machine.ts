@@ -2,11 +2,11 @@ import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
 import { boardPrint, driver, fuse, hexagon, inkEdges, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
-import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
+import { CABLES, centreOf, JACK, phoneCord, phoneFeed, routerCord, SOCKET } from './calc/cables.ts'
 import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
+import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PHONE_HOLE, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
@@ -56,7 +56,7 @@ export const PARTS: Part[] = [
   { id: 'enrouleur', label: 'Enrouleur de la rallonge', group: 'Électronique', info: 'Trois disques de contreplaqué collés sur la face arrière. Le câble du mur s’enroule autour, la joue le retient. Déroule-le entièrement avant de te servir de la table.' },
   { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Fermés pour les autres : leur petite fiche passe par le trou, et rien n’en sort tout seul.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
-  { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Tous fixes, sauf l’USB du téléphone, qui suit la butée.' },
+  { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Tous fixes, sauf le câble court du téléphone, qui suit la butée : il part d’une prise USB-C encastrée dans le plateau.' },
   { id: 'fixations', label: 'Vis et boulons', group: 'Électronique', info: 'Quantités dans la page Achats.' },
 ]
 const PAIR = new Map(PARTS.map((p) => [p.id, p]))
@@ -428,7 +428,20 @@ export const createMachine = (take: TakeModule) => {
   put(group, 'multiprise', 'Multiprise de trois', createStrip(M), 0, 0, NICHE.back)
   put(group, 'multiprise', 'Chargeur USB-C de la carte', createCharger(M), CHARGER.x, CHARGER.y, CHARGER.z)
   put(group, 'multiprise', 'Chargeur du téléphone', createCube(M), CUBE.x, CUBE.y, CUBE.z)
-  const phoneWire = put(group, 'cables', 'Câble USB du téléphone', new THREE.Mesh(tube(phoneCord(0), 2, 12), M.black))
+  {
+    // prise du plateau : collerette dans son creux, corps fileté, écrou dessous ; la collerette dépasse d'un cheveu, pour ne pas scintiller avec le bois
+    const g = new THREE.Group()
+    const { sink } = PHONE_HOLE
+    at(g, cyl(1, 14.5, 1.95, M.black, 48), 0, 0.1 - 0.975, 0)
+    at(g, box(9.2, 0.1, 3.4, M.steel), 0, 0.12, 0)
+    at(g, cyl(1, 10.4, 20 - sink.depth, M.black, 40), 0, -10 - sink.depth / 2, 0)
+    at(g, cyl(1, 7, -20 - SOCKET.bottom, M.black, 32), 0, (SOCKET.bottom - 20) / 2, 0)
+    at(g, new THREE.Mesh(hexagon(26, 6).clone(), M.black), 0, -16.05, 0)
+    put(group, 'cables', 'Prise USB-C du téléphone, dans le plateau', g, PHONE_HOLE.x, 0, PHONE_HOLE.z)
+    put(group, 'cables', 'Fiche USB dans la prise du plateau', box(11, SOCKET.plug - 0.4, 6.5, M.black), PHONE_HOLE.x, SOCKET.plug / 2 + 0.2, PHONE_HOLE.z)
+    put(group, 'cables', 'Rallonge de la prise USB-C', new THREE.Mesh(tube(phoneFeed(), 2, 12), M.black)).userData.cable = 'téléphone'
+  }
+  const phoneWire = put(group, 'cables', 'Câble USB court du téléphone', new THREE.Mesh(tube(phoneCord(0), 2, 12), M.black))
   phoneWire.userData.cable = 'téléphone'
   put(fence, 'telephone', 'Fiche USB du téléphone', box(20, 7, 11, M.black), PHONE.length / 2 + 10.4, PHONE_AT.y + PHONE.thick / 2, PHONE_AT.z)
   let phoneAt = 0

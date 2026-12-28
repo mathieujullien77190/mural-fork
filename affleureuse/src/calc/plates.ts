@@ -17,6 +17,8 @@ export interface Plate {
   /** Trous ronds : centre, rayon. */
   round: [number, number, number][]
   slots: Point[][]
+  /** Creux rond qui ne traverse pas, depuis la face la plus haute : centre, rayon, profondeur. */
+  sunk?: [number, number, number, number]
 }
 
 type Tab = [from: number, to: number, out: number]
@@ -191,8 +193,12 @@ export const PRESSER: Point = [260, 50]
  * Milieu (x), hauteurs de ses deux vis, face de son support (z) et joue qui ferme le logement à gauche.
  */
 export const STOP_AT = { x: 222, top: -88, bottom: -212, z: 117, cheek: 166, notch: -78 } as const
-/** Trou du câble du téléphone, à travers le plateau et le dessus de la niche, en face de sa prise, à la demande de l'utilisateur (x, z). Toujours derrière la butée, même reculée à fond. Une fiche USB-C y passe. */
-export const PHONE_HOLE = { x: 114, z: -288, radius: 7 } as const
+/**
+ * Prise USB-C du téléphone, encastrée dans le plateau en face de lui, à la demande de l'utilisateur (x, z) : toujours derrière la butée, même reculée à fond.
+ * Cotes de l'annonce : filetage de 21, collerette de 29, 31 de haut, écrou de 26 sur 6, qui serre 8 mm de bois au plus. D'où le creux `sink` sous la collerette,
+ * et un trou `under` dans la couche du dessous et le dessus de la niche, pour l'écrou.
+ */
+export const PHONE_HOLE = { x: 114, z: -288, radius: 11, sink: { radius: 14.7, depth: 2 }, under: 17 } as const
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
@@ -231,7 +237,7 @@ const fixed: Plate[] = [
     { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
     {
       name: 'dessous', from: under, outline: TOP, cuts: [['u', 56], ['v', -66, -W, 56], ['v', 20, 56, W]],
-      round: [[0, 0, INSERT.through], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius]],
+      round: [[0, 0, INSERT.through], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under]],
       slots: [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
         ...[-345, CASE.front - T].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
@@ -271,7 +277,7 @@ const fixed: Plate[] = [
   // niche de la carte et du 230 V
   { label: 'Niche, fond', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.right, NICHE.high, { left: [[-180, -120, T]], right: [[-180, -120, T]], top: NICHE_TABS, bottom: NICHE_TABS }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...STRIP_TIES.map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(NICHE.wall, -180, NICHE.wall + T, -120)] },
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
-    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius]],
+    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under]],
     // dessous : une fente pour les fils de la carte, une grande pour les fiches 230 V
     slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(-50, -270, 50, -246), box(92, -315, 190, -246), ...[-67, 57].map((x) => box(x, -246, x + T, -234)), box(120, -230, 130, -220)] : [])],
   })),
@@ -466,7 +472,7 @@ const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.labe
 DOWELS.push(...DOWELS.filter((d) => d.plane === 'zy').map((d) => ({ ...d, from: -d.from - D })))
 export const PLATES: Plate[] = [...fixed, ...reel, ...hooks, ...carriage, ...fence, ...pairs.flatMap(([p, left]) => {
   const other = flip(p, left)
-  // à droite seulement : le tenon du support de l'arrêt d'urgence, et le câble du téléphone
+  // à droite seulement : le tenon du support de l'arrêt d'urgence
   if (side.includes(p)) {
     const us = p.outline.map((q) => q[0])
     const holds = (z: number) => Math.min(...us) < z && Math.max(...us) > z
@@ -487,6 +493,7 @@ const inside = (line: Point[], u: number, v: number) => {
   }
   return hit
 }
+for (const p of PLATES) if (p.label.startsWith('Plateau, dessus') && inside(p.outline, PHONE_HOLE.x, PHONE_HOLE.z)) p.sunk = [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.sink.radius, PHONE_HOLE.sink.depth]
 /** Du bois à cet endroit du plan de la planche ? */
 export const solidAt = (p: Plate, u: number, v: number): boolean => inside(p.outline, u, v) && !p.round.some(([a, b, r]) => Math.hypot(u - a, v - b) < r) && !p.slots.some((s) => inside(s, u, v))
 /** Coordonnées (u, v, troisième axe) d'un point de la table, pour une planche. */

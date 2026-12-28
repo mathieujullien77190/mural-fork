@@ -31,6 +31,8 @@ export interface Placed {
   outline: Point[]
   slots: Point[][]
   round: [number, number, number][]
+  /** Creux rond, sans traverser : centre, rayon. */
+  sunk?: [number, number, number]
   x: number
   y: number
   width: number
@@ -107,7 +109,7 @@ const arrange = (): { pieces: Placed[]; count: number } => {
     const turn = Math.abs(width - e.width) > 1e-6
     // quart de tour, jamais de miroir : une pièce de droite reste une pièce de droite
     const move = ([u, v]: Point): Point => (turn ? [x + (v - e.v), y + (u - e.u)] : [x + (u - e.u), y + (e.v + e.height - v)])
-    return { plate, group, board: Math.floor(i / 2), piece: (i % 2) + (short ? 2 : 0), outline: plate.outline.map(move), slots: plate.slots.map((s) => s.map(move)), round: plate.round.map(([u, v, r]) => [...move([u, v]), r]), x, y, width, height }
+    return { plate, group, board: Math.floor(i / 2), piece: (i % 2) + (short ? 2 : 0), outline: plate.outline.map(move), slots: plate.slots.map((s) => s.map(move)), round: plate.round.map(([u, v, r]) => [...move([u, v]), r]), sunk: plate.sunk && [...move([plate.sunk[0], plate.sunk[1]]), plate.sunk[2]], x, y, width, height }
   })))
   return { pieces, count }
 }
@@ -118,7 +120,7 @@ export const layOut = () => (done ??= arrange())
 export const pieceName = (board: number, piece: number) => `${board + 1}${PIECES[piece].letter}`
 const nb = (v: number) => String(Math.round(v * 100) / 100)
 const path = (line: Point[]) => `M${line.map(([x, y]) => `${nb(x)} ${nb(y)}`).join('L')}Z`
-const shape = (p: Placed) => `<path fill-rule="evenodd" d="${path(p.outline)}${p.slots.map(path).join('')}"/>${p.round.map(([x, y, r]) => `<circle cx="${nb(x)}" cy="${nb(y)}" r="${nb(r)}"/>`).join('')}`
+const shape = (p: Placed) => `<path fill-rule="evenodd" d="${path(p.outline)}${p.slots.map(path).join('')}"/>${p.round.map(([x, y, r]) => `<circle cx="${nb(x)}" cy="${nb(y)}" r="${nb(r)}"/>`).join('')}${p.sunk ? `<path fill="none" stroke-dasharray="3 2" d="M${nb(p.sunk[0] - p.sunk[2])} ${nb(p.sunk[1])}a${p.sunk[2]} ${p.sunk[2]} 0 1 0 ${2 * p.sunk[2]} 0a${p.sunk[2]} ${p.sunk[2]} 0 1 0 ${-2 * p.sunk[2]} 0"/>` : ''}`
 const label = (p: Placed) => {
   const size = Math.min(14, Math.max(4, (p.width - 6) / (p.plate.label.length * 0.55)))
   return `<text x="${nb(p.x + 4)}" y="${nb(p.y + p.height - 5)}" font-size="${nb(size)}">${p.plate.label}</text>`
