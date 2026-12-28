@@ -38,7 +38,7 @@ Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, 
 
 Bouton **Fraise** en haut à droite, puis **Calibrer la butée**.
 
-- Une tige de 6 mm remplace la fraise : un **foret à métal de 6 mm**, bien droit, queue dans la pince. **Ne lance jamais l'affleureuse avec** : enlève-le avant de la rebrancher. Le protecteur, baissé jusqu'à la table et serré, sert de cale : le bord avant de sa plaque est à 60 mm de la butée, plus 3 mm de demi-tige = **63 mm** de l'axe.
+- Une tige de 6 mm remplace la fraise : un **foret à métal de 6 mm**, bien droit, queue dans la pince. **Ne lance jamais l'affleureuse avec** : enlève-le avant de la rebrancher. Le protecteur, baissé jusqu'à la table et serré, sert de cale : le bord avant de sa plaque est à 60 mm de la butée, plus 3 mm de demi-tige = **63 mm** de l'axe. Pince bleue sur la tige, pince noire sur la vis de la plaque.
 - La butée avance doucement, touche, s'arrête, et la carte retient 63 mm. Sans contact, elle s'arrête 3 mm plus loin et ne change rien.
 - La précision vient du foret et du bord de la plaque : **mesure-les**, du devant de la butée au bord avant de la plaque, une fois pour toutes. Autres cotes : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais la page (`npm run app`).
 - Jamais essayé sur la vraie machine. Première fois : main sur l'arrêt d'urgence, il coupe aussi les moteurs.
