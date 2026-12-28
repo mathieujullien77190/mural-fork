@@ -12,7 +12,7 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 2. Pose les morceaux d'une couche à plat, sur un film plastique, bord contre bord. Le nom de chaque pièce est sur le plan.
 3. À blanc, pose l'autre couche dessus et enfonce **tous les goujons** : ils mettent les morceaux en face. Rien ne doit forcer ni flotter.
 4. Démonte, encolle toute la surface, les bords des joints et les goujons, puis remonte. Serre à plat, avec des poids ou des serre-joints entre deux planches bien droites, jusqu'au lendemain.
-5. Ponce les goujons au ras. Sur le devant de la butée, ponce aussi les joints : **une marche accroche la pièce de bois**. Contrôle avec une règle.
+5. Ponce les goujons au ras. Sur le devant de la butée, il n'y en a que cinq, tout en haut, et un seul joint : ponce-les aussi, **une marche accroche la pièce de bois**. Comme elle a peu de goujons, colle-la bien partout, et serre-la aussi en bas. Contrôle avec une règle.
 
 ## 2. Le plateau
 
@@ -64,11 +64,11 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 ## 7. La butée
 
-1. Colle la semelle et la face, puis les quatre renforts et le carter. Contrôle l'équerre avec la table. Le dessus du carter porte aussi le téléphone : colle-le aussi contre la butée, puis son cadre dessus, ouverture à droite, et 2 mm de feutrine au fond, contre les vibrations.
+1. Colle la semelle et la face, puis les quatre renforts et le carter. Leurs tenons entrent seulement dans la couche de **derrière** : le devant reste lisse. Contrôle l'équerre avec la table. Le dessus du carter porte aussi le téléphone : colle-le aussi contre la butée, puis son cadre dessus, ouverture à droite, et 2 mm de feutrine au fond, contre les vibrations.
 2. Colle les cales de blocage sur les bras, avec 2 mm de feutrine côté caisson.
-3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
+3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, sa couche de devant par-dessus le bout des bras, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
 4. Passe les deux boulons de blocage depuis l'intérieur, et mets les molettes.
-5. Colle la tablette du protecteur sur son montant, et monte-le avec ses deux boulons, **têtes derrière, molettes devant**. Règle-la à 2 mm au-dessus de ta planche. **Si la fraise doit monter plus haut que la tablette, remonte la tablette d'abord.** L'application, elle, la croit toujours à 20 mm de la table.
+5. Colle la tablette du protecteur sur son montant, et monte-le avec ses deux boulons, **têtes derrière, molettes devant**. Règle-la à 2 mm au-dessus de ta planche. Ses fentes sont ouvertes en haut : molettes desserrées, lève-le, il sort avec ses boulons, par les encoches du support du téléphone. Remets-le **avant** de fraiser. **Si la fraise doit monter plus haut que la tablette, remonte la tablette d'abord.** L'application, elle, la croit toujours à 20 mm de la table.
 6. Pareil pour les deux petites cales de côté, vers les bouts de la butée : colle, puis un boulon chacune. Tiens-les droites en serrant la molette : un seul axe, elles peuvent pivoter. Elles descendent jusqu'à la table et montent à 50 mm. Leur fente est ouverte en haut : desserre la molette et lève la cale, elle sort avec son boulon. Leur tablette touche la planche **sans la serrer** : elle doit glisser.
 
 ## 8. L'affleureuse

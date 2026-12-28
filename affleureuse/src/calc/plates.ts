@@ -367,16 +367,17 @@ const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: P
 /** Deux petits blocs vers les bouts de la butée, à sa demande : ils tiennent la planche à plat avant et après la fraise. */
 const pressers = hold('Cale de côté droite', 'presseurs', [PRESSER[0] - 28, PRESSER[0] + 28], 40, [PRESSER], [[PRESSER[0] - 20, PRESSER[0] - 7], [PRESSER[0] + 7, PRESSER[0] + 20]], PRESSER[1] + 16)
 const fence: Plate[] = [
+  // devant lisse, à sa demande : goujons en haut seulement, et tenons dans la couche de derrière ; celle de devant couvre aussi le bout des bras
   // joints à 75 mm du milieu, et jamais face à face : à l'ouverture, là où ça plie le plus, les deux couches sont entières
-  ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[280, 45], [240, 30], [240, 75], [160, 45], [100, 25], [100, 75], [20, 45], [0, 78]]), [0, T].map((k) => ({
+  ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[240, 75], [100, 75], [0, 78]]), [0, T].map((k) => ({
     name: k ? 'derrière' : 'devant', from: -T - k, round: [], cuts: [['u', k ? -75 : 75]],
-    // fentes des cales de côté ouvertes en haut, à sa demande : elles s'enlèvent en les levant
-    outline: comb(-301, 1, 301, 90, { left: [[25, 65, T]], right: [[25, 65, T]], top: both([[PRESSER[0] - 2.6, PRESSER[0] + 2.6, 26 - 90]]), bottom: [[-half, half, 1 - height], ...both([[130, 190, -T]])] }),
-    slots: [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65), box(m * GUARD[0] - 2.6, 26, m * GUARD[0] + 2.6, 84)]),
+    // fentes du protecteur et des cales de côté ouvertes en haut, à sa demande : ils s'enlèvent en les levant
+    outline: comb(k ? -301 : -301 - T, 1, k ? 301 : 301 + T, 90, { ...(k ? { left: [[25, 65, T]], right: [[25, 65, T]] } : {}), top: both([GUARD, PRESSER].map(([x]): Tab => [x - 2.6, x + 2.6, 26 - 90])), bottom: [[-half, half, 1 - height], ...(k ? both([[130, 190, -T]]) : [])] }),
+    slots: k ? [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65)]) : [],
   }))),
   ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({
     name: k ? 'dessus' : 'dessous', from: 1 + k, round: [], cuts: [['u', k ? -75 : 75]],
-    outline: comb(-301, -95, 301, -D, { left: [[-75, -35, T]], right: [[-75, -35, T]], top: [[-half, half, D - 45], ...(k ? [] : both([[130, 190, D]]))], bottom: [[-20, 20, -T]] }),
+    outline: comb(-301, -95, 301, -D, { left: [[-75, -35, T]], right: [[-75, -35, T]], top: [[-half, half, D - 45], ...(k ? [] : both([[130, 190, T]]))], bottom: [[-20, 20, -T]] }),
     slots: [-1, 1].flatMap((m) => [ear(m, 32, -75, -50), ear(m, 200, -70, -40)]),
   }))),
   { label: 'Fond du carter', part: 'aspiration', group: 'butee', plane: 'xy', from: -95, t: PLY, outline: comb(-32, SOLE, 32, 73, { bottom: [[-20, 20, D]] }), round: [[0, 43, 18]], slots: [] },
@@ -389,11 +390,11 @@ const fence: Plate[] = [
   ...pressers,
   ...pressers.map((p) => flip(p, p.label.replace('droite', 'gauche'))),
 ]
-const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, 73, { bottom: [[-75, -50, D]], right: [[30, 60, D]] }), round: [], slots: [] }
-const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: soften([[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [0, 40], [0, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], [[-32, 85, 8], [-95, 32, 8]]), round: [], slots: [] }
+const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, 73, { bottom: [[-75, -50, D]], right: [[30, 60, T]] }), round: [], slots: [] }
+const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: soften([[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [-T, 40], [-T, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], [[-32, 85, 8], [-95, 32, 8]]), round: [], slots: [] }
 const arm: Plate = {
   label: 'Bras droit', part: 'bras', group: 'butee', plane: 'zy', from: 301, t: PLY,
-  outline: soften([[-120, -160], [0, -160], [0, 25], [-D, 25], [-D, 65], [0, 65], [0, 90], [-30, 90], [-100, 30], [-120, 0]], [[-120, -160, 8], [0, -160, 8], [-100, 30, 8], [-120, 0, 8]]),
+  outline: soften([[-120, -160], [0, -160], [0, 1], [-T, 1], [-T, 25], [-D, 25], [-D, 65], [-T, 65], [-T, 90], [-30, 90], [-100, 30], [-120, 0]], [[-120, -160, 8], [0, -160, 8], [-100, 30, 8], [-120, 0, 8]]),
   round: [[...LOCK, 3.2], ...FENCE.blocks.flatMap((z) => square(z, FENCE.rail.y, BLOCK.holes, M3))],
   slots: [box(NUT_FACE.fence - T, -118, NUT_FACE.fence, -82), box(-75, 1, -35, SOLE)],
 }

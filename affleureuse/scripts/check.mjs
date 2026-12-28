@@ -419,7 +419,17 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
   const free = (x, y) => [[2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]].every(([a, b]) => faces.every((p) => !solidAt(p, x + a, y + b)))
   const along = (b, from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i).every((k) => free(b.at[0], b.at[1] + k))
   check('protecteur et cales : vis dans leurs fentes, en bas comme en haut', held.length === 4 && held.every((b) => { const { min, max } = BLOCKS[b.use === 'Protecteur' ? 'protecteur' : 'presseurs']; return along(b, min, max) }))
-  check('cales de côté : s’enlèvent par le haut, le protecteur non', held.every((b) => along(b, 0, 50) === (b.use === 'Cales de côté')))
+  {
+    // la tige, puis la tête derrière, montent tout droit hors de la butée et par les encoches du support du téléphone
+    const stuck = new Set()
+    const fixed = PLATES.filter((p) => p.group === 'butee' && !['protecteur', 'presseurs'].includes(p.part))
+    for (const b of held) for (let up = 0; up < 110; up++) for (let z = -23.2; z < 0; z += 0.4) for (let a = 0; a < 12; a++) {
+      const r = z < -2 * PLY ? 5.7 : 2.5
+      const [x, y] = [b.at[0] + r * Math.cos((a * Math.PI) / 6), b.at[1] + up + r * Math.sin((a * Math.PI) / 6)]
+      for (const p of fixed) if (inPlate(p, x, y, z)) stuck.add(`${b.use} : ${p.label}`)
+    }
+    check('protecteur et cales : s’enlèvent par le haut, boulons compris', !stuck.size, [...stuck].join(', '))
+  }
   const low = (id) => Math.min(...machine.meshesOf(id).map((m) => new THREE.Box3().setFromObject(m).min.y))
   const before = ['protecteur', 'presseurs', 'pieds'].map(low)
   machine.slide('protecteur', BLOCKS.protecteur.min)
@@ -486,6 +496,15 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
   }))
   check(`plateau : ${tops.length} morceaux sans goujon`, tops.length === 9 && seams >= 9 && !DOWELS.some((d) => d.part === 'table'), `${tops.length}, ${seams} joints`)
   check('joints : décalés, chacun ponté par l’autre couche', !open.length, open.join(', '))
+}
+{
+  const front = PLATES.filter((p) => p.label.startsWith('Face de la butée, devant'))
+  const pegs = DOWELS.filter((d) => d.part === 'butee' && d.plane === 'xy')
+  const others = PLATES.filter((p) => p.group === 'butee' && !front.includes(p) && !['protecteur', 'presseurs'].includes(p.part))
+  const box = (p) => boxes.get(p)
+  check('butée : devant lisse, cinq goujons en haut, aucun tenon', front.length === 2 && pegs.length === 5 && pegs.every((d) => d.v >= 75) && others.every((p) => box(p).max.z <= -PLY + 0.01 || box(p).max.y <= 1.01 || p.part === 'bras'), others.filter((p) => box(p).max.z > -PLY + 0.01).map((p) => p.label).join(', '))
+  const arm = PLATES.filter((p) => p.label.startsWith('Bras'))
+  check('butée : la couche de devant couvre le bout des bras', arm.length === 2 && arm.every((p) => !solidAt(p, -PLY / 2, 45) && solidAt(p, -PLY - 5, 10)))
 }
 check('achats : autant de goujons que sur le modèle', read('../docs/achats.md').includes(`${DOWELS.length} goujons`))
 check(`planches : toutes en ${PLY} mm`, PLATES.every((p) => p.t === PLY))
