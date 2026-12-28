@@ -150,9 +150,9 @@ export const createMachine = (take: TakeModule) => {
     put(home[g], part, 'Goujon de 8 mm', cyl(axis, DOWEL.radius, length, M.birch, ROUND), ...spot)
   }
 
-  // ---- téléphone, sur sa feutrine ; son écran montre l'application (`scene.ts`) ----
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width, SCREEN.height), new THREE.MeshBasicMaterial({ color: 0x18222d, toneMapped: false }))
+  // ---- téléphone, sur sa feutrine ; écran éteint, à sa demande ----
   {
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width, SCREEN.height), new THREE.MeshBasicMaterial({ color: 0x000000 }))
     const phone = new THREE.Group()
     at(phone, box(PHONE.length, PHONE.thick, PHONE.width, M.black), 0, PHONE.felt + PHONE.thick / 2, 0)
     screen.rotation.x = -Math.PI / 2
@@ -531,6 +531,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, screen, bounds, move, zero, used, spin, whirl, slide, stand, setBit, locate, meshesOf, hide }
+  return { group, bounds, move, zero, used, spin, whirl, slide, stand, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

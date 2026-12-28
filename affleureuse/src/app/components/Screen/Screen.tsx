@@ -8,8 +8,8 @@ import Zero from '../Zero/index.ts'
 import { SIDES } from './constants.ts'
 import type { ScreenProps } from './types.ts'
 
-/** L'écran : deux mesures et leurs boutons, et deux grands trajets. Le même sur le vrai téléphone et sur celui de la vue 3D. */
-export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
+/** L'écran : deux mesures et leurs boutons, et deux grands trajets. */
+export const Screen = ({ live, onAct }: ScreenProps) => {
   const { text, tone } = status(live)
   const open = free(live)
   const [asked, setAsked] = useState<Way | null>(null)
@@ -30,7 +30,7 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
       <header>
         <p className={`state ${tone}`}><i />{text}</p>
         <Trips asked={question ? asked : null} disabled={!open} there={end(live)} onAsk={setAsked} onGo={(way) => act({ do: 'va', way })} />
-        {settings && <Button className="tool" onPress={() => act({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>}
+        <Button className="tool" onPress={() => act({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>
       </header>
       <div className="sides">
         {measures(live).map(({ name, value, note }, i) => {
