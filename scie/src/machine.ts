@@ -3,14 +3,14 @@ import type { TakeModule } from '#lib/cad'
 import { PULLEY } from '#lib/hardware'
 import { nb } from '#lib/ui'
 import { beltStrip, boardPrint, canvasTexture, driver, fuse, inkEdges, limitSwitch, material, outward, pulley, pulleyTurn, quality, RUBBER, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
-import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, RAIL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, POCKET, RAIL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cables, jackAt } from './calc/cables.ts'
 import { BELT, fenceParts, IDLER_X, MOTOR_Y, motorX, outOf, railOf, SIDES, START_CUT, type FenceMaterial, type FencePart, type Side } from './calc/fence.ts'
 import { HOLES, SECTION } from './calc/rail.ts'
 import { PRESS, SLED, sledParts } from './calc/sled.ts'
 import type { Heights } from './calc/levels.ts'
 import { PITCH } from './calc/summary.ts'
-import { EASE, JIGS, partsOf, PLY, TEXT, textOf, traits, type Point, type Shape } from './calc/templates.ts'
+import { EASE, JIGS, lettersOf, partsOf, PLY, TAIL, TEXT, textOf, traits, type Point, type Shape } from './calc/templates.ts'
 
 export interface Part {
   id: string
@@ -25,7 +25,7 @@ export const PARTS: Part[] = [
   { id: 'niveau', label: 'Réglages des rallonges', group: 'Rallonges', info: 'Une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé. Deux écrous bloqués l’un contre l’autre font la tête ; un écrou frein, au-dessus de la poutre, l’empêche de redescendre. Elle se visse dans un insert de la traverse : elle pousse et retient, 1,25 mm par tour. Le contre-écrou bloque.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: `Les mêmes chevrons, sur chant (${TALL} mm de haut) : c’est dans ce sens qu’ils plient le moins. Elles arrivent à fleur des poteaux, sauf H3 et H4, qui s’arrêtent 3 mm avant H1.` },
-  { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 coupée à 150 mm, avec une rondelle et un écrou à chaque bout. Deux par croisement, décalées. Aucune vis à bois : tout se démonte et se resserre.' },
+  { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 coupée à 115 mm, avec une rondelle et un écrou à chaque bout, noyés dans un trou de 20 mm, profond de 13 : rien ne dépasse. Deux par croisement ; une seule pour H1 sur V5. H1 se fixe sur H7 et pas sur V6 : jamais quatre trous au même endroit. Aucune vis à bois : tout se démonte et se resserre.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Un par poteau : le châssis pose partout, même si le sol n’est pas plat.' },
   { id: 'guide', label: 'Guide parallèle', group: 'Guide', info: `Un chevron de ${THIN} × ${TALL}, le plus droit, à 1 mm au-dessus de la table. Il traverse toute la table, et glisse sur deux rails fixés sous les panneaux. Il s’enlève : desserre les deux molettes et lève-le tout droit. Le curseur « Largeur de coupe » le déplace. Lame arrêtée avant d’y toucher.` },
   { id: 'molettes', label: 'Molettes de blocage', group: 'Guide', info: 'Une à chaque bout du guide, sur le dessus. Pour celle du fond, fais le tour de la table. La tige M5 traverse le guide et se visse dans un écrou marteau, dans la fente du rail : serrer plaque le guide sur le rail. À desserrer avant de lancer les moteurs.' },
@@ -36,9 +36,9 @@ export const PARTS: Part[] = [
   { id: 'moteurs-guide', label: 'Moteurs du guide', group: 'Kit moteur, plus tard', info: 'Deux NEMA 17, un par rail, au bout droit. Le support se visse dans la fente du dessous : rien à percer. Ils avancent ensemble, et chacun s’arrête sur son contact à la prise d’origine : le guide se remet parallèle. Ils placent ; ce sont les molettes qui tiennent.' },
   { id: 'courroies-guide', label: 'Courroies du guide', group: 'Kit moteur, plus tard', info: 'GT2 de 6 mm, une boucle par rail, entre la poulie du moteur et un renvoi au bout gauche. Le support du renvoi coulisse sous le rail : c’est lui qui tend la courroie. Le chariot est pincé sur un seul brin.' },
   { id: 'contacts-guide', label: 'Contacts de fin de course', group: 'Kit moteur, plus tard', info: 'Un par rail, au bout droit, loin de la lame. En décaler un change le parallélisme du guide.' },
-  { id: 'carte', label: 'Carte de commande', group: 'Kit moteur, plus tard', info: 'MKS DLC32 dans une boîte fermée, devant la poutre avant : cache le couvercle pour voir dedans. Elle ne commande que les deux moteurs du guide, jamais la scie.' },
+  { id: 'carte', label: 'Carte de commande', group: 'Kit moteur, plus tard', info: 'MKS DLC32 dans une boîte fermée, sur la poutre basse de devant : cache le couvercle pour voir dedans. Elle ne commande que les deux moteurs du guide, jamais la scie.' },
   { id: 'cables-guide', label: 'Câbles', group: 'Kit moteur, plus tard', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Guide. Ils longent les poutres : à attacher avec des colliers. Aucun ne bouge quand le guide avance.' },
-  { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: `Contreplaqué de ${PLY} mm, au laser. Un U qui s’emboîte au bout du chevron ; le critérium passe dans les croix et marque les deux trous en diagonale, des deux côtés. Ceux marqués « milieu » sont des étuis fermés : ils coulissent sur le chevron jusqu’à un trait rouge. Posés ici sur la table, à leur taille ; plan et mode d’emploi dans la page Gabarits.` },
+  { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: `Contreplaqué de ${PLY} mm, au laser. Un U qui s’emboîte au bout du chevron ; le critérium passe dans les croix et marque les deux trous du croisement, des deux côtés. Ceux marqués « milieu » sont des étuis fermés : ils coulissent sur le chevron jusqu’à un trait rouge. Posés ici sur la table, à leur taille ; plan et mode d’emploi dans la page Gabarits.` },
   { id: 'traits', label: 'Traits de pose', group: 'Gabarits', info: 'Trait à tracer sur le chevron, à l’équerre, là où se pose un gabarit « milieu ». Le bouton « Mesures » donne sa distance au bout du chevron. Le gabarit se pose après le trait, du côté du croisement.' },
   { id: 'planches', label: 'Planches de la scie', group: 'Scie', info: 'Deux chevrons à plat. Les réglages de la scie tournent dedans ; entre les deux, la sciure tombe.' },
   { id: 'pieds-scie', label: 'Réglages de la scie', group: 'Scie', info: 'Un par coin : une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé, 1,25 mm par tour. Elle tourne sur place dans la planche et se visse dans un manchon tenu sous la patte de la scie : elle la monte, la descend et la retient. Le trou de la patte est estimé : mesure le tien.' },
@@ -109,8 +109,64 @@ const redLine = (a: P3, b: P3, axis: 0 | 1 | 2) => {
   return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), RED_LINE)
 }
 
+/** Logement d'un écrou, percé dans une face : son milieu, sur la face, et vers où il s'ouvre. */
+interface Pocket {
+  at: P3
+  axis: 0 | 1 | 2
+  out: number
+  depth: number
+}
+/** Boîte percée de logements, depuis son coin : faces trouées, parois et fonds. */
+const drilled = (size: number[], pockets: Pocket[]) => {
+  const [pos, normal]: [number[], number[]] = [[], []]
+  /** Triangle tourné vers `n`. */
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, n: THREE.Vector3) => {
+    const turned = b.clone().sub(a).cross(c.clone().sub(a)).dot(n) < 0
+    for (const p of turned ? [a, c, b] : [a, b, c]) {
+      pos.push(...p.toArray())
+      normal.push(...n.toArray())
+    }
+  }
+  const sides = quality.small ? 12 : 24
+  for (const axis of [0, 1, 2] as const) {
+    const [u, v] = [(axis + 1) % 3, (axis + 2) % 3]
+    const place = (a: number, b: number, c: number) => new THREE.Vector3().setComponent(u, a).setComponent(v, b).setComponent(axis, c)
+    for (const out of [-1, 1]) {
+      const face = out > 0 ? size[axis] : 0
+      const n = place(0, 0, out)
+      const shape = new THREE.Shape([[0, 0], [size[u], 0], [size[u], size[v]], [0, size[v]]].map(([a, b]) => new THREE.Vector2(a, b)))
+      for (const p of pockets.filter((q) => q.axis === axis && q.out === out)) {
+        const ring = Array.from({ length: sides }, (_, i) => new THREE.Vector2(p.at[u] + POCKET.radius * Math.cos((i * 2 * Math.PI) / sides), p.at[v] + POCKET.radius * Math.sin((i * 2 * Math.PI) / sides)))
+        shape.holes.push(new THREE.Path([...ring].reverse()))
+        const floor = face - out * p.depth
+        ring.forEach((a, i) => {
+          const b = ring[(i + 1) % sides]
+          const inward = place(p.at[u] - (a.x + b.x) / 2, p.at[v] - (a.y + b.y) / 2, 0).normalize()
+          tri(place(a.x, a.y, face), place(b.x, b.y, face), place(b.x, b.y, floor), inward)
+          tri(place(a.x, a.y, face), place(b.x, b.y, floor), place(a.x, a.y, floor), inward)
+          tri(place(p.at[u], p.at[v], floor), place(a.x, a.y, floor), place(b.x, b.y, floor), n)
+        })
+      }
+      const flat = new THREE.ShapeGeometry(shape).toNonIndexed().attributes.position
+      const at = (i: number) => place(flat.getX(i), flat.getY(i), face)
+      for (let i = 0; i < flat.count; i += 3) tri(at(i), at(i + 1), at(i + 2), n)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2))
+  return g
+}
+/** Les logements creusés dans une pièce : dans la première qu'une tige traverse, puis dans la dernière. */
+const pocketsOf = (l: Layout, p: Piece): Pocket[] =>
+  l.bolts.filter((b) => b.sunk).flatMap((b) => {
+    const axis = b.dir.findIndex((v) => v) as 0 | 1 | 2
+    const face = (s: number) => b.at.map((v, k) => v + b.dir[k] * s) as P3
+    return [{ of: b.through[0], at: face(-b.sunk), out: -b.dir[axis] }, { of: b.through[b.through.length - 1], at: face(b.grip + b.sunk), out: b.dir[axis] }].filter((q) => q.of === p).map(({ at, out }) => ({ at, axis, out, depth: b.sunk }))
+  })
 /** Boîte extrudée le long de z, avec ses arêtes noires ; `grooves` : rainures de dessus. */
-const block = (from: P3, to: P3, m: THREE.Material, grooves: { at: number[]; width: number; depth: number } | null = null) => {
+const block = (from: P3, to: P3, m: THREE.Material, grooves: { at: number[]; width: number; depth: number } | null = null, pockets: Pocket[] = []) => {
   const [w, h, d] = to.map((v, i) => v - from[i])
   const pts = [new THREE.Vector2(0, 0), new THREE.Vector2(w, 0), new THREE.Vector2(w, h)]
   for (const g of [...(grooves?.at ?? [])].sort((a, b) => b - a)) {
@@ -119,7 +175,7 @@ const block = (from: P3, to: P3, m: THREE.Material, grooves: { at: number[]; wid
   }
   pts.push(new THREE.Vector2(0, h))
   const shape = new THREE.Shape(pts)
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false })
+  const geometry = pockets.length ? drilled([w, h, d], pockets.map((p) => ({ ...p, at: p.at.map((v, k) => v - from[k]) as P3 }))) : new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false })
   // fil du bois dans la longueur, décalé d'une pièce à l'autre
   const [pos, normal, uv] = [geometry.attributes.position, geometry.attributes.normal, geometry.attributes.uv]
   const size = [w, h, d]
@@ -254,14 +310,14 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const size = p.to.map((v, a) => v - p.from[a])
     const label = panel ? `${p.name} : ${size[0]} × ${size[2]} mm` : `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm`
     const o = new THREE.Group()
-    o.add(block(p.from, p.to, panel ? M.panel : pine!))
+    o.add(block(p.from, p.to, panel ? M.panel : pine!, null, pocketsOf(l, p)))
     if (p.mark) o.add(...letters(l, p))
     const under = p.part === 'guide' ? slides.guide : p.part === 'panneau-droite' || p.name === 'Traverse de droite' ? sideTable : p.part === 'panneau-sortie' || p.part === 'traverses' ? outTable : frame
     put(p.part, `bois-${i}`, label, o, under)
   })
 
   // ---- boulons : tête en y = 0, tige vers y ----
-  const ids = { Châssis: 'boulons', 'Barre du rail': 'boulons', 'Planches de la scie': 'boulons', Scie: 'pieds-scie', Niveau: 'niveau' } as const
+  const ids = { Châssis: 'boulons', 'Poutre sur poutre': 'boulons', 'Barre du rail': 'boulons', 'Planches de la scie': 'boulons', Scie: 'pieds-scie', Niveau: 'niveau' } as const
   /** Tiges de réglage : ce qu'elles montent, et leur position de départ. */
   const screws: { o: THREE.Group; rest: THREE.Quaternion; moves: 'scie' | Side }[] = []
   l.bolts.forEach((b, i) => {
@@ -334,9 +390,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     inkEdges(mesh, shape, PLY, 8)
     return mesh
   }
-  /** Le texte gravé d'un flanc. */
-  const engraved = (lines: string[]) => {
-    const [w, h] = [46, 2 * TEXT + 3]
+  /** Le texte gravé d'un flanc ou du dos. */
+  const engraved = (lines: string[], w = 46) => {
+    const h = lines.length * (TEXT + 1) + 1
     const map = canvasTexture(w * 8, h * 8, (c) => {
       c.fillStyle = '#4a2408'
       c.font = `600 ${TEXT * 8}px system-ui, sans-serif`
@@ -376,6 +432,12 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       if (k === 'rear') label.rotation.y = Math.PI
       o.add(label)
     }
+    // sur le dos : les repères des chevrons, comme sur le plan de découpe
+    const tail = j.middle ? 0 : TAIL
+    const marks = engraved([j.name.toUpperCase(), ...lettersOf(j)], j.length + tail - 2)
+    marks.position.set((j.length - tail) / 2, -PLY - 0.15, (j.between + EASE) / 2)
+    marks.rotation.x = Math.PI / 2
+    o.add(marks)
     // debout sur ses flancs, le dos dessus, le texte AVANT ou DROITE devant
     o.rotation.x = Math.PI
     if (spot.x + j.length > 660) Object.assign(spot, { x: 0, z: spot.z - 105 })

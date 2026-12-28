@@ -4,11 +4,11 @@
 
 ## 1. Les côtés
 
-Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en arrière. À chaque croisement : deux tiges de 150 mm, avec une rondelle et un écrou à chaque bout. **Ne serre pas encore à fond.**
+Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en arrière. À chaque croisement : deux tiges de **115 mm**, avec une rondelle et un écrou à chaque bout, au fond de leur trou de 20 mm. Répartis ce qui dépasse des écrous : 1 mm de tige au moins de chaque côté, et rien hors du bois. Serre à la douille. **Ne serre pas encore à fond.**
 
 ## 2. Debout
 
-Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. Chaque poutre arrive **à fleur** du poteau : passe la main, le bout ne doit pas dépasser. Deux s'arrêtent **3 mm avant** à l'arrière, exprès : **H3** et **H4**, contre H1. Un chevron un peu trop long ne pousse alors rien. En bas, celles-ci **se posent sur** les poutres en profondeur. En haut, les deux poutres de niveau de la sortie se posent pareil sur les poutres de côté. Elles ne se vissent pas entre elles : seulement aux poteaux.
+Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, puis relie-les avec les poutres de gauche à droite. Chaque poutre arrive **à fleur** du poteau : passe la main, le bout ne doit pas dépasser. Deux s'arrêtent **3 mm avant** à l'arrière, exprès : **H3** et **H4**, contre H1. Devant, elles se posent sur **H5**. Un chevron un peu trop long ne pousse alors rien. En bas, celles-ci **se posent sur** les poutres en profondeur. En haut, les deux poutres de niveau de la sortie se posent pareil sur les poutres de côté. Elles ne se vissent pas entre elles : seulement aux poteaux. **Une exception : H1 se fixe sur H7**, par deux tiges debout, et pas sur V6 : avec H4, il y aurait quatre trous au même endroit. Sur V5, H1 n'a qu'une tige.
 
 ## 3. D'équerre
 

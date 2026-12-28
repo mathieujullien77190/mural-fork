@@ -58,7 +58,7 @@ const ROD = { length: 1000, cut: 3 }
 export const hardware = (l: Layout) => {
   const of = (use: Bolt['use']) => l.bolts.filter((b) => b.use === use).length
   const bar = of('Barre du rail')
-  const [frame, saw, level] = [of('Châssis') + of('Planches de la scie'), of('Scie'), of('Niveau')]
+  const [frame, saw, level] = [of('Châssis') + of('Poutre sur poutre') + of('Planches de la scie'), of('Scie'), of('Niveau')]
   // chaque longueur se coupe dans ses propres barres : un compte un peu large
   const lengths = new Map<number, number>()
   for (const b of l.bolts) lengths.set(b.length, (lengths.get(b.length) ?? 0) + 1)

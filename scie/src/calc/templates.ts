@@ -3,7 +3,7 @@ import { layout, PAIR, START, TALL, THIN, type Layout, type P3, type Piece } fro
 
 export type Point = [x: number, y: number]
 /**
- * Gabarits de traçage des deux trous en diagonale, en contreplaqué de 3 mm, au laser : un U qui s'emboîte au bout du chevron, avec un fond qui bute ; ou, pour le milieu d'une pièce, un étui fermé qui coulisse et se pose contre un trait.
+ * Gabarits de traçage des deux trous d'un croisement, en contreplaqué de 3 mm, au laser : un U qui s'emboîte au bout du chevron, avec un fond qui bute ; ou, pour le milieu d'une pièce, un étui fermé qui coulisse et se pose contre un trait.
  * Modèle 1 : poutres en largeur, vu de devant la table. Modèle 2 : poutres en profondeur, vu du côté droit.
  * Cotes d'un flanc : `s` le long du chevron, depuis le fond ; `c` en travers, depuis le dos du U.
  */
@@ -204,14 +204,17 @@ export interface Mark {
   edge: number
   /** Cale à glisser au fond du gabarit : le chevron s'arrête d'autant avant le dehors du poteau. */
   shim: number
+  /** Une seule tige : seule la croix de gauche se trace, vue de devant. */
+  single: boolean
 }
 export const marks = (l: Layout): Mark[] =>
-  spots(l).map((s): Mark => {
+  spots(l).map((s, i): Mark => {
+    const { single } = l.crossings[Math.floor(i / 2)]
     const { offset, first } = reach(s)
     const kind = JIGS.filter((j) => j.model === s.model && j.on === s.on)
     const fitted = kind.find((j) => !j.middle && Math.abs(j.offset - Math.max(0, offset)) < 0.01)
-    if (fitted) return { piece: s.piece, jig: fitted, where: (s.on === 'poutre') === first ? 'first' : 'last', edge: 0, shim: Math.max(0, -offset) }
-    return { piece: s.piece, jig: kind.find((j) => j.middle)!, where: 'slide', edge: s.at, shim: 0 }
+    if (fitted) return { piece: s.piece, jig: fitted, where: (s.on === 'poutre') === first ? 'first' : 'last', edge: 0, shim: Math.max(0, -offset), single }
+    return { piece: s.piece, jig: kind.find((j) => j.middle)!, where: 'slide', edge: s.at, shim: 0, single }
   })
 /** Les traits à tracer : là où se pose un gabarit sans fond. `from` : bout mesuré ; `to` : le trait ; `off` : côté libre de la pièce. */
 export interface Trait {
@@ -249,7 +252,6 @@ export const traits = (l: Layout): Trait[] => {
 export const lettersOf = (j: Jig, l: Layout = layout(START)): string[] => {
   const mine = marks(l).filter((m) => m.jig.name === j.name)
   const at = (where: Mark['where']) => [...new Set(mine.filter((m) => m.where === where).map((m) => m.piece.mark))].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })).join(' ')
-  if (j.middle) return [at('slide')]
   const [first, last] = [at('first'), at('last')]
   const [a, b] = j.on === 'poutre' ? ['BOUT GAUCHE', 'BOUT DROIT'] : ['HAUT', 'BAS']
   /** Une liste trop longue passe à la ligne. */
@@ -257,8 +259,25 @@ export const lettersOf = (j: Jig, l: Layout = layout(START)): string[] => {
     const line = lines.at(-1)
     return line && line.length + m.length < 16 ? [...lines.slice(0, -1), `${line} ${m}`] : [...lines, m]
   }, [])
-  if (first && first === last) return [j.on === 'poutre' ? 'DEUX BOUTS' : 'HAUT ET BAS', ...wrap(first)]
+  if (j.middle) return wrap(at('slide'))
+  const [ones, others] = [first.split(' '), last.split(' ')]
+  const both = ones.filter((m) => m && others.includes(m))
+  if (both.length) {
+    // presque tous aux deux bouts : seuls les autres sont dits à part
+    const rest = (list: string[], end: string) => (list.some((m) => m && !both.includes(m)) ? [`${end} ${list.filter((m) => !both.includes(m)).join(' ')}`] : [])
+    return [j.on === 'poutre' ? 'DEUX BOUTS' : 'HAUT ET BAS', ...wrap(both.join(' ')), ...rest(ones, a), ...rest(others, b)]
+  }
   return [...(first ? [a, ...wrap(first)] : []), ...(last ? [b, ...wrap(last)] : [])]
+}
+/** Chaque gabarit, les chevrons qu'il sert à tracer, et combien de fois on le pose. */
+export const jigTable = (l: Layout): string => {
+  const all = marks(l)
+  const rows = JIGS.map((j) => {
+    const mine = all.filter((m) => m.jig === j)
+    const of = [...new Set(mine.map((m) => m.piece.mark))].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }))
+    return `| **${j.name}** | ${of.join(' ')} | ${mine.length} |`
+  })
+  return ['| Gabarit | Chevrons | Poses |', '|---|---|---|', ...rows, `| **Total** | ${new Set(all.map((m) => m.piece)).size} chevrons | **${all.length}** |`].join('\n')
 }
 const COLS = ['gauche', 'milieu', 'droite']
 const ROWS = ['Devant', 'Milieu', 'Arrière']
@@ -272,7 +291,8 @@ export const markTable = (l: Layout, on: Jig['on']): string => {
       const [fitted, slid] = [mine.filter((m) => m.jig === j && m.where !== 'slide'), mine.filter((m) => m.jig === j && m.where === 'slide')]
       const at = fitted.length === 2 ? (on === 'poutre' ? 'aux deux bouts' : 'en haut et en bas') : fitted.length ? ends[fitted[0].where as 'first' | 'last'] : ''
       const shims = fitted.filter((m) => m.shim).map((m) => `, avec **cale de ${nb(m.shim)} mm** ${fitted.length === 2 ? `au ${ends[m.where as 'first' | 'last']}` : 'au fond'}`).join('')
-      return [...(at ? [`**${j.name}** : ${at}${shims}`] : []), ...slid.map((m) => `**${j.name}** : trait à **${nb(m.edge)} mm**`)]
+      const one = (m?: Mark) => (m?.single ? ', **croix de gauche seulement**, vue de devant' : '')
+      return [...(at ? [`**${j.name}** : ${at}${shims}${one(fitted.find((m) => m.single))}`] : []), ...slid.map((m) => `**${j.name}** : trait à **${nb(m.edge)} mm**${one(m)}`)]
     })
     const i = l.posts.indexOf(p)
     const name = on === 'poutre' ? `${p.name} (${Math.round(longest(p))} mm)` : `${ROWS[Math.floor(i / 3)]}, ${COLS[i % 3]}`

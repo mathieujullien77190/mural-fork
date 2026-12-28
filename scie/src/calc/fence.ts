@@ -51,10 +51,10 @@ export const KEY = 'Languette du chariot de devant'
 export const motorX = (l: Layout): number => RAIL_X.to(l) - 29
 /** Contact : milieu de ses oreilles, vers le dehors, et hauteur. */
 export const SWITCH_AT = { off: 14, y: -18.5 }
-/** Boîte de la carte : vissée devant la poutre avant, entre les poteaux ; `up` : plus haut que le milieu de la poutre, pour que les câbles passent dessous. */
-export const BOX = { half: [70, 60], deep: 55, board: 15, up: 27, bolts: -12 } as const
+/** Boîte de la carte : vissée devant la poutre basse de devant, entre les poteaux ; `up` : plus haut que son milieu, pour rester au-dessus des poutres en profondeur. */
+export const BOX = { half: [70, 60], deep: 55, board: 15, up: 32, bolts: -17 } as const
 export const boxAt = (l: Layout): P3 => {
-  const beam = l.pieces.find((p) => p.name === 'Poutre avant')!
+  const beam = l.pieces.find((p) => p.name === 'Poutre basse, en largeur')!
   return [l.right - 204, (beam.from[1] + beam.to[1]) / 2 + BOX.up, beam.to[2]]
 }
 /** Largeur de coupe quand le guide touche les contacts, au bout droit. */
@@ -221,7 +221,7 @@ export const fenceParts = (l: Layout): FencePart[] => {
   add('carte', 'Carte MKS DLC32 et ses deux pilotes', 'dark', [bx - 45, by - 35, bz + BOX.board], [bx + 45, by + 35, bz + BOX.board + 22], { look: 'carte' })
   return out
 }
-export const BOX_SCREW = 'Vis M5 × 80 de la boîte, à travers la poutre avant'
+export const BOX_SCREW = 'Vis M5 × 80 de la boîte, à travers la poutre basse de devant'
 /** Prises de la carte qui servent, en x depuis son milieu. */
 export const socketX = (name: 'X' | 'Y1'): number => SOCKETS.motors[name] + 1.5 * SOCKETS.motors.step
 
@@ -337,14 +337,14 @@ export const kitList = (l: Layout): string => {
     ['Poulie de renvoi GT2 lisse, 16 dents, trou de 5 mm', 2, 'Au bout gauche des rails'],
     ['Courroie GT2 de 6 mm', `${nb((2 * loop) / 1000, 2)} m`, 'Deux boucles, le chariot ferme chacune'],
     ['Contact de fin de course', 2, 'Au bout droit des rails'],
-    ['Carte MKS DLC32 V2.1, 2 pilotes TMC2209', 1, 'Dans sa boîte, sur la poutre avant'],
+    ['Carte MKS DLC32 V2.1, 2 pilotes TMC2209', 1, 'Dans sa boîte, sur la poutre basse de devant'],
     ['Alimentation 20 V', 1, 'La même que les autres machines'],
     ['Contreplaqué de 5 mm, 400 × 320 mm', cuts().filter((c) => c.file.startsWith('kit')).length, 'Supports, pinces et boîte'],
     ['Plaque alu de 2 mm, 40 × 18 mm', 2, 'Pinces des courroies'],
     ['Écrou marteau M5 pour fente de 6', 8, 'Supports des moteurs et des renvois'],
     ['Vis M5 × 16', 12, 'Supports sous les rails, planches des contacts'],
     ['Vis M5 × 35, 2 écrous, 1 écrou frein', 2, 'Axes des renvois'],
-    ['Vis M5 × 80, 2 rondelles larges, écrou', 2, 'Boîte sur la poutre avant'],
+    ['Vis M5 × 80, 2 rondelles larges, écrou', 2, 'Boîte sur la poutre basse de devant'],
     ['Vis M3 × 25 et écrou', 8, 'Pinces des courroies'],
     ['Vis M3 × 16 et écrou', 4, 'Couvercle'],
     ['Vis M3 × 8', 8, 'Moteurs'],

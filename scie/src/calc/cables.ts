@@ -19,7 +19,8 @@ export const cables = (l: Layout): Cable[] => {
   const [bx, by, bz] = boxAt(l)
   const [x1, xm] = [RAIL_X.to(l), motorX(l)]
   const post = l.right - 74 // face gauche des poteaux de droite
-  const [front, rear] = [(l.posts[2].to[2] ?? 0) + 6, l.end - 7]
+  // `front` : juste devant la boîte de la carte, au ras des poteaux
+  const [front, rear] = [l.posts[2].to[2] - 3.5, l.end - 7]
   // ---- côté carte : devant les composants, depuis le dessous de la boîte ----
   const [pin, plug, grip, slot] = [11.2, 7.25, 26, 17].map((n) => bz + BOX.board + n)
   const OUT: Vec = [0, 0, 1]
@@ -43,26 +44,26 @@ export const cables = (l: Layout): Cable[] => {
     const centre: Vec = [x1 - CONTACT.plug, SWITCH_AT.y, railOf(l, side) + outOf(side) * SWITCH_AT.off]
     return contactEnd(along(centre, out, CONTACT.edge), out, [0, 1, 0], [4.6, 8.4, 5])
   }
-  // `up` : juste sous la poutre avant ; à la plus petite hauteur de table, 15 mm la séparent de celle du bas
+  // `up` : juste sous la poutre basse de devant
   const [low, side, up] = [by - 60, post - 61, by - BOX.up - TALL / 2 - 4.5]
 
   const frontMotor = (): Cable => {
     const [a, b] = [railMotor('devant'), boardMotor('X')]
     const [x, y, z] = a.grip
-    return { from: 'Moteur de devant', socket: 'X-Motor', r: 2.5, ends: [a, b], rides: { side: 'devant', count: 1 }, way: [[x, y, z], [x - 6, y - 25, front], [x - 6, low - 18, front], [b.grip[0], low - 18, front], ...rise(b, low - 18)] }
+    return { from: 'Moteur de devant', socket: 'X-Motor', r: 2.5, ends: [a, b], rides: { side: 'devant', count: 1 }, way: [[x, y, z], [x - 6, -98, z], [post - 71, -98, front], [post - 71, low - 18, front], [b.grip[0], low - 18, front], ...rise(b, low - 18)] }
   }
   const frontContact = (): Cable => {
     const [a, b] = [railContact('devant'), boardContact('X')]
     const [x, y, z] = a.grip
-    return { from: 'Contact de devant', socket: 'fin de course X', r: 1.4, ends: [a, b], rides: { side: 'devant', count: 2 }, way: [[x, y, z], [x1 + 10, y, z + 6], [x1 + 10, -95, z + 6], [x1 + 10, -112, front + 6], [post - 10, -112, front + 6], [post - 10, -130, front], [post - 10, low - 25, front], ...rise(b, low - 25)] }
+    return { from: 'Contact de devant', socket: 'fin de course X', r: 1.4, ends: [a, b], rides: { side: 'devant', count: 2 }, way: [[x, y, z], [x1 + 10, y, z + 6], [x1 + 10, -105, z + 6], [post - 64, -105, front], [post - 64, low - 25, front], ...rise(b, low - 25)] }
   }
-  // ceux de derrière longent la poutre haute de côté, puis la poutre de niveau de droite, et passent sous la poutre avant
+  // ceux de derrière longent la poutre haute de côté, puis la poutre de niveau de droite, et passent sous la poutre basse de devant
   const rearMotor = (): Cable => {
     const [a, b] = [railMotor('derrière'), boardMotor('Y1')]
     const [x, y, z] = a.grip
     return {
       from: 'Moteur de derrière', socket: 'Y1', r: 2.5, ends: [a, b], rides: { side: 'derrière', count: 1 },
-      way: [[x, y, z], [x, y - 25, rear], [x, -229, rear], [side, -229, rear], [side, -229, -380], [side, -165, -380], [side, -165, 200], [side, up, 200], [post - 48, up, 230], [post - 48, up, bz + 14], [post - 48, low - 39, bz + 14], ...rise(b, low - 39)],
+      way: [[x, y, z], [x, y - 25, rear], [x, -229, rear], [side, -229, rear], [side, -229, -380], [side, -165, -380], [side, -165, 200], [side, up, 200], [post - 71, up, 230], [post - 71, up, bz + 14], [post - 71, low - 39, bz + 14], ...rise(b, low - 39)],
     }
   }
   const rearContact = (): Cable => {
@@ -70,13 +71,13 @@ export const cables = (l: Layout): Cable[] => {
     const [x, y, z] = a.grip
     return {
       from: 'Contact de derrière', socket: 'fin de course Y', r: 1.4, ends: [a, b], rides: { side: 'derrière', count: 2 },
-      way: [[x, y, z], [x1 + 10, y, z - 6], [x1 + 10, -121, z - 6], [x1 + 10, -121, rear - 12], [side, -121, rear - 12], [side, -234, rear - 12], [side, -234, -375], [side, -170, -375], [side, -170, 194], [side, up - 5.5, 194], [post - 41, up - 5.5, 230], [post - 41, up - 5.5, bz + 14], [post - 41, low - 46, bz + 14], ...rise(b, low - 46)],
+      way: [[x, y, z], [x1 + 10, y, z - 6], [x1 + 10, -121, z - 6], [x1 + 10, -121, rear - 12], [side, -121, rear - 12], [side, -234, rear - 12], [side, -234, -375], [side, -170, -375], [side, -170, 194], [side, up - 5.5, 194], [post - 64, up - 5.5, 230], [post - 64, up - 5.5, bz + 14], [post - 64, low - 46, bz + 14], ...rise(b, low - 46)],
     }
   }
   const power = (): Cable => {
     const { x, z, top, length } = jackAt(l)
     const floor = l.floor + 3
-    return { from: 'Câble 20 V', socket: 'POWER', r: 2.2, ends: [], way: [[x, top - length, z], [x, floor, z], [x, floor, front + 6], [l.right + 60, floor, front + 6]] }
+    return { from: 'Câble 20 V', socket: 'POWER', r: 2.2, ends: [], way: [[x, top - length, z], [x, floor, z], [x, floor, front + 15], [l.right + 60, floor, front + 15]] }
   }
   return [frontMotor(), rearMotor(), frontContact(), rearContact(), power()]
 }

@@ -39,10 +39,14 @@ Coupe à la scie à métaux ou à la disqueuse, **avec des lunettes**. Visse un 
 
 | Trou | Diamètre | Où |
 |---|---|---|
-| Tiges du châssis, en diagonale | 8,5 mm | Tracées avec les **Gabarits** (page suivante) |
-| Planches de la scie, sur leurs poutres | 8,5 mm | Les deux pièces serrées ensemble, percées d'un coup |
+| **Logements** des écrous du châssis, sur le dehors des deux pièces | **20 mm, profond de 13 mm** | Même centre que la tige. **Avant** le trou de 8,5 |
+| Tiges du châssis, deux par croisement | 8,5 mm | Tracées avec les **Gabarits** (page suivante) |
+| **H1 sur H7**, deux tiges debout | 8,5 mm, avec un logement de 20 **profond de 17 mm**, dessus et dessous | Pose H1 sur H7, bien à sa place, serre-joint, et perce les deux d'un coup, loin du poteau V6. Dans H1 : à **72 et 102 mm du bout droit**, le premier à 14 mm de la face avant, l'autre à 14 mm de la face arrière |
+| Planches de la scie, sur leurs poutres | 8,5 mm, avec un logement de 20 dessus et dessous | Les deux pièces serrées ensemble, percées d'un coup |
 | Réglages, dans les poutres et les planches | 8,5 mm | La tige doit y tourner librement |
 | Écrous à tourillon, dans le dessous des traverses de sortie | 16 mm, à mesurer sur les tiens | À 40 mm du bout de derrière et 15 mm à droite du milieu, 30 mm de profondeur ; puis un trou de 9 mm dans le bout, 17 mm au-dessus du dessous |
-| Inserts M8, dans le dessous des traverses | Celui de la notice de l'insert | 35 mm de profondeur, pour le bout de la tige |
+| Inserts M8, dans le dessous des traverses | Celui de la notice de l'insert | 35 mm de profondeur, pour le bout de la tige. Au milieu du chevron, sauf sur **P1**, celle de devant : 12 mm plus vers toi, pour que la douille passe devant H5 |
+
+**Logements d'abord**, à la mèche à fond plat (Forstner), avec la butée de profondeur de la perceuse : sa pointe marque le centre du trou de 8,5. À l'envers, la mèche n'a plus de bois pour se centrer.
 
 La perceuse à colonne n'ira pas toujours assez loin : perce la moitié d'un côté, retourne, et finis de l'autre.

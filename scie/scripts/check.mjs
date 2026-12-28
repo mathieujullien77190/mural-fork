@@ -5,7 +5,7 @@ import * as THREE from 'three'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
-const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, SHORT, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
+const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, POCKET, SAW, SAW_BOXES, SAW_ROD, SHORT, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
@@ -42,7 +42,9 @@ const solids = (b) => {
     const c = [b.at[0], b.at[1], b.at[2] + b.grip]
     return [...out, { what: 'écrou', ...slab(r * 2.1, -one, 0) }, { what: 'tourillon', from: [c[0] - q, c[1] - h / 2, c[2] - q], to: [c[0] + q, c[1] + h / 2, c[2] + q] }]
   }
-  if (b.head === 'écrou') return [...out, { what: 'écrou', ...slab(r * 2.1, -one, 0) }, { what: 'écrou', ...slab(r * 2.1, b.grip, b.grip + one) }]
+  /** Les logements des écrous, un peu plus larges qu'eux. */
+  const sunk = b.sunk ? [[-b.sunk, 0], [b.grip, b.grip + b.sunk]].map(([s, e]) => ({ what: 'logement', ...slab(POCKET.radius, s, e) })) : []
+  if (b.head === 'écrou') return [...out, ...sunk, { what: 'écrou', ...slab(r * 2.1, -one, 0) }, { what: 'écrou', ...slab(r * 2.1, b.grip, b.grip + one) }]
   const wood = b.use === 'Niveau' ? TALL : THIN
   out.push({ what: 'tête', ...slab(r * 2.1, -one - NUT.M8, 0) }, { what: 'écrou frein', ...slab(r * 2.1, wood, wood + WASHER + LOCKNUT) })
   out.push(b.use === 'Niveau' ? { what: 'contre-écrou', ...slab(r * 2.1, b.grip - one, b.grip) } : { what: 'manchon', ...slab(7.5, b.grip, b.grip + SAW_ROD.sleeve) })
@@ -68,7 +70,7 @@ for (const s of cases) {
     for (const p of parts[i])
       for (const w of boxes) {
         if (!overlap(p, w)) continue
-        if (!(['tige', 'tourillon'].includes(p.what) && b.through.includes(w))) say('boulons', `${b.use}, ${p.what} dans ${w.name} (${at})`)
+        if (!((['tige', 'tourillon'].includes(p.what) || b.sunk) && b.through.includes(w))) say('boulons', `${b.use}, ${p.what} dans ${w.name} (${at})`)
       }
     // passage de la douille et de sa rallonge, puis de la visseuse, droit dans l'axe ; sous la scie, une petite visseuse à chocs
     if (b.head !== 'écrou') {
@@ -82,6 +84,15 @@ for (const s of cases) {
       for (const k of [0, 1, 2]) if (!b.dir[k] && (b.at[k] - w.from[k] < 12 || w.to[k] - b.at[k] < 12)) say('bords', `${b.use} au bord de ${w.name} (${at})`)
     for (let j = i + 1; j < parts.length; j++) for (const p of parts[i]) for (const q of parts[j]) if (overlap(p, q)) say('croisés', `${b.use} ${p.what} et ${l.bolts[j].use} ${q.what} (${at})`)
     const past = b.length - b.over - b.grip
+    if (b.sunk) {
+      if (Math.max(b.over, past) > b.sunk) say('noyés', `${b.use} dépasse du bois (${at})`)
+      for (const [w, s] of [[b.through[0], -b.sunk], [b.through.at(-1), b.grip + b.sunk]]) {
+        const k = b.dir.findIndex((v) => v)
+        const face = b.at[k] + b.dir[k] * s
+        if (!near(face, w.from[k]) && !near(face, w.to[k])) say('noyés', `${b.use} : logement hors de la face de ${w.name} (${at})`)
+        for (const a of [0, 1, 2]) if (a !== k && (b.at[a] - w.from[a] < POCKET.radius + 3.9 || w.to[a] - b.at[a] < POCKET.radius + 3.9)) say('noyés', `${b.use} : logement au bord de ${w.name} (${at})`)
+      }
+    }
     if (b.head === 'réglage') {
       if (past < BITE) say('longueurs', `${b.use} : ${past} mm de prise`)
     } else if (past < WASHER + NUT[b.size] + 1) say('longueurs', `${b.use} trop court de ${WASHER + NUT[b.size] + 1 - past} mm (${at})`)
@@ -112,6 +123,11 @@ for (const s of cases) {
       if (back !== SHORT || !blocked) say('écarts', `${beam.mark} : ${back} mm en retrait de ${post.mark} (${at})`)
     }
   }
+  // jamais quatre trous au même endroit : deux poutres à la même hauteur dans un poteau n'y ont pas deux tiges chacune
+  for (const post of l.posts) for (const h of new Set(l.crossings.filter((c) => c.post === post).map((c) => c.beam.from[1]))) {
+    const count = l.bolts.filter((b) => b.use === 'Châssis' && b.through[1] === post && b.through[0].from[1] === h).length
+    if (count > 3) say('trous', `${count} dans ${post.mark} (${at})`)
+  }
   // guide, de la plus petite coupe à la plus grande : il ne touche que ses rails
   const { min, max } = cutRange(l)
   if (max - min < 200) say('guide', `course de ${max - min} mm (${at})`)
@@ -119,7 +135,7 @@ for (const s of cases) {
   const beam = l.pieces.find((p) => p.part === 'guide')
   const still = [...l.pieces.filter((p) => p !== beam).map((p) => ({ ...p, label: p.name })), ...Object.entries(SAW_BOXES).map(([label, [from, to]]) => ({ label, from, to })), { label: 'interrupteur', from: [-215, -190, 265], to: [-145, -60, 420] }, { label: 'protecteur', from: [-14, 0, -160], to: [14, 91, 127] }, ...parts.flatMap((q, i) => q.map((o) => ({ ...o, label: `${l.bolts[i].use}, ${o.what}` })))]
   const fixed = gear.filter((p) => !p.moving)
-  for (const p of fixed) for (const q of still) if (overlap(p, q) && !(p.label === RAIL_SCREW && q.part === 'traverses') && !(p.label === BOX_SCREW && q.name === 'Poutre avant')) say('guide', `${p.label} dans ${q.label} (${at})`)
+  for (const p of fixed) for (const q of still) if (overlap(p, q) && !(p.label === RAIL_SCREW && q.part === 'traverses') && !(p.label === BOX_SCREW && q.name === 'Poutre basse, en largeur')) say('guide', `${p.label} dans ${q.label} (${at})`)
   for (const cut of [min, START_CUT, (min + max) / 2, max, HOME - START_CUT > 0 && s === START ? HOME : max]) {
     const go = (p) => ({ ...p, from: [p.from[0] + cut - START_CUT, p.from[1], p.from[2]], to: [p.to[0] + cut - START_CUT, p.to[1], p.to[2]] })
     for (const p of [...gear.filter((g) => g.moving), { ...beam, label: 'guide' }].map(go)) {
@@ -185,7 +201,9 @@ check('bois : rien dans la scie, ses rails, sa manivelle ni sa sortie de sciure'
 check('boulons : chacun traverse ses pièces, et rien d’autre', bag.boulons ?? [])
 check('boulons : aucun n’en touche un autre, écrous compris', bag.croisés ?? [])
 check('boulons : jamais au bord du bois', bag.bords ?? [])
+check('poteaux : jamais quatre trous à la même hauteur', bag.trous ?? [])
 check('boulons : assez longs', bag.longueurs ?? [])
+check('châssis : écrous et rondelles noyés, rien ne dépasse, au moins 3,9 mm de bois autour', bag.noyés ?? [])
 check('table de sortie : aucune traverse derrière les rainures de la scie', bag.glissières ?? [])
 check('guide : ne touche que ses rails, sur toute sa course ; interrupteur libre', bag.guide ?? [])
 check('guide : s’enlève tout droit vers le haut, et plus rien ne dépasse du plateau', bag.enlever ?? [])
@@ -213,10 +231,11 @@ check('réglages : au moins 5 mm de course dans chaque sens', [travel, sawTravel
     const l = layout(cas)
     const pairs = l.bolts.filter((b) => b.use === 'Châssis')
     const all = marks(l)
-    if (all.length !== pairs.length || all.length !== 2 * l.crossings.length) wrong.push(`${all.length} poses pour ${pairs.length} tiges`)
-    l.crossings.forEach(({ beam, post }, i) => {
+    if (all.length !== 2 * l.crossings.length || pairs.length !== all.length - l.crossings.filter((c) => c.single).length) wrong.push(`${all.length} poses pour ${pairs.length} tiges`)
+    l.crossings.forEach(({ beam, post, single }, i) => {
       const own = pairs.filter((b) => b.through[0] === beam && b.through[1] === post)
       for (const { jig, piece, where, edge, shim } of [all[2 * i], all[2 * i + 1]]) {
+        let hit = 0
         const beamy = jig.on === 'poutre'
         if (shim && shim !== PLY) wrong.push(`${piece.name} : cale de ${shim} mm`)
         if ((where === 'slide') !== jig.middle) wrong.push(`gabarit ${jig.name} mal choisi`)
@@ -232,8 +251,11 @@ check('réglages : au moins 5 mm de course dans chaque sens', [travel, sawTravel
         const corner = beamy ? [last ? size + shim : where === 'slide' ? edge : -shim, last ? 0 : wide] : [last ? 0 : wide, last ? 0 : where === 'slide' ? edge + jig.length : size]
         for (const [along, across] of jig.holes) {
           const [u, y] = [0, 1].map((k) => corner[k] + s[k] * along + c[k] * across)
-          if (!own.some((b) => near(jig.model === 1 ? b.at[0] : -b.at[2], seen + u) && near(b.at[1], piece.from[1] + y))) wrong.push(`gabarit ${jig.name}, ${piece.name}, ${where}`)
+          const left = u + seen < (jig.model === 1 ? post.from[0] + post.to[0] : -post.from[2] - post.to[2]) / 2
+          if (own.some((b) => near(jig.model === 1 ? b.at[0] : -b.at[2], seen + u) && near(b.at[1], piece.from[1] + y))) hit++
+          else if (!single || left) wrong.push(`gabarit ${jig.name}, ${piece.name}, ${where}`)
         }
+        if (hit !== (single ? 1 : 2)) wrong.push(`gabarit ${jig.name}, ${piece.name} : ${hit} trous`)
       }
     })
   }
@@ -279,6 +301,13 @@ check('réglages : au moins 5 mm de course dans chaque sens', [travel, sawTravel
     const p = partsOf(j)
     if (j.middle !== Boolean(p.base) || (j.middle && !near(Math.max(...p.front.outline.map((q) => q[1])), j.cover + EASE + PLY))) wrong.push(`gabarit ${j.name} : étui mal fermé`)
   }
+  // rien d'oublié : chaque chevron debout ou couché est gravé, sur un gabarit par sens où il est croisé
+  {
+    const l = layout(START)
+    const cut = JIGS.map((j) => [j, lettersOf(j).join(' ').split(' ')])
+    for (const { beam, post, alongX } of l.crossings) for (const [p, on] of [[beam, 'poutre'], [post, 'poteau']]) if (!cut.some(([j, words]) => j.on === on && j.model === (alongX ? 1 : 2) && words.includes(p.mark))) wrong.push(`${p.mark} absent des gabarits`)
+    for (const p of l.pieces.filter((q) => ['poutres', 'poteaux'].includes(q.part))) if (!l.crossings.some((c) => c.beam === p || c.post === p)) wrong.push(`${p.mark} sans croisement`)
+  }
   let parts = 0
   sheets().forEach((_, k) => {
     const boxes = [...templateSvg(k).matchAll(/<path d="M([^Z]*)Z/g)].map(([, d]) => span(d.split('L').map((p) => p.split(' ').map(Number))))
@@ -301,7 +330,7 @@ m.group.updateMatrixWorld(true)
 const wrong = []
 for (const p of PARTS) if (!m.meshesOf(p.id).length) wrong.push(`${p.id} absent`)
 for (const o of m.meshes) if (!o.userData.part) wrong.push(`${o.userData.unit.label} sans fiche`)
-const woods = m.meshes.filter((o) => o.userData.unit.key.startsWith('bois-') && o.geometry.type === 'ExtrudeGeometry')
+const woods = m.meshes.filter((o) => o.userData.unit.key.startsWith('bois-') && ['ExtrudeGeometry', 'BufferGeometry'].includes(o.geometry.type))
 woods.forEach((o, i) => {
   o.geometry.computeBoundingBox()
   const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)

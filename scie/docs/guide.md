@@ -79,7 +79,7 @@ Scie débranchée. Mesure l'écart entre le guide et **la même dent**, devant p
 3. **La pince** se visse contre la joue de chaque chariot. Mets les vis par l'intérieur : soulève le chariot pour ça.
 4. **Les courroies.** Une boucle par rail, les deux bouts dans la pince. Elle prend **un seul des deux brins**, sinon rien ne bouge. Tire le renvoi vers la gauche pour tendre, puis serre ses vis.
 5. **Les contacts**, au bout droit. Taraude en M5 les deux trous du bout droit de chaque rail : ils font 4,2 mm, pile le bon diamètre.
-6. **La boîte de la carte** se visse devant la poutre avant. Les câbles entrent par-dessous, à travers une mousse fendue : la sciure reste dehors.
+6. **La boîte de la carte** se visse sur la poutre basse de devant (H13). Les câbles entrent par-dessous, à travers une mousse fendue : la sciure reste dehors.
 
 ## Brancher
 
