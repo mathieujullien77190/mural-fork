@@ -218,7 +218,7 @@ export const routerLoop = (h: number): Vec[] => {
 /** La partie fixe : le rouleau, puis la niche par-dessous, jusqu'à la prise du bas. `r` : rayon du tour de dehors. */
 const spooled = (r: number): Vec[] => {
   const roll = coil({ ...SPOOL, r, layers: 2, from: 0 })
-  return [[SPOOL.x + r, SPOOL.y - 30, SPOOL.z[0]], ...roll, [130, SPOOL.y - r - 2, SPOOL.z[1]], [134, -236, -208], [132, -274, -208], [122, -274, -262], [122, -250, -300], [140, -205, -325], [PLUG.x, PLUG.y - 12, -325], [PLUG.x, PLUG.y, PLUG.end]]
+  return [[SPOOL.x + r, SPOOL.y - 30, SPOOL.z[0]], ...roll, [130, SPOOL.y - r - 2, SPOOL.z[1]], [134, -236, -208], [132, -274, -208], [140, -276, -262], [141, -250, -284], [142, -205, -325], [PLUG.x, PLUG.y - 12, -325], [PLUG.x, PLUG.y, PLUG.end]]
 }
 /** Rayon du rouleau qui donne au câble sa longueur : la partie qui bouge fait 430 mm, 25 de plus quand l'affleureuse est tout en haut. */
 const SPOOL_RADIUS: number = grow(40, 62, (r) => lengthOf(rounded(spooled(r), 22)) + 430, CORD.length)

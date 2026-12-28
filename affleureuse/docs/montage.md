@@ -78,7 +78,7 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 1. **Débranche** l'affleureuse. Retire sa semelle transparente.
 2. Glisse-la **par-dessous** dans le collier, pince en haut, bouton rouge vers toi, et serre. Elle ne doit ni tourner ni glisser quand tu tires fort dessus. Ne serre pas au point de coincer le moteur : l'axe doit tourner librement à la main.
-3. Laisse ses fentes d'air libres, et aspire-les souvent. Fais passer son câble à droite du module, roule le surplus devant la niche, puis passe le bout dans la niche **par-dessous**, jusqu'à la multiprise. Garde assez de mou pour toute la course.
+3. Laisse ses fentes d'air libres, et aspire-les souvent. Fais passer son câble à droite du module, roule le surplus devant la niche, puis passe le bout dans la niche **par-dessous**, jusqu'à la multiprise. Le trou fait 50 × 50 mm : passe d'abord la fiche de la multiprise, celle de l'affleureuse ensuite, une à la fois. Garde assez de mou pour toute la course.
 4. **Avant la première coupe**, essaie l'arrêt d'urgence, affleureuse en route et **sans fraise** : une tape doit tout couper.
 
 ## 9. Électronique

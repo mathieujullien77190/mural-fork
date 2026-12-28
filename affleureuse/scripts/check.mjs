@@ -474,6 +474,9 @@ console.log(`      ${sizes.join(' ; ')}`)
   const under = (p) => p.plane !== 'xz' ? boxes.get(p).min.x < hole.x + 15 && boxes.get(p).max.x > hole.x - 15 : true
   check('prise du plateau : l’écrou serre 8 mm de bois, et passe dans la couche du dessous et la niche', PLY - hole.sink.depth <= 8 && hole.under > 26 / Math.sqrt(3) + 1.5 && PLATES.filter((p) => p.sunk).length === 1)
   check('trou du téléphone : derrière la butée, même reculée à fond', Math.min(...PLATES.filter((p) => p.group === 'butee' && boxes.get(p).min.y < 60 && under(p)).map((p) => boxes.get(p).min.z)) - FENCE.home > hole.z + hole.sink.radius + 5)
+  const { MAINS_HOLE: [x0, z0, x1, z1] } = await import('../src/calc/plates.ts')
+  const { JOIN } = await import('../src/calc/mains.ts')
+  check('trou des câbles 230 V : au plus juste, mais la fiche de la multiprise y passe', [x1 - x0, z1 - z0].every((w) => w >= 2 * JOIN.radius + 3 && w <= 2 * JOIN.radius + 6))
   check('crochets : chaque long câble est tenu', !free.length, free.map((w) => w.label).join(', '))
 }
 // ---- plaque et pince de zéro, rangées : la pince mord un tourillon, couchée sur la plaque ----

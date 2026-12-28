@@ -230,6 +230,8 @@ export const ZERO = { at: [-125, -74], pocket: 43, size: GAUGE.size, thick: GAUG
 export const HANGERS = { z: [95, 130], y: -38, radius: 3, out: 15, wrench: { down: 111, up: 7, half: 14, thick: 3 } } as const
 /** Support de la pince de zéro, sous le plateau, à gauche de la fraise, à sa demande : le fil bleu sort par son trou, la pince se range sur sa languette. `finger` : milieu (z), bout (y), épaisseur. */
 export const REST = { x: -118, z: [70, 104], hole: [95, -32, 2.5], finger: [87, -124, 4] } as const
+/** Passage des deux câbles 230 V sous la niche (x, z) : juste assez pour la fiche de la multiprise, 46 mm, à la demande de l'utilisateur. */
+export const MAINS_HOLE = [130, -296, 180, -246] as const
 /** Multiprise : milieu (x), haut, et hauteur de ses trois prises ; un collier passe à chaque creux. */
 export const STRIP = { x: 171, top: -55, bottom: -238, outlets: [-84, -127, -170], radius: 29, depth: 38 } as const
 export const STRIP_TIES: Point[] = [-105.5, -148.5].flatMap((y): Point[] => [[STRIP.x - 24, y], [STRIP.x + 24, y]])
@@ -312,7 +314,7 @@ const fixed: Plate[] = [
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
     label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under]],
     // dessous : une fente pour les fils de la carte, contre le mur, une petite pour son alimentation, une grande pour les fiches 230 V
-    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(92, -315, 190, -246)] : [])],
+    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(...MAINS_HOLE)] : [])],
   })),
   ...[NICHE.left - T, NICHE.right].map((from, right): Plate => ({ label: `Niche, côté ${right ? '230 V' : 'carte'}`, part: 'boite', group: 'fixe', plane: 'zy', from, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: right ? [] : COIL.ties.map(([z, y]): [number, number, number] => [z, y, 2.5]), slots: [box(NICHE.back, -180, NICHE.back + T, -120), ...(right ? [] : [box(COIL.gate[2], COIL.gate[0], COIL.gate[3], COIL.gate[1]), box(-285, COIL.floor, -250, COIL.floor + T)])] })),
   // le câble 20 V la traverse, au plus court, à la demande de l'utilisateur
