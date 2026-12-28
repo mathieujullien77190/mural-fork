@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **382,49 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **295,74 €** |
+| **Total à payer**, lots complets | **438,95 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **330,92 €** |
 
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
@@ -68,9 +68,9 @@ La même que les robots. Une par machine.
 </details>
 
 <details>
-<summary class="buy"><b>9. Alimentation 20 V</b><span><a href="https://www.amazon.fr/dp/B0GFFZBWN5">QUARKZMAN USB-C → rond, 20 V 3 A, 2 m</a> <mark>Demande un chargeur</mark></span><span>9,39 €<small>utilisé : 9,39 €</small></span><span>30 déc.</span></summary>
+<summary class="buy"><b>9. Alimentation 20 V</b><span><a href="https://www.amazon.fr/dp/B0GFFZBWN5">QUARKZMAN USB-C → rond, 20 V 3 A, 2 m</a></span><span>9,39 €<small>utilisé : 9,39 €</small></span><span>30 déc.</span></summary>
 
-À brancher sur un chargeur USB-C qui donne 20 V et 3 A (60 W). **Mesure sa sortie avant** de la brancher sur la carte : 20 V, le plus au centre.
+À brancher sur le chargeur n° 18. **Mesure sa sortie avant** de la brancher sur la carte : 20 V, le plus au centre.
 
 </details>
 
@@ -138,6 +138,46 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 59 écrous et 109 rondelles M3. 
 
 </details>
 
+<details>
+<summary class="buy"><b>18. Chargeur de la carte (1)</b><span><a href="https://www.amazon.fr/dp/B0HHB62NWR">Trust Orva 65 W, avec câble USB-C de 2 m</a> <mark>À mesurer</mark></span><span>19,99 €<small>utilisé : 19,99 €</small></span><span>2 janv.</span></summary>
+
+**Pourquoi :** 65 W et 3,25 A, ça fait 20 V, mais l'annonce ne l'écrit pas. Assez court pour la niche : 36 × 36 × 75 mm, broches comprises. Son câble de 2 m sert pour **le téléphone**.
+
+**Celui de la V1** (Anker Nano II 65 W) marche aussi, mais il est plus long de 6 mm environ : la fiche coudée toucherait presque le couvercle. Garde-le pour la V1, ou pour les essais, couvercle ouvert.
+
+**À la réception :** mesure 20 V au bout du câble d'alimentation **avant** de le brancher sur la carte.
+
+</details>
+
+<details>
+<summary class="buy"><b>19. Chargeur du téléphone (1)</b><span><a href="https://www.amazon.fr/dp/B0DZCSGLX5">Belkin 20 W, USB-C</a></span><span>6,99 €<small>utilisé : 6,99 €</small></span><span>2 janv.</span></summary>
+
+**Pourquoi :** un chargeur à lui. Sur une deuxième sortie de l'autre, la carte pourrait perdre sa position quand tu branches le téléphone. 35,6 × 31,5 × 70,6 mm.
+
+</details>
+
+<details>
+<summary class="buy"><b>20. Adaptateurs USB-C coudés (2)</b><span><a href="https://www.amazon.fr/dp/B0FNCT8NS7">UGREEN, mâle → femelle, lot de 3</a></span><span>9,49 €<small>utilisé : 6,33 €</small></span><span>31 déc.</span></summary>
+
+**Pourquoi :** les deux chargeurs ont leur port au bout. Il reste 22 mm jusqu'au couvercle : une fiche droite n'y entre pas. Tourne-les vers la gauche. Le troisième peut servir côté téléphone.
+
+**À la réception :** remesure les 20 V avec l'adaptateur.
+
+</details>
+
+<details>
+<summary class="buy"><b>21. Vis, écrous et rondelles mélangés</b><span><a href="https://www.amazon.fr/dp/B0FJLRDMWR">Boîte de 460 pièces, M2,5 à M8, inox</a></span><span>19,99 €<small>utilisé : 1,87 €</small></span><span>31 déc.</span></summary>
+
+Pour tout ce qui n'est pas du M3. Il faut, et la boîte les a :
+
+- **M4 × 20 (8)** : elle en a 10, à tête bombée, ça va pareil. Avec 8 écrous et 8 rondelles M4. Paliers et arrêt d'urgence.
+- **4 écrous et 8 rondelles M8**, pour les pieds : elle en a 20 de chaque.
+- **4 rondelles M5 et 3 rondelles M6**, sous les molettes et l'écrou du collier : 20 de chaque.
+
+Elle n'a pas les vis longues ni les « japy » : prends-les en magasin, à la pièce.
+
+</details>
+
 ## Déjà chez toi
 
 - Tourillon de 8 mm, **2,5 m** : 88 goujons, 87 de 20 mm et un de 30 pour l'enrouleur.
@@ -152,10 +192,10 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 59 écrous et 109 rondelles M3. 
 
 | N° | Quoi | Combien |
 |---|---|---|
-| 18 | **Contreplaqué de bouleau** de 10 mm, planches de 800 × 600 | **9** : le plan en remplit **8** (page **Planches**), une pour les essais. Les plus plates pour le dessus du plateau et le devant de la butée |
-| 19 | Papier de verre, grains 80, 120 et 180 | Quelques feuilles. Une bande aussi dans le collier, si l'affleureuse glisse |
-| 20 | Film plastique | Pour que rien ne colle à l'établi |
-| 21 | Ruban adhésif | Un rouleau : cale l'anneau et le couvercle s'ils flottent |
+| 22 | **Contreplaqué de bouleau** de 10 mm, planches de 800 × 600 | **9** : le plan en remplit **8** (page **Planches**), une pour les essais. Les plus plates pour le dessus du plateau et le devant de la butée |
+| 23 | Papier de verre, grains 80, 120 et 180 | Quelques feuilles. Une bande aussi dans le collier, si l'affleureuse glisse |
+| 24 | Film plastique | Pour que rien ne colle à l'établi |
+| 25 | Ruban adhésif | Un rouleau : cale l'anneau et le couvercle s'ils flottent |
 
 ### Vis et serrage
 
@@ -163,28 +203,22 @@ Aucune vis ne prend dans le bois : toutes serrent, avec un écrou, une molette o
 
 | N° | Quoi | Combien |
 |---|---|---|
-| 22 | Vis M4 × 20 (8), pour les paliers et l'arrêt d'urgence | Avec 8 écrous et 8 rondelles M4 |
-| 23 | Boulons à collet carré, dits « japy », M5 × 40 (4) | Protecteur et cales de côté. Le carré se bloque dans le bois et empêche la vis de tourner |
-| 24 | Boulons « japy » M6 × 60 (3) | Collier, et blocage de la butée |
-| 25 | Molettes | 4 en M5, 2 en M6 |
-| 26 | Rondelles larges | 4 en M5, 3 en M6 |
-| 27 | Écrou frein M6 | 1, pour le collier |
-| 28 | Écrous et rondelles M8, pour les pieds | 4 écrous et 8 rondelles : le lot n'a qu'un écrou par pied |
-| 29 | Vis fraisée M3 × 16 (1), pour la plaque de zéro | 1 |
-| 30 | Entretoises M3 de 10 mm, pour la carte | 4 |
-| 31 | **Frein-filet moyen, le bleu** | 1 petit flacon. L'affleureuse vibre : une goutte sur chaque vis M3 et M4 |
+| 26 | Boulons à collet carré, dits « japy », M5 × 40 (4) | Protecteur et cales de côté. Le carré se bloque dans le bois et empêche la vis de tourner |
+| 27 | Boulons « japy » M6 × 60 (3) | Collier, et blocage de la butée |
+| 28 | Molettes | 4 en M5, 2 en M6 |
+| 29 | Écrou frein M6 | 1, pour le collier. Ou deux écrous M6 de la boîte n° 21, serrés l'un contre l'autre |
+| 30 | Vis fraisée M3 × 16 (1), pour la plaque de zéro | 1 |
+| 31 | Entretoises M3 de 10 mm, pour la carte | 4 |
+| 32 | **Frein-filet moyen, le bleu** | 1 petit flacon. L'affleureuse vibre : une goutte sur chaque vis M3 et M4 |
 
 ### Électricité
 
 | N° | Quoi | Combien |
 |---|---|---|
-| 32 | **Chargeur USB-C de 60 W au moins, qui donne 20 V et 3 A** : pour la carte | 1, de 55 × 48 mm au plus |
-| 33 | Petit chargeur USB, pour le téléphone seul | 1, de 40 × 34 mm au plus. Pas une deuxième sortie de l'autre : en branchant le téléphone, beaucoup de chargeurs coupent un instant, et la carte perdrait sa position |
-| 34 | Câble USB-C, fiches coudées si possible | 1 de 2 m |
-| 35 | **Rallonge avec terre, 3 × 1,5 mm²**, une seule prise | 1 de 3 m, câble de 8,6 mm d'épaisseur au plus. Pas une deuxième multiprise |
-| 36 | Serflex | 2, de **250 mm au moins**, 5 mm de large au plus : le tour de la multiprise fait 196 mm |
-| 37 | Petits dominos ou manchons à sertir | 2, pour rallonger les fils du zéro |
-| 38 | Ruban isolant bleu et noir | Pour repérer les deux pinces |
+| 33 | **Rallonge avec terre, 3 × 1,5 mm²**, une seule prise | 1 de 3 m, câble de 8,6 mm d'épaisseur au plus. Pas une deuxième multiprise |
+| 34 | Serflex | 2, de **250 mm au moins**, 5 mm de large au plus : le tour de la multiprise fait 196 mm |
+| 35 | Petits dominos ou manchons à sertir | 2, pour rallonger les fils du zéro |
+| 36 | Ruban isolant bleu et noir | Pour repérer les deux pinces |
 
 Les fils du zéro, 1,5 m chacun, ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop. Mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu, avec du ruban bleu aux deux bouts. Coupe le rouge.
 
@@ -192,25 +226,25 @@ Les fils du zéro, 1,5 m chacun, ne s'achètent pas : le lot de contacts laisse 
 
 | N° | Quoi | Combien |
 |---|---|---|
-| 39 | **Tige lisse en acier de 6 mm**, longue de 50 environ | 1 : goupille cylindrique, ou la queue d'une vieille fraise. Pour mettre la butée à 0 |
-| 40 | Feutrine de 2 mm | Un petit carré : cales de blocage et support du téléphone |
-| 41 | Velcro autocollant | Un point, derrière la plaque de zéro |
-| 42 | Graisse sèche au PTFE, ou huile fine | Un peu, sur les vis T8 |
+| 37 | **Tige lisse en acier de 6 mm**, longue de 50 environ | 1 : goupille cylindrique, ou la queue d'une vieille fraise. Pour mettre la butée à 0 |
+| 38 | Feutrine de 2 mm | Un petit carré : cales de blocage et support du téléphone |
+| 39 | Velcro autocollant | Un point, derrière la plaque de zéro |
+| 40 | Graisse sèche au PTFE, ou huile fine | Un peu, sur les vis T8 |
 
 ### Outils
 
 | N° | Quoi | Pour |
 |---|---|---|
-| 43 | Clé Allen de 2,5 et de 3, clé plate de 5,5 et de 7 | Vis M3 et M4 |
-| 44 | Clés de 10 et de 13 | Écrous M6 et M8 |
-| 45 | Forets de 3 et de 6 mm, fraise à fraiser | Plaque de zéro, oreilles du collier |
-| 46 | Scie à métaux et lime | Couper les 3 vis T8 à 250 mm |
-| 47 | Serre-joints, 4 au moins, ou des poids | Coller les couches |
-| 48 | Règle, équerre, pied à coulisse | Mesurer, mettre droit |
-| 49 | Multimètre | Mesurer les 20 V avant de brancher la carte |
-| 50 | Pince | Pattes des pinces crocodile |
-| 51 | **Lunettes, casque et masque à poussière** | Chaque fois que la fraise tourne |
-| 52 | Aspirateur, tuyau de 35 mm environ | Se branche dans le trou de 36 mm du carter |
+| 41 | Clé Allen de 2,5 et de 3, clé plate de 5,5 et de 7 | Vis M3 et M4 |
+| 42 | Clés de 10 et de 13 | Écrous M6 et M8 |
+| 43 | Forets de 3 et de 6 mm, fraise à fraiser | Plaque de zéro, oreilles du collier |
+| 44 | Scie à métaux et lime | Couper les 3 vis T8 à 250 mm |
+| 45 | Serre-joints, 4 au moins, ou des poids | Coller les couches |
+| 46 | Règle, équerre, pied à coulisse | Mesurer, mettre droit |
+| 47 | Multimètre | Mesurer les 20 V avant de brancher la carte |
+| 48 | Pince | Pattes des pinces crocodile |
+| 49 | **Lunettes, casque et masque à poussière** | Chaque fois que la fraise tourne |
+| 50 | Aspirateur, tuyau de 35 mm environ | Se branche dans le trou de 36 mm du carter |
 
 ## Toutes les vis
 

@@ -19,6 +19,6 @@ Oui, avec une **petite marge**. Une vis au pas de 2 mm a une pente d'environ 5°
 ## Ce qui est estimé
 
 - Les cotes de l'affleureuse, calculées sur tes photos avec une règle. Le diamètre de 65,3 mm (205 mm de tour) et les 82 mm de haut du corps, eux, sont mesurés par toi. Les 20 mm de partie noire sont lus sur ta photo avec la règle, à 2 mm près. De la notice : pince de 6 mm, écrou de 19, axe de 13, 500 W, 32 000 tours, 1,3 kg.
-- La taille du chargeur, et la place des vis de l'arrêt d'urgence.
+- La taille des adaptateurs coudés des chargeurs, et la place des vis de l'arrêt d'urgence.
 - La poussée du moteur : 60 % de son couple annoncé, et un frottement de 0,2.
 - La raideur du contreplaqué : 6000 N/mm², une valeur courante.

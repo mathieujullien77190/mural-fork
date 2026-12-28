@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { fuse, hexagon, print, text, threadedRod } from '#lib/three'
 import { FEET, PLY } from './calc/layout.ts'
-import { CHARGER, CUBE, JOIN, PLUG, SLACK, STOP } from './calc/mains.ts'
+import { CHARGER, CUBE, ELBOW, JOIN, PLUG, SLACK, STOP } from './calc/mains.ts'
 import { STRIP } from './calc/plates.ts'
 
 // Pièces du 230 V et pieds, dessinés d'après les images des annonces.
@@ -113,21 +113,22 @@ export const createStrip = (M: Matters): THREE.Group => {
   fuse(g)
   return g
 }
-export const createCharger = (M: Matters): THREE.Group => {
+/** Chargeur au port sur le bout, son adaptateur coudé et la fiche du câble, vers la gauche. Origine : son milieu. */
+const brick = ({ width: w, height: h, depth: d }: { width: number; height: number; depth: number }, body: THREE.Material, M: Matters): THREE.Group => {
   const { g, add } = kit()
-  const { width: w, height: h, depth: d } = CHARGER
-  add(new THREE.ExtrudeGeometry(rounded(w, h, 7), { depth: d - 2, bevelThickness: 1, bevelSize: 1, bevelSegments: 2, bevelOffset: -1 }).translate(0, 0, 1 - d / 2), M.white)
-  add(new THREE.BoxGeometry(9, 6, 11), M.black, -w / 2 - 4, 0, 0)
+  add(new THREE.ExtrudeGeometry(rounded(w, h, 7), { depth: d - 2, bevelThickness: 1, bevelSize: 1, bevelSegments: 2, bevelOffset: -1 }).translate(0, 0, 1 - d / 2), body)
+  const { out, thick, reach } = ELBOW
+  const z = -d / 2 - out + thick / 2
+  add(new THREE.BoxGeometry(9, 6, out - thick + 1), M.black, 0, 0, -d / 2 - (out - thick) / 2)
+  add(new THREE.BoxGeometry(thick, 11, thick), M.black, 0, 0, z)
+  add(new THREE.BoxGeometry(18, 11, thick), M.brushed, -thick / 2 - 9, 0, z)
+  const end = thick / 2 + 18
+  add(new THREE.BoxGeometry(reach - end, 10, 6.5), M.black, -(reach + end) / 2, 0, z)
   fuse(g)
   return g
 }
-export const createCube = (M: Matters): THREE.Group => {
-  const { g, add } = kit()
-  add(new THREE.ExtrudeGeometry(rounded(CUBE.width, CUBE.height, 6), { depth: CUBE.depth - 2, bevelThickness: 1, bevelSize: 1, bevelSegments: 2, bevelOffset: -1 }).translate(0, 0, 1 - CUBE.depth / 2), M.white)
-  add(new THREE.BoxGeometry(9, 6, 11), M.black, -CUBE.width / 2 - 4, 0, 0)
-  fuse(g)
-  return g
-}
+export const createCharger = (M: Matters): THREE.Group => brick(CHARGER, M.black, M)
+export const createCube = (M: Matters): THREE.Group => brick(CUBE, M.white, M)
 /** Fiche de l'affleureuse, vers -z. */
 export const createPlug = (M: Matters): THREE.Group => {
   const { g, rod, add } = kit()

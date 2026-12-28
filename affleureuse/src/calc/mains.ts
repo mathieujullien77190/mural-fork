@@ -7,11 +7,15 @@ import { EXIT, REEL, STOP_AT, STRIP } from './plates.ts'
 
 /** Interrupteur du commerce, cotes de l'annonce : 70 × 110 × 60. Pattes et presse-étoupes estimés sur photo. `y` : son milieu. */
 export const STOP = { width: 70, height: 110, depth: 60, y: (STOP_AT.top + STOP_AT.bottom) / 2, z: STOP_AT.z, glands: 12 } as const
-/** Chargeur USB-C dans la prise du haut : taille courante, à vérifier. `z` : son milieu. */
 const face = NICHE.back - STRIP.depth
-export const CHARGER = { x: STRIP.x, y: STRIP.outlets[0], width: 55, height: 48, depth: 30, z: face - 15 } as const
-/** Petit chargeur du téléphone, dans la prise du milieu. À part de l'autre : un chargeur à deux sorties peut baisser la tension de la carte quand on branche le téléphone. */
-export const CUBE = { x: STRIP.x, y: STRIP.outlets[1] - 2.5, width: 40, height: 34, depth: 34, z: face - 17 } as const
+/** Chargeur USB-C de la carte (Trust Orva 65 W), dans la prise du haut : cotes de l'annonce, moins ce qui entre dans la prise. Son port est au bout. `z` : son milieu. */
+export const CHARGER = { x: STRIP.x, y: STRIP.outlets[0], width: 36, height: 36, depth: 40, z: face - 20 } as const
+/** Chargeur du téléphone (Belkin 20 W), dans la prise du milieu. À part de l'autre : un chargeur à deux sorties peut baisser la tension de la carte quand on branche le téléphone. */
+export const CUBE = { x: STRIP.x, y: STRIP.outlets[1], width: 35.6, height: 31.5, depth: 35, z: face - 17.5 } as const
+/** Adaptateur coudé au bout de chaque chargeur, sinon la fiche toucherait le couvercle : `out`, ce qu'il dépasse ; `reach`, de l'axe du chargeur au bout de la fiche du câble, vers la gauche. Tailles lues sur la photo. */
+export const ELBOW = { out: 14, thick: 11, reach: 52 } as const
+/** D'où part le câble d'un chargeur. */
+export const portOf = (c: { x: number; y: number; z: number; depth: number }): Vec => [c.x - ELBOW.reach, c.y, c.z - c.depth / 2 - ELBOW.out + ELBOW.thick / 2]
 /** Fiche de l'affleureuse, dans la prise du bas ; `end` : d'où sort son câble. */
 export const PLUG = { x: STRIP.x, y: STRIP.outlets[2], radius: 18, length: 34, end: face - 34 } as const
 /** Fiche de la multiprise dans la prise de l'interrupteur, le long du côté droit (z, de la prise à la fiche). */

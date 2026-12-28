@@ -1,7 +1,7 @@
 import { bundle, COILS, CONTACT, contactEnd, MOTOR_PLUG, motorEnd, PAIR, rounded, SOCKETS, type Bundle, type End } from '#lib/hardware'
 import type { Vec } from './bolts.ts'
 import { BOARD_AT, FENCE, LIFT, PHONE, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
-import { CHARGER, CUBE, PLUG } from './mains.ts'
+import { CHARGER, CUBE, PLUG, portOf } from './mains.ts'
 import { CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, PHONE_AT, PHONE_HOLE, ZERO } from './plates.ts'
 
 export interface Cable {
@@ -75,7 +75,7 @@ const probe = (): Plain => {
 export const JACK = { x: -SOCKETS.power[0], z: BOARD_AT.z - 6.7, top: BOARD_AT.y - SOCKETS.power[1], y: BOARD_AT.y - SOCKETS.power[1] - 11, down: 11, length: 13, radius: 4.5 } as const
 const power = (): Plain => ({
   from: 'Câble 20 V', socket: 'POWER', r: 1.8, ends: [],
-  way: [[JACK.x, JACK.y, JACK.z - JACK.length], [JACK.x, JACK.y, SLOT - 13], [JACK.x, -240, SLOT], [JACK.x, -300, SLOT], [44, -300, -264], [100, -300, -264], [100, -84, SLOT], [100, -84, CHARGER.z], [CHARGER.x - CHARGER.width / 2, -84, CHARGER.z]],
+  way: [[JACK.x, JACK.y, JACK.z - JACK.length], [JACK.x, JACK.y, SLOT - 13], [JACK.x, -240, SLOT], [JACK.x, -300, SLOT], [44, -300, -264], [100, -300, -264], [100, -84, SLOT], [100, -84, portOf(CHARGER)[2]], portOf(CHARGER)],
 })
 /** Câble 230 V de l'affleureuse, à la hauteur `h` : à droite du module, sans toucher l'établi, dans son crochet, puis dans la niche par-dessous, jusqu'à la prise du bas. */
 export const routerCord = (h: number): Vec[] => {
@@ -91,7 +91,7 @@ export const phoneCord = (d: number): Vec[] => {
   const port = PHONE_AT.z - d
   const up = PHONE_AT.y + PHONE.felt + PHONE.thick / 2
   return [
-    [CUBE.x - CUBE.width / 2, CUBE.y, CUBE.z], [138, CUBE.y, CUBE.z], [138, -268, -288], [215, -268, -300], [230, -262, -309], [230, y - 6, -309], [246, y, -311], [262, y, z], [TABLE.half + 3, y, z],
+    portOf(CUBE), [104, CUBE.y, portOf(CUBE)[2]], [104, -268, -288], [215, -268, -300], [230, -262, -309], [230, y - 6, -309], [246, y, -311], [262, y, z], [TABLE.half + 3, y, z],
     // un seul angle droit, au ras du plateau
     [TABLE.half + 3, 2.2, z], [150, 2.2, z], [140, 12, -118 - d], [130, up, port - 12], [115, up, port], [PHONE.length / 2, up, port],
   ]
