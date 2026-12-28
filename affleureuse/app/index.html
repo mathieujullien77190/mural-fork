@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Table d’affleureuse : écran</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #18222d; color: #e8eef4; font: 18px system-ui, Roboto, sans-serif; }
+      #screen { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+      .quiet { position: absolute; left: 8px; top: 8px; }
+      .quiet:not(:focus-within) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      dialog { background: #10161d; color: inherit; border: 1px solid #2c3947; border-radius: 14px; padding: 18px 20px; width: min(560px, 90vw); max-height: 92vh; box-sizing: border-box; }
+      dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+      form { display: grid; gap: 10px; }
+      label { display: grid; gap: 4px; }
+      label.line { display: flex; gap: 10px; align-items: center; }
+      input:not([type='checkbox']), select, button { font: inherit; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid #465666; background: #1d2833; color: inherit; }
+      input[type='checkbox'] { width: 26px; height: 26px; }
+      dialog button { background: #3ecf73; color: #10161d; border: 0; font-weight: 700; }
+      .pair { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+      dialog #cancel { background: #2c3947; color: inherit; }
+      small, #web { color: #a9b8c6; margin: 0; font-size: 15px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="screen" role="img" aria-label="Machine en 3D et ses mesures"></canvas>
+    <div class="quiet"><button type="button" id="read">Lire les mesures</button> <button type="button" id="open">Réglages</button><p id="spoken" role="status"></p></div>
+    <dialog id="settings" aria-label="Réglages">
+      <form method="dialog">
+        <p id="web" hidden>Ceci est un essai. Pour voir ta vraie machine, installe l’application Android : un site n’a pas le droit de parler à la carte.</p>
+        <label>Fraise montée<select id="bit"></select></label>
+        <label class="line"><input type="checkbox" id="zeroed" /> Zéro de la hauteur fait avec cette fraise</label>
+        <label>Adresse de la carte<input id="address" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" /><small>fluidnc.local, ou les quatre nombres que ta box lui donne (192.168…).</small></label>
+        <label class="line"><input type="checkbox" id="trial" /> Essai, sans la machine</label>
+        <div class="pair"><button type="button" id="cancel">Annuler</button><button type="submit">Enregistrer</button></div>
+      </form>
+    </dialog>
+    <script type="module" src="../src/app/main.ts"></script>
+  </body>
+</html>

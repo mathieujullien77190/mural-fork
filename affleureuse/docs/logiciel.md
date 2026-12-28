@@ -77,7 +77,33 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 **5 de tes 12 fraises sont donc trop grosses** pour elle, sur cette table comme à la main. Pour les autres, lis la vitesse maximale écrite sur sa queue ou sa notice : l'affleureuse tourne **toujours à 32 000 tours par minute**. En dessous, ne l'utilise pas.
 
-## Un écran sur la table, plus tard
+## L'application du téléphone
+
+Elle montre la machine en 3D, dans sa position du moment, et trois mesures : hauteur de la fraise, distance de la butée, et largeur de la feuillure ou place de la rainure. Le téléphone de la **vue 3D** et de la **Simulation** affiche la même : bouton **Téléphone**, puis touche « Fraise » ou « Machine » sur son écran.
+
+- [Télécharger l'application Android](APK)
+- [L'essayer ici, sans machine](app/index.html)
+
+> **Jamais essayée avec la vraie carte.** Elle a marché dans un téléphone virtuel, avec une fausse carte qui répond comme FluidNC.
+
+> **Les mesures viennent des moteurs, pas d'un palpeur.** Si un moteur force et perd des pas, l'écran ne le voit pas. Vérifie la première coupe au pied à coulisse.
+
+Elle **regarde seulement** : aucun bouton ne fait bouger la machine. Elle ne sait pas si la fraise tourne : la carte ne le sait pas non plus.
+
+1. Ouvre cette page sur le téléphone et télécharge le fichier. Android demande d'autoriser l'installation depuis le navigateur : accepte, installe, puis retire l'autorisation si tu veux.
+2. Mets le téléphone et la carte sur le **même Wi-Fi**.
+3. Dans l'application, **Réglages** : choisis la fraise montée, et l'adresse de la carte. Essaie d'abord `fluidnc.local` ; si rien ne vient, mets les nombres que ta box donne à la carte (`192.168…`).
+4. À chaque changement de fraise, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
+
+| L'écran dit | Pourquoi |
+|---|---|
+| Cherche la carte… | Machine éteinte, autre Wi-Fi, ou mauvaise adresse |
+| Carte perdue | Plus de réponse depuis 1,5 s : les mesures s'effacent |
+| Alarme | Position perdue, après un arrêt d'urgence par exemple : refais `$H` |
+
+Les mesures ne s'affichent que si la carte connaît sa position ; sinon, un tiret.
+
+## Une molette à écran, plus tard
 
 Il existe une molette à écran pour FluidNC, **FluidDial**, sur un M5Stack Dial. Je n'ai vérifié ni son branchement sur cette carte, ni son prix : commence avec le téléphone.
 

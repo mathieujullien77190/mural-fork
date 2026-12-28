@@ -3,11 +3,12 @@ import type { TakeModule } from '#lib/cad'
 import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, plugBody, strand, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
-import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
+import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
 import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
+import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
 import { storedZero, usedBlue, usedZero, type ZeroPiece } from './zero.ts'
 
@@ -133,21 +134,11 @@ export const createMachine = (take: TakeModule) => {
   /** Côtés d'un trou rond (deux fois `curveSegments`) : un goujon qui en a autant le bouche sans fente. */
   const ROUND = quality.round
   const plank = (p: Plate) => {
-    // z et v du plan changent de signe pour garder un repère direct
-    const s = p.plane === 'xy' ? [1, 1] : p.plane === 'zy' ? [-1, 1] : [1, -1]
-    const line = (pts: readonly (readonly number[])[]) => pts.map(([u, v]) => new THREE.Vector2(u * s[0], v * s[1]))
-    const points = line(p.outline)
-    const shape = new THREE.Shape(THREE.ShapeUtils.isClockWise(points) ? points.reverse() : points)
-    shape.holes = [...p.slots.map((h) => new THREE.Path(line(h))), ...p.round.map(([u, v, r]) => new THREE.Path().absarc(u * s[0], v * s[1], r, 0, 2 * Math.PI, true))]
-    const g = new THREE.ExtrudeGeometry(shape, { depth: p.t, bevelEnabled: false, curveSegments: ROUND / 2 })
-    const turn = new THREE.Matrix4()
-    if (p.plane === 'zy') turn.makeRotationY(Math.PI / 2)
-    if (p.plane === 'xz') turn.makeRotationX(-Math.PI / 2)
-    g.applyMatrix4(turn)
+    const { shape, turn, off } = plankShape(p)
+    const g = new THREE.ExtrudeGeometry(shape, { depth: p.t, bevelEnabled: false, curveSegments: ROUND / 2 }).applyMatrix4(turn)
     const m = new THREE.Mesh(g, [wood.face, wood.edge])
     m.userData.plate = p
     inkEdges(m, shape, p.t, ROUND / 2, turn)
-    const off: Vec = p.plane === 'xy' ? [0, 0, p.from] : p.plane === 'zy' ? [p.from, 0, 0] : [0, p.from, 0]
     put(home[p.group], p.part, p.label, m, ...off)
   }
   PLATES.forEach(plank)
@@ -157,11 +148,13 @@ export const createMachine = (take: TakeModule) => {
     put(home[g], part, 'Goujon de 8 mm', cyl(axis, DOWEL.radius, length, M.birch, ROUND), ...spot)
   }
 
-  // ---- téléphone, sur sa feutrine ----
+  // ---- téléphone, sur sa feutrine ; son écran montre l'application (`scene.ts`) ----
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width, SCREEN.height), new THREE.MeshBasicMaterial({ color: 0x18222d, toneMapped: false }))
   {
     const phone = new THREE.Group()
     at(phone, box(PHONE.length, PHONE.thick, PHONE.width, M.black), 0, PHONE.felt + PHONE.thick / 2, 0)
-    at(phone, box(PHONE.length - 26, 0.4, PHONE.width - 12, new THREE.MeshStandardMaterial({ color: 0x23394d, roughness: 0.15 })), 0, PHONE.felt + PHONE.thick, 0)
+    screen.rotation.x = -Math.PI / 2
+    at(phone, screen, 0, PHONE.felt + PHONE.thick + 0.3, 0)
     put(fence, 'telephone', 'Crosscall Core-M6', phone, 0, PHONE_AT.y, PHONE_AT.z)
   }
 
@@ -519,6 +512,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, bounds, move, zero, light, used, spin, setBit, locate, meshesOf, hide }
+  return { group, screen, bounds, move, zero, light, used, spin, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

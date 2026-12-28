@@ -60,10 +60,10 @@ Vue 3D à déplacer à la main, simulation du dessin avec sa durée, fichier G-c
 | Page | Contenu |
 |---|---|
 | Vue 3D | La machine, pièce par pièce ; bouton « Dimensions » |
-| Simulation | Un travail complet, du zéro au changement de fraise |
+| Simulation | Un bouton par mouvement, et la leçon du zéro ; le téléphone affiche l'application |
 | Achats | Électronique, mécanique, visserie et goujons comptés |
 | Découpe | Un plan SVG à l'échelle 1 par planche de 400 × 320 mm, et la liste des pièces |
-| Montage, Câblage, Logiciel | Pas à pas ; réglages FluidNC ; pilotage depuis un téléphone par Wi-Fi |
+| Montage, Câblage, Logiciel | Pas à pas ; réglages FluidNC ; application Android qui montre la machine et ses mesures |
 | Calculs | Efforts, précision, et ce qui est estimé |
 
 Les grandes planches sont en deux couches collées, en morceaux aux joints décalés, pour tenir sur un petit laser.

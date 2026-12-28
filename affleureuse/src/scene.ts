@@ -1,17 +1,22 @@
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
+import { createScreen } from './app/screen.ts'
+import { type Live, START } from './app/state.ts'
+import { SCREEN } from './calc/layout.ts'
 import { REST } from './calc/moves.ts'
+import { PHONE_AT } from './calc/plates.ts'
 import { dimensionsOf } from './dimensions.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
-export type View = 'tout' | 'fraise' | 'dessous' | 'cote' | 'arriere'
+export type View = 'tout' | 'fraise' | 'dessous' | 'cote' | 'arriere' | 'telephone'
 const VIEWS: Record<View, { target: [number, number, number]; size: number; from: [number, number, number] }> = {
   tout: { target: [0, -130, -60], size: 860, from: [0.7, 0.55, 1] },
   fraise: { target: [0, 15, -20], size: 260, from: [0.5, 0.6, 1] },
   dessous: { target: [0, -170, -60], size: 420, from: [0.35, 0.05, 1] },
   cote: { target: [295, -90, -120], size: 420, from: [1, 0.25, 0.35] },
   arriere: { target: [0, -180, -350], size: 760, from: [-0.5, 0.2, -1] },
+  telephone: { target: [0, PHONE_AT.y + 16, PHONE_AT.z - REST.fence], size: 175, from: [0, 1, 0.45] },
 }
 
 /** Vue 3D de la table. */
@@ -28,6 +33,19 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const machine = createMachine(takeFrom(modules))
   // pas d'établi dessiné : on regarde aussi par-dessous
   scene.add(machine.group)
+
+  // ---- application du téléphone : dessinée dans une texture, posée sur son écran ----
+  const scale = quality.small ? 5 : 8
+  const target = new THREE.WebGLRenderTarget(Math.round(SCREEN.width * scale), Math.round(SCREEN.height * scale), { type: THREE.HalfFloatType, samples: 4 })
+  target.texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
+  const phone = createScreen(target.width, target.height)
+  let live: Live = { ...START, link: 'direct', mode: 'Idle', known: true }
+  const tell = (next: Partial<Live>) => {
+    live = { ...live, ...next }
+    phone.set(live)
+    redraw()
+  }
+  machine.screen.material = new THREE.MeshBasicMaterial({ map: target.texture, toneMapped: false })
 
   let dirty = true
   const redraw = () => {
@@ -65,7 +83,10 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const aim = (v: View, smooth = true) => {
     unlight()
     const { target, size, from } = VIEWS[v]
-    look(new THREE.Vector3(...target), size, new THREE.Vector3(...from), smooth)
+    const middle = new THREE.Vector3(...target)
+    // le téléphone suit la butée
+    if (v === 'telephone') middle.z = PHONE_AT.z - live.fence
+    look(middle, size, new THREE.Vector3(...from), smooth)
   }
   /** Met une pièce en orange et va la voir ; encore une fois : l'endroit suivant. */
   const visit = (id: string): { index: number; total: number } | null => {
@@ -85,7 +106,15 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     press = [e.clientX, e.clientY]
   })
   renderer.domElement.addEventListener('click', (e) => {
-    if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4) unlight()
+    if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 4) return
+    unlight()
+    // les boutons de l'application marchent aussi sur le téléphone dessiné
+    const r = renderer.domElement.getBoundingClientRect()
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
+    const hit = ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
+    if (hit?.object !== machine.screen || !hit.uv) return
+    phone.press(hit.uv.x, 1 - hit.uv.y)
+    redraw()
   })
 
   const [hiddenParts, hiddenUnits] = [new Set<string>(), new Set<string>()]
@@ -106,6 +135,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
 
   const pose = (height: number, fence: number) => {
     machine.move(height, fence)
+    tell({ tip: height, carriage: height, fence })
     redraw()
   }
   const ticks: ((seconds: number) => void)[] = []
@@ -140,6 +170,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     if (!dirty) return
     dirty = false
     highlight.sync()
+    if (phone.dirty) phone.render(renderer, target)
     renderer.render(scene, camera)
   })
   pose(REST.height, REST.fence)
@@ -165,6 +196,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
       if (on) look(new THREE.Vector3(0, -130, -60), 1150, new THREE.Vector3(0.7, 0.55, 1))
       redraw()
     },
+    /** État montré par l'application : la carte bouge, ou la fraise touche la plaque. */
+    tell,
     light: (on: boolean) => {
       machine.light(on)
       redraw()

@@ -21,9 +21,10 @@
     "check": "node scripts/check-separation.mjs && npm run check:courroies && npm run check:portique && npm run check:affleureuse && npm run check:scie && npm run check:laser",
     "wood": "node courroies/scripts/wood.mjs",
     "export-cnc": "node courroies/scripts/export-cnc.mjs",
+    "app": "node affleureuse/app/build.mjs",
     "check:courroies": "node courroies/scripts/check.mjs",
     "check:portique": "node portique/scripts/check.mjs",
-    "check:affleureuse": "node affleureuse/scripts/check.mjs",
+    "check:affleureuse": "node affleureuse/scripts/check.mjs && node affleureuse/scripts/check-app.mjs",
     "check:scie": "node scie/scripts/check.mjs",
     "check:laser": "node laser/scripts/check.mjs"
   },

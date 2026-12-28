@@ -9,6 +9,8 @@ interface SimScene {
   showZero: (on: boolean) => void
   /** Le courant passe : fils, pince et plaque en vert. */
   light: (on: boolean) => void
+  /** Ce que l'application du téléphone reçoit de la carte. */
+  tell: (state: { mode?: string; probe?: boolean }) => void
 }
 
 /** Page « Simulation » : un bouton par mouvement, et la démonstration du zéro. */
@@ -53,6 +55,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     shown = -1
     teach.setAttribute('aria-pressed', 'false')
     scene.light(false)
+    scene.tell({ mode: 'Idle', probe: false })
     scene.showZero(false)
     now = { height: 0, fence: 70 }
     draw()
@@ -67,6 +70,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       say('Fraise arrêtée', 'On ne bouge jamais les réglages fraise en route.')
     } else say('')
     path = route(now, goal)
+    scene.tell({ mode: 'Run' })
   }
   host.querySelectorAll<HTMLButtonElement>('[data-by]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -81,6 +85,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     endLesson()
     if (!spinning && now.height > 40) return say('Refusé : la pince est sortie, on ne démarre pas.')
     path = []
+    scene.tell({ mode: 'Idle' })
     say('')
     spin(!spinning)
   })
@@ -105,6 +110,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       // la vue reste sur la plaque du début à la fin ; seule la mise en place change
       if (l.placed !== (LESSON[shown]?.placed ?? null)) scene.showZero(l.placed)
       scene.light(l.live)
+      scene.tell({ mode: l.from === l.to ? 'Idle' : 'Run', probe: l.live })
       shown = at.index
       say(`${at.index + 1}/${LESSON.length}. ${l.title}`, l.text)
     }
@@ -117,6 +123,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     if (!path.length) return
     now = step(now, path[0], seconds)
     if (now.height === path[0].height && now.fence === path[0].fence) path.shift()
+    if (!path.length) scene.tell({ mode: 'Idle' })
     draw()
   })
   return {
@@ -129,6 +136,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       endLesson()
       active = false
       path = []
+      scene.tell({ mode: 'Idle', probe: false })
       spin(false)
       now = { ...REST }
       say('')
