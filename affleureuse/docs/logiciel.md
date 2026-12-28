@@ -76,10 +76,10 @@ FluidNC a des boutons à toi (macros) : gardes-y tes réglages les plus courants
 
 ## Changer de fraise
 
-1. Fraise arrêtée, retire l'anneau. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z55`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
+1. Affleureuse **débranchée**, retire l'anneau : il tient en force, sans vis. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z55`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
 2. Tape sur l'arrêt d'urgence, puis **débranche la table du mur**. Sans courant, la vis retient la hauteur, avec peu de marge : ne tire pas sur l'affleureuse.
 3. Change la fraise : clé de **13** sur l'axe, clé de **19** sur l'écrou. Enfonce **toute la queue** dans la pince, comme le demande la notice, et serre. Sans fraise, ne serre l'écrou qu'à la main.
-4. Rebranche, refais `$H` **butée toujours reculée**, **puis** remets l'anneau, et refais le zéro de la hauteur.
+4. Rebranche, refais `$H` **butée toujours reculée**, **puis** remets l'anneau, bien enfoncé, et refais le zéro de la hauteur.
 
 ## Tes 12 fraises
 

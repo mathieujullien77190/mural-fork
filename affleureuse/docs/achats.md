@@ -116,7 +116,7 @@ Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-je
 <details>
 <summary class="buy"><b>Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a> <mark>À compléter</mark></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 20 (22)**, **M3 × 30 (28)**, 54 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 28 vis de 30. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
+Il faut : **M3 × 20 (22)**, **M3 × 30 (28)**, 51 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 28 vis de 30.
 
 </details>
 

@@ -38,8 +38,8 @@ export const FEET = { rise: 45, least: 41, most: 55, base: 26, radius: 20, total
 export const BENCH = TABLE.floor - FEET.rise
 /** Dehors des côtés (x), du bandeau et de la traverse (z) ; dedans : une épaisseur de moins. */
 export const CASE = { side: 288, front: 180 } as const
-/** Anneau autour de la fraise : rayon du logement, de l'anneau, de son trou, et du passage sous lui. */
-export const INSERT = { seat: 48, disc: 48, hole: 16, through: 38.5, screws: 43 } as const
+/** Anneau autour de la fraise, posé en force, sans vis : rayon du logement, de l'anneau, de son trou, et du passage sous lui. */
+export const INSERT = { seat: 48, disc: 48, hole: 16, through: 38.5 } as const
 
 /** Pour les zéros : plaque de métal carrée (côté, épaisseur), et tige lisse montée à la place de la fraise pour régler la butée (diamètre). */
 export const GAUGE = { size: 50, plate: 3, pin: 6 } as const

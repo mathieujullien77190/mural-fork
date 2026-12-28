@@ -166,7 +166,6 @@ const NICHE_TABS: Tab[] = [[-30, 30, T], [130, 170, T]]
 const railHoles = (start: number, length: number) => Array.from({ length: Math.round((length - 2 * RAIL.end) / RAIL.pitch) + 1 }, (_, i) => start + RAIL.end + i * RAIL.pitch)
 export const LIFT_HOLES = railHoles(LIFT.rail.top - LIFT.rail.length, LIFT.rail.length)
 export const FENCE_HOLES = railHoles(FENCE.rail.back, FENCE.rail.length)
-export const INSERT_SCREWS: Point[] = [90, 210, 330].map((a) => [INSERT.screws * Math.cos((a * Math.PI) / 180), INSERT.screws * Math.sin((a * Math.PI) / 180)])
 /** Contact de la hauteur : son milieu (x, z). Ceux de la butée : (x, y), à droite. */
 export const LIFT_SWITCH: Point = [-77, -56]
 export const FENCE_SWITCH: Point = [250, FENCE.y]
@@ -222,7 +221,7 @@ const fixed: Plate[] = [
     { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
     {
       name: 'dessous', from: under, outline: TOP, cuts: [['u', 56], ['v', -66, -W, 56], ['v', 20, 56, W]],
-      round: [[0, 0, INSERT.through], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])],
+      round: [[0, 0, INSERT.through]],
       slots: [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
         ...[-345, CASE.front - T].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
@@ -231,7 +230,7 @@ const fixed: Plate[] = [
       ],
     },
   ]),
-  { label: 'Anneau', part: 'anneau', group: 'fixe', plane: 'xz', from: -TABLE.top, t: PLY, outline: arc(INSERT.disc, 0, 2 * Math.PI, 80).slice(0, -1), round: [[0, 0, INSERT.hole], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])], slots: [] },
+  { label: 'Anneau', part: 'anneau', group: 'fixe', plane: 'xz', from: -TABLE.top, t: PLY, outline: arc(INSERT.disc, 0, 2 * Math.PI, 80).slice(0, -1), round: [[0, 0, INSERT.hole]], slots: [] },
   ...doubled({ label: 'Dos', part: 'caisson', group: 'fixe', plane: 'xy' }, [...mirrored([[250, -180], [180, -35], [180, -300], [50, -35], [50, -300]]), [-150, -180]], [T, 0].map((k) => ({
     // la couche de dehors porte les tenons du plateau
     name: k ? 'dedans' : 'dehors', from: -345 + k, outline: comb(-INNER, floor, INNER, under, { top: k ? [] : LONG_TABS, left: BACK_TABS, right: BACK_TABS, bottom: [[EXIT - 12, EXIT + 12, -25]] }), cuts: joints(k, 20),

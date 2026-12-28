@@ -24,7 +24,7 @@ export interface Unit {
 }
 export const PARTS: Part[] = [
   { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches de 10 mm collées, sans goujon. Dessus, une plaque de 39 × 31 cm d’un seul morceau autour de la fraise, et quatre bouts. Celle du dessus laisse un rebord où se pose l’anneau.' },
-  { id: 'anneau', label: 'Anneau', group: 'Table', info: 'Se retire pour changer de fraise : trois vis. Refais-en avec un trou plus petit, juste plus grand que ta fraise : le bois est mieux tenu.' },
+  { id: 'anneau', label: 'Anneau', group: 'Table', info: 'Tient en force dans son logement, sans vis. Se retire pour changer de fraise, d’un doigt par le trou. Refais-en avec un trou plus petit, juste plus grand que ta fraise : le bois est mieux tenu.' },
   { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en deux couches de 10 mm, en morceaux aux joints décalés. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Table', info: 'Quatre pieds M8 en acier et caoutchouc, dans les coins. Ils rattrapent un établi qui n’est pas plat : la table ne boite plus. L’air et les copeaux passent dessous. L’écrou du dessous règle, celui du dessus bloque.' },
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
@@ -442,9 +442,9 @@ export const createMachine = (take: TakeModule) => {
     }
   }
 
-  /** Anneau et ses vis : retirés quand la pince sort de la table. */
+  /** Anneau : retiré quand la pince sort de la table. */
   const ring = new Set<THREE.Object3D>()
-  for (const o of group.children) if (o.userData.plate?.part === 'anneau' || o.userData.bolt?.use === 'Anneau') o.traverse((c) => ring.add(c))
+  for (const o of group.children) if (o.userData.plate?.part === 'anneau') o.traverse((c) => ring.add(c))
   let off = { parts: new Set<string>(), units: new Set<string>() }
   let open = false
   /** Bois qui cache la pince quand elle est en place. */
