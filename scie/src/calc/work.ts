@@ -1,7 +1,7 @@
 import { nb } from '#lib/ui'
 import { SAW, type Layout, type P3 } from './layout.ts'
 import type { Verdict } from './levels.ts'
-import { PRESS, SLED } from './sled.ts'
+import { boltOn, PRESS, SLED } from './sled.ts'
 
 /** Un bois à couper dans la page « Simulation » : `long` de l'avant à l'arrière, `wide` de gauche à droite. Vitesses et masses estimées. */
 export interface Job {
@@ -41,8 +41,8 @@ const [NEAR, PAST] = [130, -170]
 export const sledStart = (j: Job): number => Math.ceil(j.long + edge(bladeUp(j), 0) + 10)
 /** Le temps de descendre les cales de serrage du traîneau, avant d'avancer (s). */
 const squeeze = (j: Job): number => (j.kind === 'traineau' ? 2 : 0)
-/** Dessous des cales de serrage (y) : du plus haut jusqu'au bois. */
-export const pressAt = (j: Job, time: number): number => PRESS.rest + (SLED.base + j.thick - PRESS.rest) * Math.min(1, time / squeeze(j))
+/** Cales de serrage : hauteur de leur boulon (y), du plus haut jusqu'à ce qu'elles touchent le bois, et retournées ou non. */
+export const pressAt = (j: Job, time: number): { bolt: number; flipped: boolean } => ({ bolt: PRESS.rest + (boltOn(j.thick) - PRESS.rest) * Math.min(1, time / squeeze(j)), flipped: j.thick > PRESS.flip })
 export const duration = (j: Job): number => squeeze(j) + (j.kind === 'guide' ? NEAR + j.long - PAST : sledStart(j)) / j.feed
 export interface Pose {
   /** Bout du bois vers la sortie (z). */
@@ -83,7 +83,7 @@ export const advice = (l: Layout, j: Job, cut: number, stands: boolean): Verdict
     return [
       ...lines,
       { ok: true, text: 'Le guide parallèle est enlevé. La butée de fin arrête le traîneau avant que la lame sorte de sa boîte, derrière elle.' },
-      { ok: true, text: 'Une petite cale de chaque côté de la lame : descends-la sur le bois et serre sa molette à la main, scie arrêtée.' },
+      { ok: true, text: `Une petite cale de chaque côté de la lame, bout ${j.thick > PRESS.flip ? 'court' : 'long'} en bas : descends-la sur le bois et serre sa molette à la main, scie arrêtée.` },
       { ok: false, text: 'Le protecteur ne passe pas avec le traîneau : la lame est découverte au-dessus du bois. Garde les mains à plus de 15 cm, hors de la ligne de coupe, et le bois contre la butée. Arrête la scie avant de reprendre les morceaux.' },
     ]
   lines[0].text = lines[0].text.replace('Couteau diviseur en place.', 'Couteau diviseur et protecteur en place.')

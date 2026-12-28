@@ -24,9 +24,12 @@ export const SLED = {
 /**
  * Cales de serrage, une de chaque côté de la lame, contre la butée : elles se posent sur la pièce, une molette derrière la butée les bloque.
  * Leur boulon coulisse dans une fente ouverte en haut : elles s'enlèvent en les levant.
- * `x` : distance du boulon à la lame ; `bolt` : sa hauteur dans la cale ; `slot` : largeur de la fente ; `rest` : dessous de la cale, tout en haut (y).
+ * Le boulon est décentré : bout long en bas pour le bois mince, sans fendre la butée trop bas ; cale retournée pour le bois épais.
+ * `x` : distance du boulon à la lame ; `bolt` : du boulon au bout long ; `slot` : largeur de la fente, `low` : son bas (y) ; `rest` : boulon tout en haut (y) ; `flip` : épaisseur de bois à partir de laquelle on la retourne.
  */
-export const PRESS = { x: 225, wide: 40, tall: 30, layers: 3, bolt: 15, slot: 8.5, rest: 90 }
+export const PRESS = { x: 225, wide: 40, tall: 60, layers: 3, bolt: 45, slot: 8.5, low: 50, rest: 104, flip: 40 }
+/** Hauteur du boulon (y), cale posée sur un bois de cette épaisseur. */
+export const boltOn = (thick: number, flipped = thick > PRESS.flip): number => SLED.base + thick + (flipped ? PRESS.tall - PRESS.bolt : PRESS.bolt)
 export const PRESS_LABEL = 'Cale de serrage, avec son boulon et sa molette'
 /** Rail de gauche : son milieu en x, son bout avant. Quatre millimètres le séparent du plateau de la scie. */
 export const LEFT = { x: -335, front: 340 }
@@ -108,7 +111,7 @@ export const sledParts = (l: Layout): FencePart[] => {
   // ---- butée : deux couches collées, des goussets la tiennent debout ----
   const H = B + SLED.tall
   // fentes des cales de serrage, ouvertes en haut
-  const slot = (s: number) => tab(s * PRESS.x - PRESS.slot / 2, s * PRESS.x + PRESS.slot / 2, 10 - SLED.tall)
+  const slot = (s: number) => tab(s * PRESS.x - PRESS.slot / 2, s * PRESS.x + PRESS.slot / 2, PRESS.low - SLED.base - SLED.tall)
   const wall = outline(SLED.left, SLED.right, B, H, { high: [slot(-1), [[-SLED.hump - 40, 0], [-SLED.hump, SLED.more], [SLED.hump, SLED.more], [SLED.hump + 40, 0]], slot(1)] })
   for (const k of [0, B]) plate('traineau', 'butee', 'Butée, deux couches de 10 mm, d’équerre avec la lame', 2, [z(k), z(k + B)], wall, [], on)
   for (const k of [0, B]) plate('traineau', 'traverse', 'Planche du bout, deux couches de 10 mm : elle relie les deux moitiés du fond', 2, [z(SLED.far + k), z(SLED.far + k + B)], rect(SLED.left, SLED.right, B, H), [], on)
@@ -116,11 +119,11 @@ export const sledParts = (l: Layout): FencePart[] => {
     plate('traineau', `gousset-${x}`, 'Gousset', 0, [x, x + B], [[z(SLED.fence), B], [z(tip), B], [z(SLED.fence + 15), H - 10], [z(SLED.fence), H - 10]], [], on)
   // ---- cales de serrage, tout en haut : trois couches collées, la tête du boulon noyée dans celle de devant ----
   for (const s of [-1, 1]) {
-    const [x, y] = [s * PRESS.x, PRESS.rest + PRESS.bolt]
+    const [x, y] = [s * PRESS.x, PRESS.rest]
     const down: Extra = { on: 'presseur', moving: true }
     const turned = (material: FencePart['material'], r: number, a: number, b: number, extra: Extra = {}) => add('traineau', `presse-${s}`, PRESS_LABEL, material, [x - r, y - r, z(a)], [x + r, y + r, z(b)], { round: 2, ...down, ...extra })
     for (let i = 1; i <= PRESS.layers; i++)
-      plate('traineau', `presse-${s}`, PRESS_LABEL, 2, [z(-i * B), z(B - i * B)], rect(x - PRESS.wide / 2, x + PRESS.wide / 2, PRESS.rest, PRESS.rest + PRESS.tall), [circle(x, y, i === PRESS.layers ? 10.5 : 4.2)], down)
+      plate('traineau', `presse-${s}`, PRESS_LABEL, 2, [z(-i * B), z(B - i * B)], rect(x - PRESS.wide / 2, x + PRESS.wide / 2, y - PRESS.bolt, y - PRESS.bolt + PRESS.tall), [circle(x, y, i === PRESS.layers ? 10.5 : 4.2)], down)
     const seat = B - PRESS.layers * B
     turned('steel', 10, seat - 5, seat)
     turned('steel', 4, seat, seat + 60)

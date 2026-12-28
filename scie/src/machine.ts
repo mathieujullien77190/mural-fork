@@ -638,9 +638,11 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       const notch = (Math.round((cut - START_CUT) / 2) * Math.PI) / 8
       for (const p of pulleys) p.o.rotation.y = p.rest + p.turn * notch
     },
-    /** Pousse le traîneau : place de la face de sa butée (z), et dessous de ses cales de serrage (y). */
-    push: (at: number, foot = PRESS.rest) => {
-      press.position.y = foot - PRESS.rest
+    /** Pousse le traîneau : place de la face de sa butée (z), et ses cales de serrage : hauteur du boulon (y), retournées ou non. */
+    push: (at: number, { bolt, flipped } = { bolt: PRESS.rest, flipped: false }) => {
+      // un demi-tour de tout le groupe : chaque cale prend la place de l'autre, tête en bas
+      press.rotation.z = flipped ? Math.PI : 0
+      press.position.y = flipped ? bolt + PRESS.rest : bolt - PRESS.rest
       sled.position.z = at - SLED.rest
     },
     /** Hauteur de la lame au-dessus du plateau. */

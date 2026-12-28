@@ -10,7 +10,7 @@ const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, saw
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
 const { advice, bladeUp, bottomOf, duration, JOBS, MOST, mostCut, poseAt, pressAt, sledStart } = await import('../src/calc/work.ts')
-const { JOINER, SAWN, LEFT_SCREW, PRESS, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
+const { boltOn, JOINER, SAWN, LEFT_SCREW, PRESS, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
 const { AREA, PROFILE, SECTION } = await import('../src/calc/rail.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, LIFTED, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
@@ -416,23 +416,25 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
   // cales de serrage : tout en haut, le bois le plus haut passe ; tout en bas, rien ne bute ; elles se posent sur le bois, loin de la lame
   const own = sledParts(l).filter((p) => p.moving)
   const [down, stay] = [own.filter((p) => p.on === 'presseur'), own.filter((p) => p.on !== 'presseur')]
-  if (PRESS.rest < MOST + SLED.base) wrong.push('cales de serrage trop basses')
-  for (const foot of [SLED.base, 40, 68, PRESS.rest])
+  if (PRESS.rest < boltOn(MOST)) wrong.push('cales de serrage trop basses')
+  for (const [bolt, flipped] of [[boltOn(0), false], [boltOn(PRESS.flip), false], [PRESS.rest, false], [boltOn(PRESS.flip, true), true], [boltOn(58), true], [boltOn(MOST), true]])
     for (const p of down) {
-      const go = { ...p, from: [p.from[0], p.from[1] + foot - PRESS.rest, p.from[2]], to: [p.to[0], p.to[1] + foot - PRESS.rest, p.to[2]] }
+      if (bolt < PRESS.low + 4 || bolt > PRESS.rest) wrong.push(`boulon hors de la fente, à ${bolt}`)
+      const y = flipped ? [2 * PRESS.rest - p.to[1], 2 * PRESS.rest - p.from[1]] : [p.from[1], p.to[1]]
+      const go = { ...p, from: [p.from[0], y[0] + bolt - PRESS.rest, p.from[2]], to: [p.to[0], y[1] + bolt - PRESS.rest, p.to[2]] }
       // le boulon coulisse dans la fente de la butée : voulu
-      for (const q of stay) if (overlap(go, q) && !(near(p.to[0] - p.from[0], 8) && q.key === 'butee')) wrong.push(`${p.label}, à ${foot}, dans ${q.label || q.key}`)
+      for (const q of stay) if (overlap(go, q) && !(near(p.to[0] - p.from[0], 8) && q.key === 'butee')) wrong.push(`${p.label}, boulon à ${bolt}, dans ${q.label || q.key}`)
     }
   // la fente laisse passer le boulon, du fond nu jusqu'en haut, et reste ouverte
   for (const w of stay.filter((q) => q.key === 'butee')) for (const s of [-1, 1]) {
     const slot = w.plate.outline.filter(([x]) => near(Math.abs(x - s * PRESS.x), PRESS.slot / 2, 0.01)).map((p) => p[1])
-    if (slot.length !== 4 || Math.min(...slot) > SLED.base + PRESS.bolt - 4 || Math.max(...slot) !== SLED.base + SLED.tall) wrong.push('fente de la butée')
+    if (slot.length !== 4 || Math.min(...slot) !== PRESS.low || Math.max(...slot) !== SLED.base + SLED.tall) wrong.push('fente de la butée')
   }
-  const pads = down.filter((p) => p.plate && p.from[1] === PRESS.rest)
+  const pads = down.filter((p) => p.plate)
   if (pads.length !== 2 * PRESS.layers || pads.some((p) => Math.min(Math.abs(p.from[0]), Math.abs(p.to[0])) < 150)) wrong.push('cales de serrage trop près de la lame')
   for (const j of JOBS.filter((q) => q.kind === 'traineau')) {
     const pose = poseAt(j, j.cut, 0)
-    if (!near(pressAt(j, duration(j)), SLED.base + j.thick) || !near(pressAt(j, 0), PRESS.rest)) wrong.push(`${j.id} : cale à côté du bois`)
+    if (!near(pressAt(j, duration(j)).bolt, boltOn(j.thick)) || !near(pressAt(j, 0).bolt, PRESS.rest)) wrong.push(`${j.id} : cale à côté du bois`)
     const face = pose.lead + j.long - SLED.rest
     for (const p of pads) if (!pose.pieces.some((w) => w.from[0] <= p.from[0] && w.to[0] >= p.to[0] && w.from[2] <= p.from[2] + face && w.to[2] >= p.to[2] + face)) wrong.push(`${j.id} : une cale dans le vide`)
   }
