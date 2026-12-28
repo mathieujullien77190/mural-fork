@@ -36,8 +36,14 @@ export const limitSwitch = (): THREE.Group => {
   s.absarc(-10, 0, 3.5, Math.PI / 2, 1.5 * Math.PI, false).lineTo(-6.5, -3.5).lineTo(-6.5, -14.5).lineTo(6.5, -14.5).lineTo(6.5, -3.5).absarc(10, 0, 3.5, -Math.PI / 2, Math.PI / 2, false)
   s.holes = [-1, 1].map((k) => new THREE.Path().absarc(k * CONTACT.holes, 0, 1.5, 0, 2 * Math.PI, true))
   g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 1.6, bevelEnabled: false, curveSegments: 16 }), material('plastique-noir')))
-  const blade = box(13, 4, 0.4, 'acier', 0, 0, CONTACT.high - 2.4)
+  // lame percée d'une fente, bout roulé ; corps noir sur une base blanche ; prise noire
+  const blade = new THREE.Group()
+  blade.add(box(8, 1.2, 0.4, 'acier', -1.5, 1.4, 0), box(8, 1.2, 0.4, 'acier', -1.5, -1.4, 0), box(3, 4, 0.4, 'acier', 4, 0, 0))
+  const curl = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 4, 16, 1, true, -Math.PI / 2, Math.PI), material('acier'))
+  curl.position.set(5.2, 0, 0)
+  blade.add(curl)
   blade.rotation.y = -0.2
-  g.add(box(12.8, 5.8, 6.5, 'plastique-noir', 0, 0, 4.85), box(1.4, 2.6, 1.2, 'plastique-rouge', -2, 0, 8.7), blade, box(9.8, 6, 5.8, 'plastique-blanc', 0, -11.5, 4.5))
+  blade.position.set(0, 0, CONTACT.high - 2.4)
+  g.add(box(12.8, 5.8, 2.6, 'plastique-blanc', 0, 0, 2.9), box(12.8, 5.8, 3.9, 'plastique-noir', 0, 0, 6.15), box(1.4, 1.5, 1.2, 'plastique-rouge', -2, 0, 8.7), blade, box(9.8, 6, 5.8, 'plastique-noir', 0, -11.5, 4.5))
   return g
 }

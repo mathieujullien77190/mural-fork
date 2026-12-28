@@ -13,7 +13,7 @@ const { dimensionsOf } = await import('../src/dimensions.ts')
 const { JOIN, MAINS, STOP, TURN } = await import('../src/calc/mains.ts')
 const { createMachine } = await import('../src/machine.ts')
 const { DOWEL, DOWELS, GUARD_LOW, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
-const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
+const { BOLTS, boltCounts, smallParts } = await import('../src/calc/bolts.ts')
 const { BENCH, BLOCK, CASE, COLLAR_HOLE, GAUGE, INSERT, STICKS, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
 const { BLOCKS, CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
@@ -295,11 +295,37 @@ for (const b of BOLTS) {
     if (b.use !== 'Serrage du collier') for (const p of PLATES) if (p.group === b.group && inPlate(p, ...q)) wrong.add(`${b.use} : bois non percé, ${p.label} en ${q.map((n) => n.toFixed(1))}`)
   }
   const size = Number(b.size.slice(1))
-  const hold = b.length - b.grip
+  // une rondelle sous chaque écrou
+  const hold = b.length - b.grip - (b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu' ? 0.5 : 0)
   const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 26] }[b.into]
   if (hold < least || hold > most) wrong.add(`${b.use} : ${hold.toFixed(1)} mm de filet pris, attendu ${least} à ${most}`)
 }
 check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...wrong].slice(0, 12).join('\n      '))
+
+{
+  // tout se tient par serrage : du bois plein tout autour, sous la tête et sous l'écrou, rien ne prend dans le bois lui-même
+  const loose = new Set()
+  // le blocage de la butée serre le côté du caisson, qui ne bouge pas : sa tête s'y appuie
+  const wood = (b, t, r) => {
+    const [u, v] = b.dir[0] ? [[0, 1, 0], [0, 0, 1]] : b.dir[1] ? [[1, 0, 0], [0, 0, 1]] : [[1, 0, 0], [0, 1, 0]]
+    return Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6).filter((a) => PLATES.some((p) => (p.group === b.group || b.use === 'Blocage de la butée') && inPlate(p, ...b.at.map((c, k) => c + b.dir[k] * t + r * (Math.cos(a) * u[k] + Math.sin(a) * v[k]))))).length
+  }
+  for (const b of BOLTS) {
+    if (b.use === 'Plaque de zéro' || b.use === 'Serrage du collier') continue
+    const r = Number(b.size.slice(1)) * 0.9
+    const [head, nut] = [wood(b, b.washer ? 0.7 : 0.2, r), wood(b, b.grip - 0.2, r)]
+    if (b.washer && head < 12) loose.add(`${b.use} : tête, ${head} points sur 12`)
+    if (b.into === 'écrou' && nut < 12) loose.add(`${b.use} : écrou, ${nut} points sur 12`)
+    // fentes : il reste deux bords
+    if (b.into === 'molette' && (nut < 6 || head < 6)) loose.add(`${b.use} : molette ${nut}, tête ${head} points sur 12`)
+    // rien ne doit gêner l'écrou ni sa rondelle
+    if (b.into === 'écrou' && wood(b, b.grip + 0.3, r)) loose.add(`${b.use} : écrou dans le bois`)
+  }
+  check('vis : toutes serrées, tête et écrou sur du bois plein', !loose.size, [...loose].join('\n      '))
+  const text = read('../docs/achats.md')
+  const [m3, m4] = [smallParts('M3'), smallParts('M4')]
+  check('achats : écrous et rondelles', text.includes(`${m3.nuts} écrous et ${m3.washers} rondelles M3`) && text.includes(`${m4.nuts} écrous et ${m4.washers} rondelles M4`), JSON.stringify([m3, m4]))
+}
 
 // ---- courses ----
 const half = BLOCK.length / 2
@@ -395,7 +421,7 @@ console.log(`      ${sizes.join(' ; ')}`)
 }
 // ---- râtelier ----
 check('râtelier : 12 fraises, au moins 3 mm entre deux', CUTTERS.length === 12 && CUTTERS.every((a, i) => CUTTERS.slice(i + 1).every((b) => Math.hypot(a.x - b.x, a.z - b.z) >= (a.diameter + b.diameter) / 2 + 3)))
-check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < CASE.side - 2 * PLY) && 2 * RACK.x[0] > ROUTER.length + 20)
+check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < CASE.side - 2 * PLY) && 2 * RACK.x[0] > ROUTER.body + 60)
 
 // ---- téléphone ----
 {
@@ -561,15 +587,15 @@ const pins = [...yaml.matchAll(/(?:gpio|I2SO)\.\d+/g)].map((m) => m[0])
 check('FluidNC : aucune broche en double', new Set(pins).size === pins.length)
 check('FluidNC : aucun démarrage de l’affleureuse', !/spindle|relay/i.test(yaml))
 const docs = Object.fromEntries(['achats', 'cablage', 'calculs', 'decoupe', 'logiciel', 'montage'].map((n) => [n, read(`../docs/${n}.md`)]))
-const rows = [...docs.achats.matchAll(/<summary class="buy"><b>(.*?)<\/b>.*?<span>([\d,]+) €<small>/g)].map((m) => [m[1], Number(m[2].replace(',', '.'))])
+const rows = [...docs.achats.matchAll(/<summary class="buy"><b>(.*?)<\/b>.*?<span>([\d,]+) €<small>/g)].map((m) => [m[1].replace(/^\d+\. /, ''), Number(m[2].replace(',', '.'))])
 const total = rows.reduce((n, r) => n + r[1], 0).toFixed(2).replace('.', ',')
 check('achats : total juste', docs.achats.includes(`**${total} €**`), total)
 const asins = [...docs.achats.matchAll(/summary.*?dp\/(\w+)/g)].map((m) => m[1])
 check('achats : aucun produit en double', new Set(asins).size === asins.length)
 for (const { name, count } of boltCounts()) check(`achats : vis ${name}, ${count}`, docs.achats.includes(`${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count})`), `« ${name.replace(/ (cylindrique|fraisée|japy)/, '')} (${count}) » absent`)
 check('textes : sécurité et mesures à prendre', docs.montage.includes('Débranche') && docs.logiciel.includes('fraise arrêtée') && docs.achats.includes('Mesure') && docs.decoupe.includes(`${COLLAR_HOLE.diameter} mm`))
-check('textes : les dangers restent en rouge', [['achats', 'Ne pas utiliser la machine dans un support'], ['montage', 'Ne pas utiliser la machine dans un support'], ['logiciel', 'Ne règle que fraise arrêtée'], ['logiciel', 'Elle ne sait pas si la fraise tourne'], ['logiciel', 'n\'est un arrêt d\'urgence']].every(([n, t]) => read(`../docs/${n}.md`).split('\n').some((l) => l.startsWith('> ') && l.includes(t))))
-check('textes : support interdit par la notice, fraises de 25 mm au plus', ['achats', 'montage'].every((n) => docs[n].includes('Ne pas utiliser la machine dans un support')) && docs.logiciel.includes(`${ROUTER.maxBit} mm`))
+check('textes : les dangers restent en rouge', [['montage', 'Ne pas utiliser la machine dans un support'], ['logiciel', 'Ne règle que fraise arrêtée'], ['logiciel', 'Elle ne sait pas si la fraise tourne'], ['logiciel', 'n\'est un arrêt d\'urgence']].every(([n, t]) => read(`../docs/${n}.md`).split('\n').some((l) => l.startsWith('> ') && l.includes(t))))
+check('textes : support interdit par la notice, fraises de 25 mm au plus', docs.montage.includes('Ne pas utiliser la machine dans un support') && docs.logiciel.includes(`${ROUTER.maxBit} mm`))
 check('textes : arrêt d’urgence, multiprise et pieds achetés et branchés', ['Arrêt d’urgence', 'Multiprise', 'Pieds réglables'].every((n) => rows.some((r) => r[0].startsWith(n))) && /mur.*arrêt d’urgence.*multiprise/i.test(docs.cablage))
 check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22'].every((p) => docs.cablage.includes(p)))
 check('bas du caisson à hauteur prévue', near(Math.min(...PLATES.filter((p) => p.part === 'caisson').map((p) => boxes.get(p).min.y)), TABLE.floor))

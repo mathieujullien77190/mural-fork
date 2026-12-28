@@ -1,4 +1,4 @@
-import { BLOCK, BOARD_AT, FENCE, LIFT, NUT8, PLY, RAIL, SWITCH, TABLE } from './layout.ts'
+import { BEARING, BLOCK, BOARD_AT, FENCE, LIFT, NUT8, PLY, RAIL, SWITCH, TABLE } from './layout.ts'
 import { CLAMP, FENCE_HOLES, FENCE_SWITCH, GUARD, LIFT_HOLES, INNER, LIFT_SWITCH, LOCK, NUT_FACE, PRESSER, STOP_AT, ZERO, type Moving } from './plates.ts'
 
 export type Vec = [number, number, number]
@@ -11,6 +11,7 @@ export interface Bolt {
   /** Sous la tête (au ras, si elle est fraisée), et vers où va la pointe. */
   at: Vec
   dir: Vec
+  /** Rondelle sous la tête. Sous chaque écrou, il y en a toujours une, en plus de `grip`. */
   washer?: true
   into: 'écrou' | 'écrou freiné' | 'patin' | 'moteur' | 'écrou anti-jeu' | 'molette'
   /** De sous la tête à l'entrée du filet qui la reçoit. */
@@ -31,11 +32,11 @@ export const BOLTS: Bolt[] = [
   ...four(15.5).map(([a, b]): Bolt => ({ use: 'Moteurs', size: 'M3', length: 14, head: 'cylindrique', group: 'fixe', at: [a, LIFT.motor + PLY + 0.5, LIFT.z + b], dir: [0, -1, 0], washer: true, into: 'moteur', grip: PLY + 0.5 })),
   ...R.flatMap((k) => four(15.5).map(([a, b]): Bolt => ({ use: 'Moteurs', size: 'M3', length: 14, head: 'cylindrique', group: 'fixe', at: [k * FENCE.x + a, FENCE.y + b, FENCE.motor + PLY + 0.5], dir: [0, 0, -1], washer: true, into: 'moteur', grip: PLY + 0.5 }))),
   // écrous anti-jeu : leur bride est taraudée
-  ...R.map((k): Bolt => ({ use: 'Écrous anti-jeu', size: 'M3', length: 14, head: 'cylindrique', group: 'chariot', at: [k * NUT8.holes, NUT_FACE.lift - PLY, LIFT.z], dir: [0, 1, 0], into: 'écrou anti-jeu', grip: PLY })),
-  ...R.flatMap((k) => R.map((s): Bolt => ({ use: 'Écrous anti-jeu', size: 'M3', length: 14, head: 'cylindrique', group: 'butee', at: [k * FENCE.x, FENCE.y + s * NUT8.holes, NUT_FACE.fence - PLY], dir: [0, 0, 1], into: 'écrou anti-jeu', grip: PLY }))),
+  ...R.map((k): Bolt => ({ use: 'Écrous anti-jeu', size: 'M3', length: 14, head: 'cylindrique', group: 'chariot', at: [k * NUT8.holes, NUT_FACE.lift - PLY - 0.5, LIFT.z], dir: [0, 1, 0], washer: true, into: 'écrou anti-jeu', grip: PLY + 0.5 })),
+  ...R.flatMap((k) => R.map((s): Bolt => ({ use: 'Écrous anti-jeu', size: 'M3', length: 14, head: 'cylindrique', group: 'butee', at: [k * FENCE.x, FENCE.y + s * NUT8.holes, NUT_FACE.fence - PLY - 0.5], dir: [0, 0, 1], washer: true, into: 'écrou anti-jeu', grip: PLY + 0.5 }))),
   // paliers
-  ...R.map((k): Bolt => ({ use: 'Paliers', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [k * 18, LIFT.bearing + 5, LIFT.z], dir: [0, -1, 0], into: 'écrou', grip: PLY + 5 })),
-  ...R.flatMap((k) => R.map((s): Bolt => ({ use: 'Paliers', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [k * FENCE.x, FENCE.y + s * 18, FENCE.bearing + 5], dir: [0, 0, -1], into: 'écrou', grip: PLY + 5 }))),
+  ...R.map((k): Bolt => ({ use: 'Paliers', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [k * 18, LIFT.bearing + BEARING.base, LIFT.z], dir: [0, -1, 0], into: 'écrou', grip: PLY + BEARING.base })),
+  ...R.flatMap((k) => R.map((s): Bolt => ({ use: 'Paliers', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [k * FENCE.x, FENCE.y + s * 18, FENCE.bearing + BEARING.base], dir: [0, 0, -1], into: 'écrou', grip: PLY + BEARING.base }))),
   // contacts
   ...R.map((k): Bolt => ({ use: 'Contacts', size: 'M3', length: 20, head: 'cylindrique', group: 'fixe', at: [LIFT_SWITCH[0], LIFT.home + LIFT.foot - SWITCH.high + 1.6, LIFT_SWITCH[1] + k * SWITCH.holes], dir: [0, -1, 0], into: 'écrou', grip: PLY + 1.6 })),
   ...R.flatMap((k) => R.map((s): Bolt => ({ use: 'Contacts', size: 'M3', length: 20, head: 'cylindrique', group: 'fixe', at: [k * FENCE_SWITCH[0], FENCE_SWITCH[1] + s * SWITCH.holes, FENCE.bearing + 1.6], dir: [0, 0, -1], into: 'écrou', grip: PLY + 1.6 }))),
@@ -49,6 +50,12 @@ export const BOLTS: Bolt[] = [
   ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 60, head: 'japy', group: 'butee', at: [k * INNER, LOCK[1], LOCK[0]], dir: [k, 0, 0], into: 'molette', grip: 301 + PLY - INNER })),
   ...R.flatMap((k) => [GUARD, PRESSER].map(([x, y]): Bolt => ({ use: x === GUARD[0] ? 'Protecteur' : 'Cales de côté', size: 'M5', length: 40, head: 'japy', group: 'butee', at: [k * x, y, -2 * PLY], dir: [0, 0, 1], into: 'molette', grip: 3 * PLY }))),
 ]
+/** Rondelles et écrous par taille : une rondelle sous chaque écrou, et sous les têtes qui appuient sur le bois. */
+export const smallParts = (size: Bolt['size']): { washers: number; nuts: number } => {
+  const list = BOLTS.filter((b) => b.size === size)
+  const nuts = list.filter((b) => b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu').length
+  return { nuts, washers: nuts + list.filter((b) => b.washer).length }
+}
 /** Compte par taille et longueur, dans l'ordre. */
 export const boltCounts = (): { name: string; count: number; uses: string[] }[] => {
   const all = new Map<string, { count: number; uses: Set<string> }>()

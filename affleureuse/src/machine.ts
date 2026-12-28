@@ -3,7 +3,7 @@ import type { TakeModule } from '#lib/cad'
 import { boardPrint, driver, fuse, hexagon, inkEdges, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
-import { BEARING, BENCH, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
+import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
 import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
@@ -36,7 +36,7 @@ export const PARTS: Part[] = [
   { id: 'moteur-hauteur', label: 'Moteur', group: 'Hauteur de la fraise', info: 'NEMA 17 du lot de 5 déjà commandé pour la V1.' },
   { id: 'chariot', label: 'Chariot', group: 'Hauteur de la fraise', info: 'Monte et descend de 95 mm. Tout en haut, la pince dépasse de la table pour changer de fraise.' },
   { id: 'collier', label: 'Collier', group: 'Hauteur de la fraise', info: 'Quatre couches de 10 mm, enfilées sur les deux équerres qui les traversent : ce sont elles qui les alignent. Serrées par un boulon M6. Trou de 66 mm pour un corps de 65,3, d’après ton tour de 20,5 cm : la fente de 5 mm rattrape l’écart au serrage. Essaie une couche avant de couper les autres.' },
-  { id: 'affleureuse', label: 'Affleureuse', group: 'Hauteur de la fraise', info: 'Metabo FM 500-6, sans sa semelle, la pince en haut, son interrupteur rouge devant. Dessinée d’après tes photos, cotes estimées. Sa notice interdit de s’en servir dans un support : lis la page Montage avant de décider.' },
+  { id: 'affleureuse', label: 'Affleureuse', group: 'Hauteur de la fraise', info: 'Metabo FM 500-6, sans sa semelle, la pince en haut, son interrupteur rouge devant. Dessinée d’après tes photos : corps et hauteur de serrage mesurés par toi, le reste calculé sur la photo avec la règle, à quelques millimètres près. Sa notice interdit de s’en servir dans un support : lis la page Montage avant de décider.' },
   { id: 'fraise', label: 'Fraise', group: 'Hauteur de la fraise', info: 'Queue de 6 mm. Son diamètre suit celui que tu tapes.' },
   { id: 'butee', label: 'Butée', group: 'Butée', info: 'Face et semelle à l’équerre, quatre renforts. Elle glisse à 1 mm au-dessus de la table.' },
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
@@ -93,6 +93,9 @@ export const createMachine = (take: TakeModule) => {
     white: material('plastique-blanc'),
     red: material('plastique-rouge'),
     birch: new THREE.MeshStandardMaterial({ color: 0xe6cfa3, roughness: 0.8 }),
+    /** Acier clair des patins ; leur creux, sablé, est plus sombre. */
+    ground: new THREE.MeshStandardMaterial({ color: 0xc9c4ba, roughness: 0.42, metalness: 0.35 }),
+    blasted: new THREE.MeshStandardMaterial({ color: 0x9b958a, roughness: 0.85, metalness: 0.2 }),
   }
   const group = new THREE.Group()
   const lift = new THREE.Group()
@@ -186,7 +189,7 @@ export const createMachine = (take: TakeModule) => {
     put(fence, 'telephone', 'Crosscall Core-M6', phone, 0, PHONE_AT.y, PHONE_AT.z)
   }
 
-  // ---- rails : trous lamés, patin avec ses deux bouts noirs ----
+  // ---- rails : trous lamés ; patin d'après la photo de l'annonce : deux bandes hautes, un creux entre elles, quatre trous, deux bouts noirs et leurs vis ----
   const rail = (length: number, holes: number[]) => {
     const g = new THREE.Group() // le long de y, du bois (z = 0) vers z
     const shape = new THREE.Shape([[-6, 0], [6, 0], [6, 2.6], [5, 3.6], [5, 5], [6, 6], [6, 7.6], [5.6, 8], [-5.6, 8], [-6, 7.6], [-6, 6], [-5, 5], [-5, 3.6], [-6, 2.6]].map(([x, z]) => new THREE.Vector2(x, -z)))
@@ -196,11 +199,18 @@ export const createMachine = (take: TakeModule) => {
   }
   const block = () => {
     const g = new THREE.Group()
-    const shape = new THREE.Shape([[-13.5, 3], [-6.6, 3], [-6.6, 8.6], [6.6, 8.6], [6.6, 3], [13.5, 3], [13.5, 13], [-13.5, 13]].map(([x, z]) => new THREE.Vector2(x, -z)))
-    const slice = (length: number, y: number, m: THREE.Material) => at(g, new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false }).rotateX(-Math.PI / 2), m), 0, y, 0)
-    slice(33.4, -16.7, M.brushed)
-    slice(6, -22.7, M.black)
-    slice(6, 16.7, M.black)
+    const profile = (pts: number[][]) => new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))
+    const slice = (s: THREE.Shape, length: number, y: number, m: THREE.Material) => at(g, new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: length, bevelEnabled: false }).rotateX(-Math.PI / 2), m), 0, y, 0)
+    const [w, h, steel] = [BLOCK.width / 2, BLOCK.height, 33.4]
+    slice(profile([[-w, 3.4], [-6.6, 3.4], [-6.6, 8.6], [6.6, 8.6], [6.6, 3.4], [w, 3.4], [w, h - 0.4], [w - 0.4, h], [6.8, h], [6.2, h - 1], [-6.2, h - 1], [-6.8, h], [0.4 - w, h], [-w, h - 0.4]]), steel, -steel / 2, M.ground)
+    at(g, box(12.4, steel - 0.1, 0.1, M.blasted), 0, 0, h - 0.98)
+    for (const x of [-1, 1]) for (const y of [-1, 1]) at(g, cyl(2, 1.6, 0.1, M.mark, 24), x * BLOCK.holes, y * BLOCK.holes, h)
+    const cap = profile([[0.5 - w, 3], [-6.4, 3], [-6.4, 8.4], [6.4, 8.4], [6.4, 3], [w - 0.5, 3], [w - 0.3, 4.5], [w - 0.3, h - 2], [w - 1.8, h - 0.5], [1.8 - w, h - 0.5], [0.3 - w, h - 2], [0.3 - w, 4.5]])
+    const end = (BLOCK.length - steel) / 2
+    for (const k of [-1, 1]) {
+      slice(cap, end - 0.5, k > 0 ? steel / 2 : 0.5 - BLOCK.length / 2, M.black)
+      for (const x of [-1, 1]) at(g, cyl(1, 1.5, 0.5, M.brushed, 20), x * 9.8, k * (BLOCK.length / 2 - 0.25), 8)
+    }
     return g
   }
   const mid = LIFT.rail.top - LIFT.rail.length / 2
@@ -233,18 +243,24 @@ export const createMachine = (take: TakeModule) => {
     const s = new THREE.Shape()
     const [w, l] = [BEARING.width / 2, BEARING.length / 2]
     s.absarc(l - 6, 0, 6, -Math.PI / 2 + 0.6, Math.PI / 2 - 0.6, false).absarc(0, 0, w, Math.PI / 2 - 0.65, Math.PI / 2 + 0.65, false).absarc(6 - l, 0, 6, Math.PI / 2 + 0.6, 1.5 * Math.PI - 0.6, false).absarc(0, 0, w, 1.5 * Math.PI - 0.65, 1.5 * Math.PI + 0.65, false)
-    s.holes = [-1, 1].map((k) => new THREE.Path().absarc(k * BEARING.holes, 0, 2.4, 0, 2 * Math.PI, true))
+    s.holes = [-1, 1].map((k) => new THREE.Path().absarc(k * BEARING.holes, 0, 2.5, 0, 2 * Math.PI, true))
     s.holes.push(new THREE.Path().absarc(0, 0, 8, 0, 2 * Math.PI, true))
-    g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 5, bevelEnabled: false, curveSegments: 24 }).rotateX(-Math.PI / 2), M.brushed))
-    const ring = new THREE.LatheGeometry([[4, 0.4], [11, 0.4], [11, 9], [9, 9], [6.5, 9.2], [6.5, BEARING.depth], [4, BEARING.depth], [4, 0.4]].map(([r, y]) => new THREE.Vector2(r, y)), 36)
-    g.add(new THREE.Mesh(ring, M.steel))
-    at(g, cyl(0, 1.5, 0.6, M.black), 6.4, 11, 0)
+    g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: BEARING.base, bevelEnabled: false, curveSegments: 24 }).rotateX(-Math.PI / 2), M.brushed))
+    // rond du palier, joint noir, bague de 12 mm qui dépasse, avec sa petite vis
+    const lathe = (pts: number[][], m: THREE.Material) => g.add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 40), m))
+    const boss = 2 * BEARING.base
+    lathe([[11, 0.4], [w - 0.6, 0.4], [w - 0.6, boss - 0.6], [w - 1.2, boss], [11, boss], [11, 0.4]], M.brushed)
+    lathe([[6, 0.6], [11, 0.6], [11, boss - 0.6], [6, boss - 0.6]], M.black)
+    lathe([[4, 0.4], [6, 0.4], [6, BEARING.depth], [4, BEARING.depth], [4, 0.4]], M.steel)
+    at(g, cyl(0, 1.4, 0.4, M.black), 6, BEARING.depth - 2.2, 0)
     return g
   }
   /** Écrou anti-jeu : bride en y = 0, ressort au-dessus ; ses trous le long de x. */
   const nut = () => {
     const g = new THREE.Group()
-    const s = new THREE.Shape([[-NUT8.length / 2, -NUT8.width / 2], [NUT8.length / 2, -NUT8.width / 2], [NUT8.length / 2, NUT8.width / 2], [-NUT8.length / 2, NUT8.width / 2]].map(([x, y]) => new THREE.Vector2(x, y)))
+    // bride : un rond coupé par deux bords droits
+    const turn = Math.asin(NUT8.width / NUT8.length)
+    const s = new THREE.Shape().absarc(0, 0, NUT8.length / 2, -turn, turn, false).absarc(0, 0, NUT8.length / 2, Math.PI - turn, Math.PI + turn, false)
     s.holes = [[0, 3.7], [-NUT8.holes, 1.4], [NUT8.holes, 1.4]].map(([x, r]) => new THREE.Path().absarc(x, 0, r, 0, 2 * Math.PI, true))
     g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: NUT8.flange, bevelEnabled: false, curveSegments: 20 }).rotateX(-Math.PI / 2), M.brass))
     g.add(new THREE.Mesh(new THREE.LatheGeometry([[4.1, NUT8.flange], [5, NUT8.flange], [5, 18.3], [6.8, 18.3], [6.8, NUT8.total], [4.1, NUT8.total], [4.1, NUT8.flange]].map(([r, y]) => new THREE.Vector2(r, y)), 32), M.brass))
@@ -257,8 +273,11 @@ export const createMachine = (take: TakeModule) => {
     const line: number[][] = [[4, 0], [R, 0], [R, 7]]
     for (let y = 8; y <= 17; y += 2.4) line.push([R, y], [R - 2.4, y + 0.2], [R - 2.4, y + 0.9], [R, y + 1.1])
     line.push([R, L], [4, L], [4, 0])
-    g.add(new THREE.Mesh(new THREE.LatheGeometry(line.map(([r, y]) => new THREE.Vector2(r, y)), 36), M.alu))
-    for (const y of [3.5, L - 3.5]) at(g, cyl(0, 1.5, 0.4, M.mark), R, y, 0)
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(line.map(([r, y]) => new THREE.Vector2(r, y)), 36), M.black))
+    for (const y of [3.5, L - 3.5]) {
+      at(g, cyl(0, 1.5, 0.4, M.steel), R, y, 0)
+      at(g, cyl(2, 1.5, 0.4, M.steel), 0, y, R)
+    }
     return g
   }
   /** Moteur, face en y = 0, axe vers le haut ; prise vers +z. */
@@ -378,7 +397,12 @@ export const createMachine = (take: TakeModule) => {
     if (!c.wires) o.add(new THREE.Mesh(strand(centreOf(c), c.r, 12), M.black))
     else if (c.socket !== 'Probe') for (const [i, w] of c.wires.wires.entries()) o.add(new THREE.Mesh(strand(w, c.wires.r), material(c.ends[0].matters[i])))
     for (const end of c.ends) o.add(plugBody(end))
-    if (c.socket === 'POWER') at(o, cyl(1, JACK.radius, JACK.length, M.black), JACK.x, JACK.top - JACK.length / 2, JACK.z)
+    if (c.socket === 'POWER') {
+      // fiche ronde coudée, son câble vers l'arrière
+      at(o, cyl(1, 2.75, 10, M.brushed), JACK.x, JACK.top - 1, JACK.z)
+      at(o, box(2 * JACK.radius, JACK.down, 2 * JACK.radius + 2, M.black), JACK.x, JACK.top - JACK.down / 2 - 4, JACK.z - 1)
+      at(o, cyl(2, 3, JACK.length, M.black), JACK.x, JACK.y, JACK.z - JACK.length / 2)
+    }
     fuse(o)
     put(group, 'cables', `${c.from} → ${c.socket}`, o).userData.cable = c
   }
@@ -444,7 +468,12 @@ export const createMachine = (take: TakeModule) => {
     } else at(o, new THREE.Mesh(new THREE.SphereGeometry(r * 2.3, 24, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, 0.55, 1).rotateX(-Math.PI / 2), M.bolt), 0, 0, 0)
     if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
     const across = { M3: 5.5, M4: 7, M5: 8, M6: 10 }[v.size]
-    if (v.into === 'écrou' || v.into === 'écrou freiné') at(o, along(hexagon(across, v.size === 'M6' ? 6 : 1.6 * r)), 0, 0, v.grip)
+    if (v.into === 'écrou' || v.into === 'écrou freiné') {
+      // la rondelle de la plaque de zéro est déjà comptée dans son serrage
+      const under = v.use === ZERO_BOLT ? 0 : 0.5
+      if (under) at(o, cyl(2, r * 2.3, under, M.bolt, 24), 0, 0, v.grip + under / 2)
+      at(o, along(hexagon(across, v.size === 'M6' ? 6 : 1.6 * r)), 0, 0, v.grip + under)
+    }
     if (v.into === 'molette') {
       const lobes = new THREE.Shape(Array.from({ length: 60 }, (_, i) => {
         const a = (i / 30) * Math.PI

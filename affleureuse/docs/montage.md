@@ -4,6 +4,8 @@
 
 **Jamais construit.** Cette notice vient du modèle 3D. Fais chaque étape à blanc, sans colle, avant de la coller.
 
+**Le serrage, partout pareil.** Aucune vis ne prend dans le bois : elle le traverse et serre sur un écrou, une molette ou du métal fileté. Mets une **rondelle sous chaque écrou**, et sous les têtes de vis qui appuient sur le bois. L'affleureuse vibre : une goutte de **frein-filet bleu** sur chaque vis M3 et M4. Serre sans écraser le bois, puis **resserre tout** après la première heure d'usage : le contreplaqué se tasse un peu.
+
 ## 1. Les grandes planches
 
 Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode pour toutes. Le plateau, sans goujon, est à l'étape suivante.

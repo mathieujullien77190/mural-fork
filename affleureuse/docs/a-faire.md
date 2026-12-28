@@ -2,34 +2,30 @@
 
 Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 
-## 1. Décider
-
-- **Garder l'affleureuse Metabo ou non.** Sa notice interdit de s'en servir dans un support, et cette table en est un. L'autre choix : un moteur de fraisage à col de 43 mm, fait pour ça. Il faudrait refaire le collier. À décider **avant d'acheter**, tout en dépend.
-
-## 2. Mesurer, avant de couper
+## 1. Mesurer, avant de couper
 
 | Quoi | Dans le modèle | D'où ça vient |
 |---|---|---|
-| Largeur de la tête de l'affleureuse | 76 mm | Estimée sur photo |
-| Longueur totale de l'affleureuse, sans la fraise | 162 mm | Estimée sur photo |
-| Partie noire et pince, du bout au corps | 34 mm, dont 20 de noir | Lues sur ta photo, à 2 mm près : tu as compté 30 et 16 |
+| Largeur de la tête de l'affleureuse | 81 mm | Calculée sur ta photo avec la règle, à 3 mm près |
+| Corps de l'affleureuse, du bord vert au bout du capot noir | 178 mm | Pareil, à 5 mm près |
+| Partie noire et pince, du bout au corps | 31 mm, dont 20 de noir | Tu as compté 30 et 16 ; tes photos donnent de 28 à 34 |
 | Queue des fraises, sous la tête | 32 mm | Estimée |
 | Trou des deux clés | 6 mm | Lu sur ta photo |
 | Épaisseur du contreplaqué | 10,0 mm | Souvent 9,5 à 10,3 en vrai |
 | Taille des planches | 800 × 600 mm | Dimension du commerce |
 | Trait de ta scie | 3 mm au plus | Tu as dit 2 |
 
-## 3. Acheter
+## 2. Acheter
 
-- La liste est dans la page **Achats**. À la réception, **avant de couper le caisson** : la multiprise doit tenir dans 183 × 58 mm, et les vis de l'arrêt d'urgence tomber en face des trous. Je les ai lus sur l'annonce.
-- Vérifie que tes serflex font au moins 250 mm de long.
+- La liste est dans la page **Achats**. À la réception, **avant de couper le caisson** : les vis de l'arrêt d'urgence doivent tomber en face des trous. Je les ai placés d'après la photo de l'annonce.
+- Dis les numéros que tu as déjà. Tes serflex doivent faire au moins 250 mm de long.
 
-## 4. Couper
+## 3. Couper
 
 - L'outil de ta machine : à voir ensemble plus tard. Un essai dans du 10 mm d'abord.
 - **Une seule couche du collier** en premier, essayée sur l'affleureuse. Tout le reste après.
 
-## 5. Essayer
+## 4. Essayer
 
 - La carte et ses réglages : jamais essayés. Moteurs d'abord, **affleureuse débranchée**.
 - L'application du téléphone avec la vraie carte : essayée seulement avec une fausse.
@@ -38,5 +34,8 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 
 ## Déjà réglé
 
-- Diamètre du corps, **65,3 mm** (205 mm de tour), et hauteur de serrage, **82 mm** : mesurés par toi, le collier est fait pour.
+- Diamètre du corps, **65,3 mm** (205 mm de tour), et hauteur de serrage, **82 mm** : mesurés par toi, le collier est fait pour. Ta photo avec la règle confirme les 82.
+- Tu gardes l'affleureuse Metabo, en sachant que sa notice interdit de s'en servir dans un support.
+- Les produits de la liste : fiches lues, cotes comparées à la vue 3D. La multiprise entre dans la niche.
+- Les vis : toutes serrent sur un écrou, une molette ou du métal fileté, jamais dans le bois.
 - Course de la hauteur : assez pour changer la fraise au-dessus du plateau, anneau retiré.

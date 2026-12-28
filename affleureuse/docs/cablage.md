@@ -41,8 +41,8 @@ Comme dans la vue 3D. Pour les moteurs, de gauche à droite sur la prise de la c
 | Câble | Fils, dans l'ordre |
 |---|---|
 | Moteurs | noir `2B`, vert `2A`, rouge `1A`, bleu `1B` |
-| Contacts | bleu sur `S`, noir sur `G`. La troisième broche reste **vide** |
-| Zéro | bleu sur `S` (pince), noir sur `G` (plaque). La broche `5V` reste **vide** |
+| Contacts | blanc sur `S`, noir sur `G`. Le rouge ne sert pas : la troisième broche reste **vide** |
+| Zéro | bleu sur `S` (pince) : en vrai, un fil blanc repéré au ruban bleu ; noir sur `G` (plaque). La broche `5V` reste **vide** |
 
 Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C'est du 20 V au plus, ça suffit. **Le 230 V, lui, garde toujours sa gaine** : ne l'enlève jamais.
 

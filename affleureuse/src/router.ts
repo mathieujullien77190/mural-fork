@@ -53,7 +53,7 @@ export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 
   const lathe = (pts: number[][], m: THREE.Material) => add(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 72), m)
   const rim = -ROUTER.collet
   const [r, b] = [ROUTER.grip / 2, ROUTER.body / 2]
-  const [shoulder, joint, end] = [rim - ROUTER.gripLength, rim - ROUTER.green, rim - ROUTER.length]
+  const [step, shoulder, joint, end] = [rim - ROUTER.gripLength, rim - ROUTER.straight, rim - ROUTER.green, rim - ROUTER.length]
 
   // de haut en bas : bout gris fendu de la pince, écrou, axe fileté, bague à deux plats, rondelle
   const [nutTop, nutLow, low] = [-2, -13.5, -ROUTER.keys]
@@ -73,7 +73,7 @@ export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 
   cylinder(13.5, 1, top + 0.5, M.brushed)
   // bout du corps : anneau ouvert, moyeu plus haut que lui, six rayons en pente
   const { radius } = ROUTER.hub
-  lathe([[r - 7, rim - 12], [r - 6, rim], [r - 1, rim], [r, rim - 1], [r, shoulder]], green)
+  lathe([[r - 7, rim - 12], [r - 6, rim], [r - 1, rim], [r, rim - 1], [r, step], [r - 0.7, step - 1], [r - 0.7, shoulder]], green)
   cylinder(r - 6, 1, rim - 12, M.black)
   lathe([[8, top - 0.2], [radius - 1, top - 0.2], [radius, top - 1.2], [radius + 1, rim - 12]], green)
   const [from, to] = [radius - 1, r - 5]
@@ -89,8 +89,8 @@ export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 
     o.rotation.y = angle
   }
   for (let i = 0; i < 30; i++) side(0.55, 8, 1.3, rim - 4 - i * 2.5, M.mark)
-  side(0.9, 9, 46, rim - 26, M.mark)
-  for (let i = 0; i <= 38; i++) side(i % 5 ? 0.98 : 0.95, i % 5 ? 2 : 4, 0.3, rim - 6 - i, M.white, 0.2)
+  side(0.9, 9, 43, rim - 55, M.mark)
+  for (let i = 0; i <= 38; i++) side(i % 5 ? 0.98 : 0.95, i % 5 ? 2 : 4, 0.3, rim - 36 - i, M.white, 0.2)
 
   // tête : du rond au carré arrondi, quatre nervures vissées
   add(loft([[shoulder + 1, r - 0.2, r - 0.2], [shoulder, r, r], [shoulder - 9, b, 21], [shoulder - 11, b, 20], [joint, b, 20], [joint, b - 1, 20]]), green)
@@ -105,8 +105,12 @@ export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 
     }
   // bouchons des charbons
   for (const x of [-1, 1]) {
-    add(new THREE.CylinderGeometry(8, 8, 1.6, 32).rotateZ(Math.PI / 2), M.black, x * b, joint + 13, 0)
-    add(new THREE.BoxGeometry(0.6, 1.8, 12), M.brushed, x * (b + 0.7), joint + 13, 0)
+    add(new THREE.CylinderGeometry(12.5, 12.5, 1.2, 40).rotateZ(Math.PI / 2), green, x * b, rim - 116, 0)
+    add(new THREE.CylinderGeometry(9.8, 9.8, 0.4, 40).rotateZ(Math.PI / 2), M.mark, x * (b + 0.6), rim - 116, 0)
+    add(new THREE.CylinderGeometry(7, 7, 1, 32).rotateZ(Math.PI / 2), M.black, x * (b + 0.6), rim - 116, 0)
+    add(new THREE.BoxGeometry(0.4, 1.2, 11), M.mark, x * (b + 1.1), rim - 116, 0)
+    // cinq fentes d'air au bout du capot
+    for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(5, 11, 3), M.mark, x * (b - 6.2), end + 4, i * 7).rotation.z = x * -0.42
   }
   // capot noir : pans, fentes d'air, creux de l'interrupteur
   add(loft([[joint, b - 1, 20], [joint, b - 0.6, 20], [joint - 12, b - 1, 19], [end + 6, b - 5, 18], [end + 1.5, b - 8, 16], [end, b - 10, 15]]), M.black)

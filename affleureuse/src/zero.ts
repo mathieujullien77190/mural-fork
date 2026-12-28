@@ -24,7 +24,7 @@ const PROBE = CABLES.find((c) => c.socket === 'Probe')!.wires!
 export const wholeWire = (k: 0 | 1, way: Vec[], bend: number): Vec[] => [...[...PROBE.wires[k]].reverse(), ...rounded([PROBE_END.pins[k], ...way], bend, 3).slice(1)]
 const wire = (k: 0 | 1, way: Vec[], bend: number) => new THREE.Mesh(strand(wholeWire(k, way, bend), PROBE.r), material(PAIR[k]))
 
-/** Pince crocodile, pointe vers x, épaisse de 6 vers z ; `open` : écart de chaque mâchoire ; `sleeve` : couleur du manchon. */
+/** Pince crocodile en métal nu, 35 mm de long comme l'annonce, pointe vers x, épaisse de 6 vers z ; `open` : écart de chaque mâchoire ; `sleeve` : couleur du ruban, au bout où arrive le fil. */
 const crocodile = (M: Matters, open: number, sleeve: typeof BLUE | typeof BLACK = BLUE): THREE.Group => {
   const g = new THREE.Group()
   // mâchoires un peu plus fines que le manchon : deux faces au même niveau scintillent
@@ -32,7 +32,10 @@ const crocodile = (M: Matters, open: number, sleeve: typeof BLUE | typeof BLACK 
     const s = new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v + (u > 0 ? Math.sign(v) * open : 0))))
     g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 6 - 2 * inset, bevelEnabled: false }).translate(0, 0, inset), m))
   }
-  flat([[-8, -3.8], [4, -5.4], [4, -1.6], [-4, -0.4], [-4, 0.4], [4, 1.6], [4, 5.4], [-8, 3.8], [-13, 2], [-13, -2]], material(sleeve))
+  flat([[-8, -3.8], [4, -5.4], [4, -1.6], [-4, -0.4], [-4, 0.4], [4, 1.6], [4, 5.4], [-5, 4.4], [-7, 6], [-9.5, 6], [-9.5, 2.4], [-13, 2.2], [-13, -2.6]], M.brushed)
+  flat([[-18.5, -2.4], [-13, -2.8], [-13, 2.4], [-18.5, 2.4]], material(sleeve))
+  // rivet de l'axe
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 6.8, 20).rotateX(Math.PI / 2).translate(-3, 0, 3), M.steel))
   for (const k of [-1, 1]) flat([[3, 4.8 * k], [3, 2 * k], ...[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((u) => [u, (u % 2 ? 0.7 : 1.9) * k]), [16.5, 0.5 * k], [16.5, 2 * k]], M.brushed, 0.5)
   fuse(g)
   return g
@@ -79,8 +82,8 @@ export const STORED = ((): { blue: Vec[]; black: Vec[] } => {
   })
   return {
     // bleu : une boucle courte pend sous le support, jusqu'à la pince
-    blue: [...toRest, [-98, HOME[1] - 48, hz], [HOME[0], HOME[1] - 48, HOME[2]], [HOME[0], HOME[1] - 11.5, HOME[2]]],
-    black: [...toPlate, [HX, HY, on], ...turns.slice(2), [cx - 34, cy + 9, on + 4], [cx - 27, uy, high], [ux - 23.5, uy, high]],
+    blue: [...toRest, [-98, HOME[1] - 48, hz], [HOME[0], HOME[1] - 48, HOME[2]], [HOME[0], HOME[1] - 17, HOME[2]]],
+    black: [...toPlate, [HX, HY, on], ...turns.slice(2), [cx - 34, cy + 9, on + 4], [cx - 27, uy, high], [ux - 29, uy, high]],
   }
 })()
 const CLIP = -STICK + 12
@@ -88,8 +91,8 @@ const CLIP = -STICK + 12
 export const usedWays = (height = 0): { blue: Vec[]; black: Vec[] } => {
   const front = ZERO.z + 22
   return {
-    black: [...toPlate, [HX, HY, front], [HX, -50, front + 14], [HX, 14, 214], [-120, 1.2, 176], [-30, 1.2, 104], [STUD[0], GRIP, 70], [STUD[0], GRIP, STUD[1] + 23.5]],
-    blue: [...toRest, [-60, -50, 86], [0, CLIP + height - 3, 62], [0, CLIP + height - 3, 21]],
+    black: [...toPlate, [HX, HY, front], [HX, -50, front + 14], [HX, 14, 214], [-120, 1.2, 176], [-30, 1.2, 104], [STUD[0], GRIP, 70], [STUD[0], GRIP, STUD[1] + 29]],
+    blue: [...toRest, [-60, -50, 86], [0, CLIP + height - 3, 62], [0, CLIP + height - 3, 26.5]],
   }
 }
 export const usedBlue = (height: number) => strand(wholeWire(0, usedWays(height).blue, 14), PROBE.r)

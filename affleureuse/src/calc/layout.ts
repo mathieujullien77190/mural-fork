@@ -3,26 +3,28 @@
 
 /**
  * Affleureuse Metabo FM 500-6. De sa notice et de sa plaque : pince, clés, vitesse, puissance, poids, plus grosse fraise.
- * `grip` et `gripLength` : mesurés par l'utilisateur, 205 mm de tour au papier et 82 mm de haut. `collet`, `keys` et `hub` : lus sur sa photo avec une règle, à 2 mm près (il a compté 30 et 16). Le reste est ESTIMÉ sur ses photos, avec la règle gravée sur le corps.
+ * `grip` et `gripLength` : mesurés par l'utilisateur, 205 mm de tour au papier et 82 mm de haut. `body`, `green`, `length`, `straight` : calculés sur sa photo couchée le long d'une règle, perspective corrigée, contrôlés par la règle gravée sur le corps : à 3 mm près, 5 pour la longueur. `collet`, `keys` et `hub` : lus sur deux photos, à 3 mm près (il a compté 30 et 16).
  */
 export const ROUTER = {
   /** Corps vert là où sa semelle se serre : diamètre, et hauteur libre. */
   grip: 65.3,
   gripLength: 82,
   /** Tête, plus large, carrée aux coins ronds ; sa partie verte, puis longueur totale sans le câble. */
-  body: 76,
-  green: 136,
-  length: 162,
+  body: 81,
+  green: 144,
+  length: 178,
+  /** Du bord au début de l'épaulement ; de `gripLength` jusque-là, une bande à peine plus mince. */
+  straight: 97,
   /** Du corps au bout de l'écrou de la pince ; écrou (clé de 19) et axe (clé de 13). */
-  collet: 34,
+  collet: 31,
   colletNut: 19,
   /** Partie noire à découvrir pour les clés : du bout gris de la pince au bas du filetage, écrou compris. */
   keys: 20,
   /** Moyeu vert, plus haut que le bord du corps, et sa rondelle : hauteur au-dessus de ce bord, rayon. */
-  hub: { rise: 10, radius: 20 },
+  hub: { rise: 8, radius: 20 },
   spindle: 13,
   /** Câble : il sort en retrait de l'axe, l'interrupteur est de l'autre côté, devant. */
-  cordBack: 13,
+  cordBack: 18,
   /** Plus grosse fraise permise, « Dmax » de sa plaque. */
   maxBit: 25,
   shank: 6,
@@ -60,8 +62,8 @@ export const RAIL = { width: 12, height: 8, pitch: 25, end: 12.5 } as const
 export const BLOCK = { width: 27, length: 45.4, body: 10, height: 13, holes: 10 } as const
 /** Vis trapézoïdale T8 à un filet. `offset` : de son axe à la face du bois qui porte les patins. */
 export const SCREW = { radius: 4, lead: 2, length: 250, offset: 14 } as const
-/** Palier KFL08. */
-export const BEARING = { length: 48, width: 27, depth: 13, holes: 18 } as const
+/** Palier KFL08, cotes de l'annonce. `base` : épaisseur de ses oreilles. */
+export const BEARING = { length: 48, width: 27, depth: 12, base: 4, holes: 18 } as const
 export const COUPLER = { radius: 9.5, length: 25 } as const
 /** Écrou anti-jeu : bride, entraxe de ses deux trous M3, longueur monté sur la vis. */
 export const NUT8 = { length: 24, width: 10.5, flange: 3.5, holes: 8.75, radius: 5.2, total: 22 } as const

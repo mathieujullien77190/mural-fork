@@ -33,7 +33,9 @@ const boardPair = (x0: number, signal: number, ground: number): End => {
   const [s, g] = [BOARD_AT.y - signal, BOARD_AT.y - ground]
   return { matters: PAIR, pins: [[-x0, s, PIN_Z], [-x0, g, PIN_Z]], out: OUT, grip: [-x0, g, GRIP_Z], plug: { at: [-x0, g, PLUG_Z], size: [4, 7.4, 8.5] } }
 }
-const boardContact = (socket: 'X' | 'Y' | 'Z') => boardPair(SOCKETS.contacts[socket], SOCKETS.contacts.signal, SOCKETS.contacts.ground)
+/** Câbles vendus avec les contacts : blanc, noir, et un rouge qui ne sert pas. */
+const leads = (e: End): End => ({ ...e, matters: ['plastique-blanc', 'plastique-noir'] })
+const boardContact = (socket: 'X' | 'Y' | 'Z') => leads(boardPair(SOCKETS.contacts[socket], SOCKETS.contacts.signal, SOCKETS.contacts.ground))
 /** De la hauteur `y`, sous la niche, à la fiche : par la fente, puis devant les composants. `side` : le côté d'où il vient ; `reach` : de combien il quitte sa ligne avant sa colonne. */
 const rise = ({ grip: [x, y, z] }: End, from: number, side: 1 | -1, depth = BACK, reach = 26): Vec[] => [...(depth === SLOT ? [[x, from, SLOT] as Vec] : [[x + side * reach, from, depth], [x, from + 14, SLOT]] as Vec[]), [x, -240, SLOT], [x, -228, z], [x, y, z]]
 
@@ -45,7 +47,7 @@ const liftMotor = (): Plain => {
 }
 const liftContact = (): Plain => {
   const base = LIFT.home + LIFT.foot - SWITCH.high
-  const [a, b] = [contactEnd([LIFT_SWITCH[0] - CONTACT.edge, base + CONTACT.plug, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4]), boardContact('Z')]
+  const [a, b] = [leads(contactEnd([LIFT_SWITCH[0] - CONTACT.edge, base + CONTACT.plug, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4])), boardContact('Z')]
   const [, y, z] = a.grip
   return { from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b], way: [[-112, y, z], [-112, -304, z], [-112, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -168], [b.grip[0], -304, -225], ...rise(b, -304, 1, SLOT)] }
 }
@@ -54,7 +56,7 @@ const fenceMotor = (k: 1 | -1): Plain => {
   return { from: `Moteur de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: k > 0 ? 'X-Motor' : 'Y1', r: 2.5, ends: [a, b], way: [[k * 236, FENCE.y, a.grip[2]], [k * 236, FENCE.y, BACK], [k * 236, -284, BACK], ...rise(b, -284, k)] }
 }
 const fenceContact = (k: 1 | -1): Plain => {
-  const [a, b] = [contactEnd([k * (FENCE_SWITCH[0] - CONTACT.edge), FENCE_SWITCH[1], FENCE.bearing + CONTACT.plug], [-k, 0, 0], [0, 1, 0], [5, 8.4, 4.6]), boardContact(k > 0 ? 'X' : 'Y')]
+  const [a, b] = [leads(contactEnd([k * (FENCE_SWITCH[0] - CONTACT.edge), FENCE_SWITCH[1], FENCE.bearing + CONTACT.plug], [-k, 0, 0], [0, 1, 0], [5, 8.4, 4.6])), boardContact(k > 0 ? 'X' : 'Y')]
   const y = k > 0 ? -270 : -276
   return { from: `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: `fin de course ${k > 0 ? 'X' : 'Y'}`, r: 1.4, ends: [a, b], way: [[k * 224.5, a.grip[1], a.grip[2]], [k * 224.5, a.grip[1] - 20, BACK], [k * 224.5, y, BACK], ...rise(b, y, k, BACK, k > 0 ? 7 : 26)] }
 }
@@ -69,11 +71,11 @@ const probe = (): Plain => {
   const [x, y, z] = SPLIT
   return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [[x, y, z - 19], [-256, -200, 80], [-256, -200, -200], [-256, -296, -215], [-240, -296, BACK], ...rise(b, -296, -1)] }
 }
-/** Fiche ronde de l'alimentation : axe, et bout d'où sort le câble. */
-export const JACK = { x: -SOCKETS.power[0], z: BOARD_AT.z - 6.7, top: BOARD_AT.y - SOCKETS.power[1], length: 30, radius: 4.2 } as const
+/** Fiche ronde coudée de l'alimentation, d'après l'annonce : axe ; `y` : hauteur de son câble, qui part vers l'arrière ; `down` : corps ; `length` : de l'axe au bout du manchon. */
+export const JACK = { x: -SOCKETS.power[0], z: BOARD_AT.z - 6.7, top: BOARD_AT.y - SOCKETS.power[1], y: BOARD_AT.y - SOCKETS.power[1] - 11, down: 11, length: 13, radius: 4.5 } as const
 const power = (): Plain => ({
-  from: 'Câble 20 V', socket: 'POWER', r: 2.2, ends: [],
-  way: [[JACK.x, JACK.top - JACK.length, JACK.z], [JACK.x, -300, JACK.z], [42, -300, -264], [100, -300, -264], [100, -84, SLOT], [100, -84, CHARGER.z], [CHARGER.x - CHARGER.width / 2, -84, CHARGER.z]],
+  from: 'Câble 20 V', socket: 'POWER', r: 1.8, ends: [],
+  way: [[JACK.x, JACK.y, JACK.z - JACK.length], [JACK.x, JACK.y, SLOT - 13], [JACK.x, -240, SLOT], [JACK.x, -300, SLOT], [44, -300, -264], [100, -300, -264], [100, -84, SLOT], [100, -84, CHARGER.z], [CHARGER.x - CHARGER.width / 2, -84, CHARGER.z]],
 })
 /** Câble 230 V de l'affleureuse, à la hauteur `h` : à droite du module, sans toucher l'établi, dans son crochet, puis dans la niche par-dessous, jusqu'à la prise du bas. */
 export const routerCord = (h: number): Vec[] => {
