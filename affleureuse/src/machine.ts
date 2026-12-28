@@ -49,6 +49,7 @@ export const PARTS: Part[] = [
   { id: 'boite', label: 'Niche de la carte et du 230 V', group: 'Électronique', info: 'Rentrée dans le dos du caisson, fermée par un couvercle aux coins ronds, au ras, qui tient en force : tire-le par son trou. La carte d’un côté, le 230 V de l’autre, une cloison entre les deux. Les câbles passent derrière le module et entrent par-dessous.' },
   { id: 'arret', label: 'Arrêt d’urgence', group: 'Électronique', info: 'Devant, à droite, dans un logement : rien ne dépasse du plateau. Une tape sur le clapet rouge coupe tout : l’affleureuse et la carte. Après une coupure de courant, rien ne repart seul. La fraise tourne encore quelques secondes. Forme et place des vis estimées sur l’annonce.' },
   { id: 'multiprise', label: 'Multiprise et câbles 230 V', group: 'Électronique', info: 'Dans la niche : l’affleureuse, le chargeur de la carte et celui du téléphone s’y branchent. Un seul câble va au mur, celui de l’arrêt d’urgence. Que des fiches, aucun fil à nu.' },
+  { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : vissé sur la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, elles ne servent à rien. Pour régler, pose la plaque sur l’anneau et pince la fraise par-dessous.' },
   { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Fermés pour les autres : leur petite fiche passe par le trou, et rien n’en sort tout seul.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
   { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Tous fixes, sauf l’USB du téléphone, qui suit la butée.' },
@@ -356,14 +357,20 @@ export const createMachine = (take: TakeModule) => {
       // le fil de la plaque passe sur le bois, entre les deux logements ; la pince est au milieu du rouleau
       const [sx, sy] = ZERO.screw
       const on = ZERO.z + ZERO.thick
-      // cosse à œil sous l'écrou, son fil serti dans le manchon rouge
+      // cosse à œil sous l'écrou, son fil serti dans le manchon noir
       at(o, cyl(2, 3.4, 0.8, M.brushed, 28), sx, sy, on + 0.4)
       at(o, box(2.4, 5, 0.8, M.brushed), sx, sy - 5, on + 0.4)
-      at(o, cyl(1, 1.8, 9, M.red, 20), sx, sy - 11, on + 1.9)
+      at(o, cyl(1, 1.8, 9, M.black, 20), sx, sy - 11, on + 1.9)
       o.add(new THREE.Mesh(tube([[sx, sy - 15, on + 1.9], [sx, sy - 22, on + 2.5], [sx - 3, sy - 26, ZERO.z + 11.2], [-176, sy - 22, ZERO.z + 11.2], [x + 25, y - 6, ZERO.z + 11.2], [x + 20, y - 4, z + 1]], 0.8, 4), material('plastique-noir')))
       o.add(new THREE.Mesh(tube([[x - 19, y, z], [x - 10, y, z + 2]], 0.8), material('fil-bleu')))
-      at(o, box(24, 7, 7, M.red), x + 2, y, ZERO.z + 3.7)
-      at(o, box(size, size, ZERO.thick, M.brushed), px, py, ZERO.z + ZERO.thick / 2 + 0.05)
+      // pince crocodile : poignée bleue comme son fil, deux mâchoires dentées
+      const clip = new THREE.Group()
+      const flat = (pts: number[][], m: THREE.Material) => at(clip, new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([u, w]) => new THREE.Vector2(u, w))), { depth: 6, bevelEnabled: false }), m), x, y, ZERO.z + 0.5)
+      flat([[-13, -2], [-13, 2], [-8, 3.8], [4, 5.4], [4, 1.6], [-4, 0.4], [-4, -0.4], [4, -1.6], [4, -5.4], [-8, -3.8]].reverse(), material('fil-bleu'))
+      for (const k of [-1, 1]) flat([[4, 4.6 * k], [4, 1.8 * k], ...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((u) => [u, (u % 2 ? 0.7 : 1.9) * k]), [16.5, 0.5 * k], [16.5, 2 * k]], M.brushed)
+      put(group, 'zero', 'Plaque de zéro : fil noir, vissé dessus', box(size - 0.4, size - 0.4, ZERO.thick, M.brushed), px, py, ZERO.z + ZERO.thick / 2 + 0.05)
+      fuse(clip)
+      put(group, 'zero', 'Pince crocodile : fil bleu, à pincer sur la queue de la fraise', clip)
     }
     fuse(o)
     put(group, 'cables', `${c.from} → ${c.socket}`, o).userData.cable = c

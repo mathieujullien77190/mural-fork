@@ -149,7 +149,7 @@ for (const o of goods) {
   units.set(o.userData.unit.key, u)
 }
 /** Éléments faits pour se toucher : sur le même rail, la même vis, le même corps. */
-const SAME = new Set(['telephone|telephone', 'moteur-hauteur|vis-hauteur', 'moteurs-butee|vis-butee', 'affleureuse|fraise', 'protecteur|protecteur'])
+const SAME = new Set(['zero|zero', 'telephone|telephone', 'moteur-hauteur|vis-hauteur', 'moteurs-butee|vis-butee', 'affleureuse|fraise', 'protecteur|protecteur'])
 const crossed = new Set()
 for (const pose of POSES) {
   const list = [...units.values()].map((u) => {
