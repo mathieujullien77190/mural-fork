@@ -118,13 +118,14 @@ createPartsList({
 const jigBox = $<HTMLInputElement>('#list input[value="gabarits"]')
 $('#jigs').addEventListener('click', () => jigBox.click())
 jigBox.click()
-// le kit moteur se cache d'un bloc : on voit le guide à la main
+// le kit moteur se montre et se cache d'un bloc ; caché au départ : on voit le guide à la main
 press('#motors', (on) => {
   for (const id of KIT) {
     const input = $<HTMLInputElement>(`#list input[value="${id}"]`)
     if (input.checked !== on) input.click()
   }
 })
+$('#motors').click()
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----

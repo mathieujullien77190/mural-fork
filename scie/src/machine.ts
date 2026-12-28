@@ -6,6 +6,7 @@ import { beltStrip, boardPrint, canvasTexture, driver, fuse, inkEdges, limitSwit
 import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cables, jackAt } from './calc/cables.ts'
 import { BELT, fenceParts, IDLER_X, MOTOR_Y, motorX, outOf, railOf, SIDES, START_CUT, type FenceMaterial, type FencePart, type Side } from './calc/fence.ts'
+import { HOLES, SECTION } from './calc/rail.ts'
 import type { Heights } from './calc/levels.ts'
 import { PITCH } from './calc/summary.ts'
 import { EASE, JIGS, partsOf, PLY, TEXT, textOf, traits, type Point, type Shape } from './calc/templates.ts'
@@ -28,7 +29,7 @@ export const PARTS: Part[] = [
   { id: 'guide', label: 'Guide parallèle', group: 'Guide', info: `Un chevron de ${THIN} × ${TALL}, le plus droit, à 1 mm au-dessus de la table. Il traverse toute la table, et glisse sur deux rails fixés sous les panneaux. Le curseur « Largeur de coupe » le déplace. Lame arrêtée avant d’y toucher.` },
   { id: 'molettes', label: 'Molettes de blocage', group: 'Guide', info: 'Une à chaque bout du guide, sur le dessus. Pour celle du fond, fais le tour de la table. La tige M5 traverse le guide et se visse dans un écrou marteau, dans la fente du rail : serrer plaque le guide sur le rail. À desserrer avant de lancer les moteurs.' },
   { id: 'chariots', label: 'Chariots', group: 'Guide', info: 'Contreplaqué de 5 mm, au laser : semelle en deux couches collées, joues à tenons. Celui de devant serre le rail entre sa joue et une languette, sur 15 cm : il garde le guide d’équerre. Celui de derrière suit, avec du jeu. Les trous de la pince de courroie y sont déjà.' },
-  { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé alu 20 × 40, debout : un devant la scie, un au bout de la table de sortie. Chacun est serré contre un chevron qui porte le panneau, pas contre les poteaux : il suit le plateau quand tu règles son inclinaison. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
+  { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé VEVOR 2040 en T, dessiné à la coupe du vendeur, debout : un devant la scie, un au bout de la table de sortie. Chacun est serré contre un chevron qui porte le panneau, pas contre les poteaux : il suit le plateau quand tu règles son inclinaison. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
   { id: 'moteurs-guide', label: 'Moteurs du guide', group: 'Kit moteur, plus tard', info: 'Deux NEMA 17, un par rail, au bout droit. Le support se visse dans la fente du dessous : rien à percer. Ils avancent ensemble, et chacun s’arrête sur son contact à la prise d’origine : le guide se remet parallèle. Ils placent ; ce sont les molettes qui tiennent.' },
   { id: 'courroies-guide', label: 'Courroies du guide', group: 'Kit moteur, plus tard', info: 'GT2 de 6 mm, une boucle par rail, entre la poulie du moteur et un renvoi au bout gauche. Le support du renvoi coulisse sous le rail : c’est lui qui tend la courroie. Le chariot est pincé sur un seul brin.' },
   { id: 'contacts-guide', label: 'Contacts de fin de course', group: 'Kit moteur, plus tard', info: 'Un par rail, au bout droit, loin de la lame. En décaler un change le parallélisme du guide.' },
@@ -52,6 +53,7 @@ const M = {
   slot: new THREE.MeshStandardMaterial({ color: 0x4a4e52, roughness: 0.7 }),
   plate: new THREE.MeshStandardMaterial({ color: 0xb9bec3, roughness: 0.45, metalness: 0.6 }),
   alu: material('alu'),
+  anodised: new THREE.MeshStandardMaterial({ color: 0x2a2c30, metalness: 0.75, roughness: 0.42 }),
   steel: material('acier'),
   brass: material('laiton'),
   nylon: new THREE.MeshStandardMaterial({ color: 0x2b5fa8, roughness: 0.6 }),
@@ -96,19 +98,21 @@ const box = ([from, to]: [P3, P3], m: THREE.Material) => {
   mesh.position.set(...(to.map((v, i) => (v + from[i]) / 2) as P3))
   return mesh
 }
-/** Profilé alu 20 × 40, debout, le long de x : une fente dessus et dessous, deux de chaque côté. */
+/** Rail debout, le long de x, à la vraie coupe du vendeur : dehors anodisé noir, bouts sciés brillants. */
 const profile = (from: P3, to: P3) => {
-  const [a, b, d] = [3, 6, 5]
-  const pts: [number, number][] = [
-    [-10, -20], [-a, -20], [-a, d - 20], [a, d - 20], [a, -20], [10, -20],
-    [10, -10 - a], [10 - b, -10 - a], [10 - b, a - 10], [10, a - 10], [10, 10 - a], [10 - b, 10 - a], [10 - b, 10 + a], [10, 10 + a],
-    [10, 20], [a, 20], [a, 20 - d], [-a, 20 - d], [-a, 20], [-10, 20],
-    [-10, 10 + a], [b - 10, 10 + a], [b - 10, 10 - a], [-10, 10 - a], [-10, a - 10], [b - 10, a - 10], [b - 10, -10 - a], [-10, -10 - a],
-  ]
-  const shape = new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v)))
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: to[0] - from[0], bevelEnabled: false }).rotateY(Math.PI / 2), M.alu)
-  mesh.position.set(from[0], (from[1] + to[1]) / 2, (from[2] + to[2]) / 2)
-  return mesh
+  const shape = new THREE.Shape(SECTION.map(([u, v]) => new THREE.Vector2(u, v)))
+  shape.holes = HOLES.map((h) => new THREE.Path(h.map(([u, v]) => new THREE.Vector2(u, v))))
+  const long = to[0] - from[0]
+  const g = new THREE.Group()
+  // un poil plus court que ses bouts : deux faces au même endroit scintilleraient
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: long - 0.1, bevelEnabled: false }).rotateY(Math.PI / 2), M.anodised)
+  body.position.x = 0.05
+  const end = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateY(Math.PI / 2), M.alu)
+  end.position.x = long
+  const start = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateY(-Math.PI / 2), M.alu)
+  g.add(body, end, start)
+  g.position.set(from[0], (from[1] + to[1]) / 2, (from[2] + to[2]) / 2)
+  return g
 }
 /** Cylindre le long de y, de `y` à `y + h`. */
 const rod = (r: number, h: number, y: number, m: THREE.Material, sides = quality.small ? 12 : 24) => {

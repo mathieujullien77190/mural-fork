@@ -9,6 +9,7 @@ const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES,
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
+const { AREA, PROFILE, SECTION } = await import('../src/calc/rail.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
 const { EASE, JIGS, lettersOf, marks, partsOf, PLY, SHEET, sheets, TAIL, templateSvg, TEXT, textOf, traits } = await import('../src/calc/templates.ts')
@@ -283,6 +284,23 @@ for (const cas of cases) {
 }
 check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
 
+// ---- rail : la coupe dessinée pèse ce que dit le vendeur, et rien ne touche le fond de ses fentes ----
+{
+  const wrong = []
+  const weight = (AREA * 2.7) / 1000
+  if (Math.abs(weight / PROFILE.weight - 1) > 0.08) wrong.push(`${weight.toFixed(3)} kg/m au lieu de ${PROFILE.weight.toFixed(3)}`)
+  for (const [k, size] of [20, 40].entries()) if (!near(Math.max(...SECTION.map((p) => p[k])) - Math.min(...SECTION.map((p) => p[k])), size)) wrong.push('encombrement')
+  const parts = fenceParts(l)
+  for (const p of parts.filter((q) => q.label === RAIL_SCREW)) {
+    const rail = parts.find((q) => q.look === 'rail' && q.on === p.on)
+    const into = p.on === 'devant' ? p.to[2] - rail.from[2] : rail.to[2] - p.from[2]
+    if (into > PROFILE.deep) wrong.push(`vis au fond de la fente : ${into.toFixed(2)} mm`)
+  }
+  const keys = parts.filter((p) => p.label === KEY)
+  const width = Math.max(...keys.map((p) => p.to[2])) - Math.min(...keys.map((p) => p.from[2]))
+  if (width > PROFILE.slot || PROFILE.slot - width > 0.5) wrong.push(`languette de ${width} mm dans une fente de ${PROFILE.slot}`)
+  check(`rail : vraie coupe, ${weight.toFixed(2)} kg/m, vis et languette à leur place`, wrong)
+}
 // ---- petites planches : rangées sans se toucher, dans la zone du laser ----
 {
   const wrong = []
