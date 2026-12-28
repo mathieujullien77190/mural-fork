@@ -114,7 +114,7 @@ Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-je
 <details>
 <summary class="buy"><b>Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a> <mark>À compléter</mark></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 20 (46)**, **M3 × 30 (4)**, 53 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 46 vis de 20. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
+Il faut : **M3 × 20 (22)**, **M3 × 30 (24)**, **M3 × 40 (4)**, 53 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 24 vis de 30, ni de 40. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
 
 </details>
 
@@ -126,10 +126,10 @@ Il faut : **M3 × 20 (46)**, **M3 × 30 (4)**, 53 écrous et 44 rondelles M3. Co
 
 Pas chiffré :
 
-- **Contreplaqué de bouleau** de 10 mm : le plan est dans la page **Découpe**. Garde le morceau le plus plat pour le dessus du plateau.
-- Colle à bois, et 2 tourillons de 8 mm.
+- **Contreplaqué de bouleau** de 10 mm, en planches de 400 × 320 mm : le nombre est dans la page **Découpe**. Garde les plus plates pour le dessus du plateau et le devant de la butée.
+- Colle à bois, et **4 mètres de tourillon de 8 mm** : 147 goujons de 20 mm, et 2 de 40 mm pour le collier.
 - Vis M4 × 20 (6) avec écrous, pour les paliers.
-- Boulons à collet carré M5 × 40 (2) et M6 × 60 (1) et M6 × 50 (2), dits « japy » : le carré se bloque dans le bois.
+- Boulons à collet carré M5 × 40 (2) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
 - Molettes : 2 en M5, 2 en M6. Un écrou frein M6.
 - 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 2 mm pour les cales de blocage.
 - Une petite plaque de métal bien plate, environ 80 × 80 mm, et une pince crocodile : c'est la plaque de zéro.

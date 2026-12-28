@@ -8,7 +8,7 @@ import software from '../docs/logiciel.md?raw'
 import assembly from '../docs/montage.md?raw'
 import config from '../firmware/config.yaml?raw'
 import { PLY } from './calc/layout.ts'
-import { layOut, plateTable, sheetSvg } from './calc/sheets.ts'
+import { layOut, plateTable, SHEET, sheetSvg } from './calc/sheets.ts'
 import { screwTable, summary } from './calc/summary.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
@@ -73,8 +73,11 @@ createPartsList({
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----
-const plans = () =>
-  `<div class="sheet"><h2>Contreplaqué de ${PLY} mm : ${nb(layOut().length / 10)} cm sur un panneau de 122 cm de large</h2><div class="row"><button type="button" data-sheet="tout">Télécharger le plan (SVG, échelle 1)</button></div>${sheetSvg().replace(/ width="[^"]*" height="[^"]*"/, '')}</div>`
+const plans = () => {
+  const { count } = layOut()
+  const one = (_: unknown, i: number) => `<div class="sheet"><h2>Planche ${i + 1} sur ${count}</h2><div class="row"><button type="button" data-sheet="${i + 1}">Télécharger (SVG, échelle 1)</button></div>${sheetSvg(i).replace(/ width="[^"]*" height="[^"]*"/, '')}</div>`
+  return `<p><b>${count} planches de ${SHEET.width} × ${SHEET.height} mm</b>, en contreplaqué de ${PLY} mm.</p><div class="sheets">${Array.from({ length: count }, one).join('')}</div>`
+}
 const DOCS: Record<string, () => string> = {
   achats: () => html(purchases.replace('<!-- vis -->', screwTable)),
   decoupe: () => html(cutting.replace('<!-- planches -->', plateTable)).replace('<!-- plans -->', plans),
@@ -94,7 +97,7 @@ $('#tabs').append(
 )
 $('#doc-text').addEventListener('click', (e) => {
   const t = e.target instanceof HTMLElement ? e.target.dataset.sheet : undefined
-  if (t) download(`affleureuse-${PLY}mm.svg`, sheetSvg(), 'image/svg+xml')
+  if (t) download(`affleureuse-planche-${t}.svg`, sheetSvg(Number(t) - 1), 'image/svg+xml')
 })
 const open = () => {
   const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'

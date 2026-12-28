@@ -9,13 +9,13 @@ const { readModules, takeFrom } = await import('#lib/cad/read')
 const { CABLES } = await import('../src/calc/cables.ts')
 const { dimensionsOf } = await import('../src/dimensions.ts')
 const { createMachine } = await import('../src/machine.ts')
-const { PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
+const { DOWEL, DOWELS, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BLOCK, CASE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
 const { buildCycle, poseAt } = await import('../src/calc/cycle.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
-const { layOut } = await import('../src/calc/sheets.ts')
+const { layOut, SHEET } = await import('../src/calc/sheets.ts')
 const { forces, SPEED, STEPS_PER_MM } = await import('../src/calc/forces.ts')
 
 let bad = 0
@@ -212,7 +212,7 @@ console.log(`      ${sizes.join(' ; ')}`)
 
 // ---- râtelier ----
 check('râtelier : 12 fraises, au moins 3 mm entre deux', CUTTERS.length === 12 && CUTTERS.every((a, i) => CUTTERS.slice(i + 1).every((b) => Math.hypot(a.x - b.x, a.z - b.z) >= (a.diameter + b.diameter) / 2 + 3)))
-check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < CASE.side - PLY) && 2 * RACK.x[0] > ROUTER.length + 20)
+check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < CASE.side - 2 * PLY) && 2 * RACK.x[0] > ROUTER.length + 20)
 
 // ---- réglages ----
 const s = (o) => solve({ job: 'feuillure', bit: 12, stick: STICK, height: 6.5, distance: 8, ...o })
@@ -233,9 +233,30 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 // ---- découpe ----
 {
   const { pieces } = layOut()
-  const over = pieces.some((a, i) => a.x < 0 || a.x + a.width > 1220 || pieces.slice(i + 1).some((b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height))
+  const over = pieces.some((a, i) => pieces.slice(i + 1).some((b) => a.sheet === b.sheet && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height))
   check('découpe : toutes les pièces, aucune l’une sur l’autre', !over && pieces.length === PLATES.length)
+  check(`découpe : tout passe sur la machine, ${SHEET.width} × ${SHEET.height} mm, marge de ${SHEET.margin}`, pieces.every((a) => a.x >= SHEET.margin && a.y >= SHEET.margin && a.x + a.width <= SHEET.width - SHEET.margin && a.y + a.height <= SHEET.height - SHEET.margin))
 }
+// ---- grandes planches : deux couches goujonnées ----
+{
+  const through = (d, p) => p.plane === d.plane && p.group === d.group && p.from > d.from - 0.1 && p.from + p.t < d.from + DOWEL.length + 0.1 && p.round.some(([u, v, r]) => u === d.u && v === d.v && r === DOWEL.radius)
+  const crossed = DOWELS.map((d) => PLATES.filter((p) => through(d, p)))
+  check(`${DOWELS.length} goujons : chacun traverse deux couches`, crossed.every((l) => l.length === 2))
+  const thin = DOWELS.filter((d, i) => crossed[i].some((p) => Array.from({ length: 24 }, (_, k) => (k * Math.PI) / 12).some((a) => !solidAt(p, d.u + 7 * Math.cos(a), d.v + 7 * Math.sin(a)))))
+  check('goujons : au moins 3 mm de bois autour', !thin.length, thin.map((d) => `${d.part} ${d.u}, ${d.v}`).join(' ; '))
+  const parts = PLATES.filter((p) => / \d$/.test(p.label) && !/^(Râtelier|Collier)/.test(p.label))
+  const few = parts.filter((p) => crossed.filter((l) => l.includes(p)).length < 2)
+  check(`${parts.length} morceaux : au moins deux goujons chacun`, parts.length > 30 && !few.length, few.map((p) => p.label).join(', '))
+  // deux morceaux voisins d'une couche sont pontés par un même morceau de l'autre, goujonné des deux côtés du joint
+  const linked = (a, b) => crossed.some((l) => l.includes(a) && l.includes(b))
+  const open = []
+  parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
+    if (a.from !== b.from || a.plane !== b.plane || a.label.replace(/ \d$/, '') !== b.label.replace(/ \d$/, '') || !touches(a, b)) return
+    if (!parts.some((c) => linked(a, c) && linked(b, c))) open.push(`${a.label} | ${b.label}`)
+  }))
+  check('joints : décalés, chacun ponté par l’autre couche', !open.length, open.join(', '))
+}
+check('achats : autant de goujons que sur le modèle', read('../docs/achats.md').includes(`${DOWELS.length} goujons`))
 check(`planches : toutes en ${PLY} mm`, PLATES.every((p) => p.t === PLY))
 // une fente au ras du bord est une encoche : à dessiner dans le contour, sinon la 3D scintille et la fraise coupe à côté
 const rim = PLATES.filter((p) => p.slots.some((h) => h.some(([u, v]) => p.outline.some(([a, b], i) => {

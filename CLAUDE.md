@@ -86,7 +86,7 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/machine.ts`, `scene.ts`, `main.ts` | Machine en 3D et fiches ; vue ; pages |
 | `firmware/config.yaml` | FluidNC : X la butée (deux moteurs), Z la hauteur ; doit suivre les cotes (`npm run check`) |
 
-- Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0. Contreplaqué de 10 mm partout (`PLY` dans `layout.ts`), choix de l'utilisateur : plateau doublé, collier en quatre couches.
+- Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0. Contreplaqué de 10 mm partout (`PLY` dans `layout.ts`), choix de l'utilisateur : collier en quatre couches. Rien ne dépasse 390 × 310 mm : la zone de sa machine, 400 × 320, moins 5 mm de chaque côté (`SHEET` dans `sheets.ts`) : les grandes planches sont en deux couches collées et goujonnées, en morceaux aux joints décalés (`doubled` dans `plates.ts`), deux dehors et trois dedans quand c'est possible. Dessus du plateau : une plaque de 390 × 310 au centre, des bouts autour.
 - `ROUTER` est estimé sur photo : le dire dans les textes tant que l'utilisateur n'a pas mesuré.
 - La carte ne commande jamais l'affleureuse (230 V). Arrêt d'urgence retiré à la demande de l'utilisateur, à revoir plus tard ; les textes disent qu'il en faut un avant la première coupe. Ne jamais retirer les avertissements de sécurité.
 - Ordre pour changer de fraise : la butée recule (`FENCE.clear`), puis la fraise monte ; sinon elle touche le protecteur.
@@ -99,6 +99,6 @@ Les chemins de cette partie partent de `courroies/`.
 | `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
 | `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte et ses prises, `SOCKETS`). Sans dépendance |
 | `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
-| `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `createHighlight` (pièce en orange par « Voir ») |
+| `#lib/three` | Matières, pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `createHighlight` (pièce en orange par « Voir ») |
 | `#lib/cad` | Modules tirés de la CAO d'origine (`modules.glb`) ; `#lib/cad/read` : le même, hors navigateur |
 | `#lib/ui` | Lecteur, choix du dessin, survol et clic des pièces, nombres, Markdown ; `base.css`, importé par la feuille de chaque projet |

@@ -26,7 +26,7 @@ export const TABLE = { half: 298, back: -350, front: 200, top: PLY, thick: 2 * P
 /** Dehors des côtés (x), du bandeau et de la traverse (z) ; dedans : une épaisseur de moins. */
 export const CASE = { side: 288, front: 180 } as const
 /** Anneau autour de la fraise : rayon du logement, de l'anneau, de son trou, et du passage sous lui. */
-export const INSERT = { seat: 48, disc: 47.8, hole: 16, through: 38.5, screws: 43 } as const
+export const INSERT = { seat: 48, disc: 48, hole: 16, through: 38.5, screws: 43 } as const
 
 /** Rail MGN12 et son patin long (MGN12H). `height` : du bois au dessus du patin. */
 export const RAIL = { width: 12, height: 8, pitch: 25, end: 12.5 } as const

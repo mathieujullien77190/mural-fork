@@ -18,7 +18,8 @@ export const forces = () => {
   // le moteur donne environ 60 % de son couple à ces vitesses ; pire frottement
   const torque = NEMA17.torque * 0.6
   const push = torque / (3.5 * Math.tan(lead + Math.atan(FRICTION.high)))
-  // butée poussée au milieu par la pièce : poutre tenue aux deux bras ; seule la semelle compte, 50 mm à l'ouverture
+  // butée poussée au milieu par la pièce : poutre tenue aux deux bras ; seule la semelle compte, 50 mm à l'ouverture,
+  // et une seule de ses deux couches : l'autre est coupée au droit d'un joint
   const [load, span, E] = [50, 2 * 301, 6000]
   const inertia = (PLY * 50 ** 3) / 12
   return {

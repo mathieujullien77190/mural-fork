@@ -1,11 +1,11 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { boardPrint, driver, inkEdges, material, outward, RoundedLine, underInk, woodMaterials } from '#lib/three'
+import { boardPrint, driver, material, outward, RoundedLine, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, COIL, JACK } from './calc/cables.ts'
 import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CLAMP, COLLAR_DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PLATES, type Moving, type Plate } from './calc/plates.ts'
+import { CLAMP, COLLAR_DOWELS, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PLATES, type Moving, type Plate } from './calc/plates.ts'
 
 export interface Part {
   id: string
@@ -18,9 +18,9 @@ export interface Unit {
   label: string
 }
 export const PARTS: Part[] = [
-  { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches de 10 mm collées. Celle du dessus laisse un rebord où se pose l’anneau.' },
+  { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches de 10 mm, collées et goujonnées. Dessus, une plaque de 39 × 31 cm d’un seul morceau au milieu, et des bouts autour. Celle du dessus laisse un rebord où se pose l’anneau.' },
   { id: 'anneau', label: 'Anneau', group: 'Table', info: 'Se retire pour changer de fraise : trois vis. Refais-en avec un trou plus petit, juste plus grand que ta fraise : le bois est mieux tenu.' },
-  { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en 10 mm. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
+  { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en deux couches de 10 mm, en morceaux aux joints décalés. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide.' },
@@ -70,8 +70,8 @@ class Helix extends THREE.Curve<THREE.Vector3> {
 
 /** La table et ses deux réglages. */
 export const createMachine = (take: TakeModule) => {
-  // tranche unie : les planches sont bordées d'un trait noir, pas leurs couches
-  const wood = { face: underInk(woodMaterials().face), edge: underInk(new THREE.MeshStandardMaterial({ color: 0xa9743f, roughness: 0.9, side: THREE.DoubleSide })) }
+  // tranche unie, sans trait, au choix de l'utilisateur
+  const wood = { face: woodMaterials().face, edge: new THREE.MeshStandardMaterial({ color: 0xa9743f, roughness: 0.9, side: THREE.DoubleSide }) }
   const M = {
     steel: material('acier'),
     brushed: material('acier-brosse'),
@@ -125,6 +125,8 @@ export const createMachine = (take: TakeModule) => {
   }
 
   // ---- bois ----
+  /** Côtés d'un trou rond (deux fois `curveSegments`) : un goujon qui en a autant le bouche sans fente. */
+  const ROUND = 80
   const plank = (p: Plate) => {
     // z et v du plan changent de signe pour garder un repère direct
     const s = p.plane === 'xy' ? [1, 1] : p.plane === 'zy' ? [-1, 1] : [1, -1]
@@ -132,17 +134,21 @@ export const createMachine = (take: TakeModule) => {
     const points = line(p.outline)
     const shape = new THREE.Shape(THREE.ShapeUtils.isClockWise(points) ? points.reverse() : points)
     shape.holes = [...p.slots.map((h) => new THREE.Path(line(h))), ...p.round.map(([u, v, r]) => new THREE.Path().absarc(u * s[0], v * s[1], r, 0, 2 * Math.PI, true))]
-    const g = new THREE.ExtrudeGeometry(shape, { depth: p.t, bevelEnabled: false, curveSegments: 40 })
+    const g = new THREE.ExtrudeGeometry(shape, { depth: p.t, bevelEnabled: false, curveSegments: ROUND / 2 })
     if (p.plane === 'zy') g.rotateY(Math.PI / 2)
     if (p.plane === 'xz') g.rotateX(-Math.PI / 2)
     const m = new THREE.Mesh(g, [wood.face, wood.edge])
     m.userData.plate = p
-    inkEdges(m)
     const off: Vec = p.plane === 'xy' ? [0, 0, p.from] : p.plane === 'zy' ? [p.from, 0, 0] : [0, p.from, 0]
     put(home[p.group], p.part, p.label, m, ...off)
   }
   PLATES.forEach(plank)
-  for (const [x, z] of COLLAR_DOWELS) put(lift, 'collier', 'Tourillon de 8 mm', cyl(1, 4, 4 * PLY, M.birch), x, CLAMP.y + PLY / 2, z)
+  for (const { part, group: g, plane, from, u, v } of DOWELS) {
+    const mid = from + DOWEL.length / 2
+    const [axis, spot]: [0 | 1 | 2, Vec] = plane === 'xy' ? [2, [u, v, mid]] : plane === 'zy' ? [0, [mid, v, u]] : [1, [u, mid, v]]
+    put(home[g], part, 'Goujon de 8 mm', cyl(axis, DOWEL.radius, DOWEL.length, M.birch, ROUND), ...spot)
+  }
+  for (const [x, z] of COLLAR_DOWELS) put(lift, 'collier', 'Tourillon de 8 mm', cyl(1, 4, 4 * PLY, M.birch, ROUND), x, CLAMP.y + PLY / 2, z)
 
   // ---- rails : trous lamés, patin avec ses deux bouts noirs ----
   const rail = (length: number, holes: number[]) => {

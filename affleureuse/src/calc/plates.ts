@@ -50,9 +50,11 @@ const flip = (p: Plate, label: string): Plate => {
 }
 
 const T = PLY
+/** Deux couches collées : côtés, dos, bandeau, traverse et butée. */
+const D = 2 * T
 /** Dedans du caisson : entre les côtés (x), et derrière le bandeau (z). */
-export const INNER = CASE.side - T
-const lip = CASE.front - T
+export const INNER = CASE.side - D
+const lip = CASE.front - D
 /** Faces qui portent les rails et les patins : elles ne bougent pas avec l'épaisseur. */
 const [RAIL_FACE, BLOCK_FACE] = [-73, -60]
 /** Devant de la plaque du chariot ; dessous du collier, au-dessus des vis des patins. */
@@ -60,14 +62,75 @@ const [FRONT, COLLAR] = [BLOCK_FACE + T, -118]
 /** Dessus des porte-écrous : la bride de l'écrou s'y pose. */
 export const NUT_FACE = { lift: -160, fence: -56 } as const
 /** Dessus de la semelle de la butée. */
-const SOLE = 1 + T
+const SOLE = 1 + D
 const M3 = 1.6
+/** Coupe droite, à u ou v constant ; deux bornes de plus : seulement les morceaux entre elles, sur l'autre axe. */
+type Cut = ['u' | 'v', number, number?, number?]
+/** Le morceau d'une planche d'un côté d'une coupe droite. Une fente traversée devient une encoche. */
+const clip = (p: Plate, [axis, at]: Cut, side: 1 | -1): Plate => {
+  const [a, b] = axis === 'u' ? [0, 1] : [1, 0]
+  const gap = (q: Point) => side * (q[a] - at)
+  const chains: Point[][] = []
+  const whole: Point[][] = []
+  for (const line of [p.outline, ...p.slots]) {
+    const crossed: { point: Point; next: number; enters: boolean }[] = []
+    line.forEach((q, i) => {
+      const r = line[(i + 1) % line.length]
+      if (gap(q) === 0) throw new Error(`${p.label} : coupe sur un coin`)
+      if (gap(q) > 0 === gap(r) > 0) return
+      const c: Point = [0, 0]
+      c[a] = at
+      c[b] = q[b] + ((r[b] - q[b]) * (at - q[a])) / (r[a] - q[a])
+      crossed.push({ point: c, next: i + 1, enters: gap(r) > 0 })
+    })
+    if (!crossed.length && gap(line[0]) > 0) whole.push(line)
+    crossed.forEach((from, i) => {
+      if (!from.enters) return
+      const to = crossed[(i + 1) % crossed.length]
+      const chain = [from.point]
+      for (let k = from.next % line.length; k !== to.next % line.length; k = (k + 1) % line.length) chain.push(line[k])
+      chains.push([...chain, to.point])
+    })
+  }
+  // le long de la coupe, le bois va d'un passage impair au suivant
+  const ends = chains.flatMap((c, i) => [{ i, first: true, w: c[0][b] }, { i, first: false, w: c[c.length - 1][b] }]).sort((x, y) => x.w - y.w)
+  const outline: Point[] = []
+  let at0 = ends[0]
+  for (let n = 0; n < chains.length; n++) {
+    const c = chains[at0.i]
+    outline.push(...(at0.first ? c : [...c].reverse()))
+    const out = ends.findIndex((e) => e.i === at0.i && e.first !== at0.first)
+    at0 = ends[out % 2 ? out - 1 : out + 1]
+    if (at0 === ends[0] && n < chains.length - 1) throw new Error(`${p.label} : la coupe fait plus de deux morceaux`)
+  }
+  if (p.round.some(([u, v, r]) => Math.abs(gap([u, v])) < r)) throw new Error(`${p.label} : coupe dans un trou`)
+  return { ...p, outline, slots: whole, round: p.round.filter(([u, v]) => gap([u, v]) > 0) }
+}
+/** Goujon : tourillon de 8 mm qui traverse les deux couches, au ras. `from` : son bout le plus bas sur le troisième axe. */
+export interface Dowel { part: string; group: Moving; plane: Plane; from: number; u: number; v: number }
+export const DOWEL = { radius: 4, length: D } as const
+export const DOWELS: Dowel[] = []
+/** Grande planche : deux couches collées et goujonnées, chacune en morceaux qui passent sur la machine, joints décalés d'une couche à l'autre. */
+const doubled = (base: Pick<Plate, 'label' | 'part' | 'group' | 'plane'>, dowels: Point[], layers: (Pick<Plate, 'from' | 'outline' | 'round' | 'slots'> & { name: string; cuts: Cut[] })[]): Plate[] => {
+  const from = Math.min(...layers.map((l) => l.from))
+  DOWELS.push(...dowels.map(([u, v]) => ({ part: base.part, group: base.group, plane: base.plane, from, u, v })))
+  return layers.flatMap(({ name, cuts, ...l }) => {
+    const whole: Plate = { ...base, ...l, t: T, round: [...l.round, ...dowels.map(([u, v]): [number, number, number] => [u, v, DOWEL.radius])] }
+    const pieces = cuts.reduce((list, cut) => list.flatMap((q) => {
+      const [axis, at, low = -Infinity, high = Infinity] = cut
+      const [w, other] = [0, 1].map((k) => q.outline.map((o) => o[axis === 'u' ? k : 1 - k]))
+      return Math.min(...w) < at && Math.max(...w) > at && Math.min(...other) >= low && Math.max(...other) <= high ? [clip(q, cut, -1), clip(q, cut, 1)] : [q]
+    }), [whole])
+    return pieces.map((q, i) => ({ ...q, label: `${base.label}, ${name} ${i + 1}` }))
+  })
+}
+const mirrored = (list: Point[]): Point[] => list.flatMap(([u, v]): Point[] => (u ? [[u, v], [-u, v]] : [[u, v]]))
 const M4 = 2.2
 const [W, back, front, floor, under] = [TABLE.half, TABLE.back, TABLE.front, TABLE.floor, -TABLE.thick]
 /** Place des tenons dans la couche du dessous du plateau. */
 const SIDE_TABS: Tab[] = [[-300, -240, T], [-60, 0, T], [100, 150, T]]
 const LONG_TABS: Tab[] = both([[120, 200, T]])
-const BACK_TABS: Tab[] = [[-300, -240, T], [-180, -140, T]]
+const BACK_TABS: Tab[] = [[-300, -240, D], [-180, -140, D]]
 const railHoles = (start: number, length: number) => Array.from({ length: Math.round((length - 2 * RAIL.end) / RAIL.pitch) + 1 }, (_, i) => start + RAIL.end + i * RAIL.pitch)
 export const LIFT_HOLES = railHoles(LIFT.rail.top - LIFT.rail.length, LIFT.rail.length)
 export const FENCE_HOLES = railHoles(FENCE.rail.back, FENCE.rail.length)
@@ -84,25 +147,42 @@ export const GUARD: Point = [56, 44]
 export const GUARD_LOW = 20
 export const COLLAR_DOWELS: Point[] = [[-70, -38], [70, -38]]
 
+/** Dehors : deux morceaux. Dedans : trois, dont le milieu couvre le joint. */
+const joints = (inner: number, middle = 0): Cut[] => (inner ? [['u', -92], ['u', 92]] : [['u', middle]])
+
+/** Dessus du plateau : une plaque d'un seul morceau au milieu, la plus grande que la machine coupe, et des bouts autour. */
+const CENTRE = { x: 195, back: -230, front: 80 } as const
 const fixed: Plate[] = [
-  { label: 'Plateau, dessus', part: 'table', group: 'fixe', plane: 'xz', from: -TABLE.top, t: PLY, outline: box(-W, back, W, front), round: [[0, 0, INSERT.seat]], slots: [] },
-  {
-    label: 'Plateau, dessous', part: 'table', group: 'fixe', plane: 'xz', from: under, t: PLY, outline: box(-W, back, W, front),
-    round: [[0, 0, INSERT.through], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])],
-    slots: [
-      ...[-CASE.side, INNER].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
-      ...[-345, lip].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
-      ...both([[35, 75, 0]]).map(([a, b]) => box(a, RAIL_FACE - T, b, RAIL_FACE)), ...both([[78, 78 + T, 0]]).map(([a, b]) => box(a, -135, b, -105)),
-    ],
-  },
-  { label: 'Anneau', part: 'anneau', group: 'fixe', plane: 'xz', from: -TABLE.top, t: PLY, outline: arc(INSERT.disc, 0, 2 * Math.PI, 72).slice(0, -1), round: [[0, 0, INSERT.hole], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])], slots: [] },
-  {
-    label: 'Dos', part: 'caisson', group: 'fixe', plane: 'xy', from: -345, t: PLY, outline: comb(-INNER, floor, INNER, under, { top: LONG_TABS, left: BACK_TABS, right: BACK_TABS }),
+  ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, mirrored([
+    // bouts de côté, plaque du centre, bout de derrière, bout de devant
+    [260, -320], [215, -250], [260, -170], [215, -95], [260, -30], [215, -5], [215, 45], [260, 75], [260, 160],
+    [175, -205], [175, -95], [175, -40], [175, 55], [75, -205], [75, 55], [75, -45], [15, -95],
+    [175, -255], [75, -255], [100, -320], [175, 105], [75, 105], [100, 155],
+  ]), [
+    { name: 'dessus', from: -TABLE.top, outline: box(-W, back, W, front), round: [[0, 0, INSERT.seat]], slots: [], cuts: [['u', -CENTRE.x], ['u', CENTRE.x], ['v', 20, -W, -CENTRE.x], ['v', 20, CENTRE.x, W], ['v', CENTRE.back, -CENTRE.x, CENTRE.x], ['v', CENTRE.front, -CENTRE.x, CENTRE.x]] },
+    {
+      name: 'dessous', from: under, outline: box(-W, back, W, front), cuts: [['u', 56], ['v', -66]],
+      round: [[0, 0, INSERT.through], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])],
+      slots: [
+        ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
+        ...[-345, CASE.front - T].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
+        ...both([[35, 75, 0]]).map(([a, b]) => box(a, RAIL_FACE - T, b, RAIL_FACE)), ...both([[78, 78 + T, 0]]).map(([a, b]) => box(a, -135, b, -105)),
+      ],
+    },
+  ]),
+  { label: 'Anneau', part: 'anneau', group: 'fixe', plane: 'xz', from: -TABLE.top, t: PLY, outline: arc(INSERT.disc, 0, 2 * Math.PI, 80).slice(0, -1), round: [[0, 0, INSERT.hole], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])], slots: [] },
+  ...doubled({ label: 'Dos', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[250, -180], [180, -60], [180, -300], [110, -180], [76, -50], [76, -310], [0, -60]]), [T, 0].map((k) => ({
+    // la couche de dehors porte les tenons du plateau
+    name: k ? 'dedans' : 'dehors', from: -345 + k, outline: comb(-INNER, floor, INNER, under, { top: k ? [] : LONG_TABS, left: BACK_TABS, right: BACK_TABS }), cuts: joints(k, 20),
     round: [[0, -310, 14], ...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3]))],
     slots: [box(-250, -110, -216, -90), box(216, -110, 250, -90)],
-  },
-  { label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy', from: lip, t: PLY, outline: comb(-INNER, -128, INNER, under, { top: LONG_TABS, left: [[-90, -50, T]], right: [[-90, -50, T]] }), round: [], slots: [] },
-  { label: 'Traverse du bas', part: 'caisson', group: 'fixe', plane: 'xy', from: lip, t: PLY, outline: comb(-INNER, floor, INNER, -310, { left: [[-340, -320, T]], right: [[-340, -320, T]] }), round: [], slots: [] },
+  }))),
+  ...doubled({ label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[250, -40], [250, -105], [150, -40], [150, -105], [72, -45], [72, -105], [20, -45], [20, -105]]), [0, T].map((k) => ({
+    name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-90, -50, D]], right: [[-90, -50, D]] }), round: [], slots: [], cuts: joints(k),
+  }))),
+  ...doubled({ label: 'Traverse du bas', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[212, -330], [150, -330], [72, -330], [20, -330]]), [0, T].map((k) => ({
+    name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, floor, INNER, -310, { left: [[-340, -320, D]], right: [[-340, -320, D]] }), round: [], slots: [], cuts: joints(k),
+  }))),
   { label: 'Dos du module', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: -145 - T, t: PLY, outline: comb(-78 - T, -297, 78 + T, under, { left: [[-130, -90, -T], [-250, -210, -T]], right: [[-130, -90, -T], [-250, -210, -T]] }), round: [], slots: [] },
   { label: 'Tablette du palier', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.bearing - T, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 4.6], [-18, LIFT.z, M4], [18, LIFT.z, M4]], slots: [] },
   { label: 'Tablette du moteur', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.motor, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 11.3], ...square(0, LIFT.z, 15.5, M3)], slots: [] },
@@ -120,16 +200,16 @@ const boxSide: Plate = { label: 'Boîte, côté droit', part: 'boite', group: 'f
 /** Fenêtre en escalier autour de l'axe des vis de la butée. */
 const stepped = (steps: [number, number, number][]): Point[] => [...steps.flatMap(([a, b, h]): Point[] => [[a, FENCE.y - h], [b, FENCE.y - h]]), ...[...steps].reverse().flatMap(([a, b, h]): Point[] => [[b, FENCE.y + h], [a, FENCE.y + h]])]
 
-const side: Plate = {
-  label: 'Côté droit', part: 'caisson', group: 'fixe', plane: 'zy', from: INNER, t: PLY,
-  outline: comb(-345, floor, CASE.front, under, { top: SIDE_TABS, left: BACK_TABS.map(([a, b]) => [a, b, -T]), right: [[-90, -50, -T], [-340, -320, -T]], bottom: [[-245, 80, -40]] }),
+const side: Plate[] = doubled({ label: 'Côté droit', part: 'caisson', group: 'fixe', plane: 'zy' }, [-305, -235, -205, -110, -80, 45, 75, 160].flatMap((z): Point[] => [[z, -38], [z, -230]]), [0, T].map((k) => ({
+  name: k ? 'dedans' : 'dehors', from: CASE.side - T - k, cuts: k ? [['u', -220], ['u', 60]] : [['u', -95]],
+  outline: comb(-345, floor, CASE.front, under, { top: k ? [] : SIDE_TABS, left: BACK_TABS.map(([a, b]) => [a, b, -D]), right: [[-90, -50, -D], [-340, -320, -D]], bottom: [[-245, 80, -40]] }),
   round: FENCE_HOLES.map((z) => [z, FENCE.rail.y, M3]),
   slots: [
     // d'arrière en avant : moteur, sa tablette, accouplement, tablette du palier et palier, course de l'écrou
     stepped([[-301, -276, 21.5], [-276, -276 + T, 26], [-276 + T, FENCE.bearing - T, 23], [FENCE.bearing - T, -211, 26], [-211, 4, 22]]),
     box(LOCK[0] - FENCE.max - 4, -148.2, LOCK[0] - FENCE.min + 4, -141.8),
   ],
-}
+})))
 const bearingShelf: Plate = {
   label: 'Tablette du palier, droite', part: 'module-butee', group: 'fixe', plane: 'xy', from: FENCE.bearing - T, t: PLY, outline: box(236, -126, 300, -74),
   round: [[FENCE.x, FENCE.y, 4.6], [FENCE.x, FENCE.y - 18, M4], [FENCE.x, FENCE.y + 18, M4], ...[-1, 1].map((k): [number, number, number] => [FENCE_SWITCH[0], FENCE_SWITCH[1] + k * SWITCH.holes, M3])], slots: [],
@@ -178,27 +258,27 @@ const { half, height } = FENCE.opening
 /** Fente d'une planche debout qui commence à `x`, à droite (1) ou en miroir (-1). */
 const ear = (k: number, x: number, v0: number, v1: number) => box(Math.min(k * x, k * (x + T)), v0, Math.max(k * x, k * (x + T)), v1)
 const fence: Plate[] = [
-  {
-    label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy', from: -T, t: PLY,
+  // joints à 75 mm du milieu, et jamais face à face : à l'ouverture, là où ça plie le plus, les deux couches sont entières
+  ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[280, 45], [240, 30], [240, 75], [160, 45], [100, 25], [100, 75], [20, 45], [0, 78]]), [0, T].map((k) => ({
+    name: k ? 'derrière' : 'devant', from: -T - k, round: [], cuts: [['u', k ? -75 : 75]],
     outline: comb(-301, 1, 301, 90, { left: [[25, 65, T]], right: [[25, 65, T]], bottom: [[-half, half, 1 - height], ...both([[130, 190, -T]])] }),
-    round: [],
-    slots: [-1, 1].flatMap((k) => [ear(k, 32, 30, 60), ear(k, 200, 40, 65), box(k * GUARD[0] - 2.6, 26, k * GUARD[0] + 2.6, 84)]),
-  },
-  {
-    label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz', from: 1, t: PLY,
-    outline: comb(-301, -95, 301, -T, { left: [[-75, -35, T]], right: [[-75, -35, T]], top: [[-half, half, T - 45], ...both([[130, 190, T]])], bottom: [[-20, 20, -T]] }),
-    round: [], slots: [-1, 1].flatMap((k) => [ear(k, 32, -75, -50), ear(k, 200, -70, -40)]),
-  },
-  { label: 'Fond du carter', part: 'aspiration', group: 'butee', plane: 'xy', from: -95, t: PLY, outline: comb(-32, SOLE, 32, 73, { bottom: [[-20, 20, T]] }), round: [[0, 43, 18]], slots: [] },
-  { label: 'Dessus du carter', part: 'aspiration', group: 'butee', plane: 'xz', from: 73, t: PLY, outline: box(-32 - T, -95, 32 + T, -T), round: [], slots: [] },
+    slots: [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65), box(m * GUARD[0] - 2.6, 26, m * GUARD[0] + 2.6, 84)]),
+  }))),
+  ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({
+    name: k ? 'dessus' : 'dessous', from: 1 + k, round: [], cuts: [['u', k ? -75 : 75]],
+    outline: comb(-301, -95, 301, -D, { left: [[-75, -35, T]], right: [[-75, -35, T]], top: [[-half, half, D - 45], ...(k ? [] : both([[130, 190, D]]))], bottom: [[-20, 20, -T]] }),
+    slots: [-1, 1].flatMap((m) => [ear(m, 32, -75, -50), ear(m, 200, -70, -40)]),
+  }))),
+  { label: 'Fond du carter', part: 'aspiration', group: 'butee', plane: 'xy', from: -95, t: PLY, outline: comb(-32, SOLE, 32, 73, { bottom: [[-20, 20, D]] }), round: [[0, 43, 18]], slots: [] },
+  { label: 'Dessus du carter', part: 'aspiration', group: 'butee', plane: 'xz', from: 73, t: PLY, outline: box(-32 - T, -95, 32 + T, -D), round: [], slots: [] },
   { label: 'Protecteur, montant', part: 'protecteur', group: 'butee', plane: 'xy', from: 0, t: PLY, outline: comb(-70, GUARD_LOW + T, 70, GUARD_LOW + 36, { bottom: both([[20, 45, T]]) }), round: [[-GUARD[0], GUARD[1], 2.6], [GUARD[0], GUARD[1], 2.6]], slots: [] },
   { label: 'Protecteur, tablette', part: 'protecteur', group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: comb(-70, 0, 70, 30, { bottom: both([[20, 45, -T]]) }), round: [], slots: [] },
 ]
-const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -T, 73, { bottom: [[-75, -50, T]], right: [[30, 60, T]] }), round: [], slots: [] }
-const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: [[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-T, SOLE], [-T, 40], [0, 40], [0, 65], [-T, 65], [-T, 85], [-24, 85], [-95, 25]], round: [], slots: [] }
+const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, 73, { bottom: [[-75, -50, D]], right: [[30, 60, D]] }), round: [], slots: [] }
+const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: [[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [0, 40], [0, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], round: [], slots: [] }
 const arm: Plate = {
   label: 'Bras droit', part: 'bras', group: 'butee', plane: 'zy', from: 301, t: PLY,
-  outline: [[-120, -160], [0, -160], [0, 25], [-T, 25], [-T, 65], [0, 65], [0, 90], [-30, 90], [-100, 30], [-120, 0]],
+  outline: [[-120, -160], [0, -160], [0, 25], [-D, 25], [-D, 65], [0, 65], [0, 90], [-30, 90], [-100, 30], [-120, 0]],
   round: [[...LOCK, 3.2], ...FENCE.blocks.flatMap((z) => square(z, FENCE.rail.y, BLOCK.holes, M3))],
   slots: [box(NUT_FACE.fence - T, -118, NUT_FACE.fence, -82), box(-75, 1, -35, SOLE)],
 }
@@ -217,7 +297,8 @@ const legs = RACK.legs.map((from, i): Plate => ({
 }))
 
 /** Pièces qui vont par deux, de chaque côté. */
-const pairs: [Plate, string][] = [[side, 'Côté gauche'], [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], [boxSide, 'Boîte, côté gauche'], [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [pad, 'Cale de blocage, gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]
+const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.label.replace('droit', 'gauche')]), [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], [boxSide, 'Boîte, côté gauche'], [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [pad, 'Cale de blocage, gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]
+DOWELS.push(...DOWELS.filter((d) => d.plane === 'zy').map((d) => ({ ...d, from: -d.from - D })))
 export const PLATES: Plate[] = [...fixed, ...carriage, ...fence, ...pairs.flatMap(([p, left]) => {
   const other = flip(p, left)
   // le support du contact de la hauteur entre dans le montant de gauche

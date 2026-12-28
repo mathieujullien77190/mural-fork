@@ -14,4 +14,5 @@ article pre code { padding: 0; background: none; }
 #doc-text:has(.sheet) { max-width: 1040px; }
 .sheet svg { width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .sheet .row { margin: 8px 0; }
+.sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 @media (max-width: 800px) { #stage { grid-template-columns: 1fr; grid-template-rows: 48dvh minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid var(--line); } }
