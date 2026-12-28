@@ -16,7 +16,7 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 1. Pose les 5 morceaux du dessus **face visible en bas**, sur une surface bien plate couverte d'un film plastique, serrés bord contre bord.
 2. Encolle toute la surface et les joints, puis pose les 4 morceaux du dessous. Aligne les **bords extérieurs**. Sans goujon, la colle fait glisser les pièces : bloque-les avec des tasseaux tout autour, puis charge avec des poids jusqu'au lendemain.
-3. Retourne et ponce les joints au ras : **une marche accroche la pièce de bois**. Contrôle avec une règle.
+3. Retourne et ponce les joints au ras : **une marche accroche la pièce de bois**. Contrôle avec une règle. Casse aussi l'arête tout autour, dessus et dessous, au papier de verre : 1 à 2 mm suffisent. Les quatre coins sont déjà découpés en arrondi de 15 mm.
 4. Vérifie que les deux couches sont **trou sur trou** : celui du dessus est plus grand, il laisse un rebord de 9,5 mm pour l'anneau.
 5. Pose l'anneau. Il est dessiné sans jeu : le trait du laser en laisse un peu, sinon ponce son bord. Il doit être **exactement au ras** : ponce son dessous s'il dépasse, cale-le avec du ruban s'il est trop bas. Une marche accroche la pièce de bois.
 6. Mets trois écrous M3 sous le rebord et visse l'anneau avec trois vis fraisées, têtes noyées.

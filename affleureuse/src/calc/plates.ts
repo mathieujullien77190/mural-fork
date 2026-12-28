@@ -152,11 +152,16 @@ const joints = (inner: number, middle = 0): Cut[] => (inner ? [['u', -92], ['u',
 
 /** Dessus du plateau : la plus grande plaque que la machine coupe, centrée en largeur, du bord avant à `back` ; un bout de chaque côté, deux derrière. */
 const CENTRE = { x: 195, back: -110 } as const
+/** Contour du plateau : coins arrondis à 15 mm, un choc ne les écrase pas. */
+const CORNER = 15
+const TOP: Point[] = ([[W, front], [-W, front], [-W, back], [W, back]] as Point[]).flatMap(([x, z], i) =>
+  arc(CORNER, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2, 12).map(([u, v]): Point => [x - Math.sign(x) * CORNER + u, z - Math.sign(z) * CORNER + v]),
+)
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
-    { name: 'dessus', from: -TABLE.top, outline: box(-W, back, W, front), round: [[0, 0, INSERT.seat]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
+    { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
     {
-      name: 'dessous', from: under, outline: box(-W, back, W, front), cuts: [['u', 56], ['v', -66, -W, 56], ['v', 20, 56, W]],
+      name: 'dessous', from: under, outline: TOP, cuts: [['u', 56], ['v', -66, -W, 56], ['v', 20, 56, W]],
       round: [[0, 0, INSERT.through], ...INSERT_SCREWS.map(([x, z]): [number, number, number] => [x, z, M3])],
       slots: [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
