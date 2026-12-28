@@ -27,12 +27,13 @@ const wire = (k: 0 | 1, way: Vec[], bend: number) => new THREE.Mesh(strand(whole
 /** Pince crocodile, pointe vers x, épaisse de 6 vers z ; `open` : écart de chaque mâchoire ; `sleeve` : couleur du manchon. */
 const crocodile = (M: Matters, open: number, sleeve: typeof BLUE | typeof BLACK = BLUE): THREE.Group => {
   const g = new THREE.Group()
-  const flat = (pts: number[][], m: THREE.Material) => {
+  // mâchoires un peu plus fines que le manchon : deux faces au même niveau scintillent
+  const flat = (pts: number[][], m: THREE.Material, inset = 0) => {
     const s = new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v + (u > 0 ? Math.sign(v) * open : 0))))
-    g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 6, bevelEnabled: false }), m))
+    g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 6 - 2 * inset, bevelEnabled: false }).translate(0, 0, inset), m))
   }
   flat([[-8, -3.8], [4, -5.4], [4, -1.6], [-4, -0.4], [-4, 0.4], [4, 1.6], [4, 5.4], [-8, 3.8], [-13, 2], [-13, -2]], material(sleeve))
-  for (const k of [-1, 1]) flat([[3, 4.8 * k], [3, 1.6 * k], ...[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((u) => [u, (u % 2 ? 0.7 : 1.9) * k]), [16.5, 0.5 * k], [16.5, 2 * k]], M.brushed)
+  for (const k of [-1, 1]) flat([[3, 4.8 * k], [3, 2 * k], ...[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((u) => [u, (u % 2 ? 0.7 : 1.9) * k]), [16.5, 0.5 * k], [16.5, 2 * k]], M.brushed, 0.5)
   fuse(g)
   return g
 }
