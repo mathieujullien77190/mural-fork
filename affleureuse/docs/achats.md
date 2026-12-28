@@ -6,8 +6,6 @@
 | **Total utilisé**, si on pouvait acheter pile le bon nombre | **295,74 €** |
 | Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
-L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, et les fiches comparées à la vue 3D. **Clique sur une ligne** pour le détail.
-
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
 <details>
