@@ -1,6 +1,6 @@
 import { CONTACT, NEMA17, PULLEY, SOCKETS } from '#lib/hardware'
 import { nb } from '#lib/ui'
-import { FENCE_START, RAIL, RAIL_X, SAW, START, layout, TALL, THIN, type Layout, type P3 } from './layout.ts'
+import { FENCE_START, RAIL, RAIL_X, SAW, SHIM, START, layout, TALL, THIN, type Layout, type P3 } from './layout.ts'
 import { INERTIA, PROFILE } from './rail.ts'
 import { boxOf, circle, nutSlot, outline, rect, tab, type Plate, type Point } from './plates.ts'
 
@@ -45,7 +45,8 @@ export const BELT = { strand: 33.7, off: 33.7 + PULLEY.radius, y: -36 }
 export const IDLER_X = -45
 /** Face du moteur, contre le dessous de la planche du haut. */
 export const MOTOR_Y = RAIL.top - RAIL.high - SHEET_T
-export const RAIL_SCREW = 'Vis M5 × 65 du rail, à travers le chevron'
+export const RAIL_SCREW = 'Vis M5 × 70 du rail, à travers le chevron'
+export const RAIL_SHIM = 'Cale de 3 mm entre le bord du plateau et le rail, à demeure'
 /** Languette collée sous la semelle de devant : elle glisse dans la fente du dessus du rail. */
 export const KEY = 'Languette du chariot de devant'
 export const motorX = (l: Layout): number => RAIL_X.to(l) - 29
@@ -109,9 +110,12 @@ export const fenceParts = (l: Layout): FencePart[] => {
     slab('rails-guide', 'rail', `Rail ${side} : ${PROFILE.name}, ${nb(x1 - x0)} mm`, 'alu', [x0, x1], [railBottom, RAIL.top], [-w, w], { look: 'rail' })
     for (const x of screwsAt(l, side)) {
       const screw = (material: FenceMaterial, r: number, a: number, long: number) => rod('rails-guide', `vis-rail-${x}`, RAIL_SCREW, material, r, 2, [x, RAIL.top - 30, a], long)
-      screw('steel', 2.5, -w - THIN - 1.2, 65)
-      screw('steel', 7.5, -w - THIN - 1.2, 1.2)
-      screw('steel', 4.2, -w - THIN - 6.2, 5)
+      // deux rondelles : la vis s'arrête avant le fond de la fente
+      const back = -w - SHIM.thick - SHIM.back - THIN
+      screw('steel', 2.5, back - 2.4, 70)
+      screw('steel', 7.5, back - 2.4, 2.4)
+      screw('steel', 4.2, back - 7.4, 5)
+      slab('rails-guide', `cale-rail-${x}`, RAIL_SHIM, 'ply', [x - SHIM.long / 2, x + SHIM.long / 2], [railBottom, RAIL.top], [-w - SHIM.thick, -w])
     }
 
     // ---- chariot : semelle en deux couches ; dehors, une joue qui tient par ses tenons. Devant, joue double contre le rail et languette dans sa fente ----
@@ -321,7 +325,8 @@ export const fenceList = (l: Layout): string => {
   const long = RAIL_X.to(l) - RAIL_X.from
   return list([
     [long <= PROFILE.bar ? `[${PROFILE.name}, lot de ${PROFILE.pack} barres de ${nb(PROFILE.bar)} mm](${PROFILE.link})` : `Profilé 2040 en T, fente de 6, en barres de plus de ${nb(long)} mm : le lot de ${nb(PROFILE.bar)} mm est trop court pour cette rallonge`, 1, RAIL_X.to(l) - RAIL_X.from === PROFILE.bar ? 'Les deux rails, barres entières' : `Les deux rails, à couper à ${nb(long)} mm`],
-    ['Vis M5 × 65 et rondelle large', screws, 'Rails, à travers le chevron du plateau'],
+    ['Vis M5 × 70 et deux rondelles larges', screws, 'Rails, à travers le chevron du plateau'],
+    [`Cale de 3 mm, ${SHIM.long} × ${RAIL.high} mm, percée à 8 mm au milieu`, screws, 'Entre le bord du plateau et le rail ; dans une chute des gabarits'],
     ['Écrou marteau M5 pour fente de 6', screws + 2, 'Vis des rails, molettes'],
     ['Molette M5, tige M5 de 90 mm, rondelle', 2, 'Le blocage, dessus'],
     ['Vis M5 × 25 fraisée, et insert M5 pour bois', 2, 'Guide sur le chariot de devant'],

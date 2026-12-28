@@ -28,6 +28,7 @@ Ces valeurs sont dans `SAW` et `SAW_BOXES` (`scie/src/calc/layout.ts`) : tout le
 <!-- panneaux -->
 
 - Les bords **le long de la scie** doivent être droits : garde les bords d'usine de ce côté.
+- **Garde aussi un bord d'usine devant la rallonge et derrière la table de sortie** : les rails du guide prennent leur ligne. Contrôle ces deux bords à la règle, et ne les ponce pas.
 - Casse un peu l'arête avant de la table de sortie, au papier de verre : la planche glissera dessus.
 - **La table de sortie n'a pas de rainures.** La réglette du guide d'angle de la scie dépasse derrière en fin de coupe : elle buterait dessus. N'utilise pas ce guide sur une longue course tant que ce n'est pas réglé.
 
@@ -45,7 +46,7 @@ Coupe à la scie à métaux ou à la disqueuse, **avec des lunettes**. Visse un 
 | Planches de la scie, sur leurs poutres | 9 mm, avec un logement de 20 dessus et dessous | Les deux pièces serrées ensemble, percées d'un coup |
 | Réglages, dans les poutres et les planches | **8,5 mm, pas plus** | La tige doit y tourner librement, sans ballotter |
 | Écrous à tourillon, dans le dessous des traverses de sortie | 16 mm, à mesurer sur les tiens | À 40 mm du bout de derrière et 15 mm à droite du milieu, 30 mm de profondeur ; puis un trou de 9 mm dans le bout, 17 mm au-dessus du dessous |
-| Inserts M8, dans le dessous des traverses | Celui de la notice de l'insert | 35 mm de profondeur, pour le bout de la tige. Au milieu du chevron, sauf sur **P1**, celle de devant : 12 mm plus vers toi, pour que la douille passe devant H5 |
+| Inserts M8, dans le dessous des traverses | Celui de la notice de l'insert | 35 mm de profondeur, pour le bout de la tige. Au milieu du chevron, sauf sur **P1**, celle de devant : 15 mm plus vers toi, pour que la douille passe devant H5 |
 
 **Logements d'abord**, à la mèche à fond plat (Forstner), avec la butée de profondeur de la perceuse : sa pointe marque le centre du trou de 9. À l'envers, la mèche n'a plus de bois pour se centrer.
 

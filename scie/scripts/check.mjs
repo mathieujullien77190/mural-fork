@@ -5,7 +5,7 @@ import * as THREE from 'three'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
-const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, POCKET, RAIL_X, SAW, SAW_BOXES, SAW_ROD, SHORT, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
+const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, POCKET, RAIL_X, SAW, SAW_BOXES, SAW_ROD, SHIM, SHORT, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
@@ -13,7 +13,7 @@ const { advice, bladeUp, bottomOf, duration, JOBS, MOST, mostCut, poseAt, pressA
 const { boltOn, JOINER, SAWN, LEFT_SCREW, PRESS, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
 const { AREA, PROFILE, SECTION } = await import('../src/calc/rail.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
-const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, LIFTED, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
+const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, LIFTED, PULLOFF, RAIL_SCREW, RAIL_SHIM, screwsAt, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
 const { EASE, JIGS, lettersOf, marks, partsOf, PLY, SHEET, sheets, TAIL, templateSvg, TEXT, textOf, traits } = await import('../src/calc/templates.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
@@ -102,10 +102,14 @@ for (const s of cases) {
   // aucune traverse derrière une rainure de la scie : la place d'une glissière, plus tard
   for (const t of l.pieces.filter((p) => p.name === 'Traverse de sortie')) for (const x of SAW.grooves.at) if (t.to[0] > x - 32 && t.from[0] < x + 32) say('glissières', `traverse derrière une rainure (${at})`)
   // chaque rail est serré contre un chevron qui porte le plateau, jamais contre un poteau : il suit l'inclinaison
-  const rails = fenceParts(l).filter((q) => q.part === 'rails-guide' && q.round === undefined)
+  const rails = fenceParts(l).filter((q) => q.part === 'rails-guide' && q.look === 'rail')
   for (const q of rails) {
-    const held = l.pieces.filter((p) => q.to[1] - p.from[1] >= 20 && p.to[1] - q.from[1] >= 20 && p.to[0] - p.from[0] > 250 && (near(q.from[2], p.to[2]) || near(q.to[2], p.from[2])))
+    const held = l.pieces.filter((p) => q.to[1] - p.from[1] >= 20 && p.to[1] - q.from[1] >= 20 && p.to[0] - p.from[0] > 250 && (near(q.from[2], p.to[2] + SHIM.thick + SHIM.back) || near(q.to[2], p.from[2] - SHIM.thick - SHIM.back)))
     if (held.length !== 1 || held[0].part !== 'traverses') say('guide', `${q.label} tenu par ${held.map((p) => p.name)} (${at})`)
+    // ses cales touchent à la fois le rail et le bord d'un plateau : une par vis
+    const shims = fenceParts(l).filter((p) => p.label === RAIL_SHIM && p.on === q.on)
+    const edge = (c) => l.pieces.some((p) => p.stock === 'panneau' && (near(c.from[2], p.to[2]) || near(c.to[2], p.from[2])) && c.to[1] - p.from[1] >= 2.9 && c.from[0] >= p.from[0] && c.to[0] <= p.to[0])
+    if (shims.length !== screwsAt(l, q.on).length || !shims.every((c) => edge(c) && (near(c.to[2], q.from[2]) || near(c.from[2], q.to[2])))) say('guide', `${q.label} : cales mal placées (${at})`)
   }
   // deux poutres ne se touchent jamais bout contre côté
   const beams = l.pieces.filter((p) => p.part === 'poutres')

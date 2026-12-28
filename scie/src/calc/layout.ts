@@ -74,6 +74,11 @@ export const GAP = { right: 1, back: 1 }
  */
 export const RAIL = { wide: 20, high: 40, top: -12, out: 13 }
 /**
+ * Le rail prend la ligne du bord du plateau, à la demande de l'utilisateur : serré contre lui à travers des cales de contreplaqué, une par vis, qui restent en place.
+ * `back` : retrait du chevron derrière elles, comblé au papier, pour qu'il n'impose pas sa forme.
+ */
+export const SHIM = { thick: 3, back: 1, long: 30 }
+/**
  * Les poutres arrivent à fleur des poteaux, à la demande de l'utilisateur. Seule exception : un bout qui tomberait contre le côté d'une autre poutre s'arrête avant,
  * de l'épaisseur du contreplaqué des gabarits. Un chevron un peu trop long ne pousse alors rien.
  */
@@ -234,11 +239,11 @@ export const layout = (s: Settings) => {
 
   // les panneaux sont posés sur les traverses, et vissés par-dessous : `panels.ts`
   add('panneau-droite', 'Rallonge de droite', 'panneau', [rightFrom, -PANEL, -SAW.depth / 2], [right, 0, SAW.depth / 2])
-  // celle de devant porte le rail : elle dépasse un peu du plateau, pour que le chariot passe devant le bord
-  for (const z of [rails.front - RAIL.wide / 2 - THIN / 2, 0, -275]) {
+  // celle de devant porte le rail, juste en retrait du bord du plateau : c'est lui qui donne la ligne, par les cales
+  for (const z of [rails.front - RAIL.wide / 2 - SHIM.thick - SHIM.back - THIN / 2, 0, -275]) {
     const t = add('traverses', 'Traverse de droite', 'chevron', [rightFrom + 10, -PANEL - TALL, z - THIN / 2], [right - 10, -PANEL, z + THIN / 2])
     // celle de devant : ses réglages passent juste devant la poutre avant, avec la place de la douille
-    for (const b of rightBeams) level(t, b, mid(b, 0), Math.abs(z - frontBeam.to[2]) < TALL ? frontBeam.to[2] + 12 : z)
+    for (const b of rightBeams) level(t, b, mid(b, 0), Math.abs(z - frontBeam.to[2]) < TALL ? frontBeam.to[2] + 11 : z)
   }
 
   add('panneau-sortie', 'Table de sortie', 'panneau', [left, -PANEL, end], [right, 0, back])
@@ -246,7 +251,7 @@ export const layout = (s: Settings) => {
   // aussi le poteau et la poutre à sa droite, qui gêneraient la visseuse
   const [near, last] = [X.milieu - 30, X.droite + THIN / 2]
   const count = Math.ceil((last - near) / 420)
-  const barFrom = rails.rear + RAIL.wide / 2
+  const barFrom = rails.rear + RAIL.wide / 2 + SHIM.thick + SHIM.back
   const outs: Piece[] = []
   for (const x of [X.gauche + THIN / 2, 0, ...Array.from({ length: count + 1 }, (_, i) => near + ((last - near) * i) / count)]) {
     const t = add('traverses', 'Traverse de sortie', 'chevron', [x - THIN / 2, -PANEL - TALL, barFrom + THIN], [x + THIN / 2, -PANEL, back - 10])

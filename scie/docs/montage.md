@@ -49,7 +49,7 @@ Si les pattes de ta scie n'ont pas de trou utilisable, ne perce rien dedans avan
 
 Avant de les poser, assemble la **barre du rail** au bout des traverses de sortie : une tige M8 de 120 mm par traverse (sauf celles des deux bords), prise dans un écrou à tourillon glissé dans un trou de 16 mm, percé par-dessous à 40 mm du bout. Son dessus doit être au ras de celui des traverses. **Ne la serre qu'à la main** : tu la bloqueras après la mise à niveau, sinon elle force sur les traverses.
 
-1. Pose les panneaux sur les traverses, et pousse-les tous les deux **contre la scie**.
+1. Pose les panneaux sur les traverses, et pousse-les tous les deux **contre la scie**. Le bord avant de la rallonge **aligné sur celui de la scie**, à la règle. **P1** et **R1** s'arrêtent **1 mm en retrait du bord du plateau**, jamais plus loin que lui : c'est le plateau qui guide le rail.
 2. Par-dessous, marque chaque trou dans le contreplaqué, puis perce à **3 mm, profond de 8 mm**, avec une butée sur la mèche : le panneau n'a que 15 mm.
 3. Visse avec des vis à bois de **5 × 50**, à travers les traverses, pendant que quelqu'un appuie dessus. **Jamais plus longues.** Couple faible, puis finis à la main : une vis qui foire dans le contreplaqué ne tient plus.
 4. Passe la main sur le dessus : aucune pointe, aucune bosse.
