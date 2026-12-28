@@ -237,14 +237,13 @@ Les fils du zéro, 1,5 m chacun, ne s'achètent pas : le lot de contacts laisse 
 | 40 | Clé Allen de 2,5 et de 3, clé plate de 5,5 et de 7 | Vis M3 et M4 |
 | 41 | Clés de 10 et de 13 | Écrous M6 et M8 |
 | 42 | Foret de 6 mm | Oreilles du collier |
-| 43 | Étau et marteau | Plier le coin de la plaque de zéro |
-| 44 | Scie à métaux et lime | Couper les 3 vis T8 à 250 mm |
-| 45 | Serre-joints, 4 au moins, ou des poids | Coller les couches |
-| 46 | Règle, équerre, pied à coulisse | Mesurer, mettre droit |
-| 47 | Multimètre | Mesurer les 20 V avant de brancher la carte |
-| 48 | Pince | Pattes des pinces crocodile |
-| 49 | **Lunettes, casque et masque à poussière** | Chaque fois que la fraise tourne |
-| 50 | Aspirateur, tuyau de 35 mm environ | Se branche dans le trou de 36 mm du carter |
+| 43 | Scie à métaux et lime | Couper les 3 vis T8 à 250 mm |
+| 44 | Serre-joints, 4 au moins, ou des poids | Coller les couches |
+| 45 | Règle, équerre, pied à coulisse | Mesurer, mettre droit |
+| 46 | Multimètre | Mesurer les 20 V avant de brancher la carte |
+| 47 | Pince | Pattes des pinces crocodile |
+| 48 | **Lunettes, casque et masque à poussière** | Chaque fois que la fraise tourne |
+| 49 | Aspirateur, tuyau de 35 mm environ | Se branche dans le trou de 36 mm du carter |
 
 ## Toutes les vis
 
