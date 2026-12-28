@@ -62,7 +62,8 @@ export interface Live {
   /** Dernier refus, affiché quelques secondes. */
   say: string
 }
-export const STEPS = [0.1, 1, 10] as const
+/** Pas proposés ; pas de 10 pour la fraise, à la demande de l'utilisateur. */
+export const STEPS: Record<keyof Pose, readonly number[]> = { height: [0.1, 1], fence: [0.1, 1, 10] }
 export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, steps: { height: 1, fence: 1 }, say: '' }
 
 /** Sans décalage reçu, ou après une alarme, la carte ne sait pas où est la fraise : rien n'est affiché comme sûr. */

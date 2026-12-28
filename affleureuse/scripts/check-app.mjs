@@ -45,7 +45,7 @@ check('application : ordres en position de la carte', nudge(shifted, 'height', 1
   // de partout, chaque bouton : jamais hors des courses, jamais dans le protecteur ni la butée, toujours un ordre bien écrit
   const bad = new Set()
   for (const bit of [8, 12, 20, 35]) for (const longer of [-8, 0, 8]) for (let carriage = LIFT.home; carriage <= LIFT.max; carriage += 1.7) for (let fence = FENCE.min; fence <= FENCE.home; fence += 4.3) {
-    for (const axis of ['height', 'fence']) for (const by of STEPS.flatMap((s) => [s, -s])) {
+    for (const axis of ['height', 'fence']) for (const by of STEPS[axis].flatMap((s) => [s, -s])) {
       const from = on({ bit, carriage, tip: carriage + longer, fence })
       const m = nudge(from, axis, by)
       if ('why' in m) {

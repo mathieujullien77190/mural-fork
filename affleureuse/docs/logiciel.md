@@ -94,7 +94,7 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 ## L'application du téléphone
 
-Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1, 1 ou 10 mm, choisi à part pour la fraise et pour la butée ; et **Ici = 0**, qui dit à la carte que la butée est à 0 là où elle se trouve. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**.
+Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1 ou 1 mm, et 10 mm pour la butée seulement ; et **Ici = 0**, qui dit à la carte que la butée est à 0 là où elle se trouve. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**.
 
 - <a href="PAGE" download="index.html.gz">Télécharger la page pour la carte (index.html.gz)</a>
 - [L'essayer ici, sans machine](app/index.html)
