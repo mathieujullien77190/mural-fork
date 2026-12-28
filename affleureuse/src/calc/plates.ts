@@ -248,12 +248,11 @@ const fixed: Plate[] = [
   // niche de la carte et du 230 V
   { label: 'Niche, fond', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.right, NICHE.high, { left: [[-180, -120, T]], right: [[-180, -120, T]], top: NICHE_TABS, bottom: NICHE_TABS }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...STRIP_TIES.map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(NICHE.wall, -180, NICHE.wall + T, -120)] },
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
-    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: comb(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep, low ? { left: [[-258, -222, -T]], right: [[-258, -222, -T]] } : {}), round: [],
+    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: [],
     // dessous : une fente pour les fils de la carte, une grande pour les fiches 230 V
-    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(-50, -270, 50, -246), box(92, -315, 190, -246), box(120, -230, 130, -220)] : [])],
+    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(-50, -270, 50, -246), box(92, -315, 190, -246), ...[-67, 57].map((x) => box(x, -246, x + T, -234)), box(120, -230, 130, -220)] : [])],
   })),
-  ...[NICHE.left - T, NICHE.right].map((from, right): Plate => ({ label: `Niche, côté ${right ? '230 V' : 'carte'}`, part: 'boite', group: 'fixe', plane: 'zy', from, t: PLY, // en bas, le côté traverse le dessous et finit en anneau : il tient tous les câbles de la carte qui viennent de là
-    outline: comb(-345 + D, NICHE.low, NICHE.deep, NICHE.high, { bottom: [[-258, -222, 59]] }), round: [], slots: [box(NICHE.back, -180, NICHE.back + T, -120), box(-249, -302, -231, -264), ...(right ? [box(-292, -200, -264, -200 + T)] : [])] })),
+  ...[NICHE.left - T, NICHE.right].map((from, right): Plate => ({ label: `Niche, côté ${right ? '230 V' : 'carte'}`, part: 'boite', group: 'fixe', plane: 'zy', from, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: [], slots: [box(NICHE.back, -180, NICHE.back + T, -120), ...(right ? [box(-292, -200, -264, -200 + T)] : [])] })),
   { label: 'Niche, cloison', part: 'boite', group: 'fixe', plane: 'zy', from: NICHE.wall, t: PLY, outline: comb(-345 + D, NICHE.low, NICHE.back, NICHE.high, { left: [[NICHE.low + NICHE.lip, NICHE.high - NICHE.lip, T]], right: [[-180, -120, T]] }), round: [], slots: [] },
   { label: 'Niche, couvercle', part: 'boite', group: 'fixe', plane: 'xy', from: -345, t: PLY, outline: opening(0), round: [[...LID_PULL]], slots: [-24, -12, 0, 12, 24, 115, 127, 139].map((x) => box(x - 2.5, -225, x + 2.5, -155)) },
   { label: 'Joue de l’arrêt d’urgence', part: 'arret', group: 'fixe', plane: 'zy', from: STOP_AT.cheek, t: PLY, outline: [[STOP_AT.z, -225], [CASE.front, -225], [CASE.front, -128], [lip, -128], [lip, under], [STOP_AT.z, under]], round: [], slots: [] },
@@ -410,6 +409,8 @@ const hooks: Plate[] = [
   // moteurs et contacts de la butée ; à droite, aussi l'USB du téléphone
   { label: 'Crochet fermé, arrière gauche', part: 'crochets', group: 'fixe', plane: 'xz', from: -200, t: PLY, outline: comb(-wall, -256, -214, -224, { left: [[-250, -230, T]] }), round: [], slots: [box(-242, -249, -221, -231)] },
   { label: 'Crochet fermé, arrière droit', part: 'crochets', group: 'fixe', plane: 'xz', from: -200, t: PLY, outline: comb(NICHE.right + T, -324, NICHE.right + T + 28, -224, { left: [[-292, -264, T]] }), round: [], slots: [box(222.4, -249, 242, -231), box(222.4, -317, 238, -301)] },
+  // sous la niche, collés à part : tous les câbles de la carte qui viennent d'un même côté
+  ...[-67, 57].map((x): Plate => ({ label: `Crochet fermé, sous la niche, ${x < 0 ? 'gauche' : 'droite'}`, part: 'crochets', group: 'fixe', plane: 'zy', from: x, t: PLY, outline: comb(-256, -309, -224, NICHE.low - T, { top: [[-246, -234, T]] }), round: [], slots: [box(-249, -302, -231, -264)] })),
   { label: 'Crochet ouvert, affleureuse', part: 'crochets', group: 'fixe', plane: 'xy', from: -230, t: PLY, outline: [[130, -260], [130, -250], [120, -250], [120, -304], [104, -304], [104, -290], [97, -290], [97, -312], [130, -312]], round: [], slots: [] },
   // sur le dos : le câble du mur, celui de la multiprise, et son rouleau
   { label: 'Crochet ouvert, dos, haut', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[-335, -292], [-304, -292], [-304, -272], [-311, -272], [-311, -282], [-335, -282]], round: [], slots: [] },

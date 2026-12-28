@@ -292,8 +292,6 @@ console.log(`      ${sizes.join(' ; ')}`)
   const held = hooks.map((p) => ways.filter((w) => w.pts.some((q) => boxes.get(p).containsPoint(v.set(...q)))).map((w) => w.label))
   check(`${hooks.length} crochets : chacun tient un câble`, held.every((h, i) => h.length || /rouleau/.test(hooks[i].label)), hooks.filter((_, i) => !held[i].length).map((p) => p.label).join(', '))
   check('module : la languette tient les câbles du moteur et du contact', ['Moteur de la hauteur', 'Contact de la hauteur'].every((n) => ways.find((w) => w.label === n).pts.some((q) => boxes.get(PLATES.find((p) => p.label === 'Dos du module')).containsPoint(v.set(...q)))))
-  const rings = PLATES.filter((p) => /^Niche, côté/.test(p.label)).map((p) => ways.filter((w) => w.pts.some((q) => q[1] < NICHE.low - PLY && q[2] > -249 && q[2] < -231 && boxes.get(p).containsPoint(v.set(...q)))).length)
-  check('niche : l’anneau de chaque côté tient des câbles', rings.length === 2 && rings[0] === 3 && rings[1] === 2, rings.join())
   const big = /230 V|multiprise|affleureuse/
   check('crochets : fermés seulement là où la fiche passe', hooks.every((p, i) => !/fermé/.test(p.label) || !held[i].some((l) => big.test(l))), JSON.stringify(held))
   const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté)/.test(w.label))
