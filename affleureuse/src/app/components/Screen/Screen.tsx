@@ -1,20 +1,36 @@
-import { advice, bounds, edge, free, measures, moving, status, STEPS } from '../../helpers/state.ts'
+import { useEffect, useState } from 'react'
+import { WARN } from '../../constants.ts'
+import { advice, bounds, edge, end, free, measures, moving, status, STEPS, type Way } from '../../helpers/state.ts'
+import Trips from '../Trips/index.ts'
+import { QUESTIONS } from '../Trips/constants.ts'
 import Button from '../ui/Button/index.ts'
 import Zero from '../Zero/index.ts'
 import { SIDES } from './constants.ts'
 import type { ScreenProps } from './types.ts'
 
-/** L'écran : deux mesures et leurs boutons. Le même sur le vrai téléphone et sur celui de la vue 3D. */
+/** L'écran : deux mesures et leurs boutons, et deux grands trajets. Le même sur le vrai téléphone et sur celui de la vue 3D. */
 export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
   const { text, tone } = status(live)
   const open = free(live)
+  const [asked, setAsked] = useState<Way | null>(null)
+  useEffect(() => {
+    if (!asked) return
+    const timer = setTimeout(() => setAsked(null), 2 * WARN)
+    return () => clearTimeout(timer)
+  }, [asked])
+  const question = open && asked ? QUESTIONS[asked] : ''
+  const act: typeof onAct = (a) => {
+    setAsked(null)
+    onAct(a)
+  }
   const extra = [live.probe ? 'touche la plaque de zéro' : live.known && live.stale ? 'fraise changée : refais son zéro' : bounds(live), edge(live)]
-  const said = live.known ? live.say : advice(live)
+  const said = question || (live.known ? live.say : advice(live))
   return (
     <main className="screen">
       <header>
         <p className={`state ${tone}`}><i />{text}</p>
-        {settings && <Button className="tool" onPress={() => onAct({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>}
+        <Trips asked={question ? asked : null} disabled={!open} there={end(live)} onAsk={setAsked} onGo={(way) => act({ do: 'va', way })} />
+        {settings && <Button className="tool" onPress={() => act({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>}
       </header>
       <div className="sides">
         {measures(live).map(({ name, value, note }, i) => {
@@ -25,15 +41,15 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
                 <h2><b>{name}</b> {note}</h2>
                 <div className="steps" role="group" aria-label={`Pas, en mm : ${name}`}>
                   <span>Pas</span>
-                  {STEPS[axis].map((step) => <Button key={step} pressed={step === live.steps[axis]} onPress={() => onAct({ do: 'pas', axis, step })}>{step.toLocaleString('fr-FR')}</Button>)}
+                  {STEPS[axis].map((step) => <Button key={step} pressed={step === live.steps[axis]} onPress={() => act({ do: 'pas', axis, step })}>{step.toLocaleString('fr-FR')}</Button>)}
                 </div>
               </div>
               <p className="value"><b>{value}</b> mm</p>
               <p className="extra">{extra[i]}</p>
               <div className="moves">
-                <Button disabled={!open} onPress={() => onAct({ do: 'bouge', axis, by: -live.steps[axis] })}>{less}</Button>
-                {axis === 'fence' && <Zero key={live.fence.toFixed(2)} disabled={!open || Math.abs(live.fence) < 0.005} onZero={() => onAct({ do: 'ici' })} />}
-                <Button disabled={!open} onPress={() => onAct({ do: 'bouge', axis, by: live.steps[axis] })}>{more}</Button>
+                <Button disabled={!open} onPress={() => act({ do: 'bouge', axis, by: -live.steps[axis] })}>{less}</Button>
+                {axis === 'fence' && <Zero key={live.fence.toFixed(2)} disabled={!open || Math.abs(live.fence) < 0.005} onZero={() => act({ do: 'ici' })} />}
+                <Button disabled={!open} onPress={() => act({ do: 'bouge', axis, by: live.steps[axis] })}>{more}</Button>
               </div>
             </section>
           )
@@ -43,7 +59,7 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
         ? <p className={`bar ${tone === 'bad' ? 'bad' : ''}`} role="status">{said}</p>
         : (
           // en plein mouvement, bloquer n'attend pas que le doigt se lève
-          <Button key={live.ready ? 'bloque' : 'ouvre'} className={`bar ${live.ready ? 'go' : 'bad'}`} now={live.ready && moving(live)} onPress={() => onAct({ do: 'serrure' })}>
+          <Button key={live.ready ? 'bloque' : 'ouvre'} className={`bar ${live.ready ? 'go' : 'bad'}`} now={live.ready && moving(live)} onPress={() => act({ do: 'serrure' })}>
             {live.ready ? 'Je lance la fraise : bloquer les boutons' : 'J’ai arrêté la fraise : débloquer les boutons'}
           </Button>
         )}

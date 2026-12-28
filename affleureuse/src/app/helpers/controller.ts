@@ -1,8 +1,9 @@
-import { AWAKE, FRAME, TOOLS, USUAL, WARN } from '../constants.ts'
+import { AWAKE, FRAME, LONG, TOOLS, USUAL, WARN } from '../constants.ts'
 import type { Act, State, Tool } from '../types.ts'
 import { createLink } from './link.ts'
 import { save, saved } from './memory.ts'
-import { FEED, free, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, SQUARE, square, START, toLive, wrong } from './state.ts'
+import { LIFT } from '../../calc/layout.ts'
+import { arrived, FEED, free, type Leg, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, SQUARE, square, START, toLive, trip, type Way, wrong } from './state.ts'
 
 // L'état de l'application et ce que font ses boutons, sans rien dessiner. React l'écoute par `subscribe` et `read`.
 
@@ -27,10 +28,10 @@ export const createController = (host: string | null) => {
   const show = (next: Partial<Live>) => set({ live: { ...state.live, ...next } })
 
   let quiet: ReturnType<typeof setTimeout> | undefined
-  const warn = (say: string) => {
+  const warn = (say: string, during = WARN) => {
     clearTimeout(quiet)
     show({ say })
-    quiet = setTimeout(() => show({ say: '' }), WARN)
+    quiet = setTimeout(() => show({ say: '' }), during)
   }
   let shut: ReturnType<typeof setTimeout> | undefined
   /** Se rebloque tout seul après une minute sans appui : personne ne sait si la fraise a redémarré. */
@@ -43,6 +44,31 @@ export const createController = (host: string | null) => {
     zeroAt = at
     save('zero', at === null ? '' : String(at))
   }
+  /** Trajet en cours, un axe après l'autre : le suivant ne part que si le précédent est arrivé et les boutons toujours débloqués. */
+  let legs: Leg[] = []
+  let way: Way = 'bas'
+  const depart = () => {
+    unlock(true)
+    if (trial) goal = { ...goal, [legs[0].axis]: legs[0].to }
+    else if (!link.jog(legs[0].command)) {
+      legs = []
+      warn('Pas envoyé : la carte répond mal. Réessaie.')
+    }
+  }
+  const follow = () => {
+    const { live } = state
+    if (!legs.length) return
+    if (!live.ready || !live.known) legs = []
+    else if (live.mode === 'Idle' && arrived(live, legs[0])) {
+      legs = legs.slice(1)
+      if (legs.length) return depart()
+      if (way === 'bas') return warn('Tout en bas.')
+      // la fraise va changer : sa hauteur affichée ne vaudra plus rien
+      remember(zeroAt ?? reading.wco?.[2] ?? NaN)
+      set({ zeroed: false, live: { ...state.live, stale: true } })
+      warn('En haut. Débranche la table du mur avant de toucher à la fraise.', LONG)
+    }
+  }
   const finish = (ok: boolean) => {
     set({ square: null })
     warn(ok ? 'Butée réglée. Range la plaque et les pinces, retire la tige.' : 'Pas de contact : le zéro n’a pas changé. Recommence.')
@@ -54,12 +80,15 @@ export const createController = (host: string | null) => {
       const z = r.wco?.[2]
       if (zeroAt !== null && z !== undefined && !(Math.abs(z - zeroAt) <= 0.004)) remember(Number.isNaN(zeroAt) ? z : null)
       set({ live: toLive(r, 'direct', state.tool.diameter, zeroAt !== null, state.live), zeroed: zeroAt === null })
+      follow()
     },
     (ever) => {
+      legs = []
       const to = ever ? 'perdu' : 'recherche'
       if (state.live.link !== to) show({ link: to, known: false, probe: false, ready: false })
     },
     (line) => {
+      legs = []
       if (state.square?.busy) finish(false)
       warn(/^ALARM/.test(line) ? 'La carte s’est mise en alarme.' : `La carte a refusé (${line}).`)
     },
@@ -77,6 +106,7 @@ export const createController = (host: string | null) => {
     if (live.link === 'essai' && height === live.carriage && fence === live.fence && mode === live.mode) return
     show({ link: 'essai', known: true, mode, tip: height, carriage: height, fence })
     if (state.square?.busy && mode === 'Idle') finish(true)
+    follow()
   }
   const stay = () => {
     goal = { height: state.live.carriage, fence: state.live.fence }
@@ -112,10 +142,23 @@ export const createController = (host: string | null) => {
           stay()
           link.halt()
         }
+        legs = []
+        if (live.ready && !moving(live) && live.carriage > LIFT.work) warn('Ne la lance pas : la pince est sortie de la table.')
         return unlock(!live.ready)
       }
       if (a.do === 'reglages' || !free(live)) return
       unlock(true)
+      // un message cacherait le bouton qui arrête
+      clearTimeout(quiet)
+      show({ say: '' })
+      legs = []
+      if (a.do === 'va') {
+        const go = trip(live, a.way)
+        if ('why' in go) return warn(go.why)
+        ;[legs, way] = [go.legs, a.way]
+        if (legs.length) depart()
+        return
+      }
       if (a.do === 'ici') {
         if (trial) {
           goal = { ...goal, fence: 0 }

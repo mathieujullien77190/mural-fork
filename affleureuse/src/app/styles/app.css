@@ -14,6 +14,10 @@
 .screen .steps button { width: calc(62 * var(--u)); height: 100%; padding: 0; }
 .screen .steps button[aria-pressed='true'] { background: #e8eef4; color: #10161d; }
 .screen .tool { width: calc(156 * var(--u)); font-size: calc(22 * var(--u)); }
+.screen .trip { width: calc(212 * var(--u)); font-size: calc(22 * var(--u)); }
+.screen .trip.bas { width: calc(150 * var(--u)); }
+.screen .trip.asked { background: #ffb52e; color: #10161d; }
+.screen .trip:disabled { background: #1d2731; color: #5d6c7b; }
 .screen .sides { flex: 1; min-height: 0; display: flex; }
 .screen section { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(8 * var(--u)) calc(14 * var(--u)); }
 .screen section + section { border-left: calc(2 * var(--u)) solid #2c3947; }

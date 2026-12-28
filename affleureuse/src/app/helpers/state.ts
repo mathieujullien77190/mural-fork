@@ -120,6 +120,24 @@ const clash = (l: Live, p: Pose): string => {
   return refusal(p, l.raise)
 }
 
+/** Tout en haut, pour changer la fraise ; tout en bas, pour ranger. */
+export type Way = 'haut' | 'bas'
+/** Un bout de trajet : un seul axe. `to` : position affichée à l'arrivée. */
+export type Leg = { axis: keyof Pose; to: number; command: string }
+export const arrived = (l: Live, { axis, to }: Leg): boolean => Math.abs((axis === 'height' ? l.carriage : l.fence) - to) < 0.02
+/** Bout de course où se trouve déjà la fraise. */
+export const end = (l: Live): Way | null => (l.carriage > LIFT.max - 0.02 ? 'haut' : l.carriage < LIFT.min + 0.02 ? 'bas' : null)
+/** Pour monter, la butée recule d'abord : sinon la fraise toucherait le protecteur. Les limites choisies ne comptent pas ici. */
+export const trip = (l: Live, way: Way): { legs: Leg[] } | { why: string } => {
+  const lift = (to: number): Leg => ({ axis: 'height', to, command: `$J=G53 G21 G90 Z${to.toFixed(3)} F${FEED.Z}` })
+  if (way === 'bas') return { legs: [lift(LIFT.min)].filter((g) => !arrived(l, g)) }
+  if (l.probe) return { why: 'La fraise touche la plaque : retire-la d’abord.' }
+  // assez loin selon la carte et selon le zéro posé à la main ; jamais vers l'avant
+  const real = Math.min(FENCE.max, FENCE.clear + Math.max(0, l.shift))
+  const back: Leg = { axis: 'fence', to: real - l.shift, command: `$J=G53 G21 G90 X${real.toFixed(3)} F${FEED.X}` }
+  return { legs: [...(l.fence + l.shift < real ? [back] : []), lift(LIFT.max)].filter((g) => !arrived(l, g)) }
+}
+
 /**
  * Butée à zéro : la butée pousse la plaque contre une tige de 6 mm, montée à la place de la fraise, et s'arrête au contact.
  * La face est alors à une plaque et une demi-tige de l'axe : FluidNC pose ce chiffre lui-même (`P`), et ne change rien s'il n'a pas touché.

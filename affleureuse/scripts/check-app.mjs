@@ -1,7 +1,7 @@
 // Application du téléphone : lecture des messages de la carte, mesures affichées, et boutons : rien d'autre qu'un petit déplacement permis.
 import { readdirSync, readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { advice, bounds, edge, FEED, free, limit, measures, NOTHING, nudge, read, square, SQUARE, START, status, STEPS, toLive, wrong } from '../src/app/helpers/state.ts'
+import { advice, bounds, edge, FEED, free, limit, measures, NOTHING, nudge, read, square, SQUARE, START, status, STEPS, toLive, trip, wrong } from '../src/app/helpers/state.ts'
 import { doors, JOG, TOUCH } from '../src/app/helpers/link.ts'
 import { FENCE, LIFT } from '../src/calc/layout.ts'
 import { refusal } from '../src/calc/moves.ts'
@@ -72,6 +72,29 @@ check('application : ordres en position de la carte', nudge(shifted, 'height', 1
   check('application : sans limite, ou zéro pas refait, la course de la machine', goes(at(25, { limits: { high: null, low: null } }), 1) && goes(at(25, { stale: true }), 1) && !goes(at(25, { carriage: LIFT.ring, limits: { high: 99, low: null } }), 1) && !goes(at(0, { carriage: LIFT.min, limits: { high: null, low: -99 } }), -1))
   check('application : limites lues et vérifiées', limit('−5') === -5 && limit(' 12,5 ') === 12.5 && limit('') === null && !wrong({ high: 20, low: -5 }) && !wrong({ high: null, low: null }) && [{ high: -5, low: 20 }, { high: limit('abc'), low: null }, { high: 900, low: null }].every(wrong))
   check('application : limites rappelées à l’écran', bounds(at(0)) === 'min -5,00 · max 20,00' && bounds(at(0, { stale: true })) === '')
+}
+{
+  // changer la fraise, ranger : de partout, jamais dans le protecteur ni la butée
+  const bad = new Set()
+  for (const bit of [8, 12, 25, 35]) for (const shift of [-18, 0, 30]) for (let carriage = LIFT.home; carriage <= LIFT.max; carriage += 4.7) for (let real = FENCE.min; real <= FENCE.home; real += 4.3) {
+    const from = on({ bit, carriage, tip: carriage + 8, fence: real - shift, shift })
+    const near = Math.min(real, real - shift)
+    if (refusal({ height: carriage + 8, fence: near }) || (carriage + 8 > 17 && near < 70 + bit / 2)) continue
+    for (const way of ['haut', 'bas']) {
+      const pose = { height: carriage, fence: real }
+      for (const { axis, to, command } of trip(from, way).legs) {
+        if (!JOG.test(command)) bad.add(command)
+        const old = pose[axis]
+        pose[axis] = Number(command.match(/[XZ](-?[\d.]+)/)[1])
+        if (Math.abs(to + (axis === 'fence' ? shift : 0) - pose[axis]) > 0.001) bad.add('arrivée mal annoncée')
+        if (axis === 'fence' && pose.fence < old) bad.add('avance la butée')
+        if (way === 'haut' && axis === 'height' && (refusal(pose) || Math.min(pose.fence, pose.fence - shift) < 70 + bit / 2)) bad.add(`touche ${JSON.stringify(pose)}`)
+      }
+      if (Math.abs(pose.height - (way === 'haut' ? LIFT.max : LIFT.min)) > 0.02) bad.add(`n’arrive pas ${way}`)
+    }
+  }
+  check('application : changer la fraise et ranger vont au bout sans rien toucher', !bad.size, [...bad].slice(0, 4).join(' ; '))
+  check('application : plaque en contact, pas de montée pour changer la fraise', 'why' in trip(on({ probe: true }), 'haut'))
 }
 check('application : plaque en contact, la fraise ne monte plus', 'why' in nudge(on({ probe: true }), 'height', 0.1) && 'command' in nudge(on({ probe: true }), 'height', -0.1))
 const yaml = readFileSync(new URL('../firmware/config.yaml', import.meta.url), 'utf8')

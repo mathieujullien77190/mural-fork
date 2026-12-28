@@ -4,6 +4,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10161d; col
 @media (orientation: portrait) {
   #root { --u: min(100vh / 860, 100vw / 480); }
   .screen .sides { flex-direction: column; }
+  /* debout : les deux trajets passent sur une deuxième ligne */
+  .screen header { flex-wrap: wrap; height: auto; }
+  .screen header button { height: calc(56 * var(--u)); }
+  .screen .state { flex: 1 1 calc(240 * var(--u)); }
+  .screen .trip { order: 1; flex: 1 1 0; }
   .screen section + section { border-left: 0; border-top: calc(2 * var(--u)) solid #2c3947; }
 }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

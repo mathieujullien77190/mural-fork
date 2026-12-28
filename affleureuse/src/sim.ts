@@ -1,5 +1,5 @@
 import { query } from '#lib/ui'
-import { FEET, LIFT, ROUTER } from './calc/layout.ts'
+import { FEET, FENCE, LIFT, ROUTER } from './calc/layout.ts'
 import { free, type Live, nudge } from './app/helpers/state.ts'
 import type { Act } from './app/types.ts'
 import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
@@ -121,6 +121,10 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     if (act.do === 'serrure') toggle()
     if (!free(live)) return
     if (act.do === 'ici') scene.tell({ shift: now.fence, fence: 0 })
+    if (act.do === 'va') {
+      if (act.way === 'bas') return goTo({ ...now, height: LIFT.min })
+      return goTo({ height: LIFT.max, fence: Math.max(now.fence, FENCE.clear) })
+    }
     if (act.do !== 'bouge') return
     const move = nudge(live, act.axis, act.by)
     if ('why' in move) scene.tell({ say: move.why })
