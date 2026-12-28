@@ -42,6 +42,8 @@ Comme dans la vue 3D. Pour les moteurs, de gauche à droite sur la prise de la c
 | Contacts | bleu sur `S`, noir sur `G`. La troisième broche reste **vide** |
 | Zéro | bleu sur `S` (pince), noir sur `G` (plaque). La broche `5V` reste **vide** |
 
+Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C'est du 20 V au plus, ça suffit. **Le 230 V, lui, garde toujours sa gaine** : ne l'enlève jamais.
+
 **Les couleurs de tes câbles peuvent être différentes** : fie-toi aux broches. Pour trouver les deux fils d'une même bobine, touche-les ensemble, moteur débranché : l'axe devient plus dur à tourner.
 
 ## À savoir

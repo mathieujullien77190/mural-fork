@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
+import { PAIR as WIRES } from '#lib/hardware'
+import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, quality, strands, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, COIL, JACK, phoneCord, routerCord } from './calc/cables.ts'
 import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
@@ -339,15 +340,17 @@ export const createMachine = (take: TakeModule) => {
   put(group, 'carte', 'Carte et ses trois pilotes', circuit, 0, BOARD_AT.y, BOARD_AT.z)
   for (const x of [-41, 41]) for (const y of [-31, 31]) put(group, 'carte', 'Entretoise de 10 mm', cyl(2, 3, 10, M.white), x, BOARD_AT.y + y, BOARD_AT.z + 5)
 
-  // ---- câbles : gaine, puis à chaque bout les fils nus et leur fiche ----
+  // ---- câbles : fils de couleur sans gaine, comme vendus, et leurs fiches. Seul le 20 V a une gaine ----
   for (const c of CABLES) {
     const o = new THREE.Group()
-    o.add(new THREE.Mesh(tube(c.way, c.r), M.black))
+    const colours = c.ends[0]?.matters
+    if (colours) strands(c.way, colours.length, c.r).forEach((s, i) => o.add(new THREE.Mesh(s, material(colours[i]))))
+    else o.add(new THREE.Mesh(tube(c.way, c.r), M.black))
     for (const end of c.ends) o.add(wireEnd(end))
     if (c.socket === 'POWER') at(o, cyl(1, JACK.radius, JACK.length, M.black), JACK.x, JACK.top - JACK.length / 2, JACK.z)
     if (c.socket === 'Probe') {
       // enroulé devant, à gauche ; se déroule pour faire le zéro
-      for (const k of [0, 1, 2]) at(o, new THREE.Mesh(new THREE.TorusGeometry(COIL.radius - k * 3, 1.4, 10, 64), M.black), ...COIL.at)
+      for (const k of [0, 1, 2, 3, 4, 5]) at(o, new THREE.Mesh(new THREE.TorusGeometry(COIL.radius + 0.7 - k * 1.45, 0.7, 8, 64), material(WIRES[k % 2])), ...COIL.at)
       const [x, y, z] = COIL.at
       const [px, py, size] = ZERO.plate
       // le fil de la plaque passe sur le bois, entre les deux logements ; la pince est au milieu du rouleau
