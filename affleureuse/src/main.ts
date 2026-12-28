@@ -26,7 +26,7 @@ const nb = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 }
 // ---- réglage ----
 const job = $<HTMLSelectElement>('#job')
 const fields = { bit: $<HTMLInputElement>('#bit'), stick: $<HTMLInputElement>('#stick'), height: $<HTMLInputElement>('#height'), distance: $<HTMLInputElement>('#distance') }
-const [change, work] = [$<HTMLButtonElement>('#change'), $<HTMLInputElement>('#work')]
+const change = $<HTMLButtonElement>('#change')
 const NAMES: Record<Job, string> = { feuillure: 'Largeur de la feuillure (mm)', rainure: 'Du bord à la rainure (mm)', roulement: '' }
 let changing = false
 const read = (): Setup => {
@@ -60,7 +60,6 @@ const update = () => {
   if (changing) {
     $('#numbers').replaceChildren(paragraph('Débranche l’affleureuse et retire l’anneau AVANT de monter. La pince vient au-dessus de la table.', 'warn'))
     $('#gcode').textContent = `G21 G90 G53 G0 X${FENCE.clear}, puis G53 G0 Z${LIFT.max}`
-    scene.setWork(null)
     scene.go(LIFT.max, FENCE.clear)
     return
   }
@@ -75,12 +74,9 @@ const update = () => {
   $('#gcode').textContent = command(r.fence, r.passes[0])
   scene.setBit(s.bit, s.stick)
   scene.go(r.height, r.fence)
-  const gap = s.job === 'rainure' ? s.distance : Math.max(0, s.distance - s.bit)
-  scene.setWork(work.checked && s.job !== 'roulement' ? { gap, width: Math.min(s.bit, s.job === 'rainure' ? s.bit : s.distance), depth: s.height } : null)
 }
 for (const f of Object.values(fields)) f.addEventListener('input', () => ((changing = false), update()))
 job.addEventListener('change', () => ((changing = false), update()))
-work.addEventListener('change', update)
 change.addEventListener('click', () => {
   changing = !changing
   update()

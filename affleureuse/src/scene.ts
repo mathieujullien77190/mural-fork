@@ -30,12 +30,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const machine = createMachine(takeFrom(modules))
   scene.add(bench, machine.group)
 
-  // pièce de bois posée contre la butée : montre ce que la fraise enlève
-  const plank = new THREE.MeshStandardMaterial({ color: 0xd9b27c, roughness: 0.8, transparent: true, opacity: 0.55, depthWrite: false })
-  const work = new THREE.Mesh(new THREE.BufferGeometry(), plank)
-  work.receiveShadow = true
-  scene.add(work)
-
   let dirty = true
   const redraw = () => {
     dirty = true
@@ -116,22 +110,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const goal = { ...now }
   const place = () => {
     machine.move(now.height, now.fence)
-    work.position.z = -now.fence
     redraw()
   }
-  /** Bout de planche entaillé, en coupe : `width` et `depth` de l'entaille, à `gap` de la butée. */
-  const setWork = (o: { gap: number; width: number; depth: number } | null) => {
-    work.visible = Boolean(o)
-    work.geometry.dispose()
-    if (!o) return redraw()
-    const [t, w] = [Math.max(18, o.depth + 6), Math.max(70, o.gap + o.width + 25)]
-    const [a, b, d] = [o.gap, o.gap + o.width, Math.min(o.depth, t - 1)]
-    const line = d < 0.05 ? [[0, 0], [w, 0], [w, t], [0, t]] : a < 0.05 ? [[0, d], [b, d], [b, 0], [w, 0], [w, t], [0, t]] : [[0, 0], [a, 0], [a, d], [b, d], [b, 0], [w, 0], [w, t], [0, t]]
-    // z vers soi devient -x du contour : la planche court le long de x
-    work.geometry = new THREE.ExtrudeGeometry(new THREE.Shape(line.map(([z, y]) => new THREE.Vector2(-z, y + 0.2))), { depth: 260, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-130, 0, 0)
-    redraw()
-  }
-
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host
     if (!w || !h) return
@@ -185,7 +165,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     aim,
     visit,
     pick,
-    setWork,
     setBit: (d: number, stick: number) => {
       // la fraise est refaite : son orange aussi
       if (seen?.id === 'fraise') unlight()
