@@ -1,5 +1,6 @@
 import { loadModules } from '#lib/cad'
 import { createHidden, createPartsList, download, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
+import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
@@ -168,8 +169,8 @@ const fill = (text: string) => {
   const tables: Record<string, () => string> = { barres: () => woodTable(l), pieces: () => cutTable(l), panneaux: () => panelTable(l), 'vis-plateaux': () => panelScrewTable(l), boulons: () => boltTable(l), mesures: () => summary(l), poutres: () => markTable(l, 'poutre'), poteaux: () => markTable(l, 'poteau'), 'gabarits-liste': () => jigTable(l), fente: slotPicker, guide: () => fenceTable(l), 'guide-pieces': () => fenceList(l), 'guide-kit': () => kitList(l), 'guide-plans': () => cutPlans('guide'), 'traineau-pieces': () => sledList(l), 'traineau-plans': () => cutPlans('traineau'), config: () => `\`\`\`yaml\n${config}\`\`\``, plan: () => `<div id="plans">${plans()}</div>` }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, guide: fenceText, traineau: sledText, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['simulation', 'Simulation'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['guide', 'Guide'], ['traineau', 'Traîneau'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { 'a-faire': todo, achats: purchases, decoupe: cutting, gabarits: jigs, montage: assembly, niveau: levelling, guide: fenceText, traineau: sledText, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['simulation', 'Simulation'], ['a-faire', 'À faire'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['montage', 'Montage'], ['niveau', 'Mise à niveau'], ['guide', 'Guide'], ['traineau', 'Traîneau'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')

@@ -95,6 +95,8 @@ Les chemins de cette partie partent de `courroies/`.
 
 ## Scie, `scie/`
 
+En pause depuis le 28 décembre 2026. Ce qui manque est dans `docs/a-faire.md` (page « À faire ») : d'abord les mesures de la scie. Tenir cette liste à jour.
+
 | Chemin | Rôle |
 |---|---|
 | `src/calc/layout.ts` | **Source des cotes** : bois et boulons, pour une hauteur et deux tailles de rallonge ; `SAW`, `SAW_BOXES` : la scie |

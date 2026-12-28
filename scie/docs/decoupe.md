@@ -1,6 +1,6 @@
 # Découpe
 
-> **Mesure ta scie avant de couper.** Le plateau de 642 × 634 mm et la hauteur de 325 mm viennent de la fiche de la version récente. La tienne est plus ancienne.
+> **Mesure ta scie avant de couper.** Le plateau de 642 × 634 mm et la hauteur de 325 mm viennent de la fiche de la version récente. La tienne est plus ancienne, et une autre fiche donne 572 mm de profondeur : voir la page **À faire**.
 
 ## À mesurer sur la scie
 

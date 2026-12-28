@@ -504,6 +504,11 @@ const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)
 const text = []
 for (const [f, t] of Object.entries(docs)) for (const [, name] of t.matchAll(/<!-- ([\w-]+) -->/g)) if (!read('../src/main.ts').match(new RegExp(`\\b${name}'?: (\\(\\) =>|slotPicker)`))) text.push(`${f} : tableau ${name} inconnu`)
 const must = [
+  ['a-faire.md', '**Scie débranchée, lame descendue.**'],
+  ['a-faire.md', `| ${SAW.height} mm |`],
+  ['a-faire.md', `| ${SAW.width} mm |`],
+  ['a-faire.md', `| ${SAW.depth} mm |`],
+  ['a-faire.md', `| ${2 * SAW.feet.x} × ${2 * SAW.feet.z} mm |`],
   ['montage.md', '**Débranche la scie**'],
   ['montage.md', 'couteau diviseur et le protecteur sont en place'],
   ['montage.md', '**Jamais refermé**'],

@@ -1,6 +1,6 @@
 # Achats
 
-> **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. **Mesure d'abord ta scie** (liste dans la page **Découpe**).
+> **N'achète rien pour l'instant.** C'est une étude : rien n'a été construit. **Mesure d'abord ta scie** (liste dans la page **À faire**).
 
 Les quantités suivent les tailles choisies dans la page **Vue 3D**. Tout se trouve en magasin de bricolage ; les prix ne sont pas relevés.
 
