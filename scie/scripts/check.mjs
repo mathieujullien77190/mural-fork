@@ -5,8 +5,8 @@ import * as THREE from 'three'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
-const { DROP, GAP, layout, LIMITS, NUT, PANEL, SAW, SAW_BOXES, START, WASHER } = await import('../src/calc/layout.ts')
-const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, LUMBER, panels, travel } = await import('../src/calc/summary.ts')
+const { BITE, DROP, GAP, layout, LIMITS, LOCKNUT, LOOSE, NUT, PANEL, SAW, SAW_BOXES, SAW_ROD, SLIDE, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
+const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -26,12 +26,13 @@ const solids = (b) => {
     return { from, to }
   }
   const r = b.size === 'M8' ? 4 : 3
-  const out = [{ what: 'tige', ...slab(r, 0, b.length) }, { what: 'tête', ...slab(b.head === 'bombée' ? 10 : r * 1.9, -5.4, 0) }]
-  if (b.use !== 'Panneaux') out.push({ what: 'écrou', ...slab(r * 2.1, b.grip, b.grip + WASHER + NUT[b.size]) })
-  if (b.use === 'Niveau') {
-    const [under, beam] = [b.at[1] - b.through[0].from[1], b.at[1] - b.through[1].to[1]]
-    out.push({ what: 'écrou du haut', ...slab(r * 2.1, under, under + WASHER + NUT.M8) }, { what: 'écrou du milieu', ...slab(r * 2.1, beam - WASHER - NUT.M8, beam) })
-  }
+  const out = [{ what: 'tige', ...slab(r, -b.over, b.length - b.over) }]
+  if (b.head === 'hexagonale') return [...out, { what: 'tête', ...slab(15, -4, WASHER) }]
+  const one = WASHER + NUT[b.size]
+  if (b.head === 'écrou') return [...out, { what: 'écrou', ...slab(r * 2.1, -one, 0) }, { what: 'écrou', ...slab(r * 2.1, b.grip, b.grip + one) }]
+  const wood = b.use === 'Niveau' ? TALL : THIN
+  out.push({ what: 'tête', ...slab(r * 2.1, -one - NUT.M8, 0) }, { what: 'écrou frein', ...slab(r * 2.1, wood, wood + WASHER + LOCKNUT) })
+  out.push(b.use === 'Niveau' ? { what: 'contre-écrou', ...slab(r * 2.1, b.grip - one, b.grip) } : { what: 'manchon', ...slab(7.5, b.grip, b.grip + SAW_ROD.sleeve) })
   return out
 }
 
@@ -54,26 +55,35 @@ for (const s of cases) {
     for (const p of parts[i])
       for (const w of boxes) {
         if (!overlap(p, w)) continue
-        // une tête noyée est dans son creux
-        const sunk = p.what === 'tête' && (b.use === 'Niveau' || b.use === 'Planches de la scie') && w === b.through[0]
-        if (!(p.what === 'tige' && b.through.includes(w)) && !sunk) say('boulons', `${b.use}, ${p.what} dans ${w.name} (${at})`)
+        // la rondelle d'une vis de panneau s'appuie sous la traverse
+        if (!(p.what === 'tige' && b.through.includes(w)) && !(p.what === 'tête' && b.use === 'Panneaux' && w === b.through[0])) say('boulons', `${b.use}, ${p.what} dans ${w.name} (${at})`)
       }
+    // passage de la douille et de sa rallonge, puis de la visseuse, droit dans l'axe ; sous la scie, une petite visseuse à chocs
+    if (b.head !== 'écrou') {
+      const [x, y, z] = b.at
+      const way = (rad, a, e) => ({ from: [x - rad, a, z - rad], to: [x + rad, e, z + rad] })
+      for (const lane of b.use === 'Scie' ? [way(10, y - 75, y - 2), way(28, y - 200, y - 75)] : [way(10, y - 100, y - 2), way(28, y - 300, y - 100)]) for (const w of boxes) if (overlap(lane, w)) say('visseuse', `${b.use} : ${w.name} gêne (${at})`)
+    }
     for (const w of b.through) if (!overlap(parts[i][0], w)) say('boulons', `${b.use} à côté de ${w.name} (${at})`)
     // du bois autour du trou : 1,5 fois le diamètre
     for (const w of b.through)
       for (const k of [0, 1, 2]) if (!b.dir[k] && (b.at[k] - w.from[k] < 12 || w.to[k] - b.at[k] < 12)) say('bords', `${b.use} au bord de ${w.name} (${at})`)
     for (let j = i + 1; j < parts.length; j++) for (const p of parts[i]) for (const q of parts[j]) if (overlap(p, q)) say('croisés', `${b.use} ${p.what} et ${l.bolts[j].use} ${q.what} (${at})`)
-    const past = b.length - b.grip
+    const past = b.length - b.over - b.grip
     if (b.use === 'Panneaux') {
       if (past < 7 || past > 13) say('longueurs', `vis de panneau : ${past} mm dans le panneau`)
+    } else if (b.head === 'réglage') {
+      if (past < BITE) say('longueurs', `${b.use} : ${past} mm de prise`)
     } else if (past < WASHER + NUT[b.size] + 1) say('longueurs', `${b.use} trop court de ${WASHER + NUT[b.size] + 1 - past} mm (${at})`)
   })
   for (const t of l.pieces.filter((p) => p.part === 'traverses')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.name} sans ses deux points (${at})`)
   const [side, out] = ['panneau-droite', 'panneau-sortie'].map((id) => l.pieces.find((p) => p.part === id))
   if (!near(side.to[1], 0) || !near(out.to[1], -DROP)) say('niveau', `hauteur des panneaux (${at})`)
   if (!near(side.from[0] - SAW.width / 2, GAP.right) || !near(-SAW.depth / 2 - out.to[2], GAP.back)) say('niveau', `vide autour de la scie (${at})`)
+  // le panneau glisse de SLIDE sans toucher le rail du guide, et la rondelle de 30 mm couvre toujours le trou
+  if (GAP.back - SLIDE < SAW.rail || SLIDE < GAP.right || LOOSE / 2 + SLIDE > 15) say('niveau', 'coulissement')
   if (!panels(l).fits) say('coupes', `les panneaux ne tiennent pas dans une plaque (${at})`)
-  for (const st of LUMBER) for (const cuts of bars(l, st)) if (cuts.reduce((a, c) => a + c + BAR.kerf, 0) > BAR.length) say('coupes', `barre trop pleine (${at})`)
+  for (const cuts of bars(l)) if (cuts.reduce((a, c) => a + c + BAR.extra, 0) > BAR.length) say('coupes', `barre trop pleine (${at})`)
   if (cutList(l).reduce((n, r) => n + r.count, 0) !== l.pieces.length - 2) say('coupes', `pièces oubliées (${at})`)
   const b = bending(l)
   if (b.panel > 1 || b.stiffener > 0.5) say('raideur', `panneau ${b.panel.toFixed(2)}, traverse ${b.stiffener.toFixed(2)} mm (${at})`)
@@ -85,10 +95,11 @@ check('boulons : chacun traverse ses pièces, et rien d’autre', bag.boulons ??
 check('boulons : aucun n’en touche un autre, écrous compris', bag.croisés ?? [])
 check('boulons : jamais au bord du bois', bag.bords ?? [])
 check('boulons : assez longs, et aucun ne ressort du panneau', bag.longueurs ?? [])
+check('réglages et vis des panneaux : la visseuse passe tout droit par-dessous', bag.visseuse ?? [])
 check('niveau : deux points par traverse, panneaux à leur hauteur', bag.niveau ?? [])
-check('coupes : barres de 2,40 m et une seule plaque', bag.coupes ?? [])
+check('coupes : chevrons de 3 m et une seule plaque', bag.coupes ?? [])
 check('raideur : panneau sous 1 mm, traverse sous 0,5 mm, pour 20 kg', bag.raideur ?? [])
-check('niveau : au moins 4 mm de course vers le haut, 10 vers le bas', travel.up >= 4 && travel.down >= 10 ? [] : [JSON.stringify(travel)])
+check('réglages : au moins 5 mm de course dans chaque sens', [travel, sawTravel].filter((t) => t.up < 5 || t.down < 5).map((t) => JSON.stringify(t)))
 
 // ---- modèle 3D ----
 const l = layout(START)
@@ -123,6 +134,11 @@ const must = [
   ['decoupe.md', `${SAW.width} × ${SAW.depth} mm`],
   ['decoupe.md', `${SAW.height} mm`],
   ['decoupe.md', `en fait ${PANEL}`],
+  ['achats.md', `${THIN} × ${TALL} mm`],
+  ['niveau.md', '**par-dessous**'],
+  ['niveau.md', '**collée à la scie**'],
+  ['niveau.md', 'Quatre réglages, une scie droite'],
+  ['decoupe.md', `**${LOOSE} mm**`],
   ['calculs.md', `${SAW.capacity} mm de la lame`],
   ['niveau.md', '**0,5 mm plus bas**'],
 ]

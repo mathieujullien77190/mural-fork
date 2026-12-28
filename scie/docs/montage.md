@@ -4,7 +4,7 @@
 
 ## 1. Les côtés
 
-Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en arrière. Mets les boulons **sans les serrer à fond**. La tête bombée va du côté de la poutre, l'écrou et sa rondelle du côté du poteau.
+Assemble à plat, par terre, chaque file de poteaux avec ses poutres d'avant en arrière. À chaque croisement : deux tiges de 145 mm, avec une rondelle et un écrou à chaque bout. **Ne serre pas encore à fond.**
 
 ## 2. Debout
 
@@ -12,29 +12,41 @@ Visse les pieds réglables sous les poteaux, à mi-course. Redresse les files, p
 
 ## 3. D'équerre
 
-Mesure les deux diagonales du châssis, vu de dessus. Pousse un coin jusqu'à ce qu'elles soient **égales à 2 ou 3 mm près**. Serre alors tous les boulons.
+Mesure les deux diagonales du châssis, vu de dessus. Pousse un coin jusqu'à ce qu'elles soient **égales à 2 ou 3 mm près**. Serre alors tous les écrous.
 
 ## 4. À sa place
 
 Mets la table là où elle va rester. Tourne les pieds jusqu'à ce qu'aucun ne soit en l'air, et que rien ne balance quand tu appuies dans les coins.
 
-## 5. La scie
+## 5. Préparer une tige de réglage
 
-Pose les deux planches, puis la scie, à deux. Vérifie que la manivelle, l'interrupteur et la sortie de sciure restent libres. Boulonne-la : à partir de maintenant, **on n'y touche plus**, tout se règle sur elle.
+Il y en a 4 de 110 mm pour la scie, et des tiges de 120 mm pour les rallonges. Toutes pareil :
 
-## 6. Les points de niveau
+1. À un bout, visse deux écrous et **bloque-les l'un contre l'autre**, avec deux clés. C'est la tête : la visseuse tourne dessus avec une douille de 13.
+2. Ajoute une rondelle, et passe la tige dans son trou, **par-dessous**.
+3. Au-dessus du bois, mets une rondelle et un écrou frein. Approche-le jusqu'à ce que la tige n'ait **plus de jeu en hauteur, mais tourne encore**.
 
-Pour chaque traverse :
+Quand tu tournes la tête, la tige tourne sur place, sans monter ni descendre : c'est ce qu'elle porte qui bouge.
 
-1. Passe les boulons M8 × 200 par le dessus, tête dans son creux.
-2. Dessous, mets une rondelle et un écrou, et **serre fort** : le boulon et la traverse ne font plus qu'un.
-3. Visse un deuxième écrou, puis une rondelle : ils se poseront sur la poutre.
-4. Descends les boulons dans les trous de la poutre.
-5. Dessous, mets une rondelle et le troisième écrou, sans le serrer.
+## 6. La scie
 
-## 7. Les panneaux
+1. Fixe les deux planches (des chevrons à plat) sur leurs poutres, puis monte les quatre tiges de 110 mm dedans.
+2. Sous chaque patte de la scie, fixe un manchon avec un boulon M8 × 25 et deux rondelles. Serre fort.
+3. Mets une goutte de **frein filet moyen** (le bleu) au bout de chaque tige : elle ne bougera pas avec les vibrations, mais se tournera encore.
+4. Pose la scie, **à deux**, les manchons au-dessus des tiges. Tourne chaque tige de 5 ou 6 tours, l'une après l'autre, pour que la scie descende droite.
+5. Vérifie que la manivelle, l'interrupteur et la sortie de sciure restent libres.
 
-Visse les inserts sous les panneaux. Pose les panneaux sur les traverses, et fixe-les par-dessous avec les vis M6 × 80. Passe ensuite à la page **Mise à niveau**.
+Si les pattes de ta scie n'ont pas de trou utilisable, ne perce rien dedans avant d'avoir vérifié ce qu'il y a derrière.
+
+## 7. Les traverses
+
+1. Visse les inserts M8 dans le dessous des traverses, bien droits.
+2. Monte les tiges de 120 mm dans les poutres de niveau. Ajoute sur chacune un écrou puis une rondelle : c'est le contre-écrou.
+3. Pose la traverse sur ses deux tiges, et tourne-les à la visseuse, **un peu l'une, un peu l'autre**. Arrête-toi à 25 mm entre la poutre et la traverse.
+
+## 8. Les panneaux
+
+Visse les inserts M6 sous les panneaux. Pose les panneaux sur les traverses, et mets les vis M6 × 75 par-dessous avec leurs rondelles larges, **sans les serrer** : le panneau doit encore glisser. Passe ensuite à la page **Mise à niveau**.
 
 ## Avant la première coupe
 

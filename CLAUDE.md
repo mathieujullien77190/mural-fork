@@ -103,8 +103,8 @@ Les chemins de cette partie partent de `courroies/`.
 
 - Repère (mm) : x droite, y haut, z vers soi. Origine : la lame, au ras du plateau de la scie.
 - Scie de l'utilisateur : GTS 10 J, ancienne version, verte. Plateau et hauteur pris sur la fiche de la version récente, forme estimée : le dire dans les textes tant qu'il n'a pas mesuré.
-- Bois du commerce, boulons traversants et inserts, aucune vis à bois. Pas de moteur : choix de l'utilisateur.
-- Niveau : la scie est la référence, tout le reste se règle sur elle par des boulons M8 à trois écrous. Table de sortie 0,5 mm plus bas, exprès.
+- Bois : une seule section, les chevrons de pin de 63 × 70 de l'utilisateur, dégauchis à 58 × 64 (`THIN`, `TALL`). Tiges traversantes et inserts, aucune vis à bois. Pas de moteur : choix de l'utilisateur.
+- La scie repose sur quatre réglages (`SAW_ROD`), à la demande de l'utilisateur. Une fois réglée, elle est la référence : tout le reste se règle sur elle par des tiges filetées M8 (`LEVEL_ROD`) tournées à la visseuse par-dessous, à sa demande. Tiges filetées aussi dans le châssis (`FRAME_ROD`), au lieu de boulons longs : son choix, moins cher. Panneaux coulissants (`SLIDE`), collés à la scie puis verrouillés : son choix. Table de sortie 0,5 mm plus bas, exprès.
 - Ne jamais retirer les avertissements de sécurité (scie débranchée, couteau diviseur et protecteur, guide jamais refermé).
 - `scripts/check.mjs` cherche ce qui se traverse, écrous compris, sur toute la plage des curseurs (`LIMITS`).
 

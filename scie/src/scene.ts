@@ -45,10 +45,11 @@ export const createScene = (host: HTMLElement, start: Settings) => {
   let machine = createMachine(plan)
   let sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
-  const [state, highlight] = [{ board: false, sizes: false }, createHighlight()]
+  const [state, highlight] = [{ board: false, sizes: false, slide: 0 }, createHighlight()]
   const show = () => {
     machine.hide(parts, units)
     machine.board.visible = state.board
+    machine.slide(state.slide)
     sizes.visible = state.sizes
     ground.position.y = plan.floor - 0.5
     redraw()
@@ -186,6 +187,10 @@ export const createScene = (host: HTMLElement, start: Settings) => {
     },
     showSizes: (on: boolean) => {
       state.sizes = on
+      show()
+    },
+    slide: (mm: number) => {
+      state.slide = mm
       show()
     },
     showPart: (id: string, on: boolean) => toggle(parts, id, on),

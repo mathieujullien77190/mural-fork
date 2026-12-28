@@ -8,8 +8,10 @@ Les quantités suivent les tailles choisies dans la page **Vue 3D**. Tout se tro
 
 <!-- barres -->
 
-- Bois **raboté**, sec, en pin ou en sapin. Regarde chaque barre dans sa longueur, comme une flèche : si elle est tordue, repose-la. C'est ce qui compte le plus.
-- Les sections varient d'un magasin à l'autre. Si tu trouves autre chose de proche, comme 45 × 90 ou 68 × 68, change d'abord les cotes dans `scie/src/calc/layout.ts` (`POST`, `THIN`, `TALL`, `STIFF`) et relance le contrôle : les boulons et les hauteurs en dépendent.
+- **Chevrons de pin de 63 × 70 mm**, que tu dégauchis à **58 × 64 mm**. Le compte prévoit 20 mm de trop par pièce.
+- Regarde chaque chevron dans sa longueur, comme une flèche : s'il est vrillé ou très courbe, repose-le.
+- Du chevron de charpente est souvent humide. Laisse-le une ou deux semaines à l'intérieur, posé sur des cales, **avant** de le dégauchir.
+- Si tu finis à une autre cote, change `THIN` et `TALL` (`scie/src/calc/layout.ts`) et relance le contrôle : les tiges et les hauteurs en dépendent. Un millimètre de plus ou de moins ne gêne pas.
 
 ## Panneaux
 
@@ -23,11 +25,14 @@ Achète aussi du chant à coller au fer : le bord nu du mélaminé s'écaille et
 
 <!-- boulons -->
 
-- Boulon **M8 × 200** introuvable ? De la tige filetée M8, coupée à 215 mm, avec un écrou bloqué en haut, fait pareil.
-- Prends quelques boulons et écrous de plus : il s'en perd toujours.
+- **Tige filetée** plutôt que des boulons longs : bien moins cher, et une seule sorte à acheter. Prends les écrous et les rondelles par boîtes de 100.
+- Les **écrous frein** ont une bague en nylon, souvent bleue : ils tiennent en place sans être serrés.
+- Prends quelques écrous et rondelles de plus : il s'en perd toujours.
 
 ## Outils
 
-- Clés de 13 (deux, dont une plate et mince pour les points de niveau) et de 10.
-- Mèches à bois de 8, de 9 et de 6,5 mm, longues, et une mèche plate de 22 mm.
+- **Douille de 13 longue, pour visseuse**, avec une rallonge d'au moins 75 mm : elle sert à tous les réglages. Une douille de 10 pour les vis M6.
+- Deux clés de 13, dont une plate.
+- Pour couper les tiges : scie à métaux ou disqueuse, puis une lime.
+- Mèches à bois de 8, de 8,5 mm, longues, et une mèche plate de 18 mm.
 - **Une règle bien droite d'au moins 1 m.** C'est elle qui fait la précision de toute la table. Une règle de maçon en aluminium convient si elle est neuve et droite.

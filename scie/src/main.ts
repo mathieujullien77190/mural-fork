@@ -4,7 +4,7 @@ import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
 import assembly from '../docs/montage.md?raw'
 import levelling from '../docs/niveau.md?raw'
-import { layout, LIMITS, START, type Settings } from './calc/layout.ts'
+import { layout, LIMITS, SLIDE, START, type Settings } from './calc/layout.ts'
 import { boltTable, cutTable, panelTable, summary, woodTable } from './calc/summary.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
@@ -55,6 +55,17 @@ for (const key of keys) {
   })
   write()
 }
+
+// ---- panneaux coulissants ----
+const slide = $<HTMLInputElement>('#slide')
+slide.max = String(SLIDE)
+const slideTo = () => {
+  const mm = Number(slide.value)
+  $('#slide-out').textContent = mm ? `écartés de ${nb(mm)} mm` : 'collés à la scie'
+  scene.slide(mm)
+}
+slide.addEventListener('input', slideTo)
+slideTo()
 
 // ---- pièces ----
 const tip = $('#tip')
