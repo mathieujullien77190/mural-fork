@@ -8,7 +8,7 @@ import software from '../docs/logiciel.md?raw'
 import assembly from '../docs/montage.md?raw'
 import config from '../firmware/config.yaml?raw'
 import { FENCE, LIFT } from './calc/layout.ts'
-import { command, solve, type Job, type Setup } from './calc/setup.ts'
+import { command, nudge, solve, type Job, type Setup } from './calc/setup.ts'
 import { layOut, plateTable, sheetSvg } from './calc/sheets.ts'
 import { screwTable, summary } from './calc/summary.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
@@ -39,13 +39,23 @@ const paragraph = (text: string, className = '') => {
   p.className = className
   return p
 }
+const spin = $<HTMLButtonElement>('#spin')
+const turn = (on: boolean) => {
+  spin.setAttribute('aria-pressed', String(on))
+  spin.textContent = on ? '■ Arrêter la fraise' : '↻ Faire tourner la fraise'
+  scene.spin(on)
+}
+const jogs = [...document.querySelectorAll<HTMLButtonElement>('[data-jog]')]
 const update = () => {
+  turn(false)
   const s = read()
   const r = solve(s)
   $('#distance-box').hidden = s.job === 'roulement'
   $('#distance-name').textContent = NAMES[s.job]
   change.setAttribute('aria-pressed', String(changing))
   const ok = !r.errors.length
+  spin.disabled = changing || !ok
+  for (const b of jogs) b.disabled = changing || !ok || (b.dataset.jog === 'distance' && s.job === 'roulement')
   $<HTMLButtonElement>('#copy').disabled = $<HTMLButtonElement>('#save').disabled = !ok || changing
   if (changing) {
     $('#numbers').replaceChildren(paragraph('Débranche l’affleureuse et retire l’anneau AVANT de monter. La pince vient au-dessus de la table.', 'warn'))
@@ -75,6 +85,34 @@ change.addEventListener('click', () => {
   changing = !changing
   update()
 })
+spin.addEventListener('click', () => turn(spin.getAttribute('aria-pressed') !== 'true'))
+// un appui, un pas ; appui long, ça continue
+for (const b of jogs) {
+  const key = b.dataset.jog as 'height' | 'distance'
+  const step = () => {
+    const s = read()
+    const next = nudge(s, key, Number(b.dataset.way) * (key === 'height' ? 0.5 : 1))
+    if (next === s) return
+    fields[key].value = String(next[key])
+    update()
+  }
+  let timer = 0
+  const stop = () => {
+    clearInterval(timer)
+    timer = 0
+  }
+  b.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || b.disabled) return
+    b.setPointerCapture(e.pointerId)
+    stop()
+    step()
+    const start = performance.now()
+    timer = window.setInterval(() => performance.now() - start > 300 && step(), 50)
+  })
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(end, stop)
+  // au clavier, il n'y a pas de pointeur
+  b.addEventListener('click', (e) => e.detail === 0 && step())
+}
 $('#copy').addEventListener('click', async () => {
   const b = $('#copy')
   const done = await navigator.clipboard.writeText($('#gcode').textContent ?? '').then(() => true, () => false)

@@ -10,7 +10,7 @@ const { CABLES, createMachine } = await import('../src/machine.ts')
 const { PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BLOCK, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
-const { command, solve } = await import('../src/calc/setup.ts')
+const { command, nudge, solve } = await import('../src/calc/setup.ts')
 const { layOut } = await import('../src/calc/sheets.ts')
 const { forces, SPEED, STEPS_PER_MM } = await import('../src/calc/forces.ts')
 
@@ -193,6 +193,9 @@ check('feuillure : la fraise dépasse de la butée de la largeur voulue', near(s
 check('rainure : bord proche à la bonne distance', near(s({ job: 'rainure', distance: 25 }).fence - 6, 25))
 check('fraise sortie plus court : le chariot compense', near(s({ stick: 30 }).height, 6.5 + STICK - 30))
 check('réglages impossibles refusés', [{ height: 60 }, { distance: 200 }, { bit: 40 }, { height: NaN }, { distance: -1 }, { bit: NaN }, { stick: NaN }, { distance: NaN }].every((o) => s(o).errors.length))
+const base = { job: 'feuillure', bit: 12, stick: STICK, height: 6.5, distance: 8 }
+const far = (key, by) => Array.from({ length: 800 }).reduce((o) => nudge(o, key, by), base)
+check('boutons : un pas, puis arrêt au bout de la course', nudge(base, 'height', 0.5).height === 7 && far('height', -0.5).height === 0 && far('height', 0.5).height > 35 && !solve(far('height', 0.5)).errors.length && !solve(far('distance', 1)).errors.length && !solve(far('distance', -1)).errors.length && far('distance', 1).distance > 140)
 check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 
 // ---- découpe ----

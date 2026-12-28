@@ -422,6 +422,10 @@ export const createMachine = (take: TakeModule) => {
     off = { parts, units }
     refresh()
   }
-  return { group, move, setBit, locate, meshesOf, hide }
+  /** Tourne la fraise ; vue de dessus, dans le sens inverse des aiguilles d'une montre. */
+  const spin = (angle: number) => {
+    cutter.rotation.y = (cutter.rotation.y + angle) % (2 * Math.PI)
+  }
+  return { group, move, spin, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

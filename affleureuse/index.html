@@ -34,6 +34,14 @@
           <div class="row"><button type="button" id="copy">Copier la commande</button><button type="button" id="save">Garder ce réglage</button></div>
         </section>
         <div id="saved" hidden></div>
+        <div class="jog" role="group" aria-label="Simulation">
+          <button type="button" data-jog="height" data-way="1">▲ Monter la fraise</button>
+          <button type="button" data-jog="height" data-way="-1">▼ Descendre la fraise</button>
+          <button type="button" data-jog="distance" data-way="-1">Avancer la butée</button>
+          <button type="button" data-jog="distance" data-way="1">Reculer la butée</button>
+          <button type="button" id="spin" aria-pressed="false">↻ Faire tourner la fraise</button>
+          <p class="hint">Reste appuyé pour continuer. La rotation est ralentie. Bouger un réglage arrête la fraise, comme il faut le faire en vrai.</p>
+        </div>
         <div class="row">
           <button type="button" id="change" aria-pressed="false">Changer de fraise</button>
           <label class="item"><input id="work" type="checkbox" checked />Montrer la pièce de bois</label>

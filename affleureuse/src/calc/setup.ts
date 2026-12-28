@@ -50,5 +50,10 @@ export const solve = (s: Setup): Position => {
   const passes = Array.from({ length: count }, (_, i) => round(Math.min(s.height, (i + 1) * PASS)))
   return { height: round(carriage), fence: round(fence), passes, errors, notes }
 }
+/** Un petit pas (mm) sur la hauteur ou la butée ; le même réglage si la machine ne peut pas aller plus loin. */
+export const nudge = (s: Setup, key: 'height' | 'distance', by: number): Setup => {
+  const next = { ...s, [key]: Math.max(0, round(s[key] + by)) }
+  return solve(next).errors.length ? s : next
+}
 /** Commande pour FluidNC : X la butée, Z la hauteur de la pointe, après un zéro sur la plaque. */
 export const command = (fence: number, tip: number): string => `G21 G90 G0 X${round(fence)} Z${round(tip)}`

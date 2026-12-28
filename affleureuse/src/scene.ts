@@ -144,6 +144,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     redraw()
   }
   new ResizeObserver(resize).observe(host)
+  let spinning = false
   let last = performance.now()
   renderer.setAnimationLoop((t: number) => {
     const seconds = Math.min(0.1, Math.max(0, t - last) / 1000)
@@ -158,6 +159,11 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
       if (!d) continue
       now[k] = still || Math.abs(d) <= speed * seconds ? goal[k] : now[k] + Math.sign(d) * speed * seconds
       place()
+    }
+    // 2 tours par seconde : à la vraie vitesse, on ne verrait rien
+    if (spinning) {
+      machine.spin(seconds * 4 * Math.PI)
+      redraw()
     }
     if (flight) {
       flight.done = Math.min(1, flight.done + seconds / 0.7)
@@ -185,6 +191,9 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
       if (seen?.id === 'fraise') unlight()
       machine.setBit(d, stick)
       redraw()
+    },
+    spin: (on: boolean) => {
+      spinning = on
     },
     go: (height: number, fence: number) => {
       goal.height = height
