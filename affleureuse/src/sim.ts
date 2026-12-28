@@ -9,8 +9,8 @@ const TURN = (ROUTER.rpm / 60) * 2 * Math.PI
 
 type ByHand = 'protecteur' | 'presseurs' | 'pieds'
 const BY_HAND: Record<ByHand, { title: string; start: number; min: number; max: number; step: number }> = {
-  protecteur: { title: 'Protecteur', start: 0, ...BLOCKS, step: 5 },
-  presseurs: { title: 'Cales de côté', start: 0, ...BLOCKS, step: 5 },
+  protecteur: { title: 'Protecteur', start: 0, ...BLOCKS.protecteur, step: 5 },
+  presseurs: { title: 'Cales de côté', start: 0, ...BLOCKS.presseurs, step: 5 },
   pieds: { title: 'Pieds de la table', start: FEET.rise, min: FEET.least, max: FEET.most, step: 2 },
 }
 const HANDS = Object.keys(BY_HAND) as ByHand[]

@@ -14,7 +14,7 @@ export const GUARD = { low: 17, fence: 76 } as const
 export const SHOWN = { height: 25, fence: 50 } as const
 
 /** Protecteur et cales de côté, réglés à la main dans leurs fentes : de combien ils descendent ou montent. */
-export const BLOCKS = { min: -15, max: 35 } as const
+export const BLOCKS = { protecteur: { min: -15, max: 35 }, presseurs: { min: -20, max: 30 } } as const
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 export const clampPose = (p: Pose): Pose => ({ height: clamp(p.height, LIFT.home, LIFT.max), fence: clamp(p.fence, FENCE.min, FENCE.home) })
