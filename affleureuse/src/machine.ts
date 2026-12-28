@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { boardPrint, driver, material, outward, RoundedLine, woodMaterials } from '#lib/three'
+import { boardPrint, driver, inkEdges, material, outward, RoundedLine, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, COIL, JACK } from './calc/cables.ts'
 import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
@@ -70,7 +70,8 @@ class Helix extends THREE.Curve<THREE.Vector3> {
 
 /** La table et ses deux réglages. */
 export const createMachine = (take: TakeModule) => {
-  const wood = woodMaterials(PLY)
+  // tranche unie : les planches sont bordées d'un trait noir, pas leurs couches
+  const wood = { face: underInk(woodMaterials().face), edge: underInk(new THREE.MeshStandardMaterial({ color: 0xa9743f, roughness: 0.9, side: THREE.DoubleSide })) }
   const M = {
     steel: material('acier'),
     brushed: material('acier-brosse'),
@@ -136,6 +137,7 @@ export const createMachine = (take: TakeModule) => {
     if (p.plane === 'xz') g.rotateX(-Math.PI / 2)
     const m = new THREE.Mesh(g, [wood.face, wood.edge])
     m.userData.plate = p
+    inkEdges(m)
     const off: Vec = p.plane === 'xy' ? [0, 0, p.from] : p.plane === 'zy' ? [p.from, 0, 0] : [0, p.from, 0]
     put(home[p.group], p.part, p.label, m, ...off)
   }

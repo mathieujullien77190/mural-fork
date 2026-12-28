@@ -57,8 +57,8 @@ export const canvasTexture = (w: number, h: number, draw: (c: CanvasRenderingCon
 /** Largeur (mm) couverte par la texture du bois. */
 const GRAIN = 120
 
-/** Contreplaqué d'épaisseur `t` (mm) : faces au fil horizontal, tranche unie, bordée d'un trait sombre qui sépare les couches. */
-export const woodMaterials = (t = 3): { face: THREE.MeshStandardMaterial; edge: THREE.MeshStandardMaterial } => {
+/** Contreplaqué de 3 mm : faces au fil horizontal, tranche unie, bordée d'un trait sombre qui sépare les couches. */
+export const woodMaterials = (): { face: THREE.MeshStandardMaterial; edge: THREE.MeshStandardMaterial } => {
   // tirage fixe : le bois est le même à chaque ouverture
   let seed = 7
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -89,14 +89,13 @@ export const woodMaterials = (t = 3): { face: THREE.MeshStandardMaterial; edge: 
       c.fillStyle = '#3a2413'
       c.fillRect(0, 0, 8, 96)
       c.fillStyle = '#a9743f'
-      const rim = Math.round((0.156 / t) * 96)
-      c.fillRect(0, rim, 8, 96 - 2 * rim)
+      c.fillRect(0, 5, 8, 86)
     }),
     1 / 24,
-    1 / t,
+    1 / 3,
   )
   // ExtrudeGeometry donne v = 1 - profondeur : ce décalage met les bords de l'image sur les faces de la planche
-  plies.offset.y = -1 / t
+  plies.offset.y = -1 / 3
   return {
     face: new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 0.6, roughness: 0.78, metalness: 0 }),
     // les parois des trous sortent d'ExtrudeGeometry tournées vers le bois : double face
