@@ -256,21 +256,14 @@ Elle n'a pas les vis longues ni les « japy » : prends-les en magasin, à la pi
 </details>
 
 <details>
-<summary class="buy"><b>33. Serflex (2)</b><span><b>250 mm au moins</b>, 5 mm de large au plus</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Tiennent la multiprise : son tour fait 196 mm.
-
-</details>
-
-<details>
-<summary class="buy"><b>34. Dominos ou manchons à sertir (2)</b><span>Petits</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>33. Dominos ou manchons à sertir (2)</b><span>Petits</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Pour rallonger les fils du zéro, 1,5 m chacun. Eux ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop, mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu. Coupe le rouge.
 
 </details>
 
 <details>
-<summary class="buy"><b>35. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>34. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Un peu, sur les vis T8.
 

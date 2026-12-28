@@ -14,7 +14,7 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 | Épaisseur du contreplaqué | 10,0 mm | Souvent 9,5 à 10,3 en vrai |
 | Taille des planches | 800 × 600 mm | Dimension du commerce |
 | Trait de ta scie | 3 mm au plus | Tu as dit 2 |
-- Ton téléphone, avec sa coque s'il en a une : son cadre est à la taille exacte, **172,8 × 81,5 mm** d'après les revendeurs.
+| Ton téléphone, avec sa coque s'il en a une | 172,8 × 81,5 mm | Cotes des revendeurs ; son cadre est à cette taille exacte |
 
 ## 2. Acheter
 
