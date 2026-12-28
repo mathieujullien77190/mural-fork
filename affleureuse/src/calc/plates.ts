@@ -229,15 +229,15 @@ export const STRIP_TIES: Point[] = [-105.5, -148.5].flatMap((y): Point[] => [[ST
 /**
  * Câbles de la carte, à la demande de l'utilisateur : ils montent tous le long du mur de la niche, devant la tablette, le surplus se range en boucles sur une tablette au-dessus de la carte,
  * sans serflex, fermée par le couvercle, et rien ne passe devant elle. `top`, `radius`, `long` : haut, rayon et partie droite, au plus, des boucles ; `floor` : dessous de la tablette ;
- * `gate` : fente par où ils entrent, sous la niche (x, puis z) ; `front` : bord de la tablette, collée d'un mur à l'autre : l'ouverture, côté couvercle, va d'un bout à l'autre, à sa demande ;
+ * `gate` : fente par où ils entrent, en bas du côté gauche de la niche (y, puis z) ; `front` : bord de la tablette, collée d'un mur à l'autre : l'ouverture, côté couvercle, va d'un bout à l'autre, à sa demande ;
  * `x` : bout des boucles ; `enter` : où les câbles y entrent (x) ;
  * `notches` : sept encoches dans ce bord, à sa demande, une par câble (x, demi-largeur), larges et écartées pour garder 3,8 mm de bois au moins entre deux, à sa demande ; `notch` : leur fond (z) ; `drop` : où ils redescendent (z) ;
  * `ties` : quatre trous de 5 mm dans le mur, de part et d'autre des câbles qui montent, deux en bas et deux sous la tablette, à sa demande, pour deux serflex (z, y) ; `holes` : six trous de 5 mm dans le fond, à sa demande, au cas où un serflex servirait (x, y).
  */
 export const COIL = {
-  x: -63, top: -56, radius: 28, long: 71, floor: -125, enter: -46, gate: [-69, -54.5, -318, -295], front: -296, notch: -288.7, drop: -293,
+  x: -63, top: -56, radius: 28, long: 71, floor: -125, enter: -46, gate: [-245, -208, -320, -292], front: -296, notch: -288.7, drop: -293,
   notches: { 'contact 1': [-42, 2.8], 'contact -1': [-32.5, 2.8], 'contact 0': [-23, 2.8], 'zéro': [-13.5, 2.8], 'moteur 0': [-2.5, 4], 'moteur -1': [20, 4], 'moteur 1': [33.5, 4] },
-  ties: [-222, -142].flatMap((y) => [-293, -321.5].map((z): Point => [z, y])),
+  ties: [-200, -142].flatMap((y) => [-293, -321.5].map((z): Point => [z, y])),
   holes: [-45, 0, 45].flatMap((x) => [-66, -100].map((y): Point => [x, y])),
 } as const
 /** Dehors : deux morceaux. Dedans : trois, dont le milieu couvre le joint. */
@@ -304,10 +304,11 @@ const fixed: Plate[] = [
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
     label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under]],
     // dessous : une fente pour les fils de la carte, contre le mur, une petite pour son alimentation, une grande pour les fiches 230 V
-    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(COIL.gate[0], COIL.gate[2], COIL.gate[1], COIL.gate[3]), box(15, -272, 36, -250), box(92, -315, 190, -246), box(57, -246, 57 + T, -234), box(120, -230, 130, -220)] : [])],
+    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(92, -315, 190, -246), box(120, -230, 130, -220)] : [])],
   })),
-  ...[NICHE.left - T, NICHE.right].map((from, right): Plate => ({ label: `Niche, côté ${right ? '230 V' : 'carte'}`, part: 'boite', group: 'fixe', plane: 'zy', from, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: right ? [] : COIL.ties.map(([z, y]): [number, number, number] => [z, y, 2.5]), slots: [box(NICHE.back, -180, NICHE.back + T, -120), right ? box(-292, -200, -264, -200 + T) : box(-285, COIL.floor, -250, COIL.floor + T)] })),
-  { label: 'Niche, cloison', part: 'boite', group: 'fixe', plane: 'zy', from: NICHE.wall, t: PLY, outline: comb(-345 + D, NICHE.low, NICHE.back, NICHE.high, { left: [[NICHE.low + NICHE.lip, NICHE.high - NICHE.lip, T]], right: [[-180, -120, T]] }), round: [], slots: [box(-285, COIL.floor, -250, COIL.floor + T)] },
+  ...[NICHE.left - T, NICHE.right].map((from, right): Plate => ({ label: `Niche, côté ${right ? '230 V' : 'carte'}`, part: 'boite', group: 'fixe', plane: 'zy', from, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: right ? [] : COIL.ties.map(([z, y]): [number, number, number] => [z, y, 2.5]), slots: [box(NICHE.back, -180, NICHE.back + T, -120), ...(right ? [] : [box(COIL.gate[2], COIL.gate[0], COIL.gate[3], COIL.gate[1]), box(-285, COIL.floor, -250, COIL.floor + T)])] })),
+  // le câble 20 V la traverse, au plus court, à la demande de l'utilisateur
+  { label: 'Niche, cloison', part: 'boite', group: 'fixe', plane: 'zy', from: NICHE.wall, t: PLY, outline: comb(-345 + D, NICHE.low, NICHE.back, NICHE.high, { left: [[NICHE.low + NICHE.lip, NICHE.high - NICHE.lip, T]], right: [[-180, -120, T]] }), round: [], slots: [box(-310, -216, -290, -196), box(-285, COIL.floor, -250, COIL.floor + T)] },
   {
     label: 'Niche, tablette des câbles', part: 'boite', group: 'fixe', plane: 'xz', from: COIL.floor, t: PLY, round: [], slots: [],
     outline: comb(NICHE.left, COIL.front, NICHE.wall, NICHE.back, { top: [[-40, -10, T], [25, 55, T]], left: [[-285, -250, T]], right: [[-285, -250, T]], bottom: Object.values(COIL.notches).map(([x, half]): Tab => [x - half, x + half, COIL.front - COIL.notch]).sort((a, b) => a[0] - b[0]) }),
@@ -332,7 +333,7 @@ const side: Plate[] = doubled({ label: 'Côté droit', part: 'caisson', group: '
   slots: [
     // d'arrière en avant : moteur, sa tablette, accouplement, tablette du palier et palier, course de l'écrou
     stepped([[-301, -276, 21.5], [-276, -276 + T, 26], [-276 + T, FENCE.bearing - T, 23], [FENCE.bearing - T, -211, 26], [-211, 4, 22]]),
-    ...(k ? [...SIDE_HOOKS.map((z) => box(z, -212, z + T, -188)), ...FEET.z.map(footSlot), box(-250, -200, -230, -200 + T)] : []),
+    ...(k ? [...SIDE_HOOKS.map((z) => box(z, -212, z + T, -188)), ...FEET.z.map(footSlot)] : []),
     // blocage de la butée : la tige passe dehors, la tête coulisse dedans
     k ? box(LOCK[0] - FENCE.max - GROOVE.end, LOCK[1] - GROOVE.half, LOCK[0] - FENCE.min + GROOVE.end, LOCK[1] + GROOVE.half) : box(LOCK[0] - FENCE.max - 4, LOCK[1] - 3.2, LOCK[0] - FENCE.min + 4, LOCK[1] + 3.2),
   ],
@@ -479,11 +480,6 @@ const reel: Plate[] = [0, 1, 2].map((i) => ({
 DOWELS.push({ part: 'enrouleur', group: 'fixe', plane: 'xy', from: -345 - 3 * T, u: REEL.x, v: REEL.y, length: 3 * T })
 const hooks: Plate[] = [
   ...SIDE_HOOKS.map((z, i) => sideHook(z, i === 2)),
-  // moteurs et contacts de la butée
-  { label: 'Crochet fermé, arrière gauche', part: 'crochets', group: 'fixe', plane: 'xz', from: -200, t: PLY, outline: comb(-wall, -256, -214, -224, { left: [[-250, -230, T]] }), round: [], slots: [box(-242, -249, -221, -231)] },
-  { label: 'Crochet fermé, arrière droit', part: 'crochets', group: 'fixe', plane: 'xz', from: -200, t: PLY, outline: comb(NICHE.right + T, -298, NICHE.right + T + 28, -224, { left: [[-292, -264, T]] }), round: [], slots: [box(222.4, -249, 242, -231)] },
-  // sous la niche, collé à part : les câbles de la carte qui viennent de droite
-  ...[57].map((x): Plate => ({ label: 'Crochet fermé, sous la niche', part: 'crochets', group: 'fixe', plane: 'zy', from: x, t: PLY, outline: comb(-256, -311, -224, NICHE.low - T, { top: [[-246, -234, T]] }), round: [], slots: [box(-249, -304, -231, -264)] })),
   { label: 'Crochet ouvert, affleureuse', part: 'crochets', group: 'fixe', plane: 'xy', from: -230, t: PLY, outline: [[130, -260], [130, -250], [120, -250], [120, -304], [104, -304], [104, -290], [97, -290], [97, -312], [130, -312]], round: [], slots: [] },
   // sur le dos : le câble du mur, celui de la multiprise, et son rouleau
   { label: 'Crochet ouvert, dos, haut', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[-335, -292], [-304, -292], [-304, -272], [-311, -272], [-311, -282], [-335, -282]], round: [], slots: [] },
@@ -494,16 +490,52 @@ const hooks: Plate[] = [
 ]
 
 /**
- * Petits U qui tiennent les fils du zéro contre le côté gauche, à la demande de l'utilisateur : bois de 3 mm, 3 cm de long pour les tenir en main, collés sur leurs deux pattes, le fil dans le creux, large, à sa demande. Un juste avant l'angle et un juste après, à sa demande.
- * Il les coupe à part : ils ne sont ni dans `PLATES`, ni dans les plans de découpe. `x` : milieu du fil.
+ * Petits U qui tiennent les câbles de la carte contre les parois, à la demande de l'utilisateur : bois de 3 mm, une seule taille pour tous, collés sur leurs deux pattes, les fils dans le creux.
+ * Il les coupe à part : ils ne sont ni dans `PLATES`, ni dans les plans de découpe. `wide` et `deep` : le creux ; `mid` : du mur au milieu du câble.
  */
-export const CLIP = { t: 3, long: 30, high: 8, half: 4.4, deep: 4.4, x: -wall + 2.2 } as const
-const staple = (at: number): Point[] => [[0, at - 15], [CLIP.high, at - 15], [CLIP.high, at + 15], [0, at + 15], [0, at + CLIP.half], [CLIP.deep, at + CLIP.half], [CLIP.deep, at - CLIP.half], [0, at - CLIP.half]]
-const smallU = (plane: 'xy' | 'xz', from: number, at: number): Plate => ({ label: 'Petit U, fils du zéro', part: 'crochets', group: 'fixe', plane, from, t: CLIP.t, round: [], slots: [], outline: staple(at).map(([d, v]): Point => [d - wall, v]) })
-/** Après la séparation, un U pour chaque fil, à sa demande, collé au dos du bandeau : place le long du fil (x), hauteur du fil ; `z` : milieu du fil. */
-export const SOLO = { z: CASE.front - D - 2.2, blue: [-190, -40], black: [-212, -83] } as const
-const soloU = ([x, y]: readonly [number, number], label: string): Plate => ({ label, part: 'crochets', group: 'fixe', plane: 'zy', from: x, t: CLIP.t, round: [], slots: [], outline: staple(y).map(([d, v]): Point => [CASE.front - D - d, v]) })
-export const CLIPS: Plate[] = [soloU(SOLO.blue, 'Petit U, fil bleu'), soloU(SOLO.black, 'Petit U, fil noir'), ...[-143, -178].map((y) => smallU('xz', y, 80)), ...[55, -15, -90, -165].map((z) => smallU('xy', z, -200))]
+export const CLIP = { t: 3, long: 44, high: 11, wide: 24, deep: 6.5, mid: 3.2 } as const
+/** Parois, puis de quel côté est le vide : côté gauche et niche (x), fond et bandeau (z). */
+export const WALLS = { side: [-wall, 1], niche: [NICHE.left - T, -1], back: [-345 + D, 1], front: [CASE.front - D, -1] } as const
+type Wall = keyof typeof WALLS
+const near = (w: Wall) => WALLS[w][0] + WALLS[w][1] * CLIP.mid
+/**
+ * Chemins le long des parois. Zéro : `low`, sa hauteur sur le côté et le fond ; `up`, sa montée dans l'angle de devant (z). Butée, à gauche : hauteurs sur le fond. Butée, à droite : posés sur le dessus de la niche (y, z), à la demande de l'utilisateur,
+ * sans U, qu'il ne pourrait pas y coller, puis dans la descente commune. `down` : place de chacun dans cette descente (x) ; `gate` : sa hauteur en entrant dans la niche. Le plus à droite entre le plus haut : rien ne se croise.
+ */
+export const RUNS = {
+  side: near('side'), niche: near('niche'), back: near('back'), front: near('front'), low: -204, up: 138, blue: -43, black: -88,
+  left: { motor: -57, contact: -84 }, over: { y: NICHE.high + T + 3.6, motor: -316, contact: -309 },
+  down: { 'moteur 1': -95, 'contact 1': -99.4, 'moteur -1': -103.8, 'contact -1': -108.2, 'zéro': -111.4 },
+  gate: { 'moteur 1': -217, 'contact 1': -221.4, 'moteur -1': -225.8, 'contact -1': -230.2, 'zéro': -233.5, 'contact 0': -236.8, 'moteur 0': -241.2 },
+} as const
+type Wire = keyof typeof RUNS.gate | 'bleu' | 'noir'
+interface Clip { plate: Plate; wall: Wall; run: 'x' | 'y' | 'z'; /** Le long du câble, puis en travers. */ at: readonly [number, number]; holds: Wire[] }
+const clipOn = (onto: Wall, run: Clip['run'], at: readonly [number, number], holds: Wire[]): Clip => {
+  const [half, gap] = [CLIP.long / 2, CLIP.wide / 2]
+  const [face, k] = WALLS[onto]
+  const staple = [[0, -half], [CLIP.high, -half], [CLIP.high, half], [0, half], [0, gap], [CLIP.deep, gap], [CLIP.deep, -gap], [0, -gap]]
+  // la paroi d'abord, sauf là où le plan de la planche commence par l'autre axe
+  const swap = onto === 'back' && run === 'y'
+  const outline = staple.map(([d, v]): Point => swap ? [at[1] + v, face + k * d] : [face + k * d, at[1] + v])
+  const plane = run === 'x' ? 'zy' : run === 'y' ? 'xz' : 'xy'
+  return { wall: onto, run, at, holds, plate: { label: 'Petit U', part: 'crochets', group: 'fixe', plane, from: at[0] - CLIP.t / 2, t: CLIP.t, round: [], slots: [], outline } }
+}
+const pair: Wire[] = ['bleu', 'noir']
+const RIGHT: Wire[] = ['moteur 1', 'contact 1']
+/** Toujours un juste avant et un juste après un angle, à sa demande : les fils suivent les bords sans couper. */
+export const HELD: Clip[] = [
+  ...[-244, -185].map((x) => clipOn('front', 'x', [x, RUNS.blue], ['bleu'])),
+  ...[-244, -205].map((x) => clipOn('front', 'x', [x, RUNS.black], ['noir'])),
+  ...[-143, -189].map((y) => clipOn('side', 'y', [y, RUNS.up], pair)),
+  ...[113, 20, -75, -165, -240, -311].map((z) => clipOn('side', 'z', [z, RUNS.low], pair)),
+  ...[-243, -190, -130].map((x) => clipOn('back', 'x', [x, RUNS.low], pair)),
+  clipOn('back', 'y', [-78.5, -243], ['moteur -1']), ...[-205, -135].map((x) => clipOn('back', 'x', [x, RUNS.left.motor], ['moteur -1'])),
+  ...[-185, -150].map((x) => clipOn('back', 'x', [x, RUNS.left.contact], ['contact -1'])),
+  clipOn('back', 'y', [-68, 243], ['moteur 1']),
+  clipOn('back', 'y', [-64, -103], [...RIGHT, 'moteur -1']), ...[-122, -182].map((y) => clipOn('back', 'y', [y, -103], [...RIGHT, 'moteur -1', 'contact -1'])),
+  clipOn('niche', 'z', [-255, -238], ['contact 0', 'moteur 0']),
+]
+export const CLIPS: Plate[] = HELD.map((c) => c.plate)
 
 /** Pièces qui vont par deux, de chaque côté. */
 const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.label.replace('droit', 'gauche')]), [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], ...footBlocks.map((p): [Plate, string] => [p, p.label.replace('droite', 'gauche')]), [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [pad, 'Cale de blocage, gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]

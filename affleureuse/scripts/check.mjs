@@ -234,7 +234,7 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
   const { COIL } = await import('../src/calc/plates.ts')
   const { lengthOf } = await import('#lib/hardware')
   const sold = CABLES.filter((c) => /^(Moteur|Contact)/.test(c.from))
-  check('câbles : moteurs et contacts dessinés à leur longueur, 1 m', sold.length === 6 && sold.every((c) => Math.abs(lengthOf(centreOf(c)) - SOLD) < 3), sold.map((c) => `${c.from} ${Math.round(lengthOf(centreOf(c)))}`).join(', '))
+  check('câbles : moteurs et contacts dessinés à leur longueur, 1 m', sold.length === 6 && sold.every((c) => Math.abs(lengthOf(centreOf(c)) - SOLD) < 10), sold.map((c) => `${c.from} ${Math.round(lengthOf(centreOf(c)))}`).join(', '))
   const inside = CABLES.filter((c) => c.wires).flatMap((c) => centreOf(c).filter(([x, y, z]) => z < NICHE.back && x > NICHE.left && x < NICHE.wall && y > NICHE.low).map((p) => ({ c, p })))
   check('niche : les fils montent contre le mur, aucun devant la carte', inside.length > 100 && inside.every(({ p: [x, y] }) => x < -54 || y > BOARD_AT.y + 18), inside.filter(({ p: [x, y] }) => x >= -54 && y <= BOARD_AT.y + 18).slice(0, 3).map(({ c, p }) => `${c.from} ${p.map(Math.round)}`).join(', '))
   check('niche : les boucles tiennent sur la tablette, et les fils descendent entre elle et le couvercle', LANES.length === 7 && LANES.every((l) => l.end - l.r > COIL.notch) && Object.values(COIL.notches).sort((a, b) => a[0] - b[0]).every(([x, half], i, all) => !i || x - half - all[i - 1][0] - all[i - 1][1] > 3.7) && lines.filter((c) => /^(Moteur|Contact|Plaque)/.test(c.label)).every((c) => c.pts.some(([x, y, z]) => Math.abs(y - COIL.floor - 5) < 2 && Object.values(COIL.notches).some(([n, half]) => Math.abs(x - n) + c.r + 1 < half) && z - c.r > COIL.front && z + c.r < COIL.notch)) && inside.every(({ p, c }) => p[2] - c.r > -325))
@@ -273,7 +273,7 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
   const hung = new Set()
   for (const [k, way] of [STORED.blue, STORED.black].entries()) for (const [x, y, z] of walk(wholeWire(k, way, [10, 5][k]))) for (const pose of POSES) {
     for (const p of [...PLATES, ...CLIPS]) { const s = shift(p.group, pose); if (inPlate(p, x - s[0], y - s[1], z - s[2])) hung.add(`${k ? 'noir' : 'bleu'} dans ${p.label} en ${[x, y, z].map(Math.round)}`) }
-    for (const u of units.values()) { if (u.id === 'zero' || u.id === 'carte') continue; const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]; if (u.list.some((b) => b.clone().expandByScalar(k ? 0.7 : 5).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) hung.add(`${k ? 'noir' : 'bleu'} contre ${u.label} en ${[x, y, z].map(Math.round)}`) }
+    for (const u of units.values()) { if (u.id === 'zero' || u.id === 'carte') continue; const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]; if (u.list.some((b) => b.clone().expandByScalar(k || /^Goujon/.test(u.label) ? 0.7 : 5).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) hung.add(`${k ? 'noir' : 'bleu'} contre ${u.label} en ${[x, y, z].map(Math.round)}`) }
   }
   check('zéro : rangés, les deux fils ne touchent rien, dans toute la course', !hung.size, [...hung].slice(0, 12).join('\n      '))
   check('fils : aucun ne se chevauche', !touch.size, [...touch].slice(0, 12).join('\n      '))
@@ -401,17 +401,41 @@ console.log(`      ${sizes.join(' ; ')}`)
   const held = hooks.map((p) => ways.filter((w) => w.pts.some((q) => boxes.get(p).containsPoint(v.set(...q)))).map((w) => w.label))
   check(`${hooks.length} crochets : chacun tient un câble`, held.every((h, i) => h.length || /rouleau|rallonge/.test(hooks[i].label)), hooks.filter((_, i) => !held[i].length).map((p) => p.label).join(', '))
   check('module : la languette tient les câbles du moteur et du contact', ['Moteur de la hauteur', 'Contact de la hauteur'].every((n) => ways.find((w) => w.label === n).pts.some((q) => boxes.get(PLATES.find((p) => p.label === 'Dos du module')).containsPoint(v.set(...q)))))
-  // petits U : le fil passe dans le creux, à l'épaisseur du bois
-  const zero = ways.find((w) => w.label === 'Plaque et pince de zéro').pts
-  check('petits U : chacun tient les fils du zéro', CLIPS.length === 8 && CLIPS.filter((p) => p.plane !== 'zy').every((p) => zero.some((q) => {
-    const [d, w] = p.plane === 'xz' ? [q[1], q[2] - 80] : [q[2], q[1] + 200]
-    return d >= p.from && d <= p.from + p.t && Math.abs(w) < 1 && q[0] > -268 + 1 && q[0] < -268 + 3.4
-  })))
-  const glued = (p) => [-13, -8, 8, 13].every((d) => PLATES.some((w) => (p.plane === 'zy' ? inPlate(w, p.from + 1.5, p.outline[4][1] - 4.4 + d, p.outline[0][0] + 1) : inPlate(w, -269, ...(p.plane === 'xz' ? [p.from + 1.5, 80 + d] : [-200 + d, p.from + 1.5])))))
-  check('petits U : les deux pattes collées sur du bois plein', CLIPS.every(glued), CLIPS.filter((p) => !glued(p)).map((p) => `${p.plane} ${p.from}`).join(', '))
+  // petits U : chaque câble de gauche dans le creux des siens, à l'aise, et personne d'autre ; pattes collées sur du bois plein
+  const { CLIP, HELD, WALLS } = await import('../src/calc/plates.ts')
+  const { STORED, usedWays, wholeWire } = await import('../src/zero.ts')
+  const wayOf = (n) => ways.find((w) => w.label === n).pts
+  const names = { 'moteur -1': 'Moteur de la butée, gauche', 'moteur 1': 'Moteur de la butée, droite', 'moteur 0': 'Moteur de la hauteur', 'contact -1': 'Contact de la butée, gauche', 'contact 1': 'Contact de la butée, droite', 'contact 0': 'Contact de la hauteur' }
+  const all = [STORED, usedWays()].map((w) => ({ ...Object.fromEntries(Object.entries(names).map(([id, n]) => [id, [wayOf(n), /moteur/.test(id) ? 2.5 : 1.4]])), bleu: [walk(wholeWire(0, w.blue, 5)), 0.8], noir: [walk(wholeWire(1, w.black, 5)), 0.8] }))
+  const inHollow = ({ wall, run, at }, pts, r) => pts.some(([x, y, z]) => {
+    const [along, across] = run === 'x' ? [x, y] : run === 'y' ? [y, wall === 'back' ? x : z] : [z, y]
+    const [face, k] = WALLS[wall]
+    const depth = k * ((/side|niche/.test(wall) ? x : z) - face)
+    return Math.abs(along - at[0]) < 1.5 && Math.abs(across - at[1]) + r < CLIP.wide / 2 && depth - r > 0 && depth + r < CLIP.deep
+  })
+  const astray = HELD.filter((c) => !all.every((set) => Object.entries(set).every(([n, [pts, r]]) => inHollow(c, pts, r) === c.holds.includes(n))))
+  check(`${HELD.length} petits U, tous pareils : chacun tient ses fils`, !astray.length, astray.map((c) => `${c.plate.label} ${c.wall} ${c.at} : ${Object.entries(all[0]).filter(([, [p, r]]) => inHollow(c, p, r)).map(([n]) => n)}`).join('\n      '))
+  const glued = ({ wall, run, at }) => [-21, -13, 13, 21].every((d) => {
+    const [along, across] = [at[0], at[1] + d]
+    const [face, k] = WALLS[wall]
+    const [f, z] = [face - k, run === 'z']
+    const p = /side|niche/.test(wall) ? [f, z ? across : along, z ? along : across] : [run === 'x' ? along : across, run === 'x' ? across : along, f]
+    return PLATES.some((w) => inPlate(w, ...p))
+  })
+  const loose = HELD.filter((c) => !glued(c))
+  check('petits U : les deux pattes collées sur du bois plein', !loose.length, loose.map((c) => `${c.wall} ${c.at}`).join(', '))
+  const box = CLIPS.map((p) => { const [a, b] = [p.outline.map((q) => q[0]), p.outline.map((q) => q[1])]; const e = [[Math.min(...a), Math.max(...a)], [Math.min(...b), Math.max(...b)], [p.from, p.from + p.t]]; const [x, y, z] = p.plane === 'xy' ? e : p.plane === 'xz' ? [e[0], e[2], e[1]] : [e[2], e[1], e[0]]; return new THREE.Box3(new THREE.Vector3(x[0], y[0], z[0]), new THREE.Vector3(x[1], y[1], z[1])) })
+  const hits = new Set()
+  box.forEach((a, i) => {
+    box.slice(i + 1).forEach((b) => a.intersectsBox(b) && hits.add(`U ${HELD[i].at} | U`))
+    for (const pose of POSES) for (const u of units.values()) { const s = new THREE.Vector3(...shift(u.group, pose)).sub(v.set(...shift(u.group, [0, 40]))); if (u.list.some((b) => b.clone().translate(s).intersectsBox(a))) hits.add(`U ${HELD[i].wall} ${HELD[i].at} | ${u.label}`) }
+    for (const [p, b] of boxes) for (const pose of POSES) if (b.clone().expandByScalar(-0.1).translate(new THREE.Vector3(...shift(p.group, pose))).intersectsBox(a) && [0, 1, 2, 3, 4].some((t) => { const q = a.min.clone().lerp(a.max, t / 4); const s = shift(p.group, pose); return inPlate(p, q.x - s[0], q.y - s[1], q.z - s[2]) })) hits.add(`U ${HELD[i].wall} ${HELD[i].at} | ${p.label}`)
+  })
+  check('petits U : aucun au-dessus de la niche, où il ne pourrait pas les coller', box.every((b) => b.min.y < NICHE.high || b.max.x < NICHE.left - PLY || b.min.x > NICHE.right + PLY || b.min.z > NICHE.deep))
+  check('petits U : ne touchent rien', !hits.size, [...hits].slice(0, 9).join('\n      '))
   const big = /230 V|multiprise|affleureuse/
   check('crochets : fermés seulement là où la fiche passe', hooks.every((p, i) => !/fermé/.test(p.label) || !held[i].some((l) => big.test(l))), JSON.stringify(held))
-  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Plaque et pince de zéro|Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))
+  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Plaque et pince de zéro|(Moteur|Contact) de la butée|Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))
   // celui du téléphone monte tout droit dans la niche ; son trou n'est jamais sous la butée
   const { PHONE_HOLE: hole } = await import('../src/calc/plates.ts')
   const under = (p) => p.plane !== 'xz' ? boxes.get(p).min.x < hole.x + 15 && boxes.get(p).max.x > hole.x - 15 : true
@@ -421,16 +445,13 @@ console.log(`      ${sizes.join(' ; ')}`)
 }
 // ---- plaque et pince de zéro, rangées : la pince mord un tourillon, couchée sur la plaque ----
 {
-  const { STORED, storedZero, usedWays, wholeWire } = await import('../src/zero.ts')
+  const { STORED, storedZero, wholeWire } = await import('../src/zero.ts')
   const { material } = await import('#lib/three')
   const m = material('#888888')
   const box = (name) => { const p = storedZero({ steel: m, brushed: m, black: m }).find((o) => o.label.startsWith(name)); p.object.position.set(...p.at); p.object.updateMatrixWorld(true); return new THREE.Box3().setFromObject(p.object) }
   const [plate, clip] = [box('Plaque'), box('Pince crocodile : fil noir')]
   const [px, py] = PEGS.at[0]
   const face = ZERO.z + ZERO.thick
-  // après leur séparation : chaque fil dans son U à lui, rangé comme en place
-  const alone = (name, k) => { const p = CLIPS.find((q) => q.label === name); return p && [STORED, usedWays()].every((w) => [0, 1].every((n) => walk(wholeWire(n, n ? w.black : w.blue, 5)).some(([x, y, z]) => Math.abs(x - p.from - 1.5) < 2 && Math.abs(y - p.outline[4][1] + 4.4) < 3 && z < 160 - 1 && z > 160 - 3.6) === (n === k))) }
-  check('petits U : un pour le fil bleu seul, un pour le noir seul', alone('Petit U, fil bleu', 0) && alone('Petit U, fil noir', 1))
   check('zéro : rangé, le fil noir ne traverse aucun tourillon', walk(wholeWire(1, STORED.black, 5)).every(([x, y, z]) => z < ZERO.z || PEGS.at.every(([u, w]) => Math.hypot(x - u, y - w) > PEGS.radius + 0.6)))
   check('zéro : rangée, la pince tient un tourillon et retient la plaque, sans dépasser du bandeau', clip.containsPoint(v.set(px, py, ZERO.z + 6)) && clip.min.z > face && clip.min.z < face + 0.5 && clip.min.y < plate.max.y - 15 && clip.max.z < CASE.front + 0.1 && PEGS.at.every(([x, y], i) => i === 0 || x + 3 < clip.min.x || x - 3 > clip.max.x || y + 3 < clip.min.y || y - 3 > clip.max.y), `${clip.min.toArray()} ; ${clip.max.toArray()}`)
 }

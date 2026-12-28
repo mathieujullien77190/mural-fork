@@ -70,7 +70,7 @@ La même que les robots. Une par machine.
 <details>
 <summary class="buy"><b>9. Alimentation 20 V</b><span><a href="https://www.amazon.fr/dp/B0GFFZBWN5">QUARKZMAN USB-C → rond, 20 V 3 A, 2 m</a></span><span>9,39 €<small>utilisé : 9,39 €</small></span><span>30 déc.</span></summary>
 
-À brancher sur le chargeur n° 18. **Mesure sa sortie avant** de la brancher sur la carte : 20 V, le plus au centre.
+À brancher sur le chargeur n° 18, juste à côté : il en faut moins de 30 cm, le reste se roule. Sa fiche **coudée** est obligée : une droite ne tient pas sous la carte. **Mesure sa sortie avant** de la brancher sur la carte : 20 V, le plus au centre.
 
 </details>
 

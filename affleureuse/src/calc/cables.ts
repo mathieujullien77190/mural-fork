@@ -2,7 +2,7 @@ import { bundle, COILS, CONTACT, contactEnd, lengthOf, MOTOR_PLUG, motorEnd, PAI
 import type { Vec } from './bolts.ts'
 import { BOARD_AT, FENCE, LIFT, PHONE, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
 import { CHARGER, CUBE, PLUG, portOf } from './mains.ts'
-import { CLIP, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, PHONE_AT, PHONE_HOLE, ZERO } from './plates.ts'
+import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, PHONE_AT, PHONE_HOLE, ZERO } from './plates.ts'
 
 export interface Cable {
   /** Même nom que dans `docs/cablage.md`. */
@@ -17,12 +17,12 @@ export interface Cable {
 }
 /** Rayon des virages, quand il y a la place. */
 export const BEND = 20
+const CORNER = 9
 type Plain = Omit<Cable, 'wires'>
 
 // ---- côté carte : vue de derrière, donc x retourné ; fiches enfoncées vers l'avant ----
 const [PIN_Z, PLUG_Z, GRIP_Z] = [BOARD_AT.z - 11.2, BOARD_AT.z - 7.25, BOARD_AT.z - 26]
 /** Profondeur des câbles à travers la fente de la niche, et sous elle, derrière le module. */
-const [SLOT, BACK] = [-262, -240]
 const OUT: Vec = [0, 0, -1]
 const boardMotor = (socket: 'X' | 'Y1' | 'Z'): End => {
   const { y, step, [socket]: x0 } = SOCKETS.motors
@@ -46,20 +46,20 @@ export const SOLD = 1000
 /**
  * Câbles dans la niche, à la demande de l'utilisateur : tous montent contre le mur, devant la tablette, et redescendent chacun par son encoche jusqu'à leur prise. Le surplus fait des boucles sur la tablette.
  * `y` : hauteur sous la niche ; `at` : montée (x, z). Le plus haut entre le plus près du fond : en montant, aucun n'en croise un autre.
- * `kind` : « dessous » : une boucle allongée, quittée par le bas ; « tours » : deux de plus, quittées par le haut ; « rond » : un petit tour à droite ;
+ * `kind` : « dessous » : une boucle allongée, quittée par le bas ; « tours » : une de plus, quittée par le haut ; « rond » : deux petits tours à droite ;
  * « court » : ceux qui viennent de droite ont le plus long chemin et presque pas de surplus, ils passent par-dessus sans boucle. `in` : hauteur où les autres entrent, le plus au fond le plus bas.
  */
 const RACK = [
-  { id: 'contact -1', y: -270, at: [-58, -299.5], in: -103.5, r: 1.4, kind: 'dessous' },
-  { id: 'contact 0', y: -274, at: [-58, -303], in: -100, r: 1.4, kind: 'dessous' },
-  { id: 'moteur 0', y: -279.5, at: [-58, -308], in: -95.5, r: 2.5, kind: 'tours' },
-  { id: 'moteur -1', y: -285, at: [-65.5, -300.5], in: -90.3, r: 2.5, kind: 'rond' },
-  { id: 'zéro', y: -290, at: [-65.5, -305.5], in: 0, r: 1.4, kind: 'court' },
-  { id: 'contact 1', y: -293.5, at: [-65.5, -309], in: 0, r: 1.4, kind: 'court' },
-  { id: 'moteur 1', y: -300, at: [-65.5, -314], in: 0, r: 2.5, kind: 'court' },
+  { id: 'contact -1', at: [-58, -303], in: -104, r: 1.4, kind: 'dessous' },
+  { id: 'contact 0', at: [-58, -306.6], in: -101, r: 1.4, kind: 'dessous' },
+  { id: 'moteur 0', at: [-58, -311.2], in: -97, r: 2.5, kind: 'tours' },
+  { id: 'moteur -1', at: [-65.5, -314.5], in: -92, r: 2.5, kind: 'rond' },
+  { id: 'zéro', at: [-58, -299], in: 0, r: 1.4, kind: 'court' },
+  { id: 'contact 1', at: [-65.5, -303.5], in: 0, r: 1.4, kind: 'court' },
+  { id: 'moteur 1', at: [-65.5, -308.5], in: 0, r: 2.5, kind: 'court' },
 ] as const
 type Lane = (typeof RACK)[number]['id']
-const EXTRA = { dessous: 0.8, tours: 2.4, rond: 1.9, court: 0 } as const
+const EXTRA = { dessous: 0.8, tours: 1.4, rond: 2.7, court: 0 } as const
 /** Place de chacun sur la tablette : début et fin de ses boucles (z). */
 export const LANES = RACK.reduce<((typeof RACK)[number] & { z: number; end: number })[]>((list, c) => {
   const last = list[list.length - 1]
@@ -73,16 +73,20 @@ const climb = (id: Lane, { grip: [goal, y, z] }: End, t: number): Vec[] => {
   // `x` : son encoche ; `goal` : sa prise, en dessous
   const [x] = COIL.notches[id]
   const [cx, cz] = c.at
+  const from = RUNS.gate[id]
   const down: Vec[] = [[x, COIL.floor - 4, COIL.drop], [goal, y, COIL.drop], [goal, y, z]]
   if (c.kind === 'court') {
     // au-dessus de sa prise, il revient dans son encoche ; s'il lui reste du fil, il fait un aller-retour plus loin
-    const [low, high] = [-88, -88 + Math.min(1, 3 * t) * (COIL.top + 88)]
-    const more = Math.max(0, 3 * t - 1) * 45
+    const low = c.r > 2 ? -86.5 : -88
+    // le contact de droite redescend toujours avant sa prise : le zéro passe au-dessus
+    const right = id === 'contact 1'
+    const high = id === 'zéro' ? -82 : right ? -76 + 20 * t : low + Math.min(1, 3 * t) * (COIL.top - low)
+    const more = right ? 0.1 + 44 * t : id === 'zéro' ? 0 : Math.max(0, 3 * t - 1) * 8
     const over: Vec[] = more ? [[x + 14 + more, high, cz], [x + 14 + more, low, cz], [x, low, cz]] : [[x, high, cz]]
-    return [[cx, c.y, cz], [cx, high, cz], ...over, [x, -113, COIL.drop], ...down]
+    return [[cx, from, cz], [cx, high, cz], ...over, [x, -113, COIL.drop], ...down]
   }
   const round = c.kind === 'rond'
-  const r = round ? 8 + 14 * t : COIL.radius - (c.kind === 'tours' ? 0.5 : 0)
+  const r = round ? 8 + 10 * t : COIL.radius - (c.kind === 'tours' ? 0.5 : 0)
   const long = round ? 0 : t * COIL.long
   const [left, up] = [COIL.x + COIL.radius, COIL.top]
   // arcs comptés en tours, depuis la gauche, dans le sens des aiguilles d'une montre
@@ -94,16 +98,16 @@ const climb = (id: Lane, { grip: [goal, y, z] }: End, t: number): Vec[] => {
   const loop: [number, number][] = [[far, up], ...arc(far, 0.25, 0.75), [left, low], ...arc(left, 0.75, 1.25)]
   const flat: [number, number][] = [
     [COIL.enter, c.in], [COIL.enter, up],
-    ...(round ? [[x - r, up] as [number, number], ...arc(x - r, 0.25, 1.5)]
-      : c.kind === 'tours' ? [...loop, ...loop, [x - 24, up] as [number, number]]
+    ...(round ? [[x - r, up] as [number, number], ...arc(x - r, 0.25, 2.5)]
+      : c.kind === 'tours' ? [...loop, [x - 24, up] as [number, number]]
       : [[far, up] as [number, number], ...arc(far, 0.25, 0.75), [x + 24, low] as [number, number]]),
   ]
-  // le petit tour n'avance vers le couvercle qu'en tournant : il ne se touche pas lui-même
+  // le petit tour n'avance vers le couvercle qu'en tournant : ses deux tours se touchent sans se chevaucher
   const run = flat.reduce<number[]>((n, p, i) => [...n, i > (round ? 2 : 0) ? n[i - 1] + Math.hypot(p[0] - flat[i - 1][0], p[1] - flat[i - 1][1]) : 0], [])
   // « tours » traverse plus haut, dans le petit tour du suivant
   const middle = c.kind === 'tours' ? -71 : COIL.top - COIL.radius
   return [
-    [cx, c.y, cz], [cx, c.in, cz], [COIL.enter, c.in, COIL.front + 4], ...flat.map(([u, v], i): Vec => [u, v, c.z + ((c.end - c.z) * run[i]) / run[run.length - 1]]),
+    [cx, from, cz], [cx, c.in, cz], ...(round ? [[-56, c.in, cz + 6]] as Vec[] : []), [COIL.enter, c.in, COIL.front + 4], ...flat.map(([u, v], i): Vec => [u, v, c.z + ((c.end - c.z) * run[i]) / run[run.length - 1]]),
     ...(round ? [[x, up - r - 8, c.end], [x, -110, COIL.drop]] as Vec[] : [[x, middle, c.end - 1], [x, middle, COIL.drop]] as Vec[]), ...down,
   ]
 }
@@ -122,41 +126,52 @@ const fit = (c: Omit<Plain, 'way'>, way: (t: number) => Vec[]): Plain => {
 const liftMotor = (): Plain => {
   const [a, b] = [motorEnd([0, LIFT.motor - MOTOR_PLUG.down, LIFT.z - MOTOR_PLUG.face], [0, 0, -1], [1, 0, 0], [13.6, 4, 5]), boardMotor('Z')]
   const y = a.grip[1]
-  return fit({ from: 'Moteur de la hauteur', socket: 'Z-Motor', r: 2.5, ends: [a, b] }, (r) => [[LIFT_WIRES.motor, y, -165], [-20, lane('moteur 0').y, -225], ...climb('moteur 0', b, r)])
+  const to = RUNS.gate['moteur 0']
+  return fit({ from: 'Moteur de la hauteur', socket: 'Z-Motor', r: 2.5, ends: [a, b] }, (r) => [[LIFT_WIRES.motor, y, -165], [LIFT_WIRES.motor, y, -180], [RUNS.niche, to, -200], [RUNS.niche, to, lane('moteur 0').at[1]], ...climb('moteur 0', b, r)])
 }
 const liftContact = (): Plain => {
   const base = LIFT.home + LIFT.foot - SWITCH.high
   const [a, b] = [leads(contactEnd([LIFT_SWITCH[0] - CONTACT.edge, base + CONTACT.plug, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4])), boardContact('Z')]
   const [, y, z] = a.grip
-  return fit({ from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b] }, (r) => [[-127, y, z], [-127, -304, z], [-127, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -168], [-38, lane('contact 0').y, -225], ...climb('contact 0', b, r)])
+  const to = RUNS.gate['contact 0']
+  return fit({ from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b] }, (r) => [[-112, y, z], [-112, -304, z], [-112, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -168], [RUNS.niche, to, -196], [RUNS.niche, to, lane('contact 0').at[1]], ...climb('contact 0', b, r)])
 }
+/** Descente commune, contre le fond, puis l'entrée de la niche. */
+const drop = (id: keyof typeof RUNS.down, y: number): Vec[] => [[RUNS.down[id], y, RUNS.back], [RUNS.down[id], RUNS.gate[id], RUNS.back]]
 const fenceMotor = (k: 1 | -1): Plain => {
   const [a, b] = [motorEnd([k * (FENCE.x - MOTOR_PLUG.face), FENCE.y, FENCE.motor - MOTOR_PLUG.down], [-k, 0, 0], [0, k, 0], [5, 13.6, 4]), boardMotor(k > 0 ? 'X' : 'Y1')]
-  const { y } = lane(`moteur ${k}`)
-  return fit({ from: `Moteur de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: k > 0 ? 'X-Motor' : 'Y1', r: 2.5, ends: [a, b] }, (r) => [[k * 236, FENCE.y, a.grip[2]], [k * 236, FENCE.y, BACK], // à droite, il passe d'abord au-dessus du câble de l'affleureuse
-    ...(k > 0 ? [[236, -284, BACK], [40, -284, BACK], [-6, y, BACK], [-32, y, -314]] as Vec[] : [[-236, y, BACK], [-58, y, BACK]] as Vec[]), ...climb(`moteur ${k}`, b, r)])
+  const x = k * 239
+  const way: Vec[] = k > 0
+    ? [[x, FENCE.y, RUNS.back], [x, RUNS.over.y, RUNS.back], [x - 24, RUNS.over.y, RUNS.over.motor], [RUNS.down['moteur 1'], RUNS.over.y, RUNS.over.motor], ...drop('moteur 1', -62)]
+    : [[x, FENCE.y, RUNS.back], [x, RUNS.left.motor, RUNS.back], ...drop('moteur -1', RUNS.left.motor)]
+  return fit({ from: `Moteur de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: k > 0 ? 'X-Motor' : 'Y1', r: 2.5, ends: [a, b] }, (r) => [[x, FENCE.y, a.grip[2]], ...way, ...climb(`moteur ${k}`, b, r)])
 }
 const fenceContact = (k: 1 | -1): Plain => {
   const [a, b] = [leads(contactEnd([k * (FENCE_SWITCH[0] - CONTACT.edge), FENCE_SWITCH[1], FENCE.bearing + CONTACT.plug], [-k, 0, 0], [0, 1, 0], [5, 8.4, 4.6])), boardContact(k > 0 ? 'X' : 'Y')]
-  const { y } = lane(`contact ${k}`)
-  return fit({ from: `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: `fin de course ${k > 0 ? 'X' : 'Y'}`, r: 1.4, ends: [a, b] }, (r) => [[k * 224.5, a.grip[1], a.grip[2]], [k * 224.5, a.grip[1] - 20, BACK], ...(k > 0 ? [[224.5, -270, BACK], [40, -270, BACK], [-10, y, BACK], [-40, y, BACK]] as Vec[] : [[-224.5, y, BACK], [-55, y, BACK]] as Vec[]), ...climb(`contact ${k}`, b, r)])
+  const [, y, z] = a.grip
+  const x = k > 0 ? 208 : -210
+  const way: Vec[] = k > 0
+    ? [[222.5, y, z], [222.5, y, -199], [x, y, -199], [x, RUNS.over.y, -199], [x, RUNS.over.y, RUNS.over.contact], [RUNS.down['contact 1'], RUNS.over.y, RUNS.over.contact], ...drop('contact 1', -62)]
+    : [[x, y, z], [x, RUNS.left.contact, z - 20], [x, RUNS.left.contact, RUNS.back], ...drop('contact -1', RUNS.left.contact)]
+  return fit({ from: `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: `fin de course ${k > 0 ? 'X' : 'Y'}`, r: 1.4, ends: [a, b] }, (r) => [...way, ...climb(`contact ${k}`, b, r)])
 }
-/** Derrière le bandeau, à gauche : les deux fils du zéro se séparent ici, le noir vers le bord. `zero.ts` les continue. */
-export const SPLIT: Vec = [-241, -74, ZERO.z - 32]
+/** Dans l'angle de devant, à gauche : les deux fils du zéro montent contre le côté et se séparent ici. `zero.ts` les continue. */
+export const SPLIT: Vec = [RUNS.side, -122, RUNS.up]
 export const PROBE_END: End = {
-  matters: PAIR, pins: [1, -1].map((k): Vec => [SPLIT[0] + k * 0.9, SPLIT[1], SPLIT[2]]), out: OUT,
-  grip: [SPLIT[0], SPLIT[1], SPLIT[2] - 15], plug: { at: [0, 0, 0], size: [0, 0, 0] },
+  matters: PAIR, pins: [1, -1].map((k): Vec => [SPLIT[0] + k * 0.9, SPLIT[1], SPLIT[2]]), out: [0, -1, 0],
+  grip: [SPLIT[0], SPLIT[1] - 12, SPLIT[2]], plug: { at: [0, 0, 0], size: [0, 0, 0] },
 }
 const probe = (): Plain => {
   const b = boardPair(SOCKETS.probe.x, SOCKETS.probe.signal, SOCKETS.probe.ground)
-  const [x, y, z] = SPLIT
-  return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [[x, y, z - 19], [CLIP.x, -115, 80], [CLIP.x, -200, 80], [CLIP.x, -200, -185], [-256, lane('zéro').y, -215], [-205, lane('zéro').y, -215], [-180, lane('zéro').y, BACK], [-60, lane('zéro').y, BACK], ...climb('zéro', b, 0.1)] }
+  const { side, back, low, up } = RUNS
+  return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [[side, low, up], [side, low, back], ...drop('zéro', low), ...climb('zéro', b, 0.1)] }
 }
 /** Fiche ronde coudée de l'alimentation, d'après l'annonce : axe ; `y` : hauteur de son câble, qui part vers l'arrière ; `down` : corps ; `length` : de l'axe au bout du manchon. */
 export const JACK = { x: -SOCKETS.power[0], z: BOARD_AT.z - 6.7, top: BOARD_AT.y - SOCKETS.power[1], y: BOARD_AT.y - SOCKETS.power[1] - 11, down: 11, length: 13, radius: 4.5 } as const
 const power = (): Plain => ({
   from: 'Câble 20 V', socket: 'POWER', r: 1.8, ends: [],
-  way: [[JACK.x, JACK.y, JACK.z - JACK.length], [JACK.x, JACK.y, SLOT - 13], [JACK.x, -240, SLOT], [JACK.x, -300, SLOT], [44, -300, -264], [100, -300, -264], [100, -84, SLOT], [100, -84, portOf(CHARGER)[2]], portOf(CHARGER)],
+  // au plus court, par le trou de la cloison
+  way: [[JACK.x, JACK.y, JACK.z - JACK.length], [JACK.x, JACK.y, -280], [50, -222, -300], [75, -206, -300], [98, -180, -303], [98, -84, portOf(CHARGER)[2]], portOf(CHARGER)],
 })
 /** Câble 230 V de l'affleureuse, à la hauteur `h` : à droite du module, sans toucher l'établi, dans son crochet, puis dans la niche par-dessous, jusqu'à la prise du bas. */
 export const routerCord = (h: number): Vec[] => {
@@ -187,7 +202,8 @@ export const phoneCord = (d: number): Vec[] => {
 export const CABLES: Cable[] = [liftMotor(), fenceMotor(1), fenceMotor(-1), liftContact(), fenceContact(1), fenceContact(-1), probe(), power()].map((c) => {
   const [a, b] = c.ends.length === 1 ? [PROBE_END, c.ends[0]] : c.ends
   if (!a) return c
-  const wires = bundle(a, b, c.way, c.r, BEND)
+  // les fils du zéro, fins, tournent serré : ils suivent les angles
+  const wires = bundle(a, b, c.way, c.r, c.socket === 'Probe' ? CORNER : BEND)
   return { ...c, wires }
 })
 /** Milieu d'un câble, virages compris. */

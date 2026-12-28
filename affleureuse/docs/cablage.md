@@ -61,10 +61,15 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
 ## Le trajet des câbles
 
-- La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous et par des fentes : peu de sciure y entre.
+- La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous, par le côté et par des fentes : peu de sciure y entre.
 - Les trois moteurs et les trois contacts sont **fixes** : aucun de ces câbles ne plie.
-- **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. **Fermés**, en anneau, pour les moteurs et les contacts : leur petite fiche passe par le trou, et le câble ne peut plus en sortir.
-- **Les deux fils du zéro** tiennent contre le côté gauche par six petits **U en bois de 3 mm**, de 30 × 8 mm, avec au milieu un creux de 8,8 mm de large et 4,4 mm de profondeur : deux en descendant, quatre le long du côté, dont un juste avant l'angle et un juste après. Il en faut **huit** : les deux derniers sont collés derrière le bandeau, **un pour le fil noir seul, un pour le bleu seul**, là où ils se séparent. Coupe-les dans une chute : ils ne sont pas dans la découpe. Pose le fil, puis colle les deux pattes par-dessus.
+- **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. Il n'y en a plus que pour ces câbles-là.
+- **Les petits U** tiennent tous les autres câbles contre les parois : bois de 3 mm, **une seule taille**, 44 × 11 mm, avec au milieu un creux de 24 mm de large et 6,5 mm de profondeur. Il en faut **25**. Coupe-les dans une chute : ils ne sont pas dans la découpe. Pose les câbles, puis colle les deux pattes par-dessus.
+- **Un U juste avant et un juste après chaque angle**, sinon les fils coupent le coin.
+- **Fils du zéro** : contre le côté gauche, puis contre le fond. Après la séparation, le bleu et le noir ont chacun les leurs, derrière le bandeau.
+- **Câbles de la butée, à gauche** : contre le fond, jusqu'à la descente.
+- **Câbles de la butée, à droite** : ils montent, se posent **sur le dessus de la niche**, sans U, et rejoignent les autres dans la descente. Pose-les avant le plateau.
+- **La descente**, contre le fond, juste à gauche de la niche : les cinq câbles y sont côte à côte, dans les mêmes U.
 - **Comment marche le zéro :** la plaque et la fraise sont les deux bouts d'un interrupteur.
 
   | Fil | Un bout | L'autre bout |
@@ -74,14 +79,13 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
   Les deux pinces ne servent que pendant le réglage. Le reste du temps, la bleue est pincée sur une languette de bois, **sous la table, à gauche de la fraise** : tu l'attrapes par l'ouverture de devant et tu pinces la queue de la fraise. **Remets-la sur sa languette avant de rebrancher l'affleureuse** : son fil ne doit jamais pendre près de la fraise. Quand la fraise monte et touche la plaque, le courant passe : la carte sait que la pointe est au ras de la table, et s'arrête.
 - Les câbles du moteur et du contact de la **hauteur** passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
-- **Tous les câbles entrent dans la niche au même endroit**, par une fente contre le mur, côté carte. Ils montent le long de ce mur, devant la tablette : rien ne passe devant la carte.
+- **Tous les câbles entrent dans la niche au même endroit**, par une fente en bas de son côté gauche. Ils montent le long de ce mur, devant la tablette : rien ne passe devant la carte.
 - **Le fil en trop** va sur la tablette au-dessus de la carte : les câbles des moteurs et des contacts font 1 m, il en reste presque toujours. Enroule-le là, puis fais redescendre chaque câble par **son encoche**, au bord de la tablette, jusqu'à sa prise : il y en a sept, une par câble. **Ne coupe rien.** Le couvercle ferme le tout.
 - **Des trous de 5 mm pour des serflex**, si tu en veux : six dans le fond, au-dessus de la tablette, et quatre dans le mur, de part et d'autre des câbles qui montent, deux en bas et deux sous la tablette.
-- Un crochet fermé, collé **sous la niche**, tient les câbles qui viennent de droite.
 - **Fils du zéro :** ils se séparent derrière le bandeau, à gauche. Le **noir** traverse le bandeau et s'enroule deux fois autour de la plaque, rangée dans son creux rond ; sa pince mord un tourillon, couchée sur la plaque : c'est elle qui la retient. Le **bleu** passe sous le plateau, sort par le trou du support de la pince et fait une courte boucle : juste de quoi atteindre la fraise, pas plus. Un point de colle dans le trou l'empêche de glisser. Pour sortir la plaque, enlève la pince et tire la plaque par son coin plié : le fil se déroule.
 - **Câble du téléphone** : une **prise USB-C** est encastrée dans le plateau, en face du téléphone, derrière la butée : même reculée à fond, elle ne passe jamais dessus. Son petit câble descend dans la niche, jusqu'au chargeur. Dessus, un câble de 50 cm va au téléphone et suit la butée. **Laisse-le branché dans la prise**, ou couvre-la : elle regarde vers le haut, et la sciure y entrerait.
 - Le câble de l'affleureuse bouge aussi, de 60 mm. Il passe à droite du module, dans un crochet sous la niche, puis monte dedans. Il ne traîne pas sur l'établi. Garde-le loin des vis.
-- Les câbles des moteurs et des contacts passent **derrière le module**, dans le caisson, et montent dans la niche par sa fente, contre le mur. Aucun ne sort de la table.
+- **Le câble 20 V** va au plus court : de la carte au chargeur, par le trou de la cloison. Il fait 2 m et il en faut moins de 30 cm : roule le reste, tenu par un serflex, du côté du chargeur.
 
 ## Si un moteur tourne à l'envers
 
