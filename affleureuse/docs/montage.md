@@ -36,7 +36,7 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 1. Visse la plaque sur les patins **avant** de coller le collier : il gêne ensuite les vis du haut.
 2. Enfile les quatre couches du collier sur les **deux équerres**, par le haut, avec de la colle entre chacune : les équerres les traversent toutes et les mettent en face. Pas de tourillon. La couche qui a un tenon derrière est la **deuxième en partant du bas**. Serre, et vérifie que le trou est bien lisse.
-3. Perce les deux oreilles à 6 mm, dans l'épaisseur de la deuxième couche en partant du bas. Passe le boulon M6 et l'écrou frein.
+3. Perce les deux oreilles à 6 mm, dans l'épaisseur de la deuxième couche en partant du bas. Passe le boulon M6, une rondelle et **deux écrous serrés l'un contre l'autre** : un seul se desserrerait avec les vibrations.
 4. Colle l'ensemble sur la plaque d'un seul coup : le tenon du collier et ceux des équerres entrent en même temps. Vérifie l'**équerre** entre le collier et la plaque : c'est elle qui met la fraise droite.
 5. Colle le porte-écrou, et visse l'écrou anti-jeu dessus, **ressort vers le haut**.
 

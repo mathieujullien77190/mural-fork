@@ -190,7 +190,7 @@ export const EXIT = -200
 export const CORD = { x: 112, radius: 4 } as const
 /** Boulon de blocage de la butée (z, y), et vis du protecteur (x, y). */
 export const LOCK: Point = [-62, -145]
-export const GUARD: Point = [56, 44]
+export const GUARD: Point = [56, 48]
 /** Dessous de la tablette du protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter ou descendre. */
 export const GUARD_LOW = 20
 /** Tablette du protecteur : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
@@ -387,7 +387,7 @@ const holder = (): Point[] => soften([
 const holderCorner = (): Point[] => soften([[KEYS, TRAY_BACK], [TRAY_X, TRAY_BACK], [TRAY_X, PLUG_BACK], [HOLD.x, PLUG_BACK], [HOLD.x, HOLD.back], [KEYS, HOLD.back]], [[TRAY_X, TRAY_BACK, 8]])
 /** Bloc réglable en hauteur devant la butée : un montant vissé dans deux fentes, et une tablette au-dessus du bois. */
 const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: Point[], tabs: Point[], high = GUARD_LOW + 36): Plate[] => [
-  { label: `${name}, montant`, part, group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(a, GUARD_LOW + T, b, high, { bottom: tabs.map(([u, v]): Tab => [u, v, T]) }), [[a, high, 8], [b, high, 8]]), round: screws.map(([x, y]) => [x, y, 2.6]), slots: [] },
+  { label: `${name}, montant`, part, group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(a, GUARD_LOW + T, b, high, { bottom: tabs.map(([u, v]): Tab => [u, v, T]) }), [[a, high, 8], [b, high, 8]]), round: screws.map(([x, y]) => [x, y, 3.1]), slots: [] },
   { label: `${name}, tablette`, part, group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: soften(comb(a, 0, b, deep, { bottom: tabs.map(([u, v]): Tab => [u, v, -T]) }), [[a, deep, 8], [b, deep, 8]]), round: [], slots: [] },
 ]
 /** Deux petits blocs vers les bouts de la butée, à sa demande : ils tiennent la planche à plat avant et après la fraise. */
@@ -398,7 +398,7 @@ const fence: Plate[] = [
   ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[240, 75], [100, 75], [0, 78]]), [0, T].map((k) => ({
     name: k ? 'derrière' : 'devant', from: -T - k, round: [], cuts: [['u', k ? -75 : 75]],
     // fentes du protecteur et des cales de côté ouvertes en haut, à sa demande : ils s'enlèvent en les levant
-    outline: comb(k ? -301 : -301 - T, 1, k ? 301 : 301 + T, 90, { ...(k ? { left: [[25, 65, T]], right: [[25, 65, T]] } : {}), top: both([GUARD, PRESSER].map(([x]): Tab => [x - 2.6, x + 2.6, 26 - 90])), bottom: [[-half, half, 1 - height], ...(k ? both([[130, 190, -T]]) : [])] }),
+    outline: comb(k ? -301 : -301 - T, 1, k ? 301 : 301 + T, 90, { ...(k ? { left: [[25, 65, T]], right: [[25, 65, T]] } : {}), top: both([GUARD, PRESSER].map(([x]): Tab => [x - 3.1, x + 3.1, 26 - 90])), bottom: [[-half, half, 1 - height], ...(k ? both([[130, 190, -T]]) : [])] }),
     slots: k ? [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65)]) : [],
   }))),
   ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({

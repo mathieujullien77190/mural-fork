@@ -464,7 +464,7 @@ export const createMachine = (take: TakeModule) => {
 
   // ---- vis ----
   const Z = new THREE.Vector3(0, 0, 1)
-  const sizes = { M3: 3, M4: 4, M5: 5, M6: 6 } as const
+  const sizes = { M3: 3, M4: 4, M6: 6 } as const
   /** De l'axe y des pièces de la bibliothèque à l'axe z d'ici. */
   const along = (geo: THREE.BufferGeometry) => new THREE.Mesh(geo.clone().rotateX(Math.PI / 2), M.bolt)
   for (const v of BOLTS) {
@@ -477,20 +477,22 @@ export const createMachine = (take: TakeModule) => {
       at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
     } else at(o, new THREE.Mesh(new THREE.SphereGeometry(r * 2.3, 24, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, 0.55, 1).rotateX(-Math.PI / 2), M.bolt), 0, 0, 0)
     if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
-    const across = { M3: 5.5, M4: 7, M5: 8, M6: 10 }[v.size]
+    const across = { M3: 5.5, M4: 7, M6: 10 }[v.size]
     if (v.into === 'écrou' || v.into === 'écrou freiné') {
       const under = 0.5
       at(o, cyl(2, r * 2.3, under, M.bolt, 24), 0, 0, v.grip + under / 2)
       at(o, along(hexagon(across, v.size === 'M6' ? 6 : 1.6 * r)), 0, 0, v.grip + under)
     }
     if (v.into === 'molette') {
-      const lobes = new THREE.Shape(Array.from({ length: 60 }, (_, i) => {
-        const a = (i / 30) * Math.PI
-        const k = r * (4.2 + 0.7 * Math.cos(5 * a))
+      // cotes de l'annonce : 32 mm, 12 d'épaisseur dont 3,5 de moyeu, percée de part en part
+      const lobes = new THREE.Shape(Array.from({ length: 72 }, (_, i) => {
+        const a = (i / 36) * Math.PI
+        const k = 14.3 + 1.7 * Math.cos(6 * a)
         return new THREE.Vector2(k * Math.cos(a), k * Math.sin(a))
       }))
-      at(o, new THREE.Mesh(new THREE.ExtrudeGeometry(lobes, { depth: 12, bevelEnabled: false }), M.black), 0, 0, v.grip + 1)
       at(o, cyl(2, r * 2.2, 1, M.bolt), 0, 0, v.grip + 0.5)
+      at(o, cyl(2, 8, 3.5, M.black), 0, 0, v.grip + 2.75)
+      at(o, new THREE.Mesh(new THREE.ExtrudeGeometry(lobes, { depth: 8.5, bevelEnabled: false }), M.black), 0, 0, v.grip + 4.5)
     }
     fuse(o)
     o.quaternion.setFromUnitVectors(Z, dir)

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **452,93 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **344,90 €** |
+| **Total à payer**, lots complets | **464,91 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **349,99 €** |
 
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
@@ -172,9 +172,9 @@ Pour tout ce qui n'est pas du M3. Il faut, et la boîte les a :
 
 - **M4 × 20 (8)** : elle en a 10, à tête bombée, ça va pareil. Avec 8 écrous et 8 rondelles M4. Paliers et arrêt d'urgence.
 - **4 écrous et 8 rondelles M8**, pour les pieds : elle en a 20 de chaque.
-- **4 rondelles M5 et 3 rondelles M6**, sous les molettes et l'écrou du collier : 20 de chaque.
+- **7 rondelles M6**, sous les molettes et l'écrou du collier : elle en a 20.
 
-Elle n'a pas les vis longues ni les « japy » : prends-les en magasin, à la pièce.
+Elle n'a pas les boulons à collet carré : c'est le n° 24.
 
 </details>
 
@@ -195,91 +195,80 @@ Elle n'a pas les vis longues ni les « japy » : prends-les en magasin, à la pi
 </details>
 
 <details>
-<summary class="buy"><b>24. Contreplaqué de bouleau 10 mm (9)</b><span>Planches de 800 × 600 mm</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>24. Boulons M6 × 60 à collet carré (7)</b><span><a href="https://www.amazon.fr/dp/B0H2H58DS5">Inox, lot de 28 avec leurs écrous</a></span><span>5,99 €<small>utilisé : 1,50 €</small></span><span>2 janv.</span></summary>
+
+**Pourquoi :** tête ronde, et un carré dessous qui se bloque dans le bois : le boulon ne tourne pas quand tu serres la molette.
+
+- **M6 × 60 (3)** : collier et blocage de la butée. Sur le collier, deux écrous du lot, serrés l'un contre l'autre.
+- **M6 × 45 (4)** : protecteur et cales de côté. Les mêmes, **recoupés à 45 mm** à la scie à métaux : visse un écrou avant de couper, puis dévisse-le, il refait le filet.
+
+</details>
+
+<details>
+<summary class="buy"><b>25. Molettes M6 (6)</b><span><a href="https://www.amazon.fr/dp/B0HJG7PT9P">Étoile de 32 mm, percées, lot de 10</a></span><span>5,99 €<small>utilisé : 3,59 €</small></span><span>2 janv.</span></summary>
+
+**Pourquoi :** protecteur, cales de côté et blocage de la butée : tout se règle à la main, avec la même molette partout. Le trou traverse, le boulon peut dépasser. S'il n'y en a plus : [le même modèle, lot de 6](https://www.amazon.fr/dp/B0G8JRP35C).
+
+</details>
+
+<details>
+<summary class="buy"><b>26. Contreplaqué de bouleau 10 mm (9)</b><span>Planches de 800 × 600 mm</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Le plan en remplit **8** (page **Planches**), la neuvième est pour les essais. Garde les plus plates pour le dessus du plateau et le devant de la butée.
 
 </details>
 
 <details>
-<summary class="buy"><b>25. Papier de verre</b><span>Grains 80, 120 et 180</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>27. Papier de verre</b><span>Grains 80, 120 et 180</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Quelques feuilles. Une bande aussi dans le collier, si l'affleureuse glisse.
 
 </details>
 
 <details>
-<summary class="buy"><b>26. Film plastique</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>28. Film plastique</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Pour que rien ne colle à l'établi.
 
 </details>
 
 <details>
-<summary class="buy"><b>27. Ruban adhésif</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>29. Ruban adhésif</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Cale l'anneau et le couvercle s'ils flottent.
 
 </details>
 
 <details>
-<summary class="buy"><b>28. Boulons « japy » M5 × 40 (4)</b><span>À collet carré, à la pièce</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Protecteur et cales de côté. Le carré se bloque dans le bois et empêche la vis de tourner.
-
-</details>
-
-<details>
-<summary class="buy"><b>29. Boulons « japy » M6 × 60 (3)</b><span>À collet carré, à la pièce</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Collier, et blocage de la butée.
-
-</details>
-
-<details>
-<summary class="buy"><b>30. Molettes (6)</b><span>4 en M5, 2 en M6</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Protecteur, cales de côté et blocage de la butée : tout se règle à la main.
-
-</details>
-
-<details>
-<summary class="buy"><b>31. Écrou frein M6 (1)</b><span>À la pièce</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Pour le collier. Ou deux écrous M6 de la boîte n° 21, serrés l'un contre l'autre.
-
-</details>
-
-<details>
-<summary class="buy"><b>32. Entretoises M3 de 10 mm (4)</b><span>Percées de part en part</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>30. Entretoises M3 de 10 mm (4)</b><span>Percées de part en part</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Pour la carte.
 
 </details>
 
 <details>
-<summary class="buy"><b>33. Frein-filet moyen, le bleu (1)</b><span>Petit flacon</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>31. Frein-filet moyen, le bleu (1)</b><span>Petit flacon</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** L'affleureuse vibre : une goutte sur chaque vis M3 et M4.
 
 </details>
 
 <details>
-<summary class="buy"><b>34. Rallonge de 3 m avec terre (1)</b><span>3 × 1,5 mm², une seule prise</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>32. Rallonge de 3 m avec terre (1)</b><span>3 × 1,5 mm², une seule prise</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Le câble de l'arrêt d'urgence est trop court pour aller au mur. Câble de 8,6 mm d'épaisseur au plus, pour l'enrouleur. Pas une deuxième multiprise.
 
 </details>
 
 <details>
-<summary class="buy"><b>35. Dominos ou manchons à sertir (2)</b><span>Petits</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>33. Dominos ou manchons à sertir (2)</b><span>Petits</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Pour rallonger les fils du zéro, 1,5 m chacun. Eux ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop, mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu. Coupe le rouge.
 
 </details>
 
 <details>
-<summary class="buy"><b>36. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>34. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Un peu, sur les vis T8.
 
