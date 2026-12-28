@@ -15,7 +15,7 @@ const { createMachine } = await import('../src/machine.ts')
 const { DOWEL, DOWELS, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BENCH, BLOCK, CASE, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
-const { CHANGE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
+const { CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
 const { layOut, SHEET } = await import('../src/calc/sheets.ts')
@@ -30,7 +30,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replaceAll
 const near = (a, b, d = 1e-6) => Math.abs(a - b) < d
 
 // ---- planches entre elles : du bois au même endroit, dans toute la course ----
-const POSES = [LIFT.home, 0, 25, LIFT.work, LIFT.max].flatMap((h) => (h > LIFT.work ? [FENCE.clear, FENCE.home] : h > FENCE.opening.height - 2 ? [40, FENCE.home] : [FENCE.min, 40, FENCE.home]).map((d) => [h, d]))
+const POSES = [LIFT.home, 0, 25, LIFT.work, LIFT.max].flatMap((h) => (h > LIFT.work ? [FENCE.clear, FENCE.home] : h > RULE.low ? [RULE.fence, FENCE.home] : [FENCE.min, 40, FENCE.home]).map((d) => [h, d]))
 const shift = (g, [h, d]) => (g === 'chariot' ? [0, h, 0] : g === 'butee' ? [0, 0, -d] : [0, 0, 0])
 const boxOf = (p) => {
   const us = p.outline.map((q) => q[0])
@@ -344,7 +344,7 @@ console.log(`      ${sizes.join(' ; ')}`)
 // ---- plaque et pince de zéro, en place ----
 {
   machine.zero(true)
-  machine.move(0, 70)
+  machine.move(0, 110)
   machine.group.updateMatrixWorld(true)
   const of = (name) => new THREE.Box3().setFromObject(machine.used.children.find((o) => o.userData.unit?.label.startsWith(name) || o.children[0]?.userData.unit?.label.startsWith(name)))
   const [plate, clip] = [of('Plaque'), of('Pince')]
@@ -356,13 +356,13 @@ console.log(`      ${sizes.join(' ; ')}`)
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)
       for (const p of PLATES) {
-        const s = shift(p.group, [0, 70])
+        const s = shift(p.group, [0, 110])
         if (inPlate(p, v.x - s[0], v.y - s[1], v.z - s[2])) inside.add(`${o.userData.unit.label} dans ${p.label} en ${v.toArray().map(Math.round)}`)
       }
     }
   })
   check('zéro : en place, rien ne traverse le bois', !inside.size, [...inside].slice(0, 8).join('\n      '))
-  machine.move(20, 70)
+  machine.move(20, 110)
   check('zéro : se range dès que la fraise bouge', !machine.used.visible)
   machine.zero(false)
 }
@@ -402,7 +402,7 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
     if (now.height !== to.height || now.fence !== to.fence) bad.add(`n’arrive pas : ${JSON.stringify(to)}`)
   }
   check('simulation : aucun bouton ne fait toucher la butée', !bad.size && !refusal(REST) && !refusal(CHANGE), [...bad].slice(0, 4).join(' ; '))
-  check('simulation : la fraise ne touche jamais le protecteur', all.every((p) => refusal(p) || p.height < under - 2 || p.fence > 30 + 15), `dessous à ${under}`)
+  check('simulation : la fraise ne touche jamais le protecteur', all.every((p) => refusal(p) || p.height < under - 2 || p.fence > boxes.get(PLATES.find((q) => q.label === 'Protecteur, tablette')).max.z + 15), `dessous à ${under}`)
 }
 check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 

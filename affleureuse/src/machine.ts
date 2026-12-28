@@ -41,6 +41,7 @@ export const PARTS: Part[] = [
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
   { id: 'telephone', label: 'Support du téléphone', group: 'Butée', info: 'Ton Crosscall posé à plat sur le carter, dans un cadre de bois collé contre la butée. Creux pour les boutons et les doigts, ouvert à droite pour la prise. Touche-le seulement fraise arrêtée : il est derrière elle.' },
   { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Deux molettes la montent ou la descendent : 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
+  { id: 'presseurs', label: 'Presseurs', group: 'Butée', info: 'Deux petits blocs vers les bouts de la butée. Pose leur tablette juste sur la planche : elle ne se soulève pas, avant comme après la fraise. Sans appuyer : la planche doit glisser.' },
   { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur, et une molette pour le bloquer.' },
   { id: 'rails-butee', label: 'Rails et patins', group: 'Butée', info: 'Un rail MGN12 de 300 mm par côté, deux patins longs.' },
   { id: 'vis-butee', label: 'Vis, écrous et paliers', group: 'Butée', info: 'La même vis que pour la hauteur, une de chaque côté.' },
@@ -436,7 +437,7 @@ export const createMachine = (take: TakeModule) => {
 
   /** En place seulement fraise au ras et butée assez loin : ailleurs, la plaque serait sur leur chemin. */
   const showZero = (height: number, distance: number) => {
-    const on = zeroing && height <= 0 && distance >= 45
+    const on = zeroing && height <= 0 && distance >= 100
     if (on && height !== ridden) {
       ridden = height
       for (const { object, y, wire } of riders) {

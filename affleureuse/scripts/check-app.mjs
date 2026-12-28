@@ -56,7 +56,7 @@ check('application : ordres en position de la carte', nudge(shifted, 'height', 1
       if (!JOG.test(m.command)) bad.add(m.command)
       if (to.carriage > LIFT.max + 0.01 || (axis === 'height' && to.carriage < LIFT.min - 0.01) || to.fence < FENCE.min - 0.01 || (axis === 'fence' && to.fence > FENCE.max + 0.01)) bad.add(`hors course ${JSON.stringify(to)}`)
       const closer = axis === 'height' ? by > 0 : by < 0
-      if (closer && (refusal({ height: top, fence: to.fence }) || (top > 17 && to.fence < 40 + bit / 2))) bad.add(`touche ${bit} ${JSON.stringify(to)}`)
+      if (closer && (refusal({ height: top, fence: to.fence }) || (top > 17 && to.fence < 70 + bit / 2))) bad.add(`touche ${bit} ${JSON.stringify(to)}`)
       if (Math.sign(m.to - (axis === 'height' ? carriage : fence)) !== Math.sign(by)) bad.add('mauvais sens')
     }
   }

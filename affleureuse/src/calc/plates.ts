@@ -183,6 +183,10 @@ export const LOCK: Point = [-62, -145]
 export const GUARD: Point = [56, 44]
 /** Dessous de la tablette du protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter ou descendre. */
 export const GUARD_LOW = 20
+/** Tablette du protecteur : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
+export const [GUARD_HALF, GUARD_DEEP] = [80, 60]
+/** Vis des presseurs (x), à droite ; les mêmes à gauche. */
+export const PRESSER = [225, 265] as const
 /**
  * Arrêt d'urgence, dans un logement devant à droite, sous une encoche du bandeau : son clapet reste en retrait du bord du plateau, mais bien en vue.
  * Milieu (x), hauteurs de ses deux vis, face de son support (z) et joue qui ferme le logement à gauche.
@@ -355,12 +359,19 @@ const holder = (): Point[] => {
     [-HOLD.x, HOLD.front], [HOLD.x, HOLD.front], [HOLD.x, b],
   ], [[-TRAY_X, TRAY_BACK, 8], [TRAY_X, TRAY_BACK, 8]])
 }
+/** Bloc réglable en hauteur devant la butée : un montant vissé dans deux fentes, et une tablette au-dessus du bois. */
+const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: number[], tabs: Point[]): Plate[] => [
+  { label: `${name}, montant`, part, group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(a, GUARD_LOW + T, b, GUARD_LOW + 36, { bottom: tabs.map(([u, v]): Tab => [u, v, T]) }), [[a, GUARD_LOW + 36, 8], [b, GUARD_LOW + 36, 8]]), round: screws.map((x) => [x, GUARD[1], 2.6]), slots: [] },
+  { label: `${name}, tablette`, part, group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: soften(comb(a, 0, b, deep, { bottom: tabs.map(([u, v]): Tab => [u, v, -T]) }), [[a, deep, 8], [b, deep, 8]]), round: [], slots: [] },
+]
+/** Deux petits blocs vers les bouts de la butée, à sa demande : ils tiennent la planche à plat avant et après la fraise. */
+const pressers = hold('Presseur droit', 'presseurs', [211, 279], 40, [...PRESSER], [[220, 235], [255, 270]])
 const fence: Plate[] = [
   // joints à 75 mm du milieu, et jamais face à face : à l'ouverture, là où ça plie le plus, les deux couches sont entières
   ...doubled({ label: 'Face de la butée', part: 'butee', group: 'butee', plane: 'xy' }, mirrored([[280, 45], [240, 30], [240, 75], [160, 45], [100, 25], [100, 75], [20, 45], [0, 78]]), [0, T].map((k) => ({
     name: k ? 'derrière' : 'devant', from: -T - k, round: [], cuts: [['u', k ? -75 : 75]],
     outline: comb(-301, 1, 301, 90, { left: [[25, 65, T]], right: [[25, 65, T]], bottom: [[-half, half, 1 - height], ...both([[130, 190, -T]])] }),
-    slots: [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65), box(m * GUARD[0] - 2.6, 26, m * GUARD[0] + 2.6, 84)]),
+    slots: [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65), ...[GUARD[0], ...PRESSER].map((x) => box(m * x - 2.6, 26, m * x + 2.6, 84))]),
   }))),
   ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({
     name: k ? 'dessus' : 'dessous', from: 1 + k, round: [], cuts: [['u', k ? -75 : 75]],
@@ -373,8 +384,9 @@ const fence: Plate[] = [
     outline: soften([[-TRAY_X, TRAY_FRONT], ...TRAY_EDGE, [TRAY_X, TRAY_FRONT], [TRAY_X, TRAY_BACK], [-TRAY_X, TRAY_BACK]], [[TRAY_X, TRAY_BACK, 8], [-TRAY_X, TRAY_BACK, 8]]),
   },
   { label: 'Cadre du téléphone', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holder(), round: [], slots: [] },
-  { label: 'Protecteur, montant', part: 'protecteur', group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(-70, GUARD_LOW + T, 70, GUARD_LOW + 36, { bottom: both([[20, 45, T]]) }), [[-70, GUARD_LOW + 36, 8], [70, GUARD_LOW + 36, 8]]), round: [[-GUARD[0], GUARD[1], 2.6], [GUARD[0], GUARD[1], 2.6]], slots: [] },
-  { label: 'Protecteur, tablette', part: 'protecteur', group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: soften(comb(-70, 0, 70, 30, { bottom: both([[20, 45, -T]]) }), [[-70, 30, 8], [70, 30, 8]]), round: [], slots: [] },
+  ...hold('Protecteur', 'protecteur', [-GUARD_HALF, GUARD_HALF], GUARD_DEEP, [-GUARD[0], GUARD[0]], [[-45, -20], [20, 45]]),
+  ...pressers,
+  ...pressers.map((p) => flip(p, p.label.replace('droit', 'gauche'))),
 ]
 const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, 73, { bottom: [[-75, -50, D]], right: [[30, 60, D]] }), round: [], slots: [] }
 const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: soften([[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [0, 40], [0, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], [[-32, 85, 8], [-95, 32, 8]]), round: [], slots: [] }

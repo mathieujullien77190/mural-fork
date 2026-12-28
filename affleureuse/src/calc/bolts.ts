@@ -1,5 +1,5 @@
 import { BLOCK, BOARD_AT, FENCE, LIFT, NUT8, PLY, RAIL, SWITCH, TABLE } from './layout.ts'
-import { CLAMP, FENCE_HOLES, FENCE_SWITCH, GUARD, INSERT_SCREWS, LIFT_HOLES, INNER, LIFT_SWITCH, LOCK, NUT_FACE, STOP_AT, ZERO, type Moving } from './plates.ts'
+import { CLAMP, FENCE_HOLES, FENCE_SWITCH, GUARD, INSERT_SCREWS, LIFT_HOLES, INNER, LIFT_SWITCH, LOCK, NUT_FACE, PRESSER, STOP_AT, ZERO, type Moving } from './plates.ts'
 
 export type Vec = [number, number, number]
 export interface Bolt {
@@ -48,7 +48,7 @@ export const BOLTS: Bolt[] = [
   // à la main
   { use: 'Serrage du collier', size: 'M6', length: 60, head: 'japy', group: 'chariot', at: [-CLAMP.half, CLAMP.y, CLAMP.z], dir: [1, 0, 0], into: 'écrou freiné', grip: 2 * CLAMP.half },
   ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 60, head: 'japy', group: 'butee', at: [k * INNER, LOCK[1], LOCK[0]], dir: [k, 0, 0], into: 'molette', grip: 301 + PLY - INNER })),
-  ...R.map((k): Bolt => ({ use: 'Protecteur', size: 'M5', length: 40, head: 'japy', group: 'butee', at: [k * GUARD[0], GUARD[1], -2 * PLY], dir: [0, 0, 1], into: 'molette', grip: 3 * PLY })),
+  ...R.flatMap((k) => [GUARD[0], ...PRESSER].map((x): Bolt => ({ use: x === GUARD[0] ? 'Protecteur' : 'Presseurs', size: 'M5', length: 40, head: 'japy', group: 'butee', at: [k * x, GUARD[1], -2 * PLY], dir: [0, 0, 1], into: 'molette', grip: 3 * PLY }))),
 ]
 /** Compte par taille et longueur, dans l'ordre. */
 export const boltCounts = (): { name: string; count: number; uses: string[] }[] => {

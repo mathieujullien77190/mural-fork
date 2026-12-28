@@ -9,7 +9,7 @@ export interface Pose {
 /** Fraise au ras de la table, butée à mi-course : la machine au repos. */
 export const REST: Pose = { height: 0, fence: 40 }
 /** Sous le protecteur, la fraise passe jusqu'à `low` ; au-dessus, la butée doit être plus loin que `fence`. */
-export const GUARD = { low: 17, fence: 46 } as const
+export const GUARD = { low: 17, fence: 76 } as const
 /** Vitesses montrées (mm/s) : plus vite que les vrais moteurs, pour ne pas attendre. */
 export const SHOWN = { height: 25, fence: 50 } as const
 
