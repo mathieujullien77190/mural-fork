@@ -1,5 +1,6 @@
 import { advice, edge, free, measures, moving, status, STEPS } from '../../helpers/state.ts'
 import Button from '../ui/Button/index.ts'
+import Zero from '../Zero/index.ts'
 import { SIDES } from './constants.ts'
 import type { ScreenProps } from './types.ts'
 
@@ -13,10 +14,6 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
     <main className="screen">
       <header>
         <p className={`state ${tone}`}><i />{text}</p>
-        <div className="steps" role="group" aria-label="Pas, en mm">
-          <span>Pas</span>
-          {STEPS.map((step) => <Button key={step} pressed={step === live.step} onPress={() => onAct({ do: 'pas', step })}>{step.toLocaleString('fr-FR')}</Button>)}
-        </div>
         {settings && <Button className="tool" onPress={() => onAct({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>}
       </header>
       <div className="sides">
@@ -24,13 +21,19 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
           const { axis, less, more } = SIDES[i]
           return (
             <section key={axis} className={axis} aria-label={name}>
-              <h2><b>{name}</b> {note}</h2>
+              <div className="top">
+                <h2><b>{name}</b> {note}</h2>
+                <div className="steps" role="group" aria-label={`Pas, en mm : ${name}`}>
+                  <span>Pas</span>
+                  {STEPS.map((step) => <Button key={step} pressed={step === live.steps[axis]} onPress={() => onAct({ do: 'pas', axis, step })}>{step.toLocaleString('fr-FR')}</Button>)}
+                </div>
+              </div>
               <p className="value"><b>{value}</b> mm</p>
               <p className="extra">{extra[i]}</p>
               <div className="moves">
-                <Button disabled={!open} onPress={() => onAct({ do: 'bouge', axis, by: -live.step })}>{less}</Button>
-                {axis === 'fence' && <Button className="nil" disabled={!open || Math.abs(live.fence) < 0.005} onPress={() => onAct({ do: 'bouge', axis, by: -live.fence })}>0 mm</Button>}
-                <Button disabled={!open} onPress={() => onAct({ do: 'bouge', axis, by: live.step })}>{more}</Button>
+                <Button disabled={!open} onPress={() => onAct({ do: 'bouge', axis, by: -live.steps[axis] })}>{less}</Button>
+                {axis === 'fence' && <Zero key={live.fence.toFixed(2)} disabled={!open || Math.abs(live.fence) < 0.005} onZero={() => onAct({ do: 'ici' })} />}
+                <Button disabled={!open} onPress={() => onAct({ do: 'bouge', axis, by: live.steps[axis] })}>{more}</Button>
               </div>
             </section>
           )

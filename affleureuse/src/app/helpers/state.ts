@@ -57,13 +57,13 @@ export interface Live {
   raise: number
   /** Boutons déverrouillés : quelqu'un vient de dire que la fraise est arrêtée. La carte, elle, ne le sait pas. */
   ready: boolean
-  /** Pas d'un appui, en mm. */
-  step: number
+  /** Pas d'un appui, en mm : un pour la fraise, un pour la butée. */
+  steps: Record<keyof Pose, number>
   /** Dernier refus, affiché quelques secondes. */
   say: string
 }
 export const STEPS = [0.1, 1, 10] as const
-export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, step: 1, say: '' }
+export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, steps: { height: 1, fence: 1 }, say: '' }
 
 /** Sans décalage reçu, ou après une alarme, la carte ne sait pas où est la fraise : rien n'est affiché comme sûr. */
 export const toLive = (r: Reading, link: Link, bit: number, stale: boolean, last: Live): Live => {
@@ -81,6 +81,8 @@ export const moving = (l: Live): boolean => l.known && ['Jog', 'Run'].includes(l
 
 /** Vitesses des boutons (mm/min), sous les limites de `firmware/config.yaml`. */
 export const FEED = { X: 400, Z: 200 } as const
+/** Tolérance sur les bouts de course, en mm. */
+const PLAY = 0.001
 /** Où mène un appui sur un bouton, ou pourquoi c'est refusé. */
 export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; command: string } | { why: string } => {
   const r = l.bit / 2
@@ -89,14 +91,16 @@ export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; comm
     if (to > LIFT.max + 0.001 || to < LIFT.min - 0.001) return { why: by > 0 ? 'Fraise en haut de sa course.' : 'Fraise en bas de sa course.' }
     if (by > 0 && l.probe) return { why: 'La fraise touche la plaque : retire-la d’abord.' }
     // la pince suit le chariot, la fraise suit sa pointe : la plus haute des deux compte
-    const why = by > 0 ? clash(l, { height: Math.max(to, l.tip + by), fence: l.fence }) : ''
+    const why = by > 0 ? clash(l, { height: Math.max(to, l.tip + by), fence: Math.min(l.fence, l.fence + l.shift) }) : ''
     return why ? { why } : { to, command: `$J=G53 G21 G90 Z${to.toFixed(3)} F${FEED.Z}` }
   }
   const to = l.fence + by
-  if (to > FENCE.max + 0.001 || to < FENCE.min - 0.001) return { why: by > 0 ? 'Butée au fond de sa course.' : 'Butée au bout de sa course.' }
+  // la course se compte depuis la prise d'origine : poser le zéro ailleurs ne la change pas
+  const real = to + l.shift
+  if (real > FENCE.max + PLAY || real < FENCE.min - PLAY) return { why: by > 0 ? 'Butée au fond de sa course.' : 'Butée au bout de sa course.' }
   if (by < 0 && to < r && l.bit > ROUTER.maxBit) return { why: `Refusé : fraise de plus de ${ROUTER.maxBit} mm, trop grosse pour l’affleureuse et pour l’ouverture.` }
-  const why = by < 0 ? clash(l, { height: Math.max(l.carriage, l.tip), fence: to }) : ''
-  return why ? { why } : { to, command: `$J=G53 G21 G90 X${(to + l.shift).toFixed(3)} F${FEED.X}` }
+  const why = by < 0 ? clash(l, { height: Math.max(l.carriage, l.tip), fence: Math.min(to, real) }) : ''
+  return why ? { why } : { to, command: `$J=G53 G21 G90 X${real.toFixed(3)} F${FEED.X}` }
 }
 /** Les règles de la page Simulation valent pour une fraise de 12 ; une plus grosse demande plus de recul. */
 const clash = (l: Live, p: Pose): string => {

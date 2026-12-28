@@ -104,7 +104,7 @@ export const createController = (host: string | null) => {
     lock: () => unlock(false),
     act: (a: Act) => {
       const { live } = state
-      if (a.do === 'pas') return show({ step: a.step })
+      if (a.do === 'pas') return show({ steps: { ...live.steps, [a.axis]: a.step } })
       if (a.do === 'serrure') {
         // bloquer arrête aussi le réglage en cours
         if (live.ready && moving(live)) {
@@ -113,8 +113,16 @@ export const createController = (host: string | null) => {
         }
         return unlock(!live.ready)
       }
-      if (a.do !== 'bouge' || !free(live)) return
+      if (a.do === 'reglages' || !free(live)) return
       unlock(true)
+      if (a.do === 'ici') {
+        if (trial) {
+          goal = { ...goal, fence: 0 }
+          show({ shift: live.shift + live.fence, fence: 0 })
+        } else if (!link.here()) return warn('Pas envoyé : la carte répond mal. Réessaie.')
+        return warn('C’est noté : la butée est à 0 ici.')
+      }
+      if (a.do !== 'bouge') return
       const move = nudge(live, a.axis, a.by)
       if ('why' in move) return warn(move.why)
       if (trial) goal = { ...goal, [a.axis]: move.to }

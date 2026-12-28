@@ -31,7 +31,13 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 
 ## Zéro de la butée
 
-À faire une fois, puis si tu démontes la butée ou si une coupe tombe à côté. Le plus simple : dans l'application, bouton **Fraise** en haut à droite, puis **Calibrer la butée**. Elle te guide. À ne pas confondre avec le bouton **0 mm**, qui déplace seulement la butée.
+À faire une fois, puis si tu démontes la butée ou si une coupe tombe à côté. Le plus simple : dans l'application, le bouton **Ici = 0**, entre Avancer et Reculer. Amène la butée où tu veux ton zéro, touche-le, puis touche encore pour confirmer. Rien ne bouge, la carte s'en souvient même éteinte.
+
+**Le bon endroit :** le devant de la butée, pile au milieu de la fraise. Les distances affichées et la sécurité qui empêche de toucher partent de là. Pour l'aligner : une tige bien droite dans la pince, affleureuse **débranchée**, et une règle contre la butée.
+
+### Plus précis : le calibrage guidé
+
+Bouton **Fraise** en haut à droite, puis **Calibrer la butée**.
 
 - Une **tige lisse de 6 mm** remplace la fraise. La plaque de zéro, debout contre la butée, sert de cale : 3 mm de plaque + 3 mm de demi-tige = **6 mm** de l'axe.
 - La butée avance doucement, touche, s'arrête, et la carte retient 6 mm. Sans contact, elle s'arrête 3 mm plus loin et ne change rien.
@@ -88,7 +94,7 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 ## L'application du téléphone
 
-Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1, 1 ou 10 mm ; et **0 mm**, qui amène la butée à 0. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**.
+Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1, 1 ou 10 mm, choisi à part pour la fraise et pour la butée ; et **Ici = 0**, qui dit à la carte que la butée est à 0 là où elle se trouve. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**.
 
 - <a href="PAGE" download="index.html.gz">Télécharger la page pour la carte (index.html.gz)</a>
 - [L'essayer ici, sans machine](app/index.html)

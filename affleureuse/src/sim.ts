@@ -117,12 +117,14 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   spinner.addEventListener('click', toggle)
   scene.onPhone((act, live) => {
     if (!active) return scene.tell({ say: 'Ouvre la page Simulation pour essayer les boutons.' })
-    if (act.do === 'pas') scene.tell({ step: act.step })
+    if (act.do === 'pas') scene.tell({ steps: { ...live.steps, [act.axis]: act.step } })
     if (act.do === 'serrure') toggle()
-    if (act.do !== 'bouge' || !free(live)) return
+    if (!free(live)) return
+    if (act.do === 'ici') scene.tell({ shift: now.fence, fence: 0 })
+    if (act.do !== 'bouge') return
     const move = nudge(live, act.axis, act.by)
     if ('why' in move) scene.tell({ say: move.why })
-    else goTo({ ...now, [act.axis]: move.to })
+    else goTo({ ...now, [act.axis]: act.axis === 'fence' ? move.to + live.shift : move.to })
   })
   scene.onFrame((seconds) => {
     if (!active) return
@@ -146,6 +148,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       scene.tell({ mode: 'Idle' })
       spin(false)
       now = { ...REST }
+      scene.tell({ shift: 0 })
       HANDS.forEach((id) => adjust(id, BY_HAND[id].start))
       say('')
       scene.pose(REST.height, REST.fence)

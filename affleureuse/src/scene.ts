@@ -89,7 +89,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const { target, size, from } = VIEWS[v]
     const middle = new THREE.Vector3(...target)
     // le téléphone suit la butée
-    if (v === 'telephone') middle.z = PHONE_AT.z - live.fence
+    if (v === 'telephone') middle.z = PHONE_AT.z - live.fence - live.shift
     look(middle, size, new THREE.Vector3(...from), smooth)
   }
   /** Met une pièce en orange et va la voir ; encore une fois : l'endroit suivant. */
@@ -138,7 +138,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
 
   const pose = (height: number, fence: number) => {
     machine.move(height, fence)
-    tell({ tip: height, carriage: height, fence })
+    tell({ tip: height, carriage: height, fence: fence - live.shift })
     redraw()
   }
   const ticks: ((seconds: number) => void)[] = []

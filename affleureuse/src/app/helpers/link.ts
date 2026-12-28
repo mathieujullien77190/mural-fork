@@ -1,8 +1,8 @@
 import { NOTHING, read, type Reading } from './state.ts'
 
-// Lien Wi-Fi avec FluidNC. Quatre choses seulement partent d'ici : « ? », qui demande la position ; un petit déplacement vers une position
+// Lien Wi-Fi avec FluidNC. Cinq choses seulement partent d'ici : « ? », qui demande la position ; un petit déplacement vers une position
 // fixe (`JOG`), qui se termine tout seul même si le Wi-Fi tombe ; l'arrêt de ce déplacement ;
-// et la mise à zéro de la butée (`TOUCH`), courte, qui s'arrête au contact de la plaque.
+// « la butée est à 0 ici » (`HERE`), sans bouger ; et la mise à zéro de la butée (`TOUCH`), courte, qui s'arrête au contact de la plaque.
 
 const ASK = '?'
 /** Annule le déplacement en cours : caractère 0x85 de FluidNC, sans effet si rien ne bouge. */
@@ -12,6 +12,8 @@ export const JOG = /^\$J=G53 G21 G90 [XZ]-?\d+\.\d{3} F\d+$/
 /** Avance la butée jusqu'au contact, 25 mm au plus, et pose le zéro ; puis revient aux positions absolues. */
 export const TOUCH = /^G38\.3 G21 G91 X-(1?\d|2[0-4])\.\d{3} F100 P6\.000$/
 const BACK = 'G90'
+/** La position actuelle de la butée devient 0 ; la carte s'en souvient, même éteinte. */
+const HERE = 'G10 L20 P1 X0\n'
 /** Pause : le seul arrêt possible pendant ce mouvement-là. */
 const HOLD = '!'
 /** Demande la position toutes les 200 ms ; sans réponse depuis 1,5 s, les mesures ne valent plus rien. */
@@ -97,6 +99,12 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
       if (!TOUCH.test(command)) throw new Error(`refusé : ${command}`)
       if (socket?.readyState !== WebSocket.OPEN || Date.now() - heard > 700) return false
       socket.send(`${command}\n${BACK}\n`)
+      return true
+    },
+    /** Faux : pas envoyé. */
+    here: (): boolean => {
+      if (socket?.readyState !== WebSocket.OPEN || Date.now() - heard > 700) return false
+      socket.send(HERE)
       return true
     },
     hold: () => {

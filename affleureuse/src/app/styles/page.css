@@ -3,10 +3,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10161d; col
 #root { height: 100vh; height: 100dvh; --u: min(100vh / 485, 100vw / 900); }
 @media (orientation: portrait) {
   #root { --u: min(100vh / 860, 100vw / 480); }
-  .screen header { flex-wrap: wrap; height: auto; }
-  .screen header button { height: calc(56 * var(--u)); }
-  .screen .state { flex: 1 0 100%; }
-  .screen .steps { flex: 1; height: auto; }
   .screen .sides { flex-direction: column; }
   .screen section + section { border-left: 0; border-top: calc(2 * var(--u)) solid #2c3947; }
 }

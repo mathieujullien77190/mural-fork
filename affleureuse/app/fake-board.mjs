@@ -1,5 +1,5 @@
 // Fausse carte, pour essayer l'application sans la machine : `node affleureuse/app/fake-board.mjs [port]`, puis `http://<ce poste>:8080/` depuis le téléphone.
-// Elle répond à « ? » comme FluidNC, en binaire et en coupant ses lignes ; exécute les petits déplacements `$J=`, leur arrêt et la mise à zéro de la butée ; note tout le reste : il ne doit pas y en avoir.
+// Elle répond à « ? » comme FluidNC, en binaire et en coupant ses lignes ; exécute les petits déplacements `$J=`, leur arrêt et les deux mises à zéro de la butée ; note tout le reste : il ne doit pas y en avoir.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -71,6 +71,12 @@ server.on('upgrade', (req, socket) => {
           if (hit) [state.wco[0], state.fence] = [state.wco[0] + state.fence - Number(touch[3]), Number(touch[3])]
           send(`[PRB:0.000,0.000,0.000:${hit ? 1 : 0}]\r\n`)
         } }]
+        continue
+      }
+      if (code === 1 && text === 'G10 L20 P1 X0\n') {
+        console.log(`${text.trim()} (${state.mode})`)
+        ;[state.wco[0], state.fence, count] = [state.wco[0] + state.fence, 0, 0]
+        send('ok\r\n')
         continue
       }
       if (code === 1 && text === '\u0085') {

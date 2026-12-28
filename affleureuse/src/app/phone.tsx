@@ -53,11 +53,12 @@ export const createPhone = (aspect: number, scale: number, onAct: (act: Act) => 
       void copy()
     }
   }
+  // un bouton peut aussi changer tout seul
+  new MutationObserver(() => void copy()).observe(box, { subtree: true, childList: true, attributes: true, characterData: true })
   return {
     paper,
     set: (live: Live) => {
       flushSync(() => root.render(<Screen live={live} onAct={onAct} settings={false} />))
-      void copy()
     },
     /** Appuie sur le bouton sous le doigt, en parts de l'écran depuis le coin en haut à gauche. */
     press: (u: number, v: number) => {
