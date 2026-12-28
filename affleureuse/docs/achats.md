@@ -130,7 +130,7 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (29)**, 59 écrous et 109 rondelles M3. 
 <details>
 <summary class="buy"><b>17. Plaque de zéro (1)</b><span><a href="https://www.amazon.fr/dp/B0GWM3NLBS">Lalago, alu de 3 mm, 150 × 150, lot de 2</a></span><span>11,99 €<small>utilisé : 6,00 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** la fraise la touche pour trouver son zéro. Coupe un rectangle de **100 × 55 mm** dedans, à la scie à métaux, et lime les bords. Il se colle et se visse **sous le protecteur** (page **Montage**), sans rien plier. Pas de bavure : elle fausserait la hauteur.
+**Pourquoi :** la fraise la touche pour trouver son zéro. Coupe un rectangle de **100 × 57 mm** dedans, à la scie à métaux, et lime les bords. Il se colle et se visse **sous le protecteur** (page **Montage**), sans rien plier. Pas de bavure : elle fausserait la hauteur.
 
 **À vérifier :** enlève le film des **deux côtés**. Au multimètre, le courant doit passer d'une face à l'autre. Son épaisseur ne compte pas : c'est le dessous qui touche la fraise.
 

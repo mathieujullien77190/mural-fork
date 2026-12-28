@@ -8,7 +8,7 @@ const port = Number(process.argv[2] ?? 8080)
 /** Plus vite que la vraie, pour un essai : deuxième argument. */
 const hurry = Number(process.argv[3] ?? 1)
 /** Position lue par le téléphone : butée et pointe ; le zéro de pièce est décalé, comme en vrai. */
-const state = { mode: 'Alarm', fence: 40, tip: 0, pins: '', wco: [1.25, 0, 0.75], pin: 64.2, plate: 1.4 }
+const state = { mode: 'Alarm', fence: 40, tip: 0, pins: '', wco: [1.25, 0, 0.75], pin: 67.2, plate: 1.4 }
 const report = (withOffset) => {
   const { mode, fence, tip, pins, wco } = state
   return `<${mode}|MPos:${(fence + wco[0]).toFixed(3)},0.000,${(tip + wco[2]).toFixed(3)}|FS:0,0${pins && `|Pn:${pins}`}${withOffset ? `|WCO:${wco.map((v) => v.toFixed(3)).join(',')}` : '|Ov:100,100,100'}>\r\n`

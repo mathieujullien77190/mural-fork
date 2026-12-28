@@ -37,12 +37,12 @@ Bouton **Fraise**, **Trouver les zéros**, puis **La butée**. Il trouve les deu
 
 1. Une **tige lisse de 6 mm** remplace la fraise, le temps du réglage. Un foret à métal va aussi, **à l'envers** : la partie torsadée dans la pince, la queue lisse en haut. **Ne lance jamais l'affleureuse avec.**
 2. Protecteur baissé, **molettes desserrées** : la tige monte doucement et touche la plaque. C'est la hauteur.
-3. Protecteur **serré** : la butée avance doucement et le bord de la plaque touche la tige. Elle est alors à **63 mm** de l'axe : 60 mm de plaque et 3 mm de demi-tige.
+3. Protecteur **serré** : la butée avance doucement et le bord de la plaque touche la tige. Elle est alors à **66 mm** de l'axe : 63 mm de plaque et 3 mm de demi-tige.
 4. Tout s'écarte. Retire la tige, monte ta fraise, et refais **La hauteur** avec elle.
 
 - **Pourquoi pas la fraise ?** Selon l'angle où elle s'arrête, ses dents touchent plus ou moins tôt. Et pour toucher sa queue, il faudrait la monter si haut que la pince bleue cognerait l'anneau.
 - Sans contact, la machine s'arrête d'elle-même et ne change rien : 21 mm au-dessus du zéro d'origine pour la fraise, 3 mm après le contact attendu pour la butée.
-- **Mesure les 60 mm** une fois pour toutes, du devant de la butée au bord avant de la plaque. Autre cote : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais la page (`npm run app`).
+- **Mesure les 63 mm** une fois pour toutes, du devant de la butée au bord avant de la plaque. Autre cote : change `GAUGE` (`affleureuse/src/calc/layout.ts`), puis refais la page (`npm run app`).
 - **Arrêter** pendant une recherche met la carte en pause : éteins-la, rallume-la, refais `$H`.
 - Jamais essayé sur la vraie machine. Première fois : main sur l'arrêt d'urgence, il coupe aussi les moteurs.
 

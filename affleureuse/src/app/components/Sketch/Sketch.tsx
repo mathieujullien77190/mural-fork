@@ -34,7 +34,7 @@ export const Sketch = ({ live, guide }: SketchProps) => {
         <rect x="-20" y="-90" width="20" height="89" fill={hot('butee', '#a9834f')} />
         <g transform={`translate(0 ${under})`} className="guard">
           <rect x="0" y="-50" width="10" height="47" fill={hot('protecteur', '#dcbb85')} />
-          <rect x="0" y={-GAUGE.plate - 10} width={GAUGE.edge - 0.5} height="10" fill={hot('protecteur', '#dcbb85')} />
+          <rect x="0" y={-GAUGE.plate - 10} width={GAUGE.edge - GAUGE.out} height="10" fill={hot('protecteur', '#dcbb85')} />
           <rect x={GAUGE.back} y={-GAUGE.plate} width={GAUGE.edge - GAUGE.back} height={GAUGE.plate} fill={METAL} />
           <rect x="46.5" y="-24" width="3" height="21" fill={hot('noire', METAL)} />
           <circle cx="16" cy="-34" r="7" fill={hot('molettes', '#5d6c7b')} />

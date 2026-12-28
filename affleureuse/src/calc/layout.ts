@@ -56,9 +56,9 @@ export const INSERT = { seat: 48, disc: 48, hole: 16, through: 38.5 } as const
 
 /**
  * Pour les zéros : plaque de métal collée et vissée sous le protecteur, à l'idée de l'utilisateur, jamais pliée ; et tige lisse montée à la place de la fraise pour régler la butée (diamètre `pin`).
- * `half` : demi-largeur ; `back` et `edge` : ses deux bords, comptés du devant de la butée. Elle dépasse un peu de la tablette : c'est elle qui touche la tige.
+ * `half` : demi-largeur ; `back` et `edge` : ses deux bords, comptés du devant de la butée. Elle dépasse de la tablette de `out`, à la demande de l'utilisateur : le métal touche la tige, jamais le bois.
  */
-export const GAUGE = { plate: 3, half: 50, back: 5.5, edge: 60, pin: 6 } as const
+export const GAUGE = { plate: 3, half: 50, back: 6, edge: 63, out: 3, pin: 6 } as const
 
 /** Rail MGN12 et son patin long (MGN12H). `height` : du bois au dessus du patin. */
 export const RAIL = { width: 12, height: 8, pitch: 25, end: 12.5 } as const

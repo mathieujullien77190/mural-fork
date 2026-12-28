@@ -110,7 +110,7 @@ check('application : n’envoie que la question, le petit déplacement, « Ici =
 check('application : seuls les déplacements d’un axe vers un point fixe passent', ['$H', '$X', 'M3', 'G0 X0', '$J=G91 X1 F100', '$J=G53 G21 G90 X1.000 Z2.000 F100', '$J=G53 G21 G90 X1.000 F100\nM3'].every((c) => !JOG.test(c)))
 {
   // ---- guide des zéros : suivi pas à pas, pour toutes les longueurs de fraise ou de tige ----
-  check('zéros : deux ordres fixes, courts, qui posent 0 et 63', TOUCH.join() === 'G38.3 G21 G91 Z51.000 F100 P0.000,G38.3 G21 G91 X-14.000 F100 P63.000' && FIND.at === GAUGE.edge + 3 && FITS)
+  check('zéros : deux ordres fixes, courts, qui posent 0 et 66', TOUCH.join() === 'G38.3 G21 G91 Z51.000 F100 P0.000,G38.3 G21 G91 X-11.000 F100 P66.000' && FIND.at === GAUGE.edge + 3 && FITS)
   const bad = new Set()
   for (const kind of ['hauteur', 'butee']) for (let stick = STICKS.least; stick <= STICKS.most; stick += 2) for (const from of [{ height: LIFT.min, fence: 140 }, { height: 10, fence: 100 }]) {
     const pose = { ...from }
@@ -142,9 +142,9 @@ check('application : seuls les déplacements d’un axe vers un point fixe passe
     if (Math.abs(tip() - 12) > 0.01 || pose.fence !== 74) bad.add('tige mal placée')
     // la pince bleue, 6 mm de haut contre l'écrou, reste sous l'anneau
     if (stick >= 40 && tip() - stick + 8 > -LIFT_RING) bad.add('pince bleue dans l’anneau')
-    pose.fence = 63
+    pose.fence = FIND.at
     const out = leave()
-    if (out[0].axis !== 'fence' || out[0].to <= 63) bad.add('la butée doit reculer d’abord')
+    if (out[0].axis !== 'fence' || out[0].to <= FIND.at) bad.add('la butée doit reculer d’abord')
   }
   check('zéros : le guide ne touche rien, fraise sortie de 20 à 60 mm', !bad.size, [...bad].join(' ; '))
   const at = (o, g) => blocked(on(o), { kind: 'hauteur', step: 5, busy: false, ...g })

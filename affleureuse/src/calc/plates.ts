@@ -203,7 +203,7 @@ export const GROOVE = { half: 5.15, end: 6.5 } as const
 export const GUARD: Point = [56, 50]
 /** Dessous de la plaque de métal collée sous le protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter, ou descendre jusqu'à la table, à la demande de l'utilisateur. */
 export const GUARD_LOW = 20
-/** Tablette du protecteur, plaque comprise, qui en dépasse de 0,5 mm : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
+/** Tablette du protecteur; la plaque de métal en dépasse (`GAUGE.out`) : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
 export const [GUARD_HALF, GUARD_DEEP] = [80, 60]
 /** Vis de la cale de droite (x, hauteur), une seule, à sa demande ; la même à gauche. La cale descend jusqu'à la table, à sa demande. */
 export const PRESSER: Point = [260, 50]
@@ -443,7 +443,7 @@ const fence: Plate[] = [
   },
   { label: 'Cadre du téléphone', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holder(), round: [], slots: [] },
   { label: 'Cadre du téléphone, coin', part: 'telephone', group: 'butee', plane: 'xz', from: PHONE_AT.y, t: PLY, outline: holderCorner(), round: [], slots: [] },
-  ...hold('Protecteur', 'protecteur', [-GUARD_HALF, GUARD_HALF], GUARD_DEEP - 0.5, [[-GUARD[0], GUARD[1]], GUARD], [[-45, -20], [20, 45]], undefined, GUARD_LOW + GAUGE.plate, [[-ZERO.screw, ZERO.deep, 1.6]]),
+  ...hold('Protecteur', 'protecteur', [-GUARD_HALF, GUARD_HALF], GUARD_DEEP, [[-GUARD[0], GUARD[1]], GUARD], [[-45, -20], [20, 45]], undefined, GUARD_LOW + GAUGE.plate, [[-ZERO.screw, ZERO.deep, 1.6]]),
   ...pressers,
   ...pressers.map((p) => flip(p, p.label.replace('droite', 'gauche'))),
 ]
