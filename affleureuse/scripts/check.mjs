@@ -403,10 +403,12 @@ console.log(`      ${sizes.join(' ; ')}`)
   check('module : la languette tient les câbles du moteur et du contact', ['Moteur de la hauteur', 'Contact de la hauteur'].every((n) => ways.find((w) => w.label === n).pts.some((q) => boxes.get(PLATES.find((p) => p.label === 'Dos du module')).containsPoint(v.set(...q)))))
   // petits U : le fil passe dans le creux, à l'épaisseur du bois
   const zero = ways.find((w) => w.label === 'Plaque et pince de zéro').pts
-  check('petits U : chacun tient les fils du zéro', CLIPS.length === 4 && CLIPS.every((p) => zero.some((q) => {
+  check('petits U : chacun tient les fils du zéro', CLIPS.length === 6 && CLIPS.every((p) => zero.some((q) => {
     const [d, w] = p.plane === 'xz' ? [q[1], q[2] - 80] : [q[2], q[1] + 200]
     return d >= p.from && d <= p.from + p.t && Math.abs(w) < 1 && q[0] > -268 + 1 && q[0] < -268 + 3.4
   })))
+  const glued = (p) => [-13, -8, 8, 13].every((d) => PLATES.some((w) => inPlate(w, -269, ...(p.plane === 'xz' ? [p.from + 1.5, 80 + d] : [-200 + d, p.from + 1.5]))))
+  check('petits U : les deux pattes collées sur du bois plein', CLIPS.every(glued), CLIPS.filter((p) => !glued(p)).map((p) => `${p.plane} ${p.from}`).join(', '))
   const big = /230 V|multiprise|affleureuse/
   check('crochets : fermés seulement là où la fiche passe', hooks.every((p, i) => !/fermé/.test(p.label) || !held[i].some((l) => big.test(l))), JSON.stringify(held))
   const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Plaque et pince de zéro|Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))

@@ -494,13 +494,13 @@ const hooks: Plate[] = [
 ]
 
 /**
- * Petits U qui tiennent les fils du zéro contre le côté gauche, à la demande de l'utilisateur : bois de 3 mm, 3 cm de long pour les tenir en main, collés sur leurs deux pattes, le fil dans le creux.
+ * Petits U qui tiennent les fils du zéro contre le côté gauche, à la demande de l'utilisateur : bois de 3 mm, 3 cm de long pour les tenir en main, collés sur leurs deux pattes, le fil dans le creux, large, à sa demande. Un juste avant l'angle et un juste après, à sa demande.
  * Il les coupe à part : ils ne sont ni dans `PLATES`, ni dans les plans de découpe. `x` : milieu du fil.
  */
-export const CLIP = { t: 3, long: 30, high: 8, half: 2.2, deep: 4.4, x: -wall + 2.2 } as const
+export const CLIP = { t: 3, long: 30, high: 8, half: 4.4, deep: 4.4, x: -wall + 2.2 } as const
 const staple = (at: number): Point[] => [[0, at - 15], [CLIP.high, at - 15], [CLIP.high, at + 15], [0, at + 15], [0, at + CLIP.half], [CLIP.deep, at + CLIP.half], [CLIP.deep, at - CLIP.half], [0, at - CLIP.half]]
 const smallU = (plane: 'xy' | 'xz', from: number, at: number): Plate => ({ label: 'Petit U, fils du zéro', part: 'crochets', group: 'fixe', plane, from, t: CLIP.t, round: [], slots: [], outline: staple(at).map(([d, v]): Point => [d - wall, v]) })
-export const CLIPS: Plate[] = [smallU('xz', -150, 80), ...[30, -60, -165].map((z) => smallU('xy', z, -200))]
+export const CLIPS: Plate[] = [...[-143, -178].map((y) => smallU('xz', y, 80)), ...[55, -15, -90, -165].map((z) => smallU('xy', z, -200))]
 
 /** Pièces qui vont par deux, de chaque côté. */
 const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.label.replace('droit', 'gauche')]), [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], ...footBlocks.map((p): [Plate, string] => [p, p.label.replace('droite', 'gauche')]), [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [pad, 'Cale de blocage, gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]

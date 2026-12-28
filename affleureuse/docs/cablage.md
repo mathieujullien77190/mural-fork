@@ -64,7 +64,7 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 - La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous et par des fentes : peu de sciure y entre.
 - Les trois moteurs et les trois contacts sont **fixes** : aucun de ces câbles ne plie.
 - **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. **Fermés**, en anneau, pour les moteurs et les contacts : leur petite fiche passe par le trou, et le câble ne peut plus en sortir.
-- **Les deux fils du zéro** tiennent contre le côté gauche par quatre petits **U en bois de 3 mm**, de 30 × 8 mm, avec un creux de 4,4 × 4,4 mm au milieu. Coupe-les dans une chute : ils ne sont pas dans la découpe. Pose le fil, puis colle les deux pattes par-dessus.
+- **Les deux fils du zéro** tiennent contre le côté gauche par six petits **U en bois de 3 mm**, de 30 × 8 mm, avec au milieu un creux de 8,8 mm de large et 4,4 mm de profondeur : deux en descendant, quatre le long du côté, dont un juste avant l'angle et un juste après. Coupe-les dans une chute : ils ne sont pas dans la découpe. Pose le fil, puis colle les deux pattes par-dessus.
 - **Comment marche le zéro :** la plaque et la fraise sont les deux bouts d'un interrupteur.
 
   | Fil | Un bout | L'autre bout |
