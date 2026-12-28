@@ -297,7 +297,7 @@ for (const b of BOLTS) {
   const size = Number(b.size.slice(1))
   // une rondelle sous chaque écrou
   const hold = b.length - b.grip - (b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu' ? 0.5 : 0)
-  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 18] }[b.into]
+  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 20] }[b.into]
   if (hold < least || hold > most) wrong.add(`${b.use} : ${hold.toFixed(1)} mm de filet pris, attendu ${least} à ${most}`)
 }
 check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...wrong].slice(0, 12).join('\n      '))
@@ -504,7 +504,7 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
       }
     }
     check('réglages à la main : les têtes coulissent dans leur rainure sans pouvoir tourner', !bad.size, [...bad].slice(0, 6).join('\n      '))
-    check('réglages à la main : le bout des vis dépasse de 5 mm au plus', BOLTS.every((b) => b.into !== 'molette' || b.length - b.grip - 13 <= 5))
+    check('réglages à la main : le bout des vis dépasse de 7 mm au plus', BOLTS.every((b) => b.into !== 'molette' || b.length - b.grip - 13 <= 7))
   }
   const along = (b, from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i).every((k) => free(b.at[0], b.at[1] + k))
   check('protecteur et cales : vis dans leurs fentes, en bas comme en haut', held.length === 4 && held.every((b) => { const { min, max } = BLOCKS[b.use === 'Protecteur' ? 'protecteur' : 'presseurs']; return along(b, min, max) }))

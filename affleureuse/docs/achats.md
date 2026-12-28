@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **458,92 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **348,49 €** |
+| **Total à payer**, lots complets | **478,89 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **351,81 €** |
 
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
@@ -202,50 +202,50 @@ Les vis M6 à tête six pans sont à part : c'est le n° 25.
 </details>
 
 <details>
-<summary class="buy"><b>25. Vis M6 à tête six pans (7)</b><span>Filetées sur toute la longueur, à la pièce</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>25. Vis M6 à tête six pans (7)</b><span><a href="https://www.amazon.fr/dp/B0DDL1YNDN">Boîte de 104 pièces, 40 à 80 mm, inox</a></span><span>11,99 €<small>utilisé : 3,23 €</small></span><span>31 déc.</span></summary>
 
-Des vis ordinaires, la tête de 10 mm :
+Des vis ordinaires, filetées sur toute la longueur. Il faut, et la boîte les a :
 
-- **M6 × 30 (4)** : protecteur et cales de côté.
-- **M6 × 50 (2)** : blocage de la butée.
-- **M6 × 60 (1)** : collier, avec deux écrous M6 de la boîte n° 21, serrés l'un contre l'autre.
+- **M6 × 40 (4)** : protecteur et cales de côté. Elle en a 6. Leur bout dépasse de 7 mm de la molette ; des **M6 × 30**, à la pièce en magasin, ne dépasseraient pas du tout.
+- **M6 × 50 (2)** : blocage de la butée. Elle en a 6.
+- **M6 × 60 (1)** : collier, avec deux écrous M6 de la boîte, serrés l'un contre l'autre. Elle en a 6.
 
 La tête coulisse dans une rainure du bois et ne peut pas y tourner : tu serres la molette d'une main, sans clé.
 
 </details>
 
 <details>
-<summary class="buy"><b>26. Contreplaqué de bouleau 10 mm (9)</b><span>Planches de 800 × 600 mm</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>26. Entretoises M3 de 10 mm (4)</b><span><a href="https://www.amazon.fr/dp/B0DD7QPNMX">Boîte de 360, plastique, M3 et M4, 3 à 15 mm</a></span><span>7,98 €<small>utilisé : 0,09 €</small></span><span>2 janv.</span></summary>
+
+**Pourquoi :** elles tiennent la carte à 10 mm du bois. Percées sans filetage, la vis passe au travers. La boîte a 20 pièces de **M3 × 10**.
+
+</details>
+
+<details>
+<summary class="buy"><b>27. Contreplaqué de bouleau 10 mm (9)</b><span>Planches de 800 × 600 mm</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Le plan en remplit **8** (page **Planches**), la neuvième est pour les essais. Garde les plus plates pour le dessus du plateau et le devant de la butée.
 
 </details>
 
 <details>
-<summary class="buy"><b>27. Papier de verre</b><span>Grains 80, 120 et 180</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>28. Papier de verre</b><span>Grains 80, 120 et 180</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Quelques feuilles. Une bande aussi dans le collier, si l'affleureuse glisse.
 
 </details>
 
 <details>
-<summary class="buy"><b>28. Film plastique</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>29. Film plastique</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Pour que rien ne colle à l'établi.
 
 </details>
 
 <details>
-<summary class="buy"><b>29. Ruban adhésif</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>30. Ruban adhésif</b><span>Un rouleau</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Cale l'anneau et le couvercle s'ils flottent.
-
-</details>
-
-<details>
-<summary class="buy"><b>30. Entretoises M3 de 10 mm (4)</b><span>Percées de part en part</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Pour la carte.
 
 </details>
 

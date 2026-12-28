@@ -42,10 +42,10 @@ export const BOLTS: Bolt[] = [
   ...R.flatMap((a) => R.map((b): Bolt => ({ use: 'Carte, sur entretoises de 10 mm', size: 'M3', length: 30, head: 'cylindrique', group: 'fixe', at: [a * 41, BOARD_AT.y + b * 31, BOARD_AT.z - 1.6], dir: [0, 0, 1], into: 'écrou', grip: PLY + 11.6 }))),
   // interrupteur : ses pattes font environ 4 mm
   ...[STOP_AT.top, STOP_AT.bottom].map((y): Bolt => ({ use: 'Arrêt d’urgence', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [STOP_AT.x, y, STOP_AT.z + 4], dir: [0, 0, -1], into: 'écrou', grip: PLY + 4 })),
-  // à la main : tout en M6, une seule taille de molette. Tête à six pans dans une rainure de la couche de derrière (`GROOVE`), où elle ne tourne pas ; longueurs choisies pour que le bout ne dépasse presque pas, à la demande de l'utilisateur
+  // à la main : tout en M6, une seule taille de molette. Tête à six pans dans une rainure de la couche de derrière (`GROOVE`), où elle ne tourne pas ; longueurs d'une seule boîte (40, 50 et 60), les plus courtes possible pour que le bout dépasse peu, à la demande de l'utilisateur
   { use: 'Serrage du collier', size: 'M6', length: 60, head: 'six pans', group: 'chariot', at: [-CLAMP.half, CLAMP.y, CLAMP.z], dir: [1, 0, 0], into: 'écrou freiné', grip: 2 * CLAMP.half },
   ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 50, head: 'six pans', group: 'butee', at: [k * (INNER + PLY), LOCK[1], LOCK[0]], dir: [k, 0, 0], into: 'molette', grip: 301 - INNER })),
-  ...R.flatMap((k) => [GUARD, PRESSER].map(([x, y]): Bolt => ({ use: x === GUARD[0] ? 'Protecteur' : 'Cales de côté', size: 'M6', length: 30, head: 'six pans', group: 'butee', at: [k * x, y, -PLY], dir: [0, 0, 1], into: 'molette', grip: 2 * PLY }))),
+  ...R.flatMap((k) => [GUARD, PRESSER].map(([x, y]): Bolt => ({ use: x === GUARD[0] ? 'Protecteur' : 'Cales de côté', size: 'M6', length: 40, head: 'six pans', group: 'butee', at: [k * x, y, -PLY], dir: [0, 0, 1], into: 'molette', grip: 2 * PLY }))),
 ]
 /** Rondelles et écrous par taille : une rondelle sous chaque écrou, et sous les têtes qui appuient sur le bois. */
 export const smallParts = (size: Bolt['size']): { washers: number; nuts: number } => {

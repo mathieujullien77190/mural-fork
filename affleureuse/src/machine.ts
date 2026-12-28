@@ -388,7 +388,7 @@ export const createMachine = (take: TakeModule) => {
   circuit.add(outward(take('carte', [0, 6, 30.8])), onBoard(boardPrint()), ...[-36.2, -19.9, -3.6].map((x) => onBoard(driver(x))))
   circuit.rotation.y = Math.PI
   put(group, 'carte', 'Carte et ses trois pilotes', circuit, 0, BOARD_AT.y, BOARD_AT.z)
-  for (const x of [-41, 41]) for (const y of [-31, 31]) put(group, 'carte', 'Entretoise de 10 mm', cyl(2, 3, 10, M.white), x, BOARD_AT.y + y, BOARD_AT.z + 5)
+  for (const x of [-41, 41]) for (const y of [-31, 31]) put(group, 'carte', 'Entretoise de 10 mm', cyl(2, 3.5, 10, M.black), x, BOARD_AT.y + y, BOARD_AT.z + 5)
 
   // ---- câbles : fils de couleur sans gaine, comme vendus, et leurs fiches. Seul le 20 V a une gaine ----
   for (const c of CABLES) {
