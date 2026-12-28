@@ -3,7 +3,7 @@
 
 /**
  * Affleureuse Metabo FM 500-6. De sa notice et de sa plaque : pince, clés, vitesse, puissance, poids, plus grosse fraise.
- * `grip` et `gripLength` : mesurés par l'utilisateur, 205 mm de tour au papier et 82 mm de haut. Le reste est ESTIMÉ sur ses photos, avec la règle gravée sur le corps.
+ * `grip`, `gripLength` et `keys` : mesurés par l'utilisateur, 205 mm de tour au papier, 82 mm de haut, 16 mm de partie noire. Le reste est ESTIMÉ sur ses photos, avec la règle gravée sur le corps.
  */
 export const ROUTER = {
   /** Corps vert là où sa semelle se serre : diamètre, et hauteur libre. */
@@ -17,7 +17,7 @@ export const ROUTER = {
   collet: 31,
   colletNut: 19,
   /** Partie noire à découvrir pour les deux clés : du bout de l'écrou au bas des plats de l'axe. */
-  keys: 22,
+  keys: 16,
   spindle: 13,
   /** Câble : il sort en retrait de l'axe, l'interrupteur est de l'autre côté, devant. */
   cordBack: 13,

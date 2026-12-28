@@ -56,7 +56,7 @@ export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 
   const [shoulder, joint, end] = [rim - ROUTER.gripLength, rim - ROUTER.green, rim - ROUTER.length]
 
   // axe, écrou de la pince
-  cylinder(ROUTER.spindle / 2 + 1, 12, rim + 4, M.steel)
+  cylinder(ROUTER.spindle / 2 + 1, ROUTER.collet - ROUTER.keys + 2, (rim - 2 - ROUTER.keys) / 2, M.steel)
   cylinder(ROUTER.spindle / 2 / Math.cos(Math.PI / 6), 8, 4 - ROUTER.keys, M.black, 6)
   const flats = ROUTER.colletNut / 2 / Math.cos(Math.PI / 6)
   cylinder(flats, 11, -7.5, M.black, 6)
