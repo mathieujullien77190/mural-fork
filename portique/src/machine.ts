@@ -24,6 +24,7 @@ export const partsOf = (l: Layout): Part[] => ([
   { id: 'montant', group: 'Profilés', label: 'Montant', info: `Le même profilé, debout, ${nb(l.mast.length)} mm. Il roule de gauche à droite, tenu par les deux rails.` },
   { id: 'raccords', group: 'Profilés', label: 'Raccords des barres', info: `${joinerCount(l)} raccords d’acier de ${JOINER.length} mm, deux par joint, glissés dans les rainures de face et bloqués par 4 petites vis. Jamais dans les rainures où passent les roues.` },
   { id: 'vis-mur', group: 'Profilés', label: 'Vis du mur', info: `${holeCount(l)} vis de 3 × ${HOLE.screw} mm à tête fraisée de ${HOLE.head} mm, avec leur cheville de ${HOLE.plugWidth} × ${HOLE.plug}. La tête entre dans la rainure sans toucher ses pentes : un seul trou rond de 3,2 mm à percer. Décoche « Montrer le mur » pour voir les chevilles.` },
+  { id: 'fixations', group: 'Profilés', label: 'Vis, écrous en T et équerres', info: 'Tout ce qui tient au profilé : l’écrou en T se glisse dans la rainure, une vis M5 le serre contre ses lèvres. Une équerre en métal appuie chaque pièce qui dépasse. Grandes rondelles sur le bois, frein-filet moyen sur les filets.' },
   { id: 'eclisse', group: 'Profilés', label: 'Plaques derrière le montant', info: 'Bois de 9 mm : 3 couches de 3 mm collées, ou du contreplaqué épais. Une par joint. Elle raidit le montant, que le mur ne soutient pas : aussi raide que 3 mm d’acier.' },
   { id: 'chariot-haut', group: 'Chariots', label: 'Chariot du haut', info: 'Plaque de bois de 6 mm (2 couches de 3 mm, ou du contreplaqué épais) et 4 roues, qui roulent dans les rainures du rail. Le montant y est suspendu.' },
   { id: 'chariot-bas', group: 'Chariots', label: 'Chariot du bas', info: 'Le même. Il porte aussi le moteur du feutre et la carte.' },
@@ -248,6 +249,38 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   }
   const between = ([a, b]: readonly [number, number]) => (a + b) / 2
 
+  /**
+   * Vis M5 : `at`, sous la tête ; `out`, d'où sort la tête (repère three.js) ; `through`, ce qu'elle traverse, rondelle comprise.
+   * `nut` : écrou en T dans la rainure (`flat` : rainure couchée) ou écrou freiné derrière la pièce.
+   */
+  const bolt = (parent: THREE.Object3D, [x, y, z]: number[], out: [number, number, number], length: number, through: number, nut: 'T' | 'freiné', { washer = false, sunk = false, flat = false } = {}) => {
+    const g = new THREE.Group()
+    const add = (o: THREE.Mesh, at: number) => {
+      o.position.z = at
+      g.add(o)
+    }
+    const under = washer ? 1.2 : 0
+    if (washer) add(rod(7.5, 1.2, MAT.steel), 0.6)
+    if (sunk) add(rod(4.6, 0.2, MAT.black), 0)
+    else add(rod(4.75, 2.75, MAT.black), under + 1.375)
+    add(rod(2.5, length, MAT.steel), under - length / 2)
+    if (nut === 'T') add(flat ? box(14, 8, 3, MAT.steel) : box(8, 14, 3, MAT.steel), under - through - 3.3)
+    else add(new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 5, 6).rotateX(Math.PI / 2), MAT.steel), under - through - 2.5)
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...out))
+    put(parent, 'fixations', '', g, x, y, z)
+  }
+  /** Équerre 20 × 20 × 17 mm contre un côté du montant : `side`, sa droite ou sa gauche ; angle à la hauteur `z`, elle s'étend vers `depth` ; vissée au montant par son écrou en T. */
+  const bracket = (side: 1 | -1, y: number, z: number, depth: 1 | -1) => {
+    const leg = (w: number, d: number) => box(w, 17, d, MAT.black)
+    put(carriage, 'fixations', '', leg(3, 20), side * 21.5, y, z + depth * 10)
+    put(carriage, 'fixations', '', leg(17, 3), side * 31.5, y, z + depth * 1.5)
+    for (const at of [-7.4, 7.4]) {
+      const cheek = new THREE.Shape([[3, 3], [20, 3], [3, 20]].map(([u, v]) => new THREE.Vector2(side * (20 + u), z + depth * v)))
+      put(carriage, 'fixations', '', new THREE.Mesh(new THREE.ExtrudeGeometry(cheek, { depth: 2.2, bevelEnabled: false }).translate(0, 0, -1.1).rotateX(Math.PI / 2), MAT.black), 0, y + at, 0)
+    }
+    bolt(carriage, [side * 23, y, between(Z.mast)], [side, 0, 0], 8, 3, 'T')
+  }
+
   // ---- profilés ----
   const shape = section()
   const bar = (length: number) => new THREE.ExtrudeGeometry(shape, { depth: length - 0.8, bevelEnabled: false })
@@ -305,6 +338,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   }
   for (const at of jointsOf(cut.mast)) {
     put(carriage, 'eclisse', 'Plaque', plank(SPLINT.width, SPLINT.length, SPLINT.depth), 0, l.mast.y + at, Z.mast[0] - SPLINT.depth / 2)
+    unit('fixations', 'Vis de la plaque du montant', () => {
+      for (const [x, d] of [[-10, -80], [10, -80], [-10, 80], [10, 80]]) bolt(carriage, [x, l.mast.y + at + d, Z.mast[0] - SPLINT.depth], [0, 0, -1], 12, 9, 'T')
+    })
     for (const s of [-1, 1]) put(carriage, 'raccords', 'Raccord', joiner(true), s * 10, l.mast.y + at, Z.mast[1] - 2.85)
   }
 
@@ -345,9 +381,21 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       mesh.scale.x = -side
       strips.push({ side, geometry })
       // à gauche, elle descend sous le rail : c'est la butée du contact
-      const [from, to] = [BELT_Y - 14, side < 0 ? 28 : BELT_Y + 6]
+      // sur les deux rainures du rail : deux vis, elle ne peut pas pivoter
+      const [from, to] = [-17, side < 0 ? 28 : BELT_Y + 6]
       put(group, 'courroies', side < 0 ? 'Attache et butée' : 'Attache', plank(16, to - from, 12), side < 0 ? first : last, y + (from + to) / 2, 26)
+      unit('fixations', 'Vis d’une attache de courroie', () => {
+        for (const row of [-10, 10]) bolt(group, [side < 0 ? first : last, y + row, 32], [0, 0, 1], 16, 12, 'T', { flat: true })
+      })
     }
+    // le montant : quatre vis par l'arrière dans ses deux rainures, et une équerre de chaque côté
+    unit('fixations', id === 'chariot-haut' ? 'Montant sur le chariot du haut' : 'Montant sur le chariot du bas', () => {
+      for (const x of [-10, 10]) for (const d of [-30, 34]) bolt(carriage, [x, y + d, Z.plateX[0]], [0, 0, -1], 12, 7.2, 'T', { washer: true })
+      for (const [side, d] of [[-1, id === 'chariot-haut' ? -35 : 35], [1, -10]] as const) {
+        bracket(side, y + d, Z.plateX[1], 1)
+        bolt(carriage, [side * 30, y + d, Z.plateX[1] + 3], [0, 0, 1], 16, 9, 'freiné')
+      }
+    })
     // contact vissé sur le chariot ; sa lame touche la butée en bout de course
     unit('contacts', id === 'chariot-haut' ? 'Contact du haut' : 'Contact du bas', () => {
       put(carriage, 'contacts', '', box(20, 6, 10, MAT.black), -80, y + CONTACT_Y, 42)
@@ -362,14 +410,25 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   put(carriage, 'courroie-feutre', 'Axe du renvoi', rod(1.5, 35, MAT.steel), 0, l.belt.top, 54.5)
   put(carriage, 'moteur-feutre', 'Poulie', gear(), 0, l.belt.bottom, between(Z.beltY))
   put(carriage, 'moteur-feutre', 'Support', plank(52, 104, 3, [[0, 22, 11.2]]), 0, l.belt.bottom - 22, MOTOR.frontPen - 1.5)
-  for (const [x, y] of [[-14, -66], [14, -66], [-14, -40], [14, -40]]) put(carriage, 'moteur-feutre', 'Entretoise', rod(3, 14, MAT.steel), x, l.belt.bottom + y, 64)
+  // au droit des deux rainures du montant ; tubes de 7 mm, la courroie passe entre eux
+  for (const [x, y] of [[-10, -66], [10, -66], [-10, -40], [10, -40]]) {
+    put(carriage, 'moteur-feutre', 'Entretoise', rod(3.5, 14, MAT.steel), x, l.belt.bottom + y, 64)
+    unit('fixations', 'Vis du support du moteur du feutre', () => bolt(carriage, [x, l.belt.bottom + y, 74], [0, 0, 1], 20, 17, 'T'))
+  }
   put(carriage, 'moteur-feutre', 'Moteur', motor(), 0, l.belt.bottom, MOTOR.frontPen)
 
   // ---- carte et ses trois pilotes ----
   const boardY = l.wall.height - 95
   const boardZ = 66
   put(carriage, 'carte', 'Support', plank(BOARD.width + 4, BOARD.height + 34, 3), BOARD_X, boardY + 15, 62)
-  put(carriage, 'carte', 'Cale', plank(30, 12, 3.5), 34, boardY - 25, 58.75)
+  put(carriage, 'carte', 'Cale', plank(32, 34, 3.5), 36, boardY - 20, 58.75)
+  // elle dépasse à droite du montant : deux équerres côte à côte, sous l'arrivée des roues du feutre
+  unit('fixations', 'Équerres de la carte', () => {
+    for (const y of [boardY - 29.5, boardY - 12.5]) {
+      bracket(1, y, Z.mast[1], -1)
+      bolt(carriage, [30, y, 63.5], [0, 0, 1], 16, 9.5, 'freiné', { sunk: true })
+    }
+  })
   const onBoard = (o: THREE.Object3D) => {
     o.position.sub(new THREE.Vector3(...CAD.board))
     return outward(new THREE.Group().add(o))
@@ -611,7 +670,10 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   current = null
   // les deux câbles qui montent sont tendus devant tout le reste, entre un bras en bas et un en haut ; celui du servo pend ensuite à la potence
   const HANG = { x: HOLDER.x + 30, y: 44, z: 142 }
-  put(carriage, 'montant', 'Potence du câble', plank(114, 20, 6), 52, 40, 60)
+  put(carriage, 'montant', 'Potence du câble', plank(129, 20, 6), 44.5, 40, 60)
+  unit('fixations', 'Vis de la potence', () => {
+    for (const x of [-10, 10]) bolt(carriage, [x, 40, 63], [0, 0, 1], 12, 7.2, 'T', { washer: true })
+  })
   const RISE = { x: 30, low: boardY + 52 }
   const arm = () => upright3([[63, -10], [HANG.z - 4, -5], [HANG.z + 4, 0], [HANG.z, 6], [63, 10], [63, 7], [56.95, 7], [56.95, 2], [63, 2], [63, -2], [56.95, -2], [56.95, -7], [63, -7]], 6)
   put(carriage, 'montant', 'Bras de la potence', arm(), HANG.x - 3, 40)

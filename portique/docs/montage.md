@@ -49,8 +49,11 @@ En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du h
 
 1. Prépare les deux plaques en bois de **6 mm** des rails : 2 couches de 3 mm collées, ou une plaque épaisse. Perce les trous des 4 roues d'un coup, plaques empilées : ils tombent pareil. Celle du feutre est la plaque en alu du kit.
 2. Monte les roues. Celles du bas sont sur des excentriques : tourne-les jusqu'à ce que le chariot ne joue plus, sans forcer.
-3. Pose les deux chariots sur leur rail, puis visse le montant dessus.
-4. Pousse le montant à la main d'un bout à l'autre. Il doit rouler sans point dur, surtout au passage des joints.
+3. **Glisse d'abord les écrous en T** dans les rainures du montant et des rails. Ceux à bille restent où tu les mets, même debout.
+4. Pose les deux chariots sur leur rail, puis visse le montant : **4 vis par chariot**, à travers la plaque, tête côté mur, avec une **grande rondelle** pour ne pas écraser le bois.
+5. Ajoute une **équerre de chaque côté** du montant, sur chaque chariot. Serre-les avec le montant bien d'équerre sur les rails : ce sont elles qui l'empêchent de pencher.
+6. Une goutte de **frein-filet moyen** (bleu) sur chaque vis dans un écrou en T : la machine vibre. Resserre tout après la première heure.
+7. Pousse le montant à la main d'un bout à l'autre. Il doit rouler sans point dur, surtout au passage des joints.
 
 ## 5. Le feutre et son contrepoids
 
@@ -68,9 +71,9 @@ En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du h
 
 ## 6. Moteurs, courroies, câbles
 
-1. Fixe les moteurs, puis tends les courroies : elles sonnent un peu quand tu les pinces.
+1. Fixe les moteurs. Visse chaque attache de courroie par **deux vis**, une dans chaque rainure du rail : avec une seule, la courroie la ferait tourner. Tends les courroies : elles sonnent un peu quand tu les pinces. Le support de la carte tient par ses deux équerres, sur le côté droit du montant.
 2. Enfonce et colle les deux bras des câbles, un en haut et un en bas. **Tends entre eux**, devant le feutre, le câble du moteur du haut et celui du servo, avec un collier à chaque bras.
-3. Fixe la potence en haut du montant et laisse **pendre le câble du servo devant**. Déplace le chariot du feutre de haut en bas : le câble ne doit rien accrocher.
+3. Fixe la potence en haut du montant, une vis dans chaque rainure, et laisse **pendre le câble du servo devant**. Déplace le chariot du feutre de haut en bas : le câble ne doit rien accrocher.
 4. Branche en suivant la page **Câblage**, courant coupé.
 
 ## 7. Premier essai

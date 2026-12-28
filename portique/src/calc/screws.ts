@@ -9,6 +9,10 @@ interface Lot {
   count: number
   /** Épaisseur entre le dessous de la tête et l'écrou ou le filetage. */
   through: number
+  /** Grande rondelle sur le bois, comptée dans `through`. */
+  washer?: true
+  /** Fournies avec les équerres, écrous en T compris. */
+  kit?: true
   into: 'écrou freiné' | 'écrou' | 'écrou de rainure' | 'moteur'
 }
 /** Prise dans le filetage : au moins, au plus (fond du trou ou de la rainure). */
@@ -19,11 +23,13 @@ export const screwLots = (l: Layout): Lot[] => {
   const lots: Lot[] = [
   { use: 'Roues des deux rails, tête côté mur', size: 'M5', length: 40, head: 'bombée', count: 8, through: 32.1, into: 'écrou freiné' },
     { use: 'Roues du chariot du feutre, tête côté mur', size: 'M5', length: 40, head: 'bombée', count: 4, through: 33.1, into: 'écrou freiné' },
-  { use: 'Montant sur ses deux chariots', size: 'M5', length: 10, head: 'bombée', count: 8, through: 6, into: 'écrou de rainure' },
-  { use: 'Carte sur le montant', size: 'M5', length: 10, head: 'bombée', count: 2, through: 6.5, into: 'écrou de rainure' },
-  { use: 'Potence du câble', size: 'M5', length: 10, head: 'bombée', count: 2, through: 6, into: 'écrou de rainure' },
+  { use: 'Montant sur ses deux chariots, tête côté mur', size: 'M5', length: 12, head: 'bombée', count: 8, through: 7.2, washer: true, into: 'écrou de rainure' },
+  { use: 'Six équerres sur les côtés du montant', size: 'M5', length: 8, head: 'bombée', count: 6, through: 3, kit: true, into: 'écrou de rainure' },
+  { use: 'Équerres des deux chariots, à travers leur plaque', size: 'M5', length: 16, head: 'bombée', count: 4, through: 9, into: 'écrou freiné' },
+  { use: 'Support de la carte sur ses deux équerres', size: 'M5', length: 16, head: 'fraisée', count: 2, through: 9.5, into: 'écrou freiné' },
+  { use: 'Potence du câble', size: 'M5', length: 12, head: 'bombée', count: 2, through: 7.2, washer: true, into: 'écrou de rainure' },
   { use: 'Plaques de bois derrière le montant', size: 'M5', length: 12, head: 'bombée', count: 4 * jointsOf(lengths(l).mast).length, through: 9, into: 'écrou de rainure' },
-  { use: 'Attaches des courroies, au bout des rails', size: 'M5', length: 16, head: 'bombée', count: 4, through: 12, into: 'écrou de rainure' },
+  { use: 'Attaches des courroies, au bout des rails', size: 'M5', length: 16, head: 'bombée', count: 8, through: 12, into: 'écrou de rainure' },
   { use: 'Support du moteur du feutre, avec entretoises de 14 mm', size: 'M5', length: 20, head: 'bombée', count: 4, through: 17, into: 'écrou de rainure' },
   { use: 'Moteurs des rails, tête noyée de 2 mm dans la plaque', size: 'M3', length: 16, head: 'fraisée', count: 8, through: 13, into: 'moteur' },
   { use: 'Moteur du feutre', size: 'M3', length: 6, head: 'cylindrique', count: 4, through: 3, into: 'moteur' },
@@ -43,8 +49,10 @@ export const screwTable = (l: Layout): string => {
   const lots = screwLots(l)
   const total = new Map<string, number>()
   const add = (name: string, n: number) => total.set(name, (total.get(name) ?? 0) + n)
-  for (const s of lots) add(`Vis ${s.size} × ${s.length}, tête ${s.head}`, s.count)
-  for (const s of lots) add(s.into === 'écrou de rainure' ? `Écrous de rainure ${s.size}, pour rainure de 6 mm` : `Écrous ${s.size}${s.size === 'M5' ? ' freinés' : ''}`, s.into === 'moteur' ? 0 : s.count)
+  const bought = lots.filter((s) => !s.kit)
+  for (const s of bought) add(`Vis ${s.size} × ${s.length}, tête ${s.head}`, s.count)
+  add('Grandes rondelles M5, 15 mm de large', lots.reduce((n, s) => n + (s.washer ? s.count : 0), 0))
+  for (const s of bought) add(s.into === 'écrou de rainure' ? `Écrous en T ${s.size} à bille, pour rainure de 6 mm` : `Écrous ${s.size}${s.size === 'M5' ? ' freinés' : ''}`, s.into === 'moteur' ? 0 : s.count)
   const n = holeCount(l)
   const sorted = [...total].filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b, 'fr', { numeric: true }))
   return `### Dans le mur : ${n} vis et ${n} chevilles
@@ -69,7 +77,7 @@ ${sorted.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}
 
 | Où | Vis | Nombre |
 |---|---|---|
-${lots.map((s) => `| ${s.use} | ${s.size} × ${s.length}, tête ${s.head}, dans ${s.into === 'moteur' ? 'le moteur' : `un ${s.into}`} | ${s.count} |`).join('\n')}
+${lots.map((s) => `| ${s.use} | ${s.size} × ${s.length}, tête ${s.head}, dans ${s.into === 'moteur' ? 'le moteur' : `un ${s.into}`}${s.washer ? ', grande rondelle' : ''}${s.kit ? ' (fournis avec les équerres)' : ''} | ${s.count} |`).join('\n')}
 
 Les raccords ont leurs vis. Celles du servo ne servent pas : son berceau et sa bride le tiennent. Les contacts : 2 petites vis M2 × 12 chacun, à vérifier sur les trous du modèle reçu.`
 }

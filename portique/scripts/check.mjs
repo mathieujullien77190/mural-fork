@@ -153,7 +153,7 @@ check('logiciel : mêmes nombres que config.yaml', software.includes(`${l.travel
 const shop = read('../docs/achats.md')
 const rows = [...shop.split('## Déjà là')[0].matchAll(/^\| (?!\*).*\| ([\d,]+) € \|$/gm)].map((m) => Number(m[1].replace(',', '.')))
 const sum = rows.reduce((n, v) => n + v, 0)
-check('achats : le total est juste', rows.length === 4 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
+check('achats : le total est juste', rows.length === 6 && shop.includes(`**${fr(Math.round(sum * 100) / 100)} €**`), `${fr(sum)} €`)
 const belts = beltCuts(l)
 const metres = (v) => (Math.ceil(v / 10) / 100).toLocaleString('fr-FR')
 {
@@ -168,6 +168,7 @@ for (const s of screwLots(l)) {
   if (grip < least || grip > most) check(`vis « ${s.use} » : ${s.size} × ${s.length}`, false, `${grip} mm de prise, il en faut ${least} à ${most}`)
 }
 check('vis : chacune prend assez, sans buter au fond', screwLots(l).every((s) => s.length - s.through >= GRIP[s.into][0] && s.length - s.through <= GRIP[s.into][1]), `${screwLots(l).reduce((n, s) => n + s.count, 0)} vis, ${screwLots(l).length} usages`)
+check('écrous en T : le lot de 30 suffit', screwLots(l).reduce((n, s) => n + (s.into === 'écrou de rainure' && !s.kit ? s.count : 0), 0) <= 30)
 check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.test(screwTable(l)) && !/undefined|NaN/.test(screwTable(l)))
 {
   // levé ou posé, chaque groupe d'anneaux remplit toute l'épaisseur de sa planche (3 mm), et la patte bute sans forcer
