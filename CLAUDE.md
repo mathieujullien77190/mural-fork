@@ -1,11 +1,12 @@
 # Robots dessinateurs
 
-Quatre projets séparés, une page chacun, et un accueil (`index.html`) :
+Cinq projets séparés, une page chacun, et un accueil (`index.html`) :
 
 - `courroies/` : **V1**, robot pendu à deux courroies (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS DLC32) en contreplaqué de 3 mm. Pièces commandées. La découpe se fait dans le projet voisin `../cnc`.
 - `portique/` : **V2**, montant qui roule entre deux rails. À l'étude, rien n'est acheté ni essayé.
 - `affleureuse/` : table d'affleureuse à deux réglages motorisés. À l'étude, rien n'est acheté ni essayé.
 - `scie/` : châssis, rallonges et guide motorisé pour une scie sur table Bosch GTS 10 J. À l'étude, rien n'est acheté ni essayé.
+- `laser/` : découpeuse laser fermée, diode de 60 W, pour des plaques de 1600 × 800. À l'étude, rien n'est acheté ni essayé.
 - `lib/` : bibliothèque partagée.
 
 **Séparation** (`scripts/check-separation.mjs`) : un projet n'utilise jamais un fichier de l'autre. Ce qui sert à plusieurs va dans `lib/`, et s'utilise par une entrée `#lib/…` (déclarée dans `package.json`, `imports`), jamais par un chemin relatif. `lib/` ne connaît aucun projet. Un changement dans `lib/` les touche tous : tout contrôler.
@@ -14,7 +15,7 @@ Langue : français (interface, commentaires, docs), code en anglais. Commits : C
 
 ## Commandes
 
-`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies`, `check:portique`, `check:affleureuse` et `check:scie`), `npm run build` : les trois derniers après tout changement. Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`). L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
+`npm run dev` (port 5174), `npm run typecheck`, `npm run check` (séparation, puis `check:courroies`, `check:portique`, `check:affleureuse`, `check:scie` et `check:laser`), `npm run build` : les trois derniers après tout changement. Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`). L'utilisateur regarde le rendu lui-même : ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
 
 ## V1, `courroies/`
 
@@ -122,6 +123,25 @@ En pause depuis le 28 décembre 2026. Ce qui manque est dans `docs/a-faire.md` (
 - Le protecteur de lame n'est pas dessiné, à sa demande ; les textes disent qu'il reste monté.
 - Ne jamais retirer les avertissements de sécurité (scie débranchée, couteau diviseur et protecteur, guide jamais refermé).
 - `scripts/check.mjs` cherche ce qui se traverse, écrous compris, sur toute la plage des curseurs (`LIMITS`).
+
+## Laser, `laser/`
+
+| Chemin | Rôle |
+|---|---|
+| `src/calc/layout.ts` | **Source des cotes** : profilés (`BARS`), rails, module, caisson, courses |
+| `src/calc/geometry.ts`, `sheets.ts` | Lignes des courroies ; peignes et jauge à découper, plan SVG |
+| `src/calc/bolts.ts`, `cables.ts` | Vis, une par une ; câbles, qui doivent suivre `docs/cablage.md` (`npm run check`) |
+| `src/calc/motion.ts`, `src/sim.ts` | Vitesses, travaux d'exemple, trajet ; page « Simulation » |
+| `src/calc/forces.ts`, `summary.ts` | Efforts, flexions ; tableaux des pages (`<!-- barres -->`…) |
+| `src/machine.ts`, `scene.ts`, `dimensions.ts`, `main.ts` | Machine en 3D et fiches ; vue ; cotes d'encombrement ; pages |
+| `firmware/config.yaml` | FluidNC : X la poutre (deux moteurs), Y la tête ; doit suivre `MACHINE` et les courses (`npm run check`) |
+| `scripts/collisions.mjs` | Pièces qui se traversent, sur leurs vrais triangles ; un contact voulu s'ajoute à `ALLOWED` |
+
+- Repère (mm) : x droite, y haut, z vers soi. Origine : milieu de la machine, dessus des lames. G-code : X de gauche à droite, Y de l'avant vers le fond.
+- Demandes de l'utilisateur : rails de 2 m, bois de 15 mm au plus, diode plutôt que CO₂, 60 W, bien dimensionné, même niveau de détail que les autres. Courroies et rails à billes : proposés, pas encore validés par lui.
+- `MODULE` (Laser Tree K60) est estimé sur photo : le dire dans les textes tant qu'il n'a pas mesuré.
+- Laser de classe 4. Ne jamais retirer : caisson fermé, deux relais à la suite commandés par le capot, la clé et l'arrêt d'urgence (jamais par la carte), les avertissements de sécurité, ni la règle « ne jamais laisser couper seul ». Aucun fil de 230 V à câbler. Broche V de la prise TTL : 12/24 V, jamais sur le module.
+- Rien au milieu du fond, dedans, sous 230 mm de haut : la poutre et son moteur y passent.
 
 ## `lib/`
 
