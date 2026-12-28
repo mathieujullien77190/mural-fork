@@ -236,7 +236,7 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
   const pair = (way, bends, name) => [0, 1].map((k) => ({ label: `Zéro ${name}, fil ${k ? 'noir' : 'bleu'}`, r: probe.wires.r, pts: wholeWire(k, k ? way.black : way.blue, bends[k]), ends: [probe.ends[0].pins[k]], small: true }))
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
   const [touch, tight] = [new Set(), new Set()]
-  for (const set of [[...each, ...pair(STORED, [4, 6], 'rangé')], ...[0, LIFT.home].map((h) => [...each, ...pair(usedWays(h), [14, 12], 'en place')])]) {
+  for (const set of [[...each, ...pair(STORED, [10, 6], 'rangé')], ...[0, LIFT.home].map((h) => [...each, ...pair(usedWays(h), [14, 12], 'en place')])]) {
     const fine = set.map((w) => ({ ...w, pts: walk(w.pts), box: new THREE.Box3().setFromPoints(w.pts.map((p) => new THREE.Vector3(...p))) }))
     fine.forEach((a, i) => fine.slice(i + 1).forEach((b) => {
       if (!a.box.clone().expandByScalar(3).intersectsBox(b.box)) return
@@ -258,6 +258,12 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
       }
     }
   }
+  const hung = new Set()
+  for (const [k, way] of [STORED.blue, STORED.black].entries()) for (const [x, y, z] of walk(wholeWire(k, way, [10, 6][k]))) for (const pose of POSES) {
+    for (const p of PLATES) { const s = shift(p.group, pose); if (inPlate(p, x - s[0], y - s[1], z - s[2])) hung.add(`${k ? 'noir' : 'bleu'} dans ${p.label} en ${[x, y, z].map(Math.round)}`) }
+    for (const u of units.values()) { if (u.id === 'zero' || u.id === 'carte') continue; const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]; if (u.list.some((b) => b.clone().expandByScalar(k ? 0.7 : 5).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) hung.add(`${k ? 'noir' : 'bleu'} contre ${u.label} en ${[x, y, z].map(Math.round)}`) }
+  }
+  check('zéro : rangés, les deux fils ne touchent rien, dans toute la course', !hung.size, [...hung].slice(0, 12).join('\n      '))
   check('fils : aucun ne se chevauche', !touch.size, [...touch].slice(0, 12).join('\n      '))
   check('fils : d’un seul tenant, sans virage serré', !tight.size, [...tight].slice(0, 14).join('\n      '))
   const [bs, bu, ks, ku] = [STORED.blue, usedWays(LIFT.home).blue, STORED.black, usedWays().black].map(lengthOf).map(Math.round)

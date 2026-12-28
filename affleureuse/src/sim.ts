@@ -1,6 +1,5 @@
 import { query } from '#lib/ui'
-import { FEET, ROUTER, TABLE } from './calc/layout.ts'
-import { GUARD_LOW } from './calc/plates.ts'
+import { FEET, ROUTER } from './calc/layout.ts'
 import type { Zone } from './app/screen.ts'
 import { free, type Live, nudge } from './app/state.ts'
 import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
@@ -9,10 +8,10 @@ import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from
 const TURN = (ROUTER.rpm / 60) * 2 * Math.PI
 
 type ByHand = 'protecteur' | 'presseurs' | 'pieds'
-const BY_HAND: Record<ByHand, { title: string; start: number; min: number; max: number; step: number; text: (mm: number) => string }> = {
-  protecteur: { title: 'Protecteur', start: 0, ...BLOCKS, step: 5, text: (mm) => `à ${GUARD_LOW + mm} mm de la table` },
-  presseurs: { title: 'Cales de côté', start: 0, ...BLOCKS, step: 5, text: (mm) => `à ${GUARD_LOW + mm} mm de la table` },
-  pieds: { title: 'Pieds de la table', start: FEET.rise, min: FEET.least, max: FEET.most, step: 2, text: (mm) => `${mm} mm ; dessus de la table à ${mm - TABLE.floor} mm` },
+const BY_HAND: Record<ByHand, { title: string; start: number; min: number; max: number; step: number }> = {
+  protecteur: { title: 'Protecteur', start: 0, ...BLOCKS, step: 5 },
+  presseurs: { title: 'Cales de côté', start: 0, ...BLOCKS, step: 5 },
+  pieds: { title: 'Pieds de la table', start: FEET.rise, min: FEET.least, max: FEET.most, step: 2 },
 }
 const HANDS = Object.keys(BY_HAND) as ByHand[]
 
@@ -38,7 +37,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       <div class="row"><button type="button" data-by="fence:10">Reculer</button><button type="button" data-by="fence:-10">Avancer</button></div></section>
     <section class="move"><strong>Aller à</strong>
       <div class="row"><button type="button" data-go="change">Changer de fraise</button><button type="button" data-go="rest">Repos</button></div></section>
-    ${HANDS.map((id) => `<section class="move"><strong>${BY_HAND[id].title}</strong> <output data-out="${id}"></output>
+    ${HANDS.map((id) => `<section class="move"><strong>${BY_HAND[id].title}</strong>
       <div class="row"><button type="button" data-hand="${id}:1">Monter</button><button type="button" data-hand="${id}:-1">Descendre</button></div></section>`).join('')}
     <p id="step" role="status"></p>`
   const note = query('#step', host)
@@ -88,7 +87,6 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   const adjust = (id: ByHand, mm: number) => {
     hands[id] = mm
     scene.adjust(id, mm)
-    query(`[data-out="${id}"]`, host).textContent = BY_HAND[id].text(mm)
   }
   host.querySelectorAll<HTMLButtonElement>('[data-hand]').forEach((b) =>
     b.addEventListener('click', () => {

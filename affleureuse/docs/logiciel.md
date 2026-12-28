@@ -27,7 +27,7 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
    `G21 G91 G38.2 Z50 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
    La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
    Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince.
-3. Retire la plaque et la pince crocodile.
+3. Retire la plaque et la pince crocodile. Repince-la sur sa languette, sous la table.
 
 ## Zéro de la butée, une seule fois
 

@@ -58,17 +58,16 @@ const fenceContact = (k: 1 | -1): Plain => {
   const y = k > 0 ? -270 : -276
   return { from: `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, socket: `fin de course ${k > 0 ? 'X' : 'Y'}`, r: 1.4, ends: [a, b], way: [[k * 224.5, a.grip[1], a.grip[2]], [k * 224.5, a.grip[1] - 20, BACK], [k * 224.5, y, BACK], ...rise(b, y, k, BACK, k > 0 ? 7 : 26)] }
 }
-/** Rouleau du câble de la plaque de zéro, rangé devant, à gauche, dans le bandeau. */
-export const COIL = { at: [ZERO.coil[0], ZERO.coil[1], ZERO.z + 2] as Vec, radius: 26 }
-/** Dans le trou du bandeau : les deux fils côte à côte, le noir vers le bord. `zero.ts` les continue. */
+/** Derrière le bandeau, à gauche : les deux fils du zéro se séparent ici, le noir vers le bord. `zero.ts` les continue. */
+export const SPLIT: Vec = [-241, -74, ZERO.z - 32]
 export const PROBE_END: End = {
-  matters: PAIR, pins: [1, -1].map((k): Vec => [ZERO.exit[0] + k * 0.9, ZERO.exit[1], ZERO.z - 5]), out: OUT,
-  grip: [ZERO.exit[0], ZERO.exit[1], ZERO.z - 20], plug: { at: [0, 0, 0], size: [0, 0, 0] },
+  matters: PAIR, pins: [1, -1].map((k): Vec => [SPLIT[0] + k * 0.9, SPLIT[1], SPLIT[2]]), out: OUT,
+  grip: [SPLIT[0], SPLIT[1], SPLIT[2] - 15], plug: { at: [0, 0, 0], size: [0, 0, 0] },
 }
 const probe = (): Plain => {
   const b = boardPair(SOCKETS.probe.x, SOCKETS.probe.signal, SOCKETS.probe.ground)
-  const [x, y] = ZERO.exit
-  return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [[x, y, 146], [-256, -200, 110], [-256, -200, -200], [-256, -296, -215], [-240, -296, BACK], ...rise(b, -296, -1)] }
+  const [x, y, z] = SPLIT
+  return { from: 'Plaque et pince de zéro', socket: 'Probe', r: 1.4, ends: [b], way: [[x, y, z - 19], [-256, -200, 80], [-256, -200, -200], [-256, -296, -215], [-240, -296, BACK], ...rise(b, -296, -1)] }
 }
 /** Fiche ronde de l'alimentation : axe, et bout d'où sort le câble. */
 export const JACK = { x: -SOCKETS.power[0], z: BOARD_AT.z - 6.7, top: BOARD_AT.y - SOCKETS.power[1], length: 30, radius: 4.2 } as const

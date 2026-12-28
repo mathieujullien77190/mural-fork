@@ -197,8 +197,10 @@ export const PHONE_HOLE = { z: -312, y: -55, radius: 7 } as const
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
-/** Logements devant, à gauche, creusés dans la couche de dehors du bandeau : la plaque de zéro, et son câble enroulé avec sa pince. `exit` : trou du câble ; `lane` : hauteur de la rainure entre les deux. */
-export const ZERO = { plate: [-125, -74, 80], thick: 3, screw: [-156, -60], coil: [-215, -74, 30], exit: [-241, -74, 6], lane: -100.9, z: CASE.front - T } as const
+/** Logement devant, à gauche, creusé dans la couche de dehors du bandeau : la plaque de zéro. `exit` : trou de son fil noir, dans une petite rainure à côté. */
+export const ZERO = { plate: [-125, -74, 80], thick: 3, screw: [-156, -60], exit: [-174, -100.9, 6], z: CASE.front - T } as const
+/** Support de la pince de zéro, sous le plateau, à gauche de la fraise, à sa demande : le fil bleu sort par son trou, la pince se range sur sa languette. `finger` : milieu (z), bout (y), épaisseur. */
+export const REST = { x: -118, z: [70, 104], hole: [95, -32, 2.5], finger: [87, -124, 4] } as const
 /** Multiprise : milieu (x), haut, et hauteur de ses trois prises ; un collier passe à chaque creux. */
 export const STRIP = { x: 171, top: -55, bottom: -238, outlets: [-84, -127, -170], radius: 29, depth: 38 } as const
 export const STRIP_TIES: Point[] = [-105.5, -148.5].flatMap((y): Point[] => [[STRIP.x - 24, y], [STRIP.x + 24, y]])
@@ -213,16 +215,12 @@ const CORNER = 15
 const TOP: Point[] = ([[W, front], [-W, front], [-W, back], [W, back]] as Point[]).flatMap(([x, z], i) =>
   arc(CORNER, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2, 12).map(([u, v]): Point => [x - Math.sign(x) * CORNER + u, z - Math.sign(z) * CORNER + v]),
 )
-/** Logements de la plaque de zéro et de son câble, d'un seul contour, avec un creux en bas pour sortir la plaque du doigt. */
+/** Logement de la plaque de zéro et rainure de son fil, d'un seul contour, avec un creux en bas pour sortir la plaque du doigt. */
 const platePocket = ((): Point[] => {
   const [x, y, w] = ZERO.plate
-  const [cx, cy, r] = ZERO.coil
+  const [cx, cy, r] = ZERO.exit
   const left = x - w / 2
-  // une rainure relie les deux logements : le fil noir y passe à plat
-  const [low, high] = [-2.5, 2.5].map((d) => ZERO.lane + d)
-  const angle = (v: number) => Math.atan2(v - cy, Math.sqrt(r * r - (v - cy) ** 2))
-  const round = arc(r, angle(high), angle(low) + 2 * Math.PI, 60).map(([u, v]): Point => [cx + u, cy + v])
-  return [[left, high], ...round, [left, low], [left, y - w / 2], [x - 11, y - w / 2], [x - 11, y - w / 2 - 7], [x + 11, y - w / 2 - 7], [x + 11, y - w / 2], [x + w / 2, y - w / 2], [x + w / 2, y + w / 2], [left, y + w / 2]]
+  return [[left, cy + r], ...arc(r, Math.PI / 2, 1.5 * Math.PI, 20).map(([u, v]): Point => [cx + u, cy + v]), [left, cy - r], [left, y - w / 2], [x - 11, y - w / 2], [x - 11, y - w / 2 - 7], [x + 11, y - w / 2 - 7], [x + 11, y - w / 2], [x + w / 2, y - w / 2], [x + w / 2, y + w / 2], [left, y + w / 2]]
 })()
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
@@ -234,6 +232,7 @@ const fixed: Plate[] = [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
         ...[-345, CASE.front - T].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
         ...both([[35, 75, 0]]).map(([a, b]) => box(a, RAIL_FACE - T, b, RAIL_FACE)), ...both([[78, 78 + T, 0]]).map(([a, b]) => box(a, -135, b, -105)),
+        box(REST.x, REST.z[0] + 4, REST.x + T, REST.z[1] - 4),
       ],
     },
   ]),
@@ -245,7 +244,7 @@ const fixed: Plate[] = [
     round: [], slots: [opening(k ? NICHE.lip : 0), ...(k ? DOS_TABS.map(([x, y]) => box(x, y, x + T, y + T)) : [])],
   }))),
   ...doubled({ label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy' }, [...mirrored([[250, -40], [72, -45], [72, -105], [20, -45], [20, -105]]), [150, -40], [150, -105], [-250, -105], [250, -66]], [0, T].map((k) => ({
-    name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }), // la plaque de zéro et le rouleau du câble : creusés dehors, le câble sort par derrière
+    name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }), // la plaque de zéro : creusée dehors, son fil arrive par derrière
     round: k ? [[...ZERO.exit]] : [], slots: k ? [] : [platePocket], cuts: joints(k),
   }))),
   ...doubled({ label: 'Traverse du bas', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[212, -330], [150, -330], [72, -330], [20, -330]]), [0, T].map((k) => ({
@@ -257,6 +256,13 @@ const fixed: Plate[] = [
   {
     label: 'Support du contact', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.home - 224 - SWITCH.high - T, t: PLY, outline: comb(-92, RAIL_FACE, -62, -38, { bottom: [[-88, -66, T]] }),
     round: [-1, 1].map((k) => [LIFT_SWITCH[0], LIFT_SWITCH[1] + k * SWITCH.holes, M3]), slots: [],
+  },
+  {
+    label: 'Support de la pince de zéro', part: 'zero', group: 'fixe', plane: 'zy', from: REST.x, t: PLY, round: [[...REST.hole]], slots: [],
+    outline: [
+      [REST.z[0], under], [REST.z[0], -46], [78, -58], [78, -108], [REST.finger[0] - REST.finger[2] / 2, -108], [REST.finger[0] - REST.finger[2] / 2, REST.finger[1]], [REST.finger[0] + REST.finger[2] / 2, REST.finger[1]],
+      [REST.finger[0] + REST.finger[2] / 2, -108], [96, -108], [96, -58], [REST.z[1], -46], [REST.z[1], under], [REST.z[1] - 4, under], [REST.z[1] - 4, under + T], [REST.z[0] + 4, under + T], [REST.z[0] + 4, under],
+    ],
   },
   // niche de la carte et du 230 V
   { label: 'Niche, fond', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.right, NICHE.high, { left: [[-180, -120, T]], right: [[-180, -120, T]], top: NICHE_TABS, bottom: NICHE_TABS }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...STRIP_TIES.map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(NICHE.wall, -180, NICHE.wall + T, -120)] },
