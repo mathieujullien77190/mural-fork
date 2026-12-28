@@ -444,7 +444,7 @@ check('râtelier : entre les côtés, et milieu libre pour passer l’affleureus
   const frame = PLATES.find((p) => p.part === 'telephone')
   const z = (Math.min(...frame.outline.map((q) => q[1])) + Math.max(...frame.outline.map((q) => q[1]))) / 2
   const free = (l, w) => Array.from({ length: 41 }, (_, i) => i / 20 - 1).every((k) => [-1, 1].every((e) => !solidAt(frame, (k * l) / 2, z + (e * w) / 2) && !solidAt(frame, (e * l) / 2, z + (k * w) / 2)))
-  check('téléphone : entre dans son cadre, tenu de chaque côté', free(PHONE.length + 1, PHONE.width + 1) && !free(PHONE.length + 3, PHONE.width) && !free(PHONE.length, PHONE.width + 3))
+  check('téléphone : son cadre est à sa taille exacte', free(PHONE.length - 0.1, PHONE.width - 0.1) && !free(PHONE.length + 0.1, PHONE.width - 0.1) && !free(PHONE.length - 0.1, PHONE.width + 0.1))
 }
 
 // ---- réglages ----

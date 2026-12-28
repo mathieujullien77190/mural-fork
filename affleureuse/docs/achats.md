@@ -270,28 +270,7 @@ Elle n'a pas les vis longues ni les « japy » : prends-les en magasin, à la pi
 </details>
 
 <details>
-<summary class="buy"><b>35. Ruban isolant bleu et noir</b><span>Deux petits rouleaux</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Repère les deux pinces, et le fil blanc qui remplace le bleu, aux deux bouts.
-
-</details>
-
-<details>
-<summary class="buy"><b>36. Tige lisse en acier de 6 mm (1)</b><span>50 mm de long environ</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Goupille cylindrique, ou la queue d'une vieille fraise. Pour mettre la butée à 0.
-
-</details>
-
-<details>
-<summary class="buy"><b>37. Feutrine de 2 mm</b><span>Un petit carré</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Cales de blocage et support du téléphone.
-
-</details>
-
-<details>
-<summary class="buy"><b>38. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>35. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Un peu, sur les vis T8.
 

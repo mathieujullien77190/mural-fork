@@ -357,7 +357,7 @@ const ear = (k: number, x: number, v0: number, v1: number) => box(Math.min(k * x
 /** Support du téléphone, collé contre la butée : bord avant ; dedans et dehors du cadre (x, et z avant et arrière). */
 const TRAY_FRONT = -D
 const RIM = 12
-const HOLD = { x: PHONE.length / 2 + PHONE.play, front: TRAY_FRONT - RIM, back: TRAY_FRONT - RIM - PHONE.width - 2 * PHONE.play } as const
+const HOLD = { x: PHONE.length / 2, front: TRAY_FRONT - RIM, back: TRAY_FRONT - RIM - PHONE.width } as const
 const [TRAY_X, TRAY_BACK] = [HOLD.x + RIM, HOLD.back - RIM]
 /** Bord avant du support : deux encoches laissent monter les têtes des boulons du protecteur. */
 const TRAY_EDGE: Point[] = [-1, 1].flatMap((k): Point[] => [[GUARD[0] * k - 8, TRAY_FRONT], [GUARD[0] * k - 8, TRAY_FRONT - 6], [GUARD[0] * k + 8, TRAY_FRONT - 6], [GUARD[0] * k + 8, TRAY_FRONT]])
@@ -412,7 +412,7 @@ const arm: Plate = {
   round: [[...LOCK, 3.2], ...FENCE.blocks.flatMap((z) => square(z, FENCE.rail.y, BLOCK.holes, M3))],
   slots: [box(NUT_FACE.fence - T, -118, NUT_FACE.fence, -82), box(-75, 1, -35, SOLE)],
 }
-/** Entre le côté et le bras ; 2 mm de feutrine côté caisson, et 1 mm de jeu. */
+/** Entre le côté et le bras ; une lamelle de 2,5 mm collée côté caisson (non dessinée), et 0,5 mm de jeu. */
 const pad: Plate = { label: 'Cale de blocage, droite', part: 'bras', group: 'butee', plane: 'zy', from: 301 - T, t: PLY, outline: soften(box(-77, -160, -47, -130), [[-77, -160, 6], [-47, -160, 6], [-47, -130, 6], [-77, -130, 6]]), round: [[...LOCK, 3.2]], slots: [] }
 const nutTab: Plate = { label: 'Porte-écrou, droit', part: 'bras', group: 'butee', plane: 'xy', from: NUT_FACE.fence - T, t: PLY, outline: soften(box(240, -118, 301 + T, -82), [[240, -118, 6], [240, -82, 6]]), round: [[FENCE.x, FENCE.y, NUT8.radius], [FENCE.x, FENCE.y - NUT8.holes, M3], [FENCE.x, FENCE.y + NUT8.holes, M3]], slots: [] }
 

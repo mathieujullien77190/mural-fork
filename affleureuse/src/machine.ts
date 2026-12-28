@@ -40,7 +40,7 @@ export const PARTS: Part[] = [
   { id: 'fraise', label: 'Fraise', group: 'Hauteur de la fraise', info: 'Queue de 6 mm. Son diamètre suit celui que tu tapes.' },
   { id: 'butee', label: 'Butée', group: 'Butée', info: 'Face et semelle à l’équerre, quatre renforts. Elle glisse à 1 mm au-dessus de la table.' },
   { id: 'aspiration', label: 'Carter d’aspiration', group: 'Butée', info: 'Derrière l’ouverture, avec un trou de 36 mm pour le tuyau. À adapter à ton aspirateur.' },
-  { id: 'telephone', label: 'Support du téléphone', group: 'Butée', info: 'Ton Crosscall posé à plat sur le carter, dans un cadre de bois collé contre la butée. Creux pour les boutons et les doigts, ouvert à droite pour la prise. Touche-le seulement fraise arrêtée : il est derrière elle.' },
+  { id: 'telephone', label: 'Support du téléphone', group: 'Butée', info: 'Ton Crosscall posé à plat sur le carter, dans un cadre de bois à sa taille exacte, collé contre la butée. Creux pour les boutons et les doigts, ouvert à droite pour la prise. Touche-le seulement fraise arrêtée : il est derrière elle.' },
   { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Deux molettes la montent ou la descendent : 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
   { id: 'presseurs', label: 'Cales de côté', group: 'Butée', info: 'Deux petits blocs vers les bouts de la butée. Pose leur tablette juste sur la planche : elle ne se soulève pas, avant comme après la fraise. Sans appuyer : la planche doit glisser.' },
   { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur, et une molette pour le bloquer.' },
@@ -179,13 +179,13 @@ export const createMachine = (take: TakeModule) => {
 
   for (const [x, y] of PEGS.at) put(group, 'zero', 'Tourillon de 6 mm : le fil noir s’enroule autour', cyl(2, PEGS.radius, PEGS.length, M.birch, ROUND), x, y, CASE.front - PEGS.length / 2)
 
-  // ---- téléphone, sur sa feutrine ; son écran montre l'application en simulation (`scene.ts`), noir ailleurs ----
+  // ---- téléphone, dans son cadre ; son écran montre l'application en simulation (`scene.ts`), noir ailleurs ----
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width, SCREEN.height), new THREE.MeshBasicMaterial({ color: 0x000000 }))
   {
     const phone = new THREE.Group()
-    at(phone, box(PHONE.length, PHONE.thick, PHONE.width, M.black), 0, PHONE.felt + PHONE.thick / 2, 0)
+    at(phone, box(PHONE.length - 0.2, PHONE.thick, PHONE.width - 0.2, M.black), 0, PHONE.thick / 2, 0)
     screen.rotation.x = -Math.PI / 2
-    at(phone, screen, 0, PHONE.felt + PHONE.thick + 0.3, 0)
+    at(phone, screen, 0, PHONE.thick + 0.3, 0)
     put(fence, 'telephone', 'Crosscall Core-M6', phone, 0, PHONE_AT.y, PHONE_AT.z)
   }
 
@@ -430,7 +430,7 @@ export const createMachine = (take: TakeModule) => {
   put(group, 'multiprise', 'Chargeur du téléphone', createCube(M), CUBE.x, CUBE.y, CUBE.z)
   const phoneWire = put(group, 'cables', 'Câble USB du téléphone', new THREE.Mesh(tube(phoneCord(0), 2, 12), M.black))
   phoneWire.userData.cable = 'téléphone'
-  put(fence, 'telephone', 'Fiche USB du téléphone', box(20, 7, 11, M.black), PHONE.length / 2 + 10.4, PHONE_AT.y + PHONE.felt + PHONE.thick / 2, PHONE_AT.z)
+  put(fence, 'telephone', 'Fiche USB du téléphone', box(20, 7, 11, M.black), PHONE.length / 2 + 10.4, PHONE_AT.y + PHONE.thick / 2, PHONE_AT.z)
   let phoneAt = 0
   put(group, 'multiprise', 'Fiche de l’affleureuse', createPlug(M), PLUG.x, PLUG.y, PLUG.end + PLUG.length)
   put(group, 'multiprise', 'Prise de l’arrêt d’urgence et fiche de la multiprise', createJoin(M), JOIN.x, JOIN.y, JOIN.middle)

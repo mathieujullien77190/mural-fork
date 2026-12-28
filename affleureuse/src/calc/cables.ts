@@ -89,7 +89,7 @@ export const routerCord = (h: number): Vec[] => {
 export const phoneCord = (d: number): Vec[] => {
   const { z, y } = PHONE_HOLE
   const port = PHONE_AT.z - d
-  const up = PHONE_AT.y + PHONE.felt + PHONE.thick / 2
+  const up = PHONE_AT.y + PHONE.thick / 2
   return [
     portOf(CUBE), [104, CUBE.y, portOf(CUBE)[2]], [104, -268, -288], [215, -268, -300], [230, -262, -309], [230, y - 6, -309], [246, y, -311], [262, y, z], [TABLE.half + 3, y, z],
     // un seul angle droit, au ras du plateau

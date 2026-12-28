@@ -68,8 +68,8 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 ## 7. La butée
 
-1. Colle la semelle et la face, puis les quatre renforts et le carter. Leurs tenons entrent seulement dans la couche de **derrière** : le devant reste lisse. Contrôle l'équerre avec la table. Le dessus du carter porte aussi le téléphone : colle-le aussi contre la butée, puis son cadre dessus, ouverture à droite, et 2 mm de feutrine au fond, contre les vibrations.
-2. Colle les cales de blocage sur les bras, avec 2 mm de feutrine côté caisson.
+1. Colle la semelle et la face, puis les quatre renforts et le carter. Leurs tenons entrent seulement dans la couche de **derrière** : le devant reste lisse. Contrôle l'équerre avec la table. Le dessus du carter porte aussi le téléphone : colle-le aussi contre la butée, puis son cadre dessus, ouverture à droite. Le cadre est à la taille **exacte** du téléphone, 172,8 × 81,5 mm d'après les revendeurs : **mesure le tien avant de découper**, avec sa coque s'il en a une. S'il force, ponce.
+2. Colle les cales de blocage sur les bras, puis dessus, côté caisson, une lamelle de bois de **2,5 mm**, percée pareil : il doit rester environ un demi-millimètre avant le caisson. Sans elle, la molette plierait le bras au lieu de bloquer.
 3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, sa couche de devant par-dessus le bout des bras, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
 4. Passe les deux boulons de blocage depuis l'intérieur, et mets les molettes.
 5. Colle la tablette du protecteur sur son montant, et monte-le avec ses deux boulons, **têtes derrière, molettes devant**. Règle-la à 2 mm au-dessus de ta planche. Ses fentes sont ouvertes en haut : molettes desserrées, lève-le, il sort avec ses boulons, par les encoches du support du téléphone. Remets-le **avant** de fraiser. **Si la fraise doit monter plus haut que la tablette, remonte la tablette d'abord.** L'application, elle, la croit toujours à 20 mm de la table.
