@@ -30,7 +30,6 @@ const press = (id: string, apply: (on: boolean) => void) => {
   })
 }
 press('#sizes', scene.showSizes)
-press('#board', scene.showBoard)
 
 // ---- tailles : la vue et les listes suivent ----
 let waiting = false

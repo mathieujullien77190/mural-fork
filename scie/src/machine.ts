@@ -42,7 +42,6 @@ const M = {
   red: new THREE.MeshStandardMaterial({ color: 0xc02a1d, roughness: 0.5 }),
   clear: new THREE.MeshStandardMaterial({ color: 0xffb27a, roughness: 0.2, transparent: true, opacity: 0.35, depthWrite: false }),
   panel: underInk(new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.35 })),
-  board: underInk(new THREE.MeshStandardMaterial({ color: 0xc99a5b, roughness: 0.8 })),
 }
 let pine: THREE.Material | undefined
 
@@ -227,19 +226,6 @@ export const createMachine = (l: Layout) => {
   fence.add(box([[f, 1, -345], [f + 42, 62, 345]], M.alu), box([[f - 40, -18, 352], [f + 82, 62, 372]], M.dark), box([[f, -18, 345], [f + 42, 62, 352]], M.dark), box([[f + 8, -70, 372], [f + 34, 20, 382]], M.red))
   put('guide', 'guide', 'Guide', fence)
 
-  // ---- planche d'essai : 60 × 120 cm, en cours de coupe ----
-  const board = new THREE.Group()
-  const thick = 18
-  board.add(
-    block([kerf / 2, 0.1, -700], [400 + kerf / 2, thick, 500], M.board),
-    block([-200 + kerf / 2, 0.1, -700], [-kerf / 2, thick, 500], M.board),
-  )
-  board.traverse((o) => {
-    o.castShadow = o.receiveShadow = o instanceof THREE.Mesh
-  })
-  board.visible = false
-  group.add(board)
-
   const locate = (id: string): THREE.Box3[] => {
     group.updateMatrixWorld(true)
     const units = new Map<string, THREE.Box3>()
@@ -255,7 +241,6 @@ export const createMachine = (l: Layout) => {
   }
   return {
     group,
-    board,
     /** Écarte les panneaux de la scie, de 0 (collés) à `SLIDE`. */
     slide: (mm: number) => {
       for (const m of meshes) {
