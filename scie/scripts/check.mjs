@@ -410,6 +410,7 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
   if (inside < 15) wrong.push(`lame à ${inside.toFixed(0)} mm du fond de la boîte`)
   // fendues par le couteau diviseur, la butée et la planche du bout gardent de quoi relier les deux moitiés ; il passe sous la boîte
   if (SLED.base + SLED.tall + SLED.more - (MOST + 18) < 40) wrong.push('butée fendue presque jusqu’en haut')
+  if (SLED.base + SLED.tall - (MOST + 18) < 10) wrong.push('planche du bout coupée en deux')
   if (MOST > SLED.base + SLED.tall - 20) wrong.push('la lame est trop près du dessus de la boîte')
   for (const j of JOBS.filter((q) => q.kind === 'traineau')) if (j.long > -SLED.far - SLED.fence) wrong.push(`${j.id} : bois trop large pour le traîneau`)
   // au départ, il ne bascule pas devant la scie

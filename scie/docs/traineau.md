@@ -29,7 +29,7 @@ Le lot de cinq barres du guide suffit : deux pour le guide, une pour le rail de 
 
 1. **Le fond** en un seul morceau, sans le fendre : la lame fera la fente elle-même. De ton côté, il s'arrête à la pointe des contreforts, pour moins frotter : seuls dépassent le dessous de la boîte et une bande au-dessus du rail, qui porte la languette. Marque la découpe avec les pièces posées dessus.
 2. **La semelle et la languette**, au laser, collées sous le fond. La languette de 60 cm empêche le traîneau de pivoter. Ruban glissant sur ses faces, jusqu'à ce qu'il coulisse sans jeu.
-3. **La planche du bout**, côté sortie : deux bandes de 10 mm collées, un rectangle de 640 × 140 mm, debout, sans contrefort. Colle-la bien à plat sur le fond, avec une cornière ou des serre-joints le temps que ça sèche.
+3. **La planche du bout**, côté sortie : deux bandes de 10 mm collées, un rectangle de 640 × 100 mm, debout, à la même hauteur que la butée, sans contrefort. Colle-la bien à plat sur le fond, avec une cornière ou des serre-joints le temps que ça sèche.
 4. **La butée** : deux bandes de 10 mm collées, debout, avec ses goussets de ton côté. Avec la planche du bout, elle relie les deux moitiés du fond une fois la fente faite : garde bien la bosse du milieu, elle passe au-dessus de la lame. Choisis les bandes **les plus droites** et colle-les à plat contre une règle. Fixe-la d'abord avec **deux vis par-dessous**, loin de la ligne de coupe, le temps de la régler.
 5. **La boîte**, une fois la butée réglée : deux flancs, un fond et un dessus, collés derrière elle, au milieu. **Aucune vis ni clou à moins de 6 cm de la ligne de coupe.** Peins la ligne de coupe en rouge sur le fond et sur la butée.
 6. **La butée de fin de course**, dans le rail : pose-la scie débranchée, lame au plus haut. Le traîneau doit s'arrêter avec la lame **encore dans la boîte**, à 1,5 cm de son fond au moins.
@@ -42,7 +42,7 @@ Le lot de cinq barres du guide suffit : deux pour le guide, une pour le rail de 
 - **Mains à plus de 15 cm de la lame**, sur le bois ou sur la butée, jamais devant ni derrière elle. Pour des pièces pareilles, serre une cale sur la butée.
 - Pousse entre le rail et la lame, les deux mains à gauche. Jamais derrière la boîte.
 - Pièces jusqu'à **300 mm** de large : au-delà, le traîneau bascule devant la scie au départ.
-- Lame à 79 mm au plus : il reste **69 mm** au-dessus du fond.
+- Lame à 79 mm au plus : il reste **69 mm** au-dessus du fond. **Jamais plus haut** : le couteau diviseur passe alors à 13 mm du haut de la planche du bout, et la couperait en deux.
 - **Si la fente se resserre** sur la lame ou le couteau diviseur, arrête tout : le fond s'est déformé. Redresse-le avant de continuer.
 - Arrête la scie et attends que la lame ne tourne plus **avant** de reprendre les morceaux ou de ramener le traîneau.
 - La page **Simulation** montre le passage.

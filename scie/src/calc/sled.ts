@@ -12,7 +12,7 @@ export const SLED = {
   left: -350, right: 290, far: -450, near: 150, base: 10, slot: 1.6, rest: 170,
   /** Plus grande pièce, de l'avant à l'arrière : au-delà, il bascule devant la scie au départ. */
   deep: 300,
-  /** Butée : deux couches, et leur hauteur. À l'autre bout, un simple rectangle, sans contrefort, à la demande de l'utilisateur : aussi haut que la bosse de la butée. */
+  /** Butée : deux couches, et leur hauteur. À l'autre bout, un simple rectangle, sans contrefort, à la demande de l'utilisateur, aussi haut que la butée. */
   fence: 20, tall: 100,
   /** Contreforts derrière elle. Le fond s'arrête à leur pointe, à la demande de l'utilisateur : moins de surface qui frotte. */
   brace: 70,
@@ -102,7 +102,7 @@ export const sledParts = (l: Layout): FencePart[] => {
   const H = B + SLED.tall
   const wall = outline(SLED.left, SLED.right, B, H, { high: [[[-SLED.hump - 40, 0], [-SLED.hump, SLED.more], [SLED.hump, SLED.more], [SLED.hump + 40, 0]]] })
   for (const k of [0, B]) plate('traineau', 'butee', 'Butée, deux couches de 10 mm, d’équerre avec la lame', 2, [z(k), z(k + B)], wall, [], on)
-  for (const k of [0, B]) plate('traineau', 'traverse', 'Planche du bout, deux couches de 10 mm : elle relie les deux moitiés du fond', 2, [z(SLED.far + k), z(SLED.far + k + B)], rect(SLED.left, SLED.right, B, H + SLED.more), [], on)
+  for (const k of [0, B]) plate('traineau', 'traverse', 'Planche du bout, deux couches de 10 mm : elle relie les deux moitiés du fond', 2, [z(SLED.far + k), z(SLED.far + k + B)], rect(SLED.left, SLED.right, B, H), [], on)
   for (const x of [-300, -170, 170, 270])
     plate('traineau', `gousset-${x}`, 'Gousset', 0, [x, x + B], [[z(SLED.fence), B], [z(tip), B], [z(SLED.fence + 15), H - 10], [z(SLED.fence), H - 10]], [], on)
   // ---- boîte de la lame, derrière la butée : elle y finit sa course ----
@@ -134,7 +134,8 @@ export const sledList = (l: Layout): string => {
     ['Vis M5 × 16, écrou marteau', 4, 'Équerre du coin'],
     ['Vis M5 × 10, écrou marteau', 1, 'Butée de fin de course'],
     [`Contreplaqué de ${SLED.base} mm, à la scie : fond`, `${SLED.right - SLED.left} × ${SLED.near - SLED.far} mm`, 'Trop grand pour le laser'],
-    [`Contreplaqué de ${SLED.base} mm, à la scie : bandes`, `4 × ${SLED.right - SLED.left} × ${SLED.tall + SLED.more} mm`, 'Butée et planche du bout, collées deux par deux ; seule la butée se découpe, son milieu reste haut'],
+    [`Contreplaqué de ${SLED.base} mm, à la scie : butée`, `2 × ${SLED.right - SLED.left} × ${SLED.tall + SLED.more} mm`, 'Collées ensemble ; à découper, seul le milieu reste haut'],
+    [`Contreplaqué de ${SLED.base} mm, à la scie : planche du bout`, `2 × ${SLED.right - SLED.left} × ${SLED.tall} mm`, 'Collées ensemble'],
     [`Contreplaqué de ${SLED.base} mm, au laser`, 'plans plus bas', 'Goussets, boîte de la lame'],
     ['Contreplaqué de 5 mm et de 3 mm', '1 planche et 1 chute', 'Semelle, languette, équerre, butée de fin'],
   ]

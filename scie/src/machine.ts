@@ -69,6 +69,32 @@ const M = {
   panel: underInk(new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.35 })),
 }
 let pine: THREE.Material | undefined
+let plyFace: THREE.Material | undefined
+const plyEdges = new Map<number, THREE.Material>()
+/** Contreplaqué : dessus au fil du bois, tranche plus sombre où se voient ses plis, comme sur les autres modèles. */
+const plywood = (thick: number): THREE.Material[] => {
+  if (!plyFace) {
+    const { face } = woodMaterials()
+    face.color.set(0xffdcae)
+    plyFace = underInk(face)
+  }
+  let edge = plyEdges.get(thick)
+  if (!edge) {
+    const count = thick < 4 ? 3 : thick < 8 ? 5 : 7
+    const map = canvasTexture(8, 140, (c) => {
+      for (let i = 0; i < count; i++) {
+        c.fillStyle = i % 2 ? '#6f4522' : '#b98249'
+        c.fillRect(0, (i * 140) / count, 8, 140 / count + 1)
+      }
+    })
+    map.wrapS = map.wrapT = THREE.RepeatWrapping
+    // ExtrudeGeometry donne v = 1 - profondeur
+    map.repeat.set(1 / 24, 1 / thick)
+    map.offset.y = -1 / thick
+    plyEdges.set(thick, (edge = underInk(new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide }))))
+  }
+  return [plyFace, edge]
+}
 const RED_LINE = new THREE.LineBasicMaterial({ color: 0xc02a1d })
 /** Trait de crayon tout autour d'un chevron, à plat sur ses faces ; dessiné autour du milieu de la boîte. */
 const redLine = (a: P3, b: P3, axis: 0 | 1 | 2) => {
@@ -304,7 +330,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   const sheet = (s: Shape) => {
     const shape = new THREE.Shape(flat(s.outline))
     shape.holes = s.holes.map((h) => new THREE.Path(flat(h)))
-    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false, curveSegments: 8 }), M.ply)
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false, curveSegments: 8 }), plywood(PLY))
     inkEdges(mesh, shape, PLY, 8)
     return mesh
   }
@@ -417,7 +443,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const shape = new THREE.Shape(flat(outline))
     shape.holes = holes.map((h) => new THREE.Path(flat(h)))
     const depth = to[axis] - from[axis]
-    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }), M.ply)
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }), plywood(Math.round(depth * 10) / 10))
     inkEdges(mesh, shape, depth, 1)
     const [X, Y, Z] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => new THREE.Vector3(...v))
     if (axis === 0) mesh.setRotationFromMatrix(new THREE.Matrix4().makeBasis(Z, Y, X.clone().negate()))
