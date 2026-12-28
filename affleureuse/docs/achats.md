@@ -291,14 +291,7 @@ Elle n'a pas les vis longues ni les « japy » : prends-les en magasin, à la pi
 </details>
 
 <details>
-<summary class="buy"><b>38. Velcro autocollant</b><span>Un point</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** Seulement si la plaque de zéro flotte entre ses tourillons.
-
-</details>
-
-<details>
-<summary class="buy"><b>39. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>38. Graisse sèche au PTFE</b><span>Ou huile fine</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** Un peu, sur les vis T8.
 
