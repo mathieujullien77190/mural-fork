@@ -124,20 +124,6 @@ const label = (p: Placed) => {
   return `<text x="${nb(p.x + 4)}" y="${nb(p.y + p.height - 5)}" font-size="${nb(size)}">${p.plate.label}</text>`
 }
 const on = (board: number, piece: number) => layOut().pieces.filter((p) => p.board === board && p.piece === piece)
-/** Plan d'un morceau pour la machine, à l'échelle 1 (mm) : découpe en noir, noms en bleu. */
-export const pieceSvg = (board: number, piece: number): string => {
-  const { width, height } = PIECES[piece]
-  const list = on(board, piece)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}">
-<g id="decoupe" fill="none" stroke="#000" stroke-width="0.4">
-${list.map(shape).join('\n')}
-</g>
-<g id="noms" fill="#1f5f99" font-family="sans-serif">
-${list.map(label).join('\n')}
-</g>
-</svg>
-`
-}
 /** Vue d'une planche entière : les traits de scie en rouge, les pièces de chaque morceau, une couleur par partie. */
 export const boardSvg = (board: number): string => {
   const { width: W, height: H, kerf, tall } = BOARD
@@ -151,12 +137,4 @@ export const boardSvg = (board: number): string => {
 <g fill="#a3241b"><rect y="${tall}" width="${W}" height="${kerf}"/><rect x="${HALF}" width="${kerf}" height="${H}"/></g>
 ${parts.join('\n')}
 </svg>`
-}
-/** Tableau des pièces, pour la page. */
-export const plateTable = (): string => {
-  const rows = layOut().pieces.map((p) => {
-    const b = bounds(p.plate.outline)
-    return `| ${p.plate.label} | ${nb(b.width)} × ${nb(b.height)} | ${GROUPS[p.group].name} | ${pieceName(p.board, p.piece)} |`
-  })
-  return ['| Pièce | Taille (mm) | Partie | Morceau |', '|---|---|---|---|', ...rows].join('\n')
 }

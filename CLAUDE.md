@@ -83,7 +83,7 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/calc/cables.ts` | Câbles : broches, fiches et trajets ; doit suivre `docs/cablage.md` (`npm run check`) |
 | `src/calc/mains.ts` | 230 V : arrêt d'urgence, multiprise, câbles et leur longueur ; doit suivre `docs/cablage.md` |
 | `src/router.ts`, `src/mains.ts` | Affleureuse d'après ses photos ; pièces du 230 V et pieds, en 3D |
-| `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans de découpe, à sa demande : planches de 800 × 600 (`BOARD`), coupées à la scie en quatre morceaux qui entrent dans sa machine, pièces groupées par partie (`GROUPS`) ; un SVG à l'échelle 1 par morceau |
+| `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans de découpe, à sa demande : planches de 800 × 600 (`BOARD`), coupées à la scie en quatre morceaux qui entrent dans sa machine, pièces groupées par partie (`GROUPS`) ; page Découpe et fichiers par morceau retirés à sa demande : il lui faut un autre format, à voir |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
 | `src/calc/moves.ts`, `sim.ts` | Page « Simulation » : un bouton par mouvement, et par réglage à la main (protecteur, cales de côté, pieds), sans barre d'avancement, à sa demande ; positions interdites. Pas de démonstration du zéro : retirée à sa demande |
 | `src/zero.ts` | Plaque et pince de zéro, rangées ou en place ; leurs deux fils, de la carte jusqu'au bout |

@@ -1,17 +1,16 @@
 import { loadModules } from '#lib/cad'
-import { createHidden, createPartsList, download, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
+import { createHidden, createPartsList, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
 import page from '../app/index.html.gz?url'
 import purchases from '../docs/achats.md?raw'
 import wiring from '../docs/cablage.md?raw'
 import theory from '../docs/calculs.md?raw'
-import cutting from '../docs/decoupe.md?raw'
 import software from '../docs/logiciel.md?raw'
 import todo from '../docs/a-faire.md?raw'
 import boards from '../docs/planches.md?raw'
 import assembly from '../docs/montage.md?raw'
 import config from '../firmware/config.yaml?raw'
 import { PLY } from './calc/layout.ts'
-import { BOARD, boardSvg, GROUPS as KINDS, layOut, pieceName, PIECES, pieceSvg, plateTable } from './calc/sheets.ts'
+import { BOARD, boardSvg, GROUPS as KINDS, layOut } from './calc/sheets.ts'
 import { screwTable, summary } from './calc/summary.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
@@ -90,11 +89,8 @@ const plans = () => {
   const key = KINDS.map((g) => `<span><i style="background:${g.color}"></i>${g.name}</span>`).join('')
   return `<p><b>${count} planches de ${BOARD.width} × ${BOARD.height} mm</b>, en contreplaqué de ${PLY} mm.</p><p class="key">${key}</p><div class="sheets">${Array.from({ length: count }, one).join('')}</div>`
 }
-/** Un fichier à l'échelle 1 par morceau, pour la machine. */
-const files = () => `<div class="row">${Array.from({ length: layOut().count }, (_, b) => PIECES.map((_p, i) => `<button type="button" data-board="${b}" data-piece="${i}">${pieceName(b, i)}</button>`).join('')).join('')}</div>`
 const DOCS: Record<string, () => string> = {
   achats: () => html(purchases.replace('<!-- vis -->', screwTable)),
-  decoupe: () => html(cutting.replace('<!-- planches -->', plateTable)).replace('<!-- fichiers -->', files),
   'a-faire': () => html(todo),
   planches: () => html(boards).replace('<!-- plans -->', plans),
   montage: () => html(assembly),
@@ -102,7 +98,7 @@ const DOCS: Record<string, () => string> = {
   logiciel: () => html(software.replace('"PAGE"', () => `"${page}"`).replace('<!-- config -->', () => `\`\`\`yaml\n${config}\`\`\``)),
   calculs: () => html(theory.replace('<!-- mesures -->', summary)),
 }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['simulation', 'Simulation'], ['achats', 'Achats'], ['planches', 'Planches'], ['decoupe', 'Découpe'], ['montage', 'Montage'], ['cablage', 'Câblage'], ['logiciel', 'Logiciel'], ['calculs', 'Calculs'], ['a-faire', 'À faire']]
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['simulation', 'Simulation'], ['achats', 'Achats'], ['planches', 'Planches'], ['montage', 'Montage'], ['cablage', 'Câblage'], ['logiciel', 'Logiciel'], ['calculs', 'Calculs'], ['a-faire', 'À faire']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')
@@ -111,10 +107,6 @@ $('#tabs').append(
     return a
   }),
 )
-$('#doc-text').addEventListener('click', (e) => {
-  const { board, piece } = e.target instanceof HTMLElement ? e.target.dataset : {}
-  if (board && piece) download(`affleureuse-${pieceName(Number(board), Number(piece))}.svg`, pieceSvg(Number(board), Number(piece)), 'image/svg+xml')
-})
 const open = () => {
   const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'
   document.querySelectorAll('#tabs a').forEach((a) => (a.getAttribute('href') === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
