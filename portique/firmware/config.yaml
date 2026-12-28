@@ -3,7 +3,7 @@
 # JAMAIS ESSAYE SUR LA VRAIE MACHINE : premier essai courroies retirees, main sur l'interrupteur.
 board: MKS-DLC32 V2.1
 name: Portique mural
-meta: V2, trois barres de 2 m, place de 202 x 213 cm
+meta: V2, cinq barres de 2 m, place de 210 x 213 cm
 
 kinematics:
   Cartesian:

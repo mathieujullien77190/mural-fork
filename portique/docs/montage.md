@@ -10,12 +10,12 @@
 
 À la perceuse à colonne, **avant** l'assemblage. Les places sont dans **Mesures et calculs** : elles évitent les raccords.
 
-1. Bride la barre à plat, rainures de face vers le haut, contre une **butée** : toutes les barres sont alors percées sur la même ligne.
+1. Bride la barre à plat, rainures de face vers le haut, contre une **butée** : tous les rails sont alors percées sur la même ligne.
 2. Perce de part en part à **3,2 mm**, au milieu de la rainure, lentement, avec une goutte d'huile.
 3. Pose une vis 3 × 50 : sa tête descend dans la rainure et touche le bord du trou. Elle ne doit **pas coincer sur les pentes** ni dépasser de la face.
 4. Ébavure tout, surtout **dans les rainures du dessus et du dessous** : un copeau y abîme les roues.
 
-**Et pour que ce soit droit ?** Tout dépend des trous du **mur** : on les marque **à travers le rail déjà aligné**, comme expliqué à l'étape 3.
+**Et pour que ce soit droit ?** Tout dépend des trous du **mur** : on les marque **à travers le rail déjà aligné**, comme expliqué à l'étape 3 bis.
 
 ## 2. Mettre les barres bout à bout
 
@@ -35,22 +35,36 @@ Les joints des deux rails sont **décalés** : le rail du bas commence par une d
 
 Pour le montant, visse en plus une **plaque de bois de 9 mm**, longue de 20 cm, derrière chaque joint : le mur ne le soutient pas.
 
-## 3. Fixer les rails
+## 3. Assembler le cadre, bien d'équerre
+
+Les deux rails et deux barres debout forment un **rectangle fermé**. Il se règle **au sol**, puis se visse au mur d'un bloc : l'écart entre les rails ne dépend plus des trous du mur.
+
+**Ce qui le rend juste**, ce sont les trous, pas les équerres : une petite équerre du commerce peut laisser plusieurs millimètres d'erreur sur 2 m.
+
+1. **Deux rails de même longueur.** Pose-les côte à côte, un bout contre une butée. À l'autre bout, 0,5 mm d'écart au plus. Sinon, lime ou recoupe le plus long.
+2. **Perce les deux côtés ensemble**, serrés l'un sur l'autre, bouts alignés : à **30, 50, 1940 et 1960 mm** du haut, au milieu de la rainure du petit côté, à **5,2 mm**, à travers les 40 mm. Même si un trou est décalé, il l'est **pareil** sur les deux barres : les rails seront parallèles.
+3. **Taraude en M5** les deux trous de chaque bout des rails, sur 25 mm, avec de l'huile. Recule d'un quart de tour à chaque tour.
+4. **Enfile les deux chariots**, roues montées, sur leur rail : une fois le cadre fermé, ils n'entrent plus. Glisse aussi les écrous en T des équerres et des attaches de courroie.
+5. Au sol, à plat, visse les côtés aux bouts des rails : **2 vis M5 × 60** par bout, avec une grande rondelle. **Sans serrer.**
+6. **Mesure les deux diagonales**, d'un coin du rail du haut au coin opposé de celui du bas. Pousse sur le coin de la plus longue jusqu'à ce qu'elles soient **égales à 1 mm près** : le cadre est alors d'équerre à moins de 1 mm sur 2 m. Aucune équerre d'atelier ne fait mieux à cette taille.
+7. Serre les 8 vis, pose les **8 équerres** dans les coins, puis **remesure** les diagonales : le serrage peut les bouger.
+
+## 3 bis. Fixer le cadre au mur
 
 1. Cherche les tuyaux et les fils dans le mur **avant de percer**.
-2. Trace deux lignes de niveau : l'axe du haut et l'axe du bas. Le plafond et le sol ne sont pas une référence, ils penchent souvent.
-3. Rail du haut : perce le mur et pose la cheville **à un seul bout**, puis visse sans serrer. Mets le rail droit au niveau laser ou au fil tendu, et fais de même à l'autre bout. Marque alors tous les autres trous **à travers le rail**, retire-le, perce, mets les chevilles, puis visse tout. Serre à la fin, en vérifiant la ligne.
-4. Visse celui du bas, **bien parallèle** : mesure l'écart à gauche, au milieu et à droite. 1 mm de différence au plus.
-5. Cale derrière le rail là où le mur creuse. Le rail doit être droit, pas suivre le mur.
+2. **À deux**, présente le cadre : environ 9 kg avec les chariots. Pose-le sur des cales, mets le rail du haut **de niveau**, et marque **un** trou à chaque bout. Le plafond et le sol ne sont pas une référence, ils penchent souvent.
+3. Repose-le, perce, mets les deux chevilles et visse ces deux vis sans serrer. Vérifie les diagonales, puis marque tous les autres trous **à travers les rails**, en poussant les chariots de côté. Redescends-le pour percer.
+4. **Cale là où le mur creuse, avant de serrer.** Mur bosselé : le cadre touche les bosses, le vide se remplit avec des cales fines, à côté de chaque vis. Serrer sur un vide **tord le rail**, et le cadre n'y peut rien.
+5. Contrôle avec un fil tendu devant chaque rail, puis les diagonales une dernière fois. Les deux côtés **ne se vissent pas** au mur.
 
-En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du haut porte environ 7 kg.
+En placo, il faut des chevilles faites pour, ou viser les montants. Le rail du haut porte environ 8 kg.
 
 ## 4. Les chariots et le montant
 
 1. Prépare les deux plaques en bois de **6 mm** des rails : 2 couches de 3 mm collées, ou une plaque épaisse. Perce les trous des 4 roues d'un coup, plaques empilées : ils tombent pareil. Celle du feutre est la plaque en alu du kit.
 2. Monte les roues. Celles du bas sont sur des excentriques : tourne-les jusqu'à ce que le chariot ne joue plus, sans forcer.
 3. **Glisse d'abord les écrous en T** dans les rainures du montant et des rails. Ceux à bille restent où tu les mets, même debout.
-4. Pose les deux chariots sur leur rail, puis visse le montant : **4 vis par chariot**, à travers la plaque, tête côté mur, avec une **grande rondelle** pour ne pas écraser le bois.
+4. Les deux chariots sont déjà sur leur rail. Visse le montant : **4 vis par chariot**, à travers la plaque, tête côté mur, avec une **grande rondelle** pour ne pas écraser le bois.
 5. Ajoute une **équerre de chaque côté** du montant, sur chaque chariot. Serre-les avec le montant bien d'équerre sur les rails : ce sont elles qui l'empêchent de pencher.
 6. Une goutte de **frein-filet moyen** (bleu) sur chaque vis dans un écrou en T : la machine vibre. Resserre tout après la première heure.
 7. Pousse le montant à la main d'un bout à l'autre. Il doit rouler sans point dur, surtout au passage des joints.

@@ -12,8 +12,8 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 
 | | V1, robot à courroies | V2, portique |
 |---|---|---|
-| Plus grand dessin sur 300 × 280 cm | environ 200 cm de large | 274 × 244 cm |
-| Avec trois barres de 2 m, pour commencer | | 176 × 177 cm |
+| Plus grand dessin sur 300 × 280 cm | environ 200 cm de large | 266 × 244 cm |
+| Avec des barres de 2 m, pour commencer | | 176 × 177 cm |
 | Position | Pend, et penche sur les côtés | Tenu en haut et en bas, ne penche pas |
 | Précision | Varie selon l'endroit | La même partout |
 | Au mur | 2 clous | 2 rails de 3 m, à demeure |
@@ -22,7 +22,7 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 
 ## Pourquoi pas tout le mur
 
-- **À gauche**, il faut loger le moteur, la plaque et le bout du rail : 20 cm perdus, car le feutre est à droite du montant. À droite, 5 cm.
+- **À gauche**, il faut loger le moteur, la plaque et le bout du rail : le côté du cadre aussi : 24 cm perdus, car le feutre est à droite du montant. À droite, 9 cm.
 - **En haut et en bas**, le chariot du feutre s'arrête contre les moteurs des rails.
 - Les bandes qui restent se finissent à la main, ou en retournant le chariot du feutre pour l'autre côté.
 

@@ -4,7 +4,7 @@ import { BOARD, PULLEY } from '#lib/hardware'
 import { beltStrip, beltVertices, boardPrint, driver, marker, material, outward, pulley, RUBBER, woodMaterials } from '#lib/three'
 import { nb } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SHELL, SOCKETS, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
+import { beltCuts, BOARD_X, CARRIAGE, CORD_EYE, cordLength, HEAD_SUNK, HOLDER, LEAD, leadLength, HOLE, holeCount, JOINER, joinerCount, jointsOf, lengths, MOTOR, OUTLET, PEN, PEN_PLATE, SHEAVE, SHELL, SOCKETS, SIDE, SPLINT, WEIGHT, wallHoles, weightTop, WHEEL, Z, type Layout } from './calc/layout.ts'
 
 /** Ce qu'on peut cliquer : un nom et une fiche. */
 export interface Part {
@@ -21,6 +21,7 @@ export interface Unit {
 export const partsOf = (l: Layout): Part[] => ([
   { id: 'rail-haut', group: 'Profilés', label: 'Rail du haut', info: `Profilé V 20 × 40, ${nb(l.rail.length)} mm, ${lengths(l).top.length > 1 ? `en ${lengths(l).top.length} morceaux bout à bout` : 'd’une seule pièce'}. Vissé dans le mur, il porte tout le poids.` },
   { id: 'rail-bas', group: 'Profilés', label: 'Rail du bas', info: `Même profilé, même longueur, axe à ${nb(l.wall.height - l.rail.bottom)} mm du sol. Il guide le bas du montant : sans lui, 1 mm de jeu en haut donnerait plusieurs centimètres en bas.` },
+  { id: 'cotes', group: 'Profilés', label: 'Côtés du cadre', info: `Deux barres debout de ${nb(l.mast.length)} mm, qui ferment le rectangle. Les deux sont percées ensemble : l’écart entre les rails est alors le même à gauche et à droite. Chaque rail y est vissé par ses bouts, taraudés en M5, et deux équerres bloquent chaque coin. Elles ne sont pas vissées au mur : une bosse ne peut pas les tordre.` },
   { id: 'montant', group: 'Profilés', label: 'Montant', info: `Le même profilé, debout, ${nb(l.mast.length)} mm. Il roule de gauche à droite, tenu par les deux rails.` },
   { id: 'raccords', group: 'Profilés', label: 'Raccords des barres', info: `${joinerCount(l)} raccords d’acier de ${JOINER.length} mm, deux par joint, glissés dans les rainures de face et bloqués par 4 petites vis. Jamais dans les rainures où passent les roues.` },
   { id: 'vis-mur', group: 'Profilés', label: 'Vis du mur', info: `${holeCount(l)} vis de 3 × ${HOLE.screw} mm à tête fraisée de ${HOLE.head} mm, avec leur cheville de ${HOLE.plugWidth} × ${HOLE.plug}. La tête entre dans la rainure sans toucher ses pentes : un seul trou rond de 3,2 mm à percer. Décoche « Montrer le mur » pour voir les chevilles.` },
@@ -252,9 +253,9 @@ export const createMachine = (l: Layout, take: TakeModule) => {
 
   /**
    * Vis M5 : `at`, sous la tête ; `out`, d'où sort la tête (repère three.js) ; `through`, ce qu'elle traverse, rondelle comprise.
-   * `nut` : écrou en T dans la rainure (`flat` : rainure couchée) ou écrou freiné derrière la pièce.
+   * `nut` : écrou en T dans la rainure (`flat` : rainure couchée), écrou freiné derrière la pièce, ou filet taillé dans le bout du rail.
    */
-  const bolt = (parent: THREE.Object3D, [x, y, z]: number[], out: [number, number, number], length: number, through: number, nut: 'T' | 'freiné', { washer = false, sunk = false, flat = false } = {}) => {
+  const bolt = (parent: THREE.Object3D, [x, y, z]: number[], out: [number, number, number], length: number, through: number, nut: 'T' | 'freiné' | 'taraudé', { washer = false, sunk = false, flat = false } = {}) => {
     const g = new THREE.Group()
     const add = (o: THREE.Mesh, at: number) => {
       o.position.z = at
@@ -266,7 +267,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     else add(rod(4.75, 2.75, MAT.black), under + 1.375)
     add(rod(2.5, length, MAT.steel), under - length / 2)
     if (nut === 'T') add(flat ? box(14, 8, 3, MAT.steel) : box(8, 14, 3, MAT.steel), under - through - 3.3)
-    else add(new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 5, 6).rotateX(Math.PI / 2), MAT.steel), under - through - 2.5)
+    else if (nut === 'freiné') add(new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 5, 6).rotateX(Math.PI / 2), MAT.steel), under - through - 2.5)
     g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...out))
     put(parent, 'fixations', '', g, x, y, z)
   }
@@ -280,6 +281,19 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       put(carriage, 'fixations', '', new THREE.Mesh(new THREE.ExtrudeGeometry(cheek, { depth: 2.2, bevelEnabled: false }).translate(0, 0, -1.1).rotateX(Math.PI / 2), MAT.black), 0, y + at, 0)
     }
     bolt(carriage, [side * 23, y, between(Z.mast)], [side, 0, 0], 8, 3, 'T')
+  }
+
+  /** La même équerre dans un coin du cadre : coin en (x, y) ; `sx`, `sy` : vers où partent ses deux branches, le long du rail et du côté. */
+  const corner = (x: number, y: number, sx: 1 | -1, sy: 1 | -1) => {
+    const z = between(Z.rail)
+    put(group, 'fixations', '', box(20, 3, 17, MAT.black), x + sx * 10, y + sy * 1.5, z)
+    put(group, 'fixations', '', box(3, 17, 17, MAT.black), x + sx * 1.5, y + sy * 11.5, z)
+    for (const at of [-7.4, 7.4]) {
+      const cheek = new THREE.Shape([[3, 3], [20, 3], [3, 20]].map(([u, v]) => new THREE.Vector2(sx * u, -sy * v)))
+      put(group, 'fixations', '', new THREE.Mesh(new THREE.ExtrudeGeometry(cheek, { depth: 2.2, bevelEnabled: false }).translate(0, 0, -1.1), MAT.black), x, y, z + at)
+    }
+    bolt(group, [x + sx * 11.5, y + sy * 3, z], [0, -sy, 0], 8, 3, 'T', { flat: true })
+    bolt(group, [x + sx * 3, y + sy * 11.5, z], [sx, 0, 0], 8, 3, 'T')
   }
 
   // ---- profilés ----
@@ -331,6 +345,22 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       x += length
     }
     for (const at of jointsOf(list)) for (const s of [-1, 1]) put(group, 'raccords', 'Raccord', joiner(false), l.rail.x + at, y + s * 10, Z.rail[1] - 2.85)
+  }
+  // côtés du cadre : contre les bouts des rails, hors de la course des chariots
+  for (const side of [-1, 1] as const) {
+    const inner = side < 0 ? l.rail.x : l.rail.x + l.rail.length
+    const middle = inner + (side * SIDE.width) / 2
+    let from = l.mast.y
+    for (const length of cut.left) {
+      put(group, 'cotes', side < 0 ? 'Côté gauche' : 'Côté droit', new THREE.Mesh(bar(length).applyMatrix4(upright), MAT.alu), middle, from, between(Z.rail))
+      from += length
+    }
+    for (const at of jointsOf(cut.left)) for (const s of [-1, 1]) put(group, 'raccords', 'Raccord', joiner(true), middle + s * 10, l.mast.y + at, Z.rail[1] - 2.85)
+    for (const y of [l.rail.top, l.rail.bottom])
+      unit('fixations', 'Coin du cadre', () => {
+        for (const d of [-10, 10]) bolt(group, [inner + side * SIDE.width, y + d, between(Z.rail)], [side, 0, 0], 60, 41.2, 'taraudé', { washer: true })
+        for (const s of [-1, 1] as const) corner(inner, y + s * 20, -side as 1 | -1, s)
+      })
   }
   let down = l.mast.y
   for (const length of cut.mast) {

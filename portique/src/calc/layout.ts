@@ -64,15 +64,17 @@ export const SHELL = { left: -49, right: 49, top: -39, bottom: 41.5, back: 60.5,
 /** Axe du rail du haut sous le plafond, et axe du rail du bas au-dessus du sol. */
 const TOP = 70
 const FLOOR = 150
+/** Côtés du cadre : une barre debout contre les bouts des deux rails, large de 40 mm, et sa place avant le bord du mur. */
+export const SIDE = { width: 40, gap: 10 } as const
 /** Rail plus court que le mur, de chaque côté. */
-const RAIL_GAP = 10
+const RAIL_GAP = SIDE.gap + SIDE.width
 /** Bout de rail pris par l'attache de la courroie et le contact de fin de course. */
 const RAIL_END = 40
 /** Jeu entre deux pièces qui se croisent. */
 const CLEAR = 5
 
-/** Première machine : trois barres de 2 m, sans coupe ni raccord, et la place qu'elles prennent sur le mur. Les textes et `config.yaml` la suivent. */
-export const START = { width: 2020, height: 2130, bar: 2000 } as const
+/** Première machine : cinq barres de 2 m, sans coupe ni raccord, et la place qu'elles prennent sur le mur. Les textes et `config.yaml` la suivent. */
+export const START = { width: 2100, height: 2130, bar: 2000 } as const
 export const MIN_WALL = { width: 1000, height: 1200 } as const
 
 export interface Layout {
@@ -93,7 +95,7 @@ export const layout = (width: number, height: number, bar: number = BAR): Layout
   const rail = { x: RAIL_GAP, length: width - 2 * RAIL_GAP, top: TOP, bottom: height - FLOOR }
   const half = CARRIAGE.width / 2
   const first = rail.x + RAIL_END + half
-  const last = Math.min(rail.x + rail.length - RAIL_END - half, width - HOLDER.x - HOLDER.reach - 2.5)
+  const last = Math.min(rail.x + rail.length - RAIL_END - half, rail.x + rail.length - HOLDER.x - HOLDER.reach - CLEAR)
   const reach = 21 + CLEAR + PEN_PLATE.height / 2
   const y = rail.top + reach
   const travel = { x: first, y, width: last - first, height: rail.bottom - reach - y }
@@ -144,16 +146,20 @@ const pieces = (length: number, bar: number, start = bar): number[] => {
   return [...out, left]
 }
 
-/** Morceaux des trois longueurs, de gauche à droite ou de haut en bas. Le rail du bas commence par une demi-barre : le montant ne passe jamais sur deux joints à la fois. */
+/** Morceaux de chaque longueur, de gauche à droite ou de haut en bas. Le rail du bas commence par une demi-barre : le montant ne passe jamais sur deux joints à la fois. */
 export const lengths = (l: Layout) => {
   // joints du montant loin des chariots des rails : il faut la place de la plaque d'acier
   const clear = (parts: number[]) => jointsOf(parts).every((at) => [l.rail.top, l.rail.bottom].every((r) => Math.abs(l.mast.y + at - r) > 100 + CARRIAGE.height / 2 + CLEAR))
   let start = l.bar
   while (start > SHORTEST && !clear(pieces(l.mast.length, l.bar, start))) start -= 10
+  const mast = pieces(l.mast.length, l.bar, start)
   return {
     top: pieces(l.rail.length, l.bar),
     bottom: pieces(l.rail.length, l.bar, l.bar / 2),
-    mast: pieces(l.mast.length, l.bar, start),
+    mast,
+    // les deux côtés du cadre : comme le montant, percés ensemble
+    left: mast,
+    right: mast,
   }
 }
 /** Places des joints, depuis le début de la première barre. */

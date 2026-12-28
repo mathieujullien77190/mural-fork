@@ -5,7 +5,7 @@ Deux projets séparés, pour dessiner au feutre sur un mur.
 | Dossier | Projet | État |
 |---|---|---|
 | [`courroies/`](courroies/) | **V1**, robot en bois pendu à deux courroies. C'est [Mural](https://github.com/nikivanov/mural) de Nik Ivanov, avec les pièces imprimées en 3D refaites en contreplaqué de 3 mm découpé au laser | Pièces commandées |
-| [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 176 × 177 cm dessinés avec trois barres de 2 m, jusqu'à 274 × 244 cm sur un mur de 300 × 280 cm | À l'étude |
+| [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 176 × 177 cm dessinés avec des barres de 2 m, jusqu'à 266 × 244 cm sur un mur de 300 × 280 cm | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh

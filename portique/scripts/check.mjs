@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { BOARD, PULLEY } from '#lib/hardware'
 import { forces } from '../src/calc/forces.ts'
 import { toMachine, writeGcode } from '../src/calc/gcode.ts'
-import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, changeY, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLDER, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, START, MOTOR, orderOf, OUTLET, PEN, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
+import { BAR, BARS, beltCuts, BOARD_X, CARRIAGE, changeY, cordLength, cutPlan, fitDrawing, HEAD_SUNK, HOLDER, HOLE, JOINER, joinerCount, jointsOf, layout, LEAD, leadLength, lengths, MIN_WALL, SIDE, START, MOTOR, orderOf, OUTLET, PEN, PEN_PLATE, SHEAVE, wallHoles, WEIGHT, weightTop, WHEEL, Z } from '../src/calc/layout.ts'
 import { pathAt } from '#lib/path'
 import { buildPath, durations, MACHINE } from '../src/calc/motion.ts'
 import { choosePens, COLORS, nearest } from '../src/calc/colors.ts'
@@ -33,7 +33,7 @@ for (const [w, h] of [[START.width, START.height], [3000, 2800], [MIN_WALL.width
   const onRail = first - half >= l.rail.x + 40 && last + half <= l.rail.x + l.rail.length - 40
   const motors = t.y - PEN_PLATE.height / 2 > l.rail.top + MOTOR.size / 2 && t.y + t.height + PEN_PLATE.height / 2 < l.rail.bottom - MOTOR.size / 2
   const heavy = weightTop(l, t.y + t.height) > 70 && weightTop(l, t.y) + WEIGHT.length < h
-  const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + HOLDER.x + HOLDER.reach < w && first - 106 > 0 && last + BOARD_X + BOARD.width / 2 < w
+  const inside = a.width > 0 && a.height > 0 && a.x > 0 && last + HOLDER.x + HOLDER.reach < l.rail.x + l.rail.length && first - 106 > 0 && last + BOARD_X + BOARD.width / 2 < w
   // sur toute la course, le poids reste sous la pièce ronde et entre les deux bras de son fil
   const [up, low] = [weightTop(l, t.y + t.height), weightTop(l, t.y) + WEIGHT.length]
   check('  contrepoids : guidé de haut en bas, jamais dans la pièce ronde', up - 13 > SHEAVE.y + SHEAVE.flange && up > l.rail.top + LEAD.top + 5 && low < l.rail.bottom + LEAD.bottom - 5, `cordelette de ${cordLength(l)} mm, fil de ${leadLength(l)} mm`)
@@ -45,7 +45,7 @@ for (const [w, h] of [[START.width, START.height], [3000, 2800], [MIN_WALL.width
     const plan = cutPlan(b)
     const cut = lengths(b)
     const sum = (list) => list.reduce((n, v) => n + v, 0)
-    const right = near(sum(cut.top), l.rail.length) && near(sum(cut.bottom), l.rail.length) && near(sum(cut.mast), l.mast.length) && near(sum(plan.flat()), 2 * l.rail.length + l.mast.length)
+    const right = near(sum(cut.top), l.rail.length) && near(sum(cut.bottom), l.rail.length) && near(sum(cut.mast), l.mast.length) && near(sum(plan.flat()), 2 * l.rail.length + 3 * l.mast.length)
     // les roues d'un chariot sont à 110 mm l'une de l'autre
     const apart = jointsOf(cut.top).every((t) => jointsOf(cut.bottom).every((u) => Math.abs(t - u) > 122))
     const holes = [...cut.top, ...cut.bottom].every((v) => wallHoles(v).every(({ at }, i, all) => at - 6 > JOINER.length / 2 && v - at - 6 > JOINER.length / 2 && (!i || (at - all[i - 1].at <= HOLE.every + 1 && at > all[i - 1].at + 12))))
@@ -196,6 +196,14 @@ check('achats : tableau des vis', shop.includes('<!-- vis -->') && /5 × 25/.tes
 check('galets : la tête de leur vis passe sous le rail', IDLER.y - 2.75 > 10)
 check('couleurs : un dessin sans couleurs prend un seul feutre', choosePens({ ratio: 1, notes: [], strokes: [[[0, 0], [1, 1]], [[0, 1], [1, 0]]] }).join() === '0,0')
 check('couleurs : chaque trait va au feutre le plus proche', nearest('#0000ff', COLORS) === 1 && nearest('#ff0000', COLORS) === 2 && nearest('#000000', COLORS) === 0 && nearest('#00aa44', COLORS) === 3)
+{
+  // rails vissés par leurs bouts entre les deux côtés, dans la place annoncée, hors de la course des chariots
+  const [left, right] = [l.rail.x - SIDE.width, l.rail.x + l.rail.length + SIDE.width]
+  const covers = l.mast.y <= l.rail.top - 40 && l.mast.y + l.mast.length > l.rail.bottom + 40
+  check('cadre : les côtés ferment les rails, équerres hors de la course', left >= 0 && right <= l.wall.width && covers && l.travel.x - CARRIAGE.width / 2 >= l.rail.x + 20 && l.area.x + l.area.width + HOLDER.reach < l.rail.x + l.rail.length - 20)
+  const spots = [l.rail.top - 10, l.rail.top + 10, l.rail.bottom - 10, l.rail.bottom + 10].map((y) => y - l.mast.y)
+  check('cadre : la notice donne les bons trous', read('../docs/montage.md').includes(`**${spots.slice(0, 3).join(', ')} et ${spots[3]} mm**`), spots.join(', '))
+}
 check('achats : barres et courroies', shop.includes(`| ${orderOf(l).map(([v, n]) => `${n} × ${v} mm`).join(' et ')} |`) && joinerCount(l) === 0 && shop.includes(`${metres(belts.rail)} m × 2 et ${metres(belts.mast)} m`) && belts.rail + belts.mast <= 10000)
 const size = `${Math.round(l.area.width / 10)} × ${Math.round(l.area.height / 10)} cm`
 check('taille annoncée : la même partout', [read('../docs/calculs.md'), read('../../index.html')].every((t) => t.includes(size)), size)

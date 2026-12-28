@@ -8,7 +8,7 @@ const STEP = 25
 const FLAT = { half: 25, ramp: 90 } as const
 
 export interface Relief {
-  /** Partie bosselée du mur, entre les bandes des rails. */
+  /** Partie bosselée du mur, à l'intérieur du cadre. */
   x: number
   y: number
   width: number
@@ -36,8 +36,8 @@ const smooth = (v: number) => {
 /** Mur bosselé au hasard : bosses et creux arrondis de 10 à 50 cm de large, le plus fort atteint juste `BUMP`. */
 export const createRelief = (l: Layout, seed: number): Relief => {
   const next = random(seed)
-  const [x, y] = [5, l.rail.top + FLAT.half]
-  const [width, height] = [l.wall.width - 10, l.rail.bottom - FLAT.half - y]
+  const [x, y] = [l.rail.x, l.rail.top + FLAT.half]
+  const [width, height] = [l.rail.length, l.rail.bottom - FLAT.half - y]
   const [columns, rows] = [Math.ceil(width / STEP), Math.ceil(height / STEP)]
   const bumps = Array.from({ length: Math.ceil((width * height) / 60000) }, () => ({ x: x + next() * width, y: y + next() * height, r: 40 + 90 * next() ** 2, h: next() * 2 - 1 }))
   const values = new Float32Array((columns + 1) * (rows + 1))

@@ -42,17 +42,17 @@ export const forces = (l: Layout) => {
   // au démarrage : le montant se courbe sous son propre élan et celui du feutre
   const line = (MASS.barPerMetre * a) / 1000
   const sway = (5 * line * span ** 4) / (384 * YOUNG * WIDE) + (2 * MASS.pen * a * span ** 3) / (48 * YOUNG * WIDE)
-  // au pire, une seule vis porte tout ce qui roule, et son bout de rail ; elle plie dans le vide de la rainure arrière
-  const screw = moving + (MASS.barPerMetre * HOLE.every) / 1000
+  // au pire, une seule vis porte tout ce qui roule, son bout de rail et un côté du cadre ; elle plie dans le vide de la rainure arrière
+  const screw = moving + bar + (MASS.barPerMetre * HOLE.every) / 1000
   return {
     /** Charge de la vis la plus chargée (kg), et sa contrainte (N/mm²). */
     screw,
     stress: ((screw * 9.81 * HOLE.floor) / 2 / ((Math.PI * CORE ** 3) / 32)),
     /** Rail courbé entre deux vis, au passage du montant (mm). */
-    dip: (screw * 9.81 * HOLE.every ** 3) / (48 * YOUNG * WIDE),
+    dip: ((screw - bar) * 9.81 * HOLE.every ** 3) / (48 * YOUNG * WIDE),
     moving,
-    /** Ce que les vis du rail du haut portent, rail compris. */
-    hung: moving + (MASS.barPerMetre * l.rail.length) / 1000,
+    /** Ce que les vis du rail du haut portent, rail et côtés du cadre compris. */
+    hung: moving + 2 * bar + (MASS.barPerMetre * l.rail.length) / 1000,
     pull,
     /** Force perdue par la cordelette qui glisse. */
     cord,

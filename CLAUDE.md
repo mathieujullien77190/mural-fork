@@ -62,6 +62,7 @@ Les chemins de cette partie partent de `courroies/`.
 - Repère du mur (mm) : x droite, y vers le bas depuis le plafond, z vers soi (0 = le mur).
 - Ce qui n'a pas été essayé en vrai doit rester annoncé comme tel dans les textes.
 - L'avertissement du servo (prise TTL, 12/24 V) vaut aussi ici. Signal du servo sur TTL `S` (`gpio.32`), comme la V1, 5 V et masse sur la prise Probe.
+- Cadre fermé : deux côtés (`cotes`, `SIDE` dans `layout.ts`) vissés aux bouts taraudés des rails, percés ensemble, jamais vissés au mur. Ils restent hors de la course des chariots.
 - Bois : pas d'empilement profond (plus de 4 couches). Ce qui s'éloigne du mur se fait en plaques debout, perpendiculaires, crantées dans les plaques à plat (`upright3` dans `machine.ts`).
 - Un seul feutre (`HOLDER` dans `layout.ts`), changé à la main : le G-code s'arrête (`M0`) à chaque couleur. `travel` : course du milieu du chariot ; `area` : zone que le feutre atteint. La version à quatre feutres en croix est dans l'historique (`fcd71d8`).
 

@@ -19,6 +19,9 @@ export const summary = (l: Layout): string => {
 | Axe des rails | à ${nb(l.rail.top)} mm du plafond, et à ${nb(l.wall.height - l.rail.bottom)} mm du sol |
 | Montant | ${nb(l.mast.length)} mm, de haut en bas : ${sum(cut.mast)} |
 ${l.bar === BAR ? `| Profilé à commander, coupé sur mesure | **${orderOf(l).map(([v, n]) => `${n} × ${nb(v)} mm`).join(', ')}** |` : `| Barres de ${nb(l.bar / 1000, 1)} m | **${plan.length}** |`}
+| Côtés du cadre | 2 × ${nb(l.mast.length)} mm, comme le montant |
+| Trous des côtés, percés ensemble | à ${[l.rail.top - 10, l.rail.top + 10, l.rail.bottom - 10, l.rail.bottom + 10].map((y) => nb(y - l.mast.y)).join(', ')} mm du haut de la barre |
+| Diagonales du cadre, de coin à coin des rails | ${nb(Math.hypot(l.rail.length, l.rail.bottom - l.rail.top + 40))} mm, **égales à 1 mm près** |
 | Raccords droits | ${joinerCount(l) ? `${joinerCount(l)}, deux par joint` : 'aucun'} |
 | Courroies | 2 × ${nb(belts.rail)} mm, et 1 × ${nb(belts.mast)} mm |
 | Cordelette du contrepoids | ${nb(cordLength(l))} mm, nœuds compris |
