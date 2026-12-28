@@ -444,19 +444,6 @@ export const createMachine = (take: TakeModule) => {
     stored.visible = !on
     refresh()
   }
-  const glow = new THREE.MeshStandardMaterial({ color: 0x2fd05a, emissive: 0x1fae45, emissiveIntensity: 0.7, roughness: 0.5 })
-  const lit = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
-  /** Le courant passe : plaque, pince et fils en vert. */
-  const light = (on: boolean) => {
-    for (const [mesh, own] of lit) mesh.material = own
-    lit.clear()
-    if (!on) return
-    used.traverse((o) => {
-      if (!(o instanceof THREE.Mesh)) return
-      lit.set(o, o.material)
-      o.material = Array.isArray(o.material) ? o.material.map(() => glow) : glow
-    })
-  }
   const zero = (on: boolean) => {
     zeroing = on
     if (on && !used.children.length) place(used, usedZero(M))
@@ -512,6 +499,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, screen, bounds, move, zero, light, used, spin, setBit, locate, meshesOf, hide }
+  return { group, screen, bounds, move, zero, used, spin, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

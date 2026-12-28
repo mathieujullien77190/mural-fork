@@ -85,7 +85,7 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/router.ts`, `src/mains.ts` | Affleureuse d'après ses photos ; pièces du 230 V et pieds, en 3D |
 | `src/calc/bolts.ts`, `sheets.ts` | Vis, une par une ; plans SVG à l'échelle 1 |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
-| `src/calc/moves.ts`, `sim.ts` | Page « Simulation » : un bouton par mouvement, sans barre d'avancement, à sa demande ; positions interdites ; leçon du zéro |
+| `src/calc/moves.ts`, `sim.ts` | Page « Simulation » : un bouton par mouvement, sans barre d'avancement, à sa demande ; positions interdites. Pas de démonstration du zéro : retirée à sa demande |
 | `src/zero.ts` | Plaque et pince de zéro, rangées ou en place ; leurs deux fils, de la carte jusqu'au bout |
 | `src/dimensions.ts` | Bouton « Dimensions » : cotes d'encombrement, mesurées sur le modèle ; dessin par `createDimensions` de `#lib/three` |
 | `src/app/`, `app/` | Application du téléphone, à sa demande. `state.ts` (messages de FluidNC, mesures), `link.ts` (Wi-Fi), `model.ts`, `screen.ts` (l'écran, aussi dessiné sur le téléphone de la vue 3D par `scene.ts`), `main.ts` (page) ; `app/android/` et `app/build.mjs` : l'APK ; `app/fake-board.mjs` : fausse carte pour l'essai |

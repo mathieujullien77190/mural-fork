@@ -1,19 +1,15 @@
 import { query } from '#lib/ui'
-import { CHANGE, clampPose, LESSON, lessonAt, type Pose, refusal, REST, route, step } from './calc/moves.ts'
+import { CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
 interface SimScene {
   pose: (height: number, fence: number) => void
   spin: (angle: number) => void
   onFrame: (tick: (seconds: number) => void) => void
-  /** Plaque et pince en place, vue rapprochée. */
-  showZero: (on: boolean) => void
-  /** Le courant passe : fils, pince et plaque en vert. */
-  light: (on: boolean) => void
   /** Ce que l'application du téléphone reçoit de la carte. */
-  tell: (state: { mode?: string; probe?: boolean }) => void
+  tell: (state: { mode: string }) => void
 }
 
-/** Page « Simulation » : un bouton par mouvement, et la démonstration du zéro. */
+/** Page « Simulation » : un bouton par mouvement. */
 export const createSim = (host: HTMLElement, scene: SimScene) => {
   host.innerHTML = `
     <section class="move"><strong>Fraise</strong> <output data-out="height"></output>
@@ -22,18 +18,13 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       <div class="row"><button type="button" data-by="fence:10">Reculer</button><button type="button" data-by="fence:-10">Avancer</button></div></section>
     <section class="move"><strong>Aller à</strong>
       <div class="row"><button type="button" data-go="change">Changer de fraise</button><button type="button" data-go="rest">Repos</button></div></section>
-    <section class="move"><strong>Zéro de la fraise</strong>
-      <div class="row"><button type="button" data-lesson aria-pressed="false">Montrer comment marche la plaque</button></div></section>
     <p id="step" role="status"></p>`
   const note = query('#step', host)
-  const [spinner, teach] = [query('[data-spin]', host), query('[data-lesson]', host)]
+  const spinner = query('[data-spin]', host)
   let active = false
   let now: Pose = { ...REST }
   let path: Pose[] = []
   let spinning = false
-  /** Temps écoulé de la démonstration ; null : elle ne joue pas. */
-  let lesson: number | null = null
-  let shown = -1
 
   const say = (title: string, text = '') => {
     const b = document.createElement('strong')
@@ -49,19 +40,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     spinning = on
     spinner.setAttribute('aria-pressed', String(on))
   }
-  const endLesson = () => {
-    if (lesson === null) return
-    lesson = null
-    shown = -1
-    teach.setAttribute('aria-pressed', 'false')
-    scene.light(false)
-    scene.tell({ mode: 'Idle', probe: false })
-    scene.showZero(false)
-    now = { height: 0, fence: 70 }
-    draw()
-  }
   const goTo = (to: Pose) => {
-    endLesson()
     const goal = clampPose(to)
     const why = refusal(goal)
     if (why) return say(why)
@@ -82,43 +61,14 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   query('[data-go="change"]', host).addEventListener('click', () => goTo(CHANGE))
   query('[data-go="rest"]', host).addEventListener('click', () => goTo(REST))
   spinner.addEventListener('click', () => {
-    endLesson()
     if (!spinning && now.height > 40) return say('Refusé : la pince est sortie, on ne démarre pas.')
     path = []
     scene.tell({ mode: 'Idle' })
     say('')
     spin(!spinning)
   })
-  teach.addEventListener('click', () => {
-    if (lesson !== null) {
-      endLesson()
-      return say('')
-    }
-    path = []
-    spin(false)
-    lesson = 0
-    teach.setAttribute('aria-pressed', 'true')
-  })
-  const play = (seconds: number) => {
-    if (lesson === null) return
-    lesson += seconds
-    const at = lessonAt(lesson)
-    if (!at) return endLesson()
-    const l = LESSON[at.index]
-    now = { height: at.height, fence: 70 }
-    if (at.index !== shown) {
-      // la vue reste sur la plaque du début à la fin ; seule la mise en place change
-      if (l.placed !== (LESSON[shown]?.placed ?? null)) scene.showZero(l.placed)
-      scene.light(l.live)
-      scene.tell({ mode: l.from === l.to ? 'Idle' : 'Run', probe: l.live })
-      shown = at.index
-      say(`${at.index + 1}/${LESSON.length}. ${l.title}`, l.text)
-    }
-    draw()
-  }
   scene.onFrame((seconds) => {
     if (!active) return
-    if (lesson !== null) return play(seconds)
     if (spinning) scene.spin(seconds * 12)
     if (!path.length) return
     now = step(now, path[0], seconds)
@@ -133,10 +83,9 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     },
     close: () => {
       if (!active) return
-      endLesson()
       active = false
       path = []
-      scene.tell({ mode: 'Idle', probe: false })
+      scene.tell({ mode: 'Idle' })
       spin(false)
       now = { ...REST }
       say('')

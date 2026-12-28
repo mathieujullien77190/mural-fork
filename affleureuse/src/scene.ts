@@ -196,12 +196,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
       if (on) look(new THREE.Vector3(0, -130, -60), 1150, new THREE.Vector3(0.7, 0.55, 1))
       redraw()
     },
-    /** État montré par l'application : la carte bouge, ou la fraise touche la plaque. */
+    /** État montré par l'application : la carte bouge ou non. */
     tell,
-    light: (on: boolean) => {
-      machine.light(on)
-      redraw()
-    },
     /** Plaque sur l'anneau et pince sur la fraise ; plateau et bandeau cachés, pour voir les deux. */
     showZero: (on: boolean) => {
       machine.zero(on)

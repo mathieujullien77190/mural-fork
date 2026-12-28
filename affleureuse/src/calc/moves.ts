@@ -30,30 +30,3 @@ export const step = (from: Pose, to: Pose, seconds: number): Pose => {
 }
 /** Tout en haut, butée reculée : pour changer de fraise. */
 export const CHANGE: Pose = { height: LIFT.max, fence: FENCE.clear }
-
-/** Démonstration du zéro. `placed` : plaque et pince en place ; `live` : le courant passe. */
-export interface Lesson {
-  title: string
-  text: string
-  seconds: number
-  from: number
-  to: number
-  placed: boolean
-  live: boolean
-}
-const LOW = LIFT.home
-export const LESSON: Lesson[] = [
-  { title: 'Tout est rangé', text: 'La plaque et la pince dorment dans le bandeau. Affleureuse débranchée, la fraise est descendue sous la table.', seconds: 4, from: LOW, to: LOW, placed: false, live: false },
-  { title: 'Tu poses la plaque et la pince', text: 'La plaque sur l’anneau, au-dessus de la fraise. La pince bleue sur la queue de la fraise. Le courant ne passe pas : la fraise ne touche pas la plaque.', seconds: 6, from: LOW, to: LOW, placed: true, live: false },
-  { title: 'La fraise monte doucement', text: 'Toujours pas de contact : la carte continue de monter.', seconds: 5, from: LOW, to: 0, placed: true, live: false },
-  { title: 'Contact !', text: 'La pointe touche la plaque. Le courant passe : carte, fil bleu, pince, fraise, plaque, fil noir, carte. La carte arrête le moteur et retient : ici, c’est zéro.', seconds: 7, from: 0, to: 0, placed: true, live: true },
-  { title: 'Tu retires tout', text: 'Range la plaque et la pince, puis seulement rebranche l’affleureuse. La carte sait maintenant à quelle hauteur est la pointe.', seconds: 4, from: 0, to: 0, placed: false, live: false },
-]
-export const lessonAt = (time: number): { index: number; height: number } | null => {
-  let start = 0
-  for (const [index, l] of LESSON.entries()) {
-    if (time < start + l.seconds) return { index, height: l.from + ((l.to - l.from) * (time - start)) / l.seconds }
-    start += l.seconds
-  }
-  return null
-}

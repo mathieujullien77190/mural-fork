@@ -15,7 +15,7 @@ const { createMachine } = await import('../src/machine.ts')
 const { DOWEL, DOWELS, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
 const { BENCH, BLOCK, CASE, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
-const { CHANGE, clampPose, LESSON, lessonAt, refusal, REST, route, step } = await import('../src/calc/moves.ts')
+const { CHANGE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
 const { layOut, SHEET } = await import('../src/calc/sheets.ts')
@@ -403,7 +403,6 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
   }
   check('simulation : aucun bouton ne fait toucher la butée', !bad.size && !refusal(REST) && !refusal(CHANGE), [...bad].slice(0, 4).join(' ; '))
   check('simulation : la fraise ne touche jamais le protecteur', all.every((p) => refusal(p) || p.height < under - 2 || p.fence > 30 + 15), `dessous à ${under}`)
-  check('simulation : la leçon du zéro se suit, et le courant ne passe qu’au contact', LESSON.every((l, i) => (!i || LESSON[i - 1].to === l.from) && l.live === (l.placed && l.from === 0 && l.to === 0) && l.from <= 0 && l.from >= LIFT.home) && lessonAt(0).index === 0 && lessonAt(1e3) === null)
 }
 check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 
