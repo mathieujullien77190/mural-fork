@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { fuse, print, text } from '#lib/three'
+import { fuse, hexagon, print, text } from '#lib/three'
 import { ROUTER } from './calc/layout.ts'
 
 // Affleureuse Metabo FM 500-6, d'après les photos de l'utilisateur.
@@ -39,7 +39,7 @@ const loft = (rings: Ring[]): THREE.BufferGeometry => {
   return g
 }
 
-/** La tête en bas ; y = 0 : le bout de l'écrou de sa pince. Interrupteur vers z, câble de l'autre côté. */
+/** La tête en bas ; y = 0 : le bout de sa pince. Interrupteur vers z, câble de l'autre côté. */
 export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 'red' | 'white', THREE.Material>): THREE.Group => {
   const green = new THREE.MeshStandardMaterial({ color: 0x12604a, roughness: 0.5, side: THREE.DoubleSide })
   const body = new THREE.Group()
@@ -55,23 +55,33 @@ export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 
   const [r, b] = [ROUTER.grip / 2, ROUTER.body / 2]
   const [shoulder, joint, end] = [rim - ROUTER.gripLength, rim - ROUTER.green, rim - ROUTER.length]
 
-  // axe, écrou de la pince
-  cylinder(ROUTER.spindle / 2 + 1, ROUTER.collet - ROUTER.keys + 2, (rim - 2 - ROUTER.keys) / 2, M.steel)
-  cylinder(ROUTER.spindle / 2 / Math.cos(Math.PI / 6), 8, 4 - ROUTER.keys, M.black, 6)
+  // de haut en bas : bout gris fendu de la pince, écrou, axe fileté, bague à deux plats, rondelle
+  const [nutTop, nutLow, low] = [-2, -13.5, -ROUTER.keys]
   const flats = ROUTER.colletNut / 2 / Math.cos(Math.PI / 6)
-  cylinder(flats, 11, -7.5, M.black, 6)
-  lathe([[4.2, 0], [7, 0], [flats * 0.92, -2], [flats * 0.92, -2.2]], M.black)
-  lathe([[3.05, -6], [3.05, -0.2], [4.6, -0.2]], M.steel)
-  // bout du corps : anneau ouvert, six rayons, moyeu et sa rondelle
+  lathe([[3.05, nutTop - 6], [3.05, -0.5], [3.6, 0], [5.6, 0], [6.2, -0.6], [6.2, nutTop]], M.steel)
+  for (const a of [0, Math.PI / 2]) {
+    const slit = add(new THREE.BoxGeometry(12.6, 1.9, 0.5), M.mark, 0, nutTop / 2 - 0.02, 0)
+    slit.rotation.y = a
+  }
+  add(hexagon(ROUTER.colletNut, nutTop - nutLow), M.black, 0, nutLow, 0)
+  const turns = 6
+  const pitch = (nutLow - low) / turns
+  lathe([[6.4, low], ...Array.from({ length: turns }, (_, i) => [[7.4, low + (i + 0.5) * pitch], [6.6, low + (i + 1) * pitch]]).flat()], M.black)
+  const top = rim + ROUTER.hub.rise
+  add(new THREE.CylinderGeometry(10, 10, low - top - 1, 40), M.brushed, 0, (low + top + 1) / 2, 0)
+  for (const k of [-1, 1]) add(new THREE.BoxGeometry(11, low - top - 1, 1), M.brushed, 0, (low + top + 1) / 2, k * 9.2)
+  cylinder(13.5, 1, top + 0.5, M.brushed)
+  // bout du corps : anneau ouvert, moyeu plus haut que lui, six rayons en pente
+  const { radius } = ROUTER.hub
   lathe([[r - 7, rim - 12], [r - 6, rim], [r - 1, rim], [r, rim - 1], [r, shoulder]], green)
   cylinder(r - 6, 1, rim - 12, M.black)
-  lathe([[8, rim - 1], [13, rim - 1], [14, rim - 3], [15, rim - 12]], green)
-  cylinder(12, 1.4, rim - 0.6, M.brushed)
+  lathe([[8, top - 0.2], [radius - 1, top - 0.2], [radius, top - 1.2], [radius + 1, rim - 12]], green)
+  const [from, to] = [radius - 1, r - 5]
   for (let i = 0; i < 6; i++) {
-    const spoke = add(new THREE.BoxGeometry(16, 9, 3.4), green, 0, rim - 7, 0)
     const a = (i * Math.PI) / 3
-    spoke.position.set(21 * Math.cos(a), rim - 7, 21 * Math.sin(a))
-    spoke.rotation.y = -a
+    const drop = top - 4 - (rim - 3)
+    const spoke = add(new THREE.BoxGeometry(Math.hypot(to - from, drop), 7, 3.4).rotateZ(-Math.atan2(drop, to - from)), green, ((from + to) / 2) * Math.cos(a), rim - 5 + drop / 2, -((from + to) / 2) * Math.sin(a))
+    spoke.rotation.y = a
   }
   // crémaillère de la semelle : ses creux, et la règle à côté
   const side = (angle: number, w: number, h: number, y: number, m: THREE.Material, out = 0) => {
@@ -89,9 +99,9 @@ export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 
     for (const z of [-1, 1]) {
       const rib = add(new THREE.CylinderGeometry(4.6, 4.6, joint - shoulder + 14, 20).scale(1, -1, 1), green, x * (out - 2.2), (shoulder + joint) / 2 - 7, z * (out - 2.2))
       rib.geometry.scale(1, -1, 1)
-      const top = shoulder - 14
-      const screw = add(new THREE.CylinderGeometry(3.1, 3.1, 0.6, 20), M.brushed, x * (out - 2.2), top + 0.3, z * (out - 2.2))
-      add(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 6), M.mark, screw.position.x, top + 0.7, screw.position.z)
+      const head = shoulder - 14
+      const screw = add(new THREE.CylinderGeometry(3.1, 3.1, 0.6, 20), M.brushed, x * (out - 2.2), head + 0.3, z * (out - 2.2))
+      add(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 6), M.mark, screw.position.x, head + 0.7, screw.position.z)
     }
   // bouchons des charbons
   for (const x of [-1, 1]) {

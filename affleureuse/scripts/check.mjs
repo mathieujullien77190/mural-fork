@@ -30,7 +30,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replaceAll
 const near = (a, b, d = 1e-6) => Math.abs(a - b) < d
 
 // ---- planches entre elles : du bois au même endroit, dans toute la course ----
-const POSES = [LIFT.home, 0, 25, LIFT.work, LIFT.max].flatMap((h) => (h > LIFT.work ? [FENCE.clear, FENCE.home] : h > RULE.low ? [RULE.fence, FENCE.home] : [FENCE.min, 40, FENCE.home]).map((d) => [h, d]))
+const POSES = [LIFT.home, 0, 25, LIFT.work, LIFT.ring, LIFT.max].flatMap((h) => (h > LIFT.work ? [FENCE.clear, FENCE.home] : h > RULE.low ? [RULE.fence, FENCE.home] : [FENCE.min, 40, FENCE.home]).map((d) => [h, d]))
 const shift = (g, [h, d]) => (g === 'chariot' ? [0, h, 0] : g === 'butee' ? [0, 0, -d] : [0, 0, 0])
 const boxOf = (p) => {
   const us = p.outline.map((q) => q[0])
@@ -131,7 +131,7 @@ for (const pose of POSES) {
     }
     for (const p of near) {
       if (CONTACT.has([id, p.part].sort().join('|'))) continue
-      if (p.part === 'anneau' && pose[0] > LIFT.work) continue // retiré pour changer de fraise
+      if (p.part === 'anneau' && pose[0] > LIFT.ring) continue // retiré pour changer de fraise
       const s = shift(p.group, pose)
       const e = 0.15
       const hit = pts.find((q) => [[e, 0, 0], [-e, 0, 0], [0, e, 0], [0, -e, 0], [0, 0, e], [0, 0, -e]].every(([a, b, c]) => inPlate(p, q.x - s[0] + a, q.y - s[1] + b, q.z - s[2] + c)))
@@ -308,9 +308,9 @@ const [low, high] = span(LIFT.blocks, LIFT.home, LIFT.max)
 check('hauteur : les patins restent sur leurs rails', low > LIFT.rail.top - LIFT.rail.length && high < LIFT.rail.top, `${low} à ${high}`)
 const [rear, fore] = span(FENCE.blocks, -FENCE.home, -FENCE.min)
 check('butée : les patins restent sur leurs rails', rear > FENCE.rail.back && fore < FENCE.rail.back + FENCE.rail.length, `${rear} à ${fore}`)
-check('changement de fraise : écrou et plats de l’axe au-dessus du plateau, corps dessous', LIFT.max - STICK - ROUTER.keys >= 4 && LIFT.max - STICK - ROUTER.collet <= 0.01)
+check('changement de fraise : écrou et filetage au-dessus du plateau, corps dessous', LIFT.max - STICK - ROUTER.keys >= 4 && LIFT.max - STICK - ROUTER.collet <= 0.01)
 check('hauteur : la fraise la plus longue rentre sous la table, la plus courte sort de 20 mm, pince au ras', LIFT.min - STICK + STICKS.most <= -5 && LIFT.work - STICK + STICKS.least >= 20)
-check('hauteur : jusqu’à `ring`, l’affleureuse ne touche pas l’anneau', LIFT.ring - STICK - ROUTER.collet <= -TABLE.top - 1 && LIFT.ring > LIFT.work && read('../docs/logiciel.md').includes(`\`Z${LIFT.ring}\``) && read('../docs/logiciel.md').includes(`G53 G0 Z${LIFT.max}`))
+check('hauteur : jusqu’à `ring`, l’affleureuse ne touche pas l’anneau', LIFT.ring - STICK - ROUTER.collet + ROUTER.hub.rise <= -TABLE.top - 3 && LIFT.max - STICK - ROUTER.collet <= 0 && ROUTER.hub.radius < INSERT.through && LIFT.ring > LIFT.work && read('../docs/logiciel.md').includes(`\`Z${LIFT.ring}\``) && read('../docs/logiciel.md').includes(`G53 G0 Z${LIFT.max}`))
 {
   // le zéro part d'en bas : la fraise la plus courte atteint la plaque, et l'anneau n'est jamais poussé
   const reach = LIFT.home + 1 + Number(read('../docs/logiciel.md').match(/G38\.2 Z(\d+)/)[1])

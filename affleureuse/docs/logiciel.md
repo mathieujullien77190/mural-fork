@@ -24,7 +24,7 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 
 1. Lance la prise d'origine (`$H`) : la fraise rentre sous la table, puis la butée va au fond et se remet d'équerre.
 2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, vis en haut**, le milieu au-dessus de la fraise. Mets la pince du fil **noir** sur la vis de la plaque, et celle du fil **bleu** sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
-   `G21 G91 G38.2 Z85 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
+   `G21 G91 G38.2 Z70 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
    À lancer **juste après `$H`**, fraise tout en bas : de plus haut, la carte refuserait une si longue montée. La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
    Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince.
 3. Retire la plaque et les deux pinces. La bleue retourne sur sa languette, sous la table ; la plaque dans le bandeau, son fil enroulé autour. **Regarde que rien ne reste sur la table** avant de rebrancher.
@@ -76,7 +76,7 @@ FluidNC a des boutons à toi (macros) : gardes-y tes réglages les plus courants
 
 ## Changer de fraise
 
-1. Affleureuse **débranchée**, retire l'anneau : il tient en force, sans vis. Desserre les deux molettes qui bloquent la butée. Dans l'application, touche **Changer la fraise**, puis **Confirmer** : la butée recule, puis tout monte. Sans l'application, dans la page de FluidNC : `G53 G0 X90` **d'abord**, `G53 G0 Z65` **ensuite**. **Jamais au-dessus de `Z57` avec l'anneau en place** : l'affleureuse le pousserait dehors. Toute la partie noire sort au-dessus de la table, l'écrou et les plats de l'axe : les deux clés passent. Avec la butée avancée, la fraise toucherait le protecteur.
+1. Affleureuse **débranchée**, retire l'anneau : il tient en force, sans vis. Desserre les deux molettes qui bloquent la butée. Dans l'application, touche **Changer la fraise**, puis **Confirmer** : la butée recule, puis tout monte. Sans l'application, dans la page de FluidNC : `G53 G0 X90` **d'abord**, `G53 G0 Z65` **ensuite**. **Jamais au-dessus de `Z45` avec l'anneau en place** : le moyeu de l'affleureuse le pousserait dehors. Toute la partie noire sort au-dessus de la table, l'écrou et le filetage dessous : les deux clés passent. Avec la butée avancée, la fraise toucherait le protecteur.
 2. Tape sur l'arrêt d'urgence, puis **débranche la table du mur**. Sans courant, la vis retient la hauteur, avec peu de marge : ne tire pas sur l'affleureuse.
 3. Change la fraise : clé de **13** sur l'axe, clé de **19** sur l'écrou. Enfonce **toute la queue** dans la pince, comme le demande la notice, et serre. La table accepte une fraise qui dépasse de 20 à 60 mm : pas besoin d'en laisser sortir pour gagner de la hauteur. Sans fraise, ne serre l'écrou qu'à la main.
 4. Rebranche, refais `$H` **butée toujours reculée**, **puis** remets l'anneau, bien enfoncé, vérifie que la fraise est bien rentrée sous la table, et refais le zéro de la hauteur.

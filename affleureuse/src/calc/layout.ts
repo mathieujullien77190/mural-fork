@@ -3,7 +3,7 @@
 
 /**
  * Affleureuse Metabo FM 500-6. De sa notice et de sa plaque : pince, clés, vitesse, puissance, poids, plus grosse fraise.
- * `grip`, `gripLength` et `keys` : mesurés par l'utilisateur, 205 mm de tour au papier, 82 mm de haut, 16 mm de partie noire. Le reste est ESTIMÉ sur ses photos, avec la règle gravée sur le corps.
+ * `grip` et `gripLength` : mesurés par l'utilisateur, 205 mm de tour au papier et 82 mm de haut. `collet`, `keys` et `hub` : lus sur sa photo avec une règle, à 2 mm près (il a compté 30 et 16). Le reste est ESTIMÉ sur ses photos, avec la règle gravée sur le corps.
  */
 export const ROUTER = {
   /** Corps vert là où sa semelle se serre : diamètre, et hauteur libre. */
@@ -14,10 +14,12 @@ export const ROUTER = {
   green: 136,
   length: 162,
   /** Du corps au bout de l'écrou de la pince ; écrou (clé de 19) et axe (clé de 13). */
-  collet: 31,
+  collet: 34,
   colletNut: 19,
-  /** Partie noire à découvrir pour les deux clés : du bout de l'écrou au bas des plats de l'axe. */
-  keys: 16,
+  /** Partie noire à découvrir pour les clés : du bout gris de la pince au bas du filetage, écrou compris. */
+  keys: 20,
+  /** Moyeu vert, plus haut que le bord du corps, et sa rondelle : hauteur au-dessus de ce bord, rayon. */
+  hub: { rise: 10, radius: 20 },
   spindle: 13,
   /** Câble : il sort en retrait de l'axe, l'interrupteur est de l'autre côté, devant. */
   cordBack: 13,
@@ -75,8 +77,8 @@ export const LIFT = {
   max: 65,
   home: -31,
   work: 40,
-  /** Anneau en place : plus haut, le corps de l'affleureuse le pousserait dehors. */
-  ring: 57,
+  /** Anneau en place : plus haut, le moyeu de l'affleureuse, plus large que son trou, le pousserait dehors. */
+  ring: 45,
   rail: { x: 50, top: -38, length: 300 },
   blocks: [-141, -211],
   /** Bas de la plaque du chariot : c'est lui qui appuie sur le contact. */
