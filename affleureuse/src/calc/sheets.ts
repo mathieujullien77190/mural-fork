@@ -85,6 +85,7 @@ const fill = (todo: Todo[], count: number): Bin[] | null => {
   }
   return bins
 }
+const permutations = (list: number[]): number[][] => (list.length < 2 ? [list] : list.flatMap((v, i) => permutations(list.filter((_, j) => j !== i)).map((rest) => [v, ...rest])))
 const arrange = (): { pieces: Placed[]; count: number } => {
   const todo = PLATES.map((plate): Todo => {
     const { width, height } = bounds(plate.outline)
@@ -93,10 +94,16 @@ const arrange = (): { pieces: Placed[]; count: number } => {
     const [long, short] = [Math.max(width, height), Math.min(width, height)]
     if (long > HALF - 2 * SHEET.margin || short > BOARD.tall - 2 * SHEET.margin) throw new Error(`${plate.label} : trop grande pour un morceau`)
     return { plate, group, long, short }
-  }).sort((a, b) => a.group - b.group || b.short - a.short || b.long - a.long)
-  let count = 1
-  let bins = fill(todo, count)
-  while (!bins) bins = fill(todo, ++count)
+  })
+  const ranks = permutations(GROUPS.map((_, i) => i))
+  // plusieurs ordres essayés, des pièces et des parties, avant d'ajouter une planche : le premier qui tient est gardé
+  const orders = ([(t) => t.short * 1000 + t.long, (t) => t.short * t.long, (t) => t.long * 1000 + t.short, (t) => t.long + t.short] as ((t: Todo) => number)[])
+    .flatMap((size) => ranks.map((rank) => [...todo].sort((a, b) => rank[a.group] - rank[b.group] || size(b) - size(a))))
+  const area = todo.reduce((sum, t) => sum + t.long * t.short, 0)
+  let count = Math.max(1, Math.floor(area / (BOARD.width * BOARD.height)))
+  let bins: Bin[] | null = null
+  for (; !bins; count++) for (const order of orders) if ((bins ??= fill(order, count))) break
+  count--
   // morceaux d'une même partie sur les mêmes planches : rangés par la partie qui y prend le plus de place
   const main = (b: Bin) => {
     const area = GROUPS.map((_, g) => b.list.reduce((sum, p) => sum + (p.todo.group === g ? p.at.w * p.at.h : 0), 0))

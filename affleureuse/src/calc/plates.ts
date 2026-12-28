@@ -200,12 +200,12 @@ export const SPOOL = { x: 110, y: -150, turns: 3.75, z: [-219, -210.6], pitch: 8
 export const LOCK: Point = [-62, -145]
 /** Rainure d'une tête M6 à six pans, 10 mm sur plats et 11,6 sur angles : demi-largeur, et ce qu'il faut au-delà de l'axe au bout. Elle y coulisse sans tourner, à la demande de l'utilisateur. */
 export const GROOVE = { half: 5.15, end: 6.5 } as const
-export const GUARD: Point = [56, 48]
-/** Dessous de la tablette du protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter ou descendre. */
+export const GUARD: Point = [56, 50]
+/** Dessous de la tablette du protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter, ou descendre jusqu'à la table, à la demande de l'utilisateur. */
 export const GUARD_LOW = 20
 /** Tablette du protecteur : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
 export const [GUARD_HALF, GUARD_DEEP] = [80, 60]
-/** Vis de la cale de droite (x, hauteur), une seule, à sa demande ; la même à gauche. Plus haute que celles du protecteur : la cale descend jusqu'à la table, à sa demande. */
+/** Vis de la cale de droite (x, hauteur), une seule, à sa demande ; la même à gauche. La cale descend jusqu'à la table, à sa demande. */
 export const PRESSER: Point = [260, 50]
 /**
  * Arrêt d'urgence, dans un logement devant à droite, sous une encoche du bandeau : son clapet reste en retrait du bord du plateau, mais bien en vue.
@@ -416,7 +416,7 @@ const holder = (): Point[] => soften([
 ], [[-TRAY_X, TRAY_BACK, 8]])
 const holderCorner = (): Point[] => soften([[KEYS, TRAY_BACK], [TRAY_X, TRAY_BACK], [TRAY_X, PLUG_BACK], [HOLD.x, PLUG_BACK], [HOLD.x, HOLD.back], [KEYS, HOLD.back]], [[TRAY_X, TRAY_BACK, 8]])
 /** Bloc réglable en hauteur devant la butée : un montant vissé dans deux fentes, et une tablette au-dessus du bois. */
-const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: Point[], tabs: Point[], high = GUARD_LOW + 36): Plate[] => [
+const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: Point[], tabs: Point[], high = GUARD[1] + 8): Plate[] => [
   { label: `${name}, montant`, part, group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(a, GUARD_LOW + T, b, high, { bottom: tabs.map(([u, v]): Tab => [u, v, T]) }), [[a, high, 8], [b, high, 8]]), round: screws.map(([x, y]) => [x, y, 3.1]), slots: [] },
   { label: `${name}, tablette`, part, group: 'butee', plane: 'xz', from: GUARD_LOW, t: PLY, outline: soften(comb(a, 0, b, deep, { bottom: tabs.map(([u, v]): Tab => [u, v, -T]) }), [[a, deep, 8], [b, deep, 8]]), round: [], slots: [] },
 ]
