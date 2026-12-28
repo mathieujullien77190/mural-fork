@@ -4,7 +4,6 @@
 |---|---|
 | **Total à payer**, lots complets | **382,49 €** |
 | **Total utilisé**, si on pouvait acheter pile le bon nombre | **295,74 €** |
-| Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
@@ -48,16 +47,16 @@ De l'axe du moteur (5 mm) à la vis (8 mm). 25 mm de long.
 </details>
 
 <details>
-<summary class="buy"><b>6. Moteurs NEMA 17 (3)</b><span><a href="https://www.amazon.fr/dp/B0GWR5SVWS">TECKZOON, lot de 5</a> <mark>Déjà dans la V1</mark></span><span>45,99 €<small>utilisé : 27,59 €</small></span><span>30 déc.</span></summary>
+<summary class="buy"><b>6. Moteurs NEMA 17 (3)</b><span><a href="https://www.amazon.fr/dp/B0GWR5SVWS">TECKZOON, lot de 5</a></span><span>45,99 €<small>utilisé : 27,59 €</small></span><span>30 déc.</span></summary>
 
-Le lot commandé pour la V1 a 5 moteurs, elle en prend 2 : **il t'en reste 3**, pile le compte. À racheter seulement si tu les gardes pour la V2.
+Le même lot que pour la V1. La table en prend 3 : **il t'en reste 2** pour un autre projet.
 
 </details>
 
 <details>
-<summary class="buy"><b>7. Pilotes TMC2209 (3)</b><span><a href="https://www.amazon.fr/dp/B09FPWS5J6">MKS, lot de 5</a> <mark>Déjà dans la V1</mark></span><span>29,79 €<small>utilisé : 17,87 €</small></span><span>30 déc.</span></summary>
+<summary class="buy"><b>7. Pilotes TMC2209 (3)</b><span><a href="https://www.amazon.fr/dp/B09FPWS5J6">MKS, lot de 5</a></span><span>29,79 €<small>utilisé : 17,87 €</small></span><span>30 déc.</span></summary>
 
-Pareil : 5 dans le lot, 2 pour la V1, **il t'en reste 3**.
+Pareil : 5 dans le lot, 3 pour la table, **il t'en reste 2**.
 
 </details>
 
