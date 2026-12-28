@@ -321,7 +321,7 @@ console.log(`      ${sizes.join(' ; ')}`)
   // du socle serré contre l'écrou, à la tige qui affleure l'écrou du dessus (rondelles de 1,6)
   const [least, most] = [FEET.base + 6 + 6 + 1.6, FEET.total - 2 * PLY - 2 * 1.6 - 6.5]
   check('pieds : réglage possible avec leur tige', least <= FEET.least && FEET.most <= most && FEET.rise >= FEET.least && FEET.rise <= FEET.most, `${least} à ${most}`)
-  check('niche : rien ne dépasse du plateau, derrière', [...units.values()].every((u) => u.list.every((b) => b.min.z >= TABLE.back || u.group === 'butee')) && PLATES.every((p) => p.group === 'butee' || p.part === 'enrouleur' || boxes.get(p).min.z >= TABLE.back))
+  check('niche : rien ne dépasse du plateau, derrière', [...units.values()].every((u) => u.list.every((b) => b.min.z >= TABLE.back || u.group === 'butee' || u.id === 'enrouleur')) && PLATES.every((p) => p.group === 'butee' || p.part === 'enrouleur' || boxes.get(p).min.z >= TABLE.back))
   check('arrêt d’urgence : en retrait du bord du plateau, à moins de 10 mm', [...units.values()].filter((u) => u.id === 'arret').every((u) => { const z = Math.max(...u.list.map((b) => b.max.z)) + 0.3; return z <= TABLE.front && z > TABLE.front - 10 }))
   for (const c of MAINS) {
     const used = c.way.reduce((n, p, i) => n + (i ? Math.hypot(...p.map((v, k) => v - c.way[i - 1][k])) : 0), 0) + c.coiled
@@ -416,9 +416,10 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 }
 // ---- grandes planches : deux couches goujonnées ----
 {
-  const through = (d, p) => p.plane === d.plane && p.group === d.group && p.from > d.from - 0.1 && p.from + p.t < d.from + DOWEL.length + 0.1 && p.round.some(([u, v, r]) => u === d.u && v === d.v && r === DOWEL.radius)
+  const through = (d, p) => p.plane === d.plane && p.group === d.group && p.from > d.from - 0.1 && p.from + p.t < d.from + d.length + 0.1 && p.round.some(([u, v, r]) => u === d.u && v === d.v && r === DOWEL.radius)
   const crossed = DOWELS.map((d) => PLATES.filter((p) => through(d, p)))
-  check(`${DOWELS.length} goujons : chacun traverse deux couches`, crossed.every((l) => l.length === 2))
+  check(`${DOWELS.length} goujons : chacun traverse toutes ses couches`, crossed.every((l, i) => l.length === DOWELS[i].length / PLY))
+  check('enrouleur : un goujon au centre, le dos n’est pas percé', DOWELS.filter((d) => d.part === 'enrouleur').length === 1 && PLATES.filter((p) => p.label.startsWith('Dos, ') && solidAt(p, REEL.x, REEL.y)).length === 2)
   const thin = DOWELS.filter((d, i) => crossed[i].some((p) => Array.from({ length: 24 }, (_, k) => (k * Math.PI) / 12).some((a) => !solidAt(p, d.u + 7 * Math.cos(a), d.v + 7 * Math.sin(a)))))
   check('goujons : au moins 3 mm de bois autour', !thin.length, thin.map((d) => `${d.part} ${d.u}, ${d.v}`).join(' ; '))
   const parts = PLATES.filter((p) => / \d$/.test(p.label) && !/^(Râtelier|Collier|Plateau)/.test(p.label))

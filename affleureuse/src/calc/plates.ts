@@ -127,13 +127,13 @@ const clip = (p: Plate, [axis, at]: Cut, side: 1 | -1): Plate => {
   return { ...p, outline, slots: whole, round: p.round.filter(([u, v]) => gap([u, v]) > 0) }
 }
 /** Goujon : tourillon de 8 mm qui traverse les deux couches, au ras. `from` : son bout le plus bas sur le troisième axe. */
-export interface Dowel { part: string; group: Moving; plane: Plane; from: number; u: number; v: number }
+export interface Dowel { part: string; group: Moving; plane: Plane; from: number; u: number; v: number; length: number }
 export const DOWEL = { radius: 4, length: D } as const
 export const DOWELS: Dowel[] = []
 /** Grande planche : deux couches collées, goujonnées sauf le plateau, chacune en morceaux qui passent sur la machine, joints décalés d'une couche à l'autre. */
 const doubled = (base: Pick<Plate, 'label' | 'part' | 'group' | 'plane'>, dowels: Point[], layers: (Pick<Plate, 'from' | 'outline' | 'round' | 'slots'> & { name: string; cuts: Cut[] })[]): Plate[] => {
   const from = Math.min(...layers.map((l) => l.from))
-  DOWELS.push(...dowels.map(([u, v]) => ({ part: base.part, group: base.group, plane: base.plane, from, u, v })))
+  DOWELS.push(...dowels.map(([u, v]) => ({ part: base.part, group: base.group, plane: base.plane, from, u, v, length: DOWEL.length })))
   return layers.flatMap(({ name, cuts, ...l }) => {
     const whole: Plate = { ...base, ...l, t: T, round: [...l.round, ...dowels.map(([u, v]): [number, number, number] => [u, v, DOWEL.radius])] }
     const pieces = cuts.reduce((list, cut) => list.flatMap((q) => {
@@ -413,8 +413,10 @@ const sideHook = (z: number, join: boolean): Plate => ({
 })
 const reel: Plate[] = [0, 1, 2].map((i) => ({
   label: i < 2 ? `Enrouleur, noyau, ${i ? 'milieu' : 'contre le dos'}` : 'Enrouleur, joue', part: 'enrouleur', group: 'fixe', plane: 'xy', from: -345 - (i + 1) * T, t: T,
-  outline: arc(i < 2 ? REEL.core : REEL.cheek, 0, 2 * Math.PI, 96).slice(0, -1).map(([u, v]): Point => [REEL.x + u, REEL.y + v]), round: [], slots: [],
+  outline: arc(i < 2 ? REEL.core : REEL.cheek, 0, 2 * Math.PI, 96).slice(0, -1).map(([u, v]): Point => [REEL.x + u, REEL.y + v]), round: [[REEL.x, REEL.y, DOWEL.radius]], slots: [],
 }))
+// un seul goujon, au centre des trois disques ; il s'arrête au dos, sans le percer
+DOWELS.push({ part: 'enrouleur', group: 'fixe', plane: 'xy', from: -345 - 3 * T, u: REEL.x, v: REEL.y, length: 3 * T })
 const hooks: Plate[] = [
   ...SIDE_HOOKS.map((z, i) => sideHook(z, i === 2)),
   // à gauche : le câble de la plaque de zéro

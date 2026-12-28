@@ -151,10 +151,10 @@ export const createMachine = (take: TakeModule) => {
     put(home[p.group], p.part, p.label, m, ...off)
   }
   PLATES.forEach(plank)
-  for (const { part, group: g, plane, from, u, v } of DOWELS) {
-    const mid = from + DOWEL.length / 2
+  for (const { part, group: g, plane, from, u, v, length } of DOWELS) {
+    const mid = from + length / 2
     const [axis, spot]: [0 | 1 | 2, Vec] = plane === 'xy' ? [2, [u, v, mid]] : plane === 'zy' ? [0, [mid, v, u]] : [1, [u, mid, v]]
-    put(home[g], part, 'Goujon de 8 mm', cyl(axis, DOWEL.radius, DOWEL.length, M.birch, ROUND), ...spot)
+    put(home[g], part, 'Goujon de 8 mm', cyl(axis, DOWEL.radius, length, M.birch, ROUND), ...spot)
   }
 
   // ---- téléphone, sur sa feutrine ----
