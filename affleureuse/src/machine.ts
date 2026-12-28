@@ -30,7 +30,7 @@ export const PARTS: Part[] = [
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide. En bas du dos, une languette percée de deux trous tient les câbles du moteur et du contact.' },
-  { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 200 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
+  { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 300 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
   { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids sans courant, avec peu de marge ; le moteur, alimenté pendant la coupe, tient le reste. L’écrou à ressort supprime le jeu.' },
   { id: 'moteur-hauteur', label: 'Moteur', group: 'Hauteur de la fraise', info: 'NEMA 17 du lot de 5 déjà commandé pour la V1.' },
   { id: 'chariot', label: 'Chariot', group: 'Hauteur de la fraise', info: 'Monte et descend de 60 mm. Tout en haut, la pince dépasse de la table pour changer de fraise.' },
@@ -179,7 +179,7 @@ export const createMachine = (take: TakeModule) => {
   }
   const mid = LIFT.rail.top - LIFT.rail.length / 2
   for (const k of [-1, 1]) {
-    put(group, 'rails-hauteur', 'Rail MGN12 de 200 mm', rail(LIFT.rail.length, LIFT_HOLES.map((y) => y - mid)), k * LIFT.rail.x, mid, -73)
+    put(group, 'rails-hauteur', 'Rail MGN12 de 300 mm', rail(LIFT.rail.length, LIFT_HOLES.map((y) => y - mid)), k * LIFT.rail.x, mid, -73)
     for (const y of LIFT.blocks) put(lift, 'rails-hauteur', 'Patin MGN12H', block(), k * LIFT.rail.x, y, -73)
   }
   const fenceMid = FENCE.rail.back + FENCE.rail.length / 2
@@ -324,7 +324,7 @@ export const createMachine = (take: TakeModule) => {
   }
 
   // ---- contacts ----
-  const base = LIFT.home - 224 - SWITCH.high
+  const base = LIFT.home + LIFT.foot - SWITCH.high
   const low = limitSwitch()
   low.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)))
   put(group, 'contacts', 'Contact de la hauteur', low, LIFT_SWITCH[0], base, LIFT_SWITCH[1])

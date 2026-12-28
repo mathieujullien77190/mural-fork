@@ -1,4 +1,4 @@
-import { advice, edge, free, measures, moving, status, STEPS } from '../../helpers/state.ts'
+import { advice, bounds, edge, free, measures, moving, status, STEPS } from '../../helpers/state.ts'
 import Button from '../ui/Button/index.ts'
 import Zero from '../Zero/index.ts'
 import { SIDES } from './constants.ts'
@@ -8,7 +8,7 @@ import type { ScreenProps } from './types.ts'
 export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
   const { text, tone } = status(live)
   const open = free(live)
-  const extra = [live.probe ? 'touche la plaque de zéro' : live.known && live.stale ? 'fraise changée : refais son zéro' : '', edge(live)]
+  const extra = [live.probe ? 'touche la plaque de zéro' : live.known && live.stale ? 'fraise changée : refais son zéro' : bounds(live), edge(live)]
   const said = live.known ? live.say : advice(live)
   return (
     <main className="screen">

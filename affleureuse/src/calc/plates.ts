@@ -78,7 +78,7 @@ const lip = CASE.front - D
 /** Faces qui portent les rails et les patins : elles ne bougent pas avec l'épaisseur. */
 const [RAIL_FACE, BLOCK_FACE] = [-73, -60]
 /** Devant de la plaque du chariot ; dessous du collier, au-dessus des vis des patins. */
-const [FRONT, COLLAR] = [BLOCK_FACE + T, -118]
+const [FRONT, COLLAR] = [BLOCK_FACE + T, -128]
 /** Dessus des porte-écrous : la bride de l'écrou s'y pose. */
 export const NUT_FACE = { lift: -160, fence: -56 } as const
 /** Dessus de la semelle de la butée. */
@@ -248,7 +248,7 @@ const fixed: Plate[] = [
   { label: 'Tablette du palier', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.bearing - T, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 4.6], [-18, LIFT.z, M4], [18, LIFT.z, M4]], slots: [] },
   { label: 'Tablette du moteur', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.motor, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 11.3], ...square(0, LIFT.z, 15.5, M3)], slots: [] },
   {
-    label: 'Support du contact', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.home - 224 - SWITCH.high - T, t: PLY, outline: comb(-92, RAIL_FACE, -62, -38, { bottom: [[-88, -66, T]] }),
+    label: 'Support du contact', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.home + LIFT.foot - SWITCH.high - T, t: PLY, outline: comb(-92, RAIL_FACE, -62, -38, { bottom: [[-88, -66, T]] }),
     round: [-1, 1].map((k) => [LIFT_SWITCH[0], LIFT_SWITCH[1] + k * SWITCH.holes, M3]), slots: [],
   },
   {
@@ -297,9 +297,10 @@ const bearingShelf: Plate = {
 }
 const motorShelf: Plate = { label: 'Tablette du moteur, droite', part: 'module-butee', group: 'fixe', plane: 'xy', from: FENCE.motor, t: PLY, outline: box(262, -126, 311, -74), round: [[FENCE.x, FENCE.y, 11.3], ...square(FENCE.x, FENCE.y, 15.5, M3)], slots: [] }
 /** Porte un rail de la hauteur. La vis, l'accouplement et le moteur passent entre les deux moitiés. */
+const LIFT_FOOT = LIFT.rail.top - LIFT.rail.length - 4
 const liftHalf: Plate = {
   label: 'Montant du rail, droite', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: RAIL_FACE - T, t: PLY,
-  outline: [[21.5, -312], [100, -312], [100, under], [75, under], [75, under + T], [35, under + T], [35, under], [26, under], [26, LIFT.bearing], [32, LIFT.bearing], [32, LIFT.bearing - T], [23, LIFT.bearing - T], [23, LIFT.motor + T], [32, LIFT.motor + T], [32, LIFT.motor], [21.5, LIFT.motor]],
+  outline: [[21.5, LIFT_FOOT], [100, LIFT_FOOT], [100, under], [75, under], [75, under + T], [35, under + T], [35, under], [26, under], [26, LIFT.bearing], [32, LIFT.bearing], [32, LIFT.bearing - T], [23, LIFT.bearing - T], [23, LIFT.motor + T], [32, LIFT.motor + T], [32, LIFT.motor], [21.5, LIFT.motor]],
   round: LIFT_HOLES.map((y) => [LIFT.rail.x, y, M3]),
   slots: [box(78, -110, 78 + T, -80), box(78, -220, 78 + T, -190)],
 }
@@ -323,9 +324,11 @@ const RIB = [-42, -18] as const
 const ribSlots = both([[64, 64 + T, 0]]).map(([a, b]) => box(a, RIB[0], b, RIB[1]))
 const carriage: Plate[] = [
   {
-    label: 'Plaque du chariot', part: 'chariot', group: 'chariot', plane: 'xy', from: BLOCK_FACE, t: PLY, outline: box(-80, -224, 80, -82),
+    label: 'Plaque du chariot', part: 'chariot', group: 'chariot', plane: 'xy', from: BLOCK_FACE, t: PLY, 
+    // échancrée en bas : la plaque descend devant les deux tablettes de la vis
+    outline: comb(-80, LIFT.foot, 80, COLLAR + 4 * T - 4, { bottom: [[-36, 36, -24]] }),
     round: [-50, 50].flatMap((x) => LIFT.blocks.flatMap((y) => square(x, y, BLOCK.holes, M3))),
-    slots: [box(-18, NUT_FACE.lift - T, 18, NUT_FACE.lift), box(-30, COLLAR + T, 30, COLLAR + 2 * T), ...both([[64, 64 + T, 0]]).map(([a, b]) => box(a, -185, b, -155))],
+    slots: [box(-18, NUT_FACE.lift - T, 18, NUT_FACE.lift), box(-30, COLLAR + T, 30, COLLAR + 2 * T), ...both([[64, 64 + T, 0]]).map(([a, b]) => box(a, -195, b, -165))],
   },
   { label: 'Porte-écrou', part: 'chariot', group: 'chariot', plane: 'xz', from: NUT_FACE.lift - T, t: PLY, outline: box(-18, -86, 18, FRONT), round: [[0, LIFT.z, NUT8.radius], [-NUT8.holes, LIFT.z, M3], [NUT8.holes, LIFT.z, M3]], slots: [] },
   ...[0, 1, 2, 3].map((n) => COLLAR + n * T).map((from, i): Plate => ({
@@ -335,7 +338,7 @@ const carriage: Plate[] = [
 ]
 const rib: Plate = {
   label: 'Équerre du collier, droite', part: 'collier', group: 'chariot', plane: 'zy', from: 64, t: PLY, round: [], slots: [],
-  outline: [[FRONT, -210], [-36, -210], [-12, -130], [-12, COLLAR], [RIB[1], COLLAR], [RIB[1], COLLAR + 4 * T], [RIB[0], COLLAR + 4 * T], [RIB[0], COLLAR], [FRONT, COLLAR], [FRONT, -155], [BLOCK_FACE, -155], [BLOCK_FACE, -185], [FRONT, -185]],
+  outline: [[FRONT, -220], [-36, -220], [-12, -140], [-12, COLLAR], [RIB[1], COLLAR], [RIB[1], COLLAR + 4 * T], [RIB[0], COLLAR + 4 * T], [RIB[0], COLLAR], [FRONT, COLLAR], [FRONT, -165], [BLOCK_FACE, -165], [BLOCK_FACE, -195], [FRONT, -195]],
 }
 
 const { half, height } = FENCE.opening
@@ -463,7 +466,7 @@ export const PLATES: Plate[] = [...fixed, ...reel, ...hooks, ...carriage, ...fen
     if (holds(PHONE_HOLE.z)) p.round.push([PHONE_HOLE.z, PHONE_HOLE.y, PHONE_HOLE.radius])
   }
   // le support du contact de la hauteur entre dans le montant de gauche
-  if (p === liftHalf) other.slots.push(box(-88, LIFT.home - 224 - SWITCH.high - T, -66, LIFT.home - 224 - SWITCH.high))
+  if (p === liftHalf) other.slots.push(box(-88, LIFT.home + LIFT.foot - SWITCH.high - T, -66, LIFT.home + LIFT.foot - SWITCH.high))
   return [p, other]
 })]
 

@@ -1,6 +1,6 @@
 import { boltCounts } from './bolts.ts'
 import { forces, rim, STEPS_PER_MM } from './forces.ts'
-import { BENCH, FEET, FENCE, LIFT, TABLE } from './layout.ts'
+import { BENCH, FEET, FENCE, LIFT, STICKS, TABLE } from './layout.ts'
 import { mass } from './plates.ts'
 
 const nb = (v: number, digits = 1) => v.toLocaleString('fr-FR', { maximumFractionDigits: digits })
@@ -14,6 +14,7 @@ export const summary = (): string => {
     '|---|---|',
     `| Plateau | ${2 * TABLE.half} × ${TABLE.front - TABLE.back} mm, à ${-BENCH} mm de l’établi, pieds compris (de ${-TABLE.floor + FEET.least} à ${-TABLE.floor + FEET.most}) |`,
     `| Hauteur de fraise | de ${LIFT.min} à ${LIFT.work} mm pour travailler, ${LIFT.max} pour changer de fraise |`,
+    `| Fraise sortie de la pince | de ${STICKS.least} à ${STICKS.most} mm |`,
     `| Butée | de ${FENCE.min} à ${FENCE.max} mm de l’axe de la fraise |`,
     `| Plus petit pas du moteur | ${nb(f.step, 5)} mm (${STEPS_PER_MM} pas par mm) |`,
     `| Bois | environ ${nb(mass('fixe') + mass('chariot') + mass('butee'))} kg |`,

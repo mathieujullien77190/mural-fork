@@ -12,12 +12,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 form { display: grid; gap: 10px; }
 label { display: grid; gap: 4px; }
 label.line { display: flex; gap: 10px; align-items: center; }
-select, dialog button { font: inherit; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid #465666; background: #1d2833; color: inherit; }
+select, input[type='text'], dialog button { font: inherit; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid #465666; background: #1d2833; color: inherit; }
 input[type='checkbox'] { width: 26px; height: 26px; }
 dialog button { background: #3ecf73; color: #10161d; border: 0; font-weight: 700; }
 dialog button.plain { background: #2c3947; color: inherit; }
 dialog button:disabled { background: #2c3947; color: #8fa1b3; }
 .pair { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.pair.even { grid-template-columns: 1fr 1fr; }
+.pair input { width: 100%; box-sizing: border-box; }
 ol { margin: 8px 0; padding-left: 24px; }
 li { margin: 4px 0; }
 small, .hint { color: #a9b8c6; margin: 0; font-size: 15px; }

@@ -2,7 +2,7 @@ import { AWAKE, FRAME, TOOLS, USUAL, WARN } from '../constants.ts'
 import type { Act, State, Tool } from '../types.ts'
 import { createLink } from './link.ts'
 import { save, saved } from './memory.ts'
-import { FEED, free, type Live, moving, NOTHING, nudge, type Reading, SQUARE, square, START, toLive } from './state.ts'
+import { FEED, free, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, SQUARE, square, START, toLive, wrong } from './state.ts'
 
 // L'état de l'application et ce que font ses boutons, sans rien dessiner. React l'écoute par `subscribe` et `read`.
 
@@ -13,7 +13,8 @@ export const createController = (host: string | null) => {
   /** Décalage de hauteur au moment où la fraise a changé (NaN : pas encore reçu) : tant qu'il n'a pas bougé, le zéro n'est pas refait. */
   let zeroAt: number | null = saved('zero') === '' ? null : Number(saved('zero'))
   const first = TOOLS.find((t) => t.label === saved('fraise')) ?? TOOLS.find((t) => t.diameter === USUAL) ?? TOOLS[0]
-  let state: State = { live: { ...START, bit: first.diameter }, tool: first, zeroed: zeroAt === null, square: null }
+  const kept: Limits = { high: limit(saved('sortie')), low: limit(saved('rentree')) }
+  let state: State = { live: { ...START, bit: first.diameter, limits: wrong(kept) ? START.limits : kept }, tool: first, zeroed: zeroAt === null, square: null }
   /** Essai : où va la fausse machine. */
   let goal = { height: START.carriage, fence: START.fence }
   const listeners = new Set<() => void>()
@@ -133,6 +134,13 @@ export const createController = (host: string | null) => {
       save('fraise', tool.label)
       remember(zeroed ? null : (zeroAt ?? reading.wco?.[2] ?? NaN))
       set({ tool, zeroed, live: { ...state.live, bit: tool.diameter, stale: !zeroed } })
+    },
+    /** Sortie max et rentrée min de la pointe ; refusées si elles se contredisent. */
+    bound: (limits: Limits) => {
+      if (wrong(limits)) return
+      save('sortie', limits.high === null ? '' : String(limits.high))
+      save('rentree', limits.low === null ? '' : String(limits.low))
+      show({ limits })
     },
     // ---- calibrage de la butée ----
     // en essai, pas de vraie plaque à toucher

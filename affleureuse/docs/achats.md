@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **392,38 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **292,22 €** |
+| **Total à payer**, lots complets | **372,09 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **285,26 €** |
 | Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
 L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, d'après le titre des annonces : seule la fiche des écrous anti-jeu a été lue en entier. **Clique sur une ligne** pour le détail.
@@ -15,29 +15,11 @@ L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
 <details>
-<summary class="buy"><b>Rails MGN12 de 300 mm (2, avec 4 patins)</b><span><a href="https://www.amazon.fr/dp/B0H8QG5CN3">Garosa, 300 mm avec 2 patins : <b>en prendre 2</b>, à 24,09 € pièce</a> <mark>À vérifier</mark></span><span>48,18 €<small>utilisé : 48,18 €</small></span><span>12 janv.</span></summary>
+<summary class="buy"><b>Rails MGN12 de 300 mm (4, avec 8 patins)</b><span><a href="https://www.amazon.fr/dp/B0H8QG5CN3">Garosa, 300 mm avec 2 patins : <b>en prendre 4</b>, à 24,09 € pièce</a> <mark>À vérifier</mark></span><span>96,36 €<small>utilisé : 96,36 €</small></span><span>12 janv.</span></summary>
 
-**Pourquoi :** guident la butée, un rail par côté.
+**Pourquoi :** deux pour la butée, un par côté, et deux pour la hauteur. Tous pareils, avec leurs deux patins : rien à recouper.
 
 **À la réception :** deux patins **longs** (MGN12H, 45 mm) par rail, trous de fixation au pas de 20 × 20 mm. **Ne sors jamais un patin de son rail** sans le faux rail en plastique : les billes tombent. Il existe un modèle à 12,46 €, mais noté 3,1/5.
-
-</details>
-
-<details>
-<summary class="buy"><b>Rails MGN12 de 200 mm (2, avec 4 patins)</b><span><a href="https://www.amazon.fr/dp/B0D7848M9Q">sourcing map, lot de 2 rails et 2 patins</a> <mark>Il manque 2 patins</mark></span><span>41,82 €<small>utilisé : 41,82 €</small></span><span>4 janv.</span></summary>
-
-**Pourquoi :** guident la hauteur, avec **deux patins par rail**. Ce lot n'en a qu'un par rail : prends aussi le produit suivant.
-
-**À la réception :** 8 trous par rail, au pas de 25 mm, le premier à 12,5 mm du bout. Sinon, perce d'après le rail.
-
-</details>
-
-<details>
-<summary class="buy"><b>Patins MGN12H en plus (2)</b><span><a href="https://www.amazon.fr/dp/B0CM1D7F75">Fockety, rail de 200 mm avec 2 patins</a> <mark>Demande au vendeur</mark></span><span>26,65 €<small>utilisé : 13,32 €</small></span><span>12 janv.</span></summary>
-
-**Pourquoi :** les deux patins qui manquent. Demande d'abord au vendeur si le lot a bien **un rail et deux patins** : si oui, **prends-en 2 et oublie la ligne du dessus**, ce sera plus simple. Le titre ne le dit pas clairement.
-
-Ne mélange pas deux marques sur le même rail : le jeu serait différent.
 
 </details>
 
@@ -116,7 +98,7 @@ Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-je
 <details>
 <summary class="buy"><b>Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a> <mark>À compléter</mark></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 20 (22)**, **M3 × 30 (28)**, 51 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 28 vis de 30.
+Il faut : **M3 × 20 (30)**, **M3 × 30 (28)**, 59 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 28 vis de 30.
 
 </details>
 

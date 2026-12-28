@@ -1,7 +1,7 @@
 // Application du téléphone : lecture des messages de la carte, mesures affichées, et boutons : rien d'autre qu'un petit déplacement permis.
 import { readdirSync, readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { advice, edge, FEED, free, measures, NOTHING, nudge, read, square, SQUARE, START, status, STEPS, toLive } from '../src/app/helpers/state.ts'
+import { advice, bounds, edge, FEED, free, limit, measures, NOTHING, nudge, read, square, SQUARE, START, status, STEPS, toLive, wrong } from '../src/app/helpers/state.ts'
 import { doors, JOG, TOUCH } from '../src/app/helpers/link.ts'
 import { FENCE, LIFT } from '../src/calc/layout.ts'
 import { refusal } from '../src/calc/moves.ts'
@@ -55,13 +55,23 @@ check('application : ordres en position de la carte', nudge(shifted, 'height', 1
       const to = axis === 'height' ? { carriage: m.to, tip: m.to + longer, fence } : { carriage, tip: carriage + longer, fence: m.to }
       const top = Math.max(to.carriage, to.tip)
       if (!JOG.test(m.command)) bad.add(m.command)
-      if (to.carriage > LIFT.max + 0.01 || (axis === 'height' && to.carriage < LIFT.min - 0.01) || to.fence < FENCE.min - 0.01 || (axis === 'fence' && to.fence > FENCE.max + 0.01)) bad.add(`hors course ${JSON.stringify(to)}`)
+      if ((axis === 'height' && by > 0 && to.carriage > LIFT.ring + 0.01) || (axis === 'height' && by < 0 && to.carriage < LIFT.min - 0.01) || to.fence < FENCE.min - 0.01 || (axis === 'fence' && to.fence > FENCE.max + 0.01)) bad.add(`hors course ${JSON.stringify(to)}`)
       const closer = axis === 'height' ? by > 0 : by < 0
       if (closer && (refusal({ height: top, fence: to.fence }) || (top > 17 && to.fence < 70 + bit / 2))) bad.add(`touche ${bit} ${JSON.stringify(to)}`)
       if (Math.sign(m.to - (axis === 'height' ? carriage : fence)) !== Math.sign(by)) bad.add('mauvais sens')
     }
   }
   check('application : aucun bouton ne sort des courses ni ne fait toucher la butée', !bad.size, [...bad].slice(0, 4).join(' ; '))
+}
+{
+  // la pointe s'arrête aux limites choisies, peut toujours en revenir, et la course de la machine reste la plus forte
+  const at = (tip, o = {}) => on({ tip, carriage: tip + 18, fence: 100, limits: { high: 20, low: -5 }, ...o })
+  const goes = (l, by) => 'command' in nudge(l, 'height', by)
+  check('application : sortie max et rentrée min respectées', goes(at(19), 1) && !goes(at(19.5), 1) && !goes(at(20), 0.1) && goes(at(-4), -1) && !goes(at(-4.5), -1) && !goes(at(-5), -0.1))
+  check('application : on revient toujours dans les limites', goes(at(25), -1) && goes(at(-9), 1))
+  check('application : sans limite, ou zéro pas refait, la course de la machine', goes(at(25, { limits: { high: null, low: null } }), 1) && goes(at(25, { stale: true }), 1) && !goes(at(25, { carriage: LIFT.ring, limits: { high: 99, low: null } }), 1) && !goes(at(0, { carriage: LIFT.min, limits: { high: null, low: -99 } }), -1))
+  check('application : limites lues et vérifiées', limit('−5') === -5 && limit(' 12,5 ') === 12.5 && limit('') === null && !wrong({ high: 20, low: -5 }) && !wrong({ high: null, low: null }) && [{ high: -5, low: 20 }, { high: limit('abc'), low: null }, { high: 900, low: null }].every(wrong))
+  check('application : limites rappelées à l’écran', bounds(at(0)) === 'min -5,00 · max 20,00' && bounds(at(0, { stale: true })) === '')
 }
 check('application : plaque en contact, la fraise ne monte plus', 'why' in nudge(on({ probe: true }), 'height', 0.1) && 'command' in nudge(on({ probe: true }), 'height', -0.1))
 const yaml = readFileSync(new URL('../firmware/config.yaml', import.meta.url), 'utf8')

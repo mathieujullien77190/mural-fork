@@ -1,4 +1,4 @@
-import { FENCE, INSERT, LIFT, ROUTER, STICK } from './layout.ts'
+import { FENCE, INSERT, LIFT, ROUTER, STICK, STICKS } from './layout.ts'
 
 // Du travail voulu aux deux positions de la machine.
 
@@ -41,7 +41,7 @@ export const solve = (s: Setup): Position => {
   // la pince reste sous la table : au-dessus, elle toucherait le bois
   const highest = Math.min(LIFT.work, s.stick - 2)
   if (!(s.height >= 0) || s.height > highest) errors.push(`Hauteur de 0 à ${nb(highest)} mm avec ${nb(s.stick)} mm de fraise sortie.`)
-  if (!(s.stick >= 10 && s.stick <= 50)) errors.push('Longueur sortie de 10 à 50 mm.')
+  if (!(s.stick >= STICKS.least && s.stick <= STICKS.most)) errors.push(`Longueur sortie de ${STICKS.least} à ${STICKS.most} mm.`)
   const carriage = s.height + STICK - s.stick
   if (carriage < LIFT.min || carriage > LIFT.max) errors.push('Le chariot n’a pas assez de course pour cette longueur de fraise.')
   if (fence < FENCE.min || fence > FENCE.max) errors.push(`Butée hors de sa course : ${nb(fence)} mm, pour ${FENCE.min} à ${FENCE.max}.`)

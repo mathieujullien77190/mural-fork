@@ -16,6 +16,8 @@ export const ROUTER = {
   /** Du corps au bout de l'écrou de la pince ; écrou (clé de 19) et axe (clé de 13). */
   collet: 31,
   colletNut: 19,
+  /** Partie noire à découvrir pour les deux clés : du bout de l'écrou au bas des plats de l'axe. */
+  keys: 22,
   spindle: 13,
   /** Câble : il sort en retrait de l'axe, l'interrupteur est de l'autre côté, devant. */
   cordBack: 13,
@@ -33,6 +35,8 @@ export const ROUTER = {
 export const COLLAR_HOLE = { diameter: 66, slit: 5 } as const
 /** Longueur de fraise sortie de la pince, sur le dessin. */
 export const STICK = 38
+/** Longueurs sorties que la course accepte. */
+export const STICKS = { least: 20, most: 60 } as const
 
 /** Épaisseur du contreplaqué : la même partout, choix de l'utilisateur. Plateau en deux couches, collier en quatre. */
 export const PLY = 10
@@ -62,14 +66,21 @@ export const NUT8 = { length: 24, width: 10.5, flange: 3.5, holes: 8.75, radius:
 /** Contact du commerce, sur son circuit : hauteur de la lame, entraxe. */
 export const SWITCH = { high: 14, holes: 10.25 } as const
 
-/** Hauteur de fraise : course réglable, prise d'origine, position pour changer de fraise (anneau retiré). */
+/**
+ * Hauteur de fraise : course réglable, prise d'origine, position pour changer de fraise (anneau retiré).
+ * Plus longue que le besoin, à la demande de l'utilisateur : la fraise peut dépasser de 20 à 60 mm de sa pince (`STICKS`), et les cotes de l'affleureuse ne sont pas toutes mesurées.
+ */
 export const LIFT = {
-  min: -5,
-  max: 55,
-  home: -6,
+  min: -30,
+  max: 65,
+  home: -31,
   work: 40,
-  rail: { x: 50, top: -38, length: 200 },
-  blocks: [-131, -201],
+  /** Anneau en place : plus haut, le corps de l'affleureuse le pousserait dehors. */
+  ring: 57,
+  rail: { x: 50, top: -38, length: 300 },
+  blocks: [-141, -211],
+  /** Bas de la plaque du chariot : c'est lui qui appuie sur le contact. */
+  foot: -234,
   /** Axe de la vis (z), et ses deux tablettes. */
   z: -74,
   screwBottom: -273,

@@ -57,7 +57,7 @@ export const createRouter = (M: Record<'steel' | 'brushed' | 'black' | 'mark' | 
 
   // axe, écrou de la pince
   cylinder(ROUTER.spindle / 2 + 1, 12, rim + 4, M.steel)
-  cylinder(ROUTER.spindle / 2 / Math.cos(Math.PI / 6), 8, rim + 13, M.black, 6)
+  cylinder(ROUTER.spindle / 2 / Math.cos(Math.PI / 6), 8, 4 - ROUTER.keys, M.black, 6)
   const flats = ROUTER.colletNut / 2 / Math.cos(Math.PI / 6)
   cylinder(flats, 11, -7.5, M.black, 6)
   lathe([[4.2, 0], [7, 0], [flats * 0.92, -2], [flats * 0.92, -2.2]], M.black)

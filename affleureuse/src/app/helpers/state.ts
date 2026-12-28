@@ -36,6 +36,9 @@ export const read = (line: string, last: Reading): Reading | null => {
 }
 
 export type Link = 'essai' | 'recherche' | 'perdu' | 'direct'
+/** Sortie la plus haute et rentrée la plus basse de la pointe, depuis le dessus de la table (négatif : dessous). */
+export type Limits = { high: number | null; low: number | null }
+export const NO_LIMITS: Limits = { high: null, low: null }
 /** Ce que montre l'écran. */
 export interface Live {
   link: Link
@@ -59,12 +62,14 @@ export interface Live {
   ready: boolean
   /** Pas d'un appui, en mm : un pour la fraise, un pour la butée. */
   steps: Record<keyof Pose, number>
+  /** Limites choisies, comptées à la pointe de la fraise ; null : la course de la machine. */
+  limits: Limits
   /** Dernier refus, affiché quelques secondes. */
   say: string
 }
 /** Pas proposés ; pas de 10 pour la fraise, à la demande de l'utilisateur. */
 export const STEPS: Record<keyof Pose, readonly number[]> = { height: [0.1, 1], fence: [0.1, 1, 10] }
-export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, steps: { height: 1, fence: 1 }, say: '' }
+export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, steps: { height: 1, fence: 1 }, limits: NO_LIMITS, say: '' }
 
 /** Sans décalage reçu, ou après une alarme, la carte ne sait pas où est la fraise : rien n'est affiché comme sûr. */
 export const toLive = (r: Reading, link: Link, bit: number, stale: boolean, last: Live): Live => {
@@ -89,7 +94,12 @@ export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; comm
   const r = l.bit / 2
   if (axis === 'height') {
     const to = l.carriage + by
-    if (to > LIFT.max + 0.001 || to < LIFT.min - 0.001) return { why: by > 0 ? 'Fraise en haut de sa course.' : 'Fraise en bas de sa course.' }
+    // en revenir est toujours permis
+    if (by > 0 ? to > LIFT.ring + PLAY : to < LIFT.min - PLAY) return { why: by > 0 ? 'En haut : plus loin, l’affleureuse pousserait l’anneau.' : 'Fraise en bas de sa course.' }
+    // après un changement de fraise, la pointe affichée est fausse jusqu'au zéro : ces limites ne voudraient rien dire
+    const { high, low } = l.limits
+    if (!l.stale && by > 0 && high !== null && l.tip + by > high + 0.005) return { why: `Sortie max : ${mm(high)} mm. Elle se change dans les réglages.` }
+    if (!l.stale && by < 0 && low !== null && l.tip + by < low - 0.005) return { why: `Rentrée min : ${mm(low)} mm. Elle se change dans les réglages.` }
     if (by > 0 && l.probe) return { why: 'La fraise touche la plaque : retire-la d’abord.' }
     // la pince suit le chariot, la fraise suit sa pointe : la plus haute des deux compte
     const why = by > 0 ? clash(l, { height: Math.max(to, l.tip + by), fence: Math.min(l.fence, l.fence + l.shift) }) : ''
@@ -144,6 +154,17 @@ export const edge = (l: Live): string => {
   const gap = l.fence - l.bit / 2
   return gap >= 0 ? `bord de la fraise à ${mm(gap)} mm` : `la fraise sort de ${mm(Math.max(0, l.fence + l.bit / 2))} mm`
 }
+/** Lit une limite tapée ; vide : aucune. NaN : illisible. */
+export const limit = (text: string): number | null => (text.trim() === '' ? null : Number(text.trim().replace(',', '.').replace('−', '-')))
+/** Pourquoi ces limites sont refusées ; vide si elles sont bonnes. */
+export const wrong = ({ high, low }: Limits): string => {
+  if ([high, low].some((v) => v !== null && !(Math.abs(v) <= 100))) return 'Écris un nombre de millimètres, entre −100 et 100, ou laisse vide.'
+  if (high !== null && low !== null && low >= high) return 'La rentrée min doit être plus basse que la sortie max.'
+  return ''
+}
+/** Les limites, telles que l'écran les rappelle. */
+export const bounds = ({ stale, limits: { high, low } }: Live): string =>
+  stale ? '' : [low === null ? '' : `min ${mm(low)}`, high === null ? '' : `max ${mm(high)}`].filter(Boolean).join(' · ')
 const MODES: Record<string, string> = { Idle: 'Prête', Run: 'Bouge', Jog: 'Bouge', Hold: 'En pause', Home: 'Prise d’origine', Alarm: 'Alarme', Check: 'Essai à blanc', Door: 'Porte ouverte', Sleep: 'En veille' }
 export type Tone = 'ok' | 'move' | 'bad' | 'off'
 export const status = (l: Live): { text: string; tone: Tone } => {

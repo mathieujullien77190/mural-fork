@@ -24,8 +24,8 @@ La carte reçoit [FluidNC](http://wiki.fluidnc.com/), comme la V2. La butée est
 
 1. Lance la prise d'origine (`$H`) : la fraise rentre sous la table, puis la butée va au fond et se remet d'équerre.
 2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Affleureuse **débranchée**, pose la plaque de métal à plat sur l'anneau, **face lisse en dessous, vis en haut**, le milieu au-dessus de la fraise. Mets la pince du fil **noir** sur la vis de la plaque, et celle du fil **bleu** sur la queue de la fraise, **par-dessous**, en passant la main par l'ouverture de devant. Envoie :
-   `G21 G91 G38.2 Z50 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
-   La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
+   `G21 G91 G38.2 Z85 F60`, puis `G10 L20 P1 Z0`, puis `G90`.
+   À lancer **juste après `$H`**, fraise tout en bas : de plus haut, la carte refuserait une si longue montée. La fraise monte, touche la plaque, et s'arrête. **Tiens la plaque appuyée** du bout des doigts sur ses bords : si le contact ne marche pas, elle se soulève au lieu de forcer. Arrête alors tout de suite.
    Dans la vue 3D, le bouton **Zéro en place** montre où vont la plaque et la pince.
 3. Retire la plaque et les deux pinces. La bleue retourne sur sa languette, sous la table ; la plaque dans le bandeau, son fil enroulé autour. **Regarde que rien ne reste sur la table** avant de rebrancher.
 
@@ -76,10 +76,10 @@ FluidNC a des boutons à toi (macros) : gardes-y tes réglages les plus courants
 
 ## Changer de fraise
 
-1. Affleureuse **débranchée**, retire l'anneau : il tient en force, sans vis. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z55`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
+1. Affleureuse **débranchée**, retire l'anneau : il tient en force, sans vis. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z65`. **Jamais au-dessus de `Z57` avec l'anneau en place** : l'affleureuse le pousserait dehors. Toute la partie noire sort au-dessus de la table, l'écrou et les plats de l'axe : les deux clés passent. Avec la butée avancée, la fraise toucherait le protecteur.
 2. Tape sur l'arrêt d'urgence, puis **débranche la table du mur**. Sans courant, la vis retient la hauteur, avec peu de marge : ne tire pas sur l'affleureuse.
-3. Change la fraise : clé de **13** sur l'axe, clé de **19** sur l'écrou. Enfonce **toute la queue** dans la pince, comme le demande la notice, et serre. Sans fraise, ne serre l'écrou qu'à la main.
-4. Rebranche, refais `$H` **butée toujours reculée**, **puis** remets l'anneau, bien enfoncé, et refais le zéro de la hauteur.
+3. Change la fraise : clé de **13** sur l'axe, clé de **19** sur l'écrou. Enfonce **toute la queue** dans la pince, comme le demande la notice, et serre. La table accepte une fraise qui dépasse de 20 à 60 mm : pas besoin d'en laisser sortir pour gagner de la hauteur. Sans fraise, ne serre l'écrou qu'à la main.
+4. Rebranche, refais `$H` **butée toujours reculée**, **puis** remets l'anneau, bien enfoncé, vérifie que la fraise est bien rentrée sous la table, et refais le zéro de la hauteur.
 
 ## Tes 12 fraises
 
@@ -127,6 +127,17 @@ Quelque chose cloche ? Rien n'est perdu : la liste des fichiers s'ouvre toujours
 3. Touche le bouton **Fraise**, en haut à droite, et choisis celle qui est montée : l'application s'en sert pour ne pas la laisser toucher la butée. À chaque changement, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
 
 Le même bouton mène à **Calibrer la butée** et à la **Page de FluidNC**, pour `$H` et les commandes. Une page web ne peut pas garder l'écran allumé : allonge la mise en veille dans les réglages du téléphone.
+
+### Sortie max et rentrée min
+
+La machine monte et descend plus que nécessaire, pour accepter toutes les longueurs de fraise. À toi de fixer jusqu'où, dans le bouton **Fraise** :
+
+- **Sortie max** : la pointe ne montera pas plus haut au-dessus de la table. Par exemple `20`.
+- **Rentrée min** : la pointe ne descendra pas plus bas. Par exemple `-5`, soit 5 mm sous la table.
+
+Vide : toute la course. L'écran rappelle les deux chiffres sous la mesure, et le téléphone les garde. Ils comptent depuis le **zéro de la hauteur** : après un changement de fraise, ils ne jouent plus tant que tu n'as pas refait ce zéro et coché sa case. Ils n'arrêtent que les boutons de l'application, pas les commandes tapées dans la page de FluidNC, comme `$H` ou `G53`.
+
+L'application s'arrête aussi toute seule avant que l'affleureuse pousse l'anneau. Pour monter plus haut et changer de fraise, il faut la commande plus haut dans cette page.
 
 ### S'en servir
 

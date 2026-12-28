@@ -44,7 +44,7 @@ const liftMotor = (): Plain => {
   return { from: 'Moteur de la hauteur', socket: 'Z-Motor', r: 2.5, ends: [a, b], way: [[LIFT_WIRES.motor, y, -165], ...rise(b, y, 1, SLOT)] }
 }
 const liftContact = (): Plain => {
-  const base = LIFT.home - 224 - SWITCH.high
+  const base = LIFT.home + LIFT.foot - SWITCH.high
   const [a, b] = [contactEnd([LIFT_SWITCH[0] - CONTACT.edge, base + CONTACT.plug, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4]), boardContact('Z')]
   const [, y, z] = a.grip
   return { from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b], way: [[-112, y, z], [-112, -304, z], [-112, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -168], [b.grip[0], -304, -225], ...rise(b, -304, 1, SLOT)] }

@@ -29,7 +29,9 @@ export const App = ({ controller }: AppProps) => {
             tool={tool}
             zeroed={zeroed}
             trial={controller.trial}
-            onSave={(next, done) => {
+            limits={live.limits}
+            onSave={(next, done, limits) => {
+              controller.bound(limits)
               controller.choose(next, done)
               close()
             }}

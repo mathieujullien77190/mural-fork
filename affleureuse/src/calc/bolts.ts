@@ -37,7 +37,7 @@ export const BOLTS: Bolt[] = [
   ...R.map((k): Bolt => ({ use: 'Paliers', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [k * 18, LIFT.bearing + 5, LIFT.z], dir: [0, -1, 0], into: 'écrou', grip: PLY + 5 })),
   ...R.flatMap((k) => R.map((s): Bolt => ({ use: 'Paliers', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [k * FENCE.x, FENCE.y + s * 18, FENCE.bearing + 5], dir: [0, 0, -1], into: 'écrou', grip: PLY + 5 }))),
   // contacts
-  ...R.map((k): Bolt => ({ use: 'Contacts', size: 'M3', length: 20, head: 'cylindrique', group: 'fixe', at: [LIFT_SWITCH[0], LIFT.home - 224 - SWITCH.high + 1.6, LIFT_SWITCH[1] + k * SWITCH.holes], dir: [0, -1, 0], into: 'écrou', grip: PLY + 1.6 })),
+  ...R.map((k): Bolt => ({ use: 'Contacts', size: 'M3', length: 20, head: 'cylindrique', group: 'fixe', at: [LIFT_SWITCH[0], LIFT.home + LIFT.foot - SWITCH.high + 1.6, LIFT_SWITCH[1] + k * SWITCH.holes], dir: [0, -1, 0], into: 'écrou', grip: PLY + 1.6 })),
   ...R.flatMap((k) => R.map((s): Bolt => ({ use: 'Contacts', size: 'M3', length: 20, head: 'cylindrique', group: 'fixe', at: [k * FENCE_SWITCH[0], FENCE_SWITCH[1] + s * SWITCH.holes, FENCE.bearing + 1.6], dir: [0, 0, -1], into: 'écrou', grip: PLY + 1.6 }))),
   ...R.flatMap((a) => R.map((b): Bolt => ({ use: 'Carte, sur entretoises de 10 mm', size: 'M3', length: 30, head: 'cylindrique', group: 'fixe', at: [a * 41, BOARD_AT.y + b * 31, BOARD_AT.z - 1.6], dir: [0, 0, 1], into: 'écrou', grip: PLY + 11.6 }))),
   // interrupteur : ses pattes font environ 4 mm
