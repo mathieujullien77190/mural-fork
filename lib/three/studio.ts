@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { quality } from './quality.ts'
 
 interface Options {
   background: number
@@ -16,7 +17,7 @@ interface Options {
 /** Rendu, lumière ambiante, caméra et commandes de souris, réglés pareil pour tous les projets. */
 export const createStudio = (host: HTMLElement, o: Options) => {
   const renderer = new THREE.WebGLRenderer({ antialias: true })
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = !quality.small
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.95

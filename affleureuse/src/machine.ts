@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { boardPrint, driver, inkEdges, material, outward, RoundedLine, underInk, woodMaterials } from '#lib/three'
+import { boardPrint, driver, fuse, inkEdges, material, outward, quality, RoundedLine, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, COIL, JACK, routerCord } from './calc/cables.ts'
 import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, PHONE, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
@@ -127,7 +127,7 @@ export const createMachine = (take: TakeModule) => {
 
   // ---- bois ----
   /** Côtés d'un trou rond (deux fois `curveSegments`) : un goujon qui en a autant le bouche sans fente. */
-  const ROUND = 80
+  const ROUND = quality.round
   const plank = (p: Plate) => {
     // z et v du plan changent de signe pour garder un repère direct
     const s = p.plane === 'xy' ? [1, 1] : p.plane === 'zy' ? [-1, 1] : [1, -1]
@@ -385,6 +385,7 @@ export const createMachine = (take: TakeModule) => {
       at(o, box(7, 24, 7, M.red), x, y - 48, z)
       at(o, box(80, 80, 3, M.brushed), x, y + 90, z + 2.5)
     }
+    fuse(o)
     put(group, 'cables', `${c.from} → ${c.socket}`, o).userData.cable = c
   }
 
@@ -415,6 +416,7 @@ export const createMachine = (take: TakeModule) => {
       at(o, new THREE.Mesh(new THREE.ExtrudeGeometry(lobes, { depth: 12, bevelEnabled: false }), M.black), 0, 0, v.grip + 1)
       at(o, cyl(2, r * 2.2, 1, M.steel), 0, 0, v.grip + 0.5)
     }
+    fuse(o)
     o.quaternion.setFromUnitVectors(Z, dir)
     put(home[v.group], 'fixations', `${v.use} : ${v.size} × ${v.length}`, o, ...v.at).userData.bolt = v
   }

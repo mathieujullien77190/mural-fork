@@ -99,6 +99,6 @@ Les chemins de cette partie partent de `courroies/`.
 | `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
 | `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte et ses prises, `SOCKETS`). Sans dépendance |
 | `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
-| `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `quality` (ombres et finesse, réduites sur téléphone), `createHighlight` (pièce en orange par « Voir ») |
+| `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), `createStudio`, `quality` (ombres et finesse, réduites sur téléphone : sinon Chrome y coupe la 3D), `fuse` (un objet par matière), `createHighlight` (pièce en orange par « Voir ») |
 | `#lib/cad` | Modules tirés de la CAO d'origine (`modules.glb`) ; `#lib/cad/read` : le même, hors navigateur |
 | `#lib/ui` | Lecteur, choix du dessin, survol et clic des pièces, nombres, Markdown, `watchTrouble` (erreur affichée sur la vue 3D) ; `base.css`, importé par la feuille de chaque projet |
