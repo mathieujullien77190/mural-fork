@@ -12,9 +12,9 @@ const { CABLES, centreOf, phoneCord, phoneFeed, routerCord } = await import('../
 const { dimensionsOf } = await import('../src/dimensions.ts')
 const { JOIN, MAINS, STOP, TURN } = await import('../src/calc/mains.ts')
 const { createMachine } = await import('../src/machine.ts')
-const { DOWEL, DOWELS, GUARD_LOW, PLATES, spike, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
+const { DOWEL, DOWELS, GUARD_LOW, CLIPS, PLATES, spike, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts, smallParts } = await import('../src/calc/bolts.ts')
-const { BENCH, BLOCK, CASE, COLLAR_HOLE, GAUGE, INSERT, STICKS, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
+const { BENCH, BLOCK, BOARD_AT, CASE, COLLAR_HOLE, GAUGE, INSERT, STICKS, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
 const { BLOCKS, CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
@@ -184,7 +184,7 @@ for (const c of lines)
   for (const pose of POSES) {
     const moving = [...units.values()].map((u) => ({ ...u, s: shift(u.group, pose), s0: shift(u.group, [0, 40]) }))
     for (const [n, [x, y, z]] of c.pts.entries()) {
-      for (const p of PLATES) {
+      for (const p of [...PLATES, ...CLIPS]) {
         const s = shift(p.group, pose)
         if ([[0, 0, 0], [c.r, 0, 0], [-c.r, 0, 0], [0, c.r, 0], [0, -c.r, 0], [0, 0, c.r], [0, 0, -c.r]].some(([a, b, d]) => inPlate(p, x + a - s[0], y + b - s[1], z + d - s[2]))) wires.add(`${c.label} dans ${p.label} en ${[x, y, z].map(Math.round)}`)
       }
@@ -225,8 +225,20 @@ for (const pose of POSES) for (const way of [walk(phoneCord(pose[1])), walk(phon
     if (walk(routerCord(pose[0])).some((q) => Math.hypot(q[0] - x, q[1] - y, q[2] - z) < CORD.radius + r)) wires.add('téléphone | affleureuse')
   }
 }
-lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => a.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)) && wires.add(`${a.label} | ${b.label}`)))
+lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => a.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)) && wires.add(`${a.label} | ${b.label} en ${a.pts.find((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)).map(Math.round)}`)))
 check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, [...wires].slice(0, 10).join('\n      '))
+
+// niche : longueur vendue, surplus dans son compartiment, rien devant la carte
+{
+  const { LANES, SOLD } = await import('../src/calc/cables.ts')
+  const { COIL } = await import('../src/calc/plates.ts')
+  const { lengthOf } = await import('#lib/hardware')
+  const sold = CABLES.filter((c) => /^(Moteur|Contact)/.test(c.from))
+  check('câbles : moteurs et contacts dessinés à leur longueur, 1 m', sold.length === 6 && sold.every((c) => Math.abs(lengthOf(centreOf(c)) - SOLD) < 3), sold.map((c) => `${c.from} ${Math.round(lengthOf(centreOf(c)))}`).join(', '))
+  const inside = CABLES.filter((c) => c.wires).flatMap((c) => centreOf(c).filter(([x, y, z]) => z < NICHE.back && x > NICHE.left && x < NICHE.wall && y > NICHE.low).map((p) => ({ c, p })))
+  check('niche : les fils montent contre le mur, aucun devant la carte', inside.length > 100 && inside.every(({ p: [x, y] }) => x < -54 || y > BOARD_AT.y + 18), inside.filter(({ p: [x, y] }) => x >= -54 && y <= BOARD_AT.y + 18).slice(0, 3).map(({ c, p }) => `${c.from} ${p.map(Math.round)}`).join(', '))
+  check('niche : les boucles tiennent sur la tablette, et les fils descendent entre elle et le couvercle', LANES.length === 7 && LANES.every((l) => l.end - l.r > COIL.notch) && Object.values(COIL.notches).sort((a, b) => a[0] - b[0]).every(([x, half], i, all) => !i || x - half - all[i - 1][0] - all[i - 1][1] > 3.7) && lines.filter((c) => /^(Moteur|Contact|Plaque)/.test(c.label)).every((c) => c.pts.some(([x, y, z]) => Math.abs(y - COIL.floor - 5) < 2 && Object.values(COIL.notches).some(([n, half]) => Math.abs(x - n) + c.r + 1 < half) && z - c.r > COIL.front && z + c.r < COIL.notch)) && inside.every(({ p, c }) => p[2] - c.r > -325))
+}
 
 // fils sans gaine : d'un seul tenant, sans se toucher, virages larges
 {
@@ -389,9 +401,15 @@ console.log(`      ${sizes.join(' ; ')}`)
   const held = hooks.map((p) => ways.filter((w) => w.pts.some((q) => boxes.get(p).containsPoint(v.set(...q)))).map((w) => w.label))
   check(`${hooks.length} crochets : chacun tient un câble`, held.every((h, i) => h.length || /rouleau|rallonge/.test(hooks[i].label)), hooks.filter((_, i) => !held[i].length).map((p) => p.label).join(', '))
   check('module : la languette tient les câbles du moteur et du contact', ['Moteur de la hauteur', 'Contact de la hauteur'].every((n) => ways.find((w) => w.label === n).pts.some((q) => boxes.get(PLATES.find((p) => p.label === 'Dos du module')).containsPoint(v.set(...q)))))
+  // petits U : le fil passe dans le creux, à l'épaisseur du bois
+  const zero = ways.find((w) => w.label === 'Plaque et pince de zéro').pts
+  check('petits U : chacun tient les fils du zéro', CLIPS.length === 4 && CLIPS.every((p) => zero.some((q) => {
+    const [d, w] = p.plane === 'xz' ? [q[1], q[2] - 80] : [q[2], q[1] + 200]
+    return d >= p.from && d <= p.from + p.t && Math.abs(w) < 1 && q[0] > -268 + 1 && q[0] < -268 + 3.4
+  })))
   const big = /230 V|multiprise|affleureuse/
   check('crochets : fermés seulement là où la fiche passe', hooks.every((p, i) => !/fermé/.test(p.label) || !held[i].some((l) => big.test(l))), JSON.stringify(held))
-  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))
+  const free = ways.filter((w) => !held.some((h) => h.includes(w.label)) && !/^(Plaque et pince de zéro|Rallonge|Câble 20 V|Moteur de la hauteur|Contact de la hauteur|Câble de la multiprise, côté|téléphone)/.test(w.label))
   // celui du téléphone monte tout droit dans la niche ; son trou n'est jamais sous la butée
   const { PHONE_HOLE: hole } = await import('../src/calc/plates.ts')
   const under = (p) => p.plane !== 'xz' ? boxes.get(p).min.x < hole.x + 15 && boxes.get(p).max.x > hole.x - 15 : true

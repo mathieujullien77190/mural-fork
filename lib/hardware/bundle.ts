@@ -91,7 +91,7 @@ export const bundle = (a: End, b: End, way: readonly Vec[], r: number, bend: num
   const turns = Math.max(0, Math.round((total - 40) / 60 - (to - from) / (2 * Math.PI)))
   const spin = to - from + turns * 2 * Math.PI
   // quatre broches en ligne : celles des bouts restent dessus, les deux du milieu passent l'une au-dessus, l'autre au-dessous
-  const slots = count === 4 ? [Math.PI, Math.PI / 2, -Math.PI / 2, 0] : Array.from({ length: count }, (_, i) => Math.PI * (1 - i))
+  const slots = count === 4 ? [Math.PI, Math.PI / 2, -Math.PI / 2, 0] : count === 3 ? [Math.PI, Math.PI / 2, 0] : Array.from({ length: count }, (_, i) => Math.PI * (1 - i))
   const ease = (d: number) => {
     const t = Math.max(0, Math.min(1, (d - 3) / 14))
     return t * t * (3 - 2 * t)

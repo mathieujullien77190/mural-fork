@@ -41,7 +41,7 @@ Comme dans la vue 3D. Pour les moteurs, de gauche à droite sur la prise de la c
 | Câble | Fils, dans l'ordre |
 |---|---|
 | Moteurs | noir `2B`, vert `2A`, rouge `1A`, bleu `1B` |
-| Contacts | blanc sur `S`, noir sur `G`. Le rouge ne sert pas : la troisième broche reste **vide** |
+| Contacts | Trois fils : blanc sur `S`, noir sur `G`, rouge sur `5V` |
 | Zéro | bleu sur `S` (pince) : en vrai, un fil blanc repéré au ruban bleu ; noir sur `G` (plaque). La broche `5V` reste **vide** |
 
 Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C'est du 20 V au plus, ça suffit. **Le 230 V, lui, garde toujours sa gaine** : ne l'enlève jamais.
@@ -52,7 +52,10 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
 - Interrupteurs des trois pilotes **sur OFF** (1/8 de pas), et même courant que la V1.
 - **Ne débranche jamais un moteur sous tension** : le pilote peut griller.
-- Chaque contact prend deux fils : signal (`S`) et masse (`G`), sur `NO` et `C`. Ils sont ouverts au repos, d'où `:low` dans les réglages.
+- Chaque contact a trois fils : signal (`S`), masse (`G`) et 5 V. Le contact lui-même n'a besoin que des deux premiers ; il est ouvert au repos, d'où `:low` dans les réglages.
+
+> **Teste chaque contact au multimètre avant de le brancher sur la carte.** L'annonce ne dit pas où va le fil rouge sur son circuit. Le rouge ne doit **jamais** toucher le noir ni le blanc, ni au repos, ni appuyé. S'il en touche un, sors le rouge de la fiche côté carte et isole son bout : le 5 V ferait un court-circuit, ou grillerait l'entrée de la carte. Le contact marche très bien sans lui. Vérifie aussi l'ordre des trois fils dans la fiche : `5V`, `G`, `S` sur la carte.
+
 - La broche `gpio.22` de la prise Probe est à **vérifier** sur le [plan officiel de la carte](https://github.com/makerbase-mks/MKS-DLC32/tree/main/MKS-DLC32-main/hardware). **N'utilise jamais sa broche 5V** pour la plaque.
 - **Retire la pince crocodile avant** de rebrancher l'affleureuse.
 
@@ -60,7 +63,8 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
 - La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous et par des fentes : peu de sciure y entre.
 - Les trois moteurs et les trois contacts sont **fixes** : aucun de ces câbles ne plie.
-- **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. **Fermés**, en anneau, pour les moteurs, les contacts et le zéro : leur petite fiche passe par le trou, et le câble ne peut plus en sortir.
+- **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. **Fermés**, en anneau, pour les moteurs et les contacts : leur petite fiche passe par le trou, et le câble ne peut plus en sortir.
+- **Les deux fils du zéro** tiennent contre le côté gauche par quatre petits **U en bois de 3 mm**, de 30 × 8 mm, avec un creux de 4,4 × 4,4 mm au milieu. Coupe-les dans une chute : ils ne sont pas dans la découpe. Pose le fil, puis colle les deux pattes par-dessus.
 - **Comment marche le zéro :** la plaque et la fraise sont les deux bouts d'un interrupteur.
 
   | Fil | Un bout | L'autre bout |
@@ -70,11 +74,14 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
   Les deux pinces ne servent que pendant le réglage. Le reste du temps, la bleue est pincée sur une languette de bois, **sous la table, à gauche de la fraise** : tu l'attrapes par l'ouverture de devant et tu pinces la queue de la fraise. **Remets-la sur sa languette avant de rebrancher l'affleureuse** : son fil ne doit jamais pendre près de la fraise. Quand la fraise monte et touche la plaque, le courant passe : la carte sait que la pointe est au ras de la table, et s'arrête.
 - Les câbles du moteur et du contact de la **hauteur** passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
-- Deux crochets fermés, collés **sous la niche**, tiennent tous les câbles de la carte.
+- **Tous les câbles entrent dans la niche au même endroit**, par une fente contre le mur, côté carte. Ils montent le long de ce mur, devant la tablette : rien ne passe devant la carte.
+- **Le fil en trop** va sur la tablette au-dessus de la carte : les câbles des moteurs et des contacts font 1 m, il en reste presque toujours. Enroule-le là, puis fais redescendre chaque câble par **son encoche**, au bord de la tablette, jusqu'à sa prise : il y en a sept, une par câble. **Ne coupe rien.** Le couvercle ferme le tout.
+- **Des trous de 5 mm pour des serflex**, si tu en veux : six dans le fond, au-dessus de la tablette, et quatre dans le mur, de part et d'autre des câbles qui montent, deux en bas et deux sous la tablette.
+- Un crochet fermé, collé **sous la niche**, tient les câbles qui viennent de droite.
 - **Fils du zéro :** ils se séparent derrière le bandeau, à gauche. Le **noir** traverse le bandeau et s'enroule deux fois autour de la plaque, rangée dans son creux rond ; sa pince mord un tourillon, couchée sur la plaque : c'est elle qui la retient. Le **bleu** passe sous le plateau, sort par le trou du support de la pince et fait une courte boucle : juste de quoi atteindre la fraise, pas plus. Un point de colle dans le trou l'empêche de glisser. Pour sortir la plaque, enlève la pince et tire la plaque par son coin plié : le fil se déroule.
 - **Câble du téléphone** : une **prise USB-C** est encastrée dans le plateau, en face du téléphone, derrière la butée : même reculée à fond, elle ne passe jamais dessus. Son petit câble descend dans la niche, jusqu'au chargeur. Dessus, un câble de 50 cm va au téléphone et suit la butée. **Laisse-le branché dans la prise**, ou couvre-la : elle regarde vers le haut, et la sciure y entrerait.
 - Le câble de l'affleureuse bouge aussi, de 60 mm. Il passe à droite du module, dans un crochet sous la niche, puis monte dedans. Il ne traîne pas sur l'établi. Garde-le loin des vis.
-- Les câbles des moteurs et des contacts passent **derrière le module**, dans le caisson, et montent dans la niche par sa fente du dessous. Aucun ne sort de la table.
+- Les câbles des moteurs et des contacts passent **derrière le module**, dans le caisson, et montent dans la niche par sa fente, contre le mur. Aucun ne sort de la table.
 
 ## Si un moteur tourne à l'envers
 

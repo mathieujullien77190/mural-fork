@@ -266,7 +266,7 @@ La tête coulisse dans une rainure du bois et ne peut pas y tourner : tu serres 
 <details>
 <summary class="buy"><b>33. Dominos ou manchons à sertir (2)</b><span>Petits</span><span>—</span><span>En magasin</span></summary>
 
-**Pourquoi :** Pour rallonger les fils du zéro, 1,5 m chacun. Eux ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop, mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu. Coupe le rouge.
+**Pourquoi :** Pour rallonger les fils du zéro, 1,8 m chacun. Eux ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop, mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu. Coupe le rouge.
 
 </details>
 

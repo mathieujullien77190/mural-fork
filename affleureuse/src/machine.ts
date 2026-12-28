@@ -6,7 +6,7 @@ import { CABLES, centreOf, JACK, phoneCord, phoneFeed, routerCord, SOCKET } from
 import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PHONE_HOLE, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
+import { CLIPS, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PEGS, PHONE_AT, PHONE_HOLE, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
@@ -54,9 +54,9 @@ export const PARTS: Part[] = [
   { id: 'multiprise', label: 'Multiprise et câbles 230 V', group: 'Électronique', info: 'Dans la niche : l’affleureuse, le chargeur de la carte et celui du téléphone s’y branchent. Un seul câble va au mur, celui de l’arrêt d’urgence. Que des fiches, aucun fil à nu.' },
   { id: 'zero', label: 'Plaque et pince de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. Fil noir : pince crocodile sur le coin plié de la plaque, broche G de la prise Probe. Fil bleu : pince crocodile, broche S. Rangées, la plaque est dans le bandeau, son fil enroulé sur quatre tourillons et sa pince sur l’un d’eux, couchée sur la plaque pour la retenir ; la pince bleue est sur une languette, sous la table, près de la fraise : attrape-la et pince l’axe. Le bouton « Zéro en place » les montre en service, plateau caché : plaque sur l’anneau, une pince sur son coin plié, l’autre sur la queue de la fraise.' },
   { id: 'enrouleur', label: 'Enrouleur de la rallonge', group: 'Électronique', info: 'Trois disques de contreplaqué collés sur la face arrière. Le câble du mur s’enroule autour, la joue le retient. Déroule-le entièrement avant de te servir de la table.' },
-  { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Fermés pour les autres : leur petite fiche passe par le trou, et rien n’en sort tout seul.' },
+  { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Fermés pour les autres : leur petite fiche passe par le trou, et rien n’en sort tout seul. Les fils du zéro tiennent contre le côté par quatre petits U de 3 mm.' },
   { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
-  { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Tous fixes, sauf le câble court du téléphone, qui suit la butée : il part d’une prise USB-C encastrée dans le plateau.' },
+  { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Moteurs et contacts à leur vraie longueur, 1 m : le surplus est enroulé dans le compartiment au-dessus de la carte. Tous fixes, sauf le câble court du téléphone, qui suit la butée : il part d’une prise USB-C encastrée dans le plateau.' },
   { id: 'fixations', label: 'Vis et boulons', group: 'Électronique', info: 'Quantités dans la page Achats.' },
 ]
 const PAIR = new Map(PARTS.map((p) => [p.id, p]))
@@ -148,6 +148,7 @@ export const createMachine = (take: TakeModule) => {
     put(home[p.group], p.part, p.label, m, ...off)
   }
   PLATES.forEach(plank)
+  CLIPS.forEach(plank)
   for (const { part, group: g, plane, from, u, v, length } of DOWELS) {
     const mid = from + length / 2
     const [axis, spot]: [0 | 1 | 2, Vec] = plane === 'xy' ? [2, [u, v, mid]] : plane === 'zy' ? [0, [mid, v, u]] : [1, [u, mid, v]]
