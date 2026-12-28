@@ -59,6 +59,7 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 - La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous et par des fentes : peu de sciure y entre.
 - Les trois moteurs et les trois contacts sont **fixes** : aucun de ces câbles ne plie.
 - **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. **Fermés**, en anneau, pour les moteurs, les contacts, le zéro et l'USB : leur petite fiche passe par le trou, et le câble ne peut plus en sortir.
+- **Comment marche le zéro :** la plaque et la fraise sont les deux bouts d'un interrupteur. La plaque a le fil noir, vissé dans un coin avec une cosse. La fraise a le fil bleu, par la pince crocodile. Quand la fraise monte et touche la plaque, le courant passe : la carte sait que la pointe est au ras de la table, et s'arrête.
 - Les câbles du moteur et du contact de la **hauteur** passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
 - Les deux côtés de la niche descendent sous elle et finissent **en anneau** : les câbles de la carte y passent, sans pièce en plus.
 - Le câble de zéro reste enroulé **devant, à gauche**, sa pince au milieu, la plaque à côté : les deux sont creusés dans le bandeau et ne dépassent presque pas. Sors la plaque par l'encoche du bas, et déroule.

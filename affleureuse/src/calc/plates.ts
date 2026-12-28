@@ -191,7 +191,7 @@ export const PHONE_HOLE = { z: -312, y: -55, radius: 7 } as const
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
 /** Logements devant, à gauche, creusés dans la couche de dehors du bandeau : la plaque de zéro, et son câble enroulé avec sa pince. `exit` : trou du câble. */
-export const ZERO = { plate: [-125, -74, 80], coil: [-215, -74, 29], exit: [-241, -74, 6], z: CASE.front - T } as const
+export const ZERO = { plate: [-125, -74, 80], thick: 3, screw: [-156, -60], coil: [-215, -74, 29], exit: [-241, -74, 6], z: CASE.front - T } as const
 /** Multiprise : milieu (x), haut, et hauteur de ses trois prises ; un collier passe à chaque creux. */
 export const STRIP = { x: 171, top: -55, bottom: -238, outlets: [-84, -127, -170], radius: 29, depth: 38 } as const
 export const STRIP_TIES: Point[] = [-105.5, -148.5].flatMap((y): Point[] => [[STRIP.x - 24, y], [STRIP.x + 24, y]])

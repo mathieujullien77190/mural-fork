@@ -1,5 +1,5 @@
 import { BLOCK, BOARD_AT, FENCE, LIFT, NUT8, PLY, RAIL, SWITCH, TABLE } from './layout.ts'
-import { CLAMP, FENCE_HOLES, FENCE_SWITCH, GUARD, INSERT_SCREWS, LIFT_HOLES, INNER, LIFT_SWITCH, LOCK, NUT_FACE, STOP_AT, type Moving } from './plates.ts'
+import { CLAMP, FENCE_HOLES, FENCE_SWITCH, GUARD, INSERT_SCREWS, LIFT_HOLES, INNER, LIFT_SWITCH, LOCK, NUT_FACE, STOP_AT, ZERO, type Moving } from './plates.ts'
 
 export type Vec = [number, number, number]
 export interface Bolt {
@@ -42,6 +42,8 @@ export const BOLTS: Bolt[] = [
   ...R.flatMap((a) => R.map((b): Bolt => ({ use: 'Carte, sur entretoises de 10 mm', size: 'M3', length: 30, head: 'cylindrique', group: 'fixe', at: [a * 41, BOARD_AT.y + b * 31, BOARD_AT.z - 1.6], dir: [0, 0, 1], into: 'écrou', grip: PLY + 11.6 }))),
   // interrupteur : ses pattes font environ 4 mm
   ...[STOP_AT.top, STOP_AT.bottom].map((y): Bolt => ({ use: 'Arrêt d’urgence', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [STOP_AT.x, y, STOP_AT.z + 4], dir: [0, 0, -1], into: 'écrou', grip: PLY + 4 })),
+  // la tête est noyée dans la face lisse de la plaque, celle qui se pose sur la table ; cosse et écrou de l'autre côté
+  { use: 'Fil de la plaque de zéro', size: 'M3', length: 10, head: 'fraisée', group: 'fixe', at: [ZERO.screw[0], ZERO.screw[1], ZERO.z], dir: [0, 0, 1], into: 'écrou', grip: ZERO.thick + 0.8 },
   // à la main
   { use: 'Serrage du collier', size: 'M6', length: 60, head: 'japy', group: 'chariot', at: [-CLAMP.half, CLAMP.y, CLAMP.z], dir: [1, 0, 0], into: 'écrou freiné', grip: 2 * CLAMP.half },
   ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 60, head: 'japy', group: 'butee', at: [k * INNER, LOCK[1], LOCK[0]], dir: [k, 0, 0], into: 'molette', grip: 301 + PLY - INNER })),

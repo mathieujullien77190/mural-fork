@@ -354,10 +354,16 @@ export const createMachine = (take: TakeModule) => {
       const [x, y, z] = COIL.at
       const [px, py, size] = ZERO.plate
       // le fil de la plaque passe sur le bois, entre les deux logements ; la pince est au milieu du rouleau
-      o.add(new THREE.Mesh(tube([[x + 20, y, z + 1], [x + 24, y, ZERO.z + 11], [px - size / 2 + 6, y, ZERO.z + 11], [px - size / 2 + 10, y, ZERO.z + 3.4]], 0.8, 3), material('plastique-noir')))
+      const [sx, sy] = ZERO.screw
+      const on = ZERO.z + ZERO.thick
+      // cosse à œil sous l'écrou, son fil serti dans le manchon rouge
+      at(o, cyl(2, 3.4, 0.8, M.brushed, 28), sx, sy, on + 0.4)
+      at(o, box(2.4, 5, 0.8, M.brushed), sx, sy - 5, on + 0.4)
+      at(o, cyl(1, 1.8, 9, M.red, 20), sx, sy - 11, on + 1.9)
+      o.add(new THREE.Mesh(tube([[sx, sy - 15, on + 1.9], [sx, sy - 22, on + 2.5], [sx - 3, sy - 26, ZERO.z + 11.2], [-176, sy - 22, ZERO.z + 11.2], [x + 25, y - 6, ZERO.z + 11.2], [x + 20, y - 4, z + 1]], 0.8, 4), material('plastique-noir')))
       o.add(new THREE.Mesh(tube([[x - 19, y, z], [x - 10, y, z + 2]], 0.8), material('fil-bleu')))
       at(o, box(24, 7, 7, M.red), x + 2, y, ZERO.z + 3.7)
-      at(o, box(size, size, 3, M.brushed), px, py, ZERO.z + 1.6)
+      at(o, box(size, size, ZERO.thick, M.brushed), px, py, ZERO.z + ZERO.thick / 2 + 0.05)
     }
     fuse(o)
     put(group, 'cables', `${c.from} → ${c.socket}`, o).userData.cable = c
