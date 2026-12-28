@@ -12,7 +12,7 @@ const { CABLES, centreOf, phoneCord, phoneFeed, routerCord } = await import('../
 const { dimensionsOf } = await import('../src/dimensions.ts')
 const { JOIN, MAINS, STOP, TURN } = await import('../src/calc/mains.ts')
 const { createMachine } = await import('../src/machine.ts')
-const { DOWEL, DOWELS, GUARD_LOW, PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
+const { DOWEL, DOWELS, GUARD_LOW, PLATES, spike, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts, smallParts } = await import('../src/calc/bolts.ts')
 const { BENCH, BLOCK, CASE, COLLAR_HOLE, GAUGE, INSERT, STICKS, FEET, NICHE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
 const { BLOCKS, CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = await import('../src/calc/moves.ts')
@@ -598,6 +598,7 @@ const rim = PLATES.filter((p) => p.slots.some((h) => h.some(([u, v]) => p.outlin
   return Math.hypot(u - a - t * (c - a), v - b - t * (d - b)) < 0.5
 }))))
 check('planches : aucune fente au ras du bord', !rim.length, rim.map((p) => p.label).join(', '))
+check('planches : aucune paroi sans épaisseur', PLATES.every((p) => [p.outline, ...p.slots].every((l) => spike(l) < 0)), PLATES.filter((p) => [p.outline, ...p.slots].some((l) => spike(l) >= 0)).map((p) => p.label).join(', '))
 check('planches : pas de surface nulle', PLATES.every((p) => area(p) > 200))
 
 // ---- fichier et textes ----

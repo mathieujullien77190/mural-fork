@@ -23,6 +23,12 @@ export interface Plate {
 
 type Tab = [from: number, to: number, out: number]
 const box = (u0: number, v0: number, u1: number, v1: number): Point[] => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]
+/** Rang d'un point où le contour repart sur ses pas, ou -1. */
+export const spike = (line: Point[]): number => line.findIndex(([u, v], i) => {
+  const [a, b] = [line.at(i - 1)!, line[(i + 1) % line.length]]
+  const [p, q, r, s] = [u - a[0], v - a[1], b[0] - u, b[1] - v]
+  return Math.abs(p * s - q * r) < 1e-9 && p * r + q * s <= 0
+})
 /** Rectangle bordé de tenons (sortie positive) et d'encoches (négative). */
 const comb = (u0: number, v0: number, u1: number, v1: number, e: { bottom?: Tab[]; right?: Tab[]; top?: Tab[]; left?: Tab[] } = {}): Point[] => {
   const up = (t: Tab[] = []) => [...t].sort((a, b) => a[0] - b[0])
@@ -37,10 +43,13 @@ const comb = (u0: number, v0: number, u1: number, v1: number, e: { bottom?: Tab[
     ...up(e.left).reverse().flatMap(([a, b, h]): Point[] => [[u0, b], [u0 - h, b], [u0 - h, a], [u0, a]]),
   ]
   // une encoche dans un coin repasse par le même point : on enlève les doublons
-  return raw.filter((p, i) => {
+  const line = raw.filter((p, i) => {
     const q = raw[(i + 1) % raw.length]
     return p[0] !== q[0] || p[1] !== q[1]
   })
+  // et le contour y fait l'aller-retour : une paroi sans épaisseur, qui scintille en 3D
+  for (let i = spike(line); i >= 0; i = spike(line)) line.splice(i, 1)
+  return line
 }
 const arc = (r: number, from: number, to: number, n: number): Point[] => Array.from({ length: n + 1 }, (_, i) => [r * Math.cos(from + ((to - from) * i) / n), r * Math.sin(from + ((to - from) * i) / n)])
 /** Arrondit les coins donnés d'un contour : place du coin, rayon. Butée : 8 mm au plus, jamais sur la face ni en haut des bras, au choix de l'utilisateur. */
