@@ -1,8 +1,9 @@
 import { query } from '#lib/ui'
+import { ROUTER } from './calc/layout.ts'
 import { CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
 /** Vitesse de l'affleureuse, à vide, d'après sa plaque : 32 000 tours par minute, en radians par seconde. */
-const TURN = (32000 / 60) * 2 * Math.PI
+const TURN = (ROUTER.rpm / 60) * 2 * Math.PI
 
 interface SimScene {
   pose: (height: number, fence: number) => void
@@ -70,7 +71,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     path = []
     scene.tell({ mode: 'Idle' })
     spin(!spinning)
-    if (spinning) say('Fraise en route', '32 000 tours par minute : on ne voit plus les dents. Pour l’arrêter, reclique.')
+    if (spinning) say('Fraise en route', `${ROUTER.rpm.toLocaleString('fr-FR')} tours par minute : on ne voit plus les dents. Pour l’arrêter, reclique.`)
     else say('')
   })
   scene.onFrame((seconds) => {
