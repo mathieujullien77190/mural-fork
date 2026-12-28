@@ -39,8 +39,9 @@ export interface Settings {
   /** Profondeur de la table de sortie. */
   out: number
 }
-export const START: Settings = { height: 880, right: 800, out: 800 }
-export const LIMITS: Record<keyof Settings, [min: number, max: number]> = { height: [800, 950], right: [400, 1000], out: [400, 1000] }
+/** Table de sortie : une plaque de contreplaqué de 1600 × 800 entière, choix de l'utilisateur ; la rallonge de droite en découle. */
+export const START: Settings = { height: 880, right: 957, out: 800 }
+export const LIMITS: Record<keyof Settings, [min: number, max: number]> = { height: [800, 950], right: [407, 957], out: [400, 800] }
 
 /** Bosch GTS 10 J. Plateau, hauteur, poids et lame : fiches Bosch, version récente. Le reste est estimé, à mesurer. */
 export const SAW = {
@@ -61,7 +62,8 @@ export const SAW_BOXES: Record<'table' | 'body' | 'outlet' | 'crank', [P3, P3]> 
   outlet: [[-35, -265, -385], [35, -195, -280]],
   crank: [[-60, -240, 280], [60, -120, 345]],
 }
-export const PANEL = 19
+/** Contreplaqué, choix de l'utilisateur : l'épaisseur la plus courante, à mesurer sur la plaque. */
+export const PANEL = 18
 /** Chevrons de pin de 63 × 70 de l'utilisateur, une fois dégauchis. Toujours posés sur chant, sauf sous la scie. */
 export const [THIN, TALL] = [58, 64]
 /** Vide entre le plateau et chaque rallonge, poussée contre la scie. Le guide et les rails d'origine sont démontés. */
@@ -80,8 +82,8 @@ export const SHORT = 3
 export const BAR_ROD = { length: 120, bite: 40, side: 15, y: -66, barrel: { radius: 8, length: 24 } }
 /** Poteaux en x, vus d'un autre fichier. */
 export const POST_X = { milieu: 330, droite: (l: { right: number }) => l.right - 16 - THIN }
-/** Les rails commencent juste à gauche de la lame : l'interrupteur de la scie, devant, reste libre. */
-export const RAIL_X = { from: -60, to: (l: { right: number }) => l.right - 16 }
+/** Les rails commencent juste à gauche de la lame : l'interrupteur de la scie, devant, reste libre. À droite, jamais plus loin qu'une barre du commerce, entière. */
+export const RAIL_X = { from: -60, bar: 1200, to: (l: { right: number }) => Math.min(l.right - 16, RAIL_X.from + RAIL_X.bar) }
 /** Face gauche du guide dans le modèle ; il glisse ensuite. */
 export const FENCE_START = 301.4
 /** Pied réglable, à mi-course. */
@@ -240,9 +242,9 @@ export const layout = (s: Settings) => {
   }
 
   add('panneau-sortie', 'Table de sortie', 'panneau', [left, -PANEL, end], [right, 0, back])
-  // jamais derrière une rainure de la scie, pour pouvoir y mettre une glissière plus tard : une au bord, une entre les deux, puis la suite. Celle du milieu évite
+  // jamais derrière une rainure de la scie, pour pouvoir y mettre une glissière plus tard : une à chaque bord, une entre les deux rainures, puis la suite. Celle du milieu évite
   // aussi le poteau et la poutre à sa droite, qui gêneraient la visseuse
-  const [near, last] = [X.milieu - 30, X.droite - THIN - 45]
+  const [near, last] = [X.milieu - 30, X.droite + THIN / 2]
   const count = Math.ceil((last - near) / 420)
   const barFrom = rails.rear + RAIL.wide / 2
   const outs: Piece[] = []
@@ -253,7 +255,8 @@ export const layout = (s: Settings) => {
   }
   // la barre du rail, au bout des traverses : elle fait corps avec le plateau, et le rail avec elle
   const bar = add('traverses', 'Barre du rail', 'chevron', [RAIL_X.from, -PANEL - TALL, barFrom], [RAIL_X.to({ right }), -PANEL, barFrom + THIN])
-  for (const t of outs.slice(1))
+  // ni celle de gauche, où il n'y a pas de rail, ni celle de droite, où est le moteur
+  for (const t of outs.slice(1, -1))
     bolts.push({ use: 'Barre du rail', size: 'M8', length: BAR_ROD.length, head: 'écrou', over: WASHER + NUT.M8 + 2, sunk: 0, at: [mid(t, 0) + BAR_ROD.side, BAR_ROD.y, barFrom], dir: [0, 0, 1], grip: THIN + BAR_ROD.bite, through: [bar, t] })
   // ---- guide, d'un bout à l'autre de la table ----
   add('guide', 'Guide', 'chevron', [FENCE_START, 1, rails.rear - 20], [FENCE_START + THIN, 1 + TALL, rails.front + 20])

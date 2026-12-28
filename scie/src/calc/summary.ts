@@ -4,7 +4,8 @@ import { BITE, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, SAW, SAW_ROD, TALL, T
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
 /** Longueur d'un chevron du commerce ; par pièce, la lame et ce qu'on coupe en trop avant de dégauchir. */
 export const BAR = { length: 3000, extra: 24 }
-export const SHEET = { length: 2500, width: 1250 }
+/** Plaque de contreplaqué : une par panneau. */
+export const SHEET = { length: 1600, width: 800 }
 /** Pas d'une vis M8 : un tour. */
 export const PITCH = 1.25
 
@@ -35,12 +36,12 @@ export const bars = (l: Layout): number[][] => {
     }
   return out.map((b) => b.cuts)
 }
-/** Les deux panneaux, côte à côte dans une plaque du commerce. */
+/** Les deux panneaux, chacun dans sa plaque. */
 export const panels = (l: Layout) => {
   const { right, out } = l.settings
   const big = { width: l.right - l.left, depth: out }
   const small = { width: right, depth: SAW.depth }
-  return { big, small, fits: big.width + 4 + small.depth <= SHEET.length && Math.max(big.depth, small.width) <= SHEET.width }
+  return { big, small, fits: [big, small].every((p) => p.width <= SHEET.length && p.depth <= SHEET.width) }
 }
 export const boltCounts = (l: Layout) => {
   const rows: { use: Bolt['use']; label: string; count: number }[] = []
@@ -88,7 +89,7 @@ export const sawTravel = {
   up: inSleeve - BITE,
   down: Math.min(SAW_ROD.play - SAW_ROD.sleeve - 2 * WASHER - LOCKNUT, free - inSleeve),
 }
-const DENSITY = { pine: 480, panel: 680 } // kg/m³
+const DENSITY = { pine: 480, panel: 600 } // kg/m³
 export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.stock === 'panneau' ? DENSITY.panel : DENSITY.pine), 0)
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
 const sag = (force: number, span: number, width: number, height: number, stiffness: number) => (force * span ** 3) / (48 * stiffness * ((width * height ** 3) / 12))
@@ -102,7 +103,7 @@ export const bending = (l: Layout) => {
   return {
     load,
     // le panneau répartit la charge sur environ 300 mm
-    panel: sag(load, Math.max(span(0, 'Traverse de sortie'), span(2, 'Traverse de droite')), 300, PANEL, 2500),
+    panel: sag(load, Math.max(span(0, 'Traverse de sortie'), span(2, 'Traverse de droite')), 300, PANEL, 4000),
     stiffener: sag(load, Math.max(span(2, 'Traverse de sortie'), span(0, 'Traverse de droite')), THIN, TALL, 9000),
   }
 }
@@ -112,7 +113,8 @@ export const woodTable = (l: Layout) => `**${bars(l).length} chevrons de ${BAR.l
 export const cutTable = (l: Layout) => table(['Pièce', 'Repères', 'Longueur finie (mm)', 'Nombre'], cutList(l).map((r) => [r.name, `**${r.marks.join(' ')}**`, `**${r.length}**`, r.count]))
 export const panelTable = (l: Layout) => {
   const { big, small } = panels(l)
-  return table(['Panneau', 'Taille (mm)'], [['Table de sortie', `**${big.width} × ${big.depth}**`], ['Rallonge de droite', `**${small.width} × ${small.depth}**`]])
+  const whole = big.width === SHEET.length && big.depth === SHEET.width
+  return table(['Panneau', 'Taille (mm)', 'Pris dans'], [['Table de sortie', `**${big.width} × ${big.depth}**`, whole ? 'Une plaque entière : rien à couper' : 'Une plaque'], ['Rallonge de droite', `**${small.width} × ${small.depth}**`, 'Une deuxième plaque']])
 }
 export const boltTable = (l: Layout) => {
   const h = hardware(l)

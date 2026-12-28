@@ -46,7 +46,7 @@ Si les pattes de ta scie n'ont pas de trou utilisable, ne perce rien dedans avan
 
 ## 8. Les panneaux
 
-Avant de les poser, assemble la **barre du rail** au bout des traverses de sortie : une tige M8 de 120 mm par traverse (sauf celle du bord gauche), prise dans un écrou à tourillon glissé dans un trou de 16 mm, percé par-dessous à 40 mm du bout. Son dessus doit être au ras de celui des traverses.
+Avant de les poser, assemble la **barre du rail** au bout des traverses de sortie : une tige M8 de 120 mm par traverse (sauf celles des deux bords), prise dans un écrou à tourillon glissé dans un trou de 16 mm, percé par-dessous à 40 mm du bout. Son dessus doit être au ras de celui des traverses.
 
 Pose les panneaux sur les traverses. Pousse-les tous les deux **contre la scie**. **Ils se visseront par-dessous**, mais les vis ne sont pas encore choisies. Passe ensuite à la page **Mise à niveau**.
 

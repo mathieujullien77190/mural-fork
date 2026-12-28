@@ -2,7 +2,7 @@
 # Broches reprises de l'exemple officiel (fluidnc-config-files, official/MKS_DLC32_21_XYZ.yaml).
 # JAMAIS ESSAYE SUR LA VRAIE MACHINE : premier essai scie debranchee, molettes desserrees.
 # La carte ne commande que les deux moteurs du guide, jamais la scie.
-# Vaut pour la rallonge de droite de 800 mm. Autre taille : changer mpos_mm et max_travel_mm.
+# Vaut pour la rallonge de droite de 957 mm. Autre taille : changer mpos_mm et max_travel_mm.
 board: MKS-DLC32 V2.1
 name: Guide de la scie
 meta: largeur de coupe sur X (deux moteurs)
@@ -27,12 +27,12 @@ axes:
     steps_per_mm: 50.000
     max_rate_mm_per_min: 3000.000
     acceleration_mm_per_sec2: 100.000
-    max_travel_mm: 920.600
+    max_travel_mm: 954.600
     soft_limits: true
     homing:
       cycle: 1
       positive_direction: true
-      mpos_mm: 940.600
+      mpos_mm: 974.600
       feed_mm_per_min: 120.000
       seek_mm_per_min: 1500.000
       settle_ms: 250

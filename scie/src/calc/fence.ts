@@ -72,7 +72,9 @@ export const screwsAt = (l: Layout, side: Side): number[] => {
     return [0, 1, 2, 3].map((i) => first + ((b - first) * i) / 3)
   }
   const mids = l.pieces.filter((p) => p.name === 'Traverse de sortie').map((p) => (p.from[0] + p.to[0]) / 2).filter((x) => x > a)
-  return [RAIL_X.from + 15, ...mids.slice(1).map((x, i) => (x + mids[i]) / 2), b]
+  // la dernière, à côté de la dernière traverse, jamais dessus
+  const last = mids[mids.length - 1]
+  return [RAIL_X.from + 15, ...mids.slice(1).map((x, i) => (x + mids[i]) / 2), Math.abs(b - last) < 45 ? last - 45 : b]
 }
 
 export const fenceParts = (l: Layout): FencePart[] => {
@@ -318,7 +320,7 @@ export const fenceList = (l: Layout): string => {
   const screws = SIDES.reduce((n, side) => n + screwsAt(l, side).length, 0)
   const long = RAIL_X.to(l) - RAIL_X.from
   return list([
-    [long <= PROFILE.bar ? `[${PROFILE.name}, lot de ${PROFILE.pack} barres de ${nb(PROFILE.bar)} mm](${PROFILE.link})` : `Profilé 2040 en T, fente de 6, en barres de plus de ${nb(long)} mm : le lot de ${nb(PROFILE.bar)} mm est trop court pour cette rallonge`, 1, `Les deux rails, à couper à ${nb(long)} mm`],
+    [long <= PROFILE.bar ? `[${PROFILE.name}, lot de ${PROFILE.pack} barres de ${nb(PROFILE.bar)} mm](${PROFILE.link})` : `Profilé 2040 en T, fente de 6, en barres de plus de ${nb(long)} mm : le lot de ${nb(PROFILE.bar)} mm est trop court pour cette rallonge`, 1, RAIL_X.to(l) - RAIL_X.from === PROFILE.bar ? 'Les deux rails, barres entières' : `Les deux rails, à couper à ${nb(long)} mm`],
     ['Vis M5 × 65 et rondelle large', screws, 'Rails, à travers le chevron du plateau'],
     ['Écrou marteau M5 pour fente de 6', screws + 2, 'Vis des rails, molettes'],
     ['Molette M5, tige M5 de 90 mm, rondelle', 2, 'Le blocage, dessus'],

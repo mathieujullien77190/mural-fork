@@ -19,8 +19,8 @@ export interface Part {
   info: string
 }
 export const PARTS: Part[] = [
-  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, derrière la lame. Pile au niveau de la scie, jamais plus haut : la planche buterait dessus. Elle vient contre la scie. Le guide d’angle de la scie ne peut pas dépasser dessus : elle n’a pas de rainures. Posée sur ses traverses : elle sera vissée, les vis ne sont pas encore dessinées.` },
-  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Panneau mélaminé de ${PANEL} mm, pile au ras de la scie. Posé sur ses traverses : il sera vissé, les vis ne sont pas encore dessinées.` },
+  { id: 'panneau-sortie', label: 'Table de sortie', group: 'Rallonges', info: `Contreplaqué de ${PANEL} mm, une plaque de 1600 × 800 entière, derrière la lame. Pile au niveau de la scie, jamais plus haut : la planche buterait dessus. Elle vient contre la scie. Le guide d’angle de la scie ne peut pas dépasser dessus : elle n’a pas de rainures. Posée sur ses traverses : elle sera vissée, les vis ne sont pas encore dessinées.` },
+  { id: 'panneau-droite', label: 'Rallonge de droite', group: 'Rallonges', info: `Contreplaqué de ${PANEL} mm, pile au ras de la scie. Posé sur ses traverses : il sera vissé, les vis ne sont pas encore dessinées.` },
   { id: 'traverses', label: 'Traverses', group: 'Rallonges', info: 'Chevrons sur chant, sous les panneaux. Elles les gardent plats, et reposent sur les points de niveau. Celle de devant à droite et la « barre du rail », derrière, portent chacune un rail du guide : quand tu règles un panneau, son rail suit.' },
   { id: 'niveau', label: 'Réglages des rallonges', group: 'Rallonges', info: 'Une tige filetée M8 qui se tourne par-dessous, à la visseuse avec une douille de 13, ou à la clé. Deux écrous bloqués l’un contre l’autre font la tête ; un écrou frein, au-dessus de la poutre, l’empêche de redescendre. Elle se visse dans un insert de la traverse : elle pousse et retient, 1,25 mm par tour. Le contre-écrou bloque.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons de pin de 63 × 70, dégauchis à ${THIN} × ${TALL} mm. Celui de devant à gauche s’arrête sous la scie, pour laisser libre l’accès à l’interrupteur.` },
@@ -66,7 +66,6 @@ const M = {
   belt: new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.8 }),
   ply: underInk(new THREE.MeshStandardMaterial({ color: 0xc78a45, roughness: 0.8, side: THREE.DoubleSide })),
   foam: new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 1 }),
-  panel: underInk(new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.35 })),
 }
 let pine: THREE.Material | undefined
 let plyFace: THREE.Material | undefined
@@ -192,6 +191,16 @@ const block = (from: P3, to: P3, m: THREE.Material, grooves: { at: number[]; wid
   inkEdges(mesh, shape, d, 1)
   return mesh
 }
+/** Panneau à plat : dessus au fil du bois, plis visibles sur la tranche. */
+const board = (from: P3, to: P3) => {
+  const [w, t, d] = to.map((v, i) => v - from[i])
+  const shape = new THREE.Shape([[0, 0], [w, 0], [w, d], [0, d]].map(([x, y]) => new THREE.Vector2(x, y)))
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false }), plywood(t))
+  mesh.rotation.x = -Math.PI / 2
+  mesh.position.set(from[0], from[1], to[2])
+  inkEdges(mesh, shape, t, 1)
+  return mesh
+}
 const box = ([from, to]: [P3, P3], m: THREE.Material) => {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(...(to.map((v, i) => v - from[i]) as P3)), m)
   mesh.position.set(...(to.map((v, i) => (v + from[i]) / 2) as P3))
@@ -310,7 +319,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const size = p.to.map((v, a) => v - p.from[a])
     const label = panel ? `${p.name} : ${size[0]} × ${size[2]} mm` : `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm`
     const o = new THREE.Group()
-    o.add(block(p.from, p.to, panel ? M.panel : pine!, null, pocketsOf(l, p)))
+    o.add(panel ? board(p.from, p.to) : block(p.from, p.to, pine!, null, pocketsOf(l, p)))
     if (p.mark) o.add(...letters(l, p))
     const under = p.part === 'guide' ? slides.guide : p.part === 'panneau-droite' || p.name === 'Traverse de droite' ? sideTable : p.part === 'panneau-sortie' || p.part === 'traverses' ? outTable : frame
     put(p.part, `bois-${i}`, label, o, under)

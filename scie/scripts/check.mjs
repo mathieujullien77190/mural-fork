@@ -5,7 +5,7 @@ import * as THREE from 'three'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
-const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, POCKET, SAW, SAW_BOXES, SAW_ROD, SHORT, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
+const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, POCKET, RAIL_X, SAW, SAW_BOXES, SAW_ROD, SHORT, START, TALL, THIN, WASHER } = await import('../src/calc/layout.ts')
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
@@ -53,7 +53,7 @@ const solids = (b) => {
 
 const bag = {}
 const say = (kind, text) => (bag[kind] ??= []).push(text)
-const range = ([a, b], n) => Array.from({ length: n }, (_, i) => Math.round((a + ((b - a) * i) / (n - 1)) / 10) * 10)
+const range = ([a, b], n) => Array.from({ length: n }, (_, i) => Math.min(b, Math.max(a, Math.round((a + ((b - a) * i) / (n - 1)) / 10) * 10)))
 const cases = [START]
 for (const height of range(LIMITS.height, 3)) for (const right of range(LIMITS.right, 13)) for (const out of range(LIMITS.out, 5)) cases.push({ height, right, out })
 for (const s of cases) {
@@ -189,6 +189,7 @@ for (const s of cases) {
   const [side, out] = ['panneau-droite', 'panneau-sortie'].map((id) => l.pieces.find((p) => p.part === id))
   if (!near(side.to[1], 0) || !near(out.to[1], 0)) say('niveau', `hauteur des panneaux (${at})`)
   if (!near(side.from[0] - SAW.width / 2, GAP.right) || !near(-SAW.depth / 2 - out.to[2], GAP.back)) say('niveau', `vide autour de la scie (${at})`)
+  if (RAIL_X.to(l) - RAIL_X.from > PROFILE.bar) say('coupes', `rail plus long que sa barre (${at})`)
   if (!panels(l).fits) say('coupes', `les panneaux ne tiennent pas dans une plaque (${at})`)
   for (const cuts of bars(l)) if (cuts.reduce((a, c) => a + c + BAR.extra, 0) > BAR.length) say('coupes', `barre trop pleine (${at})`)
   if (cutList(l).reduce((n, r) => n + r.count, 0) !== l.pieces.filter((p) => p.stock === 'chevron').length) say('coupes', `pièces oubliées (${at})`)
@@ -214,7 +215,7 @@ check('repères : un par chevron', bag.repères ?? [])
 check('réglages : la visseuse passe tout droit par-dessous', bag.visseuse ?? [])
 check('niveau : deux points par traverse, panneaux à leur hauteur', bag.niveau ?? [])
 check('châssis : les poutres se portent, en bas et en haut', bag.appuis ?? [])
-check('coupes : chevrons de 3 m et une seule plaque', bag.coupes ?? [])
+check('coupes : chevrons de 3 m, une plaque de 1600 × 800 par panneau, rails dans une barre', bag.coupes ?? [])
 check('raideur : panneau sous 1 mm, traverse sous 0,5 mm, pour 20 kg', bag.raideur ?? [])
 check('réglages : au moins 5 mm de course dans chaque sens', [travel, sawTravel].filter((t) => t.up < 5 || t.down < 5).map((t) => JSON.stringify(t)))
 

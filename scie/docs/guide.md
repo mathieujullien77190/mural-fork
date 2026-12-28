@@ -24,7 +24,7 @@ Le guide et les rails d'origine se démontent : les nouveaux rails prennent leur
 - **À la réception**, pose chaque barre sur le plateau de la scie : garde les deux plus droites pour les rails.
 - Essaie un écrou marteau et une chute de contreplaqué dans la fente **avant** de couper la languette.
 
-**Couper les barres.** Il y a une trentaine de millimètres à enlever, et ce bout n'a pas besoin d'être parfait : **une scie à métaux et une lime suffisent**, c'est le plus simple. À la scie sur table, c'est possible, mais :
+**Couper les barres.** Avec la table de sortie de 1600 mm, les deux rails se posent **entiers**, rien à couper. Pour une table plus petite, ou pour le rail du traîneau, le bout n'a pas besoin d'être parfait : **une scie à métaux et une lime suffisent**, c'est le plus simple. À la scie sur table, c'est possible, mais :
 
 - **Lame pour alu** (métaux non ferreux), à dents plates et trapèze alternées, angle d'attaque négatif ou presque nul. **Jamais une lame à bois à gros crochets** : elle mord, arrache la barre ou se casse. Vérifie aussi que la notice de ta scie permet l'alu.
 - Barre bien à plat, **serrée sur le guide d'angle**, jamais tenue à la main seule ni appuyée en même temps contre le guide parallèle : la chute se coincerait.

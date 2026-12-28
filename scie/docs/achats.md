@@ -15,11 +15,14 @@ Les quantités suivent les tailles choisies dans la page **Vue 3D**. Tout se tro
 
 ## Panneaux
 
-**Une plaque de mélaminé de 19 mm, 2500 × 1250 mm.** Fais-la couper au magasin :
+**Deux plaques de contreplaqué de 18 mm, 1600 × 800 mm.** La table de sortie prend une plaque **entière** :
 
 <!-- panneaux -->
 
-Achète aussi du chant à coller au fer : le bord nu du mélaminé s'écaille et boit l'eau.
+- **Mesure la plaque avant de couper les chevrons** : largeur, longueur et épaisseur vraies. Une épaisseur un peu différente se rattrape avec les réglages, mais les **deux plaques** doivent être pareilles : prends-les dans la même pile.
+- **Choisis-les plates** : pose la règle dessus au magasin, dans les deux sens. Un panneau voilé ne se redresse qu'en partie en le vissant.
+- Une belle face, sans nœud ni creux : elle va dessus.
+- **Vernis ou huile-cire dure sur les deux faces et les bords**, sinon le bois gondole avec l'humidité. Ponce fin, puis cire sans silicone sur le dessus : les planches glissent.
 
 ## Quincaillerie
 

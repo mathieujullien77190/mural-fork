@@ -25,5 +25,5 @@ Serrés contre les poteaux, les rails resteraient en place quand tu règles l'in
 ## Ce qui est estimé
 
 - La forme de la scie, sauf son plateau, sa hauteur, son poids et sa lame, repris de la fiche de la version récente.
-- La raideur du bois : 9000 N/mm² pour le pin, 2500 pour le mélaminé. La charge d'un panneau est comptée répartie sur 300 mm de large.
-- Le poids : 480 kg/m³ pour le pin, 680 pour le mélaminé.
+- La raideur du bois : 9000 N/mm² pour le pin, 4000 pour le contreplaqué, une valeur prudente. La charge d'un panneau est comptée répartie sur 300 mm de large.
+- Le poids : 480 kg/m³ pour le pin, 600 pour le contreplaqué.
