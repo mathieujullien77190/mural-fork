@@ -38,7 +38,6 @@ export const screwLots = (l: Layout): Lot[] => {
   { use: 'Galets des courroies, écrou noyé dans la cale', size: 'M3', length: 20, head: 'cylindrique', count: 4, through: 16, into: 'écrou' },
   { use: 'Renvoi du haut, à travers le montant, tête noyée derrière', size: 'M3', length: 35, head: 'fraisée', count: 1, through: 29, into: 'écrou' },
   { use: 'Carte sur ses quatre appuis, écrou noyé dans l’appui', size: 'M3', length: 6, head: 'cylindrique', count: 4, through: 2.2, into: 'écrou' },
-  { use: 'Couvercle de la coque, écrou glissé dans la paroi', size: 'M3', length: 12, head: 'cylindrique', count: 4, through: 6, into: 'écrou' },
   { use: 'Porte-feutre sur la plaque du feutre', size: 'M3', length: 12, head: 'cylindrique', count: 4, through: 6, into: 'écrou' },
   { use: 'Les deux planches du porte-feutre, avec entretoises de 22 mm', size: 'M3', length: 35, head: 'cylindrique', count: 3, through: 28, into: 'écrou' },
   { use: 'Bride du servo, avec entretoises de 6 mm, écrou noyé dans le berceau', size: 'M3', length: 20, head: 'fraisée', count: 2, through: 16, into: 'écrou' },

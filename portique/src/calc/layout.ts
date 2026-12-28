@@ -53,13 +53,14 @@ export const SOCKETS = {
   servo: [[28.65, -29.6], [22.7, -23.9], [22.7, -21.4]],
   power: [-25.3, 37.2],
 } as const
-/** Milieu de la carte, à droite du montant. */
-export const BOARD_X = 73.5
+/** Milieu de la carte, à droite du montant : le couvercle descend sans toucher le bras des câbles. */
+export const BOARD_X = 82.5
 /**
  * Coque de la carte, depuis le milieu de la carte (mm, y vers le bas) : dehors de ses quatre parois debout, de 3 mm.
  * `back` : fond, contre les équerres ; `lift` : appuis sous la carte, 2 couches ; `lid` : du dessous de la carte au couvercle.
+ * Le couvercle coulisse de bas en haut entre deux glissières : `slot`, leur fente, pour du bois de 3 mm ; `end` : son bord du bas ; `peg` : cheville qui le retient.
  */
-export const SHELL = { left: -49, right: 49, top: -39, bottom: 41.5, back: 60.5, lift: 6, lid: 22, screws: [-8, 32], feet: [[-41, -31], [41, -31], [-41, 31], [41, 31]] } as const
+export const SHELL = { left: -52, right: 52, top: -39, bottom: 41.5, back: 60.5, lift: 6, lid: 22, slot: 3.4, end: 33.5, peg: 35.5, feet: [[-41, -31], [41, -31], [-41, 31], [41, 31]] } as const
 
 /** Axe du rail du haut sous le plafond, et axe du rail du bas au-dessus du sol. */
 const TOP = 70
