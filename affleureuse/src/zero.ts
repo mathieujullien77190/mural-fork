@@ -3,7 +3,7 @@ import { PAIR, rounded, type Vec } from '#lib/hardware'
 import { fuse, material, strand } from '#lib/three'
 import { CABLES, PROBE_END, SPLIT } from './calc/cables.ts'
 import { GAUGE, STICK } from './calc/layout.ts'
-import { PEGS, REST, ZERO } from './calc/plates.ts'
+import { PEGS, REST, SOLO, ZERO } from './calc/plates.ts'
 
 // Plaque et pince de zéro : rangées, l'une dans le bandeau, l'autre sous le plateau, puis en place pour régler la hauteur. Fil bleu : la pince. Fil noir : la plaque.
 
@@ -67,11 +67,11 @@ const HELD: Vec = [PEGS.at[0][0], PEGS.at[0][1] - 11, ZERO.z + ZERO.thick + 0.5]
 
 const [sx, sy, sz] = SPLIT
 const [HX, HY] = ZERO.exit
-/** De la séparation au trou du support, sous le plateau, puis de l'autre côté. */
+/** De la séparation, dans son petit U, au trou du support, sous le plateau, puis de l'autre côté. */
 const [hz, hy] = REST.hole
-const toRest: Vec[] = [[sx + 0.9, sy, sz + 9], [sx + 6, hy, sz + 13], [-150, hy, sz + 13], [-138, hy, hz], [-98, hy, hz]]
-/** De la séparation au trou du bandeau. */
-const toPlate: Vec[] = [[sx - 0.9, sy, sz + 7], [sx - 0.9, sy - 9, sz + 12], [HX - 12, HY - 9, sz + 12], [HX, HY, sz + 14]]
+const toRest: Vec[] = [[sx + 0.9, sy, sz + 9], [sx + 6, SOLO.blue[1], SOLO.z], [-150, SOLO.blue[1], SOLO.z], [-138, hy, hz], [-98, hy, hz]]
+/** De la séparation, dans son petit U, au trou du bandeau. */
+const toPlate: Vec[] = [[sx - 0.9, sy, sz + 7], [sx - 0.9, SOLO.black[1], SOLO.z], [HX - 24, SOLO.black[1], SOLO.z], [HX - 8, HY - 6, sz + 12], [HX, HY, sz + 14]]
 /** Pince rangée : son milieu ; elle monte sur la languette. */
 const HOME: Vec = [REST.x + 5, REST.finger[1] - 5, REST.finger[0]]
 

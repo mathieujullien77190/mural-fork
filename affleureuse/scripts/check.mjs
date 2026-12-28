@@ -272,7 +272,7 @@ check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, 
   }
   const hung = new Set()
   for (const [k, way] of [STORED.blue, STORED.black].entries()) for (const [x, y, z] of walk(wholeWire(k, way, [10, 5][k]))) for (const pose of POSES) {
-    for (const p of PLATES) { const s = shift(p.group, pose); if (inPlate(p, x - s[0], y - s[1], z - s[2])) hung.add(`${k ? 'noir' : 'bleu'} dans ${p.label} en ${[x, y, z].map(Math.round)}`) }
+    for (const p of [...PLATES, ...CLIPS]) { const s = shift(p.group, pose); if (inPlate(p, x - s[0], y - s[1], z - s[2])) hung.add(`${k ? 'noir' : 'bleu'} dans ${p.label} en ${[x, y, z].map(Math.round)}`) }
     for (const u of units.values()) { if (u.id === 'zero' || u.id === 'carte') continue; const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]; if (u.list.some((b) => b.clone().expandByScalar(k ? 0.7 : 5).containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) hung.add(`${k ? 'noir' : 'bleu'} contre ${u.label} en ${[x, y, z].map(Math.round)}`) }
   }
   check('zéro : rangés, les deux fils ne touchent rien, dans toute la course', !hung.size, [...hung].slice(0, 12).join('\n      '))
@@ -403,11 +403,11 @@ console.log(`      ${sizes.join(' ; ')}`)
   check('module : la languette tient les câbles du moteur et du contact', ['Moteur de la hauteur', 'Contact de la hauteur'].every((n) => ways.find((w) => w.label === n).pts.some((q) => boxes.get(PLATES.find((p) => p.label === 'Dos du module')).containsPoint(v.set(...q)))))
   // petits U : le fil passe dans le creux, à l'épaisseur du bois
   const zero = ways.find((w) => w.label === 'Plaque et pince de zéro').pts
-  check('petits U : chacun tient les fils du zéro', CLIPS.length === 6 && CLIPS.every((p) => zero.some((q) => {
+  check('petits U : chacun tient les fils du zéro', CLIPS.length === 8 && CLIPS.filter((p) => p.plane !== 'zy').every((p) => zero.some((q) => {
     const [d, w] = p.plane === 'xz' ? [q[1], q[2] - 80] : [q[2], q[1] + 200]
     return d >= p.from && d <= p.from + p.t && Math.abs(w) < 1 && q[0] > -268 + 1 && q[0] < -268 + 3.4
   })))
-  const glued = (p) => [-13, -8, 8, 13].every((d) => PLATES.some((w) => inPlate(w, -269, ...(p.plane === 'xz' ? [p.from + 1.5, 80 + d] : [-200 + d, p.from + 1.5]))))
+  const glued = (p) => [-13, -8, 8, 13].every((d) => PLATES.some((w) => (p.plane === 'zy' ? inPlate(w, p.from + 1.5, p.outline[4][1] - 4.4 + d, p.outline[0][0] + 1) : inPlate(w, -269, ...(p.plane === 'xz' ? [p.from + 1.5, 80 + d] : [-200 + d, p.from + 1.5])))))
   check('petits U : les deux pattes collées sur du bois plein', CLIPS.every(glued), CLIPS.filter((p) => !glued(p)).map((p) => `${p.plane} ${p.from}`).join(', '))
   const big = /230 V|multiprise|affleureuse/
   check('crochets : fermés seulement là où la fiche passe', hooks.every((p, i) => !/fermé/.test(p.label) || !held[i].some((l) => big.test(l))), JSON.stringify(held))
@@ -421,13 +421,16 @@ console.log(`      ${sizes.join(' ; ')}`)
 }
 // ---- plaque et pince de zéro, rangées : la pince mord un tourillon, couchée sur la plaque ----
 {
-  const { STORED, storedZero, wholeWire } = await import('../src/zero.ts')
+  const { STORED, storedZero, usedWays, wholeWire } = await import('../src/zero.ts')
   const { material } = await import('#lib/three')
   const m = material('#888888')
   const box = (name) => { const p = storedZero({ steel: m, brushed: m, black: m }).find((o) => o.label.startsWith(name)); p.object.position.set(...p.at); p.object.updateMatrixWorld(true); return new THREE.Box3().setFromObject(p.object) }
   const [plate, clip] = [box('Plaque'), box('Pince crocodile : fil noir')]
   const [px, py] = PEGS.at[0]
   const face = ZERO.z + ZERO.thick
+  // après leur séparation : chaque fil dans son U à lui, rangé comme en place
+  const alone = (name, k) => { const p = CLIPS.find((q) => q.label === name); return p && [STORED, usedWays()].every((w) => [0, 1].every((n) => walk(wholeWire(n, n ? w.black : w.blue, 5)).some(([x, y, z]) => Math.abs(x - p.from - 1.5) < 2 && Math.abs(y - p.outline[4][1] + 4.4) < 3 && z < 160 - 1 && z > 160 - 3.6) === (n === k))) }
+  check('petits U : un pour le fil bleu seul, un pour le noir seul', alone('Petit U, fil bleu', 0) && alone('Petit U, fil noir', 1))
   check('zéro : rangé, le fil noir ne traverse aucun tourillon', walk(wholeWire(1, STORED.black, 5)).every(([x, y, z]) => z < ZERO.z || PEGS.at.every(([u, w]) => Math.hypot(x - u, y - w) > PEGS.radius + 0.6)))
   check('zéro : rangée, la pince tient un tourillon et retient la plaque, sans dépasser du bandeau', clip.containsPoint(v.set(px, py, ZERO.z + 6)) && clip.min.z > face && clip.min.z < face + 0.5 && clip.min.y < plate.max.y - 15 && clip.max.z < CASE.front + 0.1 && PEGS.at.every(([x, y], i) => i === 0 || x + 3 < clip.min.x || x - 3 > clip.max.x || y + 3 < clip.min.y || y - 3 > clip.max.y), `${clip.min.toArray()} ; ${clip.max.toArray()}`)
 }
