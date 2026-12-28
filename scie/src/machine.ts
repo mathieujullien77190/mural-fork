@@ -7,7 +7,7 @@ import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, RAIL, SAW, SAW_BOXES, SAW_ROD, TALL
 import { cables, jackAt } from './calc/cables.ts'
 import { BELT, fenceParts, IDLER_X, MOTOR_Y, motorX, outOf, railOf, SIDES, START_CUT, type FenceMaterial, type FencePart, type Side } from './calc/fence.ts'
 import { HOLES, SECTION } from './calc/rail.ts'
-import { SLED, sledParts } from './calc/sled.ts'
+import { CHEEK, CHEEK_REST, SLED, sledParts } from './calc/sled.ts'
 import type { Heights } from './calc/levels.ts'
 import { PITCH } from './calc/summary.ts'
 import { EASE, JIGS, partsOf, PLY, TEXT, textOf, traits, type Point, type Shape } from './calc/templates.ts'
@@ -31,7 +31,7 @@ export const PARTS: Part[] = [
   { id: 'molettes', label: 'Molettes de blocage', group: 'Guide', info: 'Une à chaque bout du guide, sur le dessus. Pour celle du fond, fais le tour de la table. La tige M5 traverse le guide et se visse dans un écrou marteau, dans la fente du rail : serrer plaque le guide sur le rail. À desserrer avant de lancer les moteurs.' },
   { id: 'chariots', label: 'Chariots', group: 'Guide', info: 'Contreplaqué de 5 mm, au laser : semelle en deux couches collées, joues à tenons. Celui de devant serre le rail entre sa joue et une languette, sur 15 cm : il garde le guide d’équerre. Celui de derrière suit, avec du jeu. Les trous de la pince de courroie y sont déjà.' },
   { id: 'rails-guide', label: 'Rails du guide', group: 'Guide', info: 'Profilé VEVOR 2040 en T, dessiné à la coupe du vendeur, debout : un devant la scie, un au bout de la table de sortie. Chacun est serré contre un chevron qui porte le panneau, pas contre les poteaux : il suit le plateau quand tu règles son inclinaison. Ils remplacent les rails d’origine. Ils s’arrêtent juste à gauche de la lame : l’interrupteur reste libre.' },
-  { id: 'traineau', label: 'Traîneau', group: 'Traîneau', info: `Pour couper en travers, d’équerre. Il pose sur le plateau et ne suit qu’un rail, à gauche : sa languette de 60 cm l’empêche de pivoter. Pièces jusqu’à ${SLED.deep} mm de large. Il s’enlève en le levant. Enlève le guide avant : il ne se montre pas quand le guide est trop près de la lame.` },
+  { id: 'traineau', label: 'Traîneau', group: 'Traîneau', info: `Pour couper en travers, d’équerre. Tout en contreplaqué de 10 mm. La lame reste dans une boîte : clic droit sur le couvercle ou une joue pour voir dedans. Il pose sur le plateau et ne suit qu’un rail, à gauche : sa languette de 60 cm l’empêche de pivoter. Pièces jusqu’à ${SLED.deep} mm de large. Il s’enlève en le levant. Enlève le guide avant : il ne se montre pas quand le guide est trop près de la lame.` },
   { id: 'rail-traineau', label: 'Rail du traîneau', group: 'Traîneau', info: 'Le même profilé que le guide, à gauche du plateau, 12 mm plus bas. Il se visse à la table de sortie, et tient au rail de devant par une équerre au coin : son bout avant ne bouge plus de côté. **À vérifier sur ta scie :** le bout de devant passe au-dessus de l’interrupteur, à une place estimée.'.replaceAll('**', '') },
   { id: 'moteurs-guide', label: 'Moteurs du guide', group: 'Kit moteur, plus tard', info: 'Deux NEMA 17, un par rail, au bout droit. Le support se visse dans la fente du dessous : rien à percer. Ils avancent ensemble, et chacun s’arrête sur son contact à la prise d’origine : le guide se remet parallèle. Ils placent ; ce sont les molettes qui tiennent.' },
   { id: 'courroies-guide', label: 'Courroies du guide', group: 'Kit moteur, plus tard', info: 'GT2 de 6 mm, une boucle par rail, entre la poulie du moteur et un renvoi au bout gauche. Le support du renvoi coulisse sous le rail : c’est lui qui tend la courroie. Le chariot est pincé sur un seul brin.' },
@@ -519,13 +519,14 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     },
   }
   const units = new Map<string, { part: string; label: string; to: THREE.Object3D; o: THREE.Group; small: THREE.Group }>()
-  const sled = new THREE.Group()
+  const [sled, cheeks] = [new THREE.Group(), new THREE.Group()]
   saws.add(sled)
+  sled.add(cheeks)
   for (const p of [...fenceParts(l), ...sledParts(l)]) {
     const key = `${p.key}${p.moving ? '-mobile' : ''}`
     let u = units.get(key)
     if (!u) {
-      const to = p.on === 'châssis' ? frame : p.on === 'traineau' ? sled : p.on === 'gauche' ? outTable : p.on === 'guide' ? slides.guide : p.moving ? slides[p.on] : table[p.on]
+      const to = p.on === 'châssis' ? frame : p.on === 'traineau' ? (p.label === CHEEK ? cheeks : sled) : p.on === 'gauche' ? outTable : p.on === 'guide' ? slides.guide : p.moving ? slides[p.on] : table[p.on]
       units.set(key, (u = { part: p.part, label: p.label, to, o: new THREE.Group(), small: new THREE.Group() }))
     }
     if (p.plate) u.o.add(thin(p))
@@ -604,9 +605,10 @@ export const createMachine = (l: Layout, take: TakeModule) => {
       const notch = (Math.round((cut - START_CUT) / 2) * Math.PI) / 8
       for (const p of pulleys) p.o.rotation.y = p.rest + p.turn * notch
     },
-    /** Pousse le traîneau : place de la face de sa butée (z). */
-    push: (at: number) => {
+    /** Pousse le traîneau : place de la face de sa butée (z), et bas des joues de sa boîte. */
+    push: (at: number, cheek = CHEEK_REST) => {
       sled.position.z = at - SLED.rest
+      cheeks.position.y = cheek - CHEEK_REST
     },
     /** Hauteur de la lame au-dessus du plateau. */
     raise: (height: number) => {

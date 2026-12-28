@@ -9,8 +9,8 @@ const { BAR_ROD, BITE, GAP, layout, LIMITS, LOCKNUT, NUT, PANEL, SAW, SAW_BOXES,
 const { BAR, bars, bending, boltCounts, cutList, hardware, lengthOf, panels, sawTravel, travel } = await import('../src/calc/summary.ts')
 const { cables, jackAt } = await import('../src/calc/cables.ts')
 const { guideGap, LEVEL, RANGE, verdicts } = await import('../src/calc/levels.ts')
-const { advice, bladeUp, bottomOf, duration, JOBS, MOST, mostCut, poseAt, sledStart } = await import('../src/calc/work.ts')
-const { JOINER, LEFT_SCREW, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
+const { advice, bladeUp, bottomOf, cheekAt, duration, JOBS, MOST, mostCut, poseAt, sledStart } = await import('../src/calc/work.ts')
+const { CHEEK, JOINER, SAWN, LEFT_SCREW, SLED, SLED_CLEAR, sledCuts, sledParts, TONGUE } = await import('../src/calc/sled.ts')
 const { AREA, PROFILE, SECTION } = await import('../src/calc/rail.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { BOX_SCREW, cuts, cutSvg, cutRange, fenceParts, HOME, homeOf, KEY, KIT, LIFTED, PULLOFF, RAIL_SCREW, SPEED, START_CUT, STEPS_PER_MM } = await import('../src/calc/fence.ts')
@@ -340,7 +340,7 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
     if (!cutSvg(c).includes('width="400mm"')) wrong.push('échelle')
   }
   const count = plans.reduce((s, c) => s + c.items.length, 0)
-  if (count !== fenceParts(l).filter((p) => p.plate).length + sledParts(l).filter((p) => p.plate && p.key !== 'fond').length) wrong.push('planches oubliées')
+  if (count !== fenceParts(l).filter((p) => p.plate).length + sledParts(l).filter((p) => p.plate && !SAWN.includes(p.key)).length) wrong.push('planches oubliées')
   check(`guide et traîneau : ${count} petites planches sur ${plans.length} plans`, wrong)
 }
 // ---- simulation : chaque réglage déplace ce qu'il porte, et rien d'autre ----
@@ -389,12 +389,25 @@ check('modèle 3D : pièces à leur place, fiches, pieds au sol', wrong)
     if (phases[0] !== 'avant' || !phases.includes('coupe') || phases.at(-1) !== 'fini') say(`étapes ${[...new Set(phases)]}`)
     for (const cas of cases) if (!advice(layout(cas), j, j.cut, true).length || (j.kind === 'guide' && advice(layout(cas), j, j.cut, false).every((v) => v.ok))) say('conseils')
   }
-  // en fin de course, la lame au plus haut reste dans le cache
+  // en fin de course, la lame au plus haut reste dans la boîte, à 15 mm de son fond
   const reach = Math.sqrt(SAW.blade.radius ** 2 - (SAW.blade.radius - MOST) ** 2)
-  if (SLED.near - reach < 15) wrong.push(`lame à ${(SLED.near - reach).toFixed(0)} mm du bout du cache`)
+  const inside = SLED.near - SLED.base - reach
+  if (inside < 15) wrong.push(`lame à ${inside.toFixed(0)} mm du fond de la boîte`)
+  // boîte : le couteau diviseur passe dessous ; les joues, réglées au bois, gardent leurs molettes dans leurs fentes et touchent le couvercle
+  const roof = SLED.base + SLED.tall
+  if (MOST + 18 > roof - 5) wrong.push('le couteau diviseur touche le couvercle')
+  const cheek = sledParts(l).find((p) => p.label === CHEEK)
+  const slot = [0, 1].map((k) => Math[k ? 'max' : 'min'](...cheek.plate.holes[0].map((p) => p[1])) - cheek.from[1])
+  for (const j of JOBS.filter((q) => q.kind === 'traineau')) {
+    const low = cheekAt(j)
+    if (SLED.knob - low < slot[0] + 2.7 || SLED.knob - low > slot[1] - 2.7) wrong.push(`${j.id} : molette hors de la fente de la joue`)
+    if (low + SLED.cheek < roof) wrong.push(`${j.id} : jour entre la joue et le couvercle`)
+    if (SLED.base + j.thick > roof - 20) wrong.push(`${j.id} : bois trop épais pour la boîte`)
+    if (j.long > -SLED.back) wrong.push(`${j.id} : bois trop large pour le traîneau`)
+  }
   // au départ, il ne bascule pas devant la scie
   if (Math.max(...JOBS.filter((j) => j.kind === 'traineau').map(sledStart)) + (SLED.far + SLED.near) / 2 > SAW.depth / 2) wrong.push('le traîneau bascule au départ')
-  check(`coupes : ${JOBS.length} bois passent dans la lame, cache et bascule vérifiés`, wrong)
+  check(`coupes : ${JOBS.length} bois passent dans la lame, boîte et bascule vérifiées`, wrong)
 }
 
 // ---- textes ----

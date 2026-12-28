@@ -8,7 +8,7 @@ export interface Work {
   time: number
   stands: boolean
 }
-const wood = new THREE.MeshStandardMaterial({ color: 0xd99a4e, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+const wood = new THREE.MeshStandardMaterial({ color: 0xf0d6a0, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
 const ink = new THREE.LineBasicMaterial({ color: 0x2a1a0c })
 const metal = new THREE.MeshStandardMaterial({ color: 0x3c4a5a, roughness: 0.5, metalness: 0.5 })
 const roll = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.4, metalness: 0.6 })
