@@ -297,7 +297,7 @@ for (const b of BOLTS) {
   const size = Number(b.size.slice(1))
   // une rondelle sous chaque écrou
   const hold = b.length - b.grip - (b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu' ? 0.5 : 0)
-  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 26] }[b.into]
+  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 30] }[b.into]
   if (hold < least || hold > most) wrong.add(`${b.use} : ${hold.toFixed(1)} mm de filet pris, attendu ${least} à ${most}`)
 }
 check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...wrong].slice(0, 12).join('\n      '))

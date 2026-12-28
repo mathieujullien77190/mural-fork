@@ -199,8 +199,7 @@ Elle n'a pas les boulons à collet carré : c'est le n° 24.
 
 **Pourquoi :** tête ronde, et un carré dessous qui se bloque dans le bois : le boulon ne tourne pas quand tu serres la molette.
 
-- **M6 × 60 (3)** : collier et blocage de la butée. Sur le collier, deux écrous du lot, serrés l'un contre l'autre.
-- **M6 × 45 (4)** : protecteur et cales de côté. Les mêmes, **recoupés à 45 mm** à la scie à métaux : visse un écrou avant de couper, puis dévisse-le, il refait le filet.
+**M6 × 60 (7)**, rien à couper : 1 pour le collier, 2 pour bloquer la butée, 2 pour le protecteur, 2 pour les cales de côté. Sur le collier, deux écrous du lot, serrés l'un contre l'autre.
 
 </details>
 
