@@ -68,6 +68,30 @@ check('chaque planche en touche une autre de son groupe', !alone.length, alone.m
 // ---- vraie machine : pièces du commerce contre le bois, et entre elles ----
 const file = readFileSync(new URL('../../lib/cad/modules.glb', import.meta.url))
 const machine = createMachine(takeFrom(await readModules(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength))))
+{
+  // traits noirs : tous sur une arête, aucun au milieu d'une face
+  const segment = (u, v, [a, b], [c, d]) => {
+    const t = Math.max(0, Math.min(1, ((u - a) * (c - a) + (v - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)))
+    return Math.hypot(u - a - t * (c - a), v - b - t * (d - b))
+  }
+  const stray = new Set()
+  let count = 0
+  machine.group.updateMatrixWorld(true)
+  machine.group.traverse((o) => {
+    const p = o.userData.plate
+    if (!p) return
+    const pos = o.children.find((c) => c.isLineSegments).geometry.attributes.position
+    for (let i = 0; i < pos.count; i += 2) {
+      count++
+      const [a, b] = [0, 1].map((k) => toPlate(p.plane, pos.getX(i + k) + o.position.x, pos.getY(i + k) + o.position.y, pos.getZ(i + k) + o.position.z))
+      const [u, v] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+      const edge = [p.outline, ...p.slots].some((l) => l.some((q, n) => segment(u, v, q, l[(n + 1) % l.length]) < 0.05)) || p.round.some(([x, y, r]) => Math.abs(Math.hypot(u - x, v - y) - r) < 0.05)
+      const face = [a, b].every((q) => Math.min(Math.abs(q[2] - p.from), Math.abs(q[2] - p.from - p.t)) < 0.01)
+      if (!edge || !face) stray.add(p.label)
+    }
+  })
+  check('traits noirs : tous sur une arête de planche', count > 1000 && !stray.size, [...stray].join(', '))
+}
 const bolts = new Set()
 const goods = []
 machine.group.traverse((o) => {

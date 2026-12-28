@@ -135,11 +135,13 @@ export const createMachine = (take: TakeModule) => {
     const shape = new THREE.Shape(THREE.ShapeUtils.isClockWise(points) ? points.reverse() : points)
     shape.holes = [...p.slots.map((h) => new THREE.Path(line(h))), ...p.round.map(([u, v, r]) => new THREE.Path().absarc(u * s[0], v * s[1], r, 0, 2 * Math.PI, true))]
     const g = new THREE.ExtrudeGeometry(shape, { depth: p.t, bevelEnabled: false, curveSegments: ROUND / 2 })
-    if (p.plane === 'zy') g.rotateY(Math.PI / 2)
-    if (p.plane === 'xz') g.rotateX(-Math.PI / 2)
+    const turn = new THREE.Matrix4()
+    if (p.plane === 'zy') turn.makeRotationY(Math.PI / 2)
+    if (p.plane === 'xz') turn.makeRotationX(-Math.PI / 2)
+    g.applyMatrix4(turn)
     const m = new THREE.Mesh(g, [wood.face, wood.edge])
     m.userData.plate = p
-    inkEdges(m)
+    inkEdges(m, shape, p.t, ROUND / 2, turn)
     const off: Vec = p.plane === 'xy' ? [0, 0, p.from] : p.plane === 'zy' ? [p.from, 0, 0] : [0, p.from, 0]
     put(home[p.group], p.part, p.label, m, ...off)
   }
