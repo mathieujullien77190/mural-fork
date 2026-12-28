@@ -4,7 +4,7 @@ import { boardPrint, driver, fuse, inkEdges, material, limitSwitch, outward, qua
 import { BOLTS, ZERO_BOLT, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, phoneCord, routerCord } from './calc/cables.ts'
 import { BEARING, BENCH, BOARD_AT, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
-import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension } from './calc/mains.ts'
+import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
 import { CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PLATES, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip } from './mains.ts'
@@ -384,7 +384,7 @@ export const createMachine = (take: TakeModule) => {
   put(group, 'multiprise', 'Fiche de l’affleureuse', createPlug(M), PLUG.x, PLUG.y, PLUG.end + PLUG.length)
   put(group, 'multiprise', 'Prise de l’arrêt d’urgence et fiche de la multiprise', createJoin(M), JOIN.x, JOIN.y, JOIN.middle)
   put(group, 'multiprise', 'Surplus du câble, enroulé', createSlack(M), ...SLACK.at)
-  for (const c of MAINS) put(group, 'multiprise', c.label, new THREE.Mesh(tube(c.way, c.r), /multiprise/.test(c.label) ? M.white : M.black)).userData.cable = c
+  for (const c of MAINS) put(group, 'multiprise', c.label, new THREE.Mesh(tube(c.way, c.r, TURN), /multiprise/.test(c.label) ? M.white : M.black)).userData.cable = c
   const joint = createJoin(M)
   joint.rotation.y = Math.PI / 2
   put(group, 'multiprise', 'Fiche du câble du mur et prise de la rallonge', joint, (EXTENSION.start + EXTENSION.end) / 2, EXTENSION.y, EXTENSION.z)
