@@ -86,7 +86,7 @@ Les chemins de cette partie partent de `courroies/`.
 | `src/machine.ts`, `scene.ts`, `main.ts` | Machine en 3D et fiches ; vue ; pages |
 | `firmware/config.yaml` | FluidNC : X la butée (deux moteurs), Z la hauteur ; doit suivre les cotes (`npm run check`) |
 
-- Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0.
+- Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0. Contreplaqué de 10 mm partout (`PLY` dans `layout.ts`), choix de l'utilisateur : plateau doublé, collier en quatre couches.
 - `ROUTER` est estimé sur photo : le dire dans les textes tant que l'utilisateur n'a pas mesuré.
 - La carte ne commande jamais l'affleureuse (230 V). Arrêt d'urgence retiré à la demande de l'utilisateur, à revoir plus tard ; les textes disent qu'il en faut un avant la première coupe. Ne jamais retirer les avertissements de sécurité.
 - Ordre pour changer de fraise : la butée recule (`FENCE.clear`), puis la fraise monte ; sinon elle touche le protecteur.

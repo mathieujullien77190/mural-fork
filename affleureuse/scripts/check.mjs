@@ -11,7 +11,7 @@ const { dimensionsOf } = await import('../src/dimensions.ts')
 const { createMachine } = await import('../src/machine.ts')
 const { PLATES, solidAt, toPlate, area } = await import('../src/calc/plates.ts')
 const { BOLTS, boltCounts } = await import('../src/calc/bolts.ts')
-const { BLOCK, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
+const { BLOCK, CASE, PLY, FENCE, LIFT, RAIL, ROUTER, STICK, TABLE } = await import('../src/calc/layout.ts')
 const { buildCycle, poseAt } = await import('../src/calc/cycle.ts')
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
@@ -212,7 +212,7 @@ console.log(`      ${sizes.join(' ; ')}`)
 
 // ---- râtelier ----
 check('râtelier : 12 fraises, au moins 3 mm entre deux', CUTTERS.length === 12 && CUTTERS.every((a, i) => CUTTERS.slice(i + 1).every((b) => Math.hypot(a.x - b.x, a.z - b.z) >= (a.diameter + b.diameter) / 2 + 3)))
-check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < 276) && 2 * RACK.x[0] > ROUTER.length + 20)
+check('râtelier : entre les côtés, et milieu libre pour passer l’affleureuse', CUTTERS.every((c) => Math.abs(c.x) + c.diameter / 2 < CASE.side - PLY) && 2 * RACK.x[0] > ROUTER.length + 20)
 
 // ---- réglages ----
 const s = (o) => solve({ job: 'feuillure', bit: 12, stick: STICK, height: 6.5, distance: 8, ...o })
@@ -231,11 +231,12 @@ check('simulation : rien ne bouge fraise en route, aucun saut', cycle.every((c, 
 check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
 
 // ---- découpe ----
-for (const t of [6, 12]) {
-  const { pieces } = layOut(t)
+{
+  const { pieces } = layOut()
   const over = pieces.some((a, i) => a.x < 0 || a.x + a.width > 1220 || pieces.slice(i + 1).some((b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height))
-  check(`découpe de ${t} mm : toutes les pièces, aucune l’une sur l’autre`, !over && pieces.length === PLATES.filter((p) => p.t === t).length)
+  check('découpe : toutes les pièces, aucune l’une sur l’autre', !over && pieces.length === PLATES.length)
 }
+check(`planches : toutes en ${PLY} mm`, PLATES.every((p) => p.t === PLY))
 // une fente au ras du bord est une encoche : à dessiner dans le contour, sinon la 3D scintille et la fraise coupe à côté
 const rim = PLATES.filter((p) => p.slots.some((h) => h.some(([u, v]) => p.outline.some(([a, b], i) => {
   const [c, d] = p.outline[(i + 1) % p.outline.length]

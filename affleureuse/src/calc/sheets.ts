@@ -17,10 +17,10 @@ const bounds = (line: Point[]) => {
   const [us, vs] = [line.map((p) => p[0]), line.map((p) => p[1])]
   return { u: Math.min(...us), v: Math.min(...vs), width: Math.max(...us) - Math.min(...us), height: Math.max(...vs) - Math.min(...vs) }
 }
-/** Range les planches d'une épaisseur par rangées, couchées, les plus hautes d'abord. Simple, pas optimal. */
-export const layOut = (t: 6 | 12): { pieces: Placed[]; length: number } => {
+/** Range les planches par rangées, couchées, les plus hautes d'abord. Simple, pas optimal. */
+export const layOut = (): { pieces: Placed[]; length: number } => {
   const { width: W, gap } = SHEET
-  const todo = PLATES.filter((p) => p.t === t).map((plate) => {
+  const todo = PLATES.map((plate) => {
     const b = bounds(plate.outline)
     return { plate, b, turn: b.height > b.width }
   })
@@ -47,8 +47,8 @@ export const layOut = (t: 6 | 12): { pieces: Placed[]; length: number } => {
 const nb = (v: number) => String(Math.round(v * 100) / 100)
 const path = (line: Point[]) => `M${line.map(([x, y]) => `${nb(x)} ${nb(y)}`).join('L')}Z`
 /** Plan à l'échelle 1 (mm) : découpe en noir, noms en bleu. */
-export const sheetSvg = (t: 6 | 12): string => {
-  const { pieces, length } = layOut(t)
+export const sheetSvg = (): string => {
+  const { pieces, length } = layOut()
   const body = pieces.map((p) => `<path d="${path(p.outline)}${p.slots.map(path).join('')}"/>${p.round.map(([x, y, r]) => `<circle cx="${nb(x)}" cy="${nb(y)}" r="${nb(r)}"/>`).join('')}`).join('\n')
   const names = pieces.map((p) => {
     const size = Math.min(14, Math.max(4, (p.width - 6) / (p.plate.label.length * 0.55)))
@@ -66,11 +66,9 @@ ${names.join('\n')}
 }
 /** Tableau des planches, pour la page. */
 export const plateTable = (): string => {
-  const rows = [12, 6].flatMap((t) =>
-    PLATES.filter((p) => p.t === t).map((p) => {
-      const b = bounds(p.outline)
-      return `| ${p.label} | ${t} mm | ${nb(b.width)} × ${nb(b.height)} |`
-    }),
-  )
-  return ['| Planche | Épaisseur | Taille (mm) |', '|---|---|---|', ...rows].join('\n')
+  const rows = PLATES.map((p) => {
+    const b = bounds(p.outline)
+    return `| ${p.label} | ${nb(b.width)} × ${nb(b.height)} |`
+  })
+  return ['| Planche | Taille (mm) |', '|---|---|', ...rows].join('\n')
 }

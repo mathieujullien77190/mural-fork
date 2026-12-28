@@ -53,7 +53,7 @@ FluidNC a des boutons à toi (macros) : gardes-y tes réglages les plus courants
 ## Changer de fraise
 
 1. Arrête et **débranche** l'affleureuse. Retire l'anneau.
-2. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z60`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
+2. Recule **d'abord** la butée, `G53 G0 X90`, **puis** monte, `G53 G0 Z55`. L'écrou de la pince sort au-dessus de la table. Avec la butée avancée, la fraise toucherait le protecteur.
 3. Change la fraise, enfonce sa queue d'au moins 20 mm, serre.
 4. Redescends, **puis** remets l'anneau, et refais le zéro de la hauteur.
 

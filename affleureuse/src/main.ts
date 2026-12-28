@@ -7,6 +7,7 @@ import cutting from '../docs/decoupe.md?raw'
 import software from '../docs/logiciel.md?raw'
 import assembly from '../docs/montage.md?raw'
 import config from '../firmware/config.yaml?raw'
+import { PLY } from './calc/layout.ts'
 import { layOut, plateTable, sheetSvg } from './calc/sheets.ts'
 import { screwTable, summary } from './calc/summary.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
@@ -73,9 +74,7 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 
 // ---- pages ----
 const plans = () =>
-  ([12, 6] as const)
-    .map((t) => `<div class="sheet"><h2>Contreplaqué de ${t} mm : ${nb(layOut(t).length / 10)} cm sur un panneau de 122 cm de large</h2><div class="row"><button type="button" data-sheet="${t}">Télécharger le plan de ${t} mm (SVG, échelle 1)</button></div>${sheetSvg(t).replace(/ width="[^"]*" height="[^"]*"/, '')}</div>`)
-    .join('\n\n')
+  `<div class="sheet"><h2>Contreplaqué de ${PLY} mm : ${nb(layOut().length / 10)} cm sur un panneau de 122 cm de large</h2><div class="row"><button type="button" data-sheet="tout">Télécharger le plan (SVG, échelle 1)</button></div>${sheetSvg().replace(/ width="[^"]*" height="[^"]*"/, '')}</div>`
 const DOCS: Record<string, () => string> = {
   achats: () => html(purchases.replace('<!-- vis -->', screwTable)),
   decoupe: () => html(cutting.replace('<!-- planches -->', plateTable)).replace('<!-- plans -->', plans),
@@ -95,7 +94,7 @@ $('#tabs').append(
 )
 $('#doc-text').addEventListener('click', (e) => {
   const t = e.target instanceof HTMLElement ? e.target.dataset.sheet : undefined
-  if (t === '6' || t === '12') download(`affleureuse-${t}mm.svg`, sheetSvg(t === '6' ? 6 : 12), 'image/svg+xml')
+  if (t) download(`affleureuse-${PLY}mm.svg`, sheetSvg(), 'image/svg+xml')
 })
 const open = () => {
   const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'

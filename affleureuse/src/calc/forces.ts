@@ -1,5 +1,5 @@
 import { NEMA17 } from '#lib/hardware'
-import { FENCE, ROUTER, SCREW } from './layout.ts'
+import { FENCE, PLY, ROUTER, SCREW } from './layout.ts'
 import { mass } from './plates.ts'
 
 /** Pas du moteur : 200 par tour, coupés en 8 par les pilotes. */
@@ -20,7 +20,7 @@ export const forces = () => {
   const push = torque / (3.5 * Math.tan(lead + Math.atan(FRICTION.high)))
   // butée poussée au milieu par la pièce : poutre tenue aux deux bras ; seule la semelle compte, 50 mm à l'ouverture
   const [load, span, E] = [50, 2 * 301, 6000]
-  const inertia = (12 * 50 ** 3) / 12
+  const inertia = (PLY * 50 ** 3) / 12
   return {
     leadAngle: (lead * 180) / Math.PI,
     slipAngle: (slip * 180) / Math.PI,

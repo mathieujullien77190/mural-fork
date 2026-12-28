@@ -1,3 +1,5 @@
+import { CASE, PLY } from './layout.ts'
+
 // Râtelier des 12 fraises du coffret Tivoly XT606470005, queue de 6 mm. Diamètres et hauteurs : au dos du coffret.
 
 /** Coupe d'une fraise : rayon et hauteur depuis le bas de sa tête, côté queue. */
@@ -15,7 +17,7 @@ export interface Cutter {
  * Deux tablettes percées devant, à cheval sur la traverse du bas : les queues posent sur elle. Le milieu reste libre pour passer l'affleureuse.
  * `top` : dessus de la tablette ; `bottom` : dessus de la traverse ; `hole` : un peu plus large que la queue ; `x` et `legs` : à droite, en miroir à gauche.
  */
-export const RACK = { top: -285, bottom: -310, hole: 3.25, x: [93, 276], z: [154, 194], legs: [120, 232] } as const
+export const RACK = { top: -285, bottom: -310, hole: 3.25, x: [93, CASE.side - PLY], z: [155, 195], legs: [120, 232] } as const
 /** Longueur de queue sous la tête : ESTIMÉE, à mesurer. */
 export const SHANK = 32
 
@@ -53,4 +55,4 @@ const LEFT: Omit<Cutter, 'x' | 'z'>[] = [
   { label: 'En V à 90° de 12,7 mm', diameter: 12.7, profile: [[6.35, 0], [6.35, 6.35], [0, 12.7]] },
   { label: 'Droite de 16 mm', diameter: 16, profile: straight(16, 20) },
 ]
-export const CUTTERS: Cutter[] = [LEFT, RIGHT].flatMap((side, k) => side.map((c, i) => ({ ...c, x: (k ? 1 : -1) * (252 - 28 * i), z: 174 })))
+export const CUTTERS: Cutter[] = [LEFT, RIGHT].flatMap((side, k) => side.map((c, i) => ({ ...c, x: (k ? 1 : -1) * (252 - 28 * i), z: CASE.front - PLY / 2 })))

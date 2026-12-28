@@ -17,8 +17,8 @@
 ## 3. Le chariot et le collier
 
 1. Visse la plaque sur les patins **avant** de coller le collier : il gêne ensuite les vis du haut.
-2. Colle les trois couches du collier sur leurs **2 tourillons** de 8 mm.
-3. Perce les deux oreilles à 6 mm, dans l'épaisseur de la couche du milieu. Passe le boulon M6 et l'écrou frein.
+2. Colle les quatre couches du collier sur leurs **2 tourillons** de 8 mm.
+3. Perce les deux oreilles à 6 mm, dans l'épaisseur de la deuxième couche en partant du bas. Passe le boulon M6 et l'écrou frein.
 4. Colle le collier sur la plaque, puis ses deux équerres. Vérifie l'**équerre** entre le collier et la plaque : c'est elle qui met la fraise droite.
 5. Colle le porte-écrou, et visse l'écrou anti-jeu dessus, **ressort vers le haut**.
 
@@ -41,7 +41,7 @@
 ## 6. La butée
 
 1. Colle la semelle et la face, puis les quatre renforts et le carter. Contrôle l'équerre avec la table.
-2. Colle les cales de blocage sur les bras, avec 1 mm de feutrine côté caisson.
+2. Colle les cales de blocage sur les bras, avec 2 mm de feutrine côté caisson.
 3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
 4. Passe les deux boulons de blocage depuis l'intérieur, et mets les molettes.
 5. Colle la tablette du protecteur sur son montant, et monte-le avec ses deux molettes. Règle-la à 2 mm au-dessus de ta planche. **Si la fraise doit monter plus haut que la tablette, remonte la tablette d'abord.**

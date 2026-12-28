@@ -3,9 +3,9 @@ import type { TakeModule } from '#lib/cad'
 import { boardPrint, driver, material, outward, RoundedLine, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, COIL, JACK } from './calc/cables.ts'
-import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
+import { BEARING, BOARD_AT, COUPLER, FENCE, LIFT, NUT8, PLY, ROUTER, SCREW, STICK, SWITCH } from './calc/layout.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { COLLAR_DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, PLATES, type Moving, type Plate } from './calc/plates.ts'
+import { CLAMP, COLLAR_DOWELS, FENCE_HOLES, FENCE_SWITCH, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PLATES, type Moving, type Plate } from './calc/plates.ts'
 
 export interface Part {
   id: string
@@ -18,17 +18,17 @@ export interface Unit {
   label: string
 }
 export const PARTS: Part[] = [
-  { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches collées, 6 et 12 mm. Celle du dessus laisse un rebord où se pose l’anneau.' },
+  { id: 'table', label: 'Plateau', group: 'Table', info: 'Deux couches de 10 mm collées. Celle du dessus laisse un rebord où se pose l’anneau.' },
   { id: 'anneau', label: 'Anneau', group: 'Table', info: 'Se retire pour changer de fraise : trois vis. Refais-en avec un trou plus petit, juste plus grand que ta fraise : le bois est mieux tenu.' },
-  { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en 12 mm. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
+  { id: 'caisson', label: 'Caisson', group: 'Table', info: 'Côtés, dos et traverses en 10 mm. Ouvert devant et dessous : les copeaux tombent, et l’affleureuse respire.' },
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 200 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
   { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids même sans courant. L’écrou à ressort supprime le jeu.' },
   { id: 'moteur-hauteur', label: 'Moteur', group: 'Hauteur de la fraise', info: 'NEMA 17 du lot de 5 déjà commandé pour la V1.' },
-  { id: 'chariot', label: 'Chariot', group: 'Hauteur de la fraise', info: 'Monte et descend de 65 mm. Tout en haut, la pince dépasse de la table pour changer de fraise.' },
-  { id: 'collier', label: 'Collier', group: 'Hauteur de la fraise', info: 'Trois couches de 12 mm collées sur deux tourillons, serrées par un boulon M6. Diamètre estimé à 65 mm : mesure le tien avant de découper.' },
+  { id: 'chariot', label: 'Chariot', group: 'Hauteur de la fraise', info: 'Monte et descend de 60 mm. Tout en haut, la pince dépasse de la table pour changer de fraise.' },
+  { id: 'collier', label: 'Collier', group: 'Hauteur de la fraise', info: 'Quatre couches de 10 mm collées sur deux tourillons, serrées par un boulon M6. Diamètre estimé à 65 mm : mesure le tien avant de découper.' },
   { id: 'affleureuse', label: 'Affleureuse', group: 'Hauteur de la fraise', info: 'Metabo FM 500-6, sans sa semelle, la pince en haut. Forme et cotes estimées sur photo.' },
   { id: 'fraise', label: 'Fraise', group: 'Hauteur de la fraise', info: 'Queue de 6 mm. Son diamètre suit celui que tu tapes.' },
   { id: 'butee', label: 'Butée', group: 'Butée', info: 'Face et semelle à l’équerre, quatre renforts. Elle glisse à 1 mm au-dessus de la table.' },
@@ -70,7 +70,7 @@ class Helix extends THREE.Curve<THREE.Vector3> {
 
 /** La table et ses deux réglages. */
 export const createMachine = (take: TakeModule) => {
-  const wood = woodMaterials()
+  const wood = woodMaterials(PLY)
   const M = {
     steel: material('acier'),
     brushed: material('acier-brosse'),
@@ -140,7 +140,7 @@ export const createMachine = (take: TakeModule) => {
     put(home[p.group], p.part, p.label, m, ...off)
   }
   PLATES.forEach(plank)
-  for (const [x, z] of COLLAR_DOWELS) put(lift, 'collier', 'Tourillon de 8 mm', cyl(1, 4, 36, M.birch), x, -100, z)
+  for (const [x, z] of COLLAR_DOWELS) put(lift, 'collier', 'Tourillon de 8 mm', cyl(1, 4, 4 * PLY, M.birch), x, CLAMP.y + PLY / 2, z)
 
   // ---- rails : trous lamés, patin avec ses deux bouts noirs ----
   const rail = (length: number, holes: number[]) => {
@@ -243,11 +243,11 @@ export const createMachine = (take: TakeModule) => {
     set(group, parts.motor, 'Moteur NEMA 17', motor(), marks.motor)
   }
   // hauteur : prise du moteur vers l'arrière
-  drive({ screw: 'vis-hauteur', motor: 'moteur-hauteur' }, 'lift', new THREE.Matrix4(), (y) => [0, y, LIFT.z], lift, { screw: LIFT.screwBottom, bearing: LIFT.bearing, motor: LIFT.motor, nut: -160 })
+  drive({ screw: 'vis-hauteur', motor: 'moteur-hauteur' }, 'lift', new THREE.Matrix4(), (y) => [0, y, LIFT.z], lift, { screw: LIFT.screwBottom, bearing: LIFT.bearing, motor: LIFT.motor, nut: NUT_FACE.lift })
   // butée : y du module devient z ; ses oreilles sont debout, la prise du moteur vers l'intérieur
   for (const k of [-1, 1]) {
     const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, k, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(k, 0, 0))
-    drive({ screw: 'vis-butee', motor: 'moteurs-butee' }, 'fence', basis, (y) => [k * FENCE.x, FENCE.y, y], fence, { screw: FENCE.screwBack, bearing: FENCE.bearing, motor: FENCE.motor, nut: -56 })
+    drive({ screw: 'vis-butee', motor: 'moteurs-butee' }, 'fence', basis, (y) => [k * FENCE.x, FENCE.y, y], fence, { screw: FENCE.screwBack, bearing: FENCE.bearing, motor: FENCE.motor, nut: NUT_FACE.fence })
   }
 
   // ---- affleureuse, la tête en bas ; y = 0 : le bout de l'écrou de sa pince ----

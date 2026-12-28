@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Total à payer**, lots complets | **319,20 €** |
-| **Total utilisé**, si on pouvait acheter pile le bon nombre | **237,30 €** |
+| **Total à payer**, lots complets | **330,69 €** |
+| **Total utilisé**, si on pouvait acheter pile le bon nombre | **243,04 €** |
 | Moteurs et pilotes compris dans le total, à enlever si tu prends les restes de la V1 | 75,78 € |
 
 L'affleureuse n'est pas comptée : [Metabo FM 500-6](https://www.leroymerlin.fr/produits/affleureuse-fm-500-6-metabo-500w-88591725.html), 79,99 € chez Leroy Merlin le 28 décembre 2026. Prix et dates Amazon relevés le même jour, d'après le titre des annonces : seule la fiche des écrous anti-jeu a été lue en entier. **Clique sur une ligne** pour le détail.
@@ -105,9 +105,16 @@ Déjà câblés, rien à souder. S'il t'en reste 3 de la V2, ils suffisent.
 </details>
 
 <details>
+<summary class="buy"><b>Vis M3 × 14</b><span><a href="https://www.amazon.fr/dp/B0DHPDJ8RS">Inox A2, tête cylindrique, lot de 100</a></span><span>11,49 €<small>utilisé : 5,75 €</small></span><span>31 déc.</span></summary>
+
+Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-jeu. **Ne les remplace pas par des 16** : avec du bois de 10, elles toucheraient le fond du trou et ne serreraient pas. Les boîtes mélangées n'ont souvent pas cette longueur.
+
+</details>
+
+<details>
 <summary class="buy"><b>Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a> <mark>À compléter</mark></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 16 (50)**, **M3 × 20 (46)**, **M3 × 30 (4)**, 53 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 50 vis de 16 et 46 de 20. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
+Il faut : **M3 × 20 (46)**, **M3 × 30 (4)**, 53 écrous et 44 rondelles M3. Compte ce que contient la boîte : elle n'aura sans doute pas 46 vis de 20. Il faut aussi des vis fraisées **M3 × 25 (3)** pour l'anneau.
 
 </details>
 
@@ -119,12 +126,12 @@ Il faut : **M3 × 16 (50)**, **M3 × 20 (46)**, **M3 × 30 (4)**, 53 écrous et 
 
 Pas chiffré :
 
-- **Contreplaqué de bouleau** de 12 mm et de 6 mm : les surfaces sont dans la page **Découpe**. Bien plat, surtout celui de 6 mm du dessus.
+- **Contreplaqué de bouleau** de 10 mm : le plan est dans la page **Découpe**. Garde le morceau le plus plat pour le dessus du plateau.
 - Colle à bois, et 2 tourillons de 8 mm.
-- Vis M4 × 25 (6) avec écrous, pour les paliers.
-- Boulons à collet carré M5 × 40 (2) et M6 × 60 (3), dits « japy » : le carré se bloque dans le bois.
+- Vis M4 × 20 (6) avec écrous, pour les paliers.
+- Boulons à collet carré M5 × 40 (2) et M6 × 60 (1) et M6 × 50 (2), dits « japy » : le carré se bloque dans le bois.
 - Molettes : 2 en M5, 2 en M6. Un écrou frein M6.
-- 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 1 mm pour les cales de blocage.
+- 4 entretoises M3 de 10 mm pour la carte, et de la feutrine de 2 mm pour les cales de blocage.
 - Une petite plaque de métal bien plate, environ 80 × 80 mm, et une pince crocodile : c'est la plaque de zéro.
 
 ## Toutes les vis

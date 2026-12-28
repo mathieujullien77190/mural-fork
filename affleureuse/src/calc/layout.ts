@@ -20,7 +20,11 @@ export const ROUTER = {
 /** Longueur de fraise sortie de la pince, sur le dessin. */
 export const STICK = 38
 
-export const TABLE = { half: 298, back: -350, front: 200, top: 6, under: 12, thick: 18, floor: -350 } as const
+/** Épaisseur du contreplaqué : la même partout, choix de l'utilisateur. Plateau en deux couches, collier en quatre. */
+export const PLY = 10
+export const TABLE = { half: 298, back: -350, front: 200, top: PLY, thick: 2 * PLY, floor: -350 } as const
+/** Dehors des côtés (x), du bandeau et de la traverse (z) ; dedans : une épaisseur de moins. */
+export const CASE = { side: 288, front: 180 } as const
 /** Anneau autour de la fraise : rayon du logement, de l'anneau, de son trou, et du passage sous lui. */
 export const INSERT = { seat: 48, disc: 47.8, hole: 16, through: 38.5, screws: 43 } as const
 
@@ -40,7 +44,7 @@ export const SWITCH = { high: 14, holes: 10.25 } as const
 /** Hauteur de fraise : course réglable, prise d'origine, position pour changer de fraise (anneau retiré). */
 export const LIFT = {
   min: -5,
-  max: 60,
+  max: 55,
   home: -6,
   work: 40,
   rail: { x: 50, top: -38, length: 200 },
