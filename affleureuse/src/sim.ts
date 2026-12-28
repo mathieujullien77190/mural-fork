@@ -31,10 +31,10 @@ interface SimScene {
 /** Page « Simulation » : un bouton par mouvement. */
 export const createSim = (host: HTMLElement, scene: SimScene) => {
   host.innerHTML = `
-    <section class="move"><strong>Fraise</strong> <output data-out="height"></output>
+    <section class="move"><strong>Fraise</strong>
       <div class="row"><button type="button" data-by="height:5">Monter</button><button type="button" data-by="height:-5">Descendre</button></div></section>
     <section class="move"><div class="row"><button type="button" data-spin aria-pressed="false">Lancer la fraise</button></div></section>
-    <section class="move"><strong>Butée</strong> <output data-out="fence"></output>
+    <section class="move"><strong>Butée</strong>
       <div class="row"><button type="button" data-by="fence:10">Reculer</button><button type="button" data-by="fence:-10">Avancer</button></div></section>
     <section class="move"><strong>Aller à</strong>
       <div class="row"><button type="button" data-go="change">Changer de fraise</button><button type="button" data-go="rest">Repos</button></div></section>
@@ -54,11 +54,8 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     b.textContent = title
     note.replaceChildren(b, ...(text ? [document.createElement('br'), text] : []))
   }
-  const nb = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
   const draw = () => {
     scene.pose(now.height, now.fence)
-    query('[data-out="height"]', host).textContent = `${nb(now.height)} mm ${now.height < 0 ? 'sous la table' : 'au-dessus de la table'}`
-    query('[data-out="fence"]', host).textContent = `à ${nb(now.fence)} mm de l’axe`
   }
   const spin = (on: boolean) => {
     spinning = on
