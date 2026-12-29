@@ -29,6 +29,7 @@ Liste faite à partir de tes messages et de tes tickets Leroy Merlin. **Elle n'e
 
 - Niveau laser à croix verte Dexter : accroché au fond, entre l'étui à mèches et le mètre.
 - Télémètre laser Dexter de 20 m et mètre ruban Dexter de 5 m : sur l'étagère du fond.
+- Équerre Dexter de 40 cm et règle Dexter de 1 m : sur l'étagère du fond, à droite de la scie.
 - Niveau Dexter de 60 cm à deux fioles, gabarit de traçage de 34 cm : pas encore de place.
 
 ## Outils à main
