@@ -108,7 +108,7 @@ for (const s of cases) {
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- bacs : posés sur leur tablette, ils se tirent sans rien toucher et se soulèvent un peu ----
-  if (l.bins.length !== 7) say('bacs', 'il en faut sept')
+  if (l.bins.length !== 8) say('bacs', 'il en faut huit')
   l.bins.forEach(({ at: [x, y, z], high }, i) => {
     if (l.bins.some(({ at: [o] }, j) => j !== i && Math.abs(x - o) < BIN.wide + 3)) say('bacs', 'les deux rebords se touchent')
     const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + high + 60, 700] }
@@ -135,7 +135,7 @@ for (const s of cases) {
     }
   }
   // ---- tiroirs : ils s'ouvrent en entier sans rien toucher, bacs dessous compris ; rien ne se croise dans la caisse ----
-  if (l.chests.length !== 5) say('tiroirs', 'il en faut cinq')
+  if (l.chests.length !== 3) say('tiroirs', 'il en faut trois')
   l.chests.forEach((c, i) => {
     // deux tiroirs voisins ne se touchent pas, et une joue ne cache aucun écrou noyé
     for (const o of l.chests.slice(i + 1)) for (const a of [...c.cheeks, ...c.box]) for (const b of [...o.cheeks, ...o.box]) if (overlap(a, b, -1)) say('tiroirs', `${a.what} touche ${b.what} d’un autre tiroir`)
@@ -157,11 +157,9 @@ for (const s of cases) {
       const posts = l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 45)
       if (posts.length !== 2) say('tiroirs', `joue du tiroir ${i} sans ses deux poteaux`)
     }
-    // une seule épaisseur devant : la façade touche les côtés et le dessous ; une encoche, à droite seulement
+    // une seule épaisseur devant : la façade touche les côtés et le dessous
     const door = c.box.find((k) => k.what.includes('façade'))
     if (c.box.filter((k) => !k.batten).length !== 5 || c.box.filter((k) => !k.batten && near(k.to[2], door.from[2])).length !== 3) say('tiroirs', 'devant pas d’une seule épaisseur')
-    const cut = c.box.filter((k) => k.notch)
-    if (cut.length !== (i < 2 ? 0 : 1) || cut.some((k) => k.to[1] - k.notch < c.box[0].from[1] + 60 || k.notch < DRAWER.notch.radius)) say('tiroirs', 'encoche mal placée')
     if (c.box.some((k) => Boolean(k.mdf) === k.what.includes('façade'))) say('tiroirs', 'façade en contreplaqué, le reste en MDF')
     // les renforts : collés sous le dessous, jamais plus bas que les côtés
     const deck = c.box.find((k) => k.what === 'Tiroir, dessous')

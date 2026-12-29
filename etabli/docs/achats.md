@@ -45,7 +45,7 @@ Le MDF gonfle à l'eau : garde-le au sec.
 
 ## Pieds
 
-Il en faut 16. Chacun porte environ 50 kg, tiroirs, bacs et étagère pleins, et environ 155 kg si quelqu'un monte sur un coin : prends **200 kg au moins par pied**, en M10. Fiches lues le 29 décembre 2026.
+Il en faut 16. Chacun porte environ 45 kg, tiroirs, bacs et étagère pleins, et environ 150 kg si quelqu'un monte sur un coin : prends **200 kg au moins par pied**, en M10. Fiches lues le 29 décembre 2026.
 
 | Modèle | Prix | Charge annoncée | Remarque |
 |---|---|---|---|
@@ -73,11 +73,11 @@ Fiches lues chez Leroy Merlin et Kärcher le 29 décembre 2026. Les deux mesuren
 
 Quatre [bacs Euronorm de 60 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-60-l-60-x-40-x-h-32-cm-parois-pleines-289716.html), 60 × 40 × 32 cm, à parois pleines : **15,90 € pièce**, 63,60 € les quatre. Fiche lue le 29 décembre 2026, en stock à Bonneuil sur Marne. **20 kg au plus dans chacun**, dit la fiche.
 
-Trois [bacs Euronorm de 40 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-40-l-60-x-40-x-h-20-cm-parois-pleines-274505.html), 60 × 40 × 20 cm, pour dessous la perceuse, la scie et l'affleureuse : **13,10 € pièce**, 39,30 € les trois, 20 kg au plus aussi. Même jour, 49 en stock à Bonneuil. Les sept bacs : **102,90 €**.
+Quatre [bacs Euronorm de 40 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-40-l-60-x-40-x-h-20-cm-parois-pleines-274505.html), 60 × 40 × 20 cm, pour dessous la perceuse, la scie, l'affleureuse et le tiroir de droite : **13,10 € pièce**, 52,40 € les quatre, 20 kg au plus aussi. Même jour, 49 en stock à Bonneuil. Les huit bacs : **116,00 €**.
 
 ## Coulisses des tiroirs
 
-Cinq paires, une par tiroir : 118,55 € avec la première. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
+Trois paires, une par tiroir : 71,13 € avec la première. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
 
 | Modèle | Prix, la paire | Remarque |
 |---|---|---|

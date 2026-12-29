@@ -63,7 +63,6 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. **Le dessous est remonté de 1 cm.** Sous lui, colle les tasseaux de MDF de 10 × 40 : cinq par tiroir, un d'un bout à l'autre de chaque côté, puis trois en travers entre eux : devant, au milieu, derrière. De la colle contre le dessous **et** contre les côtés, serre-joints, pas de vis : elles traverseraient. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
 5. Emboîte la caisse et essaie. Puis pose la façade contre elle, centrée entre les poteaux, 2 mm de jour de chaque côté, à fleur de leur devant. Trace, sors le tiroir, colle et visse **par-devant** : deux vis de 4 × 40 dans le chant de chaque côté, trois dans celui du dessous, avant-trous de 3 mm bien au milieu du chant, têtes noyées. La colle est indispensable : c'est là que tu tires.
-6. **À droite seulement**, découpe la poignée **avant** de poser la façade, au milieu du haut : 110 mm de large, 35 de profond, coins du bas arrondis à 15. Ponce les bords.
 
 ## Pieds
 
@@ -100,7 +99,7 @@ Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais c
 
 ## Le rangement du tiroir
 
-Pour le tiroir de droite, en haut : un quadrillage de 6 × 6 cases de 84 mm au fond, et 20 boîtes qui s'y emboîtent. Même contreplaqué de 3 mm. **Rien n'est essayé.**
+Pour le tiroir de droite : un quadrillage de 6 × 6 cases de 84 mm au fond, et 20 boîtes qui s'y emboîtent. Même contreplaqué de 3 mm. **Rien n'est essayé.**
 
 <!-- rangement -->
 

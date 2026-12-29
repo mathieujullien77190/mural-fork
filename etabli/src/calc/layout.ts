@@ -62,18 +62,18 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Quatre bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche, et un plus bas (`low`, 40 L) sous chaque machine, entre les coulisses : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
+ * Quatre bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche, et un plus bas (`low`, 40 L) sous chaque machine, entre les coulisses, et sous le tiroir de droite, où les poutres basses passent trop haut pour un grand : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
 
 /**
- * Un tiroir au-dessus de chaque paire de bacs, et trois l'un sur l'autre sous la table de droite (`stack` : le bas de chaque façade, `low` leur hauteur), à la demande de l'utilisateur, qui s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
+ * Un tiroir au-dessus de chaque paire de bacs, et un sous la table de droite, au-dessus de son bac, sans poignée comme les autres, à la demande de l'utilisateur ; chacun s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
  * Une seule épaisseur devant, à sa demande : la façade ferme la caisse.
- * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `notch` : la poignée des trois de droite seulement, une encoche en haut de la façade, à sa demande ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
+ * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
  * `gap` : jour entre la façade et chaque poteau : elle est entre eux, à fleur de leur devant, à sa demande ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
  */
-export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, stack: [273, 428, 583], low: 152, cheek: 80, notch: { wide: 110, deep: 35, radius: 15 }, side: 125, lift: 15, rib: { thick: 10, wide: 40 }, gap: 2, load: 30 }
+export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, cheek: 80, side: 125, lift: 15, rib: { thick: 10, wide: 40 }, gap: 2, load: 30 }
 
 /**
  * Lambourdes de sapin de 38 × 63 dégauchies, choix de l'utilisateur, pour tout ce qui était en tasseau : caissons des machines, rails, guides et butées des bacs. Collées, deux vis par croisement :
@@ -338,6 +338,7 @@ export const layout = (s: Settings) => {
     // au centre et à droite, la poutre basse passe plus haut
     under(0, low + 2 * TALL),
     under((second[0] + second[1]) / 2, low + 2 * TALL),
+    under((end[0].x + THIN + end[1].x) / 2, low + 2 * TALL),
   ].map(({ a, b, sides, high, shelf }) => {
     const x0 = (a + b) / 2
     // un bac seul est au milieu ; ses guides touchent son pied des deux côtés
@@ -358,12 +359,9 @@ export const layout = (s: Settings) => {
   const rails = racks.flatMap((r) => r.rails)
   const bins = racks.flatMap((r) => r.bins)
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
-  /** `notch` : profondeur de l'encoche en haut de la planche. */
-  type Slab = { what: string; from: P3; to: P3; notch?: number; mdf?: boolean; batten?: boolean }
-  const chests = [
-    ...[close, far].map((cols) => ({ cols, y0: DRAWER.y, face: DRAWER.face, notch: 0 })),
-    ...DRAWER.stack.map((y0) => ({ cols: end, y0, face: DRAWER.low, notch: DRAWER.notch.deep })),
-  ].map(({ cols, y0, face, notch }) => {
+  type Slab = { what: string; from: P3; to: P3; mdf?: boolean; batten?: boolean }
+  const chests = [close, far, end].map((cols) => {
+    const { y: y0, face } = DRAWER
     const [a, b] = [cols[0].x + THIN, cols[1].x] // faces des poteaux
     const [front, bottom] = [Z.devant + TALL - PANEL, floor + y0 + DRAWER.lift]
     const y = bottom + DRAWER.side / 2 // milieu des coulisses
@@ -384,7 +382,7 @@ export const layout = (s: Settings) => {
       slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + DRAWER.side, back + PANEL]),
       slab('Tiroir, dessous', [inner + PANEL, bottom + under, back + PANEL], [outer - PANEL, bottom + under + PANEL, front]),
     ]
-    const door: Slab = { ...slab(notch ? 'Tiroir, façade à encoche' : 'Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL]), notch }
+    const door = slab('Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL])
     return {
       cheeks: pair('Tiroir, joue de coulisse', (k) => (k ? [b - PANEL, b] : [a, a + PANEL]), DRAWER.cheek, [Z.derrière, front]),
       /** Les trois parties d'une coulisse : fixe, du milieu, et celle du tiroir. */

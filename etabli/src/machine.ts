@@ -46,9 +46,9 @@ export const PARTS: Part[] = [
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes tiges que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
-  { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, et un de 20 cm de haut sous chaque machine, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
-  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et trois l’un sur l’autre sous la table de droite : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. À gauche, il se tire par le haut de sa façade ; à droite, par une encoche. ${DRAWER.load} kg au plus dedans.` },
-  { id: 'rangement', label: 'Boîtes de rangement', group: 'Machines', info: 'Dans le tiroir de droite, en haut : ouvre les tiroirs pour les voir. Contreplaqué de 3 mm à crans. Un quadrillage de 6 × 6 cases est posé au fond ; chaque boîte a un pied au milieu de chaque côté de case, qui tombe dans un creux. Les mêmes creux sont en haut des boîtes basses : elles s’empilent. Plan laser dans la page Découpe. Pas encore essayé.' },
+  { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, et un de 20 cm de haut sous chaque machine et sous le tiroir de droite, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
+  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
+  { id: 'rangement', label: 'Boîtes de rangement', group: 'Machines', info: 'Dans le tiroir de droite : ouvre les tiroirs pour les voir. Contreplaqué de 3 mm à crans. Un quadrillage de 6 × 6 cases est posé au fond ; chaque boîte a un pied au milieu de chaque côté de case, qui tombe dans un creux. Les mêmes creux sont en haut des boîtes basses : elles s’empilent. Plan laser dans la page Découpe. Pas encore essayé.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
@@ -63,8 +63,8 @@ const paint = (color: number, roughness = 0.6, metalness = 0) => new THREE.MeshS
 const fibre = underInk(paint(0xb58f63, 0.9))
 const LOOKS: Record<Exclude<Look, 'bois'>, THREE.Material> = { alu: paint(0xc9cdd1, 0.45, 0.5), fonte: paint(0x8b9197, 0.5, 0.5), noir: paint(0x26282b), vert: paint(0x1f5f43), bleu: paint(0x2f5d8a), rouge: paint(0xc02a1d), acier: paint(0xb4b9be, 0.35, 0.8), jaune: paint(0xe0a81c) }
 
-/** Planche de contreplaqué, à plat ou debout ; `notch` : encoche au milieu du haut, coins du bas arrondis : ses couches ne se voient que sur son chant. */
-const sheet = (from: P3, to: P3, notch = 0, mdf = false) => {
+/** Planche de contreplaqué, à plat ou debout : ses couches ne se voient que sur son chant. */
+const sheet = (from: P3, to: P3, mdf = false) => {
   const [w, h, d] = to.map((v, i) => v - from[i])
   const thin = Math.min(w, h, d)
   if (h === thin && !mdf) return board(from, to)
@@ -79,10 +79,6 @@ const sheet = (from: P3, to: P3, notch = 0, mdf = false) => {
   const wide = w === thin ? d : w
   const shape = new THREE.Shape()
   shape.moveTo(0, 0).lineTo(wide, 0).lineTo(wide, h)
-  if (notch) {
-    const [r, l, m, low] = [DRAWER.notch.radius, (wide - DRAWER.notch.wide) / 2, (wide + DRAWER.notch.wide) / 2, h - notch]
-    shape.lineTo(m, h).lineTo(m, low + r).absarc(m - r, low + r, r, 0, -Math.PI / 2, true).lineTo(l + r, low).absarc(l + r, low + r, r, -Math.PI / 2, -Math.PI, true).lineTo(l, h)
-  }
   shape.lineTo(0, h).closePath()
   const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false }), mdf ? fibre : plywood(Math.round(thin)))
   if (w === thin) mesh.rotation.y = Math.PI / 2
@@ -124,8 +120,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   }
   // ---- bois ----
   l.pieces.forEach((p, i) => {
-    if (p.name === 'Plaque arrière') return put('plaque', `plaque-${i}`, `Plaque arrière : ${Math.round(p.to[0] - p.from[0])} × ${p.to[1] - p.from[1]} mm`, sheet(p.from, p.to, 0, true))
-    if (p.name === 'Étagère') return put('étagère', `étagère-${i}`, `Étagère : ${Math.round(p.to[0] - p.from[0])} × ${SHELF.depth} mm`, sheet(p.from, p.to, 0, true))
+    if (p.name === 'Plaque arrière') return put('plaque', `plaque-${i}`, `Plaque arrière : ${Math.round(p.to[0] - p.from[0])} × ${p.to[1] - p.from[1]} mm`, sheet(p.from, p.to, true))
+    if (p.name === 'Étagère') return put('étagère', `étagère-${i}`, `Étagère : ${Math.round(p.to[0] - p.from[0])} × ${SHELF.depth} mm`, sheet(p.from, p.to, true))
     const size = p.to.map((v, a) => v - p.from[a])
     const o = new THREE.Group()
     if (p.name === 'Fond') {
@@ -286,7 +282,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     group.add(half, whole)
     c.cheeks.forEach((k, n) => put('tiroirs', `tiroir-${i}-joue-${n}`, k.what, sheet(k.from, k.to)))
     c.slides.forEach((pair, n) => pair.forEach((k, side) => put('tiroirs', `tiroir-${i}-coulisse-${side}`, k.what, solid({ ...k, look: n % 2 ? 'alu' : 'noir' }), [group, half, whole][n])))
-    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to, k.notch, k.mdf), whole))
+    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to, k.mdf), whole))
     return { half, whole }
   })
   // ---- rangement du tiroir de droite, en haut : il s'ouvre avec lui ----

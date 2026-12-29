@@ -1,5 +1,5 @@
 /**
- * Rangement du tiroir de droite, en haut, à la demande de l'utilisateur, d'après ses deux photos : un quadrillage de lattes à mi-bois au fond, et des boîtes à crans qui s'y emboîtent et s'empilent.
+ * Rangement du tiroir de droite, à la demande de l'utilisateur, d'après ses deux photos : un quadrillage de lattes à mi-bois au fond, et des boîtes à crans qui s'y emboîtent et s'empilent.
  * Contreplaqué de 3 mm, comme les boîtes à accrocher. La 3D et le plan laser sortent d'ici.
  */
 import { BOX, outline, PLAN, type Edge, type Panel, type Point } from './boxes.ts'
