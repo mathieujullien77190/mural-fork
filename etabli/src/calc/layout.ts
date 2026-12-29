@@ -430,6 +430,8 @@ export const layout = (s: Settings) => {
     x: laser.x,
     shelf: { what: 'Planche de la CNC', from: [inside, shelf, -20 - DECK] as P3, to: [outside, shelf + PANEL, -20] as P3 },
     cleats: [cleat(far[0].x + THIN), cleat(far[1].x - flat)],
+    // sous son bord de derrière, à la demande de l'utilisateur
+    rear: { what: 'Appui de derrière, sous la CNC', from: [far[0].x + THIN + flat, shelf - tall, Z.derrière + TALL] as P3, to: [far[1].x - flat, shelf, Z.derrière + TALL + flat] as P3 },
   }
   // ---- sous la perceuse : deux étages en MDF, l'un collé sur les deux poutres basses, l'autre à mi-hauteur sur deux lambourdes debout vissées aux poteaux ----
   const [leftPost, away] = [far[1].x + THIN, close[0].x]

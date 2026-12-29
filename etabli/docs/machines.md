@@ -118,7 +118,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **Fumée jusque dehors, jamais dans l'aspirateur** : une braise mettrait le feu à la sciure. Pas de copeaux autour, un extincteur à portée, et ne le laisse jamais couper seul.
 - Sur la table, il cache la prise de gauche et barre le passage des longues planches. Range-le ou couvre-le quand tu scies : la poussière salit sa lentille.
 - Taille estimée d'après les photos : **mesure le tien**. Tuyau de fumée pas dessiné.
-- **La CNC, une FoxAlien Masuter 4040, se range juste au-dessus de lui**, à la place du tiroir : une planche de MDF de 15, posée sur deux lambourdes debout de 661 mm, collées et vissées aux poteaux, deux vis de 5 × 60 par poteau.
+- **La CNC, une FoxAlien Masuter 4040, se range juste au-dessus de lui**, à la place du tiroir : une planche de MDF de 15, posée sur deux lambourdes debout de 661 mm, collées et vissées aux poteaux, deux vis de 5 × 60 par poteau, et sur une troisième sous son bord de derrière, 759 mm, collée entre les deux, une vis de 5 × 100 à chaque bout. **Assemble les trois avant de les visser aux poteaux.**
 - **C'est au plus juste** : 67 × 60 × 30 cm et 11,3 kg sur sa fiche. Il reste **1,2 cm** entre le laser et la planche, et **1,5 cm** entre la CNC et les tiges des réglages. **Mesure les deux avant de poser la planche** : à elles deux, 52 cm de haut au plus. Mesure la CNC des pieds au haut du moteur, chariot monté à fond.
 - Sur la table, elle prend **toute la profondeur** : au ras du bord devant, à 2 mm du fond. Rien ne dépasse.
 - La table n'a la place que pour une des deux : quand tu en sors une, l'autre reste rangée. **Jamais les deux en marche ensemble** : ses copeaux prendraient feu près du laser.
