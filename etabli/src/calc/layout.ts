@@ -55,10 +55,10 @@ export const BACK_GAP = 2
  * `low` : le côté bas, 1 à droite, −1 à gauche : à droite, vers la porte du garage, confirmé par lui. `lower` : ce que l'établi descend du côté haut, à sa demande, pour rester près de `height` au milieu.
  */
 export const SLOPE = { per: 90 / 5000, low: 1, lower: 35 }
-export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 720 }
+export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 864 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur, dont `trim`, ce que la table du bout a perdu, à sa demande : il n'y reste que la place des bacs et de leurs guides. */
-export const ROOM = { wall: 3200, right: 2316, gap: 91, trim: 81 }
+export const ROOM = { wall: 3200, right: 2388, gap: 91, trim: 81 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 5 mm de chaque côté (`play`), à sa demande ; et la table au bout, à droite, celle du tiroir de droite, élargie d'autant à sa demande. */
 export const SECOND = { bay: 640, play: 5, table: 610 + 2 * 58 }
 /** Machines poussées contre le mur, à la demande de l'utilisateur : ce qui reste derrière elles. */
@@ -81,8 +81,8 @@ export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
 /** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; posée dessus, elle est au ras du bord et à 2 mm du fond, sans dépasser, à sa demande ; `gap` : du laser à la planche qui la porte. */
 export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, kg: 11.3 }
 
-/** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, tablettes comprises ; elle dépasse donc un peu devant, accepté ; `top` : dessus de ses glissières, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande ; `bolts` : leurs boulons. */
-export const STORE = { z: -282, half: 358, top: -856, bolts: [-500, -160] }
+/** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, elle dépasse donc un peu devant, accepté ; `top` : dessus de ses glissières, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande ; `bolts` : leurs boulons. */
+export const STORE = { z: -303, half: 330, top: -856, bolts: [-500, -160] }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
@@ -176,9 +176,9 @@ export const SOCKETS = { count: 1, long: 60, high: 60, deep: 60, y: 200, side: 2
 /**
  * Dessous d'une machine : rien en contreplaqué, à la demande de l'utilisateur. `thick` : épaisseur des traverses sous l'affleureuse, posées sur les glissières. `drop` : du dessus des tables au dessus de ces traverses, la hauteur de la table d'affleureuse. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `level` : réglages de la glissière, du bord de devant et de celui de derrière des tables. `screws` : ses vis à bois, à tête noyée, deux par côté, du bord de devant ; pas de
  * grosse vis ni de molette, à la demande de l'utilisateur. Elles seules retiennent le cadre.
- * `centre` : du dessus des tables à celui des glissières du centre, plus hautes, à sa demande : sous la scie et la raboteuse, deux lambourdes l'une sur l'autre, pas plus.
+ * `double` : boulons de la deuxième coulisse du centre, contre la première : la place s'ouvre à la largeur des rallonges de la raboteuse, et les cadres restent étroits ; `centre` : du dessus des tables à celui des glissières du centre, plus hautes, à sa demande : sous la scie et la raboteuse, deux lambourdes l'une sur l'autre, pas plus.
  */
-export const TRAY = { thick: 2 * PANEL, centre: 211, drop: -BENCH, play: 10, screws: [100, 300, 440], level: { front: 175, back: 100 } }
+export const TRAY = { thick: 2 * PANEL, centre: 211, drop: -BENCH, play: 10, double: [-260, -420], screws: [100, 300, 440], level: { front: 175, back: 100 } }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []
@@ -267,7 +267,7 @@ export const layout = (s: Settings) => {
   }
   // rien devant l'aspirateur : il roule dessous
   beamX('Poutre basse du milieu', low + TALL, 'derrière', middle)
-  // tout à droite, la raboteuse rangée sur son cadre : rien devant, et derrière une poutre au-dessus de ses tablettes
+  // tout à droite, la raboteuse rangée sur son cadre : rien devant, et derrière une poutre au-dessus d'elle
   beamX('Poutre du fond, à droite', -551, 'derrière', end)
   /** Dessus des glissières, dessous des cadres : celui de l'affleureuse, et celui du centre. */
   const slide = -TRAY.drop - TRAY.thick
@@ -279,8 +279,16 @@ export const layout = (s: Settings) => {
   // places : le même réglage que les tables, scie comprise. Une glissière au-dessus de chaque coulisse, comme une traverse sur sa poutre
   for (const c of wings.flatMap((w) => w.cols)) {
     if (!c.bay) continue
-    const beam = pieces.find((p) => p.name === 'Coulisse' && Math.abs((p.from[0] + p.to[0] - 2 * c.x - THIN) / 2 - c.bay * THIN) < 1)!
-    const edge = (c.bay > 0 ? c.x + THIN : c.x) + c.bay * TRAY.play
+    const outer = pieces.find((p) => p.name === 'Coulisse' && Math.abs((p.from[0] + p.to[0] - 2 * c.x - THIN) / 2 - c.bay * THIN) < 1)!
+    const centre = c === close[1] || c === middle[0]
+    let beam = outer
+    if (centre) {
+      const face = c.bay > 0 ? outer.to[0] : outer.from[0]
+      beam = add('coulisses', 'Coulisse, deuxième', [Math.min(face, face + c.bay * THIN), outer.from[1], -s.depth + BACK_GAP + 2], [Math.max(face, face + c.bay * THIN), outer.to[1], -10])
+      crossings.push({ beam, post: outer })
+      for (const z of TRAY.double) bolts.push({ use: 'Châssis', length: BOLT.length, grip: 2 * THIN - 2 * POCKET.depth, over: WASHER, sunk: POCKET.depth, at: [face + c.bay * (THIN - POCKET.depth), (outer.from[1] + outer.to[1]) / 2, z], dir: [-c.bay, 0, 0], through: [beam, outer] })
+    }
+    const edge = (c.bay > 0 ? beam.from[0] : beam.to[0]) + c.bay * TRAY.play
     // sous l'affleureuse, reculée jusqu'au mur, elles vont plus loin que les tables
     const behind = c === middle[1] || c === end[0] ? Z.derrière + 15 : -s.depth + BACK_GAP + 2
     const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slideOf(c) - TALL, behind], [Math.max(edge, edge + c.bay * THIN), slideOf(c), -10])

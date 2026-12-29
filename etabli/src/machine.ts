@@ -4,12 +4,12 @@ import { BACK, BIN, BOLT, CRATE, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL,
 import { GUIDE_LINE, SAW, cart, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
-import { DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, PORTS, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
+import { BACKER, backers, DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, PORTS, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { frameScrews, holdScrews, holesIn, SCREW, skidScrews, stayScrews, topScrews, type Screw } from './calc/screws.ts'
+import { frameScrews, holdScrews, holesIn, SCREW, skidScrews, stayScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
@@ -49,7 +49,7 @@ export const PARTS: Part[] = [
   { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes boulons que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
-  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie et de la raboteuse, et renforts sous les plateaux. Sans colle : tablettes de la raboteuse, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir : celles de la scie et de la raboteuse ne sont pas dessinées, seulement leurs trous. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
+  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie et de la raboteuse, et renforts sous les plateaux. Sans colle : vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir : celles de la scie et de la raboteuse ne sont pas dessinées, seulement leurs trous. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
   { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Deux bacs Euronorm de 60 × 40 × 32 cm, en bas, sous la deuxième table, ta caisse de 64 × 44 × 37 sous la perceuse, et deux bacs de 20 cm de haut sous la scie et l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
@@ -148,21 +148,10 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         const [a, b] = [x - SOCKETS.long / 2 - p.from[0], SOCKETS.y - p.from[1]]
         shape.holes.push(new THREE.Path([[a, b], [a + SOCKETS.long, b], [a + SOCKETS.long, b + SOCKETS.high], [a, b + SOCKETS.high]].map(([u, v]) => new THREE.Vector2(u, v))))
       }
-      // les trous des tuyaux
-      for (const q of holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0])) shape.holes.push(new THREE.Path().absarc(q.x - p.from[0], q.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path)
-      // devant, une couche de l'épaisseur des collerettes, aux trous plus larges : elles y sont noyées
-      const ports = Object.values(PORTS).filter((q) => q.x > p.from[0] && q.x < p.to[0])
-      const skin = ports.length ? FLANGE.thick : 0
-      const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[2] - skin, bevelEnabled: false }), fibre)
+      // les trous des tuyaux, carrés pour les brides
+      for (const q of holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0])) shape.holes.push(Object.values(PORTS).some((o) => o.x === q.x) ? squarePath(new THREE.Path(), q.x - p.from[0], q.y - p.from[1], FLANGE.side / 2 + FLANGE.play, FLANGE.corner) : (new THREE.Path().absarc(q.x - p.from[0], q.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path))
+      const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[2], bevelEnabled: false }), fibre)
       sheet.position.set(...p.from)
-      if (skin) {
-        const front = shape.clone()
-        front.holes = shape.holes.slice(0, shape.holes.length - holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0]).length)
-        for (const q of holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0])) front.holes.push(ports.some((o) => o.x === q.x) ? squarePath(new THREE.Path(), q.x - p.from[0], q.y - p.from[1], FLANGE.side / 2 + FLANGE.play, FLANGE.corner) : (new THREE.Path().absarc(q.x - p.from[0], q.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path))
-        const layer = new THREE.Mesh(new THREE.ExtrudeGeometry(front, { depth: skin, bevelEnabled: false }), fibre)
-        layer.position.set(p.from[0], p.from[1], p.to[2] - skin)
-        o.add(layer)
-      }
       inkEdges(sheet, shape, size[2], 1)
       o.add(sheet)
     } else if (p.hole) {
@@ -393,13 +382,19 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       const way = handOf(l, id)
       const grey = paint(0x9aa1a7, 0.6)
       put('tuyaux', `main-${id}`, 'Tuyau à main, à brancher sur un des trois adaptateurs', pipe(way, HOSE.pipe, grey).o, hand)
-      // l'adaptateur : sa collerette noyée dans le fond, à son ras, sa bouche noire au milieu
+      // l'adaptateur : sa bride enfoncée dans la découpe du fond, sur sa planchette
       const flange = squarePath(new THREE.Shape(), 0, 0, FLANGE.side / 2, FLANGE.corner)
       flange.holes.push(new THREE.Path().absarc(0, 0, FLANGE.bore, 0, 2 * Math.PI, true) as THREE.Path)
       const spots = [-1, 1].flatMap((a) => [-1, 1].map((b) => [a * FLANGE.screw, b * FLANGE.screw]))
       for (const [a, b] of spots) flange.holes.push(new THREE.Path().absarc(a, b, FLANGE.hole, 0, 2 * Math.PI, true) as THREE.Path)
       const ring = new THREE.Mesh(new THREE.ExtrudeGeometry(flange, { depth: FLANGE.thick, bevelEnabled: false, curveSegments: 20 }), soft)
-      ring.position.set(way[0][0], way[0][1], -l.settings.depth - FLANGE.thick)
+      ring.position.set(way[0][0], way[0][1], -l.settings.depth - PANEL)
+      const plate = backers().find((k) => k.x === PORTS[id].x)!
+      const board = new THREE.Shape([[-BACKER.half[0], -BACKER.half[1]], [BACKER.half[0], -BACKER.half[1]], [BACKER.half[0], BACKER.half[1]], [-BACKER.half[0], BACKER.half[1]]].map(([a, b]) => new THREE.Vector2(a, b)))
+      board.holes.push(new THREE.Path().absarc(0, 0, HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path)
+      const small = new THREE.Mesh(new THREE.ExtrudeGeometry(board, { depth: PANEL, bevelEnabled: false }), plywood(PANEL))
+      small.position.set(plate.x, plate.y, plate.from[2])
+      put('tuyaux', `planchette-${id}`, `Planchette de la sortie : ${2 * BACKER.half[0]} × ${2 * BACKER.half[1]} mm, derrière le fond`, small, duct)
       put('tuyaux', `adaptateur-${id}`, `Adaptateur : ${hose.label.toLowerCase()}`, ring, duct)
       if (id === 'drill') {
         const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 110, 20).rotateZ(Math.PI / 2), soft)
@@ -477,8 +472,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     group.add(spot)
     spot.rotation.y = -Math.PI / 2
     spot.position.set(l.store.x - 300, l.store.y + TRAY.centre, STORE.z)
-    for (const { what, object } of createPlaner()) if (!/(câble|manivelle)$/.test(what)) put('raboteuse', `rangée-${what}`, `${what}, rangée`, object, spot)
-    const screws = [...frameScrews('raboteuse').screws, ...topScrews('raboteuse')]
+    for (const { what, object } of createPlaner(true)) if (!/(câble|manivelle)$/.test(what)) put('raboteuse', `rangée-${what}`, `${what}, rangée`, object, spot)
+    const screws = [...frameScrews('raboteuse').screws]
     all.find((q) => q.id === 'raboteuse')!.blocks.forEach((k, i) => put('raboteuse', `rangée-bois-${i}`, `${k.what}, rangé`, solid(k, screws), spot))
   }
   l.bays.forEach((bay, i) => {
@@ -496,7 +491,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       }
       moving.add(router.group)
     }
-    const [glued, tops, keep] = [frameScrews(m.id).screws, topScrews(m.id), holdScrews(m.id)]
+    const [glued, keep] = [frameScrews(m.id).screws, holdScrews(m.id)]
     const screws = [...glued, ...keep]
     const names = [...new Set(m.blocks.map((k) => k.what))].filter((what) => what !== ROUTER_FOOT)
     for (const what of names) {
@@ -505,7 +500,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       put(m.id, `${m.id}-${i}-${what}`, what, o, moving)
     }
     // celles qui retiennent la scie et la raboteuse ne sont pas dessinées, à la demande de l'utilisateur : elles partaient avec le cadre
-    for (const [key, label, list] of [['cadre', 'Vis à bois du cadre, avec de la colle', glued], ['dessus', 'Vis à bois du dessus en contreplaqué', tops], ['tenue', 'Vis qui tiennent la machine sur l’établi, à enlever pour la sortir', m.id === 'affleureuse' ? keep : []]] as const)
+    for (const [key, label, list] of [['cadre', 'Vis à bois du cadre, avec de la colle', glued], ['tenue', 'Vis qui tiennent la machine sur l’établi, à enlever pour la sortir', m.id === 'affleureuse' ? keep : []]] as const)
       if (list.length) put('vis', `vis-${key}-${m.id}`, `${label} : ${list.length}`, createScrews([...list]), moving)
   })
   const parts = cart(l, l.bays[0].wide)

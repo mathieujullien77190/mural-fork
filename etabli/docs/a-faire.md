@@ -15,9 +15,8 @@ Machines débranchées.
 | Scie à onglet | **Diamètre de sa sortie de sciure** | | Inconnu : l'embout de l'aspirateur doit aller dessus |
 | Affleureuse, aspirateur | **Diamètre du trou du carter, et du bout du flexible** | 36 et 35 mm | Son plan, et une supposition : à mesurer avant d'acheter les tuyaux |
 | Raboteuse (Metabo DH 330) | Du dessous du socle au dessus de sa table | 95 mm | **Estimé** sur photo. Largeur et hauteur viennent de sa fiche : 579 et 574 mm |
-| Raboteuse | Longueur de sa table sans les rallonges, dans le sens du bois | 300 mm | **Estimé** sur photo : les tablettes commencent juste après |
+| Raboteuse | Longueur hors tout, rallonges ouvertes, et hauteur relevées | 840 mm de table, 857 hors tout | Sur sa fiche. La place fait 864 mm : **mesure avant de couper** |
 | Raboteuse | Place de sa sortie de copeaux | À gauche, 24 cm au-dessus de sa table | **Estimée** sur photo. Son diamètre vient de la notice : 64 mm dedans, 102 dehors |
-| Raboteuse | **Comment ses rallonges se démontent** | Retirées | À lire dans sa notice : elle dit si la machine peut marcher sans |
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
 | Perceuse | Du bord de derrière de la semelle à la colonne, et de la colonne à la mèche | 43 et 130 mm | **Estimé**. Semelle de 330 × 350 × 30 : mesurée |
 | Laser (Sculpfun E1 Pro) | Largeur, profondeur, hauteur capot fermé **et ouvert**, place du tuyau derrière | 590 × 500 × 215 mm | **Estimé** sur photo. Le site donne 675 × 585 × 285, sans doute le carton |
@@ -28,7 +27,7 @@ Machines débranchées.
 
 - **La pente du sol** : environ 9 cm sur 5 m, constante, mesurée au laser et au niveau de 2 m. Le sol descend **vers la droite, du côté de la porte**. Les tables restent de niveau, et chaque poteau a sa longueur : la page Calcul des coupes les donne, **du plus court au plus long, sur presque 10 cm**.
 - **Avant de couper les poteaux** : laser au mur, mesure du trait au sol à 12, 104, 181, 281, 359, 412, 482 et 547 cm du mur de gauche, contre le mur puis 65 cm devant. Les pieds ne rattrapent que **9 mm de chaque côté** : corrige la longueur de tout poteau qui s'écarte de plus de 5 mm. Rien n'est prévu pour une pente du mur vers toi.
-- La longueur libre : 5,52 m dans le modèle.
+- La longueur libre : 5,59 m dans le modèle.
 - **La largeur du pied d'un bac** : 376 mm, supposés.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 12 cm.
@@ -38,7 +37,7 @@ Machines débranchées.
 
 ## 3. À décider
 
-- **La largeur des places** : 72 cm au centre et à gauche, 64 cm pour l'affleureuse, qui en fait 63 avec ses vis. Les quatre machines y tiennent, chacune à sa place ; à revoir si une mesure bloque.
+- **La largeur des places** : 86,4 cm au centre, 64 cm pour l'affleureuse, qui en fait 63 avec ses vis. Les quatre machines y tiennent, chacune à sa place ; à revoir si une mesure bloque.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **Comment tenir les câbles des outils** sous les tables : à voir une fois tout monté. Ils doivent pouvoir s'enlever.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.

@@ -8,15 +8,19 @@ import { box, collect, link, paint, pair, rod, sides, slab, type Chunk } from '.
 const M = { cast: paint(0xc3c8cb, 0.45, 0.4), steel: paint(0xb4babf, 0.3, 0.8), green: paint(0x14563a, 0.55), dark: paint(0x1b3b2d, 0.6), black: paint(0x232528), red: paint(0xd02b20, 0.5), yellow: paint(0xeab51e), white: paint(0xf2f3f2) }
 
 /**
- * Metabo DH 330, sans ses rallonges, tête en haut, d'après les photos de sa fiche. Dessinée dans son repère : x sa largeur, y depuis sa table, z vers l'entrée du bois ;
+ * Metabo DH 330, avec ses rallonges d'origine, tête en haut, d'après les photos de sa fiche. Dessinée dans son repère : x sa largeur, y depuis sa table, z vers l'entrée du bois ;
  * puis tournée d'un quart de tour : entrée à droite de l'établi, sortie à gauche.
  */
-export const createPlaner = (): Chunk[] => {
+export const createPlaner = (folded = false): Chunk[] => {
   const { out, add } = collect('Raboteuse')
   const [half, foot, top] = [PLANER.width / 2, -PLANER.table, PLANER.height - PLANER.table]
   const [pass, high] = [PLANER.pass[0] / 2, PLANER.pass[1]]
   add('socle', ...pair(M.cast, [180, foot + 18, -180], [half - 2, -38, 180]), ...sides.flatMap((k) => pair(M.cast, [200, foot, Math.min(k * 120, k * 185)], [half, foot + 18, Math.max(k * 120, k * 185)])), box(M.cast, [-180, foot + 30, -140], [180, -24, 140]))
   add('table', box(M.steel, [-pass, -24, -PLANER.bed / 2], [pass, 0, PLANER.bed / 2]))
+  // ses rallonges d'origine : ouvertes, au ras de sa table ; relevées pour la ranger, dessinées à peu près
+  const open = PLANER.open[0] / 2
+  if (folded) add('rallonges relevées', ...sides.map((k) => box(M.steel, [-pass, 0, Math.min(k * 210, k * 224)], [pass, open - PLANER.bed / 2, Math.max(k * 210, k * 224)])))
+  else add('rallonges', ...sides.flatMap((k) => [box(M.steel, [-pass, -14, Math.min(k * (PLANER.bed / 2 + 1), k * open)], [pass, 0, Math.max(k * (PLANER.bed / 2 + 1), k * open)])]))
   add('montants', ...pair(M.dark, [192, -38, -150], [half - 10, 330, 150]), ...sides.flatMap((k) => pair(M.steel, [172, -20, k * 95 - 8], [188, 340, k * 95 + 8])))
   add('capot', ...pair(M.cast, [188, 330, -158], [half, 392, 158]), box(M.cast, [-188, 345, -118], [188, 398, 118]), ...[-70, 0, 70].map((z) => box(M.steel, [-165, 398, z - 9], [165, 404, z + 9])))
   add('tête de rabotage, en haut', box(M.green, [-166, high + 42, -112], [166, high + 150, 118]), box(M.cast, [-168, high, -120], [168, high + 42, 126]), box(M.black, [20, high + 6, 126], [92, high + 40, 129]), box(M.white, [26, high + 10, 129], [86, high + 36, 130]))
@@ -30,7 +34,6 @@ export const createPlaner = (): Chunk[] => {
     object.rotation.y = Math.PI / 2
     object.position.set(0, 0, PLANER.center)
   }
-  // les trous des tablettes, au-dessus des vis de son cadre, eux aussi dans le repère de l'établi
   // son câble, déjà dans le repère de l'établi : derrière elle, puis par en dessous, à la même prise que la scie
   add('câble', cable(rounded([[-90, 200, -575], [-90, 200, PLUG[2]], [-90, -230, PLUG[2]], [-256, -230, PLUG[2]], [-256, PLUG[1], PLUG[2]], PLUG], 25, 6) as [number, number, number][], 'lead'), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
   return out
