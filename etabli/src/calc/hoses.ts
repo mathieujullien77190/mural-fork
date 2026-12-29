@@ -9,7 +9,7 @@ export const HOSE = { radius: 21, bend: 50, tight: 38, pipe: 19 }
 /** Trous dans le fond, pile au diamètre du tuyau, à la demande de l'utilisateur. Celui de l'affleureuse passe tout droit derrière son carter, au-dessus de l'encoche du bas. */
 export const HOLE = { y: 43, radius: 21.5 }
 /** Adaptateurs dans le fond où se branche un tuyau à main, à sa demande : tout à gauche, derrière la perceuse, et à droite de l'affleureuse. */
-export const PORTS = { left: { x: -2925, y: 110 }, drill: { x: -1500, y: 110 }, right: { x: 1807, y: 110 } }
+export const PORTS = { left: { x: -2925, y: 110 }, drill: { x: -1500, y: 110 }, right: { x: 1798, y: 110 } }
 /**
  * Bride d'une sortie, celle de la liste d'achats (Eva Auto ZP90453), cotes de sa fiche : plaque carrée de `side`, coins arrondis d'après sa photo, trou de `bore`, quatre vis à `screw` du milieu, estimé sur la photo. À la demande de l'utilisateur,
  * elle est un peu enfoncée : vissée sur une planchette (`backers`), derrière le fond, elle-même vissée au fond ; il est découpé tout autour, à `play` près. `tube` : ce qu'on garde de son tube de 30, scié : entier, il empêcherait le tuyau de

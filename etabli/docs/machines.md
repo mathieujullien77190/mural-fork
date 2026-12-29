@@ -3,8 +3,8 @@
 ## Les trois places
 
 - **À gauche** : le plateau fait 2,75 m, en deux planches, et s'arrête à **9 cm du mur**.
-- **Centre** : 3,20 m jusqu'au mur à gauche, 2,39 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, **une seule à la fois**. Ce sont les seules machines que tu échanges.
-- **À gauche** : la perceuse, et rien d'autre. Elle y est **fixe**, dans une découpe à sa taille : 1,24 m de plateau à sa gauche, 1,11 m à sa droite. Pour l'enlever, défais ses boulons et lève-la.
+- **Centre** : 3,20 m jusqu'au mur à gauche, 2,38 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, **une seule à la fois**. Ce sont les seules machines que tu échanges.
+- **À gauche** : la perceuse, et rien d'autre. Elle y est **fixe**, dans une découpe à sa taille : 1,24 m de plateau à sa gauche, 1,12 m à sa droite. Pour l'enlever, défais ses boulons et lève-la.
 - **À droite** : l'affleureuse, et rien d'autre. Elle y reste montée. La scie reste au centre, pour la longueur libre de chaque côté.
 
 ## La perceuse et les longues planches
@@ -30,7 +30,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 - Elle glisse sur **deux glissières boulonnées contre les poutres basses de côté**, à 17 cm du sol environ. Serre à fond les boulons de ces poutres **avant** de poser les glissières : elles les couvrent.
 - Il y a **61 cm** entre les poteaux : 15 mm libres de chaque côté de la machine. Va droit.
 - **Démonte sa manivelle, ou retourne-la**, avant de la ranger : montée, elle ne passe pas. Son capot passe à **9 mm** sous les poutres du haut : mesure sa hauteur avant de monter ce bout.
-- **Relève ses rallonges** avant de la ranger. Devant, son cadre dépasse d'environ **3 cm** : attention aux jambes.
+- **Relève ses rallonges** avant de la ranger. Devant, son cadre dépasse d'environ **1 cm** : attention aux jambes.
 - **Rien ne l'arrête au fond**, et rien ne la retient : le tuyau de la prise de droite passe juste derrière. Pousse doucement.
 - 35 kg, plus le cadre : **à deux** pour la lever jusqu'au centre.
 - Pas de poutre basse devant, au poteau V15 : ce coin est un peu moins tenu. S'il bouge, visse une équerre en haut.
@@ -67,7 +67,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 - **Scie** : **boulonnée** sur un cadre tout en lambourdes sur chant, sans contreplaqué, qui la met au ras des tables et glisse droit sur les glissières. Sa table doit être mesurée avant de le couper.
 - **Affleureuse** : 388 mm de haut, pieds à mi-course, posée sur deux traverses, réglée par ses pieds. Sa place fait 64 cm : 63 cm avec les vis de sa butée, et 5 mm de chaque côté, au plus juste. Elle recule jusqu'à **2 cm du mur**, son plateau dans une encoche du bas du fond : il reste 43 cm entre sa butée, reculée à fond, et le bord des tables. Son plateau s'arrête donc à 9 cm de ce bord : une planche de contreplaqué, à 2 mm de lui, ferme le vide. Son **arrêt d'urgence** est 9 cm en retrait, 16 cm sous cette planche : vérifie que tu l'attrapes d'un geste, sans te pencher au-dessus de la fraise. **Déroule toute la rallonge de son enrouleur avant de la pousser** : derrière, il n'est plus accessible. Pour la ressortir, déboulonne d'abord la planche et ses cales. Pousse-la tout droit, et contrôle à la main que la butée passe sur toute sa course. **Il reste un vide de 2,2 cm de chaque côté**, entre son plateau et les tables : une planche peut y plonger ou s'y accrocher. Solution à trouver, voir **À faire**.
-- **Raboteuse** : **boulonnée** sur un cadre tout en lambourdes, comme la scie, sans contreplaqué dessous. Sa table est pile au ras de l'établi. Elle garde ses **rallonges d'origine**, ouvertes : 84 cm de table en tout, dit sa fiche, et 24 cm de chaque côté de la machine, mesurés. **Elles doivent être bien à plat, à la hauteur de sa table et des tables de l'établi** : contrôle à la règle, machine débranchée. Trop hautes ou trop basses, le bois est creusé aux bouts, ou bute.
+- **Raboteuse** : **boulonnée** sur un cadre tout en lambourdes, comme la scie, sans contreplaqué dessous. Sa table est pile au ras de l'établi. Elle garde ses **rallonges d'origine**, ouvertes : 84 cm en tout, 36 fermées, mesurés. **Elles doivent être bien à plat, à la hauteur de sa table et des tables de l'établi** : contrôle à la règle, machine débranchée. Trop hautes ou trop basses, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 
 ## Aligner la butée de l'affleureuse

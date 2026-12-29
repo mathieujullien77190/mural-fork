@@ -9,7 +9,7 @@ Six projets séparés, une page chacun, et un accueil (`index.html`). Chacun a s
 | `affleureuse/` | Table d'affleureuse à deux réglages motorisés | À l'étude |
 | `scie/` | Châssis, rallonges et guide motorisé pour une scie sur table | À l'étude, en pause |
 | `laser/` | Découpeuse laser fermée, diode de 60 W | À l'étude |
-| `etabli/` | Établi de 5,59 m, machines interchangeables | À l'étude |
+| `etabli/` | Établi de 5,58 m, machines interchangeables | À l'étude |
 | `lib/` | Bibliothèque partagée | |
 
 « À l'étude » : rien n'est acheté ni essayé.

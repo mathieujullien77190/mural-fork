@@ -18,8 +18,8 @@ export const createPlaner = (folded = false): Chunk[] => {
   add('socle', ...pair(M.cast, [180, foot + 18, -180], [half - 2, -38, 180]), ...sides.flatMap((k) => pair(M.cast, [200, foot, Math.min(k * 120, k * 185)], [half, foot + 18, Math.max(k * 120, k * 185)])), box(M.cast, [-180, foot + 30, -140], [180, -24, 140]))
   add('table', box(M.steel, [-pass, -24, -PLANER.bed / 2], [pass, 0, PLANER.bed / 2]))
   // ses rallonges d'origine : ouvertes, au ras de sa table ; relevées pour la ranger, dessinées à peu près
-  const open = PLANER.open[0] / 2
-  if (folded) add('rallonges relevées', ...sides.map((k) => box(M.steel, [-pass, 0, Math.min(k * 210, k * 224)], [pass, open - PLANER.bed / 2, Math.max(k * 210, k * 224)])))
+  const open = PLANER.open / 2
+  if (folded) add('rallonges relevées', ...sides.map((k) => box(M.steel, [-pass, 0, Math.min(k * 166, k * 180)], [pass, open - PLANER.bed / 2, Math.max(k * 166, k * 180)])))
   else add('rallonges', ...sides.flatMap((k) => [box(M.steel, [-pass, -14, Math.min(k * (PLANER.bed / 2 + 1), k * open)], [pass, 0, Math.max(k * (PLANER.bed / 2 + 1), k * open)])]))
   add('montants', ...pair(M.dark, [192, -38, -150], [half - 10, 330, 150]), ...sides.flatMap((k) => pair(M.steel, [172, -20, k * 95 - 8], [188, 340, k * 95 + 8])))
   add('capot', ...pair(M.cast, [188, 330, -158], [half, 392, 158]), box(M.cast, [-188, 345, -118], [188, 398, 118]), ...[-70, 0, 70].map((z) => box(M.steel, [-165, 398, z - 9], [165, 404, z + 9])))

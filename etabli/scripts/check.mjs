@@ -234,7 +234,7 @@ const verify = (name, problems) => {
 const l = layout(START)
 const flex = bending(l)
 verify('longueur de la pièce, course et flexion', [
-  ...(ROOM.wall + ROOM.right === 5588 ? [] : ['longueur']),
+  ...(ROOM.wall + ROOM.right === 5579 ? [] : ['longueur']),
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
   ...(feetLoad(l).worst <= 200 ? [] : [`pied le plus chargé : ${feetLoad(l).worst} kg`]),
   ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 12 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
@@ -343,7 +343,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     }
   }
   // les rallonges de la raboteuse, ouvertes, entrent entre les tables
-  if (START.bay < PLANER.open[1] + 5) hits.add('rallonges trop longues')
+  if (START.bay < PLANER.open + 5) hits.add('rallonges trop longues')
   verify('machines en détail', [...hits])
 }
 // ---- butée alignée avec le guide de la scie : 1 mm en retrait, dans sa course, rien devant, et ses vis la suivent ----

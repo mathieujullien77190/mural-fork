@@ -55,10 +55,10 @@ export const BACK_GAP = 2
  * `low` : le côté bas, 1 à droite, −1 à gauche : à droite, vers la porte du garage, confirmé par lui. `lower` : ce que l'établi descend du côté haut, à sa demande, pour rester près de `height` au milieu.
  */
 export const SLOPE = { per: 90 / 5000, low: 1, lower: 35 }
-export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 864 }
+export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 846 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur, dont `trim`, ce que la table du bout a perdu, à sa demande : il n'y reste que la place des bacs et de leurs guides. */
-export const ROOM = { wall: 3200, right: 2388, gap: 91, trim: 81 }
+export const ROOM = { wall: 3200, right: 2379, gap: 91, trim: 81 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 5 mm de chaque côté (`play`), à sa demande ; et la table au bout, à droite, celle du tiroir de droite, élargie d'autant à sa demande. */
 export const SECOND = { bay: 640, play: 5, table: 610 + 2 * 58 }
 /** Machines poussées contre le mur, à la demande de l'utilisateur : ce qui reste derrière elles. */
@@ -82,7 +82,7 @@ export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
 export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, kg: 11.3 }
 
 /** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, elle dépasse donc un peu devant, accepté ; `top` : dessus de ses glissières, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande ; `bolts` : leurs boulons. */
-export const STORE = { z: -303, half: 330, top: -856, bolts: [-500, -160] }
+export const STORE = { z: -312, half: 321, top: -856, bolts: [-500, -160] }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
