@@ -1,13 +1,18 @@
 // Contrôle l'établi : bois, tiges, places, machines et textes, aux tailles de `START`.
 import { readdirSync, readFileSync } from 'node:fs'
+import * as THREE from 'three'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
-const { cart, DRILL, machines, PLANER, SAW, SAW_FRAME, SLEEPER, tray } = await import('../src/calc/machines.ts')
+const { DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SAW_FRAME, SLEEPER, cart, machines, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
+const { readModules, takeFrom } = await import('#lib/cad/read')
+const { createRouterTable } = await import('../src/router.ts')
+const glb = readFileSync(new URL('../../lib/cad/modules.glb', import.meta.url))
+const router = createRouterTable(takeFrom(await readModules(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength))))
 
 let bad = 0
 const bag = {}
@@ -255,7 +260,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
   for (const bay of [START.bay]) {
     const plan = layout({ ...START, bay })
     for (const id of ['scie', 'affleureuse', 'perceuse', 'raboteuse']) {
-      const made = createMachine(plan, chosen(id))
+      const made = createMachine(plan, chosen(id), router)
       made.group.updateMatrixWorld(true)
       const all = { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] }
       for (const q of made.meshes) {
@@ -278,9 +283,26 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   }
   verify('machines en détail', [...hits])
 }
+// ---- la vraie table d'affleureuse : elle a pu changer dans son projet ----
+{
+  router.group.removeFromParent()
+  router.group.updateMatrixWorld(true)
+  const box = (list) => list.reduce((a, q) => a.union(new THREE.Box3().setFromObject(q.mesh, true)), new THREE.Box3())
+  const all = box(router.meshes)
+  const feet = machines().find((m) => m.id === 'affleureuse').blocks.filter((k) => k.what === ROUTER_FOOT)
+  const real = router.meshes.filter((q) => q.label.endsWith('Pied réglable M8')).map((q) => new THREE.Box3().setFromObject(q.mesh, true)).filter((b) => b.min.y < -TRAY.drop + 1)
+  verify('vraie affleureuse', [
+    ...(Math.abs(Math.max(-all.min.x, all.max.x) - ROUTER.arms) < 0.2 ? [] : [`dépasse de ${Math.max(-all.min.x, all.max.x).toFixed(1)} de chaque côté : reprendre ROUTER.arms, et la largeur de sa place`]),
+    ...(Math.abs(all.min.y + TRAY.drop) < 0.2 ? [] : [`bas à ${all.min.y.toFixed(1)}`]),
+    ...(all.max.z <= 0.5 && all.min.z >= -START.depth ? [] : [`profondeur de ${all.min.z.toFixed(0)} à ${all.max.z.toFixed(0)}`]),
+    ...(real.length === 4 && real.every((b) => feet.some((k) => [0, 2].every((a) => Math.abs(b.min.getComponent(a) - k.from[a]) < 1 && Math.abs(b.max.getComponent(a) - k.to[a]) < 1))) ? [] : ['pieds ailleurs que prévu']),
+    ...(router.meshes.length > 300 && router.meshes.some((q) => q.key === 'affleureuse-vis') ? [] : ['pièces perdues']),
+    ...router.meshes.filter((q) => /· (Câble|Fil|Rallonge|Fiche|Surplus|Pince)|Dupont| → [^8]/.test(q.label)).map((q) => `${q.label} encore là`),
+  ])
+}
 // ---- l'aspirateur dessiné fait la taille de sa fiche ----
 {
-  const made = createMachine(l, [null, null, null])
+  const made = createMachine(l, [null, null, null], null)
   made.group.updateMatrixWorld(true)
   const [box] = made.locate('aspirateur').reduce((a, q) => [a[0] ? a[0].union(q) : q.clone()], [])
   const size = box.max.clone().sub(box.min).toArray()
@@ -296,7 +318,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
 const lost = []
 const seen = new Set()
 for (const m of machines()) {
-  const made = createMachine(layout({ ...START, bay: START.bay }), chosen(m.id))
+  const made = createMachine(layout({ ...START, bay: START.bay }), chosen(m.id), router)
   made.slide(1, [0, 1, 1], 1, 1)
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
   made.dispose()
@@ -311,7 +333,7 @@ verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) =
   const { PerspectiveCamera, Vector3 } = await import('three')
   const { cornerAt } = await import('../src/measure.ts')
   const plan = layout(START)
-  const machine = createMachine(plan, [null, null, null])
+  const machine = createMachine(plan, [null, null, null], null)
   machine.group.updateMatrixWorld(true)
   const camera = new PerspectiveCamera(32, 1.5, 40, 30000)
   camera.position.set(1500, 1500, 4000)

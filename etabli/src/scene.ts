@@ -4,6 +4,7 @@ import { nb } from '#lib/ui'
 import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/layout.ts'
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
 import { createMeasure, type Measure } from './measure.ts'
+import type { RouterTable } from './router.ts'
 
 const cm = (mm: number) => `${nb(mm / 10, Number.isInteger(mm / 10) ? 0 : 1)} cm`
 
@@ -31,7 +32,7 @@ const dimensionsOf = (l: Layout): Dimension[] => {
 }
 
 /** Vue 3D de l'établi ; une machine se change en glissant. */
-export const createScene = (host: HTMLElement, start: Settings, first: Choice) => {
+export const createScene = (host: HTMLElement, start: Settings, first: Choice, router: RouterTable) => {
   const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 40, far: 30000, closest: 150, farthest: 14000 })
   const sun = new THREE.DirectionalLight(0xfff1de, 2.2)
   sun.position.set(300, 2800, 2200)
@@ -55,7 +56,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
   controls.addEventListener('change', redraw)
 
   const plan = layout(start)
-  let machine = createMachine(plan, first)
+  let machine = createMachine(plan, first, router)
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
@@ -193,7 +194,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     unlight()
     scene.remove(machine.group)
     machine.dispose()
-    machine = createMachine(plan, choice)
+    machine = createMachine(plan, choice, router)
     scene.add(machine.group)
     current = choice
     show()

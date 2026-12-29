@@ -30,8 +30,8 @@ Machines débranchées.
 
 ## 3. À décider
 
-- **La largeur des places** : 72 cm au centre et à gauche, 65 cm pour l'affleureuse, qui en fait 63 avec ses vis. Les quatre machines y tiennent, chacune à sa place ; à revoir si une mesure bloque.
-- **Le vide de chaque côté de l'affleureuse**, 2,7 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
+- **La largeur des places** : 72 cm au centre et à gauche, 64 cm pour l'affleureuse, qui en fait 63 avec ses vis. Les quatre machines y tiennent, chacune à sa place ; à revoir si une mesure bloque.
+- **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
 - **Les blocs de prises** : choisir le modèle, puis mesurer son ouverture (170 × 56 mm supposés) et sa profondeur, 6 cm au plus.
 

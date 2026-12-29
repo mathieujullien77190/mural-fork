@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
 import { BACK, BIN, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
-import { cart, machines, ROUTER, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
+import { cart, machines, ROUTER_FOOT, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
 
-import { ROUTER_PLATES, type RouterPlate } from './router-plates.ts'
+import type { RouterTable } from './router.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
@@ -44,26 +44,13 @@ export const PARTS: Part[] = [
 export interface Unit {
   key: string
   label: string
+  /** Sa propre fiche, à la place de celle de la machine. */
+  info?: string
 }
 const paint = (color: number, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
 /** MDF du fond. */
 const fibre = underInk(paint(0xb58f63, 0.9))
 const LOOKS: Record<Exclude<Look, 'bois'>, THREE.Material> = { alu: paint(0xc9cdd1, 0.45, 0.5), fonte: paint(0x8b9197, 0.5, 0.5), noir: paint(0x26282b), vert: paint(0x1f5f43), bleu: paint(0x2f5d8a), rouge: paint(0xc02a1d), acier: paint(0xb4b9be, 0.35, 0.8), jaune: paint(0xe0a81c) }
-
-/** Une planche de la table d'affleureuse, à sa place. */
-const routerPlate = (p: RouterPlate) => {
-  const flat = (line: [number, number][]) => line.map(([u, v]) => new THREE.Vector2(u, v))
-  const shape = new THREE.Shape(flat(p.outline))
-  shape.holes = [...p.slots.map((s) => new THREE.Path(flat(s))), ...p.round.map(([u, v, r]) => new THREE.Path().absarc(u, v, r, 0, 2 * Math.PI, false))]
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: p.t, bevelEnabled: false, curveSegments: 20 }), plywood(p.t))
-  if (p.plane === 'xz') mesh.rotation.x = Math.PI / 2
-  if (p.plane === 'zy') mesh.rotation.y = -Math.PI / 2
-  const z = ROUTER.shift + (p.moves ? ROUTER.fence : 0)
-  if (p.plane === 'xy') mesh.position.set(0, 0, p.from + z)
-  else mesh.position.set(p.plane === 'zy' ? p.from + p.t : 0, p.plane === 'xz' ? p.from + p.t : 0, z)
-  inkEdges(mesh, shape, p.t, 20)
-  return mesh
-}
 
 /** Planche de contreplaqué, à plat ou debout ; `notch` : encoche au milieu du haut, coins du bas arrondis : ses couches ne se voient que sur son chant. */
 const sheet = (from: P3, to: P3, notch = 0, mdf = false) => {
@@ -104,8 +91,8 @@ const pocketsOf = (l: Layout, p: Piece) =>
 
 /** Machine choisie dans chaque place ; `null` : vide. */
 export type Choice = [centre: MachineId | null, droite: MachineId | null, gauche: MachineId | null]
-/** Tout l'établi, pour des tailles et des machines données. */
-export const createMachine = (l: Layout, choice: Choice) => {
+/** Tout l'établi, pour des tailles et des machines données. `router` : la vraie table d'affleureuse. */
+export const createMachine = (l: Layout, choice: Choice, router: RouterTable | null) => {
   const pine = underInk(woodMaterials().face)
   const steel = material('acier')
   const group = new THREE.Group()
@@ -264,13 +251,15 @@ export const createMachine = (l: Layout, choice: Choice) => {
     }
     const detailed: Partial<Record<MachineId, () => Chunk[]>> = { scie: createSaw, perceuse: createDrill, raboteuse: createPlaner }
     for (const { what, object } of detailed[m.id]?.() ?? []) put(m.id, `${m.id}-${i}-${what}`, what, object, moving)
-    if (m.id === 'affleureuse')
-      for (const what of new Set(ROUTER_PLATES.map((p) => p.what))) {
-        const o = new THREE.Group()
-        o.add(...ROUTER_PLATES.filter((p) => p.what === what).map(routerPlate))
-        put(m.id, `${m.id}-${i}-${what}`, `Affleureuse, ${what}`, o, moving)
+    if (m.id === 'affleureuse' && router) {
+      const part = PARTS.find((p) => p.id === m.id)
+      for (const { mesh, key, label, info } of router.meshes) {
+        Object.assign(mesh.userData, { part, unit: { key, label, info } satisfies Unit })
+        meshes.push(mesh)
       }
-    const names = [...new Set(m.blocks.map((k) => k.what))]
+      moving.add(router.group)
+    }
+    const names = [...new Set(m.blocks.map((k) => k.what))].filter((what) => what !== ROUTER_FOOT)
     for (const what of names) {
       const o = new THREE.Group()
       o.add(...m.blocks.filter((k) => k.what === what).map(solid))
@@ -316,6 +305,8 @@ export const createMachine = (l: Layout, choice: Choice) => {
       trolley.visible = cart > 0
     },
     dispose: () => {
+      // elle resservira
+      router?.group.removeFromParent()
       group.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose()
       })

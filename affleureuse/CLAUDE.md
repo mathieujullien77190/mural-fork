@@ -1,6 +1,6 @@
 # Table d'affleureuse
 
-Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étude, rien n'est acheté ni essayé. Les chemins partent de ce dossier. « À sa demande », « son choix » : décidé par l'utilisateur, ne pas revenir dessus sans lui.
+Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étude, rien n'est acheté ni essayé. Les chemins partent de ce dossier. L'établi montre ce modèle (`#affleureuse/machine`, `#affleureuse/sizes`) : après un changement, `npm run check:etabli`. « À sa demande », « son choix » : décidé par l'utilisateur, ne pas revenir dessus sans lui.
 
 ## Fichiers
 

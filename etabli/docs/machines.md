@@ -53,7 +53,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## Niveau
 
 - **Scie** : **boulonnée** sur un cadre tout en lambourdes sur chant, sans contreplaqué, qui la met au ras des tables et glisse droit sur les glissières. Sa table doit être mesurée avant de le couper.
-- **Affleureuse** : 398 mm de haut, posée sur deux traverses, réglée par ses pieds. Sa place fait 65 cm : 63 cm avec les vis de sa butée, et 1 cm de chaque côté. **Il reste un vide de 2,7 cm de chaque côté**, entre son plateau et les tables : une planche peut y plonger ou s'y accrocher. Solution à trouver, voir **À faire**.
+- **Affleureuse** : 388 mm de haut, pieds à mi-course, posée sur deux traverses, réglée par ses pieds. Sa place fait 64 cm : 63 cm avec les vis de sa butée, et 5 mm de chaque côté, au plus juste. Avance-la tout droit, et contrôle à la main que la butée passe sur toute sa course. **Il reste un vide de 2,2 cm de chaque côté**, entre son plateau et les tables : une planche peut y plonger ou s'y accrocher. Solution à trouver, voir **À faire**.
 - **Raboteuse** : sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 

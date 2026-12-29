@@ -1,3 +1,4 @@
+import { loadModules, takeFrom } from '#lib/cad'
 import { createHidden, createPartsList, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
 import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
@@ -10,12 +11,17 @@ import { barTable, battenTable, cutTable, hardwareTable, mdfTable, plateTable, s
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { cutsPage } from './cuts-page.ts'
 import type { Measure } from './measure.ts'
+import { createRouterTable } from './router.ts'
 import { createScene } from './scene.ts'
 
 watchTrouble($('#view'))
 /** Chaque machine a sa place, à la demande de l'utilisateur ; la scie et la raboteuse partagent celle du centre. Dans l'ordre : centre, droite, gauche. */
 const picked: Choice = ['scie', 'affleureuse', 'perceuse']
-const scene = createScene($('#view'), START, [...picked])
+const modules = await loadModules().catch((err: unknown) => {
+  $('#status').textContent = 'Les modules de l’affleureuse n’ont pas pu être chargés (lib/cad/modules.glb).'
+  throw err
+})
+const scene = createScene($('#view'), START, [...picked], createRouterTable(takeFrom(modules)))
 $('#status').hidden = true
 
 const paragraph = (text: string, className = '') => {
@@ -51,7 +57,8 @@ press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)
 
 // ---- machines ----
-const BUTTONS: [id: MachineId, label: string][] = [['perceuse', 'Perceuse'], ['scie', 'Scie'], ['raboteuse', 'Dégauchisseuse'], ['affleureuse', 'Affleureuse']]
+/** Le centre seulement : la perceuse et l'affleureuse restent toujours en place, à la demande de l'utilisateur. */
+const BUTTONS: [id: MachineId, label: string][] = [['scie', 'Scie'], ['raboteuse', 'Dégauchisseuse']]
 const refresh = () => {
   document.querySelectorAll<HTMLButtonElement>('#machines button').forEach((b) => b.setAttribute('aria-pressed', String(picked.includes(b.value as MachineId))))
   scene.change([...picked])
@@ -89,7 +96,7 @@ const showPart = (id: string, unit?: Unit) => {
   off.type = 'button'
   off.textContent = 'Cacher'
   off.addEventListener('click', () => unit && hide(unit))
-  $('#card').replaceChildren(title, paragraph(p.info), ...(unit ? [off] : []))
+  $('#card').replaceChildren(title, paragraph(unit?.info ?? p.info), ...(unit ? [off] : []))
 }
 const GROUPS: Part['group'][] = ['Tables', 'Fond', 'Châssis', 'Places', 'Machines']
 createPartsList({

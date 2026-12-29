@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const PROJECTS = ['courroies', 'portique', 'affleureuse', 'scie', 'laser', 'etabli']
+/** Seul lien permis entre deux projets, à la demande de l'utilisateur : l'établi montre la vraie table d'affleureuse, par ses entrées `#affleureuse/…`. */
+const LINKS = { etabli: ['affleureuse'] }
 const entries = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).imports
 const bad = []
 let links = 0
@@ -20,6 +22,12 @@ for (const owner of [...PROJECTS, 'lib'])
       links++
       if (!entries[path] && path !== '#lib/…') say(path, 'entrée non déclarée')
       if (owner === 'lib') say(path, 'chemin relatif attendu dans la bibliothèque')
+    }
+    for (const [, path, project] of text.matchAll(/["'`](#([a-z]+)\/[^"'`…]*)["'`]/g)) {
+      if (project === 'lib') continue
+      links++
+      if (!entries[path]) say(path, 'entrée non déclarée')
+      if (!LINKS[owner]?.includes(project)) say(path, 'fichier d’un autre projet')
     }
     // imports, fichiers lus par `new URL` ou `read`, liens des pages et des styles
     for (const [, path] of text.matchAll(/(?:from |import |@import |import\(|new URL\(|read\(|src=|href=|url\()["'`](\.{1,2}\/[^"'`$]*)/g)) {

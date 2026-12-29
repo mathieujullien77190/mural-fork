@@ -16,7 +16,7 @@ Six projets séparés, une page chacun, et un accueil (`index.html`). Chacun a s
 
 ## Règles communes
 
-- **Séparation** (`scripts/check-separation.mjs`) : un projet n'utilise jamais un fichier de l'autre. Ce qui sert à plusieurs va dans `lib/`, et s'utilise par une entrée `#lib/…` (déclarée dans `package.json`, `imports`), jamais par un chemin relatif. `lib/` ne connaît aucun projet. Un changement dans `lib/` les touche tous : tout contrôler.
+- **Séparation** (`scripts/check-separation.mjs`) : un projet n'utilise jamais un fichier de l'autre, sauf l'établi, qui montre la vraie table d'affleureuse, à la demande de l'utilisateur, par les entrées `#affleureuse/…` seulement. Après un changement de l'affleureuse : `npm run check:etabli` aussi. Ce qui sert à plusieurs va dans `lib/`, et s'utilise par une entrée `#lib/…` (déclarée dans `package.json`, `imports`), jamais par un chemin relatif. `lib/` ne connaît aucun projet. Un changement dans `lib/` les touche tous : tout contrôler.
 - **Langue** : français (interface, commentaires, docs), code en anglais.
 - **Commits** : Conventional Commits en anglais, faits par l'utilisateur, jamais de co-auteur ni de mention de l'assistant.
 - **Rendu** : l'utilisateur le regarde lui-même. Ne pas ouvrir de navigateur, ne pas affirmer qu'un rendu est bon.
@@ -32,7 +32,6 @@ Six projets séparés, une page chacun, et un accueil (`index.html`). Chacun a s
 | `npm run typecheck`, `npm run check`, `npm run build` | **Après tout changement.** `check` : séparation, puis `check:courroies`, `check:portique`, `check:affleureuse`, `check:scie`, `check:laser` et `check:etabli` |
 | `npm run wood`, puis `npm run export-cnc` | Après un changement du bois de la V1 |
 | `npm run export-cnc:affleureuse -- <épaisseur>` | Après un changement du bois de l'affleureuse |
-| `npm run router-plates` | Après un changement du bois de l'affleureuse : sa copie simplifiée dans l'établi |
 | `npm run app` | Après un changement de l'application ou des cotes de l'affleureuse |
 
 Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`).

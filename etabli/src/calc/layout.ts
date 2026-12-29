@@ -1,3 +1,4 @@
+import { BENCH } from '#affleureuse/sizes'
 /** Source des cotes. Repère (mm) : x droite, y haut, z vers soi. Origine : milieu de la place du centre, au ras des tables, au bord de devant. */
 export type P3 = [x: number, y: number, z: number]
 export interface Piece {
@@ -37,8 +38,8 @@ export const START: Settings = { height: 970, depth: 600, bay: 720 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
-/** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 1 cm de chaque côté, à sa demande ; et la table au bout, à droite, celle des trois tiroirs, élargie d'autant à sa demande. */
-export const SECOND = { bay: 650, table: 700 }
+/** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 5 mm de chaque côté (`play`), à sa demande ; et la table au bout, à droite, celle des trois tiroirs, élargie d'autant à sa demande. */
+export const SECOND = { bay: 640, play: 5, table: 710 }
 /** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. */
 export const THIRD = { bay: 720 }
 
@@ -123,7 +124,7 @@ export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 200, side: 
  * qui se pose dessus sans rien d'autre. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `back` : du derrière des poteaux à lui. `level` : réglages de la glissière, du bord de devant et de celui de derrière des tables. `screws` : ses vis à bois, à tête noyée, deux par côté, du bord de devant ; pas de
  * grosse vis ni de molette, à la demande de l'utilisateur. Elles seules le retiennent.
  */
-export const TRAY = { thick: 2 * PANEL, drop: 398, play: 10, front: 10, back: 112, screws: [120, 215], level: { front: 175, back: 100 } }
+export const TRAY = { thick: 2 * PANEL, drop: -BENCH, play: 10, front: 10, back: 112, screws: [120, 215], level: { front: 175, back: 100 } }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []

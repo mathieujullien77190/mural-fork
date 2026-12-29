@@ -12,18 +12,19 @@
     "#lib/ui": "./lib/ui/index.ts",
     "#lib/three": "./lib/three/index.ts",
     "#lib/cad": "./lib/cad/index.ts",
-    "#lib/cad/read": "./lib/cad/read.ts"
+    "#lib/cad/read": "./lib/cad/read.ts",
+    "#affleureuse/machine": "./affleureuse/src/machine.ts",
+    "#affleureuse/sizes": "./affleureuse/src/calc/layout.ts"
   },
   "scripts": {
     "dev": "vite --port 5174",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/check-separation.mjs && node scripts/router-plates.mjs --check && npm run check:courroies && npm run check:portique && npm run check:affleureuse && npm run check:scie && npm run check:laser && npm run check:etabli",
+    "check": "node scripts/check-separation.mjs && npm run check:courroies && npm run check:portique && npm run check:affleureuse && npm run check:scie && npm run check:laser && npm run check:etabli",
     "wood": "node courroies/scripts/wood.mjs",
     "export-cnc": "node courroies/scripts/export-cnc.mjs",
     "export-cnc:affleureuse": "node affleureuse/scripts/export-cnc.mjs",
-    "router-plates": "node scripts/router-plates.mjs",
     "app": "node affleureuse/app/build.mjs",
     "check:courroies": "node courroies/scripts/check.mjs",
     "check:portique": "node portique/scripts/check.mjs",
