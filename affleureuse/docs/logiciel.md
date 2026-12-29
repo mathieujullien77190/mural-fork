@@ -137,6 +137,13 @@ Deux boutons en haut de l'écran, avec **deux appuis** chacun : le premier pose 
 
 Pendant le trajet, le grand bouton du bas l'arrête. Ces deux boutons vont plus loin que ta sortie max et ta rentrée min : c'est voulu.
 
+### Bloquer la butée
+
+Le bouton **Bloquer**, à côté de « BUTÉE », ne serre rien : **c'est toi qui tournes les deux molettes**. Il sert à le dire à l'application. Tant que la butée est bloquée, elle refuse de la bouger : les moteurs ne peuvent pas forcer. Desserre les molettes de deux tours, **puis** touche **débloquer**.
+
+- L'application s'en souvient, même fermée, et te prévient si tu lances la fraise sans avoir bloqué.
+- Elle ne voit pas les molettes : si tu oublies le bouton, elle ne protège de rien. `$H` et les commandes de la page de FluidNC passent outre : **desserre toujours avant**.
+
 ### Sortie max et rentrée min
 
 La machine monte et descend plus que nécessaire, pour accepter toutes les longueurs de fraise. À toi de fixer jusqu'où, dans le bouton **Fraise** :
@@ -153,7 +160,7 @@ L'application s'arrête aussi toute seule avant que l'affleureuse pousse l'annea
 1. Fais la prise d'origine (`$H`, dans la page de FluidNC), puis **Trouver les zéros**.
 2. Fraise arrêtée, molettes desserrées : touche **J'ai arrêté la fraise**.
 3. Choisis le pas, puis règle. Un appui, un pas.
-4. **Resserre les molettes**, touche **Je lance la fraise**, puis mets-la en route à son interrupteur.
+4. **Resserre les molettes** et touche **Bloquer**, puis **Je lance la fraise**, puis mets-la en route à son interrupteur.
 
 L'application refuse de sortir des courses, et de faire toucher la fraise ou la pince à la butée, d'après la hauteur, la distance et la fraise choisie. Une fraise mal choisie dans la liste fausse ce contrôle.
 

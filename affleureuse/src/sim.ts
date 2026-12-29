@@ -1,6 +1,6 @@
 import { query } from '#lib/ui'
 import { FEET, FENCE, LIFT, ROUTER } from './calc/layout.ts'
-import { free, type Live, nudge } from './app/helpers/state.ts'
+import { free, HELD, type Live, nudge } from './app/helpers/state.ts'
 import type { Act } from './app/types.ts'
 import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
@@ -21,6 +21,8 @@ interface SimScene {
   whirl: (on: boolean) => void
   /** Réglages faits à la main, sans moteur. */
   adjust: (id: ByHand, mm: number) => void
+  /** Molettes de la butée serrées, ou non. */
+  lock: (held: boolean) => void
   onFrame: (tick: (seconds: number) => void) => void
   /** Ce que l'application du téléphone reçoit de la carte. */
   tell: (state: Partial<Live>) => void
@@ -37,7 +39,8 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       <div class="row"><button type="button" data-by="height:5">Monter</button><button type="button" data-by="height:-5">Descendre</button></div></section>
     <section class="move"><div class="row"><button type="button" data-spin aria-pressed="false">Lancer la fraise</button></div></section>
     <section class="move"><strong>Butée</strong>
-      <div class="row"><button type="button" data-by="fence:10">Reculer</button><button type="button" data-by="fence:-10">Avancer</button></div></section>
+      <div class="row"><button type="button" data-by="fence:10">Reculer</button><button type="button" data-by="fence:-10">Avancer</button></div>
+      <div class="row"><button type="button" data-lock aria-pressed="false">Bloquer</button></div></section>
     <section class="move"><strong>Aller à</strong>
       <div class="row"><button type="button" data-go="change">Changer de fraise</button><button type="button" data-go="rest">Repos</button></div></section>
     ${HANDS.map((id) => `<section class="move"><strong>${BY_HAND[id].title}</strong>
@@ -45,6 +48,8 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     <p id="step" role="status"></p>`
   const note = query('#step', host)
   const spinner = query('[data-spin]', host)
+  const locker = query('[data-lock]', host)
+  let held = false
   let active = false
   let now: Pose = { ...REST }
   let path: Pose[] = []
@@ -72,7 +77,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   }
   const goTo = (to: Pose) => {
     const goal = clampPose(to)
-    const why = refusal(goal, hands.protecteur)
+    const why = held && Math.abs(goal.fence - (path.at(-1) ?? now).fence) > 0.001 ? HELD : refusal(goal, hands.protecteur)
     if (why) return say(why)
     say('')
     path = route(now, goal)
@@ -85,6 +90,19 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       goTo({ ...from, [axis]: from[axis] + Number(by) })
     }),
   )
+  /** Molettes de la butée : jamais pendant qu'elle bouge. */
+  const lock = (on: boolean) => {
+    held = on
+    scene.lock(on)
+    locker.setAttribute('aria-pressed', String(on))
+    locker.textContent = on ? 'Débloquer' : 'Bloquer'
+  }
+  const turn = () => {
+    if (path.length) return say('Attends que la machine s’arrête.')
+    lock(!held)
+    say(held ? 'Butée bloquée' : 'Butée libre', held ? 'Les deux vis poussent sur le plateau. Les moteurs ne la bougent plus.' : 'Les deux vis sont remontées : elles ne touchent plus rien.')
+  }
+  locker.addEventListener('click', turn)
   /** Réglé à la main : protecteur, cales, pieds. */
   const adjust = (id: ByHand, mm: number) => {
     hands[id] = mm
@@ -121,9 +139,11 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     if (act.do === 'pas') scene.tell({ steps: { ...live.steps, [act.axis]: act.step } })
     if (act.do === 'serrure') toggle()
     if (!free(live)) return
+    if (act.do === 'cale') return turn()
     if (act.do === 'ici') scene.tell({ shift: now.fence, fence: 0 })
     if (act.do === 'va') {
       if (act.way === 'bas') return goTo({ ...now, height: LIFT.min })
+      if (held && now.fence < FENCE.clear) return scene.tell({ say: HELD })
       return goTo({ height: LIFT.max, fence: Math.max(now.fence, FENCE.clear) })
     }
     if (act.do !== 'bouge') return
@@ -157,6 +177,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
       now = { ...REST }
       scene.tell({ shift: 0 })
       HANDS.forEach((id) => adjust(id, BY_HAND[id].start))
+      lock(false)
       say('')
       scene.pose(REST.height, REST.fence)
     },

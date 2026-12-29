@@ -99,6 +99,7 @@ check('application : ordres en position de la carte', nudge(shifted, 'height', 1
   check('application : changer la fraise et ranger vont au bout sans rien toucher', !bad.size, [...bad].slice(0, 4).join(' ; '))
   check('application : plaque en contact, pas de montée pour changer la fraise', 'why' in trip(on({ probe: true }), 'haut'))
 }
+check('application : butée bloquée, rien ne la bouge ; la fraise, oui', [1, -1].every((by) => 'why' in nudge(on({ held: true }), 'fence', by)) && 'command' in nudge(on({ held: true }), 'height', 1) && 'why' in trip(on({ held: true, fence: 40 }), 'haut') && 'legs' in trip(on({ held: true, fence: 100 }), 'haut') && 'legs' in trip(on({ held: true }), 'bas') && !START.held)
 check('application : plaque en contact, la fraise ne monte plus', 'why' in nudge(on({ probe: true }), 'height', 0.1) && 'command' in nudge(on({ probe: true }), 'height', -0.1))
 const yaml = readFileSync(new URL('../firmware/config.yaml', import.meta.url), 'utf8')
 const rates = [...yaml.matchAll(/max_rate_mm_per_min: ([\d.]+)/g)].map((m) => Number(m[1]))

@@ -31,6 +31,9 @@
 .screen .moves { display: flex; gap: calc(12 * var(--u)); height: calc(98 * var(--u)); }
 .screen .moves button { flex: 1 1 0; min-width: 0; font-size: calc(28 * var(--u)); background: var(--yellow); color: #10161d; }
 .screen .fence .moves button { background: var(--blue); }
+.screen .hold { height: 100%; font-size: calc(20 * var(--u)); }
+.screen .fence .moves .held { background: #ffb52e; }
+.screen .hold:disabled { background: #1d2731; color: #5d6c7b; }
 .screen .moves .nil { flex: 0 0 calc(112 * var(--u)); }
 .screen .fence .moves .nil { background: #26323e; color: #fff; }
 .screen .fence .moves .asked { background: #ffb52e; color: #10161d; }

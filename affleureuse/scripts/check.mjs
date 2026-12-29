@@ -607,6 +607,12 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
       check('blocage de la butée : desserré, le pied ne touche ni la table ni l’écrou ; serré, la molette reste loin du bois', locks.length === 2 && locks.every((b) => near(b.at[1] - 5.6, LOCK.up)) && LOCK.up >= 1.5 && LOCK.up + 5.6 < 9.5 && 5.6 + 24 - 5 - 21 >= 3 && LOCK.flange > 6)
       check('blocage de la butée : le pied reste sur le plateau, loin de ses trous, dans toute la course', [FENCE.min, FENCE.max, FENCE.home].every((d) => [-1, 1].every((s) => Array.from({ length: 12 }, (_, i) => i * Math.PI / 6 + 0.1).every((a) => PLATES.some((p) => p.label.startsWith('Plateau, dessus') && inPlate(p, s * LOCK.x + 6 * Math.cos(a), -1, LOCK.z - d + 6 * Math.sin(a)))))))
     }
+    {
+      const feet = () => machine.group.children.flatMap((g) => g.children).filter((o) => o.userData.bolt?.into === 'griffes').map((o) => new THREE.Box3().setFromObject(o).min.y)
+      const [up, down] = [false, true].map((on) => { machine.lock(on); machine.group.updateMatrixWorld(true); return feet() })
+      machine.lock(false)
+      check('blocage de la butée : le pied se pose pile sur le plateau, et remonte de 2 mm', up.length === 2 && up.every((y) => near(y, 2, 0.01)) && down.every((y) => near(y, 0, 0.01)), `${up} ; ${down}`)
+    }
     check('réglages à la main : les têtes coulissent dans leur rainure sans pouvoir tourner', !bad.size, [...bad].slice(0, 6).join('\n      '))
     check('réglages à la main : le bout des vis dépasse de 7 mm au plus', BOLTS.every((b) => b.into !== 'molette' || b.length - b.grip - 13 <= 7))
   }

@@ -16,7 +16,7 @@ export const createController = (host: string | null) => {
   let zeroAt: number | null = saved('zero') === '' ? null : Number(saved('zero'))
   const first = TOOLS.find((t) => t.label === saved('fraise')) ?? TOOLS.find((t) => t.diameter === USUAL) ?? TOOLS[0]
   const kept: Limits = { high: limit(saved('sortie')), low: limit(saved('rentree')) }
-  let state: State = { live: { ...START, bit: first.diameter, limits: wrong(kept) ? START.limits : kept }, tool: first, zeroed: zeroAt === null, guide: null }
+  let state: State = { live: { ...START, bit: first.diameter, limits: wrong(kept) ? START.limits : kept, held: saved('bloquee') === '1' }, tool: first, zeroed: zeroAt === null, guide: null }
   /** Essai : où va la fausse machine. */
   let goal = { height: START.carriage, fence: START.fence }
   const listeners = new Set<() => void>()
@@ -38,6 +38,10 @@ export const createController = (host: string | null) => {
     clearTimeout(shut)
     if (ready) shut = setTimeout(() => unlock(false), AWAKE)
     if (state.live.ready !== ready) show({ ready })
+  }
+  const hold = (held: boolean) => {
+    save('bloquee', held ? '1' : '')
+    show({ held })
   }
   const remember = (at: number | null) => {
     zeroAt = at
@@ -152,6 +156,8 @@ export const createController = (host: string | null) => {
   }
   const launch = (guide: Guide & { kind: Kind }) => {
     const task = current(guide)?.task
+    // l'étape vient de faire desserrer ses molettes
+    if (task === 'place') hold(false)
     if (task === 'place') return travel(place(), forward)
     if (task === 'monte') return travel(place(), () => seek(RISE, () => {
       contact = state.live.carriage
@@ -248,6 +254,7 @@ export const createController = (host: string | null) => {
         }
         legs = []
         if (live.ready && !moving(live) && live.carriage > LIFT.work) warn('Ne la lance pas : la pince est sortie de la table.')
+        else if (live.ready && !live.held) warn('La butée n’est pas bloquée : serre ses deux molettes avant de couper.')
         return unlock(!live.ready)
       }
       if (a.do === 'reglages' || !free(live)) return
@@ -256,6 +263,10 @@ export const createController = (host: string | null) => {
       clearTimeout(quiet)
       show({ say: '' })
       legs = []
+      if (a.do === 'cale') {
+        hold(!live.held)
+        return warn(live.held ? 'Desserre ses deux molettes, de deux tours.' : 'Serre ses deux molettes, un quart de tour après le contact.')
+      }
       if (a.do === 'va') {
         const go = trip(live, a.way)
         if ('why' in go) return warn(go.why)

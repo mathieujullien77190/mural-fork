@@ -8,7 +8,7 @@ import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICH
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { BLOCKS } from './calc/moves.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CLIPS, COIL, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, GUARD_LOW, HANGERS, LIFT_HOLES, LIFT_SWITCH, NUT_FACE, PHONE_AT, PHONE_HOLE, PLATES, POWER_TIES, POWER_TILT, SPOOL, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
+import { CLIPS, COIL, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, GUARD_LOW, HANGERS, LIFT_HOLES, LIFT_SWITCH, LOCK, NUT_FACE, PHONE_AT, PHONE_HOLE, PLATES, POWER_TIES, POWER_TILT, SPOOL, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip, createTie } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
@@ -543,6 +543,10 @@ export const createMachine = (take: TakeModule) => {
       if (id === 'protecteur' && o.userData.guard !== undefined) o.position.y = o.userData.guard + raise
     }
   }
+  /** Vis qui bloquent la butée : leur pied descend sur le plateau, ou remonte. */
+  const lock = (on: boolean) => {
+    for (const o of fence.children) if (o.userData.bolt?.into === 'griffes') o.position.y = o.userData.bolt.at[1] - (on ? LOCK.up : 0)
+  }
   /** Où l'utilisateur a mis le protecteur. */
   let raised = 0
 
@@ -640,6 +644,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, screen, bounds, move, zero, used, spin, whirl, slide, stand, setBit, locate, meshesOf, hide }
+  return { group, screen, bounds, move, zero, used, spin, whirl, slide, lock, stand, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

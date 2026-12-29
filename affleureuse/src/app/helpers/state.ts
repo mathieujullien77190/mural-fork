@@ -60,6 +60,8 @@ export interface Live {
   raise: number
   /** Boutons déverrouillés : quelqu'un vient de dire que la fraise est arrêtée. La carte, elle, ne le sait pas. */
   ready: boolean
+  /** Butée bloquée par ses deux molettes, d'après l'utilisateur : la carte ne le sait pas. Elle ne bouge plus tant que c'est le cas. */
+  held: boolean
   /** Pas d'un appui, en mm : un pour la fraise, un pour la butée. */
   steps: Record<keyof Pose, number>
   /** Limites choisies, comptées à la pointe de la fraise ; null : la course de la machine. */
@@ -69,7 +71,7 @@ export interface Live {
 }
 /** Pas proposés ; pas de 10 pour la fraise, à la demande de l'utilisateur. */
 export const STEPS: Record<keyof Pose, readonly number[]> = { height: [0.1, 1], fence: [0.1, 1, 10] }
-export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, steps: { height: 1, fence: 1 }, limits: NO_LIMITS, say: '' }
+export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, held: false, steps: { height: 1, fence: 1 }, limits: NO_LIMITS, say: '' }
 
 /** Sans décalage reçu, ou après une alarme, la carte ne sait pas où est la fraise : rien n'est affiché comme sûr. */
 export const toLive = (r: Reading, link: Link, bit: number, stale: boolean, last: Live): Live => {
@@ -89,6 +91,8 @@ export const moving = (l: Live): boolean => l.known && ['Jog', 'Run'].includes(l
 export const FEED = { X: 400, Z: 200 } as const
 /** Tolérance sur les bouts de course, en mm. */
 const PLAY = 0.001
+/** Moteurs contre molettes : ils forceraient et perdraient leur place. */
+export const HELD = 'Butée bloquée : desserre ses deux molettes, puis touche « Débloquer ».'
 /** Où mène un appui sur un bouton, ou pourquoi c'est refusé. */
 export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; command: string } | { why: string } => {
   const r = l.bit / 2
@@ -105,6 +109,7 @@ export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; comm
     const why = by > 0 ? clash(l, { height: Math.max(to, l.tip + by), fence: Math.min(l.fence, l.fence + l.shift) }) : ''
     return why ? { why } : { to, command: `$J=G53 G21 G90 Z${to.toFixed(3)} F${FEED.Z}` }
   }
+  if (l.held) return { why: HELD }
   const to = l.fence + by
   // la course se compte depuis la prise d'origine : poser le zéro ailleurs ne la change pas
   const real = to + l.shift
@@ -135,6 +140,7 @@ export const trip = (l: Live, way: Way): { legs: Leg[] } | { why: string } => {
   // assez loin selon la carte et selon le zéro posé à la main ; jamais vers l'avant
   const real = Math.min(FENCE.max, FENCE.clear + Math.max(0, l.shift))
   const back: Leg = { axis: 'fence', to: real - l.shift, command: `$J=G53 G21 G90 X${real.toFixed(3)} F${FEED.X}` }
+  if (l.held && l.fence + l.shift < real) return { why: HELD }
   return { legs: [...(l.fence + l.shift < real ? [back] : []), lift(LIFT.max)].filter((g) => !arrived(l, g)) }
 }
 

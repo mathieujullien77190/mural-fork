@@ -201,6 +201,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
       if (id === 'protecteur') tell({ raise: mm })
       redraw()
     },
+    /** Butée bloquée par ses molettes, ou libre. */
+    lock: (held: boolean) => {
+      machine.lock(held)
+      tell({ held })
+      redraw()
+    },
     /** Fraise en route ou arrêtée. */
     whirl: (on: boolean) => {
       machine.whirl(on)
