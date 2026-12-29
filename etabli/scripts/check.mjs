@@ -344,6 +344,12 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   if (above.length) wrong.push(`${above[0].label} devant la butée`)
   if (!loose.some(([q, z]) => Math.abs(new THREE.Box3().setFromObject(q.mesh, true).min.z - z - (spot(face).max.z - far)) < 0.1)) wrong.push('vis restées derrière')
   if (router.meshes.some((q) => NO_CLAMP.parts.includes(q.mesh.userData.part?.id) || /Protecteur|Cale de côté|Plaque de zéro/.test(q.label))) wrong.push('cale ou protecteur encore là')
+  // le trait : pile au guide de la scie, juste devant la butée alignée
+  const drawn = createMachine(l, ['scie', 'affleureuse', null], router)
+  drawn.group.updateMatrixWorld(true)
+  const lines = drawn.meshes.filter((m) => m.userData.unit.key.startsWith('trait')).map((m) => new THREE.Box3().setFromObject(m, true))
+  if (lines.length !== 4 || lines.some((b) => !near(Math.round(b.min.z * 100) / 100, SAW.fence) || b.max.y > 0.5)) wrong.push('trait mal placé')
+  drawn.dispose()
   router.align(0)
   if (Math.abs(spot(face).max.z - far) > 0.01) wrong.push('ne revient pas')
   verify('butée alignée avec la scie', wrong)
@@ -419,6 +425,50 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   if (loops.some((x, i) => i && x - loops[i - 1] > 2 * CABLE.tie)) wrong.add('câble mal tenu')
   verify('multiprises et câbles', [...wrong])
   console.log(`      ${ties.length} serflex, ${cords.map((c) => `${c.label} ${Math.round(c.long)}`).join(', ')}`)
+}
+// ---- tuyaux des copeaux : rien ne les coince, butée reculée ou alignée, et l'aspirateur sort toujours ----
+{
+  const { HOLE, HOSE, hookUp, hoses } = await import('../src/calc/hoses.ts')
+  const { CABLE, power } = await import('../src/calc/power.ts')
+  const { createSaw } = await import('../src/saw.ts')
+  const wrong = new Set()
+  const around = (p, r) => ({ from: p.map((v) => v - r), to: p.map((v) => v + r) })
+  const boxOf = (o, name) => { const b = new THREE.Box3().setFromObject(o, true); return { name, from: b.min.toArray(), to: b.max.toArray() } }
+  const vacuum = { name: 'aspirateur', from: [l.vacuum - VACUUM.width / 2, l.floor, -VACUUM.front - VACUUM.depth], to: [l.vacuum + VACUUM.width / 2, l.floor + VACUUM.height + 10, 700] }
+  const wood = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.stays.map((k) => ({ ...k, name: k.what })), ...l.rails.map((k) => ({ ...k, name: k.what })), vacuum]
+  const frame = machines().find((m) => m.id === 'scie').blocks.map((k) => ({ name: k.what, from: k.from, to: k.to }))
+  const [saw, wire] = [[], []]
+  for (const { what, object } of createSaw()) { object.updateMatrixWorld(true); object.traverse((o) => {
+    if (!o.isMesh || what.endsWith('sortie de sciure')) return
+    if (!what.endsWith('câble')) return void saw.push(boxOf(o, what))
+    const at = o.geometry.attributes.position
+    for (let i = 0; i < at.count; i++) wire.push(new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld).toArray())
+  }) }
+  const far = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]))
+  const cords = power(l).cords
+  router.group.removeFromParent()
+  for (const t of [0, 0.5, 1]) {
+    router.align(t)
+    router.group.updateMatrixWorld(true)
+    const table = router.meshes.filter((q) => q.key !== 'affleureuse-vis').map((q) => { const b = boxOf(q.mesh, q.label); return { ...b, from: [b.from[0] + l.bays[1].x, b.from[1], b.from[2]], to: [b.to[0] + l.bays[1].x, b.to[1], b.to[2]] } })
+    const both = hoses(l, t)
+    const back = table.find((q) => q.name.includes('Fond du carter'))
+    if (Math.abs(back.from[2] - both.router.way[0][2]) > 0.6 || Math.abs((back.from[0] + back.to[0]) / 2 - both.router.way[0][0]) > 1) wrong.add('tuyau à côté du carter')
+    for (const [id, hose] of Object.entries(both)) for (const p of hose.way) {
+      const b = around(p, HOSE.radius * 0.95)
+      const inHole = Math.hypot(p[0] - l.bays[1].x, p[1] - HOLE.y) + HOSE.radius <= HOLE.radius
+      for (const q of wood) if (overlap(b, q) && !(inHole && q.name === 'Fond')) wrong.add(`${hose.label} dans ${q.name} en ${p.map(Math.round)}`)
+      if (far(p, hose.way[0]) > 45) for (const q of id === 'saw' ? [...saw, ...frame] : table) if (overlap(b, q)) wrong.add(`${hose.label} dans ${q.name} en ${p.map(Math.round)}`)
+      for (const c of cords) if (c.way.some((q) => far(p, q) < HOSE.radius + CABLE[c.kind])) wrong.add(`${hose.label} dans ${c.label} en ${p.map(Math.round)}`)
+      if (id === 'saw' && wire.some((q) => far(p, q) < HOSE.radius)) wrong.add(`${hose.label} dans le câble de la scie en ${p.map(Math.round)}`)
+    }
+    if ([both.saw, both.router].some((h) => h.way.some((p) => p[2] - HOSE.radius < l.rows.derrière - WALL_GAP))) wrong.add('tuyau dans le mur')
+    if (both.saw.way.some((p) => both.router.way.some((q) => far(p, q) < 2 * HOSE.radius))) wrong.add('les deux tuyaux se touchent')
+  }
+  router.align(0)
+  for (const hose of Object.values(hoses(l))) for (const p of hookUp(l, hose)) for (const q of wood) if (q !== vacuum && overlap(around(p, HOSE.pipe * 0.9), q)) wrong.add(`flexible dans ${q.name}`)
+  verify('tuyaux des copeaux', [...wrong])
+  console.log(`      ${Object.values(hoses(l)).map((h) => `${h.label} ${Math.round(h.long)}`).join(', ')}`)
 }
 // ---- boîtes à accrocher : les crans s'emboîtent, le crochet coiffe le fond, le plan tient sur la feuille ----
 {
@@ -496,9 +546,20 @@ for (const m of machines()) {
   made.dispose()
 }
 verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.label} jamais dessiné`)])
+// ---- achats : une ligne par produit, assez de lots, et le total des prix relevés ----
+{
+  const { lots, shopping, shoppingTable, totalOf } = await import('../src/calc/shopping.ts')
+  const list = shopping(l)
+  verify('achats', [
+    ...list.filter((b) => !(b.need > 0) || lots(b) * b.pack < b.need || (b.price && !b.url)).map((b) => b.name),
+    ...(new Set(list.map((b) => b.name)).size === list.length ? [] : ['ligne en double']),
+    ...(/undefined|NaN/.test(shoppingTable(l)) ? ['trou dans la liste'] : []),
+  ])
+  console.log(`      ${list.length} lignes, ${totalOf(list).toFixed(2)} € ; ${list.filter((b) => b.group === 'Visserie').map((b) => `${b.name} ${b.need}`).join(', ')}`)
+}
 // ---- textes ----
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')]))
-const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'Remets les quatre vis', 'jamais un bloc branché dans un autre', 'masque FFP2'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques', 'tasseaux'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'] }
+const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'Remets les quatre vis', 'jamais un bloc branché dans un autre', 'masque FFP2'], 'a-faire.md': ['À mesurer'], 'achats.md': ['<!-- achats -->', 'avant les mesures'], 'pieces.md': ['quincaillerie', 'masque FFP2', '200 kg au moins'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'] }
 verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) => !docs[f]?.includes(w)).map((w) => `${f} : « ${w} » absent`)))
 // ---- mesure : elle s'accroche au vrai coin, et jamais à un coin caché ----
 {

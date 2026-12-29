@@ -143,19 +143,17 @@ export const bending = (l: Layout) => {
     panel: sag(200, STAY.rows[1] - STAY.rows[0], 300, PANEL, 4000),
     beam: sag(500, beam, THIN, TALL, 9000),
     /** 50 kg au milieu des deux traverses sous l'affleureuse. */
+    /** Deux bacs pleins, à la charge marquée sur leur fiche, au milieu d'une paire de poutres basses, bac compris : pire qu'en vrai, où elle est répartie. */
+    low: sag((10 * 2 * (BIN.load + 3)) / 2, beam, THIN, TALL, 9000),
     sleeper: sag(250, l.bays[1].wide - 2 * THIN, BATTEN.tall, TRAY.thick, 9000),
   }
 }
 const table = (heads: string[], rows: (string | number)[][]) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
-export const barTable = (l: Layout) => `**${bars(l).length + SPARE} chevrons de ${BAR.length / 1000} m**, dont ${SPARE} en plus au cas où :\n\n${table(['Chevron', 'Pièces à y prendre (mm)'], bars(l).map((b, i) => [i + 1, b.join(' + ')]))}`
 export const cutTable = (l: Layout) => table(['Pièce', 'Repères', 'Longueur finie (mm)', 'Nombre'], cutList(l).map((r) => [r.name, `**${r.marks.join(' ')}**`, `**${r.length}**`, r.marks.length]))
-export const stripTable = () => `**${strips().length + SPARE} lambourdes de ${BATTEN.raw.join(' × ')}, en ${STRIP.length / 1000} m, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}**, dont ${SPARE} en plus au cas où :\n\n${table(['Lambourde', 'Pièces à y prendre (mm)'], strips().map((q, i) => [i + 1, q.join(' + ')]))}`
 export const battenTable = () => `${table(['Pièce', 'Longueur (mm)', 'Nombre'], battenList().map((r) => [r.name, `**${r.length}**`, r.count]))}\n\nPoids, sans la machine : ${['de la scie', 'de la raboteuse', 'de la perceuse'].map((of) => `caisson ${of} ${nb(crateWeight(`Caisson ${of}`), 1)} kg`).join(', ')}.`
-export const mdfTable = (l: Layout) => { const list = mdfSheets(l); return `**${list.length} panneaux de MDF de ${MDF.length} × ${MDF.width}, en ${PANEL} mm** :\n\n${table(['Panneau', 'Pièces à y prendre (mm)'], list.map((s, i) => [i + 1, s.map((p) => `${p.long} × ${p.wide}`).join(' + ')]))}` }
-export const plateTable = (l: Layout) => `**${plates(l).length} plaques de ${SHEET.length} × ${SHEET.width}, en ${PANEL} mm** :\n\n${table(['Plaque', 'Pièces à y prendre (mm)'], plates(l).map((p, i) => [i + 1, p.join(' + ')]))}\n\n${table(['Pièce', 'Taille (mm)', 'Nombre'], boards(l).map((r) => [r.name, `**${r.long} × ${r.wide}**`, r.count]))}`
-export const hardwareTable = (l: Layout) => {
+const hardwareRows = (l: Layout): string[][] => {
   const h = hardware(l)
-  return table(['Quincaillerie', 'Nombre', 'Où'], [
+  return [
     [`Boulon M8 × ${BOLT.length}, tête hexagonale, zingué, classe 8.8 (DIN 931)`, `**${h.frame}**`, 'Châssis, tout fait, rien à couper : deux par croisement, et deux par cale de la planche de devant'],
     [`Tige filetée M8, ${LEVEL_ROD} mm`, `**${h.level}**`, 'Réglages de niveau : deux par traverse des tables, et quatre par place'],
     ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper les tiges des réglages seulement'],
@@ -190,8 +188,12 @@ export const hardwareTable = (l: Layout) => {
     ['Serflex noirs ou blancs de 300 × 4,8 mm', `**${power(l).ties.length}**`, 'Autour des poutres basses ; dans deux trous de la plaque arrière pour les lampes ; au dos des poteaux, sur une embase vissée'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm, à mi-course : 9 mm de chaque côté. **200 kg chacun au moins** : voir plus bas`],
     ['Rondelle large M10 de 30 mm', `**${h.feet}**`, 'Entre l’écrou à griffes et le contre-écrou, à plat contre le bois : elle répartit la charge du pied'],
-  ])
+  ]
 }
+export const hardwareTable = (l: Layout) => table(['Quincaillerie', 'Nombre', 'Où'], hardwareRows(l))
+export const SCREWS = ['4 × 40', '4 × 60', '5 × 50', '5 × 60', '5 × 100'] as const
+/** Vis à bois, toutes places réunies, par taille. */
+export const woodScrews = (l: Layout) => Object.fromEntries(SCREWS.map((size) => [size, hardwareRows(l).filter(([name]) => name.replace(/,.*/, '') === `Vis à bois ${size}`).reduce((n, [, count]) => n + Number(count.replaceAll('*', '')), 0)])) as Record<(typeof SCREWS)[number], number>
 const mm = (v: number) => `${nb(v, 1)} mm`
 export const summary = (l: Layout) => {
   const b = bending(l)
@@ -210,6 +212,7 @@ export const summary = (l: Layout) => {
     ['Plateau, 20 kg entre deux renforts', `plie de ${mm(b.panel)}`],
     ['Fond, 10 kg poussés entre deux poteaux, sans compter l’étagère collée derrière', `plie de ${mm(b.back)}`],
     ['Une poutre de niveau seule, 50 kg au milieu', `plie de ${mm(b.beam)}`],
+    [`Une poutre basse, sous deux bacs pleins de ${BIN.load} kg, le maximum de leur fiche`, `plie de ${mm(b.low)}`],
     ['Traverses sous l’affleureuse, 50 kg au milieu', `plient de ${mm(b.sleeper)}`],
   ])
 }

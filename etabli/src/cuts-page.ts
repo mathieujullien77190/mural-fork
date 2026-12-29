@@ -2,14 +2,8 @@ import { nb } from '#lib/ui'
 import { packSheets, packSticks, type Bar, type Placed, type Sheet } from './calc/cuts.ts'
 import { BATTEN, KERF, layout, MDF, START } from './calc/layout.ts'
 import { BAR, barSticks, PRICES, mdfSheets, RIB, ribSticks, SHEET, sheetParts, SPARE, STRIP, stripSticks } from './calc/summary.ts'
+import { LINKS } from './calc/shopping.ts'
 
-const LINKS = {
-  bar: 'https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html',
-  strip: 'https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html',
-  mdf: 'https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html',
-  rib: 'https://www.leroymerlin.fr/produits/tasseau-medium-mdf-rabote-10-x-40-mm-l-2-44-m-69017886.html',
-  sheet: 'https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html',
-}
 /** Ce que l'utilisateur règle ; gardé tant que la page reste ouverte. Marges en cm, prix en euros. */
 const picked = { barMargin: BAR.extra / 10, stripMargin: STRIP.extra / 10, bar: PRICES.bar, strip: PRICES.strip, mdf: MDF.price, rib: RIB.price, sheet: SHEET.price }
 

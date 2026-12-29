@@ -352,11 +352,11 @@ export const layout = (s: Settings) => {
     const bar = (what: string, x: number, wide: number, high: number, back: number) => ({ what, from: [x - wide / 2, shelf, back] as P3, to: [x + wide / 2, shelf + high, -20] as P3 })
     return {
       /** Sous chaque bac, deux lambourdes à plat, un par bord ; de chaque côté de son pied, une lambourde debout qui le guide, 1 mm de jeu : 2 en tout, à la demande de l'utilisateur. Celui du milieu sert aux deux.
-       * Derrière, la même debout, en travers, collée sur les bouts des rails, qui dépassent pour lui : il arrête les bacs. */
+       * Derrière, la même debout, en travers, collée sur les bouts des rails, qui dépassent pour lui : il arrête les bacs. Sous l'affleureuse, elle s'arrête à son rail de gauche, pour laisser descendre le tuyau des copeaux. */
       rails: [
         ...sides.flatMap((k) => [-1, 1].map((n) => bar('Rail d’un bac', x0 + (k * pitch) / 2 + n * (BIN.foot / 2 - tall / 2 - 2), tall, flat, stop - flat))),
         ...guides.map((x) => bar('Guide des bacs', x0 + x, flat, tall, stop)),
-        { what: 'Butée des bacs', from: [a, shelf + flat, stop - flat] as P3, to: [b, shelf + flat + tall, stop] as P3 },
+        { what: 'Butée des bacs', from: [Math.abs(x0 - bays[1].x) < 1 ? a + flat + 3 : a, shelf + flat, stop - flat] as P3, to: [b, shelf + flat + tall, stop] as P3 },
       ],
       /** Dessous de chaque bac, au milieu. */
       bins: sides.map((k) => ({ at: [x0 + (k * pitch) / 2, shelf + flat, stop + BIN.long / 2] as P3, high })),

@@ -8,7 +8,9 @@ import swapping from '../docs/machines.md?raw'
 import { boxesSvg } from './calc/boxes.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
-import { barTable, battenTable, cutTable, hardwareTable, mdfTable, plateTable, stripTable, summary } from './calc/summary.ts'
+import { battenTable, cutTable, hardwareTable, summary } from './calc/summary.ts'
+import { shoppingTable } from './calc/shopping.ts'
+import parts from '../docs/pieces.md?raw'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { cutsPage } from './cuts-page.ts'
 import type { Measure } from './measure.ts'
@@ -57,6 +59,7 @@ press('#pull', scene.pull)
 press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)
 press('#guide', scene.alignGuide)
+press('#suck', scene.suckRouter)
 
 // ---- machines ----
 /** Le centre seulement : la perceuse et l'affleureuse restent toujours en place, à la demande de l'utilisateur. */
@@ -121,11 +124,11 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 // ---- pages ----
 const fill = (text: string) => {
   const l = layout(START)
-  const tables: Record<string, () => string> = { barres: () => barTable(l), pieces: () => cutTable(l), plaques: () => plateTable(l), mdf: () => mdfTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => `<div class="laser-plan"><button type="button" id="boxes-plan">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg()}</div>`, tasseaux: stripTable, caissons: battenTable }
+  const tables: Record<string, () => string> = { achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => `<div class="laser-plan"><button type="button" id="boxes-plan">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg()}</div>`, caissons: battenTable }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, decoupe: cutting, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')

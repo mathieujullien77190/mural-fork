@@ -13,6 +13,7 @@ Machines débranchées.
 | Scie à onglet | Place et diamètre des trous de fixation | | Inconnus |
 | Scie à onglet | **De combien le bras part sur le côté, derrière, à 45° à gauche et à droite** | Dessiné droit | Il doit tourner sans toucher les côtés ni les prises |
 | Scie à onglet | **Diamètre de sa sortie de sciure** | | Inconnu : l'embout de l'aspirateur doit aller dessus |
+| Affleureuse, aspirateur | **Diamètre du trou du carter, et du bout du flexible** | 36 et 35 mm | Son plan, et une supposition : à mesurer avant d'acheter les tuyaux |
 | Raboteuse (Metabo DH 330) | Du dessous du socle au dessus de sa table | 95 mm | **Estimé** sur photo. Largeur et hauteur viennent de sa fiche : 579 et 574 mm |
 | Raboteuse | Longueur de sa table sans les rallonges, dans le sens du bois | 300 mm | **Estimé** sur photo : les tablettes commencent juste après |
 | Raboteuse | **Comment ses rallonges se démontent** | Retirées | À lire dans sa notice : elle dit si la machine peut marcher sans |
@@ -44,4 +45,4 @@ Machines débranchées.
 
 - Les vis des plateaux et du fond, et les trous des réglages.
 - Le bois du chariot, absent des listes, et les boulons des machines : leurs trous sont à mesurer.
-- Le flexible de l'aspirateur jusqu'à la scie.
+- Les colliers et les manchons des deux tuyaux des copeaux.

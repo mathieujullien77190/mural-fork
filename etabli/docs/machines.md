@@ -64,7 +64,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 1. Place la butée, **descends l'affleureuse tout en bas**, fraise 3 cm sous la table, **puis débranche-la**. La fraise est devant la butée, sur le passage de la planche : au moindre doute, enlève-la.
 2. Enlève le protecteur et les cales de côté, ou ils tiennent la planche à 1 cm de la butée. Ils ne sont pas dessinés ici.
-3. Pose une grande règle contre les deux. La butée reste **1 mm en retrait** du guide de la scie, **jamais en avant** : la planche décollerait du guide, et la lame pourrait coincer.
+3. Avance la butée jusqu'au **trait** des plateaux, puis pose une grande règle contre les deux guides. La butée reste **1 mm en retrait** du guide de la scie, **jamais en avant** : la planche décollerait du guide, et la lame pourrait coincer.
 4. **Remets le protecteur avant de fraiser.** La butée bouge avec le travail : aligne-la de nouveau après.
 
 ## Le fond
@@ -84,6 +84,15 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **Jamais d'étincelles, de braises ni de poussière de métal** : la sciure prend feu.
 - La raboteuse fait beaucoup de copeaux : les 30 L se remplissent vite.
 - Débranche la scie avant de la sortir.
+
+### Les deux tuyaux
+
+- Un tuyau souple reste sur la scie, un autre sur l'affleureuse. Leurs bouts arrivent devant, sous la petite table, juste au-dessus de l'aspirateur : **branche son flexible sur l'un ou sur l'autre**. Le bouton **Aspirer l'affleureuse** montre les deux.
+- **Celui de la scie** passe derrière son cadre, puis sous les tables. **Laisse-lui une grande boucle** : la tête bouge, et tourne à 45°. Machine débranchée, promène-la dans toutes ses positions : le tuyau ne doit ni tirer sur elle, ni approcher de la lame.
+- **Celui de l'affleureuse** part tout droit derrière sa butée, traverse le fond par un trou de 60 mm, descend entre elle et le mur, passe sous les coulisses et remonte derrière l'aspirateur. Rien ne traîne sur les tables. **Il ne reste que 1 mm entre lui et le mur, dans le modèle**, établi à 1 cm : pose-le avant de pousser l'établi, et vérifie que rien ne l'écrase. La butée avance de 10 cm : laisse-lui ce mou.
+- **Débranche le tuyau avant de sortir une machine.**
+- Tuyau de 35 mm dedans, supposé. La place de la sortie de la scie est estimée. Rien n'est essayé.
+- Leurs bouts, devant, tiennent par un collier sous la poutre de devant, pas dessiné.
 
 ## Les bacs
 

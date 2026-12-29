@@ -1,9 +1,10 @@
 import * as THREE from 'three'
-import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
+import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
 import { BACK, BIN, BOLT, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
-import { cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
+import { GUIDE_LINE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
+import { HOLE, HOSE, hookUp, hoses } from './calc/hoses.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
@@ -51,6 +52,7 @@ export const PARTS: Part[] = [
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Cinq bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche et un sous la perceuse, et trois de 20 cm de haut sous la scie, l’affleureuse et le tiroir de droite, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
+  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Deux tuyaux souples à demeure, un sur la scie et un sur l’affleureuse, qui passe par un trou de 60 mm dans le fond, puis descend derrière elle. Leurs bouts arrivent devant, au-dessus de l’aspirateur : branche son flexible sur l’un ou l’autre, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
 export interface Unit {
@@ -134,6 +136,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         const [a, b] = [x - SOCKETS.long / 2 - p.from[0], SOCKETS.y - p.from[1]]
         shape.holes.push(new THREE.Path([[a, b], [a + SOCKETS.long, b], [a + SOCKETS.long, b + SOCKETS.high], [a, b + SOCKETS.high]].map(([u, v]) => new THREE.Vector2(u, v))))
       }
+      // le trou du tuyau de l'affleureuse, au-dessus de son encoche
+      if (p.bite) shape.holes.push(new THREE.Path().absarc(l.bays[1].x - p.from[0], HOLE.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path)
       const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[2], bevelEnabled: false }), fibre)
       sheet.position.set(...p.from)
       inkEdges(sheet, shape, size[2], 1)
@@ -251,6 +255,37 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('aspirateur', `aspirateur-${what}`, what, object)
   }
 
+  // ---- trait d'alignement : son bord de derrière est pile dans le prolongement du guide de la scie, à la demande de l'utilisateur ----
+  const pencil = paint(0xb3261e, 0.8)
+  const mark = (a: number, b: number) => {
+    const line = new THREE.Mesh(new THREE.BoxGeometry(b - a, 0.3, GUIDE_LINE.wide), pencil)
+    line.position.set((a + b) / 2, 0.2, SAW.fence + GUIDE_LINE.wide / 2)
+    return line
+  }
+  l.pieces.filter((p) => p.part === 'plateaux' && p.from[0] > 0).forEach((p, i) => put('plateaux', `trait-${i}`, 'Trait : dans le prolongement du guide de la scie', mark(p.from[0], p.to[0])))
+  if (choice[1] === 'affleureuse') GUIDE_LINE.router.forEach(([a, b], i) => put('plateaux', `trait-affleureuse-${i}`, 'Trait : la butée s’arrête 1 mm derrière', mark(a, b), drawers[1]))
+
+  // ---- tuyaux des copeaux : chacun avec le bout du flexible de l'aspirateur, montré sur l'un ou sur l'autre ----
+  const soft = paint(0x3b4046, 0.7)
+  const tubeOf = (way: P3[], r: number) => strand(way, r, 14)
+  const ducts = (['saw', 'router'] as const).map((id) => {
+    const [duct, link] = [new THREE.Group(), new THREE.Group()]
+    const hose = hoses(l)[id]
+    const mesh = new THREE.Mesh(tubeOf(hose.way, HOSE.radius), soft)
+    put('tuyaux', `tuyau-${id}`, `${hose.label} : ${(hose.long / 1000).toFixed(1).replace('.', ',')} m`, mesh, duct)
+    put('tuyaux', `flexible-${id}`, 'Flexible de l’aspirateur, branché', new THREE.Mesh(tubeOf(hookUp(l, hose), HOSE.pipe), paint(0x9aa1a7, 0.6)), link)
+    group.add(duct, link)
+    return { duct, link, mesh }
+  })
+  let [aimed, drawn] = [0, false]
+  /** Là, sa machine en place et immobile ? Sinon le tuyau est débranché. */
+  const joined = [choice[0] === 'scie', choice[1] === 'affleureuse']
+  const connect = (still: boolean[]) => ducts.forEach(({ duct, link }, i) => {
+    duct.visible = joined[i] && still[i]
+    link.visible = duct.visible && drawn === (i === 1)
+  })
+  connect([true, true])
+
   // ---- places et machines ----
   const solid = (k: Block, screws: Screw[] = []): THREE.Object3D => {
     if (k.bite) {
@@ -352,6 +387,16 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         d.position.z = Math.max(i ? 0 : cart * 620, swap[i] * 900)
       })
       trolley.visible = cart > 0
+      connect([cart === 0 && swap[0] === 0, swap[1] === 0])
+    },
+    /** `guide` : la butée de l'affleureuse, que son tuyau suit ; `router` : l'aspirateur sur l'affleureuse, sinon sur la scie. À appeler avant `slide`. */
+    suck: (guide: number, onRouter: boolean) => {
+      drawn = onRouter
+      if (guide === aimed) return
+      aimed = guide
+      const { mesh } = ducts[1]
+      mesh.geometry.dispose()
+      mesh.geometry = tubeOf(hoses(l, guide).router.way, HOSE.radius)
     },
     dispose: () => {
       // elle resservira

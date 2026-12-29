@@ -152,3 +152,5 @@ export const cart = (l: Layout, wide: number): Block[] => {
     b('Chariot, tablette', 'bois', [-x, base - 20, near], [x, base, far]),
   ]
 }
+/** Trait fin sur les plateaux, dans le prolongement du guide de la scie. `router` : sur la table de l'affleureuse, de chaque côté de son anneau, depuis le milieu de sa place. */
+export const GUIDE_LINE = { wide: 1.2, router: [[-298, -70], [70, 298]] as [number, number][] }
