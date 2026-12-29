@@ -325,7 +325,7 @@ for (const b of BOLTS) {
   const size = Number(b.size.slice(1))
   // une rondelle sous chaque écrou
   const hold = b.length - b.grip - (b.into.startsWith('écrou') && b.into !== 'écrou anti-jeu' ? 0.5 : 0)
-  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 20], plaque: [2.9, 3] }[b.into]
+  const [least, most] = { écrou: [0.8 * size, 12], 'écrou freiné': [6, 14], patin: [2.9, 3.5], moteur: [2.9, 4.5], 'écrou anti-jeu': [3, 4.5], molette: [9, 20], plaque: [2.9, 3], griffes: [10, 40] }[b.into]
   if (hold < least || hold > most) wrong.add(`${b.use} : ${hold.toFixed(1)} mm de filet pris, attendu ${least} à ${most}`)
 }
 check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...wrong].slice(0, 12).join('\n      '))
@@ -336,7 +336,7 @@ check(`${BOLTS.length} vis : bois percé et filet suffisant`, !wrong.size, [...w
   // le blocage de la butée serre le côté du caisson, qui ne bouge pas : sa tête s'y appuie
   const wood = (b, t, r) => {
     const [u, v] = b.dir[0] ? [[0, 1, 0], [0, 0, 1]] : b.dir[1] ? [[1, 0, 0], [0, 0, 1]] : [[1, 0, 0], [0, 1, 0]]
-    return Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6).filter((a) => PLATES.some((p) => (p.group === b.group || b.use === 'Blocage de la butée') && inPlate(p, ...b.at.map((c, k) => c + b.dir[k] * t + r * (Math.cos(a) * u[k] + Math.sin(a) * v[k]))))).length
+    return Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6).filter((a) => PLATES.some((p) => (p.group === b.group) && inPlate(p, ...b.at.map((c, k) => c + b.dir[k] * t + r * (Math.cos(a) * u[k] + Math.sin(a) * v[k]))))).length
   }
   for (const b of BOLTS) {
     if (b.use === 'Serrage du collier') continue
@@ -588,18 +588,24 @@ const under = Math.min(...PLATES.filter((p) => p.part === 'protecteur').map((p) 
   {
     const bad = new Set()
     for (const b of BOLTS.filter((v) => v.into === 'molette')) {
-      const lock = b.use === 'Blocage de la butée'
-      const { min, max } = lock ? { min: FENCE.min, max: FENCE.max } : BLOCKS[b.use === 'Protecteur' ? 'protecteur' : 'presseurs']
-      const woods = PLATES.filter((p) => (lock ? p.label.startsWith('Côté ') : p.label.startsWith('Face de la butée')))
+      const { min, max } = BLOCKS[b.use === 'Protecteur' ? 'protecteur' : 'presseurs']
+      const woods = PLATES.filter((p) => p.label.startsWith('Face de la butée'))
       const hits = (move, turn) => Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36).filter((a) => {
         const [across, down] = [hex(a) * Math.cos(a + turn), hex(a) * Math.sin(a + turn)]
-        const q = lock ? [b.at[0] - 2 * b.dir[0], b.at[1] + across, b.at[2] - move + down] : [b.at[0] + across, b.at[1] + move + down, b.at[2] - 2]
+        const q = [b.at[0] + across, b.at[1] + move + down, b.at[2] - 2]
         return woods.some((p) => inPlate(p, ...q))
       }).length
       for (let move = min; move <= max; move++) {
         if (hits(move, 0)) bad.add(`${b.use} : la tête touche à ${move}`)
         if (!hits(move, Math.PI / 12) || !hits(move, -Math.PI / 12)) bad.add(`${b.use} : la tête tourne à ${move}`)
       }
+    }
+    {
+      const { LOCK } = await import('../src/calc/plates.ts')
+      const locks = BOLTS.filter((b) => b.into === 'griffes')
+      // pied : rondelle de 1,6 et tête de 4, sous le filet ; collerette de l'écrou à 9,5 mm de la table
+      check('blocage de la butée : desserré, le pied ne touche ni la table ni l’écrou ; serré, la molette reste loin du bois', locks.length === 2 && locks.every((b) => near(b.at[1] - 5.6, LOCK.up)) && LOCK.up >= 1.5 && LOCK.up + 5.6 < 9.5 && 5.6 + 24 - 5 - 21 >= 3 && LOCK.flange > 6)
+      check('blocage de la butée : le pied reste sur le plateau, loin de ses trous, dans toute la course', [FENCE.min, FENCE.max, FENCE.home].every((d) => [-1, 1].every((s) => Array.from({ length: 12 }, (_, i) => i * Math.PI / 6 + 0.1).every((a) => PLATES.some((p) => p.label.startsWith('Plateau, dessus') && inPlate(p, s * LOCK.x + 6 * Math.cos(a), -1, LOCK.z - d + 6 * Math.sin(a)))))))
     }
     check('réglages à la main : les têtes coulissent dans leur rainure sans pouvoir tourner', !bad.size, [...bad].slice(0, 6).join('\n      '))
     check('réglages à la main : le bout des vis dépasse de 7 mm au plus', BOLTS.every((b) => b.into !== 'molette' || b.length - b.grip - 13 <= 7))

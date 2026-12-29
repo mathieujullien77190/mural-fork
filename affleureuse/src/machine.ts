@@ -45,7 +45,7 @@ export const PARTS: Part[] = [
   { id: 'telephone', label: 'Support du téléphone', group: 'Butée', info: 'Ton Crosscall posé à plat sur le carter, dans un cadre de bois à sa taille exacte, collé contre la butée. Côté boutons, pas de bois, sauf aux deux coins : tu appuies sans gêne. Ouvert à droite pour la prise. Touche-le seulement fraise arrêtée : il est derrière elle.' },
   { id: 'protecteur', label: 'Protecteur', group: 'Butée', info: 'Tablette de bois au-dessus de la fraise, dessinée pour une planche de 18 mm. Dessous, une plaque de métal collée sert au zéro : la fraise ne doit jamais la toucher en tournant. Deux molettes la montent, ou la descendent jusqu’à la table, fraise rentrée : pour travailler, 2 mm au-dessus de la planche, et jamais sur le chemin de la fraise.' },
   { id: 'presseurs', label: 'Cales de côté', group: 'Butée', info: 'Deux petits blocs vers les bouts de la butée. Pose leur tablette juste sur la planche : elle ne se soulève pas, avant comme après la fraise. Sans appuyer : la planche doit glisser.' },
-  { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur, et une molette pour le bloquer.' },
+  { id: 'bras', label: 'Bras', group: 'Butée', info: 'Un à chaque bout, hors du plateau : aucune fente dans la table. Chacun a son moteur. Pour bloquer la butée : deux molettes derrière elle, qui poussent une vis sur le plateau. Desserrées, elles ne touchent rien.' },
   { id: 'rails-butee', label: 'Rails et patins', group: 'Butée', info: 'Un rail MGN12 de 300 mm par côté, deux patins longs.' },
   { id: 'vis-butee', label: 'Vis, écrous et paliers', group: 'Butée', info: 'La même vis que pour la hauteur, une de chaque côté.' },
   { id: 'module-butee', label: 'Tablettes', group: 'Butée', info: 'Tiennent les paliers, les moteurs et les contacts, collées dans les côtés.' },
@@ -484,6 +484,8 @@ export const createMachine = (take: TakeModule) => {
 
   // ---- vis ----
   const Z = new THREE.Vector3(0, 0, 1)
+  /** Molette du blocage, comptée de sous la tête : vis serrée, son écrou reste à 3 mm du bois. */
+  const KNOB_AT = 24
   const sizes = { M3: 3, M4: 4, M6: 6 } as const
   /** De l'axe y des pièces de la bibliothèque à l'axe z d'ici. */
   const along = (geo: THREE.BufferGeometry) => new THREE.Mesh(geo.clone().rotateX(Math.PI / 2), M.bolt)
@@ -495,7 +497,7 @@ export const createMachine = (take: TakeModule) => {
     if (v.head === 'cylindrique') {
       at(o, cyl(2, r * 1.83, 2 * r, M.bolt, 24), 0, 0, -r)
       at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
-    } else at(o, along(hexagon(10, 4)), 0, 0, -4).rotation.z = v.use === 'Blocage de la butée' ? Math.PI / 6 : 0 // plats contre les bords de la rainure
+    } else at(o, along(hexagon(10, 4)), 0, 0, -4)
     if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
     const across = { M3: 5.5, M4: 7, M6: 10 }[v.size]
     if (v.into === 'écrou' || v.into === 'écrou freiné') {
@@ -508,16 +510,24 @@ export const createMachine = (take: TakeModule) => {
       at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, v.grip - PLY - 0.25)
       at(o, along(hexagon(across, 1.6 * r)), 0, 0, v.grip - PLY - 0.5 - 1.6 * r)
     }
-    if (v.into === 'molette') {
+    if (v.into === 'griffes') {
+      // rondelle collée sous la tête ; écrou à griffes dans le bois ; en haut, un écrou serré contre la molette
+      at(o, cyl(2, 6, 1.6, M.bolt, 28), 0, 0, -4.8)
+      at(o, cyl(2, 9.5, 1.5, M.bolt, 28), 0, 0, v.grip + 0.75)
+      at(o, cyl(2, 3.9, 8.5, M.bolt, 24), 0, 0, v.grip + 5.75)
+      at(o, along(hexagon(across, 5)), 0, 0, KNOB_AT - 5)
+    }
+    if (v.into === 'molette' || v.into === 'griffes') {
+      const knobAt = v.into === 'griffes' ? KNOB_AT - 1 : v.grip
       // cotes de l'annonce : 32 mm, 12 d'épaisseur dont 3,5 de moyeu, percée de part en part
       const lobes = new THREE.Shape(Array.from({ length: 72 }, (_, i) => {
         const a = (i / 36) * Math.PI
         const k = 14.3 + 1.7 * Math.cos(6 * a)
         return new THREE.Vector2(k * Math.cos(a), k * Math.sin(a))
       }))
-      at(o, cyl(2, r * 2.2, 1, M.bolt), 0, 0, v.grip + 0.5)
-      at(o, cyl(2, 8, 3.5, M.black), 0, 0, v.grip + 2.75)
-      at(o, new THREE.Mesh(new THREE.ExtrudeGeometry(lobes, { depth: 8.5, bevelEnabled: false }), M.black), 0, 0, v.grip + 4.5)
+      if (v.into === 'molette') at(o, cyl(2, r * 2.2, 1, M.bolt), 0, 0, v.grip + 0.5)
+      at(o, cyl(2, 8, 3.5, M.black), 0, 0, knobAt + 2.75)
+      at(o, new THREE.Mesh(new THREE.ExtrudeGeometry(lobes, { depth: 8.5, bevelEnabled: false }), M.black), 0, 0, knobAt + 4.5)
     }
     fuse(o)
     o.quaternion.setFromUnitVectors(Z, dir)

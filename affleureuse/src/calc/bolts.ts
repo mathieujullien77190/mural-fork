@@ -1,5 +1,5 @@
 import { BEARING, BLOCK, BOARD_AT, FENCE, GAUGE, LIFT, NUT8, PLY, RAIL, SWITCH, TABLE } from './layout.ts'
-import { CLAMP, FENCE_HOLES, FENCE_SWITCH, GUARD, LIFT_HOLES, INNER, LIFT_SWITCH, LOCK, NUT_FACE, PRESSER, STOP_AT, ZERO, GUARD_LOW, type Moving } from './plates.ts'
+import { CLAMP, FENCE_HOLES, FENCE_SWITCH, GUARD, LIFT_HOLES, LIFT_SWITCH, LOCK, NUT_FACE, PRESSER, STOP_AT, ZERO, GUARD_LOW, type Moving } from './plates.ts'
 
 export type Vec = [number, number, number]
 export interface Bolt {
@@ -13,7 +13,7 @@ export interface Bolt {
   dir: Vec
   /** Rondelle sous la tête. Sous chaque écrou, il y en a toujours une, en plus de `grip`. */
   washer?: true
-  into: 'écrou' | 'écrou freiné' | 'patin' | 'moteur' | 'écrou anti-jeu' | 'molette' | 'plaque'
+  into: 'écrou' | 'écrou freiné' | 'patin' | 'moteur' | 'écrou anti-jeu' | 'molette' | 'plaque' | 'griffes'
   /** De sous la tête à l'entrée du filet qui la reçoit. */
   grip: number
 }
@@ -46,7 +46,8 @@ export const BOLTS: Bolt[] = [
   { use: 'Plaque de zéro', size: 'M3', length: 30, head: 'cylindrique', group: 'butee', at: [ZERO.x, GUARD_LOW + 30, ZERO.deep], dir: [0, -1, 0], into: 'plaque', grip: 30 - GAUGE.plate },
   // à la main : tout en M6, une seule taille de molette. Tête à six pans dans une rainure de la couche de derrière (`GROOVE`), où elle ne tourne pas ; longueurs d'une seule boîte (40, 50 et 60), les plus courtes possible pour que le bout dépasse peu, à la demande de l'utilisateur
   { use: 'Serrage du collier', size: 'M6', length: 60, head: 'six pans', group: 'chariot', at: [-CLAMP.half, CLAMP.y, CLAMP.z], dir: [1, 0, 0], into: 'écrou freiné', grip: 2 * CLAMP.half },
-  ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 50, head: 'six pans', group: 'butee', at: [k * (INNER + PLY), LOCK[1], LOCK[0]], dir: [k, 0, 0], into: 'molette', grip: 301 - INNER })),
+  // la tête sert de pied, une rondelle collée dessous ; dessinée desserrée, comme quand la butée bouge
+  ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 40, head: 'six pans', group: 'butee', at: [k * LOCK.x, LOCK.up + 5.6, LOCK.z], dir: [0, 1, 0], into: 'griffes', grip: 11 - 1.5 - LOCK.up - 5.6 })),
   ...R.flatMap((k) => [GUARD, PRESSER].map(([x, y]): Bolt => ({ use: x === GUARD[0] ? 'Protecteur' : 'Cales de côté', size: 'M6', length: 40, head: 'six pans', group: 'butee', at: [k * x, y, -PLY], dir: [0, 0, 1], into: 'molette', grip: 2 * PLY }))),
 ]
 /** Rondelles et écrous par taille : une rondelle sous chaque écrou, et sous les têtes qui appuient sur le bois. */

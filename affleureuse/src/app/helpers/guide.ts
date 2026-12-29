@@ -17,7 +17,7 @@ export type Step = { title: string; lines: string[]; task: Task; button: string;
 
 const step = (title: string, task: Task, show: Step['show'], button: string, lines: string[], busy?: string): Step => ({ title, task, show, button, lines, busy })
 const UNPLUG = step('Débranche l’affleureuse', 'suite', 'prise', 'C’est débranché', ['Sa fiche à elle, sur la multiprise. Pas la table : ses moteurs doivent marcher.'])
-const PLACE = step('Fais de la place', 'place', 'butee', 'Mettre en place', ['Rien sur la table, anneau bien en place.', 'Desserre les deux molettes de la butée.', 'Retire tes mains : la machine va bouger.'], 'Elle descend, puis la butée se place…')
+const PLACE = step('Fais de la place', 'place', 'butee', 'Mettre en place', ['Rien sur la table, anneau bien en place.', 'Desserre de deux tours les deux molettes derrière la butée.', 'Retire tes mains : la machine va bouger.'], 'Elle descend, puis la butée se place…')
 const wires = (what: string): Step[] => [
   step('Baisse le protecteur', 'suite', 'protecteur', 'Il est posé', [`Regarde d’abord : ${what} est sous la table.`, 'Descends-le jusqu’à la table. Laisse ses molettes desserrées.']),
   step('Pince noire sur la vis', 'suite', 'noire', 'Elle est pincée', ['Tire le fil noir de son trou, derrière à gauche.', 'Pince le bout de vis qui dépasse du protecteur.']),

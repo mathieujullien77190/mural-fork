@@ -196,10 +196,15 @@ export const POWER_TIES: Point[] = [11.5, 28.5, -11.5, -28.5].map((d) => [110 + 
  * `ties` : trous de deux serflex, en haut et en bas du rouleau (x, y).
  */
 export const SPOOL = { x: 110, y: -150, turns: 3.75, z: [-219, -210.6], pitch: 8.4, ties: [[110, -91], [110, -120], [110, -180], [110, -209]] } as const
-/** Boulon de blocage de la butée (z, y), et vis du protecteur (x, y). */
-export const LOCK: Point = [-62, -145]
+/**
+ * Blocage de la butée, à l'idée de l'utilisateur : une vis de chaque côté, dans la semelle, pousse sur le plateau ; desserrée, elle ne touche plus rien et les moteurs ne forcent pas.
+ * Place (x, z), hauteur du pied une fois remonté, trous de l'écrou à griffes : sa collerette dans la couche du dessous, son fût dans celle du dessus.
+ */
+export const LOCK = { x: 262, z: -60, up: 2, flange: 10, barrel: 4 } as const
+const locks = (r: number): [number, number, number][] => [-1, 1].map((k) => [k * LOCK.x, LOCK.z, r])
 /** Rainure d'une tête M6 à six pans, 10 mm sur plats et 11,6 sur angles : demi-largeur, et ce qu'il faut au-delà de l'axe au bout. Elle y coulisse sans tourner, à la demande de l'utilisateur. */
 export const GROOVE = { half: 5.15, end: 6.5 } as const
+/** Vis du protecteur (x, y). */
 export const GUARD: Point = [56, 50]
 /** Dessous de la plaque de métal collée sous le protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter, ou descendre jusqu'à la table, à la demande de l'utilisateur. */
 export const GUARD_LOW = 20
@@ -342,8 +347,6 @@ const side: Plate[] = doubled({ label: 'Côté droit', part: 'caisson', group: '
     // d'arrière en avant : moteur, sa tablette, accouplement, tablette du palier et palier, course de l'écrou
     stepped([[-301, -276, 21.5], [-276, -276 + T, 26], [-276 + T, FENCE.bearing - T, 23], [FENCE.bearing - T, -211, 26], [-211, 4, 22]]),
     ...(k ? [...SIDE_HOOKS.map((z) => box(z, -212, z + T, -188)), ...FEET.z.map(footSlot)] : []),
-    // blocage de la butée : la tige passe dehors, la tête coulisse dedans
-    k ? box(LOCK[0] - FENCE.max - GROOVE.end, LOCK[1] - GROOVE.half, LOCK[0] - FENCE.min + GROOVE.end, LOCK[1] + GROOVE.half) : box(LOCK[0] - FENCE.max - 4, LOCK[1] - 3.2, LOCK[0] - FENCE.min + 4, LOCK[1] + 3.2),
   ],
 })))
 const bearingShelf: Plate = {
@@ -432,7 +435,7 @@ const fence: Plate[] = [
     slots: k ? [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65)]) : [],
   }))),
   ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({
-    name: k ? 'dessus' : 'dessous', from: 1 + k, round: [], cuts: [['u', k ? -75 : 75]],
+    name: k ? 'dessus' : 'dessous', from: 1 + k, round: locks(k ? LOCK.barrel : LOCK.flange), cuts: [['u', k ? -75 : 75]],
     outline: comb(-301, -95, 301, -D, { left: [[-75, -35, T]], right: [[-75, -35, T]], top: [[-half, half, D - 45], ...(k ? [] : both([[130, 190, T]]))], bottom: [[-20, 20, -T]] }),
     slots: [-1, 1].flatMap((m) => [ear(m, 32, -75, -50), ear(m, 200, -70, -40)]),
   }))),
@@ -452,11 +455,9 @@ const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', gr
 const arm: Plate = {
   label: 'Bras droit', part: 'bras', group: 'butee', plane: 'zy', from: 301, t: PLY,
   outline: soften([[-120, -160], [0, -160], [0, 1], [-T, 1], [-T, 25], [-D, 25], [-D, 65], [-T, 65], [-T, 90], [-30, 90], [-100, 30], [-120, 0]], [[-120, -160, 8], [0, -160, 8], [-100, 30, 8], [-120, 0, 8]]),
-  round: [[...LOCK, 3.2], ...FENCE.blocks.flatMap((z) => square(z, FENCE.rail.y, BLOCK.holes, M3))],
+  round: [...FENCE.blocks.flatMap((z) => square(z, FENCE.rail.y, BLOCK.holes, M3))],
   slots: [box(NUT_FACE.fence - T, -118, NUT_FACE.fence, -82), box(-75, 1, -35, SOLE)],
 }
-/** Entre le côté et le bras ; une lamelle de 2,5 mm collée côté caisson (non dessinée), et 0,5 mm de jeu. */
-const pad: Plate = { label: 'Cale de blocage, droite', part: 'bras', group: 'butee', plane: 'zy', from: 301 - T, t: PLY, outline: soften(box(-77, -160, -47, -130), [[-77, -160, 6], [-47, -160, 6], [-47, -130, 6], [-77, -130, 6]]), round: [[...LOCK, 3.2]], slots: [] }
 const nutTab: Plate = { label: 'Porte-écrou, droit', part: 'bras', group: 'butee', plane: 'xy', from: NUT_FACE.fence - T, t: PLY, outline: soften(box(240, -118, 301 + T, -82), [[240, -118, 6], [240, -82, 6]]), round: [[FENCE.x, FENCE.y, NUT8.radius], [FENCE.x, FENCE.y - NUT8.holes, M3], [FENCE.x, FENCE.y + NUT8.holes, M3]], slots: [] }
 
 /** Râtelier des fraises, à droite : une tablette percée sur deux pieds, qui coiffent la traverse du bas. */
@@ -546,7 +547,7 @@ export const HELD: Clip[] = [
 export const CLIPS: Plate[] = HELD.map((c) => c.plate)
 
 /** Pièces qui vont par deux, de chaque côté. */
-const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.label.replace('droit', 'gauche')]), [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], ...footBlocks.map((p): [Plate, string] => [p, p.label.replace('droite', 'gauche')]), [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [pad, 'Cale de blocage, gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]
+const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.label.replace('droit', 'gauche')]), [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], ...footBlocks.map((p): [Plate, string] => [p, p.label.replace('droite', 'gauche')]), [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]
 DOWELS.push(...DOWELS.filter((d) => d.plane === 'zy').map((d) => ({ ...d, from: -d.from - D })))
 export const PLATES: Plate[] = [...fixed, ...reel, ...hooks, ...carriage, ...fence, ...pairs.flatMap(([p, left]) => {
   const other = flip(p, left)

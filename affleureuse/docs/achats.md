@@ -130,7 +130,7 @@ Il faut : **M3 × 20 (30)**, **M3 × 30 (29)**, 59 écrous et 109 rondelles M3. 
 <details>
 <summary class="buy"><b>17. Plaque de zéro (1)</b><span><a href="https://www.amazon.fr/dp/B0GWM3NLBS">Lalago, alu de 3 mm, 150 × 150, lot de 2</a></span><span>11,99 €<small>utilisé : 6,00 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** la fraise la touche pour trouver son zéro. Coupe une bande de **150 × 57 mm** dedans : toute la largeur de la plaque, donc un seul trait de scie à métaux. Lime les bords. Il se colle et se visse **sous le protecteur** (page **Montage**), sans rien plier. Pas de bavure : elle fausserait la hauteur.
+**Pourquoi :** la fraise la touche pour trouver son zéro. Coupe une bande de **150 × 63 mm** dedans : toute la largeur de la plaque, donc un seul trait de scie à métaux. Lime les bords. Il se colle et se visse **sous le protecteur** (page **Montage**), sans rien plier. Pas de bavure : elle fausserait la hauteur.
 
 **À vérifier :** enlève le film des **deux côtés**. Au multimètre, le courant doit passer d'une face à l'autre. Son épaisseur ne compte pas : c'est le dessous qui touche la fraise.
 
@@ -172,7 +172,8 @@ Pour tout ce qui n'est pas du M3. Il faut, et la boîte les a :
 
 - **M4 × 20 (8)** : elle en a 10, à tête bombée, ça va pareil. Avec 8 écrous et 8 rondelles M4. Paliers et arrêt d'urgence.
 - **4 écrous et 8 rondelles M8**, pour les pieds : elle en a 20 de chaque.
-- **7 rondelles M6**, sous les molettes et l'écrou du collier : elle en a 20.
+- **7 rondelles M6**, sous quatre molettes, l'écrou du collier et les deux pieds de la butée : elle en a 20.
+- **4 écrous M6** : deux pour le collier, deux contre les molettes de la butée. L'annonce ne dit pas combien elle en a : compte-les à la réception.
 
 Les vis M6 à tête six pans sont à part : c'est le n° 25.
 
@@ -206,11 +207,10 @@ Les vis M6 à tête six pans sont à part : c'est le n° 25.
 
 Des vis ordinaires, filetées sur toute la longueur. Il faut, et la boîte les a :
 
-- **M6 × 40 (4)** : protecteur et cales de côté. Elle en a 6. Leur bout dépasse de 7 mm de la molette ; des **M6 × 30**, à la pièce en magasin, ne dépasseraient pas du tout.
-- **M6 × 50 (2)** : blocage de la butée. Elle en a 6.
+- **M6 × 40 (6)** : protecteur, cales de côté et blocage de la butée. Elle en a 6, **le compte est juste**. Leur bout dépasse de 7 mm de la molette ; des **M6 × 30**, à la pièce en magasin, ne dépasseraient pas du tout.
 - **M6 × 60 (1)** : collier, avec deux écrous M6 de la boîte, serrés l'un contre l'autre. Elle en a 6.
 
-La tête coulisse dans une rainure du bois et ne peut pas y tourner : tu serres la molette d'une main, sans clé.
+Protecteur et cales : la tête coulisse dans une rainure du bois et ne peut pas y tourner, tu serres la molette d'une main, sans clé.
 
 </details>
 
@@ -281,5 +281,12 @@ La tête coulisse dans une rainure du bois et ne peut pas y tourner : tu serres 
 <summary class="buy"><b>35. Tige lisse de 6 mm (1)</b><span>Acier, 8 à 10 cm</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** elle remplace la fraise, une seule fois, pour trouver le zéro de la butée. Un foret à métal de 6 mm que tu as déjà va aussi, **à l'envers** : la partie torsadée dans la pince, la queue lisse en haut. **À vérifier :** bien droite, 6,0 mm au pied à coulisse.
+
+</details>
+
+<details>
+<summary class="buy"><b>36. Écrous à griffes M6 (2)</b><span>À frapper, collerette de 19 mm</span><span>—</span><span>En magasin</span></summary>
+
+**Pourquoi :** ils tiennent les deux vis qui bloquent la butée. Ils se plantent dans le bois, par-dessous : plus la vis pousse, plus ils tiennent. **À vérifier :** fût de 8 mm de diamètre et de 10 mm de long au plus ; plus gros, dis-le-moi, je change le trou.
 
 </details>

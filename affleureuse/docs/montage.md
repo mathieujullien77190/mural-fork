@@ -66,10 +66,11 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 ## 7. La butée
 
 1. Colle la semelle et la face, puis les quatre renforts et le carter. Leurs tenons entrent seulement dans la couche de **derrière** : le devant reste lisse. Contrôle l'équerre avec la table. Le dessus du carter porte aussi le téléphone : colle-le aussi contre la butée, puis son cadre dessus, ouverture à droite, et le petit coin à part, derrière à droite : **pose le téléphone** pour le coller à sa place, puis retire-le avant que la colle déborde. Côté boutons, il n'y a de bois qu'aux deux coins. Le cadre est à la taille **exacte** du téléphone, 172,8 × 81,5 mm d'après les revendeurs : **mesure le tien avant de découper**, avec sa coque s'il en a une. S'il force, ponce.
-2. Colle les cales de blocage sur les bras, puis dessus, côté caisson, une lamelle de bois de **2,5 mm**, percée pareil : il doit rester environ un demi-millimètre avant le caisson. Sans elle, la molette plierait le bras au lieu de bloquer.
+2. **Avant de coller les deux couches de la semelle**, plante les deux **écrous à griffes** sous la couche du dessus, avec une goutte d'époxy. Leur collerette se loge dans le grand trou de la couche du dessous. Pas d'époxy dans le filet.
 3. Glisse les porte-écrous dans les bras. Visse les bras sur leurs patins, puis colle la butée entre eux, sa couche de devant par-dessus le bout des bras, **posée sur des cales de 1 mm** : elle ne doit pas frotter sur la table.
-4. Passe les deux vis de blocage, M6 × 50, depuis l'intérieur : leur tête entre dans la rainure large du côté et n'y tourne pas. Mets les molettes.
-5. **La plaque de zéro, sous la tablette du protecteur.** 150 × 57 mm, 3 mm d'épaisseur, bien plate, sans bavure : toute la largeur de la tablette. Coins carrés, mais **passe un coup de lime sur les arêtes** : c'est du métal, à hauteur de tes mains. Son bord avant dépasse du bois de **3 mm**, à 63 mm du devant de la butée : c'est le métal qui doit toucher la tige, jamais le bois. Lime ce bord bien droit. Dépolis le métal au papier de verre, dégraisse, et colle à l'époxy sur toute la surface.
+4. **Le blocage.** Colle une rondelle M6 **sous la tête** de deux vis M6 × 40 : c'est le pied, bien lisse. Visse-les par-dessous dans les écrous à griffes, **avant de poser la butée**. Au-dessus, mets un écrou, puis la molette, et serre-les l'un contre l'autre avec du frein-filet : la molette tourne alors avec la vis. L'écrou doit rester à 3 mm du bois quand le pied touche la table.
+   Dans un sens, le pied pousse sur le plateau et la butée ne bouge plus. Dans l'autre, il remonte dans son trou et **ne touche plus rien**. Un petit serrage suffit, un quart de tour après le contact : plus fort, il marque le bois et soulève la butée.
+5. **La plaque de zéro, sous la tablette du protecteur.** 150 × 63 mm, 3 mm d'épaisseur, bien plate, sans bavure : toute la largeur de la tablette. Coins carrés, mais **passe un coup de lime sur les arêtes** : c'est du métal, à hauteur de tes mains. Son bord arrière touche la butée. Son bord avant dépasse du bois de **3 mm**, à 63 mm du devant de la butée : c'est le métal qui doit toucher la tige, jamais le bois. Lime ce bord bien droit. Dépolis le métal au papier de verre, dégraisse, et colle à l'époxy sur toute la surface.
    Colle sèche, fais la **prise de la pince noire** avec une vis **M3 × 30** de la boîte : perce la plaque à 2,5 mm **au milieu**, à 50 mm du devant de la butée, loin des molettes, taraude-la en M3, puis agrandis à 3,2 mm **dans le bois seulement**, par le dessus. Mets un écrou et sa rondelle sur la vis, visse-la par le dessus jusqu'au métal, et bloque l'écrou contre le bois. Rien ne doit **dépasser dessous** : lime au ras, passe une règle. Au multimètre, le courant doit passer de la plaque à la tête de la vis.
    **Pas de taraud ?** Perce à 2,7 mm : dans l'alu, la vis fait son filet elle-même, avec une goutte d'huile. Essaie d'abord dans la chute.
    **Avant chaque séance, tire sur la plaque** : elle est au-dessus de la fraise, elle ne doit pas bouger.
@@ -103,7 +104,7 @@ Suis la page **Câblage**, table débranchée du mur, puis la page **Logiciel**.
 - Lunettes, casque et masque. Poussoir pour les petites pièces, jamais les doigts près de l'ouverture.
 - Passes de **3 mm au plus**, fraises de 20 mm au plus (la plaque interdit au-dessus de 25, la notice au-dessus de 6 mm par passe) : cette affleureuse tourne toujours à 32 000 tours par minute.
 - Regarde où va le câble du téléphone avant de bouger la butée : il ne doit pas se coincer derrière elle.
-- Bloque les deux molettes de la butée avant de couper.
+- Bloque les deux molettes de la butée avant de couper, sans forcer. **Desserre-les de deux tours** avant de la bouger.
 
 ## Toutes les vis
 
