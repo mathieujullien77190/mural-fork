@@ -145,9 +145,11 @@ for (const s of cases) {
       const posts = l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 45)
       if (posts.length !== 2) say('tiroirs', `joue du tiroir ${i} sans ses deux poteaux`)
     }
-    // l'encoche traverse la façade et le bout de caisse au même niveau, à droite seulement
+    // une seule épaisseur devant : la façade touche les côtés et le dessous ; une encoche, à droite seulement
+    const door = c.box.find((k) => k.what.includes('façade'))
+    if (c.box.length !== 5 || c.box.filter((k) => near(k.to[2], door.from[2])).length !== 3) say('tiroirs', 'devant pas d’une seule épaisseur')
     const cut = c.box.filter((k) => k.notch)
-    if (cut.length !== (i < 2 ? 0 : 2) || cut.some((k) => !near(k.to[1] - k.notch, cut[0].to[1] - cut[0].notch) || k.notch < DRAWER.notch.radius)) say('tiroirs', 'encoche mal placée')
+    if (cut.length !== (i < 2 ? 0 : 1) || cut.some((k) => k.to[1] - k.notch < c.box[0].from[1] + 60 || k.notch < DRAWER.notch.radius)) say('tiroirs', 'encoche mal placée')
     if (!near(Math.max(...c.box.map((k) => k.to[2])), l.posts[0].to[2])) say('tiroirs', 'façade pas à fleur des poteaux')
     if (c.box[0].to[2] - c.box[0].from[2] < DRAWER.slide.long) say('tiroirs', 'plus court que ses coulisses')
   })
