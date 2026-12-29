@@ -319,6 +319,33 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   verify('aspirateur en détail', [VACUUM.width, VACUUM.height, VACUUM.depth].some((v, k) => Math.abs(v - size[k]) > 3) ? [size.map(Math.round).join(' × ')] : [])
   made.dispose()
 }
+// ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----
+{
+  const { CABLE, HUB, outletY, power, POWER_STRIP } = await import('../src/calc/power.ts')
+  const { strips, hub, z, cords, junctions, ties, plugs } = power(l)
+  const solid = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.rails.map((r) => ({ ...r, name: r.what })),
+    ...l.bins.map(({ at, high }) => ({ name: 'bac', from: [at[0] - BIN.wide / 2, at[1], at[2] - BIN.long / 2], to: [at[0] + BIN.wide / 2, at[1] + high, at[2] + BIN.long / 2] })),
+    ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()].map((k) => ({ name: k.what, from: k.from, to: k.to }))),
+    { name: 'aspirateur', from: [l.vacuum - VACUUM.width / 2, l.floor, -VACUUM.front - VACUUM.depth], to: [l.vacuum + VACUUM.width / 2, l.floor + VACUUM.height, -VACUUM.front] }]
+  const body = (o, s) => ({ from: [Math.min(s.x, s.x + s.dir * o.deep), o.y, z - o.wide / 2], to: [Math.max(s.x, s.x + s.dir * o.deep), o.y + o.long, z + o.wide / 2] })
+  const wrong = new Set()
+  const against = (what, b) => { for (const q of solid) if (overlap(b, q)) wrong.add(`${what} dans ${q.name}`) }
+  strips.forEach((s, i) => against(`multiprise ${i}`, body(POWER_STRIP, s)))
+  against('groupe technique', body(HUB, hub))
+  junctions.forEach((j) => against('boîte de dérivation', j))
+  for (const p of plugs) { const r = POWER_STRIP.plug.radius; against('fiche', { from: [p.x - (p.dir < 0 ? 45 : 0), p.y - r, z - r], to: [p.x + (p.dir > 0 ? 45 : 0), p.y + r, z + r] }) }
+  for (const c of cords) for (const p of c.way) against(c.label, { from: p.map((v) => v - CABLE[c.kind] * 0.9), to: p.map((v) => v + CABLE[c.kind] * 0.9) })
+  // l'arrière du bras tourne autour du milieu du guide : tout reste au-delà de son cercle, sauf ce qui passe sous lui
+  const reach = Math.hypot(SAW.front - SAW.fence - SAW.depth, 65)
+  for (const s of strips) if (Math.hypot(s.x + s.dir * (POWER_STRIP.deep + POWER_STRIP.plug.long + 28), z + 18 - SAW.fence) < reach + 15) wrong.add('le bras de la scie touche une fiche')
+  if (outletY(POWER_STRIP, 0) - POWER_STRIP.plug.radius < 10 || POWER_STRIP.y + POWER_STRIP.long > BACK_POST - 5) wrong.add('multiprise trop basse ou trop haute')
+  for (const p of l.sockets) if (!cords.some((c) => { const e = c.way.at(-1); return c.kind === 'main' && Math.abs(e[0] - p) < 1 && Math.abs(e[1] - SOCKETS.y) < 1 && e[2] < -START.depth - SOCKETS.inset && e[2] > -START.depth - SOCKETS.inset - SOCKETS.deep })) wrong.add(`bloc en ${Math.round(p)} sans courant`)
+  if (cords.filter((c) => c.kind === 'lamp').length !== l.lamps.length || new Set(plugs.map((p) => `${p.into} ${p.dir} ${p.y}`)).size !== plugs.length || plugs.some((p) => p.into === 'strip' && p.dir > 0 && p.y === outletY(POWER_STRIP, 0))) wrong.add('deux fiches dans la même prise')
+  const loops = ties.filter((t) => t.beam).map((t) => t.at[0]).sort((a, b) => a - b)
+  if (loops.some((x, i) => i && x - loops[i - 1] > 2 * CABLE.tie)) wrong.add('câble mal tenu')
+  verify('multiprises et câbles', [...wrong])
+  console.log(`      ${ties.length} serflex, ${cords.map((c) => `${c.label} ${Math.round(c.long)}`).join(', ')}`)
+}
 // ---- la table de la perceuse : une pièce, entaillée juste autour de la semelle ----
 {
   const { bite, from, to } = machines().find((m) => m.id === 'perceuse').blocks.find((k) => k.bite)

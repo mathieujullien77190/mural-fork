@@ -67,13 +67,13 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## L'aspirateur
 
 - Il est au sol, sur ses roulettes, sous la table à droite de la scie. Rien ne ferme devant : tu le tires pour le vider.
-- **La scie se branche dans sa prise** : il démarre et s'arrête avec elle. Cette prise accepte 2100 W au plus, la scie en prend 2000. Rien d'autre dessus, et pas de multiprise.
+- La scie est branchée sur la multiprise de gauche : l'aspirateur ne démarre pas tout seul, **allume-le avant de couper**. Pour qu'il parte avec elle, branche plutôt la scie dans sa prise : 2100 W au plus, la scie en prend 2000. Rien d'autre dessus, et pas de multiprise.
 - **Lui se branche directement au mur**, sur une prise de 16 A où rien d'autre ne tourne : à deux, ils prennent 3300 W.
 - Sans sac, garde **toujours le filtre plissé**. Décolmate au bouton souvent, et vide la cuve avant qu'elle soit pleine.
 - **Vide-le dehors, avec un masque FFP2** : la poussière de bois fine est dangereuse à respirer, et ce n'est pas un aspirateur pour poussières dangereuses. Garde le masque pour couper aussi.
 - **Jamais d'étincelles, de braises ni de poussière de métal** : la sciure prend feu.
 - La raboteuse fait beaucoup de copeaux : les 30 L se remplissent vite.
-- Débranche la scie de l'aspirateur avant de la sortir.
+- Débranche la scie avant de la sortir.
 
 ## Les bacs
 
@@ -107,8 +107,13 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## Les prises
 
 - Quatre blocs de 3 prises, dans le fond, juste sous l'étagère, à 20 cm des tables : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
-- Des blocs à encastrer **tout faits**, avec terre, câble et fiche moulée. Aucun 230 V à câbler.
-- Chacun sur sa prise murale : **jamais un bloc branché dans un autre**, ni sur un enrouleur enroulé. Quatre blocs demandent quatre prises au mur : si tu ne les as pas, fais passer un électricien.
-- **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur une prise de 16 A. La scie en prend déjà 2000, la raboteuse 1800.
-- Le dos des blocs reste protégé de la sciure, et leurs câbles sont fixés aux poteaux, loin du bras de la scie.
+- **Deux multiprises de quatre**, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche : la scie, dans la prise du bas, et les lampes de la perceuse et de la scie. À droite : la lampe de l'affleureuse. Dégraisse et ponce le bois avant de coller ; la colle peut lâcher quand tu tires une fiche : tiens la multiprise de l'autre main.
+- **Le groupe technique** : quatre prises fixes, en bas de V8, derrière la poutre du centre. Les deux multiprises s'y branchent, il reste deux prises libres.
+- **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il arrive au groupe, puis court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et monte derrière le fond jusqu'aux quatre blocs.
+- **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, les boîtes de dérivation et les blocs se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
+- **Jamais une multiprise dans une autre, jamais un bloc branché dans un autre**, ni rien sur un enrouleur enroulé.
+- Serflex : serre sans écraser la gaine, et laisse un peu de mou avant chaque boîte. Rien ne doit pendre là où passent les bacs, les tiroirs ou l'aspirateur.
+- Les câbles des lampes passent derrière les poteaux, à ta demande. Ils prennent 1 cm : **si le mur touche les poteaux, ils seraient écrasés**. Laisse ce jour, ou fais une entaille dans le dos des poteaux. Le cordon des multiprises y passe aussi.
+- **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur toute la ligne, comptée à 16 A. La scie en prend déjà 2000, la raboteuse 1800.
+- Le dos des blocs reste protégé de la sciure, et les câbles restent loin du bras de la scie : promène la tête à la main dans toutes ses positions, à 45° des deux côtés, avant de brancher.
 - L'arrêt d'urgence de l'affleureuse, devant à droite, reste libre.

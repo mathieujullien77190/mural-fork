@@ -8,6 +8,8 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
+import { power, POWER_STRIP } from './calc/power.ts'
+import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
 import { createSaw } from './saw.ts'
 import { createVacuum } from './vacuum.ts'
 import type { Chunk } from './shapes.ts'
@@ -26,7 +28,9 @@ export const PARTS: Part[] = [
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'MDF de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
   { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, à fleur du dos des poteaux ; rien derrière la scie, qui va jusqu’au mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
-  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
+  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
+  { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie et deux lampes ; à droite, la troisième lampe. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
+  { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. Il reçoit l’arrivée et repart vers les quatre blocs du fond, en câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière et tenu par des serflex ; les deux multiprises s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se déplace. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi la machine qu’on glisse. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. En bas, un seul chevron tient toute la gauche, un autre toute la droite, et ceux du centre les relient sous la machine : devant et derrière chaque machine, rien ne gêne.' },
@@ -39,7 +43,7 @@ export const PARTS: Part[] = [
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, et un de 20 cm de haut sous chaque machine, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et trois l’un sur l’autre sous la table de droite : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. À gauche, il se tire par le haut de sa façade ; à droite, par une encoche. ${DRAWER.load} kg au plus dedans.` },
-  { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
+  { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. La scie est dessinée branchée sur la multiprise : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
 export interface Unit {
@@ -188,6 +192,30 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     o.position.set(q.x, BACK.height - BACK.below, -l.settings.depth)
     put('lampes', `lampe-${i}`, 'Lampe à col de cygne', o)
   })
+
+  // ---- multiprises, groupe technique et câbles ; le câble de la scie est avec elle ----
+  {
+    const { strips, hub, z, plugs, cords, junctions, ties } = power(l)
+    strips.forEach(({ x, dir }, i) => {
+      const o = createOutlets(POWER_STRIP, dir, false)
+      o.position.set(x, 0, z)
+      put('multiprises', `multiprise-${i}`, `Multiprise de ${POWER_STRIP.count}, sur ${i ? 'V10' : 'V8'}`, o)
+    })
+    const low = createHub()
+    low.position.set(hub.x, 0, z)
+    put('technique', 'technique', 'Groupe de prises technique', low)
+    const loose = (list: THREE.Object3D[]) => new THREE.Group().add(...list)
+    cords.forEach((c, i) => {
+      const parts: THREE.Object3D[] = [cable(c.way, c.kind)]
+      const end = plugs.filter((p) => (c.kind === 'lamp' ? p.lamp === c.lamp : p.into === 'hub'))[c.kind === 'lead' ? cords.filter((q) => q.kind === 'lead').indexOf(c) : 0]
+      if (c.kind !== 'main') parts.push(...plug(end.x, end.y, z, end.dir))
+      put(c.kind === 'main' ? 'technique' : c.kind === 'lead' ? 'multiprises' : 'lampes', `câble-${i}`, `${c.label} : ${(c.long / 1000).toFixed(1).replace('.', ',')} m`, loose(parts))
+    })
+    junctions.forEach((j, i) => put('technique', `dérivation-${i}`, 'Boîte de dérivation', createJunction(j)))
+    const held = loose(ties.flatMap(createTie))
+    fuse(held)
+    put('technique', 'serflex', `Serflex : ${ties.length}`, held)
+  }
 
   l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine)))
   l.rails.forEach((r, i) => put('butée', `rail-${i}`, `${r.what} : lambourde de ${Math.round(Math.max(r.to[0] - r.from[0], r.to[2] - r.from[2]))} mm`, block(r.from, r.to, pine)))

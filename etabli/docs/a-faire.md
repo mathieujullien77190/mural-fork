@@ -26,7 +26,8 @@ Machines débranchées.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 13 cm.
 - **Derrière la scie et l'affleureuse : 1 cm jusqu'au mur**, si le mur touche les poteaux. À vérifier tête levée et reculée à fond.
-- Les prises murales, et ce que protège leur disjoncteur.
+- Où arrive la ligne du tableau, et ce que protège son disjoncteur.
+- **Le jour derrière les poteaux** : il faut 1 cm pour les câbles des lampes et des multiprises, le modèle n'en a pas.
 
 ## 3. À décider
 
@@ -34,9 +35,10 @@ Machines débranchées.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
 - **Les blocs de prises** : choisir le modèle, puis mesurer son ouverture (170 × 56 mm supposés) et sa profondeur, 6 cm au plus.
+- **Les multiprises et le groupe technique** : tailles supposées, 240 × 52 × 38 mm et 240 × 60 × 45 mm. Il faut 24 cm de haut entre la table et l'étagère.
 
 ## 4. Pas encore dessiné
 
 - Les vis des plateaux et du fond, et les trous des réglages.
 - Le bois du chariot, absent des listes, et les vis des caissons.
-- Le flexible de l'aspirateur jusqu'à la scie, les câbles et le rangement sous les tables.
+- Le flexible de l'aspirateur jusqu'à la scie, les câbles des autres machines et le rangement sous les tables.
