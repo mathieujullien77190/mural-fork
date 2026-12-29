@@ -206,7 +206,7 @@ export const hardwareTable = (l: Layout) => {
     ['Groupe de 4 prises en saillie, 16 A, avec terre', '**1**', 'En bas de V8 : l’arrivée, les départs, et les deux multiprises'],
     ['Câble 3G2,5 souple, gaine noire en caoutchouc (H07RN-F)', `**${mainLength(l)} m**`, 'Du trou au plafond aux quatre blocs et au groupe, plafond supposé à 2,50 m. Du trou au tableau : pas compté'],
     ['Boîte de dérivation étanche', '**1**', 'Contre la poutre basse, à droite de V10 : le câble de droite s’y partage'],
-    ['Serflex noirs ou blancs de 300 × 4,8 mm', `**${power(l).ties.length}**`, 'Autour des poutres basses ; au dos des poteaux et derrière l’étagère, sur une embase vissée'],
+    ['Serflex noirs ou blancs de 300 × 4,8 mm', `**${power(l).ties.length}**`, 'Autour des poutres basses ; dans deux trous de la plaque arrière pour les lampes ; au dos des poteaux, sur une embase vissée'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm, à mi-course : 9 mm de chaque côté. **200 kg chacun au moins** : voir plus bas`],
     ['Rondelle large M10 de 30 mm', `**${h.feet}**`, 'Entre l’écrou à griffes et le contre-écrou, à plat contre le bois : elle répartit la charge du pied'],
   ])

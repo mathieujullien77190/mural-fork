@@ -113,9 +113,9 @@ const INSET = { front: 20, back: -PANEL - TALL }
 const LEVEL_SHIFT = 8
 /**
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
- * elles se règlent. Rien ne dépasse derrière les poteaux, à sa demande : l'étagère est dessus, et une bande debout sur son bord arrière, de chaque côté du centre, dépasse le fond de `over`, parce que son mur n'est pas droit. Ouvert derrière la place du centre.
+ * elles se règlent. Rien ne dépasse derrière les poteaux, à sa demande : l'étagère est dessus, et une bande debout sur son bord arrière, de chaque côté du centre, dépasse le fond de `over`, parce que son mur n'est pas droit ; elle est `inset` en avant du dos des poteaux, à sa demande, pour que les câbles des lampes passent derrière elle. Ouvert derrière la place du centre.
  */
-export const BACK = { height: 398, below: 60, over: 40 }
+export const BACK = { height: 398, below: 60, over: 40, inset: 10 }
 /** Fond en MDF, choix de l'utilisateur : un panneau de son magasin refendu en deux bandes, avec une lame de 3 mm. Même épaisseur que le contreplaqué. */
 export const MDF = { length: 1600, width: 800, price: 23.99 }
 /** Trait de scie dans les panneaux, donné par l'utilisateur. */
@@ -314,7 +314,7 @@ export const layout = (s: Settings) => {
     for (let x = a + ((b - a) % SHELF.piece); x < b - 1; x += SHELF.piece) cuts.push(x)
     return [...cuts, b].slice(1).map((to, i) => [cuts[i], to])
   })
-  for (const [a, b] of strips) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
+  for (const [a, b] of strips) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière + BACK.inset], [b, BACK.height - BACK.below + BACK.over, Z.derrière + BACK.inset + PANEL])
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   const sockets = [left + near, -half - near, half + near, right - near]

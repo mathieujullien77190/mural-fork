@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { strand } from '#lib/three'
-import { CABLE, HUB, outletY, POWER_STRIP, type Cord, type Tie } from './calc/power.ts'
+import { CABLE, HUB, outletY, POWER_STRIP, TIE_HOLES, type Cord, type Tie } from './calc/power.ts'
 import type { P3 } from './calc/layout.ts'
 import { box, paint, rod } from './shapes.ts'
 
@@ -27,13 +27,23 @@ export const cable = (way: readonly P3[], kind: Cord['kind']) => new THREE.Mesh(
 export const createHub = () => createOutlets(HUB, 1, true)
 export const createJunction = ({ from, to }: { from: P3; to: P3 }) => box(M.grey, from, to)
 /** Serflex : une bande autour de la poutre et du câble, ou un anneau sur son embase. */
-export const createTie = ({ at, axis, r, face, beam }: Tie): THREE.Mesh[] => {
+export const createTie = ({ at, axis, r, plate, face, beam }: Tie): THREE.Mesh[] => {
   if (beam) {
     const [x, t, w] = [at[0], 1.3, 2.4]
     const [y0, y1, z0, z1] = [beam.from[1], beam.to[1], beam.from[2], at[2] + r]
     return [
       box(M.tie, [x - w, y0 - t, z0 - t], [x + w, y0, z1 + t]), box(M.tie, [x - w, y1, z0 - t], [x + w, y1 + t, z1 + t]),
       box(M.tie, [x - w, y0, z0 - t], [x + w, y1, z0]), box(M.tie, [x - w, y0, z1], [x + w, y1, z1 + t]), box(M.tie, [x - 4, at[1] + 10, z1], [x + 4, at[1] + 17, z1 + 5]),
+    ]
+  }
+  if (plate) {
+    const [x, y, z] = at
+    const { up, wide } = TIE_HOLES
+    const [back, front, t, w] = [z - r, z + r + plate, 1.3, 2.4]
+    return [
+      box(M.tie, [x - w, y - up - t / 2, back - t], [x + w, y + up + t / 2, back]), box(M.tie, [x - w, y - up - t / 2, front], [x + w, y + up + t / 2, front + t]),
+      ...[-up, up].flatMap((h) => [box(M.tie, [x - w, y + h - t / 2, back], [x + w, y + h + t / 2, front]), rod(M.hole, wide / 2, [x, y + h, front], [x, y + h, front + 0.4])]),
+      box(M.tie, [x - 4, y - 3.5, front + t], [x + 4, y + 3.5, front + 5]),
     ]
   }
   const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.7, 1, 6, 20), M.tie)

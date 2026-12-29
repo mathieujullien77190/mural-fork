@@ -8,6 +8,8 @@ export const POWER_STRIP = { count: 4, long: 240, wide: 52, deep: 38, y: 14, pit
 export const HUB = { ...POWER_STRIP, wide: 60, deep: 45, y: -850 }
 /** Rayon des câbles : gaine noire de 3G2,5, et cordons. `off` : du bois à leur milieu ; `tie` : entre deux serflex, à peu près. */
 export const CABLE = { main: 5.5, lead: 4, lamp: 3, bend: 25, off: 7, tie: 300 }
+/** Trous d'un serflex dans la plaque arrière : du câble à leur milieu, et leur diamètre. */
+export const TIE_HOLES = { up: 7, wide: 5 }
 /** Boîte de dérivation, contre la poutre, où le câble se partage : largeur, épaisseur. Taille supposée. */
 export const JUNCTION = { size: 56, deep: 32 }
 
@@ -17,8 +19,8 @@ export const SUPPLY = { ceiling: 2500, down: 60 }
 /** Hauteur d'une prise, comptée depuis le bas. */
 export const outletY = (o: { y: number; long: number; pitch: number; count: number }, n: number): number => o.y + o.long / 2 + (n - (o.count - 1) / 2) * o.pitch
 
-/** Serflex : autour d'une poutre et du câble (`beam`), ou sur une embase vissée. `axis` : le sens du câble ; `face` : du bois vers lui. */
-export interface Tie { at: P3; axis: number; r: number; face: P3; beam?: { from: P3; to: P3 } }
+/** Serflex : autour d'une poutre et du câble (`beam`), par deux trous à travers une planche de cette épaisseur (`plate`), à la demande de l'utilisateur, ou sur une embase vissée. `axis` : le sens du câble ; `face` : du bois vers lui. */
+export interface Tie { at: P3; axis: number; r: number; plate?: number; face: P3; beam?: { from: P3; to: P3 } }
 export interface Cord { label: string; kind: 'main' | 'lead' | 'lamp'; lamp?: number; way: P3[]; long: number }
 export const power = (l: Layout) => {
   const [v8, v10] = ['V8', 'V10'].map((mark) => l.pieces.find((p) => p.mark === mark)!)
@@ -38,7 +40,7 @@ export const power = (l: Layout) => {
   }
   /** Fiches : dans quelle multiprise, ou dans le groupe, et à quelle hauteur. Celle de la scie est dessinée avec elle (`saw.ts`). */
   const plugs: { x: number; y: number; dir: number; into: 'strip' | 'hub'; lamp?: number }[] = []
-  // ---- lampes : par-dessus la plaque arrière, puis derrière les poteaux ; chacune de son côté, rien ne passe derrière la scie ----
+  // ---- lampes : par-dessus la plaque arrière, puis derrière elle, dans son retrait, jusqu'à la place de la scie, où ils descendent : jamais derrière un poteau ; chacune de son côté, rien ne passe derrière la scie ----
   const top = BACK.height - BACK.below
   l.lamps.forEach(({ x }, i) => {
     const s = strips[x < 0 ? 0 : 1]
@@ -46,14 +48,15 @@ export const power = (l: Layout) => {
     const k = x < 0 ? 1 - i : 0
     const y = outletY(POWER_STRIP, 3 - k)
     const [end, lane] = [tip(POWER_STRIP, s), top - 8 - 12 * k]
-    const down = s.x - s.dir * (18 + 12 * k)
-    const over = top + BACK.over + 16
+    const down = end + s.dir * (36 - 12 * k)
+    const slot = l.rows.derrière + BACK.inset - CABLE.lamp
+    const over = top + BACK.over + 22
     plugs.push({ x: s.x + s.dir * POWER_STRIP.deep, y, dir: s.dir, into: 'strip', lamp: i })
-    add('Câble de lampe', 'lamp', [[x, top + 4, -l.settings.depth - PANEL - 6], [x, over, -l.settings.depth - PANEL - 10], [x, over, cord], [x, lane, cord], [down, lane, cord], [down, y, cord], [end + s.dir * 24, y, cord], [end + s.dir * 24, y, z], [end, y, z]], i)
+    add('Câble de lampe', 'lamp', [[x, top + 4, -l.settings.depth - PANEL - 6], [x, over, -l.settings.depth - PANEL - 10], [x, over, slot], [x, lane, slot], [down, lane, slot], [down, y, slot], [down, y, z], [end, y, z]], i)
     // sur le dos de la plaque arrière, au-dessus de l'étagère
-    const run = Math.abs(down - x)
+    const run = Math.abs(s.x - x)
     const n = Math.max(1, Math.floor(run / CABLE.tie))
-    for (let k = 0; k < n; k++) ties.push({ at: [x + ((down - x) * (k + 0.5)) / n, lane, cord], axis: 0, r: CABLE.lamp, face: rear })
+    for (let k = 0; k < n; k++) ties.push({ at: [x + ((s.x - x) * (k + 0.5)) / n, lane, slot], axis: 0, r: CABLE.lamp, plate: PANEL, face: rear })
   })
   const beam = (mark: string) => l.pieces.find((p) => p.mark === mark)!
   const [bl, bc, br, bv] = ['H28', 'H29', 'H30', 'H31'].map(beam)

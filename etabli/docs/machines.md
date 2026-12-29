@@ -94,7 +94,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 ## L'étagère
 
-- Derrière le haut du fond, de chaque côté du centre, rien derrière la scie : 6,4 cm de profondeur, pile l'épaisseur des poteaux. Au bord arrière, une bande debout dépasse le fond de 4 cm : ton mur peut être de travers, rien ne tombe derrière. Il reste 4,9 cm de large entre les deux.
+- Derrière le haut du fond, de chaque côté du centre, rien derrière la scie : 6,4 cm de profondeur, pile l'épaisseur des poteaux. À 1 cm du bord arrière, une bande debout dépasse le fond de 4 cm : ton mur peut être de travers, rien ne tombe derrière. Les câbles des lampes passent dans ce centimètre, contre son dos : à chaque attache, deux trous et un serflex. Il reste 3,9 cm de large entre les deux.
 - Le fond la dépasse de 5,5 cm. Ce bord retient ce qui est posé, et c'est là que se pincent les lampes.
 - **10 kg par mètre au plus** : de petites choses, comme des boîtes de vis, des crayons, des mèches. Rien qui puisse rouler ou tomber sur une machine : ça vibre.
 
@@ -113,7 +113,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 - **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, la boîte de dérivation et les blocs se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
 - **Jamais une multiprise dans une autre, jamais un bloc branché dans un autre**, ni rien sur un enrouleur enroulé.
 - Serflex : serre sans écraser la gaine, et laisse un peu de mou avant chaque boîte. Rien ne doit pendre là où passent les bacs, les tiroirs ou l'aspirateur.
-- Les câbles passent au dos des poteaux, à ta demande : le 3G2,5, les cordons des multiprises et ceux des lampes. Il leur faut **1,5 cm** : **si le mur touche les poteaux, ils seraient écrasés**. Laisse ce jour, ou creuse une gorge dans le dos des poteaux avant de les monter.
+- Les câbles passent au dos des poteaux, à ta demande : le 3G2,5 et les cordons des multiprises. Ceux des lampes, non : ils restent derrière la plaque arrière, puis descendent à côté de la scie. Il faut **1,5 cm** : **si le mur touche les poteaux, ils seraient écrasés**. Laisse ce jour, ou creuse une gorge dans le dos des poteaux avant de les monter.
 - **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur toute la ligne, comptée à 16 A. La scie en prend déjà 2000, la raboteuse 1800.
 - Le dos des blocs reste protégé de la sciure, et les câbles restent loin du bras de la scie : promène la tête à la main dans toutes ses positions, à 45° des deux côtés, avant de brancher.
 - L'arrêt d'urgence de l'affleureuse, devant à droite, reste libre.
