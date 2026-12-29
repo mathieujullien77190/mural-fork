@@ -94,7 +94,7 @@ for (const s of cases) {
     for (const p of l.pieces) if (overlap(way, p)) say('aspirateur', `touche ${p.mark} ${p.name} (${at})`)
   }
 
-  // ---- réglages des places : au milieu des coulisses, molettes entre eux, un outil passe dessous ----
+  // ---- réglages des places : au milieu des coulisses, vis entre eux, un outil passe dessous ----
   if (l.jacks.length !== 12) say('places', 'il faut quatre réglages par place')
   for (const [x, y, z] of l.jacks) {
     const low = y + TRAY.gap - JACK.cap + JACK.into - LEVEL_ROD
@@ -103,18 +103,18 @@ for (const s of cases) {
     for (const w of l.pieces) if (w !== rail && (overlap({ from: [x - 5, low, z - 5], to: [x + 5, y + TRAY.gap, z + 5] }, w) || overlap({ from: [x - 28, low - 200, z - 28], to: [x + 28, low, z + 28] }, w))) say('places', `${w.mark} ${w.name} gêne un réglage (${at})`)
     for (const b of l.bolts) if (solids(b).some((q) => overlap(q, { from: [x - 5, low, z - 5], to: [x + 5, y, z + 5] }))) say('places', `tige du châssis dans un réglage (${at})`)
   }
-  if (TRAY.knob < JACK.front + 30 || TRAY.knob > s.depth - JACK.back - 30) say('places', 'molettes hors des réglages')
+  if (TRAY.clamp < JACK.front + 30 || TRAY.clamp > s.depth - JACK.back - 30) say('places', 'vis hors des réglages')
 
   // ---- places : le socle glisse vers soi sans rien toucher ----
   l.bays.forEach((bay, i) => {
-    const { sheets, knobs } = tray(l, bay)
+    const { sheets, clamps } = tray(l, bay)
     const move = ([from, to]) => ({ from: [from[0] + bay.x, from[1], from[2]], to: [to[0] + bay.x, to[1], to[2] + 700] })
     for (const w of l.pieces) for (const q of sheets) if (overlap(move(q), w)) say('places', `socle ${i} touche ${w.mark} ${w.name} (${at})`)
     const rails = l.pieces.filter((p) => p.part === 'coulisses' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
     if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.rest))) say('places', `place ${i} sans ses deux coulisses (${at})`)
     if (!near(l.rest + TRAY.gap + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
-    // sans taquet, les deux molettes placent le socle : chacune dans une coulisse
-    if (knobs.length !== 2 || knobs.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `molettes ${i} hors des coulisses (${at})`)
+    // sans taquet, les deux vis placent le socle : chacune dans une coulisse
+    if (clamps.length !== 2 || clamps.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `vis ${i} hors des coulisses (${at})`)
     for (const m of machines()) {
       if (m.centre && i) continue
       if (m.wide > bay.wide) say('machines', `${m.label} trop large (${at})`)
@@ -123,7 +123,7 @@ for (const s of cases) {
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
         for (const w of l.pieces) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
-        for (const [x, y, z] of knobs) if (overlap(k, { from: [x - 16, y, z - 16], to: [x + 16, y + 40, z + 16] })) say('machines', `${k.what} sur une molette (${at})`)
+        for (const [x, y, z] of clamps) if (overlap(k, { from: [x - 16, y, z - 16], to: [x + 16, y + 40, z + 16] })) say('machines', `${k.what} sur une vis (${at})`)
         if (k.from[1] < -TRAY.drop - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
       // rien de dur au-dessus du niveau des tables hors de la place, sur le passage d'une planche

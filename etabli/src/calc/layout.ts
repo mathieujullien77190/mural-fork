@@ -84,12 +84,12 @@ export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 256, side: 
 
 /**
  * Socle d'une machine : deux couches de contreplaqué collées, posées sur les deux coulisses. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,
- * qui se pose dessus sans rien d'autre. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `back` : du derrière des poteaux à lui. `gap` : le jour entre les coulisses et lui, où passent les réglages. `knob` : ses deux molettes, du bord de devant ; ce sont elles qui l'arrêtent, sans taquet au fond, à la demande de l'utilisateur.
+ * qui se pose dessus sans rien d'autre. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `back` : du derrière des poteaux à lui. `gap` : le jour entre les coulisses et lui, où passent les réglages. `clamp` : ses deux vis, du bord de devant ; ce sont elles qui l'arrêtent, sans taquet au fond, à la demande de l'utilisateur.
  */
-export const TRAY = { thick: 2 * PANEL, drop: 398, play: 10, front: 10, back: 112, knob: 215, gap: 22 }
+export const TRAY = { thick: 2 * PANEL, drop: 398, play: 10, front: 10, back: 112, clamp: 215, gap: 22 }
 /**
  * Réglage du niveau et de l'inclinaison de chaque place, scie comprise, demande de l'utilisateur : quatre tiges M8 dans les coulisses, tournées par-dessous. Un écrou borgne au bout porte le socle,
- * qui glisse dessus. `front` : du bord de devant ; `back` : du bord de derrière des tables. Les molettes des socles serrent entre les deux. `cap` : hauteur de l'écrou borgne ; `into` : ce que la tige y rentre.
+ * qui glisse dessus. `front` : du bord de devant ; `back` : du bord de derrière des tables. Les vis des socles serrent entre les deux. `cap` : hauteur de l'écrou borgne ; `into` : ce que la tige y rentre.
  */
 export const JACK = { front: 175, back: 100, cap: 15, into: 11 }
 

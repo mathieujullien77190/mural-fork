@@ -30,9 +30,9 @@ export const PARTS: Part[] = [
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Seize pieds M10 à rotule, un par poteau : le châssis pose partout, même si le sol est en pente. Le contre-écrou, serré contre le bois, porte la charge.' },
   { id: 'coulisses', label: 'Coulisses', group: 'Places', info: 'Deux chevrons boulonnés aux poteaux, de chaque côté d’une place. Ce sont eux qui donnent la hauteur de la machine, pas le sol.' },
-  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur ses quatre réglages, entre les poteaux ; ses deux molettes le placent et le bloquent. Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
-  { id: 'calages', label: 'Réglages des places', group: 'Places', info: 'Quatre par place, scie comprise : une tige filetée M8 dans la coulisse, tournée par-dessous, 1,25 mm par tour. L’écrou borgne du bout porte le socle. Tourne les deux de devant, de derrière ou d’un côté pour incliner. Machine débranchée, molettes desserrées ; puis bloque les contre-écrous et resserre les molettes.' },
-  { id: 'molettes', label: 'Molettes des socles', group: 'Places', info: 'Deux par socle, entre les réglages, dans un insert de la coulisse. Toujours serrées avant de brancher la machine.' },
+  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur ses quatre réglages, entre les poteaux ; ses deux vis le placent et le bloquent. Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
+  { id: 'calages', label: 'Réglages des places', group: 'Places', info: 'Quatre par place, scie comprise : une tige filetée M8 dans la coulisse, tournée par-dessous, 1,25 mm par tour. L’écrou borgne du bout porte le socle. Tourne les deux de devant, de derrière ou d’un côté pour incliner. Machine débranchée, vis desserrées ; puis bloque les contre-écrous et resserre les vis.' },
+  { id: 'vis-socles', label: 'Vis des socles', group: 'Places', info: 'Deux par socle, entre les réglages, dans un insert de la coulisse. Simples vis à tête hexagonale, à la clé de 13 : elles dépassent de 7 mm. Toujours serrées avant de brancher la machine.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
@@ -208,18 +208,18 @@ export const createMachine = (l: Layout, choice: Choice) => {
     moving.position.x = bay.x
     group.add(moving)
     const where = ['place du centre', 'place de droite', 'place de gauche'][i]
-    const { sheets, knobs } = tray(l, bay)
+    const { sheets, clamps } = tray(l, bay)
     const m = all.find((q) => q.id === choice[i])
     if (!m) return
     const base = new THREE.Group()
     base.add(...sheets.map(([a, b]) => board(a, b)))
     put('socles', `socle-${i}`, `Socle, ${where} : ${Math.round(sheets[0][1][0] - sheets[0][0][0])} × ${sheets[0][1][2] - sheets[0][0][2]} mm, deux couches`, base, moving)
-    knobs.forEach((at, n) => {
+    clamps.forEach((at, n) => {
       const o = new THREE.Group()
-      o.add(...[rod(4, 80, -78), rod(16, 14, 2)].map((g) => new THREE.Mesh(g, LOOKS.noir)))
+      o.add(...[rod(4, 80, WASHER - 80), rod(8.4, WASHER, 0), rod(HEX, 5.3, WASHER, 6)].map((g) => new THREE.Mesh(g, steel)))
       fuse(o)
       o.position.set(...at)
-      put('molettes', `molette-${i}-${n}`, `Molette M8, ${where}`, o, moving)
+      put('vis-socles', `vis-${i}-${n}`, `Vis M8 × 80, ${where}`, o, moving)
     })
     const detailed: Partial<Record<MachineId, () => Chunk[]>> = { scie: createSaw, perceuse: createDrill, raboteuse: createPlaner }
     for (const { what, object } of detailed[m.id]?.() ?? []) put(m.id, `${m.id}-${i}-${what}`, what, object, moving)

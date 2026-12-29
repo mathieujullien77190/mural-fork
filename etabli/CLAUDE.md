@@ -21,12 +21,12 @@
 - Le socle est à 398 mm sous les tables : la hauteur de l'affleureuse (`ROUTER.height`). Si elle change là-bas, la reprendre ici.
 - Scie : 70 × 80 cm mesurés par lui, hauteur de table de la fiche américaine, formes d'après photos ; son serre-joint n'est pas dessiné, à sa demande. Perceuse Bosch PBD 40 et raboteuse Metabo DH 330 : encombrement de leurs fiches, le reste estimé sur photo ; le dire dans les textes tant qu'il n'a pas mesuré.
 - La vue 3D s'ouvre avec la scie et deux planches pleines (`planche`), à gauche et à droite, à sa demande.
-- Quatre réglages par place (`JACK`), scie comprise, pour le niveau et l'inclinaison, à sa demande : tournés par-dessous, molettes entre eux.
+- Quatre réglages par place (`JACK`), scie comprise, pour le niveau et l'inclinaison, à sa demande : tournés par-dessous, vis entre eux.
 - 1 cm de jour entre poteaux et planches, tablettes ou socles (`TRAY.play`), à sa demande.
 - Poutres basses d'un seul chevron, à sa demande : une pour toute la gauche, une pour toute la droite, devant et derrière.
-- Aucun taquet au fond des places, à sa demande : les molettes placent les socles ; garder « rien ne l'arrête au fond » dans les textes.
+- Aucun taquet au fond des places, à sa demande : deux vis M8 par socle le placent et le bloquent, sans molette, à sa demande ; ne jamais les retirer, il glisserait ; garder « rien ne l'arrête au fond » dans les textes.
 - La scie ne dépasse jamais du fond, à sa demande : elle est avancée, et son bras d'onglet dépasse devant de 20 cm. Le fond est encore ouvert derrière le centre, mais plus rien ne l'exige.
 - L'aspirateur (`VACUUM`) entre et sort en roulant : pas de poutre basse devant lui, et les poutres basses de ses côtés passent du côté des places. Il limite les curseurs : 93 cm de haut au moins, 80 cm de place au plus.
 - Les longues planches passent devant la colonne de la perceuse et sous son mandrin, mèche retirée : garder ce passage libre.
 - Raboteuse sans ses rallonges, table pile au ras de l'établi, à sa demande ; deux tablettes de contreplaqué bouchent le vide de chaque côté.
-- Ne jamais retirer les avertissements de sécurité (machine débranchée avant un échange, molettes serrées, roulettes freinées, blocs de prises jamais en série, aspirateur vidé avec un masque, aucun 230 V à câbler).
+- Ne jamais retirer les avertissements de sécurité (machine débranchée avant un échange, vis serrées, roulettes freinées, blocs de prises jamais en série, aspirateur vidé avec un masque, aucun 230 V à câbler).

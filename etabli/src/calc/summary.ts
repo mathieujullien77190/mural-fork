@@ -120,8 +120,8 @@ export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
   const jacks = l.jacks.length
   const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level + jacks][i] / Math.floor(ROD.length / (length + ROD.cut))))
-  const knobs = 2 * l.bays.length
-  return { frame, level, jacks, knobs, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level + 3 * jacks, locknuts: level, washers: 2 * frame + 3 * level + 2 * jacks, inserts: level + knobs + jacks, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length, sockets: l.sockets.length }
+  const clamps = 2 * l.bays.length
+  return { frame, level, jacks, clamps, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level + 3 * jacks, locknuts: level, washers: 2 * frame + 3 * level + 2 * jacks, inserts: level + clamps + jacks, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length, sockets: l.sockets.length }
 }
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
@@ -175,7 +175,7 @@ export const hardwareTable = (l: Layout) => {
     ['Écrou frein M8', `**${h.locknuts}**`, 'Un par réglage des tables'],
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque écrou'],
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et dessus des coulisses'],
-    ['Molette M8, tige de 80 mm', `**${h.knobs}**`, 'Bloquent les socles'],
+    ['Vis M8 × 80, tête hexagonale, avec sa rondelle', `**${h.clamps}**`, 'Bloquent les socles'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
     [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],

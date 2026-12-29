@@ -25,14 +25,14 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 
 ## Changer de machine
 
-> **Débranche la machine avant de toucher à ses molettes**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
+> **Débranche la machine avant de toucher aux vis de son socle**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
 
 1. Débranche. Sur la scie, tête verrouillée en bas.
 2. Approche le chariot contre l'établi. **Roulettes freinées.**
-3. Dévisse les deux molettes du socle.
+3. Dévisse les deux vis du socle, à la clé de 13.
 4. Tire le socle : il glisse des coulisses de l'établi sur celles du chariot. **À deux si la machine est lourde.**
 5. Glisse l'autre machine jusqu'à ce que ses deux trous tombent sur ceux des coulisses. **Rien ne l'arrête au fond** : pousse doucement.
-6. Visse et serre les deux molettes, contrôle le niveau à la règle (voir **Régler une place**), puis branche.
+6. Visse et serre les deux vis, contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
 Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, jamais seulement posée.
 
@@ -40,11 +40,11 @@ Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, 
 
 Chaque place a **quatre réglages** dans ses coulisses, scie comprise : une tige filetée M8 qui porte le socle, tournée par-dessous, 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de ce qui est dessus : planche, scie ou autre machine.
 
-1. **Débranche la machine.** Desserre les deux molettes et les contre-écrous.
+1. **Débranche la machine.** Desserre les deux vis et les contre-écrous.
 2. Pose une grande règle à cheval sur la table et la machine.
 3. Tourne les deux réglages de devant pour lever le devant, les deux de gauche pour lever la gauche, et ainsi de suite.
 4. Les quatre doivent porter : si le socle boite, remonte celui qui ne touche pas.
-5. Bloque les contre-écrous, resserre les molettes, contrôle encore à la règle.
+5. Bloque les contre-écrous, resserre les vis, contrôle encore à la règle.
 
 - La course est petite : 13 mm vers le haut, 7 vers le bas. C'est pour mettre à niveau, **pas pour couper en biais**.
 - Le réglage reste quand tu changes de machine, mais chacune a son épaisseur : contrôle à chaque échange.
