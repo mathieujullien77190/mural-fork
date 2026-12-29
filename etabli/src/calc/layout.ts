@@ -94,8 +94,8 @@ export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
 /** Profondeur des planches de MDF sous les tables, ronde à la demande de l'utilisateur : une coupe de moins. */
 export const DECK = 600
-/** Deux étages en MDF sous la perceuse, à la demande de l'utilisateur, vides pour l'instant : il y mettra des boîtes diverses. `head` : place gardée en haut pour les réglages ; `load` : sur chacun, supposé. */
-export const RACK = { head: 200, load: 20 }
+/** Deux étages en MDF sous la perceuse, à la demande de l'utilisateur, vides pour l'instant : il y mettra des boîtes diverses. `head` : place gardée en haut pour les réglages ; `load` : sur chacun, supposé ; `lip` : hauteur de la baguette de MDF collée au bord de derrière, à sa demande, pour que rien ne tombe. */
+export const RACK = { head: 200, load: 20, lip: 20 }
 
 /**
  * Un tiroir au-dessus de chaque paire de bacs, et un sous la table de droite, au-dessus de son bac, sans poignée comme les autres, à la demande de l'utilisateur ; chacun s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
@@ -439,6 +439,7 @@ export const layout = (s: Settings) => {
   const upper = Math.round((low + TALL - RACK.head) / 2)
   const rack = {
     shelves: [deck('Étage du bas, sous la perceuse', low + TALL), deck('Étage du haut, sous la perceuse', upper)],
+    lips: [low + TALL, upper].map((y) => ({ what: 'Baguette d’un étage, sous la perceuse', from: [leftPost + 2, y + PANEL, -20 - DECK] as P3, to: [away - 2, y + PANEL + RACK.lip, -20 - DECK + PANEL] as P3 })),
     cleats: [leftPost, away - flat].map((x) => ({ what: 'Appui de l’étage, sous la perceuse', from: [x, upper - tall, Z.derrière] as P3, to: [x + flat, upper, Z.devant + TALL] as P3 })),
     // sous son bord de derrière, à la demande de l'utilisateur : entre les deux appuis, devant les poteaux et le tuyau de la prise
     rear: { what: 'Appui de derrière, sous la perceuse', from: [leftPost + flat, upper - tall, Z.derrière + TALL] as P3, to: [away - flat, upper, Z.derrière + TALL + flat] as P3 },

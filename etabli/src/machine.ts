@@ -273,6 +273,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     mill.push(object)
   }
   for (const { what, from, to } of [l.laser.shelf, l.mill.shelf, ...l.rack.shelves]) put('butée', what, `${what}, en MDF : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to, true))
+  l.rack.lips.forEach((k, i) => put('butée', `baguette-${i}`, `${k.what} : ${k.to[1] - k.from[1]} mm de haut, collée`, sheet(k.from, k.to, true)))
   for (const { what, object } of createVacuum()) {
     object.position.set(l.vacuum, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2)
     object.rotation.z = Math.atan(l.ground(1) - l.ground(0))

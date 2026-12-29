@@ -83,9 +83,9 @@ export const mdfParts = (l: Layout): Part[] => l.pieces.filter((p) => p.name ===
 /** Tasseaux de MDF des renforts de tiroir, tout faits. */
 export const RIB = { length: 2440, price: 3.49 }
 export const ribSticks = (l: Layout): Stick[] => l.chests.flatMap((c) => c.box.filter((k) => k.batten)).map((k) => ({ name: k.what, length: Math.floor(Math.max(k.to[0] - k.from[0], k.to[2] - k.from[2])) }))
-/** Planches du laser et de la CNC, en MDF, moins cher, à la demande de l'utilisateur. */
-export const boardParts = (l: Layout): Part[] => [l.laser.shelf, l.mill.shelf, ...l.rack.shelves].map(({ what, from, to }) => {
-  const [wide, long] = [Math.round(to[0] - from[0]), Math.round(to[2] - from[2])].sort((a, b) => a - b)
+/** Planches du laser et de la CNC, étages de la perceuse et leurs baguettes, en MDF, moins cher, à la demande de l'utilisateur. */
+export const boardParts = (l: Layout): Part[] => [l.laser.shelf, l.mill.shelf, ...l.rack.shelves, ...l.rack.lips].map(({ what, from, to }) => {
+  const [, wide, long] = to.map((v, i) => Math.round(v - from[i])).sort((a, b) => a - b)
   return { name: what, long, wide }
 })
 /** L'étagère et sa plaque arrière. */
