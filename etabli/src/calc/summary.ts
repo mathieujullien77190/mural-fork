@@ -3,7 +3,7 @@ import { nb } from '#lib/ui'
 import { BACK, BOLT, KEY, BATTEN, BIN, BITE, CRATE, DRAWER, FOOT, KERF, LASER, MDF, MILL, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { screwCount } from './screws.ts'
-import { holder, HOLDER } from './hoses.ts'
+import { holder, HOLDER, rearHolder } from './hoses.ts'
 import { machines, type Block, SKID } from './machines.ts'
 
 /** Pièces du châssis en MDF : tout ce qui est derrière, à la demande de l'utilisateur. Le reste est en contreplaqué. */
@@ -36,7 +36,7 @@ export const bars = (l: Layout): number[][] => packSticks(barSticks(l), BAR.leng
 /** Lambourdes du commerce, même marge. */
 export const STRIP = { length: 3000, extra: 50 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
-const battens = () => [...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).mill.cleats, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
+const battens = () => [...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).mill.cleats, rearHolder(layout(START)).beam, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -68,7 +68,7 @@ export const boards = (l: Layout) => {
     const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
-  add(holder(l).what, HOLDER.long, HOLDER.high)
+  for (const h of [holder(l), rearHolder(l)]) add(h.what, HOLDER.long, HOLDER.high)
   // tablettes, table de la perceuse et ses cales
   for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
@@ -176,6 +176,8 @@ const hardwareRows = (l: Layout): string[][] => {
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().long}**`, 'Cadres des machines, tête cruciforme : lambourde posée sur une autre, ou contre son bout, avec de la colle'],
     [`Vis à bois 5 × ${HOLDER.screw}, tête fraisée`, `**${holder(l).screws.length}**`, 'Planche percée des tuyaux, par-derrière, dans la poutre de devant, au-dessus de l’aspirateur'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${4 * l.mill.cleats.length}**`, 'Appuis de la planche de la CNC : deux dans chaque poteau, avec de la colle'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${rearHolder(l).screws.length}**`, 'Planche percée de derrière, dans sa traverse'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rearHolder(l).pins.length}**`, 'Traverse de la planche percée de derrière, dans les deux poutres hautes de côté'],
     ['Vis à bois 5 × 50, tête fraisée', `**${screwCount().tops}**`, 'Tablettes de la raboteuse et table de la perceuse, tête cruciforme : par-dessus, dans ce qui les porte'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().stays}**`, 'Renforts des plateaux, tête cruciforme : une à chaque bout, à travers la traverse, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],

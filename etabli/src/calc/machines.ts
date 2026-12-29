@@ -27,7 +27,7 @@ const { thin: T, tall: H } = BATTEN
 const batten = (what: string, from: P3, to: P3): Block => ({ ...b(what, 'bois', from, to), batten: true })
 /**
  * Deux lambourdes à plat en travers d'une place, d'une glissière à l'autre, sous les pieds d'une machine qui n'en bouge plus : à la demande de l'utilisateur, pas de socle en contreplaqué sous
- * l'affleureuse. Rabotées à `TRAY.thick` : les glissières restent partout à la même hauteur. `at` : leur arrière.
+ * l'affleureuse. Rabotées à `TRAY.thick` : les glissières de l'affleureuse et de la perceuse restent à la même hauteur. `at` : leur arrière.
  */
 export const SLEEPER = { half: SECOND.bay / 2 - TRAY.play, screw: 290 }
 const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traverse sous les pieds', [-SLEEPER.half, floor - TRAY.thick, z], [SLEEPER.half, floor, z + H]))
@@ -37,13 +37,14 @@ const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traver
  */
 export const SAW = { width: 700, depth: 800, front: 119, fence: -331, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
 /**
- * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, à la demande de l'utilisateur. De chaque côté, un patin dehors, qui glisse sur la glissière ; les montants
+ * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, le plus bas possible, à la demande de l'utilisateur : 165 mm. De chaque côté, un patin dehors, qui glisse sur la glissière ; les montants
  * contre lui ; le longeron du haut contre leur dedans, pour laisser la visseuse descendre jusqu'aux vis du patin (`screw`, `at` : depuis le bord des tables). La scie se boulonne sur les deux traverses du milieu.
  */
-export const SKID = { screw: 350 - T / 2, at: TRAY.screws }
+/** `hole` : rayon des trous dans les tablettes de la raboteuse, au-dessus de ces vis : l'embout long y passe, le cadre est trop bas pour la visseuse. */
+export const SKID = { screw: 350 - T / 2, at: TRAY.screws, hole: 7 }
 const saw = (): Block[] => {
   const name = 'Caisson de la scie'
-  const [post, bed, top, back, front] = [350 - 2 * T, floor - TRAY.thick, -SAW_BASE, -565, -20]
+  const [post, bed, top, back, front] = [350 - 2 * T, -TRAY.centre, -SAW_BASE, -565, -20]
   const across = (what: string, up: number, z: number) => batten(`${name}, ${what}`, [-post - T, up - H, z], [post + T, up, z + T])
   const ends = [back + H, front - H - T]
   return [
@@ -52,7 +53,6 @@ const saw = (): Block[] => {
     ...both([batten(`${name}, longeron`, [post - T, top - 2 * H, back], [post, top - H, front])]),
     ...ends.map((z) => across('traverse', top, z)),
     ...[-414, -214].map((z) => across('traverse sous la scie', top, z - T / 2)),
-    ...ends.map((z) => across('traverse du bas', bed + H, z)),
   ]
 }
 /** Table d'affleureuse : la vraie, dessinée par son projet (`src/router.ts`) ; ses cotes en viennent aussi (`#affleureuse/sizes`). Ici, ses pieds seulement, pour les contrôles : pas redessinés. `arms` : ce qui dépasse le plus de chaque côté, les têtes de vis des patins de la butée, mesuré sur la 3D de son projet. `shift` : elle recule jusqu'à 1 cm du mur, à la demande de l'utilisateur ; ce qui dépasse le plus derrière est la joue de son enrouleur (`ROUTER_BACK`) ; `fence` : butée reculée à fond ; `aligned` : dans l'alignement du guide de la scie, à la demande de l'utilisateur, 1 mm en retrait pour que la planche ne décolle jamais de lui. */
@@ -118,14 +118,13 @@ export const PLANER = { width: 579, length: 390, height: 574, pass: [330, 152], 
  */
 const planerFrame = (): Block[] => {
   const name = 'Caisson de la raboteuse'
-  const [post, bed, top, back, front] = [350 - 2 * T, floor - TRAY.thick, -PLANER.table, -565, -20]
+  const [post, bed, top, back, front] = [350 - 2 * T, -TRAY.centre, -PLANER.table, -565, -20]
   const feet = [-1, 1].map((k) => PLANER.center + k * PLANER.feet)
   return [
     ...both([batten(`${name}, patin`, [post + T, bed, back], [350, bed + H, front])]),
     ...both([back, front - H].map((z) => batten(`${name}, montant`, [post, bed, z], [post + T, -PANEL, z + H]))),
     ...both([top - H, -PANEL].map((up) => batten(`${name}, longeron`, [post - T, up - H, back], [post, up, front]))),
     ...feet.map((z) => batten(`${name}, traverse sous les pieds`, [-post, top - H, z - T / 2], [post, top, z + T / 2])),
-    ...[back + H, front - H - T].map((z) => batten(`${name}, traverse du bas`, [-post - T, bed, z], [post + T, bed + H, z + T])),
   ]
 }
 const planer = (): Block[] => [
@@ -144,7 +143,7 @@ export const cart = (l: Layout, wide: number): Block[] => {
   const [x, near, far] = [wide / 2 - THIN, 30, 610]
   const floor = l.ground(l.bays[0].x)
   const base = floor + 110
-  const rest = l.slide
+  const rest = -TRAY.centre
   return [
     ...both([b('Chariot, coulisse', 'bois', [x - THIN, rest - 64, near], [x, rest, far]), ...[near + 10, far - 74].flatMap((z) => [
       b('Chariot, pied', 'bois', [x - THIN, base, z], [x, rest - 64, z + 64]),

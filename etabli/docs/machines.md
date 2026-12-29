@@ -30,8 +30,8 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 
 1. Débranche. Sur la scie, tête verrouillée en bas.
 2. Approche le chariot contre l'établi. **Roulettes freinées.** **Le sol descend : le chariot part tout seul.** Mets aussi une cale sous une roue.
-3. Enlève les quatre vis à bois : deux dans chaque patin du cadre.
-4. Tire le cadre, jamais la machine : il glisse des chevrons de l'établi sur ceux du chariot. **À deux si la machine est lourde.**
+3. Enlève les quatre vis à bois : deux dans chaque patin du cadre, tout devant, à 4,5 et 13,5 cm du bord des tables. Sur la raboteuse, passe un embout long, 15 cm, par les trous de ses tablettes.
+4. Tire le cadre, jamais la machine : il glisse des chevrons de l'établi sur ceux du chariot, à la même hauteur. **À deux si la machine est lourde.**
 5. Glisse l'autre machine jusqu'à ce que son cadre arrive 2 cm en retrait du bord des tables. Les tablettes de la raboteuse, elles, arrivent au ras du bord, avec 2 mm de jeu de chaque côté : va droit. **Rien ne l'arrête au fond** : pousse doucement.
 6. **Remets les quatre vis**, 5 × 100, tête 2 mm sous le bois : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
@@ -98,7 +98,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **Assez de force ? Oui pour nettoyer, d'après un calcul, pas un essai.** Kärcher donne 280 mbar et 75 l/s au plus pour un WD 6 P S proche. Avec un tuyau de 35 mm lisse dedans, le flexible de 2,20 m et le tuyau à main, il passerait encore **30 à 38 l/s** au bout de gauche, contre environ 50 sur l'aspirateur seul : environ un tiers de moins. L'air y va à 30 m/s ou plus, et les copeaux demandent environ 20 m/s. Un filtre sale, une fuite ou un tuyau écrasé font baisser ça vite : bouchon en place, joints serrés, filtre propre.
 - **Débranche le tuyau avant de sortir une machine.**
 - Tuyau de 35 mm dedans, supposé. La place de la sortie de la scie est estimée. Rien n'est essayé.
-- **Leurs bouts tiennent dans une planche percée** de 350 × 148 mm, en contreplaqué de 15, vissée **contre le dos de la poutre de devant**, juste au-dessus de l'aspirateur : le flexible monte devant lui et se branche sous la poutre, sans dépasser du bord des tables. Ses deux virages sont serrés, environ 6 cm de rayon, **supposés** : essaie avec le tien avant de visser. Un embout droit et long le ferait ressortir : prends un coude. De gauche à droite : **scie et dégau, gauche et perceuse, droite, affleureuse**. Écris-le au marqueur sur la poutre, au-dessus de chaque bout, comme sur la vue. Un collier de chaque côté de la planche les empêche d'avancer ou de reculer quand tu branches : pas dessinés.
+- **Leurs bouts tiennent dans une planche percée** de 350 × 148 mm, en contreplaqué de 15, vissée **contre le dos de la poutre de devant**, juste au-dessus de l'aspirateur : le flexible monte devant lui et se branche sous la poutre, sans dépasser du bord des tables. Ses deux virages sont serrés, environ 6 cm de rayon, **supposés** : essaie avec le tien avant de visser. Un embout droit et long le ferait ressortir : prends un coude. De gauche à droite : **scie et dégau, gauche et perceuse, droite, affleureuse**. Écris-le au marqueur sur la poutre, au-dessus de chaque bout, comme sur la vue. **Une deuxième, pareille, est 26 cm derrière** : les tuyaux vont droit de l'une à l'autre, et ne descendent qu'après. Elle est vissée au dos d'une lambourde de 474 mm posée en travers sur les deux poutres hautes de côté, une vis de 5 × 100 à chaque bout. Un collier de chaque côté de la première planche les empêche d'avancer ou de reculer quand tu branches : pas dessinés.
 
 ## Le laser et la CNC à fraise
 

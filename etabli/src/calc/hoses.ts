@@ -1,6 +1,6 @@
 /** Tuyaux souples des copeaux, demande de l'utilisateur : un sur la scie, un sur l'affleureuse. Leurs bouts libres arrivent devant, au-dessus de l'aspirateur, qui se branche sur l'un ou sur l'autre. Mêmes axes que `layout.ts`. */
 import { lengthOf, rounded } from '#lib/hardware'
-import { PANEL, TALL, THIN, VACUUM, type Layout, type P3 } from './layout.ts'
+import { BATTEN, PANEL, TALL, THIN, VACUUM, type Layout, type P3 } from './layout.ts'
 import { ROUTER, SAW } from './machines.ts'
 import type { Screw } from './screws.ts'
 
@@ -44,6 +44,26 @@ export const holder = (l: Layout) => {
   const screws = [-150, -50, 50, 150].map((d, i): Screw => ({ at: [l.vacuum + d, top - (i % 2 ? 26 : 14), from[2]], axis: 2, dir: 1, long: HOLDER.screw }))
   return { what: 'Planche des tuyaux', from, to, holes: SPREAD.map((d, i) => ({ x: l.vacuum + d, y: LANE, name: NAMES[i] })), screws, beam }
 }
+/**
+ * La même, plus loin derrière, à la demande de l'utilisateur : les tuyaux partent droit de l'une à l'autre, et ne descendent qu'après. Vissée au dos d'une lambourde sur chant (`beam`), posée en travers sur les deux poutres hautes de côté
+ * et vissée dedans (`pins`). `z` : devant de la lambourde.
+ */
+export const REAR = { z: -406 }
+export const rearHolder = (l: Layout) => {
+  const front = holder(l)
+  const sides = l.pieces.filter((p) => p.name === 'Poutre haute de côté' && p.to[0] > front.from[0] - 70 && p.from[0] < front.to[0] + 70)
+  const [a, b] = [Math.min(...sides.map((p) => p.from[0])), Math.max(...sides.map((p) => p.to[0]))]
+  const top = sides[0].to[1]
+  const beam = { what: 'Traverse de la planche des tuyaux', from: [a, top, REAR.z - BATTEN.thin] as P3, to: [b, top + BATTEN.tall, REAR.z] as P3 }
+  const back = beam.from[2]
+  const high = beam.to[1]
+  return {
+    ...front, what: 'Planche des tuyaux, derrière', beam, sides,
+    from: [front.from[0], high - HOLDER.high, back - PANEL] as P3, to: [front.to[0], high, back] as P3,
+    screws: [-150, -50, 50, 150].map((d, i): Screw => ({ at: [l.vacuum + d, high - (i % 2 ? 26 : 14), back - PANEL], axis: 2, dir: 1, long: 40 })),
+    pins: [a + THIN / 2, b - THIN / 2].map((x): Screw => ({ at: [x, high, REAR.z - BATTEN.thin / 2], axis: 1, dir: -1, long: BATTEN.long })),
+  }
+}
 export interface Hose { label: string; way: P3[]; long: number; end: P3 }
 /** `aligned` : la butée de l'affleureuse, 0 reculée à fond, 1 alignée avec le guide de la scie ; `planer` : la dégauchisseuse est au centre, et prend le tuyau de la scie, à la demande de l'utilisateur. */
 export const hoses = (l: Layout, aligned = 0, planer = false): Record<Duct, Hose> => {
@@ -70,7 +90,8 @@ export const hoses = (l: Layout, aligned = 0, planer = false): Record<Duct, Hose
   const left = make('Prise de gauche', port(PORTS.left, toLeft))
   const joint = PORTS.drill.x + 90
   const under = -540
-  const low = LANE - 100
+  /** Sous la coulisse du centre et ses tiges. */
+  const low = -440
   const inner = l.rows.derrière + TALL
   /** De la sortie de la dégauchisseuse, par-dessus la multiprise de V8, jusque derrière elle. */
   const { at } = PLANER_PORT
@@ -80,8 +101,8 @@ export const hoses = (l: Layout, aligned = 0, planer = false): Record<Duct, Hose
   return {
     // sous le câble de la scie, derrière son bras et son cadre, devant V10, sous les poutres hautes de côté, puis jusque devant
     saw: make(planer ? 'Tuyau de la dégauchisseuse' : 'Tuyau de la scie', [
-      ...(planer ? around : [[SPOUT[0], SPOUT[1], SPOUT[2] + SAW.fence], [SPOUT[0] - 24, SPOUT[1] - 25, SPOUT[2] + SAW.fence - 40], [-138, 270, -590]] as P3[]), [down, 150, inner], [down, low, inner],
-      [300, low, inner], [352, low, inner + 27], [455, low, under], [toSaw, LANE - 20, under + 60], [toSaw, LANE, under + 130], [toSaw, LANE, FRONT],
+      ...(planer ? around : [[SPOUT[0], SPOUT[1], SPOUT[2] + SAW.fence], [SPOUT[0] - 24, SPOUT[1] - 25, SPOUT[2] + SAW.fence - 40], [-138, 270, -590]] as P3[]), [down, 150, inner], [down, -300, inner], [down, low, inner - 24],
+      [250, low, inner - 24], [300, low, inner], [352, low, inner + 27], [455, low, under], [toSaw, low, under], [toSaw, LANE, under], [toSaw, LANE, FRONT],
     ], planer ? HOSE.tight : HOSE.bend),
     router: make('Tuyau de l’affleureuse', [
       [x, HOOD.y, out], [x, HOLE.y, face + 6], [x, HOLE.y, rear], [x, deep + 90, rear], [1034, deep + 90, rear], [1034, deep, rear], [978, deep, l.rows.derrière + TALL + 30], [900, deep, l.rows.derrière + TALL + 30],

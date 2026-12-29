@@ -88,7 +88,7 @@ export const power = (l: Layout) => {
   /** Au dos d'un poteau, jusqu'au bloc voisin, à la demande de l'utilisateur ; il entre par derrière. */
   const climb = (px: number, y: number, x: number): P3[] => [[px, y, cord], [px, high, cord], [x, high, cord], [x, high, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]]
   // ---- perceuse et affleureuse : sous les tables, sans serflex, à la demande de l'utilisateur : il doit pouvoir les enlever. Pas de fixation dessinée : il verra une fois tout monté ----
-  const [way, over] = [-600, -241]
+  const [way, over] = [-608, -241]
   {
     const x = l.bays[2].x + 40
     const [y, end] = [outletY(POWER_STRIP, 1), tip(POWER_STRIP, strips[0])]
@@ -104,7 +104,7 @@ export const power = (l: Layout) => {
   {
     const [x, y, end, low] = [l.vacuum, outletY(POWER_STRIP, 1), tip(POWER_STRIP, strips[1]), over - 21]
     const behind = -VACUUM.front - VACUUM.depth - 6
-    add('Câble de l’aspirateur', 'lead', [[x, -420, behind], [x, -420, way + 14], [x, low, way + 14], [end - 24, low, way + 14], [end - 24, low, z + 13], [end - 24, y, z + 13], [end - 24, y, z], [end, y, z]], { x: right - POWER_STRIP.deep, y, dir: -1, into: 'strip' })
+    add('Câble de l’aspirateur', 'lead', [[x, -420, behind], [x, -420, way], [x, low, way], [end - 24, low, way], [end - 24, low, z + 13], [end - 24, y, z + 13], [end - 24, y, z], [end, y, z]], { x: right - POWER_STRIP.deep, y, dir: -1, into: 'strip' })
   }
   /** Du devant d'une poutre au dos du poteau : dessous la poutre, en `beside`, à côté de ce qui est boulonné au poteau. */
   const rise = (p: { from: P3; to: P3 }, beside: number, px: number, x: number): P3[] => [[beside, under(p), lane], [beside, under(p), cord], ...climb(px, under(p), x)]

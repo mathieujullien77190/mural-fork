@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { PLANER } from './calc/machines.ts'
+import { PLANER, SKID } from './calc/machines.ts'
 import { CENTRE_PLUG as PLUG, POWER_STRIP } from './calc/power.ts'
 import { cable, plug } from './power.ts'
 import { rounded } from '#lib/hardware'
@@ -30,6 +30,8 @@ export const createPlaner = (): Chunk[] => {
     object.rotation.y = Math.PI / 2
     object.position.set(0, 0, PLANER.center)
   }
+  // les trous des tablettes, au-dessus des vis de son cadre, eux aussi dans le repère de l'établi
+  add('trous des tablettes', ...sides.flatMap((k) => SKID.at.map((d) => rod(M.black, SKID.hole, [k * SKID.screw, 0, -d], [k * SKID.screw, 0.4, -d]))))
   // son câble, déjà dans le repère de l'établi : derrière elle, puis par en dessous, à la même prise que la scie
   add('câble', cable(rounded([[-90, 200, -575], [-90, 200, PLUG[2]], [-90, -230, PLUG[2]], [-256, -230, PLUG[2]], [-256, PLUG[1], PLUG[2]], PLUG], 25, 6) as [number, number, number][], 'lead'), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
   return out

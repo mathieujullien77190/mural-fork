@@ -163,8 +163,9 @@ export const SOCKETS = { count: 1, long: 60, high: 60, deep: 60, y: 200, side: 2
 /**
  * Dessous d'une machine : rien en contreplaqué, à la demande de l'utilisateur. `thick` : épaisseur des traverses sous l'affleureuse, posées sur les glissières. `drop` : du dessus des tables au dessus de ces traverses, la hauteur de la table d'affleureuse. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `level` : réglages de la glissière, du bord de devant et de celui de derrière des tables. `screws` : ses vis à bois, à tête noyée, deux par côté, du bord de devant ; pas de
  * grosse vis ni de molette, à la demande de l'utilisateur. Elles seules retiennent le cadre.
+ * `centre` : du dessus des tables à celui des glissières du centre, plus hautes, à sa demande : plus haut, la joue du tiroir de gauche couvrirait les écrous de leur coulisse.
  */
-export const TRAY = { thick: 2 * PANEL, drop: -BENCH, play: 10, screws: [120, 215], level: { front: 175, back: 100 } }
+export const TRAY = { thick: 2 * PANEL, centre: 260, drop: -BENCH, play: 10, screws: [45, 135], level: { front: 175, back: 100 } }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []
@@ -254,9 +255,10 @@ export const layout = (s: Settings) => {
   }
   // rien devant l'aspirateur : il roule dessous
   beamX('Poutre basse du milieu', low + TALL, 'derrière', middle)
-  const slide = -TRAY.drop - TRAY.thick // dessus des glissières, dessous des cadres
-  const rest = slide - TALL - PLAY // dessus des coulisses
-  for (const w of wings) for (const c of w.cols) if (c.bay) beamZ('coulisses', 'Coulisse', rest, c, c.bay)
+  /** Dessus des glissières, dessous des cadres : celui de la perceuse et de l'affleureuse, et celui du centre. */
+  const slide = -TRAY.drop - TRAY.thick
+  const slideOf = (c: Column) => (c === close[1] || c === middle[0] ? -TRAY.centre : slide)
+  for (const w of wings) for (const c of w.cols) if (c.bay) beamZ('coulisses', 'Coulisse', slideOf(c) - TALL - PLAY, c, c.bay)
 
   // ---- plateaux, traverses, points de niveau ----
   const head = WASHER + 2 * NUT + 0.8
@@ -267,7 +269,7 @@ export const layout = (s: Settings) => {
     const edge = (c.bay > 0 ? c.x + THIN : c.x) + c.bay * TRAY.play
     // sous l'affleureuse, reculée jusqu'au mur, elles vont plus loin que les tables
     const behind = c === middle[1] || c === end[0] ? Z.derrière + 15 : -s.depth + BACK_GAP + 2
-    const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slide - TALL, behind], [Math.max(edge, edge + c.bay * THIN), slide, -10])
+    const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slideOf(c) - TALL, behind], [Math.max(edge, edge + c.bay * THIN), slideOf(c), -10])
     for (const z of [-TRAY.level.front, -s.depth + BACK_GAP + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
   }
   const stays: { what: string; from: P3; to: P3 }[] = []
@@ -430,6 +432,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, stays, vacuum, chests, racks, laser, crate, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, stays, vacuum, chests, racks, laser, crate, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

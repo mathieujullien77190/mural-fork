@@ -4,7 +4,7 @@ import { BACK, BIN, BOLT, CRATE, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL,
 import { GUIDE_LINE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
-import { DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, handOf, HOLDER, holder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
+import { DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
@@ -310,9 +310,11 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     o.add(tube, ...caps)
     return { o, tube, follow }
   }
-  // la planche percée qui tient leurs bouts, en deux couches : celle de derrière porte aussi les creux des vis
-  {
-    const h = holder(l)
+  // les deux planches percées qui les tiennent, en deux couches : celle de derrière porte aussi les creux des vis
+  const behind = rearHolder(l)
+  put('tuyaux', 'traverse-tuyaux', `${behind.beam.what} : lambourde de ${Math.round(behind.beam.to[0] - behind.beam.from[0])} mm`, block(behind.beam.from, behind.beam.to, pine, null, holesIn(behind.beam, behind.pins)))
+  put('vis', 'vis-traverse-tuyaux', `Vis à bois de la traverse des tuyaux : ${behind.pins.length}`, createScrews(behind.pins))
+  for (const [n, h] of [holder(l), behind].entries()) {
     const [w, tall, deep] = h.to.map((v, i) => v - h.from[i])
     const o = new THREE.Group()
     for (const [back, thick, sunk] of [[SCREW.sunk, deep - SCREW.sunk, false], [0, SCREW.sunk, true]] as const) {
@@ -332,7 +334,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       o.add(face)
     }
     // au marqueur, sur la poutre, au-dessus de chaque bout
-    for (const q of h.holes) {
+    if (!n) for (const q of h.holes) {
       const map = canvasTexture(256, 128, (c) => {
         c.fillStyle = '#14202c'
         c.font = '700 44px system-ui, sans-serif'
@@ -344,8 +346,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       ink.position.set(q.x, (h.beam.from[1] + h.beam.to[1]) / 2, h.beam.to[2] + 0.2)
       o.add(ink)
     }
-    put('tuyaux', 'planche-tuyaux', `Planche percée des tuyaux : ${Math.round(w)} × ${Math.round(tall)} mm`, o)
-    put('vis', 'vis-planche-tuyaux', `Vis à bois de la planche des tuyaux : ${h.screws.length}`, createScrews(h.screws))
+    put('tuyaux', `planche-tuyaux-${n}`, `Planche percée des tuyaux, ${n ? 'derrière' : 'devant'} : ${Math.round(w)} × ${Math.round(tall)} mm`, o)
+    put('vis', `vis-planche-tuyaux-${n}`, `Vis à bois de la planche des tuyaux, ${n ? 'derrière' : 'devant'} : ${h.screws.length}`, createScrews(h.screws))
   }
   const ducts = DUCTS.map((id) => {
     // `hand` : le tuyau à main et son embout, montrés par leur bouton
