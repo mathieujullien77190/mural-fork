@@ -29,7 +29,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 > **Débranche la machine avant de toucher aux vis de son cadre**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
 
 1. Débranche. Sur la scie, tête verrouillée en bas.
-2. Approche le chariot contre l'établi. **Roulettes freinées.**
+2. Approche le chariot contre l'établi. **Roulettes freinées.** **Le sol descend : le chariot part tout seul.** Mets aussi une cale sous une roue.
 3. Enlève les quatre vis à bois : deux dans chaque patin du cadre.
 4. Tire le cadre, jamais la machine : il glisse des chevrons de l'établi sur ceux du chariot. **À deux si la machine est lourde.**
 5. Glisse l'autre machine jusqu'à ce que son cadre arrive 2 cm en retrait du bord des tables. Les tablettes de la raboteuse, elles, arrivent au ras du bord, avec 2 mm de jeu de chaque côté : va droit. **Rien ne l'arrête au fond** : pousse doucement.
@@ -77,7 +77,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ## L'aspirateur
 
-- Il est au sol, sur ses roulettes, sous la table à droite de la scie. Rien ne ferme devant : tu le tires pour le vider.
+- Il est au sol, sur ses roulettes, sous la table à droite de la scie. **Le sol est en pente : freine-le ou cale-le.** Rien ne ferme devant : tu le tires pour le vider.
 - La scie est branchée sur la multiprise de gauche : l'aspirateur ne démarre pas tout seul, **allume-le avant de couper**. Pour qu'il parte avec elle, branche plutôt la scie dans sa prise : 2100 W au plus, la scie en prend 2000. Rien d'autre dessus, et pas de multiprise.
 - **Lui se branche sur la multiprise de V10.** Avec la scie, ça fait 3300 W sur la ligne, pour 3680 au plus : **rien d'autre de gros en même temps**, ni chauffage ni deuxième machine. Laisse assez de câble pour le rouler dehors, ou débranche-le avant. Il ne doit pas traîner sous ses roues.
 - Sans sac, garde **toujours le filtre plissé**. Décolmate au bouton souvent, et vide la cuve avant qu'elle soit pleine.

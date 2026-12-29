@@ -173,7 +173,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   fuse(foot)
   l.posts.forEach((p, i) => {
     const o = new THREE.Mesh((foot.children[0] as THREE.Mesh).geometry, steel)
-    o.position.set((p.from[0] + p.to[0]) / 2, l.floor, (p.from[2] + p.to[2]) / 2)
+    o.position.set((p.from[0] + p.to[0]) / 2, p.from[1] - FOOT, (p.from[2] + p.to[2]) / 2)
     put('pieds', `pied-${i}`, 'Pied réglable M10', o)
   })
 
@@ -252,7 +252,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   })
 
   for (const { what, object } of createVacuum()) {
-    object.position.set(l.vacuum, l.floor, -VACUUM.front - VACUUM.depth / 2)
+    object.position.set(l.vacuum, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2)
+    object.rotation.z = Math.atan(l.ground(1) - l.ground(0))
     put('aspirateur', `aspirateur-${what}`, what, object)
   }
 

@@ -77,7 +77,7 @@ for (const s of cases) {
   // ---- fond : plat, continu de chaque côté du centre, ouvert derrière la scie, prises au-dessus des planches ----
   const boardsBack = l.pieces.filter((p) => p.name === 'Fond')
   const ups = l.posts.filter((p) => p.name === 'Poteau du fond')
-  if (ups.length !== l.posts.length / 2 || ups.some((p) => !near(p.from[1], l.floor + FOOT) || !near(p.to[1], BACK_POST))) say('fond', `poteaux pas d’un seul tenant (${at})`)
+  if (ups.length !== l.posts.length / 2 || ups.some((p) => Math.abs(p.from[1] - FOOT - l.ground((p.from[0] + p.to[0]) / 2)) > 0.6 || !near(p.to[1], BACK_POST))) say('fond', `poteaux pas d’un seul tenant (${at})`)
   for (const p of l.pieces.filter((q) => q.part === 'plateaux')) if (!near(p.to[2] - p.from[2], 600) || !near(p.from[2], -s.depth + BACK_GAP)) say('fond', `plateau sans son jour (${at})`)
   if (boardsBack.some((p) => !near(p.to[2], -s.depth))) say('fond', `pas plat (${at})`)
   for (const p of boardsBack) {
@@ -175,8 +175,8 @@ for (const s of cases) {
   })
   // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----
   {
-    const [x, w, y] = [l.vacuum, VACUUM.width / 2 + 5, l.floor]
-    const way = { from: [x - w, y, -VACUUM.front - VACUUM.depth - 5], to: [x + w, y + VACUUM.height + 5, 700] }
+    const [x, w, y] = [l.vacuum, VACUUM.width / 2 + 5, l.ground(l.vacuum) - 4]
+    const way = { from: [x - w, y, -VACUUM.front - VACUUM.depth - 5], to: [x + w, y + VACUUM.height + 13, 700] }
     for (const p of l.pieces) if (overlap(way, p)) say('aspirateur', `touche ${p.mark} ${p.name} (${at})`)
   }
 
@@ -383,13 +383,13 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     ...router.meshes.filter((q) => /· (Câble|Fil|Rallonge|Fiche|Surplus|Pince)|Dupont| → [^8]/.test(q.label)).map((q) => `${q.label} encore là`),
   ])
 }
-// ---- l'aspirateur dessiné fait la taille de sa fiche ----
+// ---- l'aspirateur dessiné fait la taille de sa fiche, à peine penché par la pente du sol ----
 {
   const made = createMachine(l, [null, null, null], null)
   made.group.updateMatrixWorld(true)
   const [box] = made.locate('aspirateur').reduce((a, q) => [a[0] ? a[0].union(q) : q.clone()], [])
   const size = box.max.clone().sub(box.min).toArray()
-  verify('aspirateur en détail', [VACUUM.width, VACUUM.height, VACUUM.depth].some((v, k) => Math.abs(v - size[k]) > 3) ? [size.map(Math.round).join(' × ')] : [])
+  verify('aspirateur en détail', [VACUUM.width, VACUUM.height, VACUUM.depth].some((v, k) => Math.abs(v - size[k]) > 4) ? [size.map(Math.round).join(' × ')] : [])
   made.dispose()
 }
 // ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----
@@ -399,7 +399,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const solid = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.rails.map((r) => ({ ...r, name: r.what })),
     ...l.bins.map(({ at, high }) => ({ name: 'bac', from: [at[0] - BIN.wide / 2, at[1], at[2] - BIN.long / 2], to: [at[0] + BIN.wide / 2, at[1] + high, at[2] + BIN.long / 2] })),
     ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()].map((k) => ({ name: k.what, from: k.from, to: k.to }))),
-    { name: 'aspirateur', from: [l.vacuum - VACUUM.width / 2, l.floor, -VACUUM.front - VACUUM.depth], to: [l.vacuum + VACUUM.width / 2, l.floor + VACUUM.height, -VACUUM.front] }]
+    { name: 'aspirateur', from: [l.vacuum - VACUUM.width / 2, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth], to: [l.vacuum + VACUUM.width / 2, l.ground(l.vacuum) + VACUUM.height, -VACUUM.front] }]
   const body = (o, s) => ({ from: [Math.min(s.x, s.x + s.dir * o.deep), o.y, z - o.wide / 2], to: [Math.max(s.x, s.x + s.dir * o.deep), o.y + o.long, z + o.wide / 2] })
   const wrong = new Set()
   const against = (what, b) => { for (const q of solid) if (overlap(b, q)) wrong.add(`${what} dans ${q.name}`) }
@@ -436,7 +436,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const wrong = new Set()
   const around = (p, r) => ({ from: p.map((v) => v - r), to: p.map((v) => v + r) })
   const boxOf = (o, name) => { const b = new THREE.Box3().setFromObject(o, true); return { name, from: b.min.toArray(), to: b.max.toArray() } }
-  const vacuum = { name: 'aspirateur', from: [l.vacuum - VACUUM.width / 2, l.floor, -VACUUM.front - VACUUM.depth], to: [l.vacuum + VACUUM.width / 2, l.floor + VACUUM.height + 10, 700] }
+  const vacuum = { name: 'aspirateur', from: [l.vacuum - VACUUM.width / 2, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth], to: [l.vacuum + VACUUM.width / 2, l.ground(l.vacuum) + VACUUM.height + 10, 700] }
   const wood = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.stays.map((k) => ({ ...k, name: k.what })), ...l.rails.map((k) => ({ ...k, name: k.what })), vacuum]
   const frame = machines().find((m) => m.id === 'scie').blocks.map((k) => ({ name: k.what, from: k.from, to: k.to }))
   // la perceuse, à sa place, et les tiroirs, les bacs et les câbles partout
@@ -455,7 +455,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   // la planche percée : contre sa poutre, dans aucun bois, au-dessus de l'aspirateur, chaque bout dans son trou, chaque vis dans la poutre
   const held = holder(l)
   for (const q of [...wood, ...l.bins.map(({ at, high }) => ({ name: 'bac', from: [at[0] - BIN.wide / 2, at[1], at[2] - BIN.long / 2], to: [at[0] + BIN.wide / 2, at[1] + high, at[2] + BIN.long / 2] }))]) if (overlap(held, q)) wrong.add(`planche des tuyaux dans ${q.name}`)
-  if (held.from[1] < l.floor + VACUUM.height + 20) wrong.add('planche des tuyaux trop près de l’aspirateur')
+  if (held.from[1] < l.ground(l.vacuum) + VACUUM.height + 20) wrong.add('planche des tuyaux trop près de l’aspirateur')
   if (Math.abs(held.from[2] - held.beam.to[2]) > 0.01) wrong.add('planche des tuyaux pas contre sa poutre')
   for (const h of Object.values(hoses(l))) if (!held.holes.some((q) => Math.abs(q.x - h.end[0]) < 0.01 && Math.abs(q.y - h.end[1]) < 0.01) || h.end[2] < held.to[2] + 5) wrong.add(`${h.label} hors de son trou`)
   held.holes.forEach((a, i) => { if (a.x - HOLDER.hole < held.from[0] + 12 || a.x + HOLDER.hole > held.to[0] - 12 || a.y - HOLDER.hole < held.from[1] + 12 || held.holes.slice(i + 1).some((b) => Math.abs(a.x - b.x) < 2 * HOLDER.hole + 12)) wrong.add('trou de la planche trop près d’un bord') })

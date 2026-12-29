@@ -208,7 +208,7 @@ export const summary = (l: Layout) => {
     ['Du milieu du centre au milieu de la place de droite', `${nb(l.bays[1].x / 10)} cm`],
     ['Profondeur, fond et poteaux compris', `${nb((l.settings.depth + PANEL + TALL) / 10, 1)} cm, plus 12 cm devant pour la poignée de la scie et 1 cm derrière, jusqu’au mur`],
     ['Fond, au-dessus des tables', `${nb((BACK.height - BACK.below) / 10, 1)} cm`],
-    ['Hauteur des tables', `${nb(l.settings.height / 10)} cm`],
+    ['Hauteur des tables, à gauche, au milieu, à droite', `${[l.left, 0, l.right].map((x) => nb(-l.ground(x) / 10, 1)).join(', ')} cm`],
     ['Poids du bois, sans les machines ni leurs cadres', `${nb(weight(l))} kg`],
     [`Charge des pieds, avec les machines, 100 kg de bois, ${BIN.load} kg par bac, ${DRAWER.load} par tiroir et ${SHELF.load} par mètre d’étagère`, `${feetLoad(l).total} kg en tout, ${feetLoad(l).mean} kg par pied ; ${feetLoad(l).worst} kg si quelqu’un monte sur un coin`],
     ['Course de chaque réglage', `${nb(Math.floor(travel.up + 1e-6))} mm vers le haut, ${nb(Math.floor(travel.down + 1e-6))} mm vers le bas`],

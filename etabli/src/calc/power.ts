@@ -113,7 +113,7 @@ export const power = (l: Layout) => {
   const out = (x: number, y: number): P3[] => [[x, HUB.y, z], [x, y, z], [x, y, lane]]
   const [l1, l2, r1, r2] = l.sockets
   const low = HUB.y - 20
-  const [drop, hole] = [(v2.from[0] + v2.to[0]) / 2 + 16, l.floor + SUPPLY.ceiling - SUPPLY.down]
+  const [drop, hole] = [(v2.from[0] + v2.to[0]) / 2 + 16, l.ground(v2.from[0]) + SUPPLY.ceiling - SUPPLY.down]
   add('Câble 3G2,5, arrivée du plafond', 'main', [[drop, hole, cord - 70], [drop, hole, cord], [drop, high + 16, cord], [l1 + 20, high + 16, cord], [l1 + 20, high + 16, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]])
   // au mur, au-dessus de l'établi
   for (let y = top + 150; y < hole - 60; y += CABLE.tie) ties.push({ at: [drop, y, cord], axis: 1, r: CABLE.main, face: [0, 0, 1] })

@@ -142,12 +142,13 @@ export const machines = (): Machine[] => [
 /** Chariot de transfert : ses coulisses sont à la hauteur des glissières. Pas encore dans les listes de bois. */
 export const cart = (l: Layout, wide: number): Block[] => {
   const [x, near, far] = [wide / 2 - THIN, 30, 610]
-  const base = l.floor + 110
+  const floor = l.ground(l.bays[0].x)
+  const base = floor + 110
   const rest = l.slide
   return [
     ...both([b('Chariot, coulisse', 'bois', [x - THIN, rest - 64, near], [x, rest, far]), ...[near + 10, far - 74].flatMap((z) => [
       b('Chariot, pied', 'bois', [x - THIN, base, z], [x, rest - 64, z + 64]),
-      b('Chariot, roulette à frein', 'noir', [x - THIN + 14, l.floor, z - 5], [x - 14, l.floor + 90, z + 69], 0),
+      b('Chariot, roulette à frein', 'noir', [x - THIN + 14, floor, z - 5], [x - 14, floor + 90, z + 69], 0),
     ])]),
     b('Chariot, tablette', 'bois', [-x, base - 20, near], [x, base, far]),
   ]

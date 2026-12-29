@@ -24,7 +24,8 @@ Machines débranchées.
 
 ## 2. À mesurer dans le garage
 
-- **La pente du sol** : le garage descend, on ne sait pas de combien. Les pieds ne rattrapent que **18 mm** en tout, du point le plus haut au plus bas. Pose une règle droite ou une barre de 3 m au sol, un niveau dessus, et cale le bout bas jusqu'à ce que la bulle soit au milieu : la cale donne la pente. Fais-le dans la longueur, en deux fois, et dans la profondeur sur 68 cm. **Ne coupe aucun poteau avant** : au-delà de 18 mm, les poteaux du côté bas seront plus longs.
+- **La pente du sol** : environ 9 cm sur 5 m, constante, mesurée au laser et au niveau de 2 m. Le dessin la fait descendre **vers la droite : supposé, à confirmer**. Les tables restent de niveau, et chaque poteau a sa longueur : la page Calcul des coupes les donne, **du plus court au plus long, sur presque 10 cm**.
+- **Avant de couper les poteaux** : laser au mur, mesure du trait au sol à 12, 104, 181, 281, 359, 412, 482 et 547 cm du mur de gauche, contre le mur puis 65 cm devant. Les pieds ne rattrapent que **9 mm de chaque côté** : corrige la longueur de tout poteau qui s'écarte de plus de 5 mm. Rien n'est prévu pour une pente du mur vers toi.
 - La longueur libre : 5,50 m dans le modèle.
 - **La largeur du pied d'un bac** : 376 mm, supposés. Au bout de gauche, il y a 85,8 cm entre les pieds de l'établi, juste pour deux bacs et leurs trois guides.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.

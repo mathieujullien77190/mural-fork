@@ -16,7 +16,7 @@ const dimensionsOf = (l: Layout): Dimension[] => {
   return [
     one('Longueur totale', [l.left, 0, 0], [l.right, 0, 0], [0, 0, 320]),
     one('Profondeur totale', [l.right, 0, 0], [l.right, 0, l.rows.derrière], [320, 0, 0]),
-    one('Hauteur totale', [l.right, l.floor, l.rows.derrière], [l.right, BACK.height - BACK.below + BACK.over, l.rows.derrière], [320, 0, 0]),
+    one('Hauteur totale', [l.right, l.ground(l.right), l.rows.derrière], [l.right, BACK.height - BACK.below + BACK.over, l.rows.derrière], [320, 0, 0]),
     one('Du mur au milieu', [-ROOM.wall, 0, back], [0, 0, back], [0, 460, 0]),
     one('Du milieu au bout', [0, 0, back], [l.right, 0, back], [0, 460, 0]),
     one('Table', [l.left, 0, 0], [third.x - third.wide / 2, 0, 0], [0, 0, 160]),
@@ -28,7 +28,9 @@ const dimensionsOf = (l: Layout): Dimension[] => {
     one('Table', [second.x + second.wide / 2, 0, 0], [l.right, 0, 0], [0, 0, 160]),
     one('Profondeur', [l.right, 0, 0], [l.right, 0, back], [140, 0, 0]),
     one('Fond', [l.right, 0, back], [l.right, BACK.height - BACK.below, back], [140, 0, 0]),
-    one('Hauteur', [l.right, l.floor, 0], [l.right, 0, 0], [140, 0, 0]),
+    one('Hauteur à droite', [l.right, l.ground(l.right), 0], [l.right, 0, 0], [140, 0, 0]),
+    one('Hauteur à gauche', [l.left, l.ground(l.left), 0], [l.left, 0, 0], [-140, 0, 0]),
+    one('Hauteur au milieu', [half, l.ground(half), 0], [half, 0, 0], [0, 0, 60]),
   ]
 }
 
@@ -76,8 +78,10 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     machine.hide(parts, units)
     slide()
     sizes.visible = state.sizes
-    ground.position.y = plan.floor - 0.5
-    wall.position.set(-ROOM.wall, plan.floor + 1000, -300)
+    // le sol descend, comme dans son garage
+    ground.position.y = plan.ground(0) - 0.5
+    ground.rotation.z = Math.atan(plan.ground(1) - plan.ground(0))
+    wall.position.set(-ROOM.wall, plan.floor + 900, -300)
     redraw()
   }
   // ---- mesure : elle s'accroche aux coins des pièces visibles ----

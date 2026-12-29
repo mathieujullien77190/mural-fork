@@ -19,7 +19,7 @@
 | Réglages des places, à travers les coulisses, **juste sous l'axe de la glissière** : à 175 mm du bord de devant des tables, et à 100 mm de celui de derrière | 8,5 mm |
 | Inserts M8, dessous des traverses et des glissières | Selon la notice de l'insert, **35 mm de profondeur** pour le bout de la tige |
 
-Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un au-dessus de l'autre, à 36 mm, dans celles d'avant en arrière et les coulisses.
+Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un au-dessus de l'autre, à 36 mm, dans celles d'avant en arrière et les coulisses. **Sauf les poutres basses de côté** : côte à côte, à 30 mm, sinon la tige du pied tomberait sur un boulon du côté haut du sol.
 
 **Boulons du châssis** : tête d'un côté, écrou de l'autre, une rondelle sous chacun, au fond des logements. Il faut deux douilles de 13, qui entrent dans un trou de 20 mm : essaie-les dans une chute avant de tout percer, et vérifie sur le premier croisement que l'écrou se bloque sur le bois, pas au bout du filetage. Resserre tout après quelques semaines : le bois sèche et rétrécit.
 
@@ -83,7 +83,7 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 1. Perce le bout de chaque poteau, bien au milieu et bien droit : 12 mm, profond de 50 mm. Vérifie le diamètre sur l'écrou à griffes reçu.
 2. Colle l'écrou à griffes et enfonce-le au serre-joint, sans taper fort : dans le bout du bois, il peut le fendre.
-3. Visse les seize pieds à mi-course, **51 mm du sol au bois** : les tables tombent à 97 cm, et il reste 9 mm de chaque côté. Enfile une rondelle large de 30 mm entre le contre-écrou et le bois. Mets l'établi à niveau, puis **serre le contre-écrou contre l'écrou à griffes** : c'est lui qui bloque le réglage.
+3. Visse les seize pieds à mi-course, **51 mm du sol au bois** : les tables tombent de niveau si chaque poteau est à sa place, et il reste 9 mm de chaque côté. **Les poteaux n'ont pas tous la même longueur**, à cause de la pente du sol : écris le repère dessus dès la coupe, et mesure les croisements **depuis le haut**, jamais depuis le bas. Enfile une rondelle large de 30 mm entre le contre-écrou et le bois. Mets l'établi à niveau, puis **serre le contre-écrou contre l'écrou à griffes** : c'est lui qui bloque le réglage.
 
 ## Fond
 

@@ -62,10 +62,11 @@ export const hoses = (l: Layout, aligned = 0, planer = false): Record<Duct, Hose
   /** Les quatre bouts, devant, de gauche à droite. */
   const [toSaw, toLeft, toRight, toRouter] = SPREAD.map((d) => l.vacuum + d)
   /** Au sol, devant les pieds ; et juste derrière l'aspirateur, devant le câble de la poutre basse. */
-  const [ground, feet, behind] = [l.floor + HOSE.radius + 3, l.rows.derrière + TALL + 22, -510]
+  const ground = (x: number) => l.ground(x) + HOSE.radius + 4
+  const [feet, behind] = [l.rows.derrière + TALL + 22, -510]
   const port = ({ x, y }: { x: number; y: number }, to: number): P3[] => {
     const k = Math.sign(to - x)
-    return [[x, y, face], [x, y, rear], [x, ground, rear], [x + k * 60, ground, feet], [to - k * 80, ground, feet], [to, ground, behind], [to, LANE, behind], [to, LANE, FRONT]]
+    return [[x, y, face], [x, y, rear], [x, ground(x), rear], [x + k * 60, ground(x + k * 60), feet], [to - k * 80, ground(to - k * 80), feet], [to, ground(to), behind], [to, LANE, behind], [to, LANE, FRONT]]
   }
   const left = make('Prise de gauche', port(PORTS.left, toLeft))
   const joint = PORTS.drill.x + 90
@@ -90,7 +91,7 @@ export const hoses = (l: Layout, aligned = 0, planer = false): Record<Duct, Hose
     // du fond jusqu'au sol, puis sous l'établi, devant les pieds, et derrière l'aspirateur : entre les tiroirs, les bacs et les poteaux, il n'y a pas la place
     left,
     // celle de la perceuse rejoint ce tuyau au sol, par un raccord en Y : l'aspirateur se branche au même bout
-    drill: { ...make('Prise de la perceuse', [...port(PORTS.drill, toLeft).slice(0, 3), [joint, ground, feet]]), end: left.end },
+    drill: { ...make('Prise de la perceuse', [...port(PORTS.drill, toLeft).slice(0, 3), [joint, ground(joint), feet]]), end: left.end },
     right: make('Prise de droite', port(PORTS.right, toRight)),
   }
 }
@@ -114,6 +115,6 @@ export const nozzleOf = (l: Layout, side: Port): { from: P3; to: P3 } => {
 /** Bout du flexible de l'aspirateur, de la cuve au tuyau choisi. */
 export const hookUp = (l: Layout, to: Hose): P3[] => {
   const [x, y, z] = to.end
-  const port: P3 = [l.vacuum, l.floor + 350, -VACUUM.front - VACUUM.depth / 2 + 162]
+  const port: P3 = [l.vacuum, l.ground(l.vacuum) + 350, -VACUUM.front - VACUUM.depth / 2 + 162]
   return rounded([port, [port[0], port[1], 90], [x, y - 60, 90], [x, y, 45], [x, y, z]] as P3[], 60, 8) as P3[]
 }

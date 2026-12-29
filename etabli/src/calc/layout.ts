@@ -41,9 +41,14 @@ export interface Settings {
   /** Largeur de la place du centre. */
   bay: number
 }
-/** Tout est fixe, sans curseur, à la demande de l'utilisateur : hauteur de 97 (pieds à mi-course), profondeur de 60, place du centre de 72. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
+/** Tout est fixe, sans curseur, à la demande de l'utilisateur : hauteur de 97 (pieds à mi-course, avant la pente du sol), profondeur de 60, place du centre de 72. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
 /** Jour entre les plateaux, profonds de 600, et le fond, à la demande de l'utilisateur : sans lui, un plateau incliné appuie sur le fond. `depth` va du bord devant à la face du fond, jour compris. */
 export const BACK_GAP = 2
+/**
+ * Pente du sol du garage, mesurée au laser par l'utilisateur : environ 9 cm sur 5 m, constante. Les tables restent de niveau : ce sont les poteaux qui changent de longueur, à sa demande.
+ * `low` : le côté bas, 1 à droite, −1 à gauche : supposé, il ne l'a pas dit. `lower` : ce que l'établi descend du côté haut, à sa demande, pour rester près de `height` au milieu.
+ */
+export const SLOPE = { per: 90 / 5000, low: 1, lower: 35 }
 export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 720 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur, dont `trim`, ce que la table du bout a perdu, à sa demande : il n'y reste que la place des bacs et de leurs guides. */
@@ -112,6 +117,8 @@ export const WASHER = 1.6
 export const BITE = 8
 /** Les deux trous d'un croisement, depuis son centre : de côté, puis vers le haut. */
 export const PAIR: Record<'largeur' | 'profondeur', [side: number, up: number][]> = { largeur: [[-15, 0], [15, 0]], profondeur: [[0, -18], [0, 18]] }
+/** Ses deux boulons sont côte à côte : du côté haut du sol, la tige du pied monte dans le poteau, entre eux. */
+export const LOW_SIDE = 'Poutre basse de côté'
 /** Retrait des poteaux devant, pour les pieds et les serre-joints. Derrière, ils sont hors des tables et montent d'un seul tenant jusqu'en haut du fond, à la demande de l'utilisateur : le fond se pose contre eux. */
 const INSET = { front: 20, back: -PANEL - TALL }
 /** Réglages de derrière : décalés vers soi dans leur poutre, pour rester loin du bout de la traverse sans toucher le logement d'un écrou. */
@@ -168,13 +175,15 @@ export const layout = (s: Settings) => {
   const second: [number, number] = [right - SECOND.table - SECOND.bay, right - SECOND.table]
   const mid = (left - ROOM.trim - half) / 2
   const third: [number, number] = [mid - THIRD.bay / 2, mid + THIRD.bay / 2]
+  /** Le sol à cet endroit, en pente ; `floor`, lui, est à plat, et ne sert qu'à placer les poutres et les tiroirs. */
+  const ground = (x: number): number => -(s.height - SLOPE.lower) - SLOPE.per * (SLOPE.low > 0 ? x - left - THIN / 2 : right - THIN / 2 - x)
   const Z = { devant: -INSET.front - TALL, derrière: -s.depth + INSET.back }
   type Row = keyof typeof Z
 
   /** Poteaux, deux par deux. `side` : le côté où se posent les poutres en profondeur ; `bay` : le côté d'une place, où se pose une coulisse. */
   interface Column { x: number; posts: Record<Row, Piece>; side: 1 | -1; bay: 1 | -1 | 0 }
   const column = (x: number, side: 1 | -1, bay: Column['bay'] = 0): Column => {
-    const post = (name: string, z: number, up: number) => add('poteaux', name, [x, floor + FOOT, z], [x + THIN, up, z + TALL])
+    const post = (name: string, z: number, up: number) => add('poteaux', name, [x, Math.round(ground(x + THIN / 2)) + FOOT, z], [x + THIN, up, z + TALL])
     return { x, posts: { devant: post('Poteau de devant', Z.devant, top), derrière: post('Poteau du fond', Z.derrière, BACK_POST) }, side, bay }
   }
   const far = [column(left, 1), column(third[0] - THIN, -1, 1)]
@@ -194,7 +203,7 @@ export const layout = (s: Settings) => {
     const across = axis === 2 ? 0 : 2
     crossings.push({ beam, post })
     const outer = beam.from[axis] >= post.to[axis] ? 1 : -1
-    for (const [side, up] of PAIR[axis === 2 ? 'largeur' : 'profondeur']) {
+    for (const [side, up] of PAIR[axis === 2 || beam.name === LOW_SIDE ? 'largeur' : 'profondeur']) {
       const at: P3 = [0, (beam.from[1] + beam.to[1]) / 2 + up, 0]
       at[axis] = (outer > 0 ? beam.to[axis] : beam.from[axis]) - outer * POCKET.depth
       at[across] = (post.from[across] + post.to[across]) / 2 + side
@@ -224,7 +233,7 @@ export const layout = (s: Settings) => {
     for (const c of w.cols) {
       beamZ('poutres', 'Poutre haute de côté', top - TALL, c, c.side)
       // de chaque côté de l'aspirateur, elles passent du côté de la place : il lui faut toute la largeur entre les poteaux
-      beamZ('poutres', 'Poutre basse de côté', low, c, w.cols === middle ? -c.side : c.side)
+      beamZ('poutres', LOW_SIDE, low, c, w.cols === middle ? -c.side : c.side)
     }
   }
   // en bas, sous les cadres : un seul chevron d'un bout à l'autre à gauche, un autre à droite, à la demande de l'utilisateur ; ils tiennent dans une barre de 3 m. Celui de droite et celui du centre passent plus haut
@@ -402,6 +411,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, stays, vacuum, chests, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, stays, vacuum, chests, racks, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>
