@@ -1,6 +1,6 @@
 # Robots dessinateurs
 
-Cinq projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse, une grande table pour la scie et une découpeuse laser. Chacun a sa page : vue 3D, simulation, achats, montage, calculs, et selon le projet câblage, logiciel, plans.
+Six projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse, une grande table pour la scie, une découpeuse laser et un établi. Chacun a sa page : vue 3D, simulation, achats, montage, calculs, et selon le projet câblage, logiciel, plans.
 
 **En ligne : <https://mathieujullien77190.github.io/mural-fork/>**
 
@@ -11,6 +11,7 @@ Cinq projets séparés : deux robots qui dessinent au feutre sur un mur, une tab
 | [`affleureuse/`](affleureuse/) | Table pour une affleureuse Metabo FM 500-6 : hauteur de fraise et butée réglées par moteur, depuis le téléphone, en contreplaqué de 10 mm | À l'étude |
 | [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau à la visseuse, et un guide parallèle, à la main puis motorisé si on veut | À l'étude, en pause |
 | [`laser/`](laser/) | Découpeuse laser fermée, diode de 60 W, pour des plaques de 1600 × 800 mm | À l'étude |
+| [`etabli/`](etabli/) | Établi de 5,50 m : machines sur socles interchangeables au centre, place pour l'affleureuse à droite, fond plat avec prises | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh
@@ -93,6 +94,12 @@ Vue 3D, simulation de quelques travaux avec leur durée, sécurité, achats, mon
 **Rien n'a été construit ni essayé**, et le module laser est estimé sur photo : mesure le tien avant d'acheter le reste.
 
 > **Sécurité.** Laser de classe 4 : un reflet peut rendre aveugle en un instant, et la machine peut mettre le feu. Caisson toujours fermé, coupure par relais et jamais par la carte, et **ne jamais laisser couper seul**. Lis la page **Sécurité** avant tout le reste.
+
+## Établi : dans l'app
+
+Vue 3D avec le choix de la machine à chaque place et trois curseurs (profondeur, hauteur, largeur de la place du centre), changement de machine, achats, découpe, calculs et liste de ce qui reste à faire.
+
+**Rien n'a été construit ni essayé**, et les machines sont dessinées à peu près : mesure les tiennes avant de couper.
 
 ## Licence
 

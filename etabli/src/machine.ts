@@ -1,0 +1,218 @@
+import * as THREE from 'three'
+import { block, board, fuse, letters, material, quality, underInk, woodMaterials } from '#lib/three'
+import { FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { cart, machines, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
+
+export interface Part {
+  id: string
+  label: string
+  group: 'Tables' | 'Fond' | 'Châssis' | 'Places' | 'Machines'
+  info: string
+}
+const M_INFO = machines(600)
+export const PARTS: Part[] = [
+  { id: 'plateaux', label: 'Plateaux', group: 'Tables', info: `Contreplaqué de ${PANEL} mm, posé sur ses traverses et vissé par-dessous. Au ras des machines, jamais plus haut : la planche buterait dessus.` },
+  { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux. Là où deux plateaux se touchent, il y en a une de chaque côté du joint : chacun se règle seul.' },
+  { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse.' },
+  { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Deux raidisseurs derrière chaque panneau. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre : le bras de la scie y passe. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
+  { id: 'montants', label: 'Montants du fond', group: 'Fond', info: 'Un derrière chaque poteau du fond, tenu par deux tiges M8. Les panneaux se rejoignent toujours sur un montant.' },
+  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Réglettes toutes faites, avec terre et interrupteur, vissées sur le fond au-dessus du passage des planches. Aucun 230 V à câbler. Jamais une réglette branchée dans une autre, et une seule grosse machine à la fois. Taille et place supposées.' },
+  { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle.` },
+  { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. Les poutres de liaison relient les tables en bas, sous les socles : devant et derrière chaque machine, rien ne gêne.' },
+  { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
+  { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Un par poteau : le châssis pose partout, même si le sol n’est pas plat.' },
+  { id: 'coulisses', label: 'Coulisses', group: 'Places', info: 'Deux chevrons boulonnés aux poteaux, de chaque côté d’une place. Ce sont eux qui donnent la hauteur de la machine, pas le sol.' },
+  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur les coulisses, entre les poteaux, jusqu’aux taquets du fond. Tant que la place du centre fait la même largeur que celle de droite, un socle va dans les deux.' },
+  { id: 'molettes', label: 'Molettes des socles', group: 'Places', info: 'Deux par socle, dans un insert de la coulisse. Toujours serrées avant de brancher la machine.' },
+  { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
+  ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
+]
+export interface Unit {
+  key: string
+  label: string
+}
+const paint = (color: number, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
+const LOOKS: Record<Exclude<Look, 'bois'>, THREE.Material> = { alu: paint(0xc9cdd1, 0.45, 0.5), fonte: paint(0x8b9197, 0.5, 0.5), noir: paint(0x26282b), vert: paint(0x1f5f43), bleu: paint(0x2f5d8a), rouge: paint(0xc02a1d), acier: paint(0xb4b9be, 0.35, 0.8), jaune: paint(0xe0a81c) }
+
+/** Cylindre le long de y, de `y` à `y + h`. */
+const rod = (r: number, h: number, y: number, sides = quality.small ? 8 : 16) => new THREE.CylinderGeometry(r, r, h, sides).translate(0, y + h / 2, 0)
+const HEX = 6.5 / Math.cos(Math.PI / 6)
+const pocketsOf = (l: Layout, p: Piece) =>
+  l.bolts.filter((b) => b.sunk && b.through.includes(p)).map((b) => {
+    const axis = b.dir.findIndex((v) => v) as 0 | 1 | 2
+    const first = b.through[0] === p
+    return { at: b.at.map((v, k) => v + b.dir[k] * (first ? -b.sunk : b.grip + b.sunk)) as P3, axis, out: first ? -b.dir[axis] : b.dir[axis], depth: b.sunk, radius: POCKET.radius }
+  })
+
+/** Machine choisie dans chaque place ; `null` : vide. */
+export type Choice = [centre: MachineId | null, droite: MachineId | null]
+/** Tout l'établi, pour des tailles et des machines données. */
+export const createMachine = (l: Layout, choice: Choice) => {
+  const pine = underInk(woodMaterials().face)
+  const steel = material('acier')
+  const group = new THREE.Group()
+  /** Ce qui sort avec la machine du centre. */
+  const drawer = new THREE.Group()
+  const trolley = new THREE.Group()
+  trolley.visible = false
+  group.add(drawer, trolley)
+  const meshes: THREE.Mesh[] = []
+  const put = (part: string, key: string, label: string, o: THREE.Object3D, parent: THREE.Object3D = group) => {
+    o.traverse((c) => {
+      if (!(c instanceof THREE.Mesh)) return
+      c.castShadow = c.receiveShadow = true
+      Object.assign(c.userData, { part: PARTS.find((p) => p.id === part), unit: { key, label } satisfies Unit })
+      meshes.push(c)
+    })
+    parent.add(o)
+  }
+  // ---- bois ----
+  l.pieces.forEach((p, i) => {
+    const size = p.to.map((v, a) => v - p.from[a])
+    const o = new THREE.Group()
+    if (p.name === 'Fond') {
+      // couché, puis redressé : ses plis se voient sur la tranche
+      const sheet = new THREE.Group()
+      sheet.add(board([0, 0, 0], [size[0], size[2], size[1]]))
+      sheet.rotation.x = -Math.PI / 2
+      sheet.position.set(p.from[0], p.from[1], p.to[2])
+      o.add(sheet)
+    } else if (!p.mark) o.add(board(p.from, p.to))
+    else {
+      const near = l.crossings.filter((c) => c.beam === p || c.post === p).map((c) => (c.beam === p ? c.post : c.beam))
+      o.add(block(p.from, p.to, pine, null, pocketsOf(l, p)), ...letters(p, near))
+    }
+    put(p.part, `bois-${i}`, p.mark ? `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm` : `${p.name} : ${[...size].sort((a, b) => b - a).slice(0, 2).map(Math.round).join(' × ')} mm`, o)
+  })
+  // ---- tiges : une forme pour toutes celles du châssis, une pour les réglages ----
+  const shapes = new Map<string, THREE.BufferGeometry>()
+  l.bolts.forEach((b, i) => {
+    let g = shapes.get(b.use)
+    if (!g) {
+      const list = [rod(4, b.length, -b.over), rod(8.4, WASHER, -WASHER), rod(HEX, NUT, -WASHER - NUT, 6)]
+      if (b.sunk) list.push(rod(8.4, WASHER, b.grip), rod(HEX, NUT, b.grip + WASHER, 6))
+      else list.push(rod(HEX, NUT, -WASHER - 2 * NUT, 6), rod(8.4, WASHER, TALL), rod(HEX, LOCKNUT, TALL + WASHER, 6), rod(8.4, WASHER, b.grip - WASHER), rod(HEX, NUT, b.grip - WASHER - NUT, 6))
+      const merged = new THREE.Group()
+      merged.add(...list.map((q) => new THREE.Mesh(q, steel)))
+      fuse(merged)
+      shapes.set(b.use, (g = (merged.children[0] as THREE.Mesh).geometry))
+    }
+    const mesh = new THREE.Mesh(g, steel)
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...b.dir))
+    mesh.position.set(...b.at)
+    put(b.sunk ? 'boulons' : 'niveau', `tige-${i}`, `${b.sunk ? 'Châssis' : 'Réglage de niveau'} : tige filetée M8, ${b.length} mm`, mesh)
+  })
+  const foot = new THREE.Group()
+  foot.add(...[rod(5, FOOT + 12, 8), rod(24, 8, 0), rod(9.5, 7, 22, 6)].map((g) => new THREE.Mesh(g, steel)))
+  fuse(foot)
+  l.posts.forEach((p, i) => {
+    const o = new THREE.Mesh((foot.children[0] as THREE.Mesh).geometry, steel)
+    o.position.set((p.from[0] + p.to[0]) / 2, l.floor, (p.from[2] + p.to[2]) / 2)
+    put('pieds', `pied-${i}`, 'Pied réglable M10', o)
+  })
+
+  // ---- prises ----
+  l.sockets.forEach((x, i) => {
+    const o = new THREE.Group()
+    const front = -l.settings.depth + SOCKETS.deep
+    const add = (g: THREE.BufferGeometry, m: THREE.Material, dx: number, z: number) => {
+      const q = new THREE.Mesh(g, m)
+      q.position.set(dx, 0, z)
+      o.add(q)
+    }
+    add(new THREE.BoxGeometry(SOCKETS.long, SOCKETS.high, SOCKETS.deep), LOOKS.noir, 0, front - SOCKETS.deep / 2)
+    const disc = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, quality.small ? 16 : 32).rotateX(Math.PI / 2)
+    for (let n = 0; n < 6; n++) {
+      const at = -SOCKETS.long / 2 + 75 + n * 57
+      add(disc(21, 1), LOOKS.alu, at, front + 0.5)
+      for (const k of [-9.5, 9.5]) add(disc(2.6, 1), LOOKS.noir, at + k, front + 1.2)
+    }
+    add(new THREE.BoxGeometry(16, 26, 5), LOOKS.rouge, -SOCKETS.long / 2 + 24, front + 2)
+    o.position.set(x, SOCKETS.y + SOCKETS.high / 2, 0)
+    put('prises', `prises-${i}`, 'Réglette de prises, avec interrupteur', o)
+  })
+
+  // ---- places, socles et machines ----
+  const solid = (k: Block): THREE.Object3D => {
+    if (k.look === 'bois') return k.to[1] - k.from[1] < 40 ? board(k.from, k.to) : block(k.from, k.to, pine)
+    const size = k.to.map((v, i) => v - k.from[i]) as P3
+    let g: THREE.BufferGeometry
+    if (k.round === undefined) g = new THREE.BoxGeometry(...size)
+    else {
+      const [u, v] = [0, 1, 2].filter((a) => a !== k.round)
+      g = new THREE.CylinderGeometry(size[u] / 2, size[u] / 2, size[k.round], quality.small ? 20 : 40)
+      if (k.round === 0) g.rotateZ(Math.PI / 2)
+      if (k.round === 2) g.rotateX(Math.PI / 2)
+      const s: P3 = [1, 1, 1]
+      s[v] = size[v] / size[u]
+      g.scale(...s)
+    }
+    const mesh = new THREE.Mesh(g, LOOKS[k.look])
+    mesh.position.set(...(k.to.map((v, i) => (v + k.from[i]) / 2) as P3))
+    return mesh
+  }
+  const all = machines(l.settings.depth)
+  l.bays.forEach((bay, i) => {
+    const [fixed, moving] = [new THREE.Group(), i ? new THREE.Group() : drawer]
+    fixed.position.x = moving.position.x = bay.x
+    group.add(fixed, moving)
+    const where = i ? 'place de droite' : 'place du centre'
+    const { sheets, stops, knobs } = tray(l, bay)
+    stops.forEach(([a, b], n) => put('socles', `taquet-${i}-${n}`, `Taquet, ${where}`, board(a, b), fixed))
+    const m = all.find((q) => q.id === choice[i])
+    if (!m) return
+    const base = new THREE.Group()
+    base.add(...sheets.map(([a, b]) => board(a, b)))
+    put('socles', `socle-${i}`, `Socle, ${where} : ${bay.wide - 4} × ${sheets[0][1][2] - sheets[0][0][2]} mm, deux couches`, base, moving)
+    knobs.forEach((at, n) => {
+      const o = new THREE.Group()
+      o.add(...[rod(4, 62, -46), rod(16, 14, 16)].map((g) => new THREE.Mesh(g, LOOKS.noir)))
+      fuse(o)
+      o.position.set(...at)
+      put('molettes', `molette-${i}-${n}`, `Molette M8, ${where}`, o, moving)
+    })
+    const names = [...new Set(m.blocks.map((k) => k.what))]
+    for (const what of names) {
+      const o = new THREE.Group()
+      o.add(...m.blocks.filter((k) => k.what === what).map(solid))
+      put(m.id, `${m.id}-${i}-${what}`, what, o, moving)
+    }
+  })
+  const parts = cart(l, l.bays[0].wide)
+  for (const what of new Set(parts.map((k) => k.what))) {
+    const o = new THREE.Group()
+    o.add(...parts.filter((k) => k.what === what).map(solid))
+    put('chariot', `chariot-${what}`, what, o, trolley)
+  }
+
+  const shownBy = (o: THREE.Object3D | null): boolean => !o || (o.visible && shownBy(o.parent))
+  const meshesOf = (id: string) => meshes.filter((m) => (m.userData.part as Part).id === id && shownBy(m.parent))
+  return {
+    group,
+    meshes,
+    meshesOf,
+    /** Où est chaque morceau d'une pièce. */
+    locate: (id: string) => {
+      const boxes = new Map<string, THREE.Box3>()
+      group.updateMatrixWorld(true)
+      for (const m of meshesOf(id)) {
+        const { key } = m.userData.unit as Unit
+        boxes.set(key, (boxes.get(key) ?? new THREE.Box3()).expandByObject(m))
+      }
+      return id === 'scie' || id === 'affleureuse' || id === 'perceuse' || id === 'degauchisseuse' || id === 'chariot' ? (boxes.size ? [[...boxes.values()].reduce((a, b) => a.union(b))] : []).flat() : [...boxes.values()]
+    },
+    hide: (parts: Set<string>, units: Set<string>) => {
+      for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key)
+    },
+    /** Machine du centre : 0 en place, 1 sortie sur le chariot. */
+    pull: (t: number) => {
+      drawer.position.z = t * 620
+      trolley.visible = t > 0
+    },
+    dispose: () => {
+      group.traverse((o) => {
+        if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose()
+      })
+    },
+  }
+}

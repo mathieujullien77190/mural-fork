@@ -1,0 +1,136 @@
+// Contrôle l'établi : bois, tiges, places, machines et textes, pour toutes les tailles permises.
+import { readdirSync, readFileSync } from 'node:fs'
+
+const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
+globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
+const { BACK, BITE, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, WASHER } = await import('../src/calc/layout.ts')
+const { cart, machines, missing, tray } = await import('../src/calc/machines.ts')
+const { BAR, bars, bending, boards, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
+const { createMachine, PARTS } = await import('../src/machine.ts')
+
+let bad = 0
+const bag = {}
+const say = (kind, text) => (bag[kind] ??= new Set()).add(text)
+const near = (a, b) => Math.abs(a - b) < 1e-6
+const overlap = (a, b, gap = 0.01) => [0, 1, 2].every((i) => Math.min(a.to[i], b.to[i]) - Math.max(a.from[i], b.from[i]) > gap)
+const slab = (b, r, s, e) => {
+  const axis = b.dir.findIndex((v) => v)
+  const [from, to] = [b.at.map((v) => v - r), b.at.map((v) => v + r)]
+  const ends = [b.at[axis] + b.dir[axis] * s, b.at[axis] + b.dir[axis] * e]
+  ;[from[axis], to[axis]] = [Math.min(...ends), Math.max(...ends)]
+  return { from, to }
+}
+/** Tige, puis ses bouts : logements, ou écrous à l'air libre. */
+const solids = (b) => {
+  const one = WASHER + NUT
+  const rod = { what: 'tige', ...slab(b, 4, -b.over, b.length - b.over) }
+  if (b.sunk) return [rod, { what: 'logement', ...slab(b, POCKET.radius, -b.sunk, 0) }, { what: 'logement', ...slab(b, POCKET.radius, b.grip, b.grip + b.sunk) }]
+  return [rod, { what: 'tête', ...slab(b, 8.4, -one - NUT, 0) }, { what: 'contre-écrou', ...slab(b, 8.4, b.grip - one, b.grip) }]
+}
+const steps = ([a, b], n) => Array.from({ length: n }, (_, i) => Math.round((a + ((b - a) * i) / (n - 1)) / 10) * 10)
+const cases = [START]
+for (const height of steps(LIMITS.height, 3)) for (const depth of steps(LIMITS.depth, 5)) for (const bay of steps(LIMITS.bay, 5)) cases.push({ height, depth, bay })
+for (const s of cases) {
+  const l = layout(s)
+  const at = `${s.height}/${s.depth}/${s.bay}`
+  l.pieces.forEach((a, i) => {
+    if (a.to.some((v, k) => v - a.from[k] < 1)) say('bois', `${a.mark} ${a.name} vide (${at})`)
+    for (const b of l.pieces.slice(i + 1)) if (overlap(a, b)) say('bois', `${a.mark} ${a.name} dans ${b.mark} ${b.name} (${at})`)
+    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (['montants', 'fond'].includes(a.part) ? 75 : a.part === 'plateaux' || a.part === 'traverses' ? 0 : 15) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
+  })
+  const parts = l.bolts.map(solids)
+  l.bolts.forEach((b, i) => {
+    for (const p of parts[i]) for (const w of l.pieces) if (overlap(p, w) && !(b.through.includes(w) && ['tige', 'logement'].includes(p.what))) say('tiges', `${p.what} dans ${w.mark} ${w.name} (${at})`)
+    for (const w of b.through) {
+      if (!overlap(parts[i][0], w)) say('tiges', `à côté de ${w.mark} (${at})`)
+      for (const k of [0, 1, 2]) if (!b.dir[k] && Math.min(b.at[k] - w.from[k], w.to[k] - b.at[k]) < 12) say('tiges', `au bord de ${w.mark} (${at})`)
+    }
+    for (let j = i + 1; j < parts.length; j++) for (const p of parts[i]) for (const q of parts[j]) if (overlap(p, q)) say('tiges', `deux se croisent : ${b.through.map((w) => w.mark)} et ${l.bolts[j].through.map((w) => w.mark)} (${at})`)
+    const past = b.length - b.over - b.grip
+    if (b.sunk ? past < WASHER + NUT + 1 || past > b.sunk : past < BITE) say('tiges', `mauvaise longueur, ${past} mm (${at})`)
+    // la visseuse passe droit sous chaque réglage
+    if (!b.sunk) {
+      const [x, y, z] = b.at
+      for (const [r, a, e] of [[10, y - 100, y - 16], [28, y - 300, y - 100]]) for (const w of l.pieces) if (overlap({ from: [x - r, a, z - r], to: [x + r, e, z + r] }, w)) say('visseuse', `${w.mark} ${w.name} gêne sous ${b.through[0].mark} (${at})`)
+    }
+  })
+  for (const t of l.pieces.filter((p) => p.part === 'traverses')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.mark} sans ses deux points (${at})`)
+  for (const p of l.pieces.filter((q) => q.part === 'plateaux')) if (l.pieces.filter((t) => t.part === 'traverses' && t.from[0] >= p.from[0] - 1e-6 && t.to[0] <= p.to[0] + 1e-6).length < 2) say('niveau', `${p.name} : moins de deux traverses (${at})`)
+  // chaque file de poteaux tient par une poutre haute et une basse dans les deux sens
+  for (const p of l.posts) if (l.crossings.filter((c) => c.post === p).length < 4) say('châssis', `${p.mark} mal tenu (${at})`)
+
+  // ---- fond : plat, continu de chaque côté du centre, ouvert derrière la scie, prises au-dessus des planches ----
+  const boardsBack = l.pieces.filter((p) => p.name === 'Fond')
+  const ups = l.pieces.filter((p) => p.part === 'montants')
+  if (boardsBack.some((p) => !near(p.to[2], -s.depth))) say('fond', `pas plat (${at})`)
+  for (const p of boardsBack) {
+    if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux montants (${at})`)
+    if (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) say('fond', `ferme la place du centre (${at})`)
+  }
+  for (const x of l.sockets) {
+    const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth + SOCKETS.deep] }
+    if (!boardsBack.some((p) => p.from[0] <= box.from[0] && p.to[0] >= box.to[0] && p.to[1] >= box.to[1])) say('fond', `prises hors d’un panneau (${at})`)
+    l.bays.forEach((bay) => { for (const m of machines(s.depth)) if (!missing(m, bay.wide)) for (const k of m.blocks) if (overlap(box, { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2]] })) say('fond', `prises dans ${k.what} (${at})`) })
+  }
+  if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
+
+  // ---- places : le socle glisse vers soi sans rien toucher ----
+  l.bays.forEach((bay, i) => {
+    const { sheets, stops } = tray(l, bay)
+    const move = ([from, to]) => ({ from: [from[0] + bay.x, from[1], from[2]], to: [to[0] + bay.x, to[1], to[2] + 700] })
+    for (const w of l.pieces) for (const q of sheets) if (overlap(move(q), w)) say('places', `socle ${i} touche ${w.mark} ${w.name} (${at})`)
+    const rails = l.pieces.filter((p) => p.part === 'coulisses' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
+    if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.rest))) say('places', `place ${i} sans ses deux coulisses (${at})`)
+    if (!near(l.rest + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
+    for (const [from, to] of stops) if (!near(to[2], sheets[0][0][2]) || to[0] - from[0] !== THIN) say('places', `taquet ${i} mal placé (${at})`)
+    for (const m of machines(s.depth)) {
+      if (missing(m, bay.wide) || (m.centre && i)) continue
+      for (const k of m.blocks) {
+        if (k.from.some((v, n) => k.to[n] - v <= 0)) say('machines', `${k.what} vide (${at})`)
+        // en place, et tout le long de sa sortie
+        const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
+        for (const w of l.pieces) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
+        if (k.from[1] < -TRAY.drop - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
+      }
+      // rien de dur au-dessus du niveau des tables hors de la place, sur le passage d'une planche
+      for (const k of m.blocks) if (k.to[1] > 0.01 && k.from[1] < 40 && Math.max(-k.from[0], k.to[0]) > bay.wide / 2) say('machines', `${k.what} barre le passage (${at})`)
+    }
+  })
+  for (const k of cart(l, s.bay)) for (const w of l.pieces) if (overlap(k, w)) say('places', `${k.what} touche ${w.mark} (${at})`)
+  // ---- listes ----
+  if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
+  if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || boards(l).some((r) => r.long > SHEET.length || r.wide > SHEET.width)) say('listes', `plaques (${at})`)
+}
+for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'places', 'machines', 'listes']) {
+  const list = [...(bag[kind] ?? [])]
+  if (list.length) bad++
+  console[list.length ? 'error' : 'log'](`${list.length ? 'ECHEC' : 'ok   '} ${kind}${list.length ? ` (${list.length}) : ${list.slice(0, 5).join(' ; ')}` : ''}`)
+}
+const verify = (name, problems) => {
+  if (problems.length) bad++
+  console[problems.length ? 'error' : 'log'](`${problems.length ? 'ECHEC' : 'ok   '} ${name}${problems.length ? ` : ${problems.slice(0, 6).join(' ; ')}` : ''}`)
+}
+const l = layout(START)
+const flex = bending(l)
+verify('longueur de la pièce, course et flexion', [
+  ...(ROOM.wall + ROOM.right === 5500 ? [] : ['longueur']),
+  ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
+  ...Object.entries(flex).filter(([, v]) => v > 2.5).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
+])
+// ---- la 3D se construit, et chaque pièce a sa fiche ----
+const lost = []
+const seen = new Set()
+for (const m of machines(START.depth)) {
+  const made = createMachine(layout({ ...START, bay: Math.max(START.bay, m.wide) }), [m.id, null])
+  made.pull(1)
+  for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
+  made.dispose()
+}
+verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.label} jamais dessiné`)])
+// ---- textes ----
+const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')]))
+const need = { 'machines.md': ['Débranche', 'jamais au-dessus de la table de sortie', 'Roulettes freinées', 'jamais une réglette branchée dans une autre'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques'], 'decoupe.md': ['pieces'], 'calculs.md': ['mesures'] }
+verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) => !docs[f]?.includes(w)).map((w) => `${f} : « ${w} » absent`)))
+console.log(`      ${bars(l).length} chevrons, ${plates(l).length} plaques, plis : ${Object.entries(flex).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`)
+if (bad) process.exit(1)
+console.log('Tout est bon')
