@@ -1,9 +1,8 @@
 import * as THREE from 'three'
 import { createDimensions, createHighlight, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
-import { BACK, layout, ROOM, WALL_GAP, type Layout, type P3, type Settings } from './calc/layout.ts'
+import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/layout.ts'
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
-import { SUPPLY } from './calc/power.ts'
 import { createMeasure, type Measure } from './measure.ts'
 import type { RouterTable } from './router.ts'
 
@@ -45,13 +44,10 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   Object.assign(sun.shadow.camera, { left: -3300, right: 3300, top: 1700, bottom: -1700, near: 200, far: 7000 })
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(14000, 9000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.95 }))
   ground.receiveShadow = true
-  // le mur au bout de gauche et celui de derrière, à la demande de l'utilisateur, jusqu'au plafond supposé ; vus de dehors, ils s'effacent
-  const plaster = new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.95 })
-  const beyond = 1200
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3200, SUPPLY.ceiling).rotateY(Math.PI / 2), plaster)
-  const behind = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.wall + ROOM.right + beyond, SUPPLY.ceiling), plaster)
-  wall.receiveShadow = behind.receiveShadow = true
-  scene.add(sun, sun.target, ground, wall, behind)
+  // le mur au bout de gauche ; vu de dehors, il s'efface
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3200, 2000).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.95 }))
+  wall.receiveShadow = true
+  scene.add(sun, sun.target, ground, wall)
 
   let dirty = true
   const redraw = () => {
@@ -78,8 +74,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     slide()
     sizes.visible = state.sizes
     ground.position.y = plan.floor - 0.5
-    wall.position.set(-ROOM.wall, plan.floor + SUPPLY.ceiling / 2, plan.rows.derrière - WALL_GAP + 1600)
-    behind.position.set((ROOM.right + beyond - ROOM.wall) / 2, plan.floor + SUPPLY.ceiling / 2, plan.rows.derrière - WALL_GAP)
+    wall.position.set(-ROOM.wall, plan.floor + 1000, -300)
     redraw()
   }
   // ---- mesure : elle s'accroche aux coins des pièces visibles ----
