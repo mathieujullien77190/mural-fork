@@ -40,7 +40,7 @@ Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, 
 
 - **Scie** : son caisson la met au ras des tables. Sa table doit être mesurée avant de le couper.
 - **Affleureuse** : 398 mm de haut, posée sur le socle, réglée par ses pieds. À droite, des languettes bouchent le vide de chaque côté, 2 mm plus bas pour ne rien accrocher.
-- **Raboteuse** : sa table est 3 cm au-dessus de l'établi, pour que ses rallonges s'ouvrent par-dessus les plateaux. Pose un appui de deux couches de contreplaqué de 15 mm sur chaque table : une longue planche y reste à niveau.
+- **Raboteuse** : sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 
 ## Le fond

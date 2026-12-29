@@ -208,7 +208,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
       put('molettes', `molette-${i}-${n}`, `Molette M8, ${where}`, o, moving)
     })
     const detailed: Partial<Record<MachineId, () => Chunk[]>> = { scie: createSaw, perceuse: createDrill, raboteuse: createPlaner }
-    for (const { what, object } of detailed[m.id]?.() ?? []) put(m.id, `${m.id}-${i}-${what}`, what, object, what.includes('appuis') ? fixed : moving)
+    for (const { what, object } of detailed[m.id]?.() ?? []) put(m.id, `${m.id}-${i}-${what}`, what, object, moving)
     if (m.id === 'affleureuse')
       for (const what of new Set(ROUTER_PLATES.map((p) => p.what))) {
         const o = new THREE.Group()

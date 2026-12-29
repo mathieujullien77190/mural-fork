@@ -23,5 +23,5 @@
 - La scie ne dépasse jamais du fond, à sa demande : elle est avancée, et son bras d'onglet dépasse devant de 20 cm. Le fond est encore ouvert derrière le centre, mais plus rien ne l'exige.
 - L'aspirateur (`VACUUM`) entre et sort en roulant : pas de poutre basse devant lui, et les poutres basses de ses côtés passent du côté des places. Il limite les curseurs : 93 cm de haut au moins, 80 cm de place au plus.
 - Les longues planches passent devant la colonne de la perceuse et sous son mandrin, mèche retirée : garder ce passage libre.
-- La table de la raboteuse est au-dessus de l'établi, jamais en dessous : ses rallonges s'ouvrent par-dessus les plateaux.
+- Raboteuse sans ses rallonges, table pile au ras de l'établi, à sa demande ; deux tablettes de contreplaqué bouchent le vide de chaque côté.
 - Ne jamais retirer les avertissements de sécurité (machine débranchée avant un échange, molettes serrées, roulettes freinées, blocs de prises jamais en série, aspirateur vidé avec un masque, aucun 230 V à câbler).

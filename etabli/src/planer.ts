@@ -5,16 +5,15 @@ import { box, collect, link, paint, pair, rod, sides, slab, type Chunk } from '.
 const M = { cast: paint(0xc3c8cb, 0.45, 0.4), steel: paint(0xb4babf, 0.3, 0.8), green: paint(0x14563a, 0.55), dark: paint(0x1b3b2d, 0.6), black: paint(0x232528), red: paint(0xd02b20, 0.5), yellow: paint(0xeab51e), white: paint(0xf2f3f2) }
 
 /**
- * Metabo DH 330, tables ouvertes et tête en haut, d'après les photos de sa fiche. Dessinée dans son repère : x sa largeur, y depuis sa table, z vers l'entrée du bois ;
+ * Metabo DH 330, sans ses rallonges, tête en haut, d'après les photos de sa fiche. Dessinée dans son repère : x sa largeur, y depuis sa table, z vers l'entrée du bois ;
  * puis tournée d'un quart de tour : entrée à droite de l'établi, sortie à gauche.
  */
 export const createPlaner = (): Chunk[] => {
   const { out, add } = collect('Raboteuse')
-  const [half, long, foot, top] = [PLANER.width / 2, PLANER.length / 2, -PLANER.table, PLANER.height - PLANER.table]
+  const [half, foot, top] = [PLANER.width / 2, -PLANER.table, PLANER.height - PLANER.table]
   const [pass, high] = [PLANER.pass[0] / 2, PLANER.pass[1]]
   add('socle', ...pair(M.cast, [180, foot + 18, -180], [half - 2, -38, 180]), ...sides.flatMap((k) => pair(M.cast, [200, foot, Math.min(k * 120, k * 185)], [half, foot + 18, Math.max(k * 120, k * 185)])), box(M.cast, [-180, foot + 30, -140], [180, -24, 140]))
-  add('table', box(M.steel, [-pass, -24, -150], [pass, 0, 150]))
-  add('rallonges ouvertes', ...sides.map((k) => box(M.steel, [-pass, -21, Math.min(k * 152, k * long)], [pass, 0, Math.max(k * 152, k * long)])))
+  add('table', box(M.steel, [-pass, -24, -PLANER.bed / 2], [pass, 0, PLANER.bed / 2]))
   add('montants', ...pair(M.dark, [192, -38, -150], [half - 10, 330, 150]), ...sides.flatMap((k) => pair(M.steel, [172, -20, k * 95 - 8], [188, 340, k * 95 + 8])))
   add('capot', ...pair(M.cast, [188, 330, -158], [half, 392, 158]), box(M.cast, [-188, 345, -118], [188, 398, 118]), ...[-70, 0, 70].map((z) => box(M.steel, [-165, 398, z - 9], [165, 404, z + 9])))
   add('tête de rabotage, en haut', box(M.green, [-166, high + 42, -112], [166, high + 150, 118]), box(M.cast, [-168, high, -120], [168, high + 42, 126]), box(M.black, [20, high + 6, 126], [92, high + 40, 129]), box(M.white, [26, high + 10, 129], [86, high + 36, 130]))
@@ -24,11 +23,9 @@ export const createPlaner = (): Chunk[] => {
   add('manivelle', rod(M.black, 17, [232, 392, 60], [232, 414, 60]), box(M.black, [222, 402, -20], [242, 414, 60]), rod(M.red, 11, [232, 414, -14], [232, top, -14], 13))
   add('clé de réglage', slab(M.red, link([40, 90], 16, [40, 300], 11), -half + 1, -half + 9))
   add('sortie des copeaux', box(M.black, [-140, high + 50, -168], [150, high + 120, -112]), rod(M.black, 50, [100, high + 86, -150], [100, high + 86, -205]))
-  // l'appui des longues planches : posé sur l'établi, au niveau de la table de la raboteuse
-  add('appuis, deux couches de 15 mm', ...sides.flatMap((k) => [0, 1].map((n) => box(paint(n ? 0xe0b985 : 0xc99f68), [-pass, -PLANER.above + 15 * n, Math.min(k * 640, k * 700)], [pass, -PLANER.above + 15 * (n + 1), Math.max(k * 640, k * 700)]))))
   for (const { object } of out) {
     object.rotation.y = Math.PI / 2
-    object.position.set(0, PLANER.above, PLANER.center)
+    object.position.set(0, 0, PLANER.center)
   }
   return out
 }

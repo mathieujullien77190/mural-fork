@@ -83,7 +83,7 @@ for (const s of cases) {
     if (l.posts.some((p) => x + 30 > p.from[0] && x - 30 < p.to[0]) || l.sockets.some((v) => Math.abs(v - x) < SOCKETS.long / 2 + 30)) say('fond', `lampe sur un poteau ou une prise (${at})`)
   }
   // une longue planche, contre le guide de la scie ou sortant de la raboteuse, passe devant la colonne de la perceuse et sous son mandrin
-  if (DRILL.chuck < PLANER.above + PLANER.pass[1] || DRILL.column + 25 > Math.min(SAW.fence, PLANER.center - PLANER.pass[0] / 2)) say('machines', 'la perceuse barre la longue planche')
+  if (DRILL.chuck < PLANER.pass[1] || DRILL.column + 25 > Math.min(SAW.fence, PLANER.center - PLANER.pass[0] / 2)) say('machines', 'la perceuse barre la longue planche')
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----
@@ -167,11 +167,12 @@ verify('longueur de la pièce, course et flexion', [
         const [from, to] = [box.min.toArray(), box.max.toArray()]
         if ([...from, ...to].some((v) => !Number.isFinite(v))) hits.add(`${q.userData.unit.label} : forme ratée`)
         if (from[1] < -TRAY.drop - 0.5) hits.add(`${q.userData.unit.label} dans le socle`)
-        if (!q.userData.unit.label.includes('appuis')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
+        // la raboteuse se mesure sans ses tablettes ni son caisson
+        if (id !== 'raboteuse' || q.userData.unit.label.startsWith('Raboteuse')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
         for (const w of plan.pieces) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${depth}/${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
-const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table + PLANER.above], perceuse: [714, 580, DRILL.height - DRILL.base] }[id]
+const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [714, 580, DRILL.height - DRILL.base] }[id]
       if (id === 'scie' && all.min[2] < -START.depth + 1) hits.add('la scie dépasse du fond')
       if (size && [w - size[0], d - size[1], all.max[1] - size[2]].some((v) => Math.abs(v) > 5)) hits.add(`${id} de ${w.toFixed(0)} × ${d.toFixed(0)}, haut à ${all.max[1].toFixed(0)}`)
       made.dispose()

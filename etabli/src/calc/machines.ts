@@ -80,17 +80,23 @@ const drill = (): Block[] => {
   ]
 }
 /**
- * Raboteuse Metabo DH 330 : 579 de large, 857 de long tables ouvertes, 574 de haut, passage de 330 × 152, tables qui se relèvent, sur sa fiche. `table` : du dessous à sa table, estimé sur photo.
- * `above` : sa table passe au-dessus de l'établi, pour que ses rallonges s'ouvrent par-dessus les plateaux : deux couches de contreplaqué de 15 mettent l'appui des longues planches à ce niveau.
- * `center` : milieu de sa largeur, qui prend toute la profondeur de l'établi. Dessin : `src/planer.ts`.
+ * Raboteuse Metabo DH 330 : 579 de large, 574 de haut, passage de 330 × 152, sur sa fiche. Sans ses rallonges et pile au ras de l'établi, à la demande de l'utilisateur. `table` : du dessous à sa table,
+ * `bed` : longueur de sa table, `length` : sans les rallonges, sortie des copeaux comprise ; ces trois-là sont estimés sur photo. `center` : milieu de sa largeur, qui prend toute la profondeur de
+ * l'établi. Dessin : `src/planer.ts`.
  */
-export const PLANER = { width: 579, length: 857, height: 574, pass: [330, 152], table: 95, above: 2 * PANEL, center: -300 }
-const planer = (): Block[] => crate('Caisson de la raboteuse', PLANER.above - PLANER.table, 200, -565, -20, [PLANER.center])
+export const PLANER = { width: 579, length: 390, height: 574, pass: [330, 152], table: 95, bed: 300, center: -300 }
+const planer = (): Block[] => [
+  ...crate('Caisson de la raboteuse', -PLANER.table, 200, -565, -20, [PLANER.center]),
+  // de sa table aux plateaux, au même niveau : elles remplacent ses rallonges
+  ...both([b('Tablette de la raboteuse', 'bois', [PLANER.bed / 2 + 4, -PANEL, -590], [357, 0, -10])]),
+  ...stand('Tablette de la raboteuse', 204, -550, -30, [-550, -200]),
+  ...stand('Tablette de la raboteuse', 330, -550, -30, [-550, -200]),
+]
 export const machines = (): Machine[] => [
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle s’arrête juste avant le fond, et sa poignée d’onglet dépasse devant de 20 cm.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 714, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
-  { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 400, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sa table est 3 cm au-dessus de l’établi, pour que ses rallonges s’ouvrent par-dessus les plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
+  { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 714, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
 /** Le socle d'une place, avec son taquet et ses molettes. */
 export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; stops: [P3, P3][]; knobs: P3[] } => {
