@@ -440,10 +440,44 @@ check('hauteur : jusqu’à `ring`, l’affleureuse ne touche pas l’anneau', L
   check('zéro de la hauteur : assez long pour la fraise la plus courte, sans pousser l’anneau', reach >= STICK - STICKS.least + 2 && reach <= LIFT.ring, `${reach}`)
 }
 {
-  // vis de 3 mm poussée au bord du trou : la rondelle de 7 mm déborde encore de 0,5 mm
-  const { RAIL_HOLE } = await import('../src/calc/plates.ts')
-  const holes = PLATES.flatMap((p) => p.round.filter(([, , r]) => r === RAIL_HOLE))
-  check('rails : trous élargis, toujours couverts par la rondelle', holes.length === 4 * 12 + 2 * 12 && 3.5 - (RAIL_HOLE - 1.5) - RAIL_HOLE >= 0.49, `${holes.length}`)
+  // ce qui tient l'affleureuse et la butée : chaque trou en face de celui de la pièce d'à côté, au centième
+  const round = (label) => PLATES.find((p) => p.label === label).round
+  const at = (label, u, v) => round(label).some(([a, b]) => near(a, u, 0.01) && near(b, v, 0.01))
+  const off = []
+  const need = (what, ok) => ok || off.push(what)
+  for (const [k, side] of [[1, 'droite'], [-1, 'gauche']]) {
+    const post = round(`Montant du rail, ${side}`).filter(([u, , r]) => r < 2 && near(Math.abs(u), LIFT.rail.x))
+    need(`rail de la hauteur, ${side}`, post.length === 12 && post.every(([u]) => near(u, k * LIFT.rail.x)))
+    need(`patins de la hauteur, ${side}`, LIFT.blocks.every((y) => [-1, 1].every((a) => [-1, 1].every((b) => at('Plaque du chariot', k * LIFT.rail.x + a * BLOCK.holes, y + b * BLOCK.holes)))))
+    const name = k > 0 ? 'droit' : 'gauche'
+    need(`patins de la butée, ${side}`, FENCE.blocks.every((z) => [-1, 1].every((a) => [-1, 1].every((b) => at(`Bras ${name}`, z + a * BLOCK.holes, FENCE.rail.y + b * BLOCK.holes)))))
+    const rail = PLATES.filter((p) => p.label.startsWith(`Côté ${name},`)).map((p) => [p, p.round.filter(([, v, r]) => r < 2 && near(v, FENCE.rail.y))])
+    for (const layer of ['dehors', 'dedans']) need(`rail de la butée, ${side}, ${layer}`, rail.filter(([p]) => p.label.includes(layer)).reduce((n, [, l]) => n + l.length, 0) === 12)
+    need(`vis de la butée, ${side}`, [`Tablette du palier, ${side}`, `Tablette du moteur, ${side}`, `Porte-écrou, ${name}`].every((l) => at(l, k * FENCE.x, FENCE.y)))
+  }
+  need('vis de la hauteur', ['Tablette du palier', 'Tablette du moteur', 'Porte-écrou'].every((l) => at(l, 0, LIFT.z)))
+  // collier : ses quatre trous l'un sur l'autre, centrés sur l'axe de la fraise et entre les rails
+  const layers = PLATES.filter((p) => p.label.startsWith('Collier, couche'))
+  need('collier', layers.length === 4 && layers.every((p) => { const wall = p.outline.map(([u, v]) => Math.hypot(u, v)).filter((d) => near(d, COLLAR_HOLE.diameter / 2, 0.01)); return wall.length > 40 }))
+  need('anneau et plateau', at('Anneau', 0, 0) && PLATES.some((p) => p.label.startsWith('Plateau, dessus') && p.round.some(([u, v, r]) => r === INSERT.seat && !u && !v)))
+  check('alignement : rails, patins, vis, collier et anneau, trou en face de trou', !off.length, off.join(', '))
+}
+{
+  // entraxes des pièces du commerce, lus sur les fiches, leurs photos ou la CAO de la carte
+  const { MOTOR_HOLE } = await import('../src/calc/plates.ts')
+  const off = []
+  const gap = (label, r, want) => {
+    const h = PLATES.filter((p) => p.label.replace(/ \d$/, '') === label).flatMap((p) => p.round).filter((c) => near(c[2], r, 0.001))
+    const got = h.flatMap((a, i) => h.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])))
+    if (!want.every((w) => got.some((g) => near(g, w, 0.06)))) off.push(`${label} : ${got.map((g) => g.toFixed(1))}`)
+  }
+  for (const l of ['Tablette du moteur', 'Tablette du moteur, droite', 'Tablette du moteur, gauche']) gap(l, 1.6, [31, 31 * Math.SQRT2])
+  for (const l of ['Tablette du palier', 'Tablette du palier, droite', 'Tablette du palier, gauche']) gap(l, 2.2, [36])
+  for (const l of ['Porte-écrou', 'Porte-écrou, droit', 'Porte-écrou, gauche']) gap(l, 1.6, [17.5])
+  for (const l of ['Support du contact', 'Tablette du palier, droite', 'Tablette du palier, gauche', 'Semelle de la butée, dessus']) gap(l, 1.6, [20.1])
+  gap('Niche, fond, côté carte', 1.6, [82, 62])
+  if (MOTOR_HOLE * 2 < 23.2) off.push('bossage du moteur')
+  check('trous des pièces du commerce : aux cotes des fiches', !off.length, off.join(', '))
 }
 check('rails : trous au pas du commerce', (LIFT.rail.length - 2 * RAIL.end) % RAIL.pitch === 0 && (FENCE.rail.length - 2 * RAIL.end) % RAIL.pitch === 0)
 const f = forces()

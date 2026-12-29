@@ -97,8 +97,8 @@ export const NUT_FACE = { lift: -160, fence: -56 } as const
 /** Dessus de la semelle de la butée. */
 export const SOLE = 1 + D
 const M3 = 1.6
-/** Trous des vis des rails : plus larges, à la demande de l'utilisateur, pour rattraper un décalage ; la rondelle de 7 mm les couvre toujours (rayon). */
-export const RAIL_HOLE = 2.25
+/** Trou du bossage des moteurs (rayon) : 23 mm au plus sur le plan du vendeur. */
+export const MOTOR_HOLE = 11.7
 /** Coupe droite, à u ou v constant ; deux bornes de plus : seulement les morceaux entre elles, sur l'autre axe. */
 type Cut = ['u' | 'v', number, number?, number?]
 /** Le morceau d'une planche d'un côté d'une coupe droite. Une fente traversée devient une encoche. */
@@ -353,7 +353,7 @@ const fixed: Plate[] = [
   }))),
   { label: 'Dos du module', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: -145 - T, t: PLY, outline: comb(NICHE.left, -297, NICHE.wall, under, { left: MODULE_TABS, right: MODULE_TABS, bottom: [[-46, 22, -297 - LIFT_WIRES.y + 18]] }), round: [[LIFT_WIRES.motor, LIFT_WIRES.y, 9], [LIFT_WIRES.contact, LIFT_WIRES.y, 7]], slots: [] },
   { label: 'Tablette du palier', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.bearing - T, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 4.6], [-18, LIFT.z, M4], [18, LIFT.z, M4]], slots: [] },
-  { label: 'Tablette du moteur', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.motor, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 11.3], ...square(0, LIFT.z, 15.5, M3)], slots: [] },
+  { label: 'Tablette du moteur', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.motor, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, MOTOR_HOLE], ...square(0, LIFT.z, 15.5, M3)], slots: [] },
   {
     label: 'Support du contact', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.home + LIFT.foot - SWITCH.high - T, t: PLY, outline: comb(-92, RAIL_FACE, -62, -38, { bottom: [[-88, -66, T]] }),
     round: [-1, 1].map((k) => [LIFT_SWITCH[0], LIFT_SWITCH[1] + k * SWITCH.holes, M3]), slots: [],
@@ -396,7 +396,7 @@ const stepped = (steps: [number, number, number][]): Point[] => [...steps.flatMa
 const side: Plate[] = doubled({ label: 'Côté droit', part: 'caisson', group: 'fixe', plane: 'zy' }, [-305, -235, -205, -110, -80, 45, 75, 148].flatMap((z): Point[] => [[z, -38], [z, -230]]), [0, T].map((k) => ({
   name: k ? 'dedans' : 'dehors', from: CASE.side - T - k, cuts: k ? [['u', -220], ['u', 60]] : [['u', -95]],
   outline: comb(-345, floor, CASE.front, under, { top: k ? [] : SIDE_TABS, left: BACK_TABS.map(([a, b]) => [a, b, -D]), right: [[-70, -30, -D], [-340, -320, -D]], bottom: [[-245, 80, -40]] }),
-  round: FENCE_HOLES.map((z) => [z, FENCE.rail.y, RAIL_HOLE]),
+  round: FENCE_HOLES.map((z) => [z, FENCE.rail.y, M3]),
   slots: [
     // d'arrière en avant : moteur, sa tablette, accouplement, tablette du palier et palier, course de l'écrou
     stepped([[-301, -276, 21.5], [-276, -276 + T, 26], [-276 + T, FENCE.bearing - T, 23], [FENCE.bearing - T, -211, 26], [-211, 4, 22]]),
@@ -407,13 +407,13 @@ const bearingShelf: Plate = {
   label: 'Tablette du palier, droite', part: 'module-butee', group: 'fixe', plane: 'xy', from: FENCE.bearing - T, t: PLY, outline: box(236, -126, 300, -74),
   round: [[FENCE.x, FENCE.y, 4.6], [FENCE.x, FENCE.y - 18, M4], [FENCE.x, FENCE.y + 18, M4], ...[-1, 1].map((k): [number, number, number] => [FENCE_SWITCH[0], FENCE_SWITCH[1] + k * SWITCH.holes, M3])], slots: [],
 }
-const motorShelf: Plate = { label: 'Tablette du moteur, droite', part: 'module-butee', group: 'fixe', plane: 'xy', from: FENCE.motor, t: PLY, outline: box(262, -126, 311, -74), round: [[FENCE.x, FENCE.y, 11.3], ...square(FENCE.x, FENCE.y, 15.5, M3)], slots: [] }
+const motorShelf: Plate = { label: 'Tablette du moteur, droite', part: 'module-butee', group: 'fixe', plane: 'xy', from: FENCE.motor, t: PLY, outline: box(262, -126, 311, -74), round: [[FENCE.x, FENCE.y, MOTOR_HOLE], ...square(FENCE.x, FENCE.y, 15.5, M3)], slots: [] }
 /** Porte un rail de la hauteur. La vis, l'accouplement et le moteur passent entre les deux moitiés. */
 const LIFT_FOOT = LIFT.rail.top - LIFT.rail.length - 4
 const liftHalf: Plate = {
   label: 'Montant du rail, droite', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: RAIL_FACE - T, t: PLY,
   outline: [[21.5, LIFT_FOOT], [100, LIFT_FOOT], [100, under], [75, under], [75, under + T], [35, under + T], [35, under], [26, under], [26, LIFT.bearing], [32, LIFT.bearing], [32, LIFT.bearing - T], [23, LIFT.bearing - T], [23, LIFT.motor + T], [32, LIFT.motor + T], [32, LIFT.motor], [21.5, LIFT.motor]],
-  round: LIFT_HOLES.map((y) => [LIFT.rail.x, y, RAIL_HOLE]),
+  round: LIFT_HOLES.map((y) => [LIFT.rail.x, y, M3]),
   slots: FRONT_TABS.map(([a, b]) => box(NICHE.wall, a, NICHE.wall + T, b)),
 }
 

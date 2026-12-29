@@ -108,7 +108,7 @@ const CAD = { motor: [-44.75, 54, -42.72], bearing: [-44.8, 41, -31.9], board: [
 /** Contacts des rails : hauteur sous l'axe du rail, en haut ; au-dessus en bas, l'autre côté est pris par le bras du fil tendu. */
 const CONTACT_Y = 33.5
 /** Contact du commerce, sur son circuit de 27 × 18 mm : hauteur de la lame, axe des deux trous, place de la prise. */
-const SWITCH = { high: 14, holes: 10.25, plug: 11.5 } as const
+const SWITCH = { high: 14, holes: 10.05, plug: 11.5 } as const
 /** Dos des contacts des rails, depuis le milieu du chariot, et profondeur (z) de leur lame. */
 const CONTACT = { x: -75, z: 41 } as const
 

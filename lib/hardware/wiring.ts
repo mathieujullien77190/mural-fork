@@ -22,8 +22,8 @@ export const MOTOR_PLUG = { down: 18.3, face: 25.65, pins: [-5.3, -1, 1.1, 5.3] 
 export const motorEnd = (face: Vec, out: Vec, across: Vec, size: Vec): End => ({
   matters: COILS, pins: MOTOR_PLUG.pins.map((k) => along(along(face, out, 3.4), across, k)), out, grip: along(face, out, 15), plug: { at: along(face, out, 1), size },
 })
-/** Contact du commerce, sur son circuit de 27 × 18 mm : hauteur de la lame et axe des deux trous. Sa prise : du milieu du contact au bord, et hauteur sur le circuit. */
-export const CONTACT = { high: 14, holes: 10.25, edge: 14.5, plug: 4.5 } as const
+/** Contact du commerce, sur son circuit de 27 × 18 mm : hauteur de la lame et axe des deux trous (20,1 mm d'écart, mesuré sur la photo cotée du vendeur). Sa prise : du milieu du contact au bord, et hauteur sur le circuit. */
+export const CONTACT = { high: 14, holes: 10.05, edge: 14.5, plug: 4.5 } as const
 export const contactEnd = (face: Vec, out: Vec, across: Vec, size: Vec): End => ({
   matters: PAIR, pins: [-2.5, 2.5].map((k) => along(along(face, out, 2.8), across, k)), out, grip: along(face, out, 10), plug: { at: along(face, out, 1), size },
 })

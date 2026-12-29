@@ -13,7 +13,7 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 | Trou des deux clés | 6 mm | Lu sur ta photo |
 | Épaisseur du contreplaqué | 10,0 mm | Souvent 9,5 à 10,3 en vrai ; à donner à l'export |
 | Du devant de la butée au bord avant de la plaque de zéro, protecteur monté | 63 mm | Sert au calibrage de la butée |
-| Trous des rails | 12, tous les 25 mm, à 12,5 mm des bouts | Calculé sur deux photos de l'annonce, perspective corrigée, à 1,5 mm près : à mesurer avant de couper les montants et les côtés |
+| Trous des rails | 12, tous les 25 mm, à 12,5 mm des bouts | Calculé sur trois photos de l'annonce, perspective corrigée, à 1,5 mm près : à mesurer avant de couper les montants et les côtés |
 | Taille des planches | 800 × 600 mm | Dimension du commerce |
 | Trait de ta scie | 3 mm au plus | Tu as dit 2 |
 | Ton téléphone, avec sa coque s'il en a une | 172,8 × 81,5 mm | Cotes des revendeurs ; son cadre est à cette taille exacte |
@@ -47,5 +47,6 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 - Diamètre du corps, **65,3 mm** (205 mm de tour), et hauteur de serrage, **82 mm** : mesurés par toi, le collier est fait pour. Ta photo avec la règle confirme les 82.
 - Tu gardes l'affleureuse Metabo, en sachant que sa notice interdit de s'en servir dans un support.
 - Les produits de la liste : fiches lues, cotes comparées à la vue 3D. La multiprise entre dans la niche.
+- Les trous des pièces achetées : comparés aux fiches et aux photos des vendeurs. Moteurs 31 mm, paliers 36, écrous 17,5, contacts 20,1, carte 82 × 62, patins 20 × 20. Restent à vérifier sur les vraies pièces : l'arrêt d'urgence et les rails.
 - Les vis : toutes serrent sur un écrou, une molette ou du métal fileté, jamais dans le bois.
 - Course de la hauteur : assez pour changer la fraise au-dessus du plateau, anneau retiré.

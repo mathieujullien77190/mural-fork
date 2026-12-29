@@ -71,7 +71,7 @@ export const COUPLER = { radius: 9.5, length: 25 } as const
 /** Écrou anti-jeu : bride, entraxe de ses deux trous M3, longueur monté sur la vis. */
 export const NUT8 = { length: 24, width: 10.5, flange: 3.5, holes: 8.75, radius: 5.2, total: 22 } as const
 /** Contact du commerce, sur son circuit : hauteur de la lame, entraxe. */
-export const SWITCH = { high: 14, holes: 10.25 } as const
+export const SWITCH = { high: 14, holes: 10.05 } as const
 
 /**
  * Hauteur de fraise : course réglable, prise d'origine, position pour changer de fraise (anneau retiré).
