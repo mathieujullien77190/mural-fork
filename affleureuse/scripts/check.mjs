@@ -439,6 +439,12 @@ check('hauteur : jusqu’à `ring`, l’affleureuse ne touche pas l’anneau', L
   const reach = LIFT.home + 1 + Number(read('../docs/logiciel.md').match(/G38\.2 Z(\d+)/)[1])
   check('zéro de la hauteur : assez long pour la fraise la plus courte, sans pousser l’anneau', reach >= STICK - STICKS.least + 2 && reach <= LIFT.ring, `${reach}`)
 }
+{
+  // vis de 3 mm poussée au bord du trou : la rondelle de 7 mm déborde encore de 0,5 mm
+  const { RAIL_HOLE } = await import('../src/calc/plates.ts')
+  const holes = PLATES.flatMap((p) => p.round.filter(([, , r]) => r === RAIL_HOLE))
+  check('rails : trous élargis, toujours couverts par la rondelle', holes.length === 4 * 12 + 2 * 12 && 3.5 - (RAIL_HOLE - 1.5) - RAIL_HOLE >= 0.49, `${holes.length}`)
+}
 check('rails : trous au pas du commerce', (LIFT.rail.length - 2 * RAIL.end) % RAIL.pitch === 0 && (FENCE.rail.length - 2 * RAIL.end) % RAIL.pitch === 0)
 const f = forces()
 check('moteur : au moins 3 fois le poids à monter', f.push > 3 * f.weight, `${f.push.toFixed(0)} N pour ${f.weight.toFixed(0)}`)

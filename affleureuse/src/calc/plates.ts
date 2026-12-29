@@ -97,6 +97,8 @@ export const NUT_FACE = { lift: -160, fence: -56 } as const
 /** Dessus de la semelle de la butée. */
 export const SOLE = 1 + D
 const M3 = 1.6
+/** Trous des vis des rails : plus larges, à la demande de l'utilisateur, pour rattraper un décalage ; la rondelle de 7 mm les couvre toujours (rayon). */
+export const RAIL_HOLE = 2.25
 /** Coupe droite, à u ou v constant ; deux bornes de plus : seulement les morceaux entre elles, sur l'autre axe. */
 type Cut = ['u' | 'v', number, number?, number?]
 /** Le morceau d'une planche d'un côté d'une coupe droite. Une fente traversée devient une encoche. */
@@ -394,7 +396,7 @@ const stepped = (steps: [number, number, number][]): Point[] => [...steps.flatMa
 const side: Plate[] = doubled({ label: 'Côté droit', part: 'caisson', group: 'fixe', plane: 'zy' }, [-305, -235, -205, -110, -80, 45, 75, 148].flatMap((z): Point[] => [[z, -38], [z, -230]]), [0, T].map((k) => ({
   name: k ? 'dedans' : 'dehors', from: CASE.side - T - k, cuts: k ? [['u', -220], ['u', 60]] : [['u', -95]],
   outline: comb(-345, floor, CASE.front, under, { top: k ? [] : SIDE_TABS, left: BACK_TABS.map(([a, b]) => [a, b, -D]), right: [[-70, -30, -D], [-340, -320, -D]], bottom: [[-245, 80, -40]] }),
-  round: FENCE_HOLES.map((z) => [z, FENCE.rail.y, M3]),
+  round: FENCE_HOLES.map((z) => [z, FENCE.rail.y, RAIL_HOLE]),
   slots: [
     // d'arrière en avant : moteur, sa tablette, accouplement, tablette du palier et palier, course de l'écrou
     stepped([[-301, -276, 21.5], [-276, -276 + T, 26], [-276 + T, FENCE.bearing - T, 23], [FENCE.bearing - T, -211, 26], [-211, 4, 22]]),
@@ -411,7 +413,7 @@ const LIFT_FOOT = LIFT.rail.top - LIFT.rail.length - 4
 const liftHalf: Plate = {
   label: 'Montant du rail, droite', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: RAIL_FACE - T, t: PLY,
   outline: [[21.5, LIFT_FOOT], [100, LIFT_FOOT], [100, under], [75, under], [75, under + T], [35, under + T], [35, under], [26, under], [26, LIFT.bearing], [32, LIFT.bearing], [32, LIFT.bearing - T], [23, LIFT.bearing - T], [23, LIFT.motor + T], [32, LIFT.motor + T], [32, LIFT.motor], [21.5, LIFT.motor]],
-  round: LIFT_HOLES.map((y) => [LIFT.rail.x, y, M3]),
+  round: LIFT_HOLES.map((y) => [LIFT.rail.x, y, RAIL_HOLE]),
   slots: FRONT_TABS.map(([a, b]) => box(NICHE.wall, a, NICHE.wall + T, b)),
 }
 
