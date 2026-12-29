@@ -15,27 +15,42 @@
     <main id="stage">
       <div id="view"><p id="status" role="status">Chargement…</p></div>
       <aside>
-        <div class="row">
-          <button type="button" id="sizes" aria-pressed="false">Dimensions</button>
-          <button type="button" id="measure" aria-pressed="false" title="Clique deux coins : la mesure s’y accroche">Mesurer</button>
-          <button type="button" id="tops" aria-pressed="true" title="Cache les plateaux pour voir le châssis">Plateaux</button>
-          <button type="button" id="laser" aria-pressed="true" title="Sous la table du bout, ou posé dessus">Ranger le laser</button>
-          <button type="button" id="cnc" aria-pressed="true" title="Au-dessus du laser, ou posée sur la table">Ranger la CNC</button>
-          <button type="button" id="pull" aria-pressed="false" title="La machine du centre glisse sur le chariot">Sortir la machine du centre</button>
-          <button type="button" id="bins" aria-pressed="false" title="Les bacs glissent sur leurs rails, jusqu’où ils tiennent encore seuls">Tirer les bacs</button>
-          <button type="button" id="drawers" aria-pressed="false" title="Le tiroir s’ouvre en entier">Ouvrir le tiroir</button>
-          <button type="button" id="guide" aria-pressed="false" title="La butée de l’affleureuse avance dans l’alignement du guide de la scie. Fraise descendue sous la table, machine débranchée">Aligner le guide de l’affleureuse</button>
+        <div id="actions">
+          <section id="machines" role="group" aria-label="Machine au centre">
+            <h2>Machine au centre</h2>
+          </section>
+          <section role="group" aria-label="Sortir ou ouvrir">
+            <h2>Sortir ou ouvrir</h2>
+            <button type="button" id="pull" aria-pressed="false" title="Elle glisse sur le chariot">Machine du centre</button>
+            <button type="button" id="stored" aria-pressed="false" title="Rangée tout à droite sous la table, quand elle n’est pas au centre">Dégauchisseuse rangée</button>
+            <button type="button" id="bins" aria-pressed="false" title="Ils glissent sur leurs rails, jusqu’où ils tiennent encore seuls">Bacs</button>
+            <button type="button" id="drawers" aria-pressed="false" title="Il s’ouvre en entier">Tiroir</button>
+          </section>
+          <section role="group" aria-label="Ranger sous la table">
+            <h2>Ranger sous la table</h2>
+            <button type="button" id="laser" aria-pressed="true" title="Sous la table du bout, ou posé dessus">Laser</button>
+            <button type="button" id="cnc" aria-pressed="true" title="Au-dessus du laser, ou posée sur la table">CNC</button>
+          </section>
+          <section role="group" aria-label="Aligner">
+            <h2>Aligner</h2>
+            <button type="button" id="guide" aria-pressed="false" title="La butée de l’affleureuse avance dans l’alignement du guide de la scie. Fraise descendue sous la table, machine débranchée">Guide de l’affleureuse</button>
+          </section>
+          <section id="suck" role="group" aria-label="Aspirer">
+            <h2>Aspirer</h2>
+            <button type="button" value="saw" aria-pressed="true">Scie</button>
+            <button type="button" value="router" aria-pressed="false">Affleureuse</button>
+            <button type="button" value="left" aria-pressed="false" title="Aspirateur sur l’adaptateur du bout gauche">Tout à gauche</button>
+            <button type="button" value="drill" aria-pressed="false" title="Aspirateur sur l’adaptateur derrière la perceuse">Perceuse</button>
+            <button type="button" value="right" aria-pressed="false" title="Aspirateur sur l’adaptateur de droite">À droite</button>
+            <button type="button" id="hand" aria-pressed="false" title="Montre le tuyau à main et son embout sur l’adaptateur choisi">Tuyau à main</button>
+          </section>
+          <section role="group" aria-label="Voir et mesurer">
+            <h2>Voir et mesurer</h2>
+            <button type="button" id="tops" aria-pressed="true" title="Cache les plateaux pour voir le châssis">Plateaux</button>
+            <button type="button" id="sizes" aria-pressed="false">Dimensions</button>
+            <button type="button" id="measure" aria-pressed="false" title="Clique deux coins : la mesure s’y accroche">Mesurer</button>
+          </section>
         </div>
-        <div class="row" id="suck" role="group" aria-label="Aspirateur branché sur">
-          <span>Aspirer :</span>
-          <button type="button" value="saw" aria-pressed="true">Scie</button>
-          <button type="button" value="router" aria-pressed="false">Affleureuse</button>
-          <button type="button" value="left" aria-pressed="false" title="Aspirateur sur l’adaptateur du bout gauche">Tout à gauche</button>
-          <button type="button" value="drill" aria-pressed="false" title="Aspirateur sur l’adaptateur derrière la perceuse">Perceuse</button>
-          <button type="button" value="right" aria-pressed="false" title="Aspirateur sur l’adaptateur de droite">À droite</button>
-          <button type="button" id="hand" aria-pressed="false" title="Montre le tuyau à main et son embout sur l’adaptateur choisi">Voir le tuyau à main</button>
-        </div>
-        <div class="row" id="machines" role="group" aria-label="Machines, chacune à sa place"></div>
         <section id="measured" aria-live="polite" hidden></section>
         <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
         <section id="hidden" hidden></section>

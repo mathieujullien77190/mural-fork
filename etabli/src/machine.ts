@@ -9,7 +9,7 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { frameScrews, holdScrews, holesIn, SCREW, skidScrews, stayScrews, storeScrews, type Screw } from './calc/screws.ts'
+import { frameScrews, holdScrews, holesIn, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
@@ -467,11 +467,13 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   skids().forEach((k, i) => put('coulisses', `patin-${i}`, `${k.what}, à demeure`, solid(k, skidScrews())))
   put('vis', 'vis-patins', `Vis à bois des patins du centre : ${skidScrews().length}`, createScrews(skidScrews()))
   l.store.guides.forEach((k, i) => put('coulisses', `rangement-${i}`, `${k.what}, ${i ? 'à droite' : 'à gauche'}`, solid({ ...k, look: 'bois', batten: true }, storeScrews(l))))
+  l.store.stops.forEach((k, i) => put('coulisses', `rangement-butée-${i}`, `${k.what}, ${i ? 'à droite' : 'à gauche'}`, solid({ ...k, look: 'bois', batten: true }, stopScrews(l))))
+  put('vis', 'vis-butées', `Vis à bois des butées de la raboteuse rangée : ${stopScrews(l).length}`, createScrews(stopScrews(l)))
   put('vis', 'vis-rangement', `Vis à bois des glissières de la raboteuse rangée : ${storeScrews(l).length}`, createScrews(storeScrews(l)))
   // ---- raboteuse rangée tout à droite, sur son cadre, tournée d'un quart de tour, tant qu'elle n'est pas au centre ----
+  const spot = new THREE.Group()
+  group.add(spot)
   if (choice[0] !== 'raboteuse') {
-    const spot = new THREE.Group()
-    group.add(spot)
     spot.rotation.y = -Math.PI / 2
     spot.position.set(l.store.x + STORE.shift, l.store.y + TRAY.centre, STORE.z)
     for (const { what, object } of createPlaner(true)) if (!/(câble|manivelle)$/.test(what)) put('raboteuse', `rangée-${what}`, `${what}, rangée`, object, spot)
@@ -540,7 +542,9 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key)
     },
     /** Tout ce qui glisse. `cart` : machine du centre, 0 en place, 1 sur le chariot ; `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier. */
-    slide: (cart: number, swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0) => {
+    slide: (cart: number, swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0, store = 0) => {
+      // la raboteuse rangée sort droit devant, en entier
+      spot.position.z = STORE.z + store * STORE.pull
       for (const { half, whole } of pulls) {
         half.position.z = (drawer * DRAWER.slide.long) / 2
         whole.position.z = drawer * DRAWER.slide.long

@@ -62,7 +62,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, duct: 'saw' as Duct, hand: false, stowed: { laser: true, mill: true } }
+  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, store: 0, storeOut: false, duct: 'saw' as Duct, hand: false, stowed: { laser: true, mill: true } }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
@@ -70,7 +70,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const slide = () => {
     router.align(ease(state.guide))
     machine.suck(ease(state.guide), state.duct, state.hand)
-    machine.slide(ease(state.out), swap.map(ease), ease(state.bin), ease(state.drawer))
+    machine.slide(ease(state.out), swap.map(ease), ease(state.bin), ease(state.drawer), ease(state.store))
     redraw()
   }
   const show = () => {
@@ -212,16 +212,19 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     const step = still ? 1 : seconds / 1.2
     const change = [0, 1, 2].filter((i) => current[i] !== next[i])
     const goals = [0, 1, 2].map((i) => (change.includes(i) && current[i] ? 1 : 0))
-    if (change.length && change.every((i) => swap[i] === goals[i])) {
+    // la raboteuse sort de son rangement avant d'aller au centre, et y rentre en glissant quand elle le quitte
+    const storeGoal = current[0] === 'raboteuse' || next[0] === 'raboteuse' || state.storeOut ? 1 : 0
+    if (change.length && change.every((i) => swap[i] === goals[i]) && (next[0] !== 'raboteuse' || state.store === 1)) {
       const entering = next
       swap = swap.map((v, i) => (change.includes(i) ? (entering[i] ? 1 : 0) : v))
       rebuild(entering)
       return
     }
-    if (state.out === state.goal && state.bin === state.binGoal && state.drawer === state.drawerGoal && state.guide === state.guideGoal && swap.every((v, i) => v === goals[i])) return
+    if (state.out === state.goal && state.bin === state.binGoal && state.drawer === state.drawerGoal && state.guide === state.guideGoal && state.store === storeGoal && swap.every((v, i) => v === goals[i])) return
     state.out = toward(state.out, state.goal, step)
     state.bin = toward(state.bin, state.binGoal, step)
     state.drawer = toward(state.drawer, state.drawerGoal, step)
+    state.store = toward(state.store, storeGoal, step)
     state.guide = toward(state.guide, state.guideGoal, step)
     swap = swap.map((v, i) => toward(v, goals[i], step))
     // la pièce mesurée a pu bouger
@@ -276,6 +279,11 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     /** La machine du centre glisse sur le chariot, ou revient. */
     pull: (out: boolean) => {
       state.goal = out ? 1 : 0
+      redraw()
+    },
+    /** La raboteuse rangée à droite sort de sa place, ou y rentre ; sans effet quand elle est au centre. */
+    pullStored: (out: boolean) => {
+      state.storeOut = out
       redraw()
     },
     openDrawers: (open: boolean) => {

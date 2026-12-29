@@ -482,11 +482,19 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     }
     const rails = l.pieces.filter((p) => p.name === 'Poutre basse de côté').slice(-2)
     // les deux lambourdes : 2 à 3 mm de jeu de chaque côté du cadre, rien dans leur bois, leurs vis dans la poutre, loin des boulons
-    const { storeScrews } = await import('../src/calc/screws.ts')
+    const { stopScrews, storeScrews } = await import('../src/calc/screws.ts')
     const base = parts.filter((q) => q.from[1] < l.store.y + 50)
     const [a, b] = [Math.min(...base.map((q) => q.from[0])), Math.max(...base.map((q) => q.to[0]))]
     if (l.store.guides.length !== 2 || [a - l.store.guides[0].to[0], l.store.guides[1].from[0] - b].some((v) => v < 2 || v > 3)) wrong.add('glissières de la raboteuse mal placées')
-    for (const g of l.store.guides) for (const w of [...solid, ...parts]) if (overlap(g, w)) wrong.add(`${g.what} dans ${w.name ?? 'la raboteuse'}`)
+    if (l.store.stops.length !== 2 || l.store.stops.some((g) => !near(g.to[2], Math.min(...base.map((q) => q.from[2]))) || !base.some((q) => Math.min(q.to[0], g.to[0]) - Math.max(q.from[0], g.from[0]) > 20 && near(q.from[2], g.to[2])))) wrong.add('butées de la raboteuse rangée mal placées')
+    for (const v of stopScrews(l)) {
+      const [x, y, z] = v.at
+      const tip = x + v.dir * v.long
+      const [a1, b1] = [Math.min(x, tip), Math.max(x, tip)]
+      if (!l.posts.some((p) => p.name === 'Poteau du fond' && tip > p.from[0] + 8 && tip < p.to[0] - 8 && z > p.from[2] + 10 && z < p.to[2] - 10) || l.bolts.some((o) => overlap({ from: [a1, y - 4, z - 4], to: [b1, y + 4, z + 4] }, { from: o.at.map((t, n) => t - (o.dir[n] ? 110 : 10)), to: o.at.map((t, n) => t + (o.dir[n] ? 110 : 10)) }))) wrong.add('vis de butée de rangement mal placée')
+    }
+    for (const c of power(l).cords) for (const g of [...l.store.guides, ...l.store.stops]) if (c.way.some((p) => overlap(g, { from: p.map((v) => v - 5), to: p.map((v) => v + 5) }))) wrong.add(`${g.what} dans ${c.label}`)
+    for (const g of [...l.store.guides, ...l.store.stops]) for (const w of [...solid, ...parts]) if (overlap(g, w)) wrong.add(`${g.what} dans ${w.name ?? 'la raboteuse'}`)
     for (const v of storeScrews(l)) {
       const [x, y, z] = v.at
       if (!rails.some((p) => x - 8 > p.from[0] && x + 8 < p.to[0] && z < p.to[2] - 20 && z > p.from[2] + 20 && y - v.long > p.from[1] + 10) || l.bolts.some((o) => overlap({ from: [x - 4, y - v.long, z - 4], to: [x + 4, y, z + 4] }, { from: o.at.map((t, n) => t - (o.dir[n] ? 110 : 10)), to: o.at.map((t, n) => t + (o.dir[n] ? 110 : 10)) }))) wrong.add('vis de glissière de rangement mal placée')
@@ -498,7 +506,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const beams = l.posts.filter((p) => p.name === 'Poteau de devant').slice(-2)
     if (beams[1].from[0] - beams[0].to[0] < 610) wrong.add('moins de 61 cm pour la raboteuse')
     if (Math.abs(lo[1] - l.store.y) > 0.5 || rails.length !== 2 || rails.some((p) => !near(p.to[1], l.store.y) || machines().find((m) => m.id === 'raboteuse').blocks.filter((k) => /longeron/.test(k.what) && near(k.from[1], -TRAY.centre)).filter((k) => Math.min(p.to[2], STORE.z + k.to[0]) - Math.max(p.from[2], STORE.z + k.from[0]) > 30 && Math.min(p.to[0], l.store.x + STORE.shift - k.from[2]) - Math.max(p.from[0], l.store.x + STORE.shift - k.to[2]) > 20).length < 2)) wrong.add('raboteuse rangée, mal posée')
-    for (const h of Object.values(hoses(l))) for (const p of h.way) if (l.store.guides.some((q) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`rail de la raboteuse dans ${h.label}`)
+    for (const h of Object.values(hoses(l))) for (const p of h.way) if ([...l.store.guides, ...l.store.stops].some((q) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`rail de la raboteuse dans ${h.label}`)
   }
   made.dispose()
   for (const id of ['left', 'drill', 'right']) {

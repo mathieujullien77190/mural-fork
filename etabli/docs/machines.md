@@ -31,7 +31,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 - Il y a **61 cm** entre les poteaux : la machine, plus large que son cadre, passe à environ 7 mm d'un poteau à droite. Va droit.
 - **Démonte sa manivelle, ou retourne-la**, avant de la ranger : montée, elle ne passe pas. Son capot passe à **9 mm** sous les poutres du haut : mesure sa hauteur avant de monter ce bout.
 - **Relève ses rallonges** avant de la ranger. Devant, son cadre dépasse d'environ **1 cm** : attention aux jambes.
-- **Rien ne l'arrête au fond**, et rien ne la retient : le tuyau de la prise de droite passe juste derrière. Pousse doucement.
+- **Deux butées l'arrêtent au fond** : des bouts de lambourde de 58 mm, posés sur les poutres basses, contre les poteaux du fond, collés et vissés avec deux 5 × 100 chacun dans le poteau. Rien au milieu : le tuyau de la prise de droite passe juste derrière. Pousse doucement quand même, 35 kg cognent fort. **Devant, rien ne la retient.**
 - 35 kg, plus le cadre : **à deux** pour la lever jusqu'au centre.
 - Pas de poutre basse devant, au poteau V15 : ce coin est un peu moins tenu. S'il bouge, visse une équerre en haut.
 
@@ -72,7 +72,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 ## Aligner la butée de l'affleureuse
 
-Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide de la scie : un appui de plus à droite pour les longues planches. Le bouton **Aligner le guide de l'affleureuse** le montre. Pas essayé, et la place du guide de la scie est estimée.
+Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide de la scie : un appui de plus à droite pour les longues planches. Le bouton **Aligner → Guide de l'affleureuse** le montre. Pas essayé, et la place du guide de la scie est estimée.
 
 1. Place la butée, **descends l'affleureuse tout en bas**, fraise 3 cm sous la table, **puis débranche-la**. La fraise est devant la butée, sur le passage de la planche : au moindre doute, enlève-la.
 2. Enlève le protecteur et les cales de côté, ou ils tiennent la planche à 1 cm de la butée. Ils ne sont pas dessinés ici.
@@ -99,7 +99,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ### Les tuyaux
 
-- Des tuyaux souples restent en place : la scie, l'affleureuse, et **trois adaptateurs dans le fond**, tout à gauche, derrière la perceuse et à droite de l'affleureuse. Leurs bouts arrivent devant, sous la petite table, juste au-dessus de l'aspirateur : **branche son flexible sur un seul à la fois**. Les boutons **Aspirer** montrent chaque cas ; **Voir le tuyau à main** montre l'embout qui s'ajoute.
+- Des tuyaux souples restent en place : la scie, l'affleureuse, et **trois adaptateurs dans le fond**, tout à gauche, derrière la perceuse et à droite de l'affleureuse. Leurs bouts arrivent devant, sous la petite table, juste au-dessus de l'aspirateur : **branche son flexible sur un seul à la fois**. Les boutons **Aspirer** montrent chaque cas ; **Tuyau à main** montre l'embout qui s'ajoute.
 - **Celui de la scie** passe derrière son cadre, puis sous les tables. **Laisse-lui une grande boucle** : la tête bouge, et tourne à 45°. Machine débranchée, promène-la dans toutes ses positions : le tuyau ne doit ni tirer sur elle, ni approcher de la lame.
 - **La dégauchisseuse prend le tuyau de la scie** quand elle est à sa place : débranche-le de l'une, mets-le sur l'autre avec une réduction. Sa sortie fait **64 mm dedans et 102 dehors**, dit la notice de la DH 330. Il passe au-dessus du bois qui sort, puis derrière elle. Son câble va à la même prise que celui de la scie.
 - **L'aspirateur est trop faible pour elle** : sa notice demande **460 m³/h**, et par ce tuyau il en passerait environ **150**, d'après le même calcul. Des copeaux resteront dans la machine : passes fines, 1 mm au plus, et arrête-toi dès que ça s'accumule. **Débranche-la avant de déboucher.** Pour raboter beaucoup, il faut un vrai aspirateur à copeaux, avec un tuyau de 100.
@@ -113,7 +113,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ## Le laser et la CNC à fraise
 
-- Il se range **sous la table du bout, à gauche**, au milieu, sur une planche de MDF de 15 collée sur les deux poutres basses. Le bouton **Ranger le laser** le montre dessous ou dessus.
+- Il se range **sous la table du bout, à gauche**, au milieu, sur une planche de MDF de 15 collée sur les deux poutres basses. Le bouton **Ranger sous la table → Laser** le montre dessous ou dessus.
 - **Pour t'en servir, pose-le sur la table** : dessous, son capot ne s'ouvre pas, et la fumée resterait sous l'établi. Il pèse moins de 18 kg : sors-le à deux mains, ou à deux.
 - **Fumée jusque dehors, jamais dans l'aspirateur** : une braise mettrait le feu à la sciure. Pas de copeaux autour, un extincteur à portée, et ne le laisse jamais couper seul.
 - Sur la table, il cache l'adaptateur de gauche et barre le passage des longues planches. Range-le ou couvre-le quand tu scies : la poussière salit sa lentille.
