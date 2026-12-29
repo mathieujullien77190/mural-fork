@@ -508,6 +508,8 @@ console.log(`      ${sizes.join(' ; ')}`)
   // le rouleau est posé sur le sien : son câble n'y passe pas
   const held = hooks.map((p) => ways.filter((w) => w.pts.some((q) => boxes.get(p).containsPoint(v.set(...q)))).map((w) => w.label))
   check(`${hooks.length} crochets : chacun tient un câble`, held.every((h, i) => h.length || /rouleau|rallonge/.test(hooks[i].label)), hooks.filter((_, i) => !held[i].length).map((p) => p.label).join(', '))
+  const post = boxes.get(PLATES.find((p) => p.label === 'Montant du rail, gauche'))
+  check('contact de la hauteur : ses fils traversent le montant gauche, sous leur support', ways.find((w) => w.label === 'Contact de la hauteur').pts.some((q) => post.containsPoint(v.set(...q))))
   check('module : la languette tient les câbles du moteur et du contact', ['Moteur de la hauteur', 'Contact de la hauteur'].every((n) => ways.find((w) => w.label === n).pts.some((q) => boxes.get(PLATES.find((p) => p.label === 'Dos du module')).containsPoint(v.set(...q)))))
   // petits U : chaque câble de gauche dans le creux des siens, à l'aise, et personne d'autre ; pattes collées sur du bois plein
   const { CLIP, HELD, WALLS } = await import('../src/calc/plates.ts')

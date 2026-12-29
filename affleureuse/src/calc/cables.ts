@@ -2,7 +2,7 @@ import { bundle, COILS, CONTACT, contactEnd, lengthOf, MOTOR_PLUG, motorEnd, PAI
 import type { Vec } from './bolts.ts'
 import { BOARD_AT, FENCE, LIFT, PHONE, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
 import { CHARGER, CUBE, PLUG, portOf } from './mains.ts'
-import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, LOCK_HOLE, LOCK_LANE, LOCK_SWITCH, SOLE, PHONE_AT, PHONE_HOLE, SPOOL } from './plates.ts'
+import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_LEAD, LIFT_SWITCH, LIFT_WIRES, LOCK_HOLE, LOCK_LANE, LOCK_SWITCH, SOLE, PHONE_AT, PHONE_HOLE, SPOOL } from './plates.ts'
 
 export interface Cable {
   /** Même nom que dans `docs/cablage.md`. */
@@ -136,7 +136,7 @@ const liftContact = (): Plain => {
   const [a, b] = [leads(contactEnd([LIFT_SWITCH[0] - CONTACT.edge, base + CONTACT.plug, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4])), boardContact('Z')]
   const [, y, z] = a.grip
   const to = RUNS.gate['contact 0']
-  return fit({ from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b] }, (r) => [[-112, y, z], [-112, -304, z], [-112, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -184], [RUNS.niche, UNDER + 5, -194], [RUNS.niche, to, -196], [RUNS.niche, to, lane('contact 0').at[1]], ...climb('contact 0', b, r)])
+  return fit({ from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b] }, (r) => [[-108, y, z], [-108, LIFT_LEAD[1], z + 4], [LIFT_LEAD[0], LIFT_LEAD[1], z + 4], [LIFT_LEAD[0], LIFT_LEAD[1], -105], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -184], [RUNS.niche, UNDER + 5, -194], [RUNS.niche, to, -196], [RUNS.niche, to, lane('contact 0').at[1]], ...climb('contact 0', b, r)])
 }
 /** Descente commune, contre le fond, puis l'entrée de la niche. */
 const drop = (id: keyof typeof RUNS.down, y: number): Vec[] => [[RUNS.down[id], y, RUNS.back], [RUNS.down[id], RUNS.gate[id], RUNS.back]]

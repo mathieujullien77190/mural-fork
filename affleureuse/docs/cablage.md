@@ -84,7 +84,7 @@ Les trois moteurs et les trois contacts du zéro sont **fixes** : aucun de ces c
 - **Butée, à gauche** : contre le fond, jusqu'à la descente.
 - **Butée, à droite** : ils montent, se posent **sur le dessus de la niche**, sans U, et rejoignent les autres dans la descente. Pose-les avant le plateau.
 - **La descente**, contre le fond, juste à gauche de la niche : les cinq câbles y sont côte à côte, dans les mêmes U.
-- **Hauteur** : ses deux câbles passent dans les deux trous de la languette, en bas du dos du module, puis **sous la grande joue de gauche**, avant d'aller à la niche.
+- **Hauteur** : les fils du contact traversent d'abord le **montant du rail gauche**, par le trou de 12 mm juste sous leur support. Ensuite, les deux câbles passent dans les deux trous de la languette, en bas du dos du module, puis **sous la grande joue de gauche**, avant d'aller à la niche.
 
 ### Blocage de la butée
 

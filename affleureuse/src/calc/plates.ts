@@ -191,6 +191,8 @@ export const LIFT_HOLES = railHoles(LIFT.rail.top - LIFT.rail.length, LIFT.rail.
 export const FENCE_HOLES = railHoles(FENCE.rail.back, FENCE.rail.length)
 /** Contact de la hauteur : son milieu (x, z). Ceux de la butée : (x, y), à droite. */
 export const LIFT_SWITCH: Point = [-77, -56]
+/** Trou du montant gauche, sous le support de ce contact, à la demande de l'utilisateur : ses fils y passent derrière, avec leur fiche (x, y, rayon). */
+export const LIFT_LEAD = [-82, -307, 6] as const
 export const FENCE_SWITCH: Point = [250, FENCE.y]
 /** Serrage du collier : hauteur (au milieu de sa deuxième couche) et profondeur du boulon. */
 export const CLAMP = { y: COLLAR + 1.5 * T, z: 54, half: 24 } as const
@@ -609,7 +611,8 @@ export const PLATES: Plate[] = [...fixed, ...reel, ...hooks, ...carriage, ...fen
     other.slots = other.slots.filter((s) => !s.some(([, v]) => v === -212))
     for (const z of HANGERS.z) if (holds(z)) other.round.push([z, HANGERS.y, HANGERS.radius])
   }
-  // le support du contact de la hauteur entre dans le montant de gauche
+  // montant de gauche : le support du contact de la hauteur y entre, et ses fils le traversent juste en dessous
+  if (p === liftHalf) other.round.push([...LIFT_LEAD])
   if (p === liftHalf) other.slots.push(box(-88, LIFT.home + LIFT.foot - SWITCH.high - T, -66, LIFT.home + LIFT.foot - SWITCH.high))
   return [p, other]
 })]
