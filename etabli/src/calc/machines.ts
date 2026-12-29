@@ -12,6 +12,8 @@ export interface Machine {
   info: string
   /** Largeur qu'il lui faut entre les poteaux. */
   wide: number
+  /** Couches de contreplaqué de son socle, deux d'habitude. Le dessous reste à la même hauteur : les réglages d'une place servent à tous. */
+  layers?: number
   /** Combien en construire, si ce n'est pas une. */
   count?: number
   /** Seulement au centre : la scie et la raboteuse, pour la longueur libre de chaque côté. */
@@ -33,14 +35,14 @@ const batten = (what: string, from: P3, to: P3): Block => ({ ...b(what, 'bois', 
  * Caisson sous une machine : quatre montants, un cadre en haut et un en bas, les traverses contre le dedans des montants comme sur l'établi, et une plaque où boulonner la machine.
  * `mids` : milieu des traverses en plus sous la plaque ; elles posent sur les longerons.
  */
-const crate = (name: string, top: number, half: number, back: number, front: number, mids: number[], lid: [half: number, back: number, front: number] = [half, back, front]): Block[] => {
+const crate = (name: string, top: number, half: number, back: number, front: number, mids: number[], lid: [half: number, back: number, front: number] = [half, back, front], base = floor): Block[] => {
   const y = top - PANEL
   const across = (what: string, up: number, z: number) => batten(`${name}, ${what}`, [-half, up - H, z], [half, up, z + T])
   return [
     b(`${name}, plaque`, 'bois', [-lid[0], y, lid[1]], [lid[0], top, lid[2]]),
-    ...[back, front - H].flatMap((z) => both([batten(`${name}, montant`, [half - T, floor, z], [half, y, z + H])])),
-    ...[y - H, floor + H].flatMap((up) => both([batten(`${name}, longeron`, [half - 2 * T, up - H, back], [half - T, up, front])])),
-    ...[y, floor + 2 * H].flatMap((up) => [back + H, front - H - T].map((z) => across('traverse', up, z))),
+    ...[back, front - H].flatMap((z) => both([batten(`${name}, montant`, [half - T, base, z], [half, y, z + H])])),
+    ...[y - H, base + H].flatMap((up) => both([batten(`${name}, longeron`, [half - 2 * T, up - H, back], [half - T, up, front])])),
+    ...[y, base + 2 * H].flatMap((up) => [back + H, front - H - T].map((z) => across('traverse', up, z))),
     ...mids.map((z) => across('traverse', y, z - T / 2)),
   ]
 }
@@ -98,33 +100,33 @@ const planer = (): Block[] => [
 /**
  * Planche pleine d'une place vide, demande de l'utilisateur : pile la taille du trou entre les tables, 1 mm de chaque côté pour glisser. Son caisson a la largeur du socle, à 1 cm des poteaux.
  * Il glisse sur le socle : ses deux longerons du bas longent chacun un tasseau, par le dedans, jusqu'à un troisième au fond, à sa demande. Ils sont fendus en deux dans l'épaisseur (`GUIDE`) et collés
- * en dernier.
+ * en dernier. Son socle n'a qu'une couche de 15, à sa demande : il ne porte presque rien.
  */
 const GUIDE = 12
 const plank = (): Block[] => {
-  const [back, front, x] = [-567, -10, 350 - 2 * T - 1]
+  const [back, front, x, base] = [-567, -10, 350 - 2 * T - 1, floor - PANEL]
   const thin = (what: string, from: P3, to: P3): Block => ({ ...batten(what, from, to), split: true })
   return [
-    ...crate('Planche', 0, 350, back + GUIDE, front, [-200, -380], [359, -600, 0]),
-    ...both([thin('Planche, guide collé', [x - H, floor, back + GUIDE], [x, floor + GUIDE, front])]),
-    thin('Planche, butée collée au fond', [-350, floor, back], [350, floor + H, back + GUIDE]),
+    ...crate('Planche', 0, 350, back + GUIDE, front, [-200, -380], [359, -600, 0], base),
+    ...both([thin('Planche, guide collé', [x - H, base, back + GUIDE], [x, base + GUIDE, front])]),
+    thin('Planche, butée collée au fond', [-350, base, back], [350, base + H, back + GUIDE]),
   ]
 }
 export const machines = (): Machine[] => [
-  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux, pour une place sans machine. La caisse glisse sur le socle : deux petits tasseaux la guident par le dedans, jusqu’à un troisième au fond, collés tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
+  { id: 'planche', label: 'Planche pleine', count: 2, layers: 1, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux, pour une place sans machine. La caisse glisse sur le socle : deux petits tasseaux la guident par le dedans, jusqu’à un troisième au fond, collés tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle s’arrête juste avant le fond, et sa poignée d’onglet dépasse devant de 20 cm.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
 /** Le socle d'une place, avec ses vis. */
-export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; clamps: P3[] } => {
+export const tray = (l: Layout, bay: { wide: number }, layers = 2): { sheets: [P3, P3][]; clamps: P3[] } => {
   const half = bay.wide / 2
   const back = l.rows.derrière + TRAY.back
   const under = l.rest + TRAY.gap
   return {
-    sheets: [0, 1].map((i) => [[-half + TRAY.play, under + i * PANEL, back], [half - TRAY.play, under + (i + 1) * PANEL, -TRAY.front]]),
-    clamps: [-1, 1].map((k) => [k * (half - 25), under + TRAY.thick, -TRAY.clamp]),
+    sheets: Array.from({ length: layers }, (_, i) => [[-half + TRAY.play, under + i * PANEL, back], [half - TRAY.play, under + (i + 1) * PANEL, -TRAY.front]]),
+    clamps: [-1, 1].map((k) => [k * (half - 25), under + layers * PANEL, -TRAY.clamp]),
   }
 }
 /** Chariot de transfert : ses coulisses sont à la hauteur du dessous des socles. Pas encore dans les listes de bois. */

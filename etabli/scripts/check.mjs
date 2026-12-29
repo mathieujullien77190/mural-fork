@@ -130,8 +130,8 @@ for (const s of cases) {
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
         for (const w of l.pieces) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
-        for (const [x, y, z] of clamps) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
-        if (k.from[1] < -TRAY.drop - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
+        for (const [x, y, z] of tray(l, bay, m.layers).clamps) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
+        if (k.from[1] < -TRAY.drop - (m.layers === 1 ? 15 : 0) - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
       // rien de dur au-dessus du niveau des tables hors de la place, sur le passage d'une planche
       for (const k of m.blocks) if (k.to[1] > 0.01 && k.from[1] < 40 && Math.max(-k.from[0], k.to[0]) > bay.wide / 2) say('machines', `${k.what} barre le passage (${at})`)
@@ -189,7 +189,7 @@ verify('longueur de la pièce, course et flexion', [
         const box = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld)
         const [from, to] = [box.min.toArray(), box.max.toArray()]
         if ([...from, ...to].some((v) => !Number.isFinite(v))) hits.add(`${q.userData.unit.label} : forme ratée`)
-        if (from[1] < -TRAY.drop - 0.5) hits.add(`${q.userData.unit.label} dans le socle`)
+        if (from[1] < -TRAY.drop - (id === 'planche' ? 15 : 0) - 0.5) hits.add(`${q.userData.unit.label} dans le socle`)
         // la raboteuse se mesure sans ses tablettes ni son caisson
         if (id !== 'raboteuse' || q.userData.unit.label.startsWith('Raboteuse')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
         for (const w of plan.pieces) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${depth}/${bay})`)

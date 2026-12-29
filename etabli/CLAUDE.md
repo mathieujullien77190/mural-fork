@@ -23,6 +23,7 @@
 - La vue 3D s'ouvre avec la scie et deux planches pleines (`planche`), à gauche et à droite, à sa demande.
 - Quatre réglages par place (`JACK`), scie comprise, pour le niveau et l'inclinaison, à sa demande : tournés par-dessous, vis entre eux.
 - Les caisses vides glissent sur leur socle, guidées par le dedans de leurs deux longerons du bas (il l'a montré sur une image) : deux tasseaux de 12 mm collés à plat en dernier, un troisième au fond qui les arrête, à sa demande ; pas de tasseau sous le socle, il l'a refusé.
+- Socle des planches pleines : une couche de 15 mm, à sa demande ; deux sous les machines. Le dessous reste à la même hauteur (`layers`).
 - 1 cm de jour entre poteaux et socles ou caisses (`TRAY.play`), à sa demande. La planche pleine, elle, fait pile la taille du trou entre les tables, à sa demande.
 - Poutres basses d'un seul chevron, à sa demande : une pour toute la gauche, une pour toute la droite, devant et derrière.
 - Aucun taquet au fond des places, à sa demande : deux vis M8 par socle le placent et le bloquent, sans molette, à sa demande ; ne jamais les retirer, il glisserait ; garder « rien ne l'arrête au fond » dans les textes.
