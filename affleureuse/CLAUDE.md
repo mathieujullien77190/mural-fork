@@ -27,6 +27,7 @@ Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étu
 | `scripts/export-cnc.mjs` | Écrit le fichier pour le projet CNC |
 | `scripts/check.mjs` | Cotes, vis, câbles, textes, et bois traversé, vis comprises, dans toute la course |
 | `scripts/check-app.mjs`, `check-zeros.mjs` | L'application ; toute la chaîne des zéros, de l'application à la 3D : les deux guides en entier, les boutons, les arrêts |
+| `scripts/check-phone.mjs` | La vue 3D allégée du téléphone : nombre d'objets, triangles et mémoire, avec une limite. Trop lourde, le téléphone coupe la 3D |
 
 ## Sécurité : ne jamais retirer
 

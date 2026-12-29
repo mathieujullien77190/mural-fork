@@ -2,17 +2,18 @@ import * as THREE from 'three'
 import { CONTACT, type End, type Vec } from '../hardware/wiring.ts'
 import { RoundedLine } from './line.ts'
 import { material } from './materials.ts'
+import { quality } from './quality.ts'
 
 /** Tube qui suit des points, coins arrondis. */
 export const tube = (way: Vec[], r: number, bend = 14): THREE.TubeGeometry => {
   const path = new RoundedLine(way.map((v) => new THREE.Vector3(...v)), bend)
-  return new THREE.TubeGeometry(path, path.pts.length - 1, r, 12)
+  return new THREE.TubeGeometry(path, path.pts.length - 1, r, quality.small ? 6 : 12)
 }
 /** Fil d'un seul tenant, par des points déjà rapprochés (`rounded`, `bundle`). */
 export const strand = (pts: readonly Vec[], r: number, sides = 8): THREE.TubeGeometry => {
   const path = new RoundedLine([new THREE.Vector3(...pts[0]), new THREE.Vector3(...pts[pts.length - 1])], 0)
   path.pts.splice(0, 2, ...pts.map((v) => new THREE.Vector3(...v)))
-  return new THREE.TubeGeometry(path, pts.length - 1, r, sides)
+  return new THREE.TubeGeometry(path, pts.length - 1, r, quality.small ? Math.ceil(sides / 2) + 1 : sides)
 }
 const box = (w: number, h: number, d: number, matter: string, x: number, y: number, z: number) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(matter))

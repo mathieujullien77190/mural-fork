@@ -22,7 +22,7 @@ const once = (key: string, make: () => THREE.BufferGeometry) => {
 /** Tige filetée de diamètre `size` (anneaux, pas une hélice). Sur téléphone, un filet sur deux. */
 export const threadedRod = (size: 3 | 4 | 5 | 6 | 8, length: number): THREE.BufferGeometry =>
   once(`tige ${size} ${length}`, () => {
-    const pitch = PITCH[size] * (quality.small ? 2 : 1)
+    const pitch = PITCH[size] * (quality.small ? 4 : 1)
     const [crest, root] = [size / 2, size / 2 - 0.61 * PITCH[size]]
     const count = Math.max(1, Math.floor(length / pitch))
     const step = length / count

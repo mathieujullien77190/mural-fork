@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
 import { rounded } from '#lib/hardware'
-import { boardPrint, driver, fuse, hexagon, inkEdges, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
+import { boardPrint, driver, fuse, hexagon, inkEdges, lighten, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
 import { CABLES, centreOf, JACK, I2C, LOCK_JOIN, LOCK_SPLICE, lockDrop, lockLead, lockLoop, lockTail, WAGO, phoneCord, phoneFeed, POWER, routerLoop, routerSpool, SOCKET } from './calc/cables.ts'
 import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
@@ -155,11 +155,16 @@ export const createMachine = (take: TakeModule) => {
   }
   PLATES.forEach(plank)
   CLIPS.forEach(plank)
+  /** Sur téléphone, les goujons d'une même pièce ne font qu'un objet. */
+  const pins: Record<string, { home: Moving; part: string; all: THREE.Group }> = {}
   for (const { part, group: g, plane, from, u, v, length } of DOWELS) {
     const mid = from + length / 2
     const [axis, spot]: [0 | 1 | 2, Vec] = plane === 'xy' ? [2, [u, v, mid]] : plane === 'zy' ? [0, [mid, v, u]] : [1, [u, mid, v]]
-    put(home[g], part, 'Goujon de 8 mm', cyl(axis, DOWEL.radius, length, M.birch, ROUND), ...spot)
+    const pin = cyl(axis, DOWEL.radius, length, M.birch, ROUND)
+    if (quality.small) at((pins[`${g} ${part}`] ??= { home: g, part, all: new THREE.Group() }).all, pin, ...spot)
+    else put(home[g], part, 'Goujon de 8 mm', pin, ...spot)
   }
+  for (const { home: g, part, all } of Object.values(pins)) put(home[g], part, 'Goujons de 8 mm', lighten(all))
 
   // ---- clés pendues : trou en haut, mâchoire de travers en bas ----
   const wrench = () => {
@@ -201,7 +206,7 @@ export const createMachine = (take: TakeModule) => {
     const shape = new THREE.Shape([[-6, 0], [6, 0], [6, 2.6], [5, 3.6], [5, 5], [6, 6], [6, 7.6], [5.6, 8], [-5.6, 8], [-6, 7.6], [-6, 6], [-5, 5], [-5, 3.6], [-6, 2.6]].map(([x, z]) => new THREE.Vector2(x, -z)))
     g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false }).translate(0, 0, -length / 2).rotateX(-Math.PI / 2), M.steel))
     for (const h of holes) at(g, cyl(2, 3, 0.3, M.mark, 24), 0, h, 8)
-    return g
+    return lighten(g)
   }
   const block = () => {
     const g = new THREE.Group()
@@ -217,7 +222,7 @@ export const createMachine = (take: TakeModule) => {
       slice(cap, end - 0.5, k > 0 ? steel / 2 : 0.5 - BLOCK.length / 2, M.black)
       for (const x of [-1, 1]) at(g, cyl(1, 1.5, 0.5, M.brushed, 20), x * 9.8, k * (BLOCK.length / 2 - 0.25), 8)
     }
-    return g
+    return lighten(g)
   }
   const mid = LIFT.rail.top - LIFT.rail.length / 2
   for (const k of [-1, 1]) {
@@ -236,7 +241,7 @@ export const createMachine = (take: TakeModule) => {
   }
 
   // ---- vis, palier, accouplement, moteur : le même module trois fois. Dessiné vers le haut, moteur en bas ----
-  const thread = new THREE.TubeGeometry(new Helix(3.6, SCREW.length - 2, (SCREW.length - 2) / SCREW.lead), 3000, 0.62, 5)
+  const thread = new THREE.TubeGeometry(new Helix(3.6, SCREW.length - 2, (SCREW.length - 2) / SCREW.lead), quality.small ? 1000 : 3000, 0.62, quality.small ? 4 : 5)
   const screw = () => {
     const g = new THREE.Group()
     at(g, cyl(1, 3.6, SCREW.length, M.steel), 0, SCREW.length / 2, 0)
@@ -259,7 +264,7 @@ export const createMachine = (take: TakeModule) => {
     lathe([[6, 0.6], [11, 0.6], [11, boss - 0.6], [6, boss - 0.6]], M.black)
     lathe([[4, 0.4], [6, 0.4], [6, BEARING.depth], [4, BEARING.depth], [4, 0.4]], M.steel)
     at(g, cyl(0, 1.4, 0.4, M.black), 6, BEARING.depth - 2.2, 0)
-    return g
+    return lighten(g)
   }
   /** Écrou anti-jeu : bride en y = 0, ressort au-dessus ; ses trous le long de x. */
   const nut = () => {
@@ -271,7 +276,7 @@ export const createMachine = (take: TakeModule) => {
     g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: NUT8.flange, bevelEnabled: false, curveSegments: 20 }).rotateX(-Math.PI / 2), M.brass))
     g.add(new THREE.Mesh(new THREE.LatheGeometry([[4.1, NUT8.flange], [5, NUT8.flange], [5, 18.3], [6.8, 18.3], [6.8, NUT8.total], [4.1, NUT8.total], [4.1, NUT8.flange]].map(([r, y]) => new THREE.Vector2(r, y)), 32), M.brass))
     at(g, new THREE.Mesh(new THREE.TubeGeometry(new Helix(5.8, 14, 7), 160, 0.45, 6), M.steel), 0, 3.9, 0)
-    return g
+    return lighten(g)
   }
   const coupler = () => {
     const g = new THREE.Group()
@@ -284,7 +289,7 @@ export const createMachine = (take: TakeModule) => {
       at(g, cyl(0, 1.5, 0.4, M.steel), R, y, 0)
       at(g, cyl(2, 1.5, 0.4, M.steel), 0, y, R)
     }
-    return g
+    return lighten(g)
   }
   /** Moteur, face en y = 0, axe vers le haut ; prise vers +z. */
   const motor = () => {
@@ -328,7 +333,7 @@ export const createMachine = (take: TakeModule) => {
   cord.userData.cable = 'affleureuse'
   put(group, 'multiprise', 'Câble de l’affleureuse, roulé devant la niche', new THREE.Mesh(strand(rounded(routerSpool(), 22), CORD.radius, 12), M.black)).userData.cable = 'affleureuse'
   // serflex, chacun à travers ses deux trous : le rouleau de l'affleureuse, celui du câble 20 V derrière, les câbles de la carte contre le mur
-  const tied = (part: string, label: string, at: Vec, turn: Vec, gap: number, deep: number) => put(group, part, label, createTie(M, gap, deep), ...at).rotation.set(...turn)
+  const tied = (part: string, label: string, at: Vec, turn: Vec, gap: number, deep: number) => put(group, part, label, lighten(createTie(M, gap, deep)), ...at).rotation.set(...turn)
   for (const k of [0, 2]) {
     const [[x, y], [u, v]] = [SPOOL.ties[k], SPOOL.ties[k + 1]]
     tied('multiprise', 'Serflex du câble de l’affleureuse', [(x + u) / 2, (y + v) / 2, NICHE.back + PLY], [0, Math.PI, Math.PI - (k ? -SPOOL.tilt : SPOOL.tilt)], Math.hypot(u - x, v - y), SPOOL.z[1] + CORD.radius - NICHE.back - PLY)
@@ -441,6 +446,7 @@ export const createMachine = (take: TakeModule) => {
     return outward(new THREE.Group().add(o))
   }
   circuit.add(outward(take('carte', [0, 6, 30.8])), onBoard(boardPrint()), ...[-36.2, -19.9, -3.6].map((x) => onBoard(driver(x))))
+  lighten(circuit)
   circuit.rotation.y = Math.PI
   put(group, 'carte', 'Carte et ses trois pilotes', circuit, 0, BOARD_AT.y, BOARD_AT.z)
   for (const x of [-41, 41]) for (const y of [-31, 31]) put(group, 'carte', 'Entretoise de 10 mm', cyl(2, 3.5, 10, M.black), x, BOARD_AT.y + y, BOARD_AT.z + 5)
@@ -526,48 +532,55 @@ export const createMachine = (take: TakeModule) => {
   const sizes = { M3: 3, M4: 4, M6: 6 } as const
   /** De l'axe y des pièces de la bibliothèque à l'axe z d'ici. */
   const along = (geo: THREE.BufferGeometry) => new THREE.Mesh(geo.clone().rotateX(Math.PI / 2), M.bolt)
+  /** Une seule forme par sorte de vis : la carte graphique n'en garde qu'une. */
+  const alike = new Map<string, THREE.Mesh[]>()
   for (const v of BOLTS) {
     const o = new THREE.Group() // pointe vers z, sous la tête en z = 0
-    const r = sizes[v.size] / 2
-    const dir = new THREE.Vector3(...v.dir)
-    at(o, along(threadedRod(sizes[v.size], v.length)), 0, 0, 0)
-    if (v.head === 'cylindrique') {
-      at(o, cyl(2, r * 1.83, 2 * r, M.bolt, 24), 0, 0, -r)
-      at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
-    } else at(o, along(hexagon(10, 4)), 0, 0, -4)
-    if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
-    const across = { M3: 5.5, M4: 7, M6: 10 }[v.size]
-    if (v.into === 'écrou' || v.into === 'écrou freiné') {
-      const under = 0.5
-      at(o, cyl(2, r * 2.3, under, M.bolt, 24), 0, 0, v.grip + under / 2)
-      at(o, along(hexagon(across, v.size === 'M6' ? 6 : 1.6 * r)), 0, 0, v.grip + under)
+    const kind = [v.size, v.length, v.head, v.washer, v.into, v.grip].join(' ')
+    const known = alike.get(kind)
+    if (known) o.add(...known.map((m) => new THREE.Mesh(m.geometry, m.material)))
+    else {
+      const r = sizes[v.size] / 2
+      at(o, along(threadedRod(sizes[v.size], v.length)), 0, 0, 0)
+      if (v.head === 'cylindrique') {
+        at(o, cyl(2, r * 1.83, 2 * r, M.bolt, 24), 0, 0, -r)
+        if (!quality.small) at(o, cyl(2, r * 0.95, 0.3, M.mark, 6), 0, 0, -2 * r)
+      } else at(o, along(hexagon(10, 4)), 0, 0, -4)
+      if (v.washer) at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, 0.25)
+      const across = { M3: 5.5, M4: 7, M6: 10 }[v.size]
+      if (v.into === 'écrou' || v.into === 'écrou freiné') {
+        const under = 0.5
+        at(o, cyl(2, r * 2.3, under, M.bolt, 24), 0, 0, v.grip + under / 2)
+        at(o, along(hexagon(across, v.size === 'M6' ? 6 : 1.6 * r)), 0, 0, v.grip + under)
+      }
+      if (v.into === 'plaque') {
+        // l'écrou serre la tablette par le dessus
+        at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, v.grip - PLY - 0.25)
+        at(o, along(hexagon(across, 1.6 * r)), 0, 0, v.grip - PLY - 0.5 - 1.6 * r)
+      }
+      if (v.into === 'griffes') {
+        // rondelle collée sous la tête ; écrou à griffes dans le bois ; en haut, un écrou serré contre la molette
+        at(o, cyl(2, 6, 1.6, M.bolt, 28), 0, 0, -4.8)
+        at(o, cyl(2, 9.5, 1.5, M.bolt, 28), 0, 0, v.grip + 0.75)
+        at(o, cyl(2, 3.9, 8.5, M.bolt, 24), 0, 0, v.grip + 5.75)
+        at(o, along(hexagon(across, 5)), 0, 0, KNOB_AT - 5)
+      }
+      if (v.into === 'molette' || v.into === 'griffes') {
+        const knobAt = v.into === 'griffes' ? KNOB_AT - 1 : v.grip
+        // cotes de l'annonce : 32 mm, 12 d'épaisseur dont 3,5 de moyeu, percée de part en part
+        const lobes = new THREE.Shape(Array.from({ length: 72 }, (_, i) => {
+          const a = (i / 36) * Math.PI
+          const k = 14.3 + 1.7 * Math.cos(6 * a)
+          return new THREE.Vector2(k * Math.cos(a), k * Math.sin(a))
+        }))
+        if (v.into === 'molette') at(o, cyl(2, r * 2.2, 1, M.bolt), 0, 0, v.grip + 0.5)
+        at(o, cyl(2, 8, 3.5, M.black), 0, 0, knobAt + 2.75)
+        at(o, new THREE.Mesh(new THREE.ExtrudeGeometry(lobes, { depth: 8.5, bevelEnabled: false }), M.black), 0, 0, knobAt + 4.5)
+      }
+      fuse(o)
+      alike.set(kind, [...o.children] as THREE.Mesh[])
     }
-    if (v.into === 'plaque') {
-      // l'écrou serre la tablette par le dessus
-      at(o, cyl(2, r * 2.3, 0.5, M.bolt, 24), 0, 0, v.grip - PLY - 0.25)
-      at(o, along(hexagon(across, 1.6 * r)), 0, 0, v.grip - PLY - 0.5 - 1.6 * r)
-    }
-    if (v.into === 'griffes') {
-      // rondelle collée sous la tête ; écrou à griffes dans le bois ; en haut, un écrou serré contre la molette
-      at(o, cyl(2, 6, 1.6, M.bolt, 28), 0, 0, -4.8)
-      at(o, cyl(2, 9.5, 1.5, M.bolt, 28), 0, 0, v.grip + 0.75)
-      at(o, cyl(2, 3.9, 8.5, M.bolt, 24), 0, 0, v.grip + 5.75)
-      at(o, along(hexagon(across, 5)), 0, 0, KNOB_AT - 5)
-    }
-    if (v.into === 'molette' || v.into === 'griffes') {
-      const knobAt = v.into === 'griffes' ? KNOB_AT - 1 : v.grip
-      // cotes de l'annonce : 32 mm, 12 d'épaisseur dont 3,5 de moyeu, percée de part en part
-      const lobes = new THREE.Shape(Array.from({ length: 72 }, (_, i) => {
-        const a = (i / 36) * Math.PI
-        const k = 14.3 + 1.7 * Math.cos(6 * a)
-        return new THREE.Vector2(k * Math.cos(a), k * Math.sin(a))
-      }))
-      if (v.into === 'molette') at(o, cyl(2, r * 2.2, 1, M.bolt), 0, 0, v.grip + 0.5)
-      at(o, cyl(2, 8, 3.5, M.black), 0, 0, knobAt + 2.75)
-      at(o, new THREE.Mesh(new THREE.ExtrudeGeometry(lobes, { depth: 8.5, bevelEnabled: false }), M.black), 0, 0, knobAt + 4.5)
-    }
-    fuse(o)
-    o.quaternion.setFromUnitVectors(Z, dir)
+    o.quaternion.setFromUnitVectors(Z, new THREE.Vector3(...v.dir))
     put(home[v.group], 'fixations', `${v.use} : ${v.size} × ${v.length}`, o, ...v.at).userData.bolt = v
   }
 
