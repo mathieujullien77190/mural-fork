@@ -19,8 +19,8 @@ Machines débranchées.
 | Raboteuse | Place de sa sortie de copeaux | À gauche, 24 cm au-dessus de sa table | **Estimée** sur photo. Son diamètre vient de la notice : 64 mm dedans, 102 dehors |
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
 | Perceuse | Du bord de derrière de la semelle à la colonne, et de la colonne à la mèche | 43 et 130 mm | **Estimé**. Semelle de 330 × 350 × 30 : mesurée |
-| Laser (Sculpfun E1 Pro) | Hauteur capot **ouvert**, ce qui dépasse derrière (prises, tuyau) | 590 × 500 × 210 mm, fermé | Tes mesures, sans le bouton ni les prises. Derrière lui, rangé : 6 cm |
-| CNC à fraise | Hauteur, des pieds au haut du moteur, chariot monté à fond | 300 mm | Sur sa fiche. **31 cm au plus** pour la ranger au-dessus du laser |
+| Laser (Sculpfun E1 Pro) | Hauteur capot **ouvert**, ce qui dépasse derrière (prises, tuyau) | 590 × 500 × 215 mm, fermé | Tes mesures, 5 mm de marge en hauteur, sans le bouton ni les prises. Derrière lui, rangé : 6 cm |
+| CNC à fraise | Hauteur, des pieds au haut du moteur, chariot monté à fond | 300 mm | Sur sa fiche. **30,5 cm au plus** pour la ranger au-dessus du laser |
 | Bac de 60 L | Largeur de son pied, tout en bas | 376 mm | **Estimé** : les guides se collent contre lui |
 | Perceuse et visseuse DeWalt | Largeur et longueur de la batterie montée | 80 × 110 mm | Fiches DeWalt, à vérifier avant de couper leurs boîtes |
 | Interrupteurs Miluz bipolaires | Calibre écrit derrière | 16 A | **Supposé**, à montrer à l'électricien |
