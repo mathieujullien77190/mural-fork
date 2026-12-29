@@ -22,7 +22,7 @@ const RULES: [part: RegExp, unit: RegExp, buys: string[]][] = [
   [/^gabarits$/, /./, [thin]],
   [/^multiprises$/, /^(Multiprise|Cordon)/, ['Multiprises']],
   [/^technique$/, /^Câble/, ['Câble 3G2,5']],
-  [/^technique$/, /^Serflex/, ['Serflex', 'Embases']],
+  [/^technique$/, /^Serflex/, ['Embases']],
   [/^technique$/, /^Boîte/, ['Boîte de dérivation']],
   [/^technique$/, /^Groupe/, ['Groupe de 4 prises']],
   [/^lampes$/, /./, ['Lampes']],

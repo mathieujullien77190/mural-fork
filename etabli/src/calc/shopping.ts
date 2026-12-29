@@ -66,7 +66,6 @@ export const shopping = (l: Layout): Buy[] => {
     { group: power230, name: 'Groupe de 4 prises en saillie', need: 1, product: 'Miratic noir, 16 A', shop: 'Amazon', url: amazon('B0CYHW1HDF'), pack: 1, price: 12.29 },
     { group: power230, name: 'Boîte de dérivation étanche', need: 1, product: 'Legrand Plexo, 80 × 80', shop: 'Amazon', url: amazon('B00BBI02XU'), pack: 1, price: 5.6 },
     { group: power230, name: 'Câble 3G2,5 H07RN-F noir', need: mainLength(l), unit: 'm', product: 'Offgridtec, 15 m', shop: 'Amazon', url: amazon('B0GGTKC1Z9'), pack: 15, price: 49.1 },
-    { group: power230, name: 'Serflex 300 × 4,8', need: power(l).ties.length, product: 'Donau Tech noirs, lot de 100', shop: 'Amazon', url: amazon('B07LDGTQ9M'), pack: 100, price: 3.79 },
     { group: power230, name: 'Embases à visser pour serflex', need: power(l).ties.filter((t) => !t.plate && !t.beam).length, product: 'Noires, vis de 5, lot de 100', shop: leroy, url: `${LINKS.site}lot-de-100-embases-noir-pour-collier-de-cablage-a-visser-vis-5-83118898.html`, pack: 100, price: 14.91 },
   ]
 }
