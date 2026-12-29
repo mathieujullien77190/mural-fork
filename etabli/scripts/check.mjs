@@ -116,20 +116,18 @@ for (const s of cases) {
   if (l.bins.length !== 8) say('bacs', 'il en faut huit')
   l.bins.forEach(({ at: [x, y, z], high }, i) => {
     if (l.bins.some(({ at: [o] }, j) => j !== i && Math.abs(x - o) < BIN.wide + 3)) say('bacs', 'les deux rebords se touchent')
-    // au bout de gauche, les pieds les guident : 3 mm
-    const side = l.racks.some((r) => r.tight && r.bins.some((b) => near(b.at[0], x))) ? 3 : 5
-    const way = { from: [x - BIN.wide / 2 - side, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + side, y + high + 60, 700] }
+    const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + high + 60, 700] }
     for (const p of l.pieces) if (overlap(way, p)) say('bacs', `bac ${i} touche ${p.mark} ${p.name} (${at})`)
     if (z + BIN.long / 2 > 0) say('bacs', 'dépasse devant')
     // sous une machine : 25 mm libres sous son cadre, et la place de le sortir
     for (const m of machines()) for (const k of m.blocks) if (overlap({ from: [k.from[0] + l.bays[m.bay].x, k.from[1] - 25, k.from[2]], to: [k.to[0] + l.bays[m.bay].x, k.to[1], k.to[2] + 700] }, { from: [x - BIN.wide / 2 - 5, y, z - BIN.long / 2], to: [x + BIN.wide / 2 + 5, y + high, z + BIN.long / 2] })) say('bacs', `bac ${i} trop près de ${k.what}`)
   })
   // chacun pose sur ses deux rails, eux sur les deux poutres, et la butée touche son dos ; tiré, son milieu reste derrière le bout des rails
-  for (const { rails, bins, tight } of l.racks) {
+  for (const { rails, bins } of l.racks) {
     const [, y0, z0] = bins[0].at
     const named = (what) => rails.filter((r) => r.what.startsWith(what)).sort((a, b) => a.from[0] - b.from[0])
     const [flats, guides, stops] = [named('Rail'), named('Guide'), named('Butée')]
-    if (tight ? guides.length !== 1 || !near(guides[0].from[0] - bins[0].at[0], BIN.foot / 2 + 1) || !near(bins[1].at[0] - guides[0].to[0], BIN.foot / 2 + 1) : guides.length !== bins.length + 1 || bins.map((_, i) => i).some((i) => !near(guides[i + 1].from[0] - guides[i].to[0], BIN.foot + 2))) say('bacs', 'pas 2 mm de jeu entre les guides')
+    if (guides.length !== bins.length + 1 || bins.map((_, i) => i).some((i) => !near(guides[i + 1].from[0] - guides[i].to[0], BIN.foot + 2))) say('bacs', 'pas 2 mm de jeu entre les guides')
     const lying = [...flats, ...guides]
     const under = l.pieces.filter((p) => /^Poutre (basse|de liaison)/.test(p.name) && near(p.to[1], flats[0].from[1]) && p.from[0] < flats[0].from[0] && p.to[0] > flats[0].to[0])
     if (under.length !== 2 || under.some((p) => lying.some((r) => r.from[0] < p.from[0] || r.to[0] > p.to[0] || Math.min(p.to[2], r.to[2]) - Math.max(p.from[2], r.from[2]) < 50))) say('bacs', 'rails pas posés sur les deux poutres')

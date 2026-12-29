@@ -2,7 +2,7 @@
 
 ## Les trois places
 
-- **À gauche** : la table du bout fait 93,5 cm, et s'arrête à **13 cm du mur**.
+- **À gauche** : la table du bout fait 97,4 cm, et s'arrête à **9 cm du mur**.
 - **Centre** : 3,20 m jusqu'au mur à gauche, 2,30 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, **une seule à la fois**. Ce sont les seules machines que tu échanges.
 - **À gauche** : la perceuse, et rien d'autre. Elle y reste montée, au milieu de la table : environ 1 m d'appui de chaque côté, sans compter la sienne.
 - **À droite** : l'affleureuse, et rien d'autre. Elle y reste montée. La scie reste au centre, pour la longueur libre de chaque côté.
@@ -101,7 +101,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 - Cinq bacs de 60 L en bas, deux côte à côte sous chaque table de gauche et un sous la perceuse, petit côté devant : ils se tirent comme des tiroirs.
 - **Ils glissent sur des lambourdes** de 34 × 58 collées d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 12 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 364 mm, les rebords se toucheraient, et il faudrait épaissir la lambourde du milieu. La colle suffit, elles ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **la même debout**, en travers, collée sur les bouts des rails, qui dépassent de 34 mm derrière la poutre : elle arrête les bacs 1,5 cm en retrait du bord des tables.
-- **Au bout de gauche, seulement celle du milieu** : les pieds sont juste contre les bacs, et les guident de l'autre côté. Il reste **3,5 mm** par côté, avec des bacs de 400 pile. **Mesure la largeur de deux vrais bacs, rebords compris, avant de couper les poutres** : il y a 81,9 cm entre les pieds.
+- **Au bout de gauche, c'est au plus étroit** : les guides du bord touchent les pieds, 85,8 cm entre eux. Mesure le pied d'un vrai bac avant de couper les poutres.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
 - Celui de la perceuse est seul, avec deux guides. Il reste **4 cm** entre lui et le cadre de la perceuse : ne le remplis pas plus haut que son bord.
 - Trois plus bas (40 L, 20 cm de haut), un sous la scie, un sous l'affleureuse, un sous le tiroir de droite : même montage, avec deux guides. Là, un grand n'entre pas : les poutres basses y passent plus haut. Il reste **1,8 cm** entre ce bac et la façade du tiroir. Sous la scie et l'affleureuse, il reste **3 cm** au-dessus d'eux. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
@@ -110,7 +110,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 ## Les tiroirs
 
 - Trois : un au-dessus de chaque paire de bacs, et un à droite, au-dessus de son bac. **Ils s'ouvrent en entier.** Aucune poignée : ils se tirent par le haut de leur façade.
-- Dedans, au bout de gauche : 73 cm de large, 52 de profond, 10 de haut ; l'autre à gauche : 85 de large, pareil. À droite : 51 de large, même profondeur, **15 de haut**.
+- Dedans, au bout de gauche : 77 cm de large, 52 de profond, 10 de haut ; l'autre à gauche : 85 de large, pareil. À droite : 51 de large, même profondeur, **15 de haut**.
 - Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Celui des grands peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.

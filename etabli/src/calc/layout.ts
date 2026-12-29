@@ -46,8 +46,8 @@ export interface Settings {
 export const BACK_GAP = 2
 export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 720 }
 
-/** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur, dont `trim`, ce que la table du bout a perdu, à sa demande : ses pieds touchent presque les bacs. */
-export const ROOM = { wall: 3200, right: 2300, gap: 130, trim: 120 }
+/** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur, dont `trim`, ce que la table du bout a perdu, à sa demande : il n'y reste que la place des bacs et de leurs guides. */
+export const ROOM = { wall: 3200, right: 2300, gap: 91, trim: 81 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 5 mm de chaque côté (`play`), à sa demande ; et la table au bout, à droite, celle du tiroir de droite, élargie d'autant à sa demande. */
 export const SECOND = { bay: 640, play: 5, table: 710 }
 /** Machines poussées contre le mur, à la demande de l'utilisateur : ce qui reste derrière elles. */
@@ -340,18 +340,18 @@ export const layout = (s: Settings) => {
   const { thin: flat, tall } = BATTEN
   const racks = [
     { a: close[0].x + THIN + 5, b: close[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
-    // au bout, les pieds guident les bacs de côté : pas de guide au bord, à la demande de l'utilisateur
-    { a: far[0].x + THIN + 1, b: far[1].x - 1, sides: [-1, 1], high: BIN.high, shelf: low + TALL, tight: true },
+    // au bout, au plus étroit : les guides du bord touchent les pieds
+    { a: far[0].x + THIN, b: far[1].x, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
     // sous la perceuse, un grand, à la demande de l'utilisateur : la poutre y est basse, et son cadre n'a rien au milieu en bas
     under(mid, low + TALL, BIN.high),
     // au centre et à droite, la poutre basse passe plus haut
     under(0, low + 2 * TALL),
     under((second[0] + second[1]) / 2, low + 2 * TALL),
     under((end[0].x + THIN + end[1].x) / 2, low + 2 * TALL),
-  ].map(({ a, b, sides, high, shelf, tight }: { a: number; b: number; sides: number[]; high: number; shelf: number; tight?: boolean }) => {
+  ].map(({ a, b, sides, high, shelf }) => {
     const x0 = (a + b) / 2
     // un bac seul est au milieu ; ses guides touchent son pied des deux côtés
-    const guides = sides.length > 1 ? (tight ? [0] : [-1, 0, 1]).map((k) => k * (pitch / 2 + BIN.foot / 2 + 1 + flat / 2)) : [-1, 1].map((k) => k * (BIN.foot / 2 + 1 + flat / 2))
+    const guides = sides.length > 1 ? [-1, 0, 1].map((k) => k * (pitch / 2 + BIN.foot / 2 + 1 + flat / 2)) : [-1, 1].map((k) => k * (BIN.foot / 2 + 1 + flat / 2))
     const bar = (what: string, x: number, wide: number, high: number, back: number) => ({ what, from: [x - wide / 2, shelf, back] as P3, to: [x + wide / 2, shelf + high, -20] as P3 })
     return {
       /** Sous chaque bac, deux lambourdes à plat, un par bord ; de chaque côté de son pied, une lambourde debout qui le guide, 1 mm de jeu : 2 en tout, à la demande de l'utilisateur. Celui du milieu sert aux deux.
@@ -361,8 +361,6 @@ export const layout = (s: Settings) => {
         ...guides.map((x) => bar('Guide des bacs', x0 + x, flat, tall, stop)),
         { what: 'Butée des bacs', from: [a + (Math.abs(x0 - bays[1].x) < 1 ? flat + 3 : 0), shelf + flat, stop - flat] as P3, to: [b, shelf + flat + tall, stop] as P3 },
       ],
-      /** Guidés de côté par les pieds de l'établi. */
-      tight: !!tight,
       /** Dessous de chaque bac, au milieu. */
       bins: sides.map((k) => ({ at: [x0 + (k * pitch) / 2, shelf + flat, stop + BIN.long / 2] as P3, high })),
     }
