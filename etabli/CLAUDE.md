@@ -30,7 +30,7 @@
 - Quatre réglages par place, scie comprise, **exactement le système des tables**, à sa demande : une « Glissière » au-dessus de chaque « Coulisse », comme une traverse sur sa poutre. Ni socle posé sur des bouts de tige, ni vis ou molette visible.
 - 1 cm de jour entre poteaux et cadres (`TRAY.play`), à sa demande.
 - Poutres basses d'un seul chevron, à sa demande : une pour toute la gauche, une pour toute la droite, devant et derrière.
-- Vue 3D, à sa demande : une machine ajoutée ou enlevée glisse (`slide`, `change`).
+- Vue 3D, à sa demande : le mur derrière est dessiné, à 1 cm des poteaux, et s'efface vu de dos ; une machine ajoutée ou enlevée glisse (`slide`, `change`).
 - Aucun taquet au fond des places, à sa demande : quatre vis à bois à tête noyée retiennent les patins de la scie ou de la raboteuse, et d'autres les traverses de l'affleureuse et le cadre de la perceuse ; ne jamais les retirer des textes, il glisserait ; garder « rien ne l'arrête au fond » dans les textes.
 - L'établi est à 1 cm du mur, et la scie recule jusqu'au dos des poteaux, à sa demande : ni fond, ni étagère, ni bande derrière elle. Sa poignée d'onglet dépasse devant de 12 cm.
 - L'aspirateur (`VACUUM`) entre et sort en roulant : pas de poutre basse devant lui, et les poutres basses de ses côtés passent du côté des places. Il ne rentre plus sous 93 cm de haut, ou avec une place du centre de plus de 80 cm.
