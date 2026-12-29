@@ -8,8 +8,7 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { createCut, createPencils, createTray } from './boxes.ts'
-import { binAt, binName, binPlates, BINS, rackPlace, slats } from './calc/organizer.ts'
+import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
@@ -48,7 +47,6 @@ export const PARTS: Part[] = [
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Cinq bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche et un sous la perceuse, et trois de 20 cm de haut sous la scie, l’affleureuse et le tiroir de droite, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
-  { id: 'rangement', label: 'Boîtes de rangement', group: 'Machines', info: 'Dans le tiroir de droite : ouvre les tiroirs pour les voir. Contreplaqué de 3 mm à crans. Un quadrillage de 6 × 6 cases est posé au fond ; chaque boîte a un pied au milieu de chaque côté de case, qui tombe dans un creux. Les mêmes creux sont en haut des boîtes basses : elles s’empilent. Plan laser dans la page Découpe. Pas encore essayé.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
@@ -285,18 +283,6 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to, k.mdf), whole))
     return { half, whole }
   })
-  // ---- rangement du tiroir de droite, en haut : il s'ouvre avec lui ----
-  {
-    const { drawer, at } = rackPlace(l)
-    const net = createCut(slats())
-    net.position.set(...at)
-    put('rangement', 'quadrillage', 'Quadrillage du tiroir', net, pulls[drawer].whole)
-    BINS.forEach((b, i) => {
-      const o = createCut(binPlates(b))
-      o.position.set(...(binAt(b).map((v, k) => v + at[k]) as P3))
-      put('rangement', `rangement-${i}`, binName(b), o, pulls[drawer].whole)
-    })
-  }
   const all = machines()
   l.bays.forEach((bay, i) => {
     const moving = drawers[i]

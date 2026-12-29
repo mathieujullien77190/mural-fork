@@ -87,7 +87,7 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 90 × 60 × 90 mm, à cheval sur le bord du fond. **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayée.
 
-1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord la feuille d'essai du tiroir, plus bas.
+1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord deux bouts à crans dans une chute, ils doivent s'emboîter sans forcer.
 2. Mesure aussi l'épaisseur du fond : le crochet est prévu pour 15 mm, avec 1 mm de jeu.
 3. Le noir se coupe, le bleu donne le nom des planches.
 4. Colle le dessous et les quatre côtés, puis le crochet : le dessus sur le dos, la petite planche derrière. Contrôle l'équerre et laisse sécher.
@@ -97,18 +97,3 @@ Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais c
 
 <!-- boites -->
 
-## Le rangement du tiroir
-
-Pour le tiroir de droite : un quadrillage de 6 × 6 cases de 84 mm au fond, et 20 boîtes qui s'y emboîtent. Même contreplaqué de 3 mm. **Rien n'est essayé.**
-
-<!-- rangement -->
-
-1. **Coupe d'abord la feuille d'essai** : deux petites boîtes. Elles doivent s'emboîter l'une sur l'autre sans forcer. Trop serré ou trop lâche : dis-le-moi avec l'épaisseur mesurée, je refais le plan.
-2. Mesure le dedans du tiroir une fois monté : il faut **508 mm de large** au moins, 510 de profond et 10 cm de haut. Le quadrillage en fait 507.
-3. **Le quadrillage** : les lattes sont en deux morceaux, plus longues que la feuille. Assemble chaque latte par sa queue d'aronde, avec une goutte de colle, à plat. Retourne-en une sur deux, pour que les raccords ne soient pas en face.
-4. Les lattes A vont de gauche à droite, entailles en haut. Les B vont d'avant en arrière, entailles en bas : elles descendent dans les A. Les petits creux sont toujours en haut.
-5. Pose-le au fond du tiroir, contre la façade. Il reste 2,5 cm vides derrière. Pas de colle dessous : il se retire pour nettoyer.
-6. **Les boîtes** : le dessous d'abord dans le dos et le devant, puis les deux côtés. Colle, élastiques, équerre. Aucune colle sur les pieds.
-7. Une boîte basse va dans le quadrillage, ou sur une autre basse. Trois étages au plus : au-dessus, le tiroir ne ferme plus. Le plan en prévoit deux.
-
-<!-- plan-rangement -->

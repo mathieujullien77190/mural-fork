@@ -92,12 +92,6 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
 
-## Le rangement du tiroir
-
-- Dans le tiroir de droite : 20 boîtes en contreplaqué de 3 mm sur un quadrillage. Chaque pied tombe dans un creux : elles ne glissent pas quand tu ouvres. Elles se déplacent d'une case à l'autre.
-- Les basses s'empilent par deux. Les hautes prennent les deux étages.
-- Les 30 kg du tiroir ne changent pas, boîtes comprises : attention aux vis, ça pèse vite.
-
 ## L'étagère
 
 - **L'équerre de 40 cm** s'y range, entre le fond et la plaque arrière : lame sur le chant, talon vers le haut. Il y a 4,9 cm de large, son talon est estimé à 1,4 cm.

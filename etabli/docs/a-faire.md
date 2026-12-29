@@ -36,7 +36,7 @@ Machines débranchées.
 - **Comment tenir les câbles des outils** sous les tables : à voir une fois tout monté. Ils doivent pouvoir s'enlever.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
 - **Les quatre prises du fond** : choisir le modèle, puis mesurer son ouverture (60 × 60 mm supposés) et sa profondeur, 6 cm au plus.
-- **Le rangement du tiroir et la boîte à crayons** : couper la feuille d'essai, puis dire quelles tailles de boîtes il te faut.
+- **Le rangement dans le tiroir de droite** : à voir une fois l'établi en service.
 - **L'équerre** : mesurer son talon, longueur et épaisseur ; dessiné à 150 × 14 mm d'après la photo.
 - **Les multiprises et le groupe technique** : tailles supposées, 252 × 52 × 38 mm et 240 × 60 × 45 mm. Il faut 25 cm de haut entre la table et l'étagère.
 

@@ -408,45 +408,6 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   verify('équerre', wrong)
   made.dispose()
 }
-// ---- rangement du tiroir : rien ne se traverse, tout tient dans le tiroir et sur les feuilles ----
-{
-  const { BOX, PLAN } = await import('../src/calc/boxes.ts')
-  const { binAt, binName, binPlates, BINS, RACK, rackPlace, rackSheets, rackSvg, slats } = await import('../src/calc/organizer.ts')
-  const wrong = new Set()
-  const { at, inside: room } = rackPlace(l)
-  const inside = ([x, y], ring) => ring.reduce((odd, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd }, false)
-  const cross = ([a, b, c], [d, e, f]) => [b * f - c * e, c * d - a * f, a * e - b * d]
-  const place = (p, shift, name) => {
-    const [n, base] = [cross(p.u, p.v), p.at.map((v, i) => v + shift[i] + at[i])]
-    const world = (a, b, c) => base.map((v, i) => v + p.u[i] * a + p.v[i] * b + n[i] * c)
-    const ends = p.outline.flatMap(([a, b]) => [world(a, b, 0), world(a, b, BOX.wall)])
-    return { p, n, base, world, name, from: [0, 1, 2].map((i) => Math.min(...ends.map((q) => q[i]))), to: [0, 1, 2].map((i) => Math.max(...ends.map((q) => q[i]))) }
-  }
-  const all = [...slats().map((p) => place(p, [0, 0, 0], p.label)), ...BINS.flatMap((b, i) => binPlates(b).map((p) => place(p, binAt(b), `${binName(b)} n° ${i + 1}, ${p.label}`)))]
-  for (const q of all) if (![0, 1, 2].every((i) => q.from[i] > room.from[i] + (i === 1 ? -0.01 : 0.3) && q.to[i] < room.to[i] - (i === 1 ? 2 : 0.3))) wrong.add(`${q.name} dépasse du tiroir`)
-  // chaque planche, tâtée tous les 1,4 mm et sur trois couches, contre celles qui l'approchent
-  for (const a of all) for (const b of all) {
-    if (a === b || !overlap(a, b, 0.02)) continue
-    const xs = a.p.outline.map((q) => q[0])
-    const ys = a.p.outline.map((q) => q[1])
-    search: for (let u = Math.min(...xs) + 0.13; u < Math.max(...xs); u += 1.4) for (let v = Math.min(...ys) + 0.13; v < Math.max(...ys); v += 1.4) for (const c of [0.1, 1.5, 2.9]) {
-      const w = a.world(u, v, c)
-      if (w.some((q, i) => q < b.from[i] || q > b.to[i])) continue
-      const d = w.map((q, i) => q - b.base[i])
-      const [e, f, g] = [b.p.u, b.p.v, b.n].map((k) => k.reduce((s, q, i) => s + q * d[i], 0))
-      if (g > 0.01 && g < BOX.wall - 0.01 && inside([u, v], a.p.outline) && inside([e, f], b.p.outline)) { wrong.add(`${a.name} dans ${b.name}`); break search }
-    }
-  }
-  // chaque pied est au-dessus d'un creux, et chaque case est prise une fois par étage
-  const taken = new Map()
-  for (const b of BINS) for (let x = 0; x < b.wide; x++) for (let z = 0; z < b.deep; z++) for (let f = 0; f < b.floors; f++) { const k = [b.at[0] + x, b.at[1] + z, f + (b.on ? 1 : 0)].join(); taken.set(k, (taken.get(k) ?? 0) + 1) }
-  if (taken.size !== RACK.cells ** 2 * 2 || [...taken.values()].some((n) => n !== 1)) wrong.add('case vide ou prise deux fois')
-  const sheets = rackSheets()
-  for (const s of sheets) for (const v of [...rackSvg(s).matchAll(/ d="([^"]+)"/g)].map((m) => m[1].slice(1, -1).split('L').map((q) => q.split(' ').map(Number)))) if (v.flat().some(Number.isNaN) || v.some(([x, y]) => x < 4.9 || y < 4.9 || x > PLAN.width - 4.9 || y > PLAN.height - 4.9)) wrong.add('plan qui déborde')
-  if (sheets.flat().length !== 10 + all.length) wrong.add('planches oubliées au plan')
-  verify('rangement du tiroir', [...wrong].slice(0, 6))
-  console.log(`      ${BINS.length} boîtes, ${all.length} planches, ${sheets.length - 1} feuilles`)
-}
 // ---- la table de la perceuse : une pièce, entaillée juste autour de la semelle ----
 {
   const { bite, from, to } = machines().find((m) => m.id === 'perceuse').blocks.find((k) => k.bite)
