@@ -39,6 +39,8 @@ check('application : aucune mesure sans position sûre', [
 check('application : alarme, carte perdue et fraise changée sont dites', status(live(say('<Alarm:1|MPos:0,0,0|WCO:0,0,0>'))).text === 'Alarme' && /\$H/.test(advice(live(say('<Alarm|MPos:0,0,0|WCO:0,0,0>')))) && /effacées/.test(advice({ ...START, link: 'perdu' })) && /zéro/.test(advice(live(first, 10, true))))
 check('application : plaque touchée', live(say('<Run|MPos:0,0,0|Pn:PZ|WCO:0,0,0>')).probe && !live(first).probe)
 
+check('application : butée bloquée, vue par ses contacts, sans la confondre avec la plaque', live(say('<Idle|MPos:0,0,0|Pn:0|WCO:0,0,0>')).held && !live(say('<Idle|MPos:0,0,0|Pn:0|WCO:0,0,0>')).probe && live(say('<Idle|MPos:0,0,0|Pn:PX0|WCO:0,0,0>')).probe && !live(say('<Idle|MPos:0,0,0|Pn:PX|WCO:0,0,0>')).held && !live(first).held)
+
 // ---- boutons ----
 const on = (o) => ({ ...START, link: 'direct', known: true, mode: 'Idle', ready: true, tip: 0, carriage: 0, fence: 40, ...o })
 check('application : aucun bouton sans position sûre, déverrouillage et machine arrêtée', free(on({})) && ![{ known: false }, { ready: false }, { mode: 'Jog' }, { mode: 'Run' }, { mode: 'Alarm' }, { mode: 'Hold' }].some((o) => free(on(o))) && !START.ready)
@@ -149,7 +151,7 @@ check('application : seuls les déplacements d’un axe vers un point fixe passe
   }
   check('zéros : le guide ne touche rien, fraise sortie de 20 à 60 mm', !bad.size, [...bad].join(' ; '))
   const at = (o, g) => blocked(on(o), { kind: 'hauteur', step: 5, busy: false, ...g })
-  check('zéros : ne part pas sans position, en mouvement, déjà en contact, ou fraise interdite', !at({}) && at({ known: false }) && at({ mode: 'Jog' }) && at({ probe: true }) && at({ bit: 30 }) && !at({ bit: 30 }, { kind: 'butee', step: 6 }))
+  check('zéros : ne part pas sans position, en mouvement, déjà en contact, ou fraise interdite', !at({}) && at({ known: false }) && at({ mode: 'Jog' }) && at({ probe: true }) && at({ held: true }) && at({ held: true }, { step: 1 }) && !at({ held: true }, { step: 0 }) && at({ bit: 30 }) && !at({ bit: 30 }, { kind: 'butee', step: 6 }))
   check('zéros : contact vu avant de chercher, molettes desserrées puis serrées, pinces rangées à la fin', Object.values(GUIDE).every((list) => /Débranche/.test(list[0].title) && list.findIndex((s) => s.task === 'contact') < list.findIndex((s) => s.task === 'monte') && list.at(-1).task === 'fin' && /remonte le protecteur/i.test(list.at(-1).lines.join())) && /desserrées/.test(GUIDE.butee.find((s) => /Baisse/.test(s.title)).lines.join()) && /serre/.test(GUIDE.butee.find((s) => s.task === 'avance').lines.join()))
   check('zéros : arrivée jugée sur la position de la carte, pas sur le zéro', there(on({ fence: 33, shift: 0 }), place()[1]) && there(on({ fence: 30, shift: 3 }), place()[1]) && !there(on({ fence: 33, shift: 3 }), place()[1]))
 }

@@ -1,6 +1,6 @@
 import { FENCE, GAUGE, LIFT, ROUTER } from '../../calc/layout.ts'
 import { BLOCKS, type Pose } from '../../calc/moves.ts'
-import { FEED, type Live } from './state.ts'
+import { FEED, HELD, type Live } from './state.ts'
 
 // « Trouver les zéros » : les étapes, une à la fois, et ce que la machine fait à chacune. Sans écran ni réseau : contrôlé par `scripts/check-app.mjs`.
 // La hauteur : la fraise monte et touche la plaque, sous le protecteur baissé. La butée : une tige lisse de 6 mm remplace la fraise, et le bord de la plaque vient la toucher.
@@ -71,6 +71,7 @@ export const blocked = (l: Live, g: Guide): string => {
   if (l.mode !== 'Idle') return 'La machine bouge ou n’est pas prête.'
   if (g.kind === 'hauteur' && l.bit > ROUTER.maxBit) return `Fraise de plus de ${ROUTER.maxBit} mm : interdite sur cette affleureuse.`
   const task = current(g)?.task
+  if ((task === 'place' || task === 'monte' || task === 'avance') && l.held) return HELD
   if ((task === 'monte' || task === 'avance') && l.probe) return 'La pince bleue touche encore la plaque : écarte-la.'
   return ''
 }

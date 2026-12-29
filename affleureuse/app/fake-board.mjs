@@ -31,7 +31,7 @@ const server = createServer((req, res) => {
   // l'accueil, comme la vraie : la page fabriquée par `npm run app` ; et une fausse page de FluidNC
   if (req.url === '/') return res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Encoding': 'gzip' }).end(readFileSync(new URL('index.html.gz', import.meta.url)))
   if (req.url === '/fluidnc.html') return res.writeHead(200, { 'Content-Disposition': 'attachment' }).end(`<h1>FluidNC</h1><!--${'-'.repeat(30000)}-->`)
-  // réglage de l'essai : /set?mode=Idle&tip=6.5&fence=2
+  // réglage de l'essai : /set?mode=Idle&tip=6.5&fence=2 ; butée bloquée : /set?pins=0
   const url = new URL(req.url, 'http://x')
   for (const [k, v] of url.searchParams) state[k] = ['fence', 'tip', 'pin', 'plate'].includes(k) ? Number(v) : k === 'wcoz' ? state[k] : v
   if (url.searchParams.has('wcoz')) state.wco[2] = Number(url.searchParams.get('wcoz'))

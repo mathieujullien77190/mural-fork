@@ -242,6 +242,60 @@ for (const pose of POSES) for (const way of [walk(phoneCord(pose[1])), walk(phon
 lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => a.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)) && wires.add(`${a.label} | ${b.label} en ${a.pts.find((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < a.r + b.r)).map(Math.round)}`)))
 check('câbles : aucun ne traverse une pièce ni un autre câble', !wires.size, [...wires].slice(0, 10).join('\n      '))
 
+// fils des contacts du blocage : ils suivent la butée, par le petit trou du plateau
+{
+  const { LOCK_JOIN, LOCK_SLACK, LOCK_SPLICE, lockDrop, lockLead, lockLoop, lockTail, SOLD } = await import('../src/calc/cables.ts')
+  const { LOCK, LOCK_SWITCH, SOLE } = await import('../src/calc/plates.ts')
+  const { STORED, usedWays, wholeWire } = await import('../src/zero.ts')
+  const { SWITCH } = await import('../src/calc/layout.ts')
+  const hit = new Set()
+  const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
+  const inWood = (p, x, y, z, r) => [[0, 0, 0], [r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]].some(([a, b, d]) => inPlate(p, x + a, y + b, z + d))
+  const { lengthOf } = await import('#lib/hardware')
+  const parts = [...units.values()].filter((u) => !/^(Serflex|Goujon|Raccord des deux|Fiche Dupont)/.test(u.label) && !/blocage/.test(u.label))
+  for (const d of [FENCE.min, -10, 0, 20, 33, 40, 60, 80, 100, 120, FENCE.max, FENCE.home]) {
+    const pose = [0, d]
+    const move = (w) => w.map(([x, y, z]) => [x, y, z - d])
+    const [leads, tail, loop, drop] = [[1, -1].map((k) => lockLead(k).wires), lockTail(), lockLoop(d), lockDrop().wires]
+    const all = [0, 1].flatMap((i) => [
+      ...leads.map((l, n) => ({ name: `contact ${n ? 'gauche' : 'droite'}, fil ${i + 1}`, r: l.r, bits: [move(l.wires[i])] })),
+      { name: `connecteurs vers la carte, fil ${i + 1}`, r: tail.r, bits: [move(tail.wires[i]), loop.wires[i], drop.wires[i]] },
+    ]).map((w) => ({ ...w, pts: w.bits.flatMap(walk) }))
+    for (const w of all) for (const [n, a] of w.bits.entries()) if (n && far(a[0], w.bits[n - 1].at(-1)) > 0.05) hit.add(`${w.name} coupé en deux, butée ${d}`)
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+      const close = Math.min(...a.pts.map((p) => Math.min(...b.pts.map((q) => far(p, q)))))
+      if (close < (a.r + b.r) * 0.95) hit.add(`${a.name} | ${b.name} : ${close.toFixed(2)}, butée ${d}`)
+    }))
+    const others = [...lines, { label: 'téléphone', r: 2, pts: walk(phoneCord(d)) }, { label: 'noir', r: 0.7, pts: walk(wholeWire(1, (d === 33 ? usedWays() : STORED).black, 5)) }]
+    for (const w of all) for (const p of w.pts) {
+      const [x, y, z] = p
+      if (y < w.r && y > 0) hit.add(`${w.name} dans le plateau, butée ${d}`)
+      for (const pl of [...PLATES, ...CLIPS]) { const s = shift(pl.group, pose); if (inWood(pl, x - s[0], y - s[1], z - s[2], w.r)) hit.add(`${w.name} dans ${pl.label} en ${p.map(Math.round)}, butée ${d}`) }
+      for (const u of parts) { if (/^Carte/.test(u.label) && p[2] > BOARD_AT.z - 30) continue; const [s, s0] = [shift(u.group, pose), shift(u.group, [0, 40])]; if (u.list.some((b) => b.containsPoint(v.set(x - s[0] + s0[0], y - s[1] + s0[1], z - s[2] + s0[2])))) hit.add(`${w.name} dans ${u.label} en ${p.map(Math.round)}, butée ${d}`) }
+      for (const c of others) if (c.pts.some((q) => far(p, q) < c.r + w.r)) hit.add(`${w.name} | ${c.label} en ${p.map(Math.round)}, butée ${d}`)
+    }
+    const slack = lengthOf(loop.centre)
+    if (Math.abs(slack - LOCK_SLACK) > 12) hit.add(`mou de ${Math.round(slack)}, butée ${d}`)
+    for (const b of [...tail.wires, ...loop.wires, ...drop.wires, ...leads.flatMap((l) => l.wires)]) for (let i = 1; i < b.length - 1; i++) {
+      const [u, t] = [b[i].map((c, k) => c - b[i - 1][k]), b[i + 1].map((c, k) => c - b[i][k])]
+      const [lu, lt] = [Math.hypot(...u), Math.hypot(...t)]
+      const turn = Math.acos(Math.min(1, u.reduce((n, c, k) => n + c * t[k], 0) / lu / lt))
+      if (turn > 0.05 && (lu + lt) / 2 / turn < 2) hit.add(`virage serré, ${((lu + lt) / 2 / turn).toFixed(1)} en ${b[i].map(Math.round)}, butée ${d}`)
+    }
+  }
+  const splice = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(...LOCK_SPLICE.at), new THREE.Vector3(...LOCK_SPLICE.size))
+  for (const c of lines) if (c.pts.some((p) => splice.distanceToPoint(v.set(...p)) < c.r)) hit.add(`raccord | ${c.label}`)
+  const join = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(...LOCK_JOIN.at), new THREE.Vector3(...LOCK_JOIN.size))
+  if (parts.some((u) => u.group === 'butee' && u.list.some((b) => b.clone().translate(new THREE.Vector3(0, 0, 40)).intersectsBox(join)))) hit.add('connecteurs dans une pièce')
+  check('blocage : ses fils ne touchent rien, dans toute la course, et restent d’un seul tenant', !hit.size, [...hit].slice(0, 14).join('\n      '))
+  // le câble de gauche va au domino ; celui de droite aussi, et ce qui en reste va du domino à la carte
+  const [right, left, rest] = [lockLead(1).wires, lockLead(-1).wires, null].map((w) => Math.round(w ? lengthOf(w.centre) : [lockTail(), lockLoop(0), lockDrop().wires].reduce((n, b) => n + lengthOf(b.centre), 0)))
+  check(`blocage : les deux câbles de 1 m suffisent (gauche ${left} ; droite ${right}, puis ${rest})`, left < SOLD - 100 && right + rest < SOLD - 60)
+  // la molette libre ne touche pas la lame ; serrée, elle la pousse. Son bord a six bosses : 12,6 mm au creux
+  const [free, blade] = [LOCK.up + 5.6 + 27.5, SOLE + SWITCH.high]
+  check('blocage : la lame est sous la molette, libre desserrée et poussée serrée', free >= blade && free - LOCK.up < blade - 1.5 && LOCK.x - LOCK_SWITCH.x + 2 < 14 && LOCK.x - LOCK_SWITCH.x - 2 > 8, `${free} ${blade}`)
+}
+
 // niche : longueur vendue, surplus dans son compartiment, rien devant la carte
 {
   const { LANES, SOLD } = await import('../src/calc/cables.ts')
@@ -755,7 +809,7 @@ check('textes : les dangers restent en rouge', [['logiciel', 'Ne règle que frai
 check('textes : la fraise ne tourne jamais contre la plaque', docs.montage.includes('ne doit jamais toucher la plaque en tournant'))
 check('textes : fraises de 25 mm au plus', docs.logiciel.includes(`${ROUTER.maxBit} mm`))
 check('textes : arrêt d’urgence, multiprise et pieds achetés et branchés', ['Arrêt d’urgence', 'Multiprise', 'Pieds réglables'].every((n) => rows.some((r) => r[0].startsWith(n))) && /mur.*arrêt d’urgence.*multiprise/i.test(docs.cablage))
-check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22'].every((p) => docs.cablage.includes(p)))
+check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22', 'gpio.4'].every((p) => docs.cablage.includes(p)))
 check('bas du caisson à hauteur prévue', near(Math.min(...PLATES.filter((p) => p.part === 'caisson').map((p) => boxes.get(p).min.y)), TABLE.floor))
 if (bad) {
   console.error(`\nTable d'affleureuse : ${bad} erreur(s).`)

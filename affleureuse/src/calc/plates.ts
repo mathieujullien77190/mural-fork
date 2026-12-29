@@ -93,7 +93,7 @@ const [FRONT, COLLAR] = [BLOCK_FACE + T, -128]
 /** Dessus des porte-écrous : la bride de l'écrou s'y pose. */
 export const NUT_FACE = { lift: -160, fence: -56 } as const
 /** Dessus de la semelle de la butée. */
-const SOLE = 1 + D
+export const SOLE = 1 + D
 const M3 = 1.6
 /** Coupe droite, à u ou v constant ; deux bornes de plus : seulement les morceaux entre elles, sur l'autre axe. */
 type Cut = ['u' | 'v', number, number?, number?]
@@ -202,6 +202,16 @@ export const SPOOL = { x: 110, y: -150, turns: 3.75, z: [-219, -210.6], pitch: 8
  */
 export const LOCK = { x: 262, z: -60, up: 2, flange: 10, barrel: 4 } as const
 const locks = (r: number): [number, number, number][] => [-1, 1].map((k) => [k * LOCK.x, LOCK.z, r])
+/**
+ * Contacts du blocage, demandés par l'utilisateur pour que la carte sache si la butée est bloquée : un de chaque côté, à plat sur la semelle, la lame sous le bord de la molette, qui appuie dessus en descendant.
+ * Milieu (x, z), et logement de ses écrous dans la couche du dessous (rayon).
+ */
+export const LOCK_SWITCH = { x: LOCK.x - 11, z: LOCK.z, nut: 3.7 } as const
+const lockSwitches = (r: number): [number, number, number][] => [-1, 1].flatMap((k) => [-1, 1].map((s): [number, number, number] => [k * LOCK_SWITCH.x, LOCK_SWITCH.z + s * SWITCH.holes, r]))
+/** Passage de leurs fils à travers les équerres et les côtés du carter, à la demande de l'utilisateur : rien derrière la butée qui puisse passer dessous. Place (z, y), rayon. Dans le carter, au fond, contre la semelle, loin de la fraise ; sans tube pour l'instant, à sa demande. */
+export const LOCK_LANE = { z: -80, y: 26, radius: 2.5 } as const
+/** Trou du plateau et du dessus de la niche pour les deux fils de ces contacts, devant la tablette des câbles, contre la cloison : le seul endroit où rien ne passe (x, z, rayon). */
+export const LOCK_HOLE = [62, -301, 2] as const
 /** Rainure d'une tête M6 à six pans, 10 mm sur plats et 11,6 sur angles : demi-largeur, et ce qu'il faut au-delà de l'axe au bout. Elle y coulisse sans tourner, à la demande de l'utilisateur. */
 export const GROOVE = { half: 5.15, end: 6.5 } as const
 /** Vis du protecteur (x, y). */
@@ -272,10 +282,10 @@ const footTab = (mid: number): Tab => [mid - FEET.tenon / 2, mid + FEET.tenon / 
 const footSlot = (mid: number) => box(mid - FEET.tenon / 2, floor + FEET.up, mid + FEET.tenon / 2, floor + FEET.up + 2 * T)
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
-    { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius], [...GROUND]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
+    { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius], [...GROUND], [...LOCK_HOLE]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
     {
       name: 'dessous', from: under, outline: TOP, cuts: [['u', 56], ['v', -66, -W, 56], ['v', 20, 56, W]],
-      round: [[0, 0, INSERT.through], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under], [...GROUND]],
+      round: [[0, 0, INSERT.through], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under], [...GROUND], [...LOCK_HOLE]],
       slots: [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
         ...[-345, CASE.front - T].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
@@ -315,7 +325,7 @@ const fixed: Plate[] = [
   // niche de la carte et du 230 V
   { label: 'Niche, fond', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.right, NICHE.high, { left: [[-180, -120, T]], right: [[-180, -120, T]], top: NICHE_TABS, bottom: NICHE_TABS }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...COIL.holes.map(([x, y]): [number, number, number] => [x, y, 2.5]), ...[...STRIP_TIES, ...SPOOL.ties, ...POWER_TIES].map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(-40, COIL.floor, -10, COIL.floor + T), box(25, COIL.floor, 55, COIL.floor + T), box(NICHE.wall, -180, NICHE.wall + T, -120)] },
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
-    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under]],
+    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under], [...LOCK_HOLE]],
     // dessous : une fente pour les fils de la carte, contre le mur, une petite pour son alimentation, une grande pour les fiches 230 V
     slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(...MAINS_HOLE)] : [])],
   })),
@@ -435,7 +445,7 @@ const fence: Plate[] = [
     slots: k ? [-1, 1].flatMap((m) => [ear(m, 32, 30, 60), ear(m, 200, 40, 65)]) : [],
   }))),
   ...doubled({ label: 'Semelle de la butée', part: 'butee', group: 'butee', plane: 'xz' }, mirrored([[280, -55], [240, -80], [240, -35], [160, -60], [100, -80], [100, -35], [60, -80], [60, -35], [0, -65]]), [0, T].map((k) => ({
-    name: k ? 'dessus' : 'dessous', from: 1 + k, round: locks(k ? LOCK.barrel : LOCK.flange), cuts: [['u', k ? -75 : 75]],
+    name: k ? 'dessus' : 'dessous', from: 1 + k, round: [...locks(k ? LOCK.barrel : LOCK.flange), ...lockSwitches(k ? M3 : LOCK_SWITCH.nut)], cuts: [['u', k ? -75 : 75]],
     outline: comb(-301, -95, 301, -D, { left: [[-75, -35, T]], right: [[-75, -35, T]], top: [[-half, half, D - 45], ...(k ? [] : both([[130, 190, T]]))], bottom: [[-20, 20, -T]] }),
     slots: [-1, 1].flatMap((m) => [ear(m, 32, -75, -50), ear(m, 200, -70, -40)]),
   }))),
@@ -450,8 +460,8 @@ const fence: Plate[] = [
   ...pressers,
   ...pressers.map((p) => flip(p, p.label.replace('droite', 'gauche'))),
 ]
-const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, PHONE_AT.y - T, { bottom: [[-75, -50, D]], right: [[30, 60, T]] }), round: [], slots: [] }
-const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: soften([[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [-T, 40], [-T, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], [[-32, 85, 8], [-95, 32, 8]]), round: [], slots: [] }
+const hood: Plate = { label: 'Côté du carter, droite', part: 'aspiration', group: 'butee', plane: 'zy', from: 32, t: PLY, outline: comb(-95, SOLE, -D, PHONE_AT.y - T, { bottom: [[-75, -50, D]], right: [[30, 60, T]] }), round: [[LOCK_LANE.z, LOCK_LANE.y, LOCK_LANE.radius]], slots: [] }
+const brace: Plate = { label: 'Équerre de la butée, droite', part: 'butee', group: 'butee', plane: 'zy', from: 200, t: PLY, outline: soften([[-95, SOLE], [-70, SOLE], [-70, 1], [-40, 1], [-40, SOLE], [-D, SOLE], [-D, 40], [-T, 40], [-T, 65], [-D, 65], [-D, 85], [-32, 85], [-95, 32]], [[-32, 85, 8], [-95, 32, 8]]), round: [[LOCK_LANE.z, LOCK_LANE.y, LOCK_LANE.radius]], slots: [] }
 const arm: Plate = {
   label: 'Bras droit', part: 'bras', group: 'butee', plane: 'zy', from: 301, t: PLY,
   outline: soften([[-120, -160], [0, -160], [0, 1], [-T, 1], [-T, 25], [-D, 25], [-D, 65], [-T, 65], [-T, 90], [-30, 90], [-100, 30], [-120, 0]], [[-120, -160, 8], [0, -160, 8], [-100, 30, 8], [-120, 0, 8]]),

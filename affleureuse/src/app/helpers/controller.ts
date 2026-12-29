@@ -4,7 +4,7 @@ import { createLink } from './link.ts'
 import { save, saved } from './memory.ts'
 import { LIFT } from '../../calc/layout.ts'
 import { ADVANCE, blocked, current, FIND, type Guide, type Kind, leave, lower, type Move, place, RISE, rise, STEPS, there } from './guide.ts'
-import { arrived, FEED, free, type Leg, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, START, toLive, trip, type Way, wrong } from './state.ts'
+import { arrived, FEED, free, HELD, type Leg, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, START, toLive, trip, type Way, wrong } from './state.ts'
 
 // L'état de l'application et ce que font ses boutons, sans rien dessiner. React l'écoute par `subscribe` et `read`.
 
@@ -16,7 +16,7 @@ export const createController = (host: string | null) => {
   let zeroAt: number | null = saved('zero') === '' ? null : Number(saved('zero'))
   const first = TOOLS.find((t) => t.label === saved('fraise')) ?? TOOLS.find((t) => t.diameter === USUAL) ?? TOOLS[0]
   const kept: Limits = { high: limit(saved('sortie')), low: limit(saved('rentree')) }
-  let state: State = { live: { ...START, bit: first.diameter, limits: wrong(kept) ? START.limits : kept, held: saved('bloquee') === '1' }, tool: first, zeroed: zeroAt === null, guide: null }
+  let state: State = { live: { ...START, bit: first.diameter, limits: wrong(kept) ? START.limits : kept }, tool: first, zeroed: zeroAt === null, guide: null }
   /** Essai : où va la fausse machine. */
   let goal = { height: START.carriage, fence: START.fence }
   const listeners = new Set<() => void>()
@@ -38,10 +38,6 @@ export const createController = (host: string | null) => {
     clearTimeout(shut)
     if (ready) shut = setTimeout(() => unlock(false), AWAKE)
     if (state.live.ready !== ready) show({ ready })
-  }
-  const hold = (held: boolean) => {
-    save('bloquee', held ? '1' : '')
-    show({ held })
   }
   const remember = (at: number | null) => {
     zeroAt = at
@@ -156,8 +152,6 @@ export const createController = (host: string | null) => {
   }
   const launch = (guide: Guide & { kind: Kind }) => {
     const task = current(guide)?.task
-    // l'étape vient de faire desserrer ses molettes
-    if (task === 'place') hold(false)
     if (task === 'place') return travel(place(), forward)
     if (task === 'monte') return travel(place(), () => seek(RISE, () => {
       contact = state.live.carriage
@@ -167,14 +161,29 @@ export const createController = (host: string | null) => {
     if (task === 'avance' && contact !== null) travel(rise(contact), () => seek(ADVANCE, () => travel(leave(), forward)))
   }
 
+  /** Messages de suite où une molette est serrée : un seul peut être un parasite. */
+  let gripped = 0
+  /** Molette serrée pendant que la butée bouge : les moteurs forceraient. */
+  const grip = (before: number) => {
+    const { live } = state
+    gripped = live.held ? gripped + 1 : 0
+    if (gripped < 2 || touch || live.mode !== 'Jog' || Math.abs(live.fence + live.shift - before) < 0.005) return
+    link.halt()
+    legs = []
+    if (state.guide?.busy) fail(HELD)
+    else warn(HELD, LONG)
+  }
+
   const link = createLink(
     (r) => {
+      const before = state.live.fence + state.live.shift
       reading = r
       const z = r.wco?.[2]
       if (zeroAt !== null && z !== undefined && !(Math.abs(z - zeroAt) <= 0.004)) remember(Number.isNaN(zeroAt) ? z : null)
       // avec la tige, un nouveau zéro n'est pas celui de la fraise
       if (state.guide?.kind === 'butee' && contact !== null) zeroAt = z ?? NaN
       set({ live: toLive(r, 'direct', state.tool.diameter, zeroAt !== null, state.live), zeroed: zeroAt === null })
+      grip(before)
       follow()
       proceed()
     },
@@ -182,7 +191,7 @@ export const createController = (host: string | null) => {
       legs = []
       if (state.guide?.step) quit(ever ? 'Carte perdue. Refais $H, puis recommence.' : '')
       const to = ever ? 'perdu' : 'recherche'
-      if (state.live.link !== to) show({ link: to, known: false, probe: false, ready: false })
+      if (state.live.link !== to) show({ link: to, known: false, probe: false, held: false, ready: false })
     },
     (line) => {
       legs = []
@@ -263,10 +272,6 @@ export const createController = (host: string | null) => {
       clearTimeout(quiet)
       show({ say: '' })
       legs = []
-      if (a.do === 'cale') {
-        hold(!live.held)
-        return warn(live.held ? 'Desserre ses deux molettes, de deux tours.' : 'Serre ses deux molettes, un quart de tour après le contact.')
-      }
       if (a.do === 'va') {
         const go = trip(live, a.way)
         if ('why' in go) return warn(go.why)

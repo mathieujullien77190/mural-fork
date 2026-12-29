@@ -139,7 +139,6 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     if (act.do === 'pas') scene.tell({ steps: { ...live.steps, [act.axis]: act.step } })
     if (act.do === 'serrure') toggle()
     if (!free(live)) return
-    if (act.do === 'cale') return turn()
     if (act.do === 'ici') scene.tell({ shift: now.fence, fence: 0 })
     if (act.do === 'va') {
       if (act.way === 'bas') return goTo({ ...now, height: LIFT.min })

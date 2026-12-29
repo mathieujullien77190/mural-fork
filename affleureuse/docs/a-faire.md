@@ -31,6 +31,8 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 
 - La carte et ses réglages : jamais essayés. Moteurs d'abord, **affleureuse débranchée**.
 - L'application du téléphone avec la vraie carte : essayée seulement avec une fausse.
+- Les contacts sous les molettes de la butée, et ce que la carte en dit. Chaque molette seule, puis les deux.
+- Les fils du blocage dans le carter d'aspiration : s'ils retiennent les copeaux ou s'abîment, on les met dans un petit tube.
 - Chaque assemblage à blanc, sans colle.
 - Première coupe dans une chute, 1 mm de profondeur.
 

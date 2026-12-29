@@ -9,7 +9,7 @@ export interface Reading {
   mpos: number[] | null
   wpos: number[] | null
   wco: number[] | null
-  /** Contacts appuyés : X, Z, P (plaque de zéro)… */
+  /** Contacts appuyés : X, Z, P (plaque de zéro), 0 (molettes de la butée)… */
   pins: string
 }
 export const NOTHING: Reading = { mode: '', mpos: null, wpos: null, wco: null, pins: '' }
@@ -60,7 +60,7 @@ export interface Live {
   raise: number
   /** Boutons déverrouillés : quelqu'un vient de dire que la fraise est arrêtée. La carte, elle, ne le sait pas. */
   ready: boolean
-  /** Butée bloquée par ses deux molettes, d'après l'utilisateur : la carte ne le sait pas. Elle ne bouge plus tant que c'est le cas. */
+  /** Au moins une molette de la butée serrée, vu par son contact (`macro0_pin` de `firmware/config.yaml`). Elle ne bouge plus tant que c'est le cas. */
   held: boolean
   /** Pas d'un appui, en mm : un pour la fraise, un pour la butée. */
   steps: Record<keyof Pose, number>
@@ -79,7 +79,7 @@ export const toLive = (r: Reading, link: Link, bit: number, stale: boolean, last
   const work = r.wpos ?? (r.mpos && wco ? r.mpos.map((v, i) => v - wco[i]) : null)
   const machine = r.mpos ?? (r.wpos && wco ? r.wpos.map((v, i) => v + wco[i]) : null)
   const known = link === 'direct' && Boolean(work && machine) && !['', 'Alarm', 'Home', 'Sleep', 'Critical', 'ConfigAlarm'].includes(r.mode)
-  const base = { ...last, link, mode: r.mode, known, probe: r.pins.includes('P'), bit, stale }
+  const base = { ...last, link, mode: r.mode, known, probe: r.pins.includes('P'), held: r.pins.includes('0'), bit, stale }
   return work && machine ? { ...base, tip: work[2], carriage: machine[2], fence: work[0], shift: machine[0] - work[0] } : base
 }
 
@@ -92,7 +92,7 @@ export const FEED = { X: 400, Z: 200 } as const
 /** Tolérance sur les bouts de course, en mm. */
 const PLAY = 0.001
 /** Moteurs contre molettes : ils forceraient et perdraient leur place. */
-export const HELD = 'Butée bloquée : desserre ses deux molettes, puis touche « Débloquer ».'
+export const HELD = 'Butée bloquée : desserre ses deux molettes, de deux tours.'
 /** Où mène un appui sur un bouton, ou pourquoi c'est refusé. */
 export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; command: string } | { why: string } => {
   const r = l.bit / 2

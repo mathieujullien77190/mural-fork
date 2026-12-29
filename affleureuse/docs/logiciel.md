@@ -139,10 +139,14 @@ Pendant le trajet, le grand bouton du bas l'arrête. Ces deux boutons vont plus 
 
 ### Bloquer la butée
 
-Le bouton **Bloquer**, à côté de « BUTÉE », ne serre rien : **c'est toi qui tournes les deux molettes**. Il sert à le dire à l'application. Tant que la butée est bloquée, elle refuse de la bouger : les moteurs ne peuvent pas forcer. Desserre les molettes de deux tours, **puis** touche **débloquer**.
+**Rien à toucher sur l'écran** : tu tournes les deux molettes, un petit contact sous chacune le dit à la carte, et l'écran affiche **Bloquée par ses molettes**. L'application refuse alors de bouger la butée : les moteurs ne peuvent pas forcer. Desserre-les de deux tours, et les boutons reviennent. Si tu serres pendant qu'elle avance, elle s'arrête.
 
-- L'application s'en souvient, même fermée, et te prévient si tu lances la fraise sans avoir bloqué.
-- Elle ne voit pas les molettes : si tu oublies le bouton, elle ne protège de rien. `$H` et les commandes de la page de FluidNC passent outre : **desserre toujours avant**.
+- **Une seule molette serrée suffit** à afficher « Bloquée ». Avant de couper, serre bien **les deux** : l'écran ne sait pas s'il en manque une.
+- Elle te prévient si tu lances la fraise sans avoir bloqué.
+- Un fil coupé ou un contact mal réglé, et elle croit la butée libre : **essaie chaque molette seule**, au montage et de temps en temps.
+- `$H` et les commandes de la page de FluidNC passent outre : **desserre toujours avant**, et avant d'allumer la carte aussi. Une molette serrée au démarrage peut la mettre en alarme : desserre, puis refais `$H`.
+
+Dans les réglages de la carte, c'est `macro0_pin`, avec une macro **vide** : elle ne lance rien. D'après le code de FluidNC ; **pas encore essayé en vrai**.
 
 ### Sortie max et rentrée min
 
@@ -160,7 +164,7 @@ L'application s'arrête aussi toute seule avant que l'affleureuse pousse l'annea
 1. Fais la prise d'origine (`$H`, dans la page de FluidNC), puis **Trouver les zéros**.
 2. Fraise arrêtée, molettes desserrées : touche **J'ai arrêté la fraise**.
 3. Choisis le pas, puis règle. Un appui, un pas.
-4. **Resserre les molettes** et touche **Bloquer**, puis **Je lance la fraise**, puis mets-la en route à son interrupteur.
+4. **Resserre les deux molettes** : l'écran dit « Bloquée ». Touche **Je lance la fraise**, puis mets-la en route à son interrupteur.
 
 L'application refuse de sortir des courses, et de faire toucher la fraise ou la pince à la butée, d'après la hauteur, la distance et la fraise choisie. Une fraise mal choisie dans la liste fausse ce contrôle.
 

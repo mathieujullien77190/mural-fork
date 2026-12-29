@@ -75,9 +75,9 @@ La même que les robots. Une par machine.
 </details>
 
 <details>
-<summary class="buy"><b>10. Contacts de fin de course (3)</b><span><a href="https://www.amazon.fr/dp/B08P1D6WTR">Genmitsu, lot de 6, câbles de 1 m</a></span><span>13,99 €<small>utilisé : 7,00 €</small></span><span>31 déc.</span></summary>
+<summary class="buy"><b>10. Contacts de fin de course (5)</b><span><a href="https://www.amazon.fr/dp/B08P1D6WTR">Genmitsu, lot de 6, câbles de 1 m</a></span><span>13,99 €<small>utilisé : 11,66 €</small></span><span>31 déc.</span></summary>
 
-Déjà câblés, rien à souder. S'il t'en reste 3 de la V2, ils suffisent.
+**Pourquoi :** trois donnent le zéro, un pour la hauteur et un par côté pour la butée. **Deux de plus** sont sous les molettes de la butée : l'application voit qu'elle est bloquée. Déjà câblés, rien à souder. Garde tout : le sixième câble et les restes servent aux fils du zéro (n° 33).
 
 </details>
 
@@ -91,7 +91,7 @@ Il faut : **M3 × 14 (50)**, pour les patins, les moteurs et les écrous anti-je
 <details>
 <summary class="buy"><b>12. Vis M3 cylindriques et écrous</b><span><a href="https://www.amazon.fr/dp/B0CY1ZR8XS">Boîte de 1110 pièces</a></span><span>14,88 €<small>utilisé : 1,49 €</small></span><span>31 déc.</span></summary>
 
-Il faut : **M3 × 20 (30)**, **M3 × 30 (29)**, 59 écrous et 109 rondelles M3. La boîte a 30 vis de 20, 30 vis de 30, 300 écrous et 300 rondelles : **le compte y est**, mais sans vis de 20 en trop. N'en perds pas.
+Il faut : **M3 × 16 (4)**, **M3 × 20 (30)**, **M3 × 30 (29)**, 63 écrous et 113 rondelles M3. La boîte a 30 vis de chaque longueur, 300 écrous et 300 rondelles : **le compte y est**, mais sans vis de 20 en trop. N'en perds pas.
 
 </details>
 
@@ -264,9 +264,16 @@ Protecteur et cales : la tête coulisse dans une rainure du bois et ne peut pas 
 </details>
 
 <details>
-<summary class="buy"><b>33. Dominos ou manchons à sertir (2)</b><span>Petits</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>33. Connecteurs à levier, 3 entrées (2), et manchons à sertir (4)</b><span>Wago 221-413, petits manchons</span><span>—</span><span>En magasin</span></summary>
 
-**Pourquoi :** Pour rallonger les fils du zéro, 1,8 m chacun. Eux ne s'achètent pas : le lot de contacts laisse **3 câbles de 1 m** en trop, mets-en deux bout à bout. Leurs fils sont **rouge, blanc et noir** : prends le noir pour la plaque et le **blanc** à la place du bleu. Coupe le rouge.
+**Pourquoi :** Pour rallonger les fils du zéro, 1,8 m chacun. Eux ne s'achètent pas : le lot de contacts laisse assez de fil, bout à bout. Leurs fils sont **rouge, blanc et noir** :
+
+- **Fil de la pince bleue** : le blanc du sixième câble, rallongé par son rouge.
+- **Fil de la pince noire** : le noir du sixième câble, rallongé par un rouge enlevé des câbles du blocage, qui n'en ont pas besoin.
+
+Ces rouges ne vont **jamais** sur la broche 5V : entoure-les de ruban de la couleur de leur pince, aux deux bouts.
+
+**Les deux connecteurs à levier** joignent les deux contacts du blocage, sur la butée : un pour les blancs, un pour les noirs. Fils fins : dénude 11 mm, **torsade et plie le bout en deux**, puis tire dessus, il doit tenir. **Deux manchons** rallongent les fils du zéro, les **deux autres** joignent les deux fils Dupont, dans la niche.
 
 </details>
 
@@ -288,5 +295,12 @@ Protecteur et cales : la tête coulisse dans une rainure du bois et ne peut pas 
 <summary class="buy"><b>36. Écrous à griffes M6 (2)</b><span>À frapper, collerette de 19 mm</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** ils tiennent les deux vis qui bloquent la butée. Ils se plantent dans le bois, par-dessous : plus la vis pousse, plus ils tiennent. **À vérifier :** fût de 8 mm de diamètre et de 10 mm de long au plus ; plus gros, dis-le-moi, je change le trou.
+
+</details>
+
+<details>
+<summary class="buy"><b>37. Fils Dupont, un bout femelle (2)</b><span>20 cm, reste de la V1</span><span>—</span><span>Tu les as</span></summary>
+
+**Pourquoi :** la prise I2C de la carte a des broches nues : ils s'y enfilent, sans soudure. Ils portent le signal des deux contacts du blocage.
 
 </details>

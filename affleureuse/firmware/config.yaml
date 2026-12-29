@@ -99,5 +99,10 @@ sdcard:
 probe:
   pin: gpio.22:low
 
+# Contacts sous les molettes de la butee, sur la prise I2C (SCL et G), en parallele.
+# Une macro vide : la carte n'en fait rien, elle dit seulement a l'application que la butee est bloquee.
+control:
+  macro0_pin: gpio.4:low:pu
+
 start:
   must_home: true

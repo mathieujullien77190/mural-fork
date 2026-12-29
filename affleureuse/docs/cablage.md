@@ -32,6 +32,7 @@ Mur → arrêt d’urgence → multiprise → affleureuse, chargeur de la carte 
 | Contact de la butée, gauche | fin de course Y (`gpio.35`) | Zéro du bout gauche |
 | Contact de la hauteur | fin de course Z (`gpio.34`) | Zéro de la hauteur |
 | Plaque et pince de zéro | **Probe** : plaque sur `G`, pince de la fraise sur `S` (`gpio.22`) | Zéro de la fraise |
+| Contacts du blocage, les deux ensemble | **I2C** : blanc sur `SCL` (`gpio.4`), noir sur `G` | Dit à l'application que la butée est bloquée |
 | Câble 20 V | **POWER** 12-24V | Alimentation |
 
 ## Fil par fil
@@ -41,7 +42,8 @@ Comme dans la vue 3D. Pour les moteurs, de gauche à droite sur la prise de la c
 | Câble | Fils, dans l'ordre |
 |---|---|
 | Moteurs | noir `2B`, vert `2A`, rouge `1A`, bleu `1B` |
-| Contacts | Trois fils : blanc sur `S`, noir sur `G`, rouge sur `5V` |
+| Contacts du zéro | Trois fils : blanc sur `S`, noir sur `G`, rouge sur `5V` |
+| Contacts du blocage | **Deux fils seulement** : blanc sur `SCL`, noir sur `G`. **Enlève le rouge** |
 | Zéro | bleu sur `S` (pince) : en vrai, un fil blanc repéré au ruban bleu ; noir sur `G` (plaque). La broche `5V` reste **vide** |
 
 Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C'est du 20 V au plus, ça suffit. **Le 230 V, lui, garde toujours sa gaine** : ne l'enlève jamais.
@@ -56,13 +58,17 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
 > **Teste chaque contact au multimètre avant de le brancher sur la carte.** L'annonce ne dit pas où va le fil rouge sur son circuit. Le rouge ne doit **jamais** toucher le noir ni le blanc, ni au repos, ni appuyé. S'il en touche un, sors le rouge de la fiche côté carte et isole son bout : le 5 V ferait un court-circuit, ou grillerait l'entrée de la carte. Le contact marche très bien sans lui. Vérifie aussi l'ordre des trois fils dans la fiche : `5V`, `G`, `S` sur la carte.
 
+> **Contacts du blocage : jamais de fil rouge, et `SDA` reste vide.** La broche `SCL` va directement au processeur, sans protection : du 5 V la grillerait. Sur la prise I2C, l'ordre est `3V3`, `G`, `SDA`, `SCL` : `SDA` est **entre** tes deux fils, elle sert au démarrage de la carte. Un fil dessus par erreur, et la carte ne démarre plus. **Lis les noms sur la carte**, et branche courant coupé.
+
 - La broche `gpio.22` de la prise Probe est à **vérifier** sur le [plan officiel de la carte](https://github.com/makerbase-mks/MKS-DLC32/tree/main/MKS-DLC32-main/hardware). **N'utilise jamais sa broche 5V** pour la plaque.
 - **Retire la pince crocodile avant** de rebrancher l'affleureuse.
 
 ## Le trajet des câbles
 
 - La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous, par le côté et par des fentes : peu de sciure y entre.
-- Les trois moteurs et les trois contacts sont **fixes** : aucun de ces câbles ne plie.
+- Les trois moteurs et les trois contacts du zéro sont **fixes** : aucun de ces câbles ne plie.
+- **Contacts du blocage** : ils suivent la butée. Leurs câbles restent **dessus**, à travers un trou de 5 mm dans chaque équerre. Celui de gauche traverse aussi le carter d'aspiration, tout au fond : **bien tendu et collé contre la semelle**, sur toute la traversée, pour que rien ne pende du côté de la fraise. À droite du carter, **deux connecteurs à levier** : les trois blancs dans l'un, les trois noirs dans l'autre, tenus par un serflex et un point de colle chaude. Enfile les fils par leur bout coupé, la fiche ne passe pas.
+- **Deux fils seulement** en repartent : prends-les dans ce qui reste du câble de droite. Colle-les au bord de la semelle, derrière. Ils traînent sur le plateau, descendent par un trou de 4 mm dans la niche, et vont à la prise **I2C** par deux fils Dupont. Laisse **25 cm** entre la butée et le trou, pas plus : c'est juste ce qu'il faut pour qu'elle aille tout devant sans tirer. Avant de reculer la butée, **regarde que ce mou est bien derrière elle**.
 - **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. Il n'y en a plus que pour ces câbles-là.
 - **Les petits U** tiennent tous les autres câbles contre les parois : bois de 3 mm, **une seule taille**, 44 × 11 mm, avec au milieu un creux de 24 mm de large et 6,5 mm de profondeur. Il en faut **25**. Coupe-les dans une chute : ils ne sont pas dans la découpe. Pose les câbles, puis colle les deux pattes par-dessus.
 - **Un U juste avant et un juste après chaque angle**, sinon les fils coupent le coin.

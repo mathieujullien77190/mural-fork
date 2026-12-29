@@ -2,7 +2,7 @@ import { bundle, COILS, CONTACT, contactEnd, lengthOf, MOTOR_PLUG, motorEnd, PAI
 import type { Vec } from './bolts.ts'
 import { BOARD_AT, FENCE, LIFT, PHONE, ROUTER, STICK, SWITCH, TABLE } from './layout.ts'
 import { CHARGER, CUBE, PLUG, portOf } from './mains.ts'
-import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, PHONE_AT, PHONE_HOLE, SPOOL } from './plates.ts'
+import { RUNS, COIL, CORD, FENCE_SWITCH, LIFT_SWITCH, LIFT_WIRES, LOCK_HOLE, LOCK_LANE, LOCK_SWITCH, SOLE, PHONE_AT, PHONE_HOLE, SPOOL } from './plates.ts'
 
 export interface Cable {
   /** Même nom que dans `docs/cablage.md`. */
@@ -244,7 +244,71 @@ export const phoneCord = (d: number): Vec[] => {
   const way = (b: number): Vec[] => [[x, SOCKET.plug, z], [x, top, z], [x + 14, top, z + 16], [136 + b, low, Math.min(-140 - d, z + 40)], [136 + b, low, -118 - d], [130, up, port - 12], [115, up, port], [PHONE.length / 2, up, port]]
   return way(grow(0, 170, (b) => lengthOf(rounded(way(b), 12)), PHONE_CORD))
 }
-/** Câbles, de la machine à la carte. Aucun ne bouge. */
+// ---- contacts du blocage : ils suivent la butée. Deux connecteurs à levier (Wago), sur sa semelle, les mettent en parallèle : deux fils seulement en repartent, à la demande de l'utilisateur ----
+// ils traînent sur le plateau, puis passent par `LOCK_HOLE`, jusqu'à la prise I2C
+const LOCK_PAIR: End['matters'] = ['plastique-blanc', 'plastique-noir']
+const LOCK_R = 1.4
+/** Deux fils qui arrivent au point `p`, écartés de `half` de chaque côté ; `out` : d'où ils viennent. */
+const seam = (p: Vec, out: Vec, across: Vec, half = 0.7): End => ({
+  matters: LOCK_PAIR, pins: [1, -1].map((k) => p.map((c, i) => c + k * half * across[i]) as Vec), out, grip: p.map((c, i) => c + 3 * out[i]) as Vec, plug: { at: [0, 0, 0], size: [0, 0, 0] },
+})
+/** Connecteur à levier de trois entrées (Wago 221-413, à l'idée de l'utilisateur), cotes à 0,5 mm près : longueur, largeur, épaisseur ; écart de ses entrées. */
+export const WAGO = { long: 18.5, wide: 18.7, thick: 8.4, pitch: 5.9 } as const
+/** Les deux, un pour les blancs, un pour les noirs, debout sur la tranche l'un contre l'autre, leviers dehors, sur la semelle, à droite du carter ; butée à 0. */
+export const LOCK_JOIN = { at: [62, SOLE + WAGO.wide / 2, -57] as Vec, size: [WAGO.long, WAGO.wide, 2 * WAGO.thick] as Vec } as const
+/** Broches de la prise I2C, vue de derrière : `SCL` (signal) et `G`. Entre les deux, `SDA` reste vide : elle sert au démarrage de la carte. */
+export const I2C = { x: -16.8, scl: BOARD_AT.y + 17.7, sda: BOARD_AT.y + 20.2, ground: BOARD_AT.y + 22.7 } as const
+/** Leurs entrées, vers la droite : `level` -1, 0 ou 1, de bas en haut. */
+const entry = (level: number): End => seam([LOCK_JOIN.at[0] + WAGO.long / 2, LOCK_JOIN.at[1] + level * WAGO.pitch, LOCK_JOIN.at[2]], [1, 0, 0], [0, 0, 1], WAGO.thick / 2)
+/** Un contact, butée à 0, et ses fils jusqu'aux connecteurs, à travers les équerres et le carter. */
+export const lockLead = (k: 1 | -1): { end: End; wires: Bundle } => {
+  const end: End = { ...contactEnd([k * (LOCK_SWITCH.x - CONTACT.edge), SOLE + CONTACT.plug, LOCK_SWITCH.z], [-k, 0, 0], [0, 0, 1], [5, 4.6, 8.4]), matters: LOCK_PAIR }
+  const { y, z } = LOCK_LANE
+  const to = entry(k)
+  const [, high, deep] = to.grip
+  const into: Vec[] = k > 0 ? [[160, y, z], [135, high, deep], [96, high, deep]] : [[60, y, z], [88, y, z], [88, high, deep]]
+  return { end, wires: bundle(end, to, [[k * 222, SOLE + CONTACT.plug, LOCK_SWITCH.z], [k * 216, y, z], ...into], LOCK_R, 9) }
+}
+/** Là où les deux fils quittent la butée, à 0, au-dessus de la semelle, et là où ils entrent dans le plateau. */
+const LEAVE: Vec = [104, 26, -108]
+const HOLE: Vec = [LOCK_HOLE[0], 0, LOCK_HOLE[1]]
+/** Des connecteurs au dos de la semelle, butée à 0. */
+export const lockTail = (): Bundle => {
+  const from = entry(0)
+  const [x, y, z] = LEAVE
+  return bundle(from, seam(LEAVE, [0, 0, -1], [1, 0, 0]), [[x, from.grip[1], LOCK_JOIN.at[2]], [x, y, LOCK_LANE.z], [x, y, z + 6]], LOCK_R, 9)
+}
+/** Leur chemin sur le plateau, butée à `d`. `b` : de combien il s'écarte à gauche ; 0 : au plus court. */
+const lockWay = (d: number, b: number): Vec[] => {
+  const [x, y, z0] = LEAVE
+  const [hx, , hz] = HOLE
+  const [z, flat, t] = [z0 - d, 1.8, Math.min(1, b / 45)]
+  const mix = (from: number, to: number) => from + (to - from) * t
+  // tendu, il arrive au trou de face ; avec du mou, de côté, après une boucle ronde
+  const [u, v] = [-Math.sin((t * Math.PI) / 2), Math.cos((t * Math.PI) / 2)]
+  return [
+    [x, y, z - 10], [x, flat, z - 14], [mix((x + hx) / 2, hx - b), flat, mix((z + hz) / 2 + 5, z - 14)], [mix((x + hx) / 2, hx - b), flat, mix((z + hz) / 2 - 5, hz)],
+    [hx + 22 * u, flat, hz + 22 * v], [hx + 11 * u, 13, hz + 11 * v], [hx, 13, hz],
+  ]
+}
+const lockLong = (d: number, b: number) => lengthOf(rounded([[LEAVE[0], LEAVE[1], LEAVE[2] - d], ...lockWay(d, b), HOLE], 14))
+/** Mou posé sur le plateau, au plus court, à la demande de l'utilisateur : la butée tout devant le tend presque. */
+export const LOCK_SLACK = Math.ceil(lockLong(FENCE.min, 0)) + 5
+/** Le seul morceau qui bouge, butée à `d`. */
+export const lockLoop = (d: number): Bundle => {
+  const b = grow(0, 190, (v) => lockLong(d, v), LOCK_SLACK)
+  return bundle(seam([LEAVE[0], LEAVE[1], LEAVE[2] - d], [0, 0, -1], [1, 0, 0]), seam(HOLE, [0, 1, 0], [0, 0, 1]), lockWay(d, b), LOCK_R, 14)
+}
+/** Du plateau à la prise I2C : devant les autres fils, au-dessus de la carte, puis droit sur ses broches. */
+export const lockDrop = (): { end: End; wires: Bundle } => {
+  const [x, , z] = HOLE
+  const y = (I2C.scl + I2C.ground) / 2
+  const end: End = { matters: LOCK_PAIR, pins: [I2C.scl, I2C.ground].map((v): Vec => [I2C.x, v, PIN_Z]), out: OUT, grip: [I2C.x, y, GRIP_Z], plug: { at: [I2C.x, y, PLUG_Z], size: [2.4, 7.4, 14] } }
+  return { end, wires: bundle(seam(HOLE, [0, -1, 0], [0, 0, 1]), end, [[x, -20, z], [x, -135, z], [I2C.x, -135, z], [I2C.x, y, z], [I2C.x, y, GRIP_Z]], LOCK_R, 10) }
+}
+/** Raccord des deux fils Dupont, dans la niche : milieu et tailles. */
+export const LOCK_SPLICE = { at: [LOCK_HOLE[0], -100, LOCK_HOLE[1]] as Vec, size: [5, 14, 5] as Vec } as const
+/** Câbles, de la machine à la carte. Aucun ne bouge, sauf ceux du blocage, à part. */
 export const CABLES: Cable[] = [liftMotor(), fenceMotor(1), fenceMotor(-1), liftContact(), fenceContact(1), fenceContact(-1), probe(), power()].map((c) => {
   const [a, b] = c.ends.length === 1 ? [PROBE_END, c.ends[0]] : c.ends
   if (!a) return c

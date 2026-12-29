@@ -39,7 +39,6 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
             <section key={axis} className={axis} aria-label={name}>
               <div className="top">
                 <h2><b>{name}</b> {note}</h2>
-                {axis === 'fence' && !live.held && <Button className="hold" disabled={!open} onPress={() => act({ do: 'cale' })}>Bloquer</Button>}
                 <div className="steps" role="group" aria-label={`Pas, en mm : ${name}`}>
                   {STEPS[axis].map((step) => <Button key={step} pressed={step === live.steps[axis]} onPress={() => act({ do: 'pas', axis, step })}>{step.toLocaleString('fr-FR')}</Button>)}
                 </div>
@@ -47,7 +46,7 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
               <p className="value"><b>{value}</b> mm</p>
               <p className="extra">{extra[i]}</p>
               {axis === 'fence' && live.held
-                ? <div className="moves"><Button className="held" disabled={!open} onPress={() => act({ do: 'cale' })}>Bloquée : débloquer</Button></div>
+                ? <div className="moves"><p className="held">Bloquée par ses molettes</p></div>
                 : (
                   <div className="moves">
                     <Button disabled={!open} onPress={() => act({ do: 'bouge', axis, by: -live.steps[axis] })}>{less}</Button>

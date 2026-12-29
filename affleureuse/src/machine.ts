@@ -3,12 +3,12 @@ import type { TakeModule } from '#lib/cad'
 import { rounded } from '#lib/hardware'
 import { boardPrint, driver, fuse, hexagon, inkEdges, limitSwitch, material, outward, plugBody, quality, strand, threadedRod, tube, underInk, woodMaterials } from '#lib/three'
 import { BOLTS, type Vec } from './calc/bolts.ts'
-import { CABLES, centreOf, JACK, phoneCord, phoneFeed, POWER, routerLoop, routerSpool, SOCKET } from './calc/cables.ts'
+import { CABLES, centreOf, JACK, I2C, LOCK_JOIN, LOCK_SPLICE, lockDrop, lockLead, lockLoop, lockTail, WAGO, phoneCord, phoneFeed, POWER, routerLoop, routerSpool, SOCKET } from './calc/cables.ts'
 import { BEARING, BENCH, BLOCK, BOARD_AT, CASE, COUPLER, FEET, FENCE, LIFT, NICHE, NUT8, PHONE, PLY, ROUTER, SCREEN, SCREW, STICK, SWITCH, TABLE } from './calc/layout.ts'
 import { CHARGER, CUBE, JOIN, MAINS, PLUG, SLACK, STOP, EXTENSION, extension, TURN } from './calc/mains.ts'
 import { BLOCKS } from './calc/moves.ts'
 import { CUTTERS, RACK, SHANK } from './calc/rack.ts'
-import { CLIPS, COIL, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, GUARD_LOW, HANGERS, LIFT_HOLES, LIFT_SWITCH, LOCK, NUT_FACE, PHONE_AT, PHONE_HOLE, PLATES, POWER_TIES, POWER_TILT, SPOOL, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
+import { CLIPS, COIL, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, GUARD_LOW, HANGERS, LIFT_HOLES, LIFT_SWITCH, LOCK, LOCK_SWITCH, NUT_FACE, PHONE_AT, PHONE_HOLE, PLATES, POWER_TIES, POWER_TILT, SOLE, SPOOL, STOP_AT, type Moving, type Plate } from './calc/plates.ts'
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip, createTie } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
@@ -57,8 +57,8 @@ export const PARTS: Part[] = [
   { id: 'zero', label: 'Pinces et fils de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. La plaque de métal est sous le protecteur : baisse-le jusqu’à la table, elle est pile à zéro. Fil noir : broche G de la prise Probe ; il pend sous la table, sa pince couchée au bord d’un petit trou, derrière à gauche. Tire dessus, pince le bout de la vis de la plaque ; après, laisse-le redescendre. Fil bleu : pince crocodile, broche S, rangée sur une languette sous la table, près de la fraise. Le bouton « Zéro en place » montre le réglage, plateau caché.' },
   { id: 'enrouleur', label: 'Enrouleur de la rallonge', group: 'Électronique', info: 'Trois disques de contreplaqué collés sur la face arrière. Le câble du mur s’enroule autour, la joue le retient. Déroule-le entièrement avant de te servir de la table.' },
   { id: 'crochets', label: 'Crochets à câbles', group: 'Électronique', info: 'En bois, collés dans l’armature : aucun câble ne traîne. Ouverts pour le 230 V, dont les fiches sont trop grosses : tu poses le câble dedans. Les petits U de 3 mm, tous pareils, tiennent les autres câbles contre les parois.' },
-  { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Donnent le zéro : un pour la hauteur, un par côté pour la butée.' },
-  { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Moteurs et contacts à leur vraie longueur, 1 m : le surplus est enroulé dans le compartiment au-dessus de la carte. Tous fixes, sauf le câble court du téléphone, qui suit la butée : il part d’une prise USB-C encastrée dans le plateau.' },
+  { id: 'contacts', label: 'Contacts de fin de course', group: 'Électronique', info: 'Trois donnent le zéro : un pour la hauteur, un par côté pour la butée. Les deux autres, sous les molettes de la butée, disent à l’application qu’elle est bloquée.' },
+  { id: 'cables', label: 'Câbles', group: 'Électronique', info: 'Chaque fil va de sa broche à celle de la carte, comme dans la page Câblage. Moteurs et contacts à leur vraie longueur, 1 m : le surplus est enroulé dans le compartiment au-dessus de la carte. Tous fixes, sauf deux qui suivent la butée : le câble court du téléphone, qui part d’une prise USB-C encastrée dans le plateau, et les fils des contacts du blocage, qui passent par un petit trou.' },
   { id: 'fixations', label: 'Vis et boulons', group: 'Électronique', info: 'Quantités dans la page Achats.' },
 ]
 const PAIR = new Map(PARTS.map((p) => [p.id, p]))
@@ -97,6 +97,8 @@ export const createMachine = (take: TakeModule) => {
     birch: new THREE.MeshStandardMaterial({ color: 0xe6cfa3, roughness: 0.8 }),
     /** Acier clair des patins ; leur creux, sablé, est plus sombre. */
     ground: new THREE.MeshStandardMaterial({ color: 0xc9c4ba, roughness: 0.42, metalness: 0.35 }),
+    /** Leviers orange des connecteurs. */
+    lever: new THREE.MeshStandardMaterial({ color: 0xe8720c, roughness: 0.6 }),
     blasted: new THREE.MeshStandardMaterial({ color: 0x9b958a, roughness: 0.85, metalness: 0.2 }),
   }
   const group = new THREE.Group()
@@ -397,6 +399,38 @@ export const createMachine = (take: TakeModule) => {
     put(group, 'contacts', `Contact de la butée, ${k > 0 ? 'droite' : 'gauche'}`, c, k * FENCE_SWITCH[0], FENCE_SWITCH[1], FENCE.bearing)
   }
 
+  // ---- blocage de la butée : un contact à plat sous chaque molette, et ses fils ----
+  const pairOf = ({ wires, r }: { wires: Vec[][]; r: number }, matters: readonly string[]) => {
+    const g = new THREE.Group()
+    for (const [i, w] of wires.entries()) g.add(new THREE.Mesh(strand(w, r), material(matters[i])))
+    return g
+  }
+  for (const k of [1, -1] as const) {
+    const c = limitSwitch()
+    c.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, k), new THREE.Vector3(k, 0, 0), new THREE.Vector3(0, 1, 0)))
+    const name = `Contact du blocage, ${k > 0 ? 'droite' : 'gauche'}`
+    put(fence, 'contacts', name, c, k * LOCK_SWITCH.x, SOLE, LOCK_SWITCH.z)
+    const { end, wires } = lockLead(k)
+    put(fence, 'cables', `${name} → connecteurs`, pairOf(wires, end.matters).add(plugBody(end))).userData.cable = 'blocage'
+  }
+  const BLOCKING = 'Fils du blocage, des connecteurs → I2C, broches SCL et G'
+  // un connecteur par couleur, debout, leviers dehors
+  for (const m of [1, -1]) {
+    const g = new THREE.Group()
+    const [x, y, z] = LOCK_JOIN.at
+    at(g, box(WAGO.long, WAGO.wide, WAGO.thick - 0.2, M.white), 0, 0, 0)
+    for (const level of [-1, 0, 1]) at(g, box(WAGO.long - 6, WAGO.pitch - 0.7, 1.2, M.lever), -2, level * WAGO.pitch, m * (WAGO.thick / 2 + 0.3))
+    put(fence, 'cables', `Connecteur à levier du blocage, fils ${m > 0 ? 'blancs' : 'noirs'}`, g, x, y, z + (m * WAGO.thick) / 2).userData.cable = 'blocage'
+  }
+  const { end: plug, wires: drop } = lockDrop()
+  put(fence, 'cables', BLOCKING, pairOf(lockTail(), plug.matters)).userData.cable = 'blocage'
+  put(group, 'cables', BLOCKING, pairOf(drop, plug.matters)).userData.cable = 'blocage'
+  put(group, 'cables', 'Raccord des deux fils Dupont', box(...LOCK_SPLICE.size, M.black), ...LOCK_SPLICE.at).userData.cable = 'blocage'
+  // une fiche d'une broche par fil : celle du milieu, SDA, reste vide
+  for (const y of [I2C.scl, I2C.ground]) put(group, 'cables', 'Fiche Dupont', box(2.4, 2.4, 14, M.black), I2C.x, y, plug.plug.at[2]).userData.cable = 'blocage'
+  const lockWire = put(group, 'cables', BLOCKING, pairOf(lockLoop(0), plug.matters))
+  lockWire.userData.cable = 'blocage'
+
   // ---- carte : couchée contre le dos, côté composants vers l'arrière ----
   const circuit = new THREE.Group()
   const onBoard = (o: THREE.Object3D) => {
@@ -603,6 +637,12 @@ export const createMachine = (take: TakeModule) => {
       phoneAt = distance
       phoneWire.geometry.dispose()
       phoneWire.geometry = tube(phoneCord(distance), 2, 12)
+      const { wires, r } = lockLoop(distance)
+      for (const [i, w] of lockWire.children.entries()) {
+        if (!(w instanceof THREE.Mesh)) continue
+        w.geometry.dispose()
+        w.geometry = strand(wires[i], r)
+      }
     }
     if (open !== height > LIFT.work) {
       open = !open
