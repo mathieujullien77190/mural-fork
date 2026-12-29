@@ -1,18 +1,19 @@
 import { nb } from '#lib/ui'
-import { packSheets, packSticks, type Bar, type Placed } from './calc/cuts.ts'
-import { BATTEN, layout, START } from './calc/layout.ts'
-import { BAR, barSticks, PRICES, SHEET, sheetParts, SHEETS, STRIP, stripSticks } from './calc/summary.ts'
+import { packSheets, packSticks, type Bar, type Placed, type Sheet } from './calc/cuts.ts'
+import { BATTEN, KERF, layout, MDF, START } from './calc/layout.ts'
+import { BAR, barSticks, PRICES, mdfSheets, SHEET, sheetParts, SHEETS, STRIP, stripSticks } from './calc/summary.ts'
 
 const LINKS = {
   bar: 'https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html',
   strip: 'https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html',
+  mdf: 'https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html',
   sheets: [
     'https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-250-x-l-122-cm-ep-15-mm-69124251.html',
     'https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html',
   ],
 }
 /** Ce que l'utilisateur règle ; gardé tant que la page reste ouverte. Marges en cm, prix en euros. */
-const picked = { barMargin: BAR.extra / 10, stripMargin: STRIP.extra / 10, bar: PRICES.bar, strip: PRICES.strip, sheets: SHEETS.map((s) => s.price), size: 0 }
+const picked = { barMargin: BAR.extra / 10, stripMargin: STRIP.extra / 10, bar: PRICES.bar, strip: PRICES.strip, mdf: MDF.price, sheets: SHEETS.map((s) => s.price), size: 0 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '', ...children: Node[]) => {
   const node = document.createElement(tag)
@@ -60,8 +61,7 @@ const shape = (tag: string, attributes: Record<string, string | number>, text = 
   node.textContent = text
   return node
 }
-const drawSheet = (parts: Placed[], size: number, i: number) => {
-  const { length, width } = SHEETS[size]
+const drawSheet = (parts: Placed[], { length, width }: Sheet, i: number) => {
   const svg = shape('svg', { viewBox: `-4 -4 ${length + 8} ${width + 8}`, class: 'sheet', role: 'img', 'aria-label': `Panneau ${i + 1}` })
   svg.append(shape('rect', { x: 0, y: 0, width: length, height: width, class: 'sheet-rest' }))
   for (const p of parts) {
@@ -93,10 +93,12 @@ export const cutsPage = (): HTMLElement => {
       const bars = packSticks(barSticks(l), BAR.length, barMargin)
       const strips = packSticks(stripSticks(), STRIP.length, stripMargin)
       const sheets = SHEETS.map((s) => packSheets(sheetParts(l), s, SHEET.cut))
+      const mdf = mdfSheets(l)
       const rows: [string, string, number, number][] = [
         ['Chevron sapin 63 × 75, 3 m', LINKS.bar, bars.length, picked.bar],
         [`Lambourde sapin ${BATTEN.raw.join(' × ')}, 3 m`, LINKS.strip, strips.length, picked.strip],
         [`Contreplaqué peuplier 15 mm, ${sizeName(picked.size)}`, LINKS.sheets[picked.size], sheets[picked.size].length, picked.sheets[picked.size]],
+        [`MDF 15 mm, ${MDF.length / 10} × ${MDF.width / 10} cm, pour le fond`, LINKS.mdf, mdf.length, picked.mdf],
       ]
       const body = el('tbody')
       for (const [name, link, count, price] of rows) {
@@ -110,7 +112,7 @@ export const cutsPage = (): HTMLElement => {
       const swap = (sheets[other].length * picked.sheets[other]) - (sheets[picked.size].length * picked.sheets[picked.size])
       result.replaceChildren(
         el('table', '', '', el('thead', '', '', el('tr', '', '', ...['À acheter', 'Nombre', 'Prix', 'Total'].map((t) => el('th', t)))), body),
-        el('p', `Avec des panneaux de ${sizeName(other)} : ${sheets[other].length} panneaux, ${euros(Math.abs(swap))} de ${swap > 0 ? 'plus' : 'moins'}.`),
+        el('p', `Contreplaqué en panneaux de ${sizeName(other)} : ${sheets[other].length} panneaux, ${euros(Math.abs(swap))} de ${swap > 0 ? 'plus' : 'moins'}.`),
         el('h2', `Chevrons : ${bars.length} barres de 3 m`),
         el('p', `Longueurs finies, en mm. Coupe chaque morceau jusqu’à ${nb(picked.barMargin, 1)} cm plus long, dégauchis à 58 × 64, puis mets à la longueur.`),
         drawBars(bars, BAR.length, barMargin),
@@ -119,7 +121,10 @@ export const cutsPage = (): HTMLElement => {
         drawBars(strips, STRIP.length, stripMargin),
         el('h2', `Contreplaqué : ${sheets[picked.size].length} panneaux de ${sizeName(picked.size)}`),
         el('p', `Cotes finies, ${SHEET.cut} mm laissés pour chaque trait de scie. Les pièces sont tournées sans tenir compte du sens du bois. Mesure sur l’établi avant de couper les tiroirs et l’étagère.`),
-        el('div', '', 'sheets', ...sheets[picked.size].map((s, i) => drawSheet(s, picked.size, i))),
+        el('div', '', 'sheets', ...sheets[picked.size].map((s, i) => drawSheet(s, SHEETS[picked.size], i))),
+        el('h2', `MDF du fond : ${mdf.length} panneaux de ${MDF.length / 10} × ${MDF.width / 10} cm`),
+        el('p', `Refends d’abord chaque panneau en deux bandes de 398 mm, ${KERF} mm pour la lame, puis coupe à la longueur. Les joints tombent au milieu des poteaux.`),
+        el('div', '', 'sheets', ...mdf.map((s, i) => drawSheet(s, MDF, i))),
       )
     } catch (error) {
       result.replaceChildren(el('p', `Impossible avec ces marges : ${(error as Error).message}.`, 'warn'))
@@ -158,7 +163,8 @@ export const cutsPage = (): HTMLElement => {
       el('label', 'Panneaux', '', size),
       number('Prix du chevron (€)', picked.bar, 0.01, 0, (v) => (picked.bar = v)),
       number('Prix de la lambourde (€)', picked.strip, 0.01, 0, (v) => (picked.strip = v)),
-      price),
+      price,
+      number('Prix du MDF (€)', picked.mdf, 0.01, 0, (v) => (picked.mdf = v))),
     result,
   )
   render()

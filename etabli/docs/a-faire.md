@@ -31,7 +31,7 @@ Machines débranchées.
 ## 3. À décider
 
 - **La largeur des places** : fixée à 72 cm. Les quatre machines y tiennent, et leurs socles vont partout ; à revoir si une mesure bloque.
-- **La hauteur du fond** : 33,5 cm au-dessus des tables.
+- **La hauteur du fond** : 33,8 cm au-dessus des tables.
 - **Les blocs de prises** : choisir le modèle, puis mesurer son ouverture (170 × 56 mm supposés) et sa profondeur, 6 cm au plus.
 
 ## 4. Pas encore dessiné

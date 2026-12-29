@@ -94,7 +94,11 @@ const LEVEL_SHIFT = 8
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
  * elles se règlent. Rien ne dépasse derrière les poteaux, à sa demande : l'étagère est dessus, et une bande debout sur son bord arrière, de chaque côté du centre, dépasse le fond de `over`, parce que son mur n'est pas droit. Ouvert derrière la place du centre.
  */
-export const BACK = { height: 395, below: 60, over: 40 }
+export const BACK = { height: 398, below: 60, over: 40 }
+/** Fond en MDF, choix de l'utilisateur : un panneau de son magasin refendu en deux bandes, avec une lame de 3 mm. Même épaisseur que le contreplaqué. */
+export const MDF = { length: 1600, width: 800, price: 23.99 }
+/** Trait de scie dans les panneaux, donné par l'utilisateur. */
+export const KERF = 3
 /**
  * Étagère derrière le haut du fond, demande de l'utilisateur : posée sur les poteaux, raccourcis pour elle. `lip` : ce que le fond dépasse au-dessus d'elle, le bord où se pincent les lampes ;
  * `piece` : longueur de ses morceaux au plus, à sa demande ; ses joints tombent au milieu d'un poteau, ceux de sa bande arrière ailleurs. `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
@@ -229,7 +233,7 @@ export const layout = (s: Settings) => {
     }
     add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth], [w.to, 0, 0])
   })
-  // ---- fond : un panneau d'un poteau à l'autre ----
+  // ---- fond : des morceaux les plus longs possible dans un panneau de 1600, joints au milieu d'un poteau ----
   const face = -s.depth // son devant, au bord des plateaux
   const spans: [number, number][] = []
   for (const [cols, from, to] of [[[...far, ...close], left, -half], [[...middle, ...end], half, right]] as const) {
@@ -237,17 +241,21 @@ export const layout = (s: Settings) => {
     mids.slice(1).forEach((x, i) => {
       const [a, b] = [i ? mids[i] : from, i === mids.length - 2 ? to : x]
       spans.push([a, b])
-      add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
     })
   }
-  // de chaque côté du centre, rien derrière la scie, à sa demande. L'étagère : autant de travées par morceau qu'il en tient dans 120 cm
-  const planks: [number, number][] = []
-  for (const [a, b] of spans) {
-    const last = planks.at(-1)
-    if (last && Math.abs(last[1] - a) < 0.01 && b - last[0] <= SHELF.piece) last[1] = b
-    else planks.push([a, b])
+  /** Autant de travées par morceau qu'il en tient dans `most`. */
+  const join = (most: number) => {
+    const out: [number, number][] = []
+    for (const [a, b] of spans) {
+      const last = out.at(-1)
+      if (last && Math.abs(last[1] - a) < 0.01 && b - last[0] <= most) last[1] = b
+      else out.push([a, b])
+    }
+    return out
   }
-  for (const [a, b] of planks) add('fond', 'Étagère', [a, BACK_POST, Z.derrière], [b, BACK_POST + PANEL, face - PANEL])
+  for (const [a, b] of join(MDF.length)) add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
+  // de chaque côté du centre, rien derrière la scie, à sa demande. L'étagère : autant de travées par morceau qu'il en tient dans 120 cm
+  for (const [a, b] of join(SHELF.piece)) add('fond', 'Étagère', [a, BACK_POST, Z.derrière], [b, BACK_POST + PANEL, face - PANEL])
   // sa bande : des morceaux de 120 cm, le court à gauche
   const strips = [[left, -half], [half, right]].flatMap(([a, b]) => {
     const cuts = [a]

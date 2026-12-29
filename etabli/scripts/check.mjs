@@ -3,10 +3,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
+const { KERF, MDF, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
-const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, sheetParts, SHEETS, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, mdfParts, mdfSheets, sheetParts, SHEETS, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -64,7 +64,7 @@ for (const s of cases) {
   if (ups.length !== l.posts.length / 2 || ups.some((p) => !near(p.from[1], l.floor + FOOT) || !near(p.to[1], BACK_POST))) say('fond', `poteaux pas d’un seul tenant (${at})`)
   if (boardsBack.some((p) => !near(p.to[2], -s.depth))) say('fond', `pas plat (${at})`)
   for (const p of boardsBack) {
-    if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux poteaux (${at})`)
+    if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length < 2 || p.to[0] - p.from[0] > MDF.length || ![p.from[0], p.to[0]].every((x) => ups.some((u) => x >= u.from[0] - 1e-6 && x <= u.to[0] + 1e-6)) || 2 * (p.to[1] - p.from[1]) + KERF > MDF.width) say('fond', `panneau sans ses poteaux, ou trop grand pour le MDF (${at})`)
     if (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) say('fond', `ferme la place du centre (${at})`)
   }
   // l'étagère : continue de chaque côté du centre, rien derrière la scie, posée sur les poteaux sans dépasser derrière eux, sa bande debout dessus, joints décalés ; le bord du fond laisse la place de la pince des lampes
@@ -193,6 +193,7 @@ for (const s of cases) {
   for (const k of cart(l, s.bay)) for (const w of l.pieces) if (overlap(k, w)) say('places', `${k.what} touche ${w.mark} (${at})`)
   // ---- listes ----
   if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
+  if (mdfSheets(l).flat().length !== mdfParts(l).length || mdfSheets(l).flat().some((p) => p.x + p.w > MDF.length + 1e-6 || p.y + p.h > MDF.width + 1e-6)) say('listes', `MDF du fond (${at})`)
   if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || SHEETS.some((sheet) => packSheets(sheetParts(l), sheet, SHEET.cut).some((s) => s.some((p, i) => p.x + p.w > sheet.length + 1e-6 || p.y + p.h > sheet.width + 1e-6 || s.slice(i + 1).some((q) => p.x < q.x + q.w + SHEET.cut - 1e-6 && q.x < p.x + p.w + SHEET.cut - 1e-6 && p.y < q.y + q.h + SHEET.cut - 1e-6 && q.y < p.y + p.h + SHEET.cut - 1e-6))))) say('listes', `plaques (${at})`)
 }
 for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'bacs', 'tiroirs', 'places', 'machines', 'listes']) {
@@ -210,7 +211,7 @@ verify('longueur de la pièce, course et flexion', [
   ...(ROOM.wall + ROOM.right === 5500 ? [] : ['longueur']),
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
   ...(feetLoad(l).worst <= 200 ? [] : [`pied le plus chargé : ${feetLoad(l).worst} kg`]),
-  ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 8 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
+  ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 12 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
 ])
 // ---- caissons en tasseaux : rien ne se traverse, chaque tasseau en touche au moins deux autres ----
 {

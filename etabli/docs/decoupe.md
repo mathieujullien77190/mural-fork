@@ -56,6 +56,8 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 ## Fond
 
+**Masque FFP2** pour couper et poncer le MDF : sa poussière est très fine. Refends chaque panneau de 160 × 80 en deux bandes de **398 mm**, lame de 3 mm, puis coupe à la longueur.
+
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
 3. Fixe les blocs de prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.

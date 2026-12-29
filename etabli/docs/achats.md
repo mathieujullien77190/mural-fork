@@ -12,6 +12,7 @@ Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. 
 | [Lambourde sapin traité 38 × 63, 3 m](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html) | 4,79 € | 25 à Melun Cesson, **juste le compte** |
 | [Contreplaqué peuplier 15 mm, 250 × 122](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-250-x-l-122-cm-ep-15-mm-69124251.html) | 109 € | 7 à Melun Cesson |
 | [Contreplaqué peuplier 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html) | 63,99 € | Aucun à Melun Cesson, 4 à Brie-Comte-Robert |
+| [MDF 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html), pour le fond | 23,99 € | **1 seul à Brie-Comte-Robert** : fais-en venir, ou cherche dans un autre magasin |
 
 - Choix 2 : trie les barres une par une, prends les plus droites et les moins fendues.
 - Bois traité : **masque FFP2** pour le dégauchir et le couper, et ne brûle pas les copeaux.
@@ -31,6 +32,12 @@ Prends-les les plus droites possible.
 <!-- plaques -->
 
 Panneaux de 250 × 122. Avec des 160 × 80, le compte est dans la page **Calcul des coupes**.
+
+## MDF du fond
+
+<!-- mdf -->
+
+Le MDF gonfle à l'eau : garde-le au sec.
 
 ## Quincaillerie
 

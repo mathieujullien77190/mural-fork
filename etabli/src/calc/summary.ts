@@ -1,6 +1,6 @@
 import { nb } from '#lib/ui'
-import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, SHELF, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
-import { packSheets, packSticks, type Part, type Stick } from './cuts.ts'
+import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { packSheets, packSticks, type Part, type Placed, type Stick } from './cuts.ts'
 import { machines, tray, type Block } from './machines.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
@@ -8,7 +8,7 @@ export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v -
 export const BAR = { length: 3000, extra: 50 }
 /** Panneaux de peuplier de 15 mm de son magasin ; `cut` : le trait de scie. Le premier est celui des listes. */
 export const SHEETS = [{ length: 2500, width: 1220, price: 109 }, { length: 1600, width: 800, price: 63.99 }]
-export const SHEET = { ...SHEETS[0], cut: 4 }
+export const SHEET = { ...SHEETS[0], cut: KERF }
 /** Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. */
 export const PRICES = { bar: 8.29, strip: 4.79 }
 const ROD = { length: 1000, cut: 3 }
@@ -73,7 +73,7 @@ export const boards = (l: Layout) => {
     if (same) same.count++
     else rows.push({ name, long, wide, count: 1 })
   }
-  for (const p of l.pieces.filter((q) => !q.mark)) {
+  for (const p of l.pieces.filter((q) => !q.mark && q.name !== 'Fond')) {
     const [, wide, long] = p.to.map((v, i) => v - p.from[i]).sort((a, b) => a - b)
     add(p.name, long, wide)
   }
@@ -87,6 +87,24 @@ export const boards = (l: Layout) => {
   for (const k of built().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
+/** Le fond, en MDF, un morceau par pièce. */
+export const mdfParts = (l: Layout): Part[] => l.pieces.filter((p) => p.name === 'Fond').map((p) => ({ name: p.name, long: Math.round(p.to[0] - p.from[0]), wide: p.to[1] - p.from[1] }))
+/** Panneaux de MDF, chacun refendu en deux bandes dans sa longueur, à la demande de l'utilisateur. */
+export const mdfSheets = (l: Layout): Placed[][] => {
+  const parts = mdfParts(l)
+  const bands = packSticks(parts.map((p, i) => ({ name: String(i), length: p.long })), MDF.length + KERF, KERF)
+  const out: Placed[][] = []
+  bands.forEach((band, i) => {
+    if (i % 2 === 0) out.push([])
+    let x = 0
+    for (const c of band.cuts) {
+      const p = parts[Number(c.name)]
+      out.at(-1)!.push({ ...p, x, y: (i % 2) * (p.wide + KERF), w: p.long, h: p.wide })
+      x += p.long + KERF
+    }
+  })
+  return out
+}
 /** Pièces de contreplaqué, une par une. */
 export const sheetParts = (l: Layout): Part[] => boards(l).flatMap(({ name, long, wide, count }) => Array.from({ length: count }, () => ({ name, long, wide })))
 /** Plaques à acheter, et ce qu'on prend dans chacune. */
@@ -95,12 +113,12 @@ export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
   const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level][i] / Math.floor(ROD.length / (length + ROD.cut))))
   const clamps = 2 * TRAY.screws.length * l.bays.length
-  return { frame, level, clamps, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length, sockets: l.sockets.length }
+  return { frame, level, clamps, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 4 * (l.spans.length + mdfParts(l).length), sockets: l.sockets.length }
 }
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
-const DENSITY = { pine: 480, panel: 600 } // kg/m³
-export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : DENSITY.panel), 0)
+const DENSITY = { pine: 480, panel: 600, mdf: 750 } // kg/m³
+export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : p.name === 'Fond' ? DENSITY.mdf : DENSITY.panel), 0)
 /** Bois d'un tiroir (kg). */
 export const chestWeight = (list: { from: number[]; to: number[] }[]) => list.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * DENSITY.panel, 0)
 /**
@@ -124,8 +142,8 @@ export const bending = (l: Layout) => {
   const back = Math.max(...l.spans.map(([a, b]) => b - a))
   const wide = Math.max(...l.bays.map((b) => b.wide))
   return {
-    /** 10 kg poussés au milieu du plus long panneau du fond. */
-    back: sag(100, back, 300, PANEL, 4000),
+    /** 10 kg poussés au milieu de la plus longue travée du fond, MDF compté seul : l'étagère collée derrière le raidit. */
+    back: sag(100, back, 300, PANEL, 2500),
     /** 20 kg entre deux traverses ; 50 kg au milieu d'une poutre ; 50 kg au milieu d'un socle. */
     panel: sag(200, ribs[1] - ribs[0], 300, PANEL, 4000),
     beam: sag(500, beam, THIN, TALL, 9000),
@@ -137,6 +155,7 @@ export const barTable = (l: Layout) => `**${bars(l).length} chevrons de ${BAR.le
 export const cutTable = (l: Layout) => table(['Pièce', 'Repères', 'Longueur finie (mm)', 'Nombre'], cutList(l).map((r) => [r.name, `**${r.marks.join(' ')}**`, `**${r.length}**`, r.marks.length]))
 export const stripTable = () => `**${strips().length} lambourdes de ${BATTEN.raw.join(' × ')}, en ${STRIP.length / 1000} m, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}** :\n\n${table(['Lambourde', 'Pièces à y prendre (mm)'], strips().map((q, i) => [i + 1, q.join(' + ')]))}`
 export const battenTable = () => `${table(['Pièce', 'Longueur (mm)', 'Nombre'], battenList().map((r) => [r.name, `**${r.length}**`, r.count]))}\n\nPoids, plaque comprise : ${['de la scie', 'de la raboteuse', 'de la perceuse'].map((of) => `caisson ${of} ${nb(crateWeight(`Caisson ${of}`), 1)} kg`).join(', ')}.`
+export const mdfTable = (l: Layout) => { const list = mdfSheets(l); return `**${list.length} panneaux de MDF de ${MDF.length} × ${MDF.width}, en ${PANEL} mm** :\n\n${table(['Panneau', 'Pièces à y prendre (mm)'], list.map((s, i) => [i + 1, s.map((p) => `${p.long} × ${p.wide}`).join(' + ')]))}` }
 export const plateTable = (l: Layout) => `**${plates(l).length} plaques de ${SHEET.length} × ${SHEET.width}, en ${PANEL} mm** :\n\n${table(['Plaque', 'Pièces à y prendre (mm)'], plates(l).map((p, i) => [i + 1, p.join(' + ')]))}\n\n${table(['Pièce', 'Taille (mm)', 'Nombre'], boards(l).map((r) => [r.name, `**${r.long} × ${r.wide}**`, r.count]))}`
 export const hardwareTable = (l: Layout) => {
   const h = hardware(l)
@@ -183,7 +202,7 @@ export const summary = (l: Layout) => {
     [`Charge des pieds, avec les machines, 100 kg de bois, ${BIN.load} kg par bac, ${DRAWER.load} par tiroir et ${SHELF.load} par mètre d’étagère`, `${feetLoad(l).total} kg en tout, ${feetLoad(l).mean} kg par pied ; ${feetLoad(l).worst} kg si quelqu’un monte sur un coin`],
     ['Course de chaque réglage', `${nb(Math.floor(travel.up + 1e-6))} mm vers le haut, ${nb(Math.floor(travel.down + 1e-6))} mm vers le bas`],
     ['Plateau, 20 kg entre deux traverses', `plie de ${mm(b.panel)}`],
-    ['Fond, 10 kg poussés au milieu d’un panneau', `plie de ${mm(b.back)}`],
+    ['Fond, 10 kg poussés entre deux poteaux, sans compter l’étagère collée derrière', `plie de ${mm(b.back)}`],
     ['Une poutre de niveau seule, 50 kg au milieu', `plie de ${mm(b.beam)}`],
     ['Socle du centre, 50 kg au milieu', `plie de ${mm(b.tray)}`],
   ])
