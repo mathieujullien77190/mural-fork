@@ -182,7 +182,7 @@ const hardwareRows = (l: Layout): string[][] => {
     [`Vis à bois 5 × ${HOLDER.screw}, tête fraisée`, `**${holder(l).screws.length}**`, 'Planche percée des tuyaux, par-derrière, dans la poutre de devant, au-dessus de l’aspirateur'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${4 * l.mill.cleats.length}**`, 'Appuis de la planche de la CNC : deux dans chaque poteau, avec de la colle'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${4 * l.rack.cleats.length}**`, 'Appuis de l’étage du haut, sous la perceuse : deux dans chaque poteau, avec de la colle'],
-    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rackScrews(l).length}**`, 'Appuis de derrière, sous la CNC et sous l’étage de la perceuse : une à chaque bout, à travers l’appui de côté, avec de la colle'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rackScrews(l).length}**`, 'Appuis de derrière, sous la CNC et sous l’étage de la perceuse : deux à chaque bout, à travers l’appui de côté, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${rearHolder(l).screws.length}**`, 'Planche percée de derrière, dans sa traverse'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rearHolder(l).pins.length}**`, 'Traverse de la planche percée de derrière, dans les deux poutres hautes de côté'],
     [`Vis à bois 4 × ${BACKER.long}, tête fraisée`, `**${BACKER.screws.length * backers().length}**`, 'Planchettes des sorties de tuyau, par-derrière, dans le fond'],

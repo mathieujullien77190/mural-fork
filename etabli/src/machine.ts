@@ -9,7 +9,7 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { frameScrews, holdScrews, holesIn, rackScrews, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
+import { cleatScrews, frameScrews, holdScrews, holesIn, rackScrews, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
@@ -273,8 +273,6 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     mill.push(object)
   }
   for (const { what, from, to } of [l.laser.shelf, l.mill.shelf, ...l.rack.shelves]) put('butée', what, `${what}, en MDF : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to, true))
-  ;[...l.mill.cleats, ...l.rack.cleats, l.rack.rear, l.mill.rear].forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(Math.max(k.to[2] - k.from[2], k.to[0] - k.from[0]))} mm`, block(k.from, k.to, pine)))
-  put('vis', 'vis-étage', `Vis à bois des appuis de derrière, sous la CNC et la perceuse : ${rackScrews(l).length}`, createScrews(rackScrews(l)))
   for (const { what, object } of createVacuum()) {
     object.position.set(l.vacuum, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2)
     object.rotation.z = Math.atan(l.ground(1) - l.ground(0))
@@ -446,6 +444,9 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     return { half, whole }
   })
   const all = machines()
+  ;[...l.mill.cleats, ...l.rack.cleats, l.rack.rear, l.mill.rear].forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(Math.max(k.to[2] - k.from[2], k.to[0] - k.from[0]))} mm`, solid({ ...k, look: 'bois', batten: true }, [...cleatScrews(l), ...rackScrews(l)])))
+  put('vis', 'vis-appuis', `Vis à bois des appuis de côté, dans les poteaux : ${cleatScrews(l).length}`, createScrews(cleatScrews(l)))
+  put('vis', 'vis-étage', `Vis à bois des appuis de derrière, sous la CNC et la perceuse : ${rackScrews(l).length}`, createScrews(rackScrews(l)))
   skids().forEach((k, i) => put('coulisses', `patin-${i}`, `${k.what}, à demeure`, solid(k, skidScrews())))
   put('vis', 'vis-patins', `Vis à bois des patins du centre : ${skidScrews().length}`, createScrews(skidScrews()))
   l.store.guides.forEach((k, i) => put('coulisses', `rangement-${i}`, `${k.what}, ${i ? 'à droite' : 'à gauche'}`, solid({ ...k, look: 'bois', batten: true }, storeScrews(l))))

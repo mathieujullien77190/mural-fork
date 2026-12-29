@@ -450,7 +450,13 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const [bottom, upper] = l.rack.shelves
     if (l.pieces.filter((p) => /^Poutre basse/.test(p.name) && near(p.to[1], bottom.from[1]) && p.from[0] < bottom.from[0] && p.to[0] > bottom.to[0]).length !== 2) wrong.add('étage du bas pas posé')
     for (const k of l.rack.cleats) if (l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 60).length !== 2 || !near(k.to[1], upper.from[1])) wrong.add('appui d’étage sans ses deux poteaux')
-    const { rackScrews } = await import('../src/calc/screws.ts')
+    const { cleatScrews, rackScrews } = await import('../src/calc/screws.ts')
+    const all = [...cleatScrews(l), ...rackScrews(l)].map((v) => ({ v, box: { from: [Math.min(v.at[0], v.at[0] + v.dir * v.long), v.at[1] - 4, v.at[2] - 4], to: [Math.max(v.at[0], v.at[0] + v.dir * v.long), v.at[1] + 4, v.at[2] + 4] } }))
+    if (cleatScrews(l).length !== 16 || rackScrews(l).length !== 8) wrong.add('vis d’appui manquantes')
+    for (const [i, { box }] of all.entries()) {
+      if (all.some((o, n) => n > i && overlap(o.box, box))) wrong.add('deux vis d’appui se touchent')
+      if (l.bolts.some((o) => overlap(box, { from: o.at.map((t, n) => t - (o.dir[n] ? 110 : 10)), to: o.at.map((t, n) => t + (o.dir[n] ? 110 : 10)) }))) wrong.add('vis d’appui contre un boulon')
+    }
     for (const [{ rear, cleats }, upper] of [[l.rack, l.rack.shelves[1]], [l.mill, l.mill.shelf]]) if (!near(rear.to[1], upper.from[1]) || !near(rear.from[0], cleats[0].to[0]) || !near(rear.to[0], cleats[1].from[0]) || rear.from[2] < upper.from[2] || rear.from[2] > upper.from[2] + 5) wrong.add('appui de derrière mal posé')
     // leurs têtes : devant les poteaux, dehors
     if (rackScrews(l).some((v) => l.posts.some((p) => v.at[0] >= p.from[0] - 0.1 && v.at[0] <= p.to[0] + 0.1 && v.at[2] + 6 > p.from[2] && v.at[2] - 6 < p.to[2]))) wrong.add('vis d’appui cachée par un poteau')
