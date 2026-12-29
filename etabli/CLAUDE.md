@@ -21,12 +21,12 @@
 - Le socle est à 398 mm sous les tables : la hauteur de l'affleureuse (`ROUTER.height`). Si elle change là-bas, la reprendre ici.
 - Scie : 70 × 80 cm mesurés par lui, hauteur de table de la fiche américaine, formes d'après photos ; son serre-joint n'est pas dessiné, à sa demande. Perceuse Bosch PBD 40 et raboteuse Metabo DH 330 : encombrement de leurs fiches, le reste estimé sur photo ; le dire dans les textes tant qu'il n'a pas mesuré.
 - La vue 3D s'ouvre avec la scie et deux planches pleines (`planche`), à gauche et à droite, à sa demande.
-- Quatre réglages par place (`JACK`), scie comprise, pour le niveau et l'inclinaison, à sa demande : tournés par-dessous, vis entre eux.
+- Quatre réglages par place, scie comprise, **exactement le système des tables**, à sa demande : une « Glissière » au-dessus de chaque « Coulisse », comme une traverse sur sa poutre. Ni socle posé sur des bouts de tige, ni vis ou molette visible.
 - Les caisses vides glissent sur leur socle, guidées par le dedans de leurs deux longerons du bas (il l'a montré sur une image) : deux bandes de contreplaqué de 15 mm collées à plat en dernier, une troisième au fond qui les arrête, à sa demande ; pas de tasseau sous le socle, il l'a refusé.
 - 1 cm de jour entre poteaux et socles ou caisses (`TRAY.play`), à sa demande. La planche pleine, elle, fait pile la taille du trou entre les tables, à sa demande.
 - Poutres basses d'un seul chevron, à sa demande : une pour toute la gauche, une pour toute la droite, devant et derrière.
 - Vue 3D, à sa demande : un bouton sort et rentre les blocs vides (la caisse seule, son socle reste) ; une machine ajoutée ou enlevée glisse (`slide`, `change`).
-- Aucun taquet au fond des places, à sa demande : deux vis M8 par socle le placent et le bloquent, sans molette, à sa demande ; ne jamais les retirer, il glisserait ; garder « rien ne l'arrête au fond » dans les textes.
+- Aucun taquet au fond des places, à sa demande : quatre vis à bois à tête noyée par socle le retiennent ; ne jamais les retirer des textes, il glisserait ; garder « rien ne l'arrête au fond » dans les textes.
 - La scie ne dépasse jamais du fond, à sa demande : elle est avancée, et son bras d'onglet dépasse devant de 20 cm. Le fond est encore ouvert derrière le centre, mais plus rien ne l'exige.
 - L'aspirateur (`VACUUM`) entre et sort en roulant : pas de poutre basse devant lui, et les poutres basses de ses côtés passent du côté des places. Il ne rentre plus sous 93 cm de haut, ou avec une place du centre de plus de 80 cm.
 - Les longues planches passent devant la colonne de la perceuse et sous son mandrin, mèche retirée : garder ce passage libre.

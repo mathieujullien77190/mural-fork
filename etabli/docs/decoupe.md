@@ -16,8 +16,8 @@
 | Logements des écrous, sur le dehors des deux pièces, **d'abord** | 20 mm, profond de 13 mm |
 | Tiges du châssis, deux par croisement | 9 mm |
 | Réglages, dans les poutres de niveau, **décalés de 8 mm vers toi dans celles du fond** | 8,5 mm |
-| Réglages des places, à travers les coulisses, au milieu : à 175 mm du bord de devant des tables, et à 100 mm de celui de derrière | 8,5 mm, élargi en haut pour l'insert |
-| Inserts M8, dessous des traverses et dessus des coulisses | Selon la notice de l'insert |
+| Réglages des places, à travers les coulisses, **juste sous l'axe de la glissière** : à 175 mm du bord de devant des tables, et à 100 mm de celui de derrière | 8,5 mm |
+| Inserts M8, dessous des traverses et des glissières | Selon la notice de l'insert |
 
 Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un au-dessus de l'autre, à 36 mm, dans celles d'avant en arrière et les coulisses.
 
@@ -30,7 +30,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 1. Monte à plat les deux côtés : deux montants et deux longerons, colle et deux vis de 4 × 50 à chaque croisement, en avant-trou de 3 mm. **Pas plus longues que 50** à ces endroits : elles sortiraient de l'autre côté. Là où un tasseau pose sur un autre ou contre son bout : 4 × 70.
 2. Relie-les avec les traverses, contre le dedans des montants, d'équerre avant de serrer.
 3. Colle et visse la plaque dessus : c'est elle qui empêche le caisson de se mettre de travers.
-4. Noie et colle quatre rondelles larges sous le socle, à fleur du bois, là où portent les réglages : l'écrou borgne marquerait le contreplaqué. Casse son bord de derrière, pour qu'il monte sur les réglages.
+4. Perce dans le socle quatre trous fraisés de 5 mm, deux par côté, à 25 mm du bord, à 11 et 20 cm de son devant. Si une vis ne mord plus après plusieurs échanges, perce à côté.
 5. Visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
 
 **Caisses vides** : ne visse pas la caisse au socle. **Tout à la fin**, socle réglé et planche bien centrée dans son trou, colle à plat sur le socle une bande de contreplaqué de 15 mm, large de 40, contre le dedans de chaque longeron du bas, avec 1 mm de jeu (une carte pliée), puis une troisième en travers, juste derrière la caisse : elle l'arrête pile à sa place. Un coup de bougie sous la caisse, et elle glisse.

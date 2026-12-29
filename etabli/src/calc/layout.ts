@@ -82,15 +82,11 @@ export const BACK = { height: 395, below: 60 }
 export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 256, side: 25, inset: 10 }
 
 /**
- * Socle d'une machine : deux couches de contreplaqué collées, posées sur les deux coulisses. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,
- * qui se pose dessus sans rien d'autre. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `back` : du derrière des poteaux à lui. `gap` : le jour entre les coulisses et lui, où passent les réglages. `clamp` : ses deux vis, du bord de devant ; ce sont elles qui l'arrêtent, sans taquet au fond, à la demande de l'utilisateur.
+ * Socle d'une machine : deux couches de contreplaqué collées, qui glissent sur les deux glissières. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,
+ * qui se pose dessus sans rien d'autre. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `back` : du derrière des poteaux à lui. `level` : réglages de la glissière, du bord de devant et de celui de derrière des tables. `screws` : ses vis à bois, à tête noyée, deux par côté, du bord de devant ; pas de
+ * grosse vis ni de molette, à la demande de l'utilisateur. Elles seules le retiennent.
  */
-export const TRAY = { thick: 2 * PANEL, drop: 398, play: 10, front: 10, back: 112, clamp: 215, gap: 22 }
-/**
- * Réglage du niveau et de l'inclinaison de chaque place, scie comprise, demande de l'utilisateur : quatre tiges M8 dans les coulisses, tournées par-dessous. Un écrou borgne au bout porte le socle,
- * qui glisse dessus. `front` : du bord de devant ; `back` : du bord de derrière des tables. Les vis des socles serrent entre les deux. `cap` : hauteur de l'écrou borgne ; `into` : ce que la tige y rentre.
- */
-export const JACK = { front: 175, back: 100, cap: 15, into: 11 }
+export const TRAY = { thick: 2 * PANEL, drop: 398, play: 10, front: 10, back: 112, screws: [120, 215], level: { front: 175, back: 100 } }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []
@@ -178,11 +174,20 @@ export const layout = (s: Settings) => {
   }
   // rien devant l'aspirateur : il roule dessous
   beamX('Poutre basse du milieu', low + TALL, 'derrière', middle)
-  const rest = -TRAY.drop - TRAY.thick - TRAY.gap // dessus des coulisses
+  const slide = -TRAY.drop - TRAY.thick // dessus des glissières, dessous des socles
+  const rest = slide - TALL - PLAY // dessus des coulisses
   for (const w of wings) for (const c of w.cols) if (c.bay) beamZ('coulisses', 'Coulisse', rest, c, c.bay)
 
   // ---- plateaux, traverses, points de niveau ----
   const head = WASHER + 2 * NUT + 0.8
+  // places : le même réglage que les tables, scie comprise. Une glissière au-dessus de chaque coulisse, comme une traverse sur sa poutre
+  for (const c of wings.flatMap((w) => w.cols)) {
+    if (!c.bay) continue
+    const beam = pieces.find((p) => p.name === 'Coulisse' && Math.abs((p.from[0] + p.to[0] - 2 * c.x - THIN) / 2 - c.bay * THIN) < 1)!
+    const edge = (c.bay > 0 ? c.x + THIN : c.x) + c.bay * TRAY.play
+    const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slide - TALL, -s.depth + 2], [Math.max(edge, edge + c.bay * THIN), slide, -10])
+    for (const z of [-TRAY.level.front, -s.depth + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
+  }
   wings.forEach((w, i) => {
     const mids = w.cols.map((c) => c.x + THIN / 2)
     // une traverse sur chaque file de poteaux, une entre deux
@@ -216,7 +221,6 @@ export const layout = (s: Settings) => {
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
   const vacuum = (half + second[0]) / 2
-  const jacks = bays.flatMap((bay) => [-1, 1].flatMap((k) => [-JACK.front, -s.depth + JACK.back].map((z): P3 => [bay.x + k * (bay.wide / 2 - THIN / 2), rest, z])))
-  return { settings: s, vacuum, jacks, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, vacuum, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

@@ -4,9 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BACK, BITE, FOOT, layout, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
-const { JACK, LEVEL_ROD } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
-const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, jackTravel, plates, SHEET, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -50,10 +49,10 @@ for (const s of cases) {
     // la visseuse passe droit sous chaque réglage
     if (!b.sunk) {
       const [x, y, z] = b.at
-      for (const [r, a, e] of [[10, y - 100, y - 16], [28, y - 300, y - 100]]) for (const w of l.pieces) if (overlap({ from: [x - r, a, z - r], to: [x + r, e, z + r] }, w)) say('visseuse', `${w.mark} ${w.name} gêne sous ${b.through[0].mark} (${at})`)
+      for (const [r, a, e] of [[10, y - 100, y - 16], [28, y - (b.through[0].name === 'Glissière' ? 230 : 300), y - 100]]) for (const w of l.pieces) if (overlap({ from: [x - r, a, z - r], to: [x + r, e, z + r] }, w)) say('visseuse', `${w.mark} ${w.name} gêne sous ${b.through[0].mark} (${at})`)
     }
   })
-  for (const t of l.pieces.filter((p) => p.part === 'traverses')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.mark} sans ses deux points (${at})`)
+  for (const t of l.pieces.filter((p) => p.part === 'traverses' || p.name === 'Glissière')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.mark} sans ses deux points (${at})`)
   for (const p of l.pieces.filter((q) => q.part === 'plateaux')) if (l.pieces.filter((t) => t.part === 'traverses' && t.from[0] >= p.from[0] - 1e-6 && t.to[0] <= p.to[0] + 1e-6).length < 2) say('niveau', `${p.name} : moins de deux traverses (${at})`)
   // chaque file de poteaux tient par une poutre haute et une basse dans les deux sens
   for (const p of l.posts) if (l.crossings.filter((c) => c.post === p).length < 4) say('châssis', `${p.mark} mal tenu (${at})`)
@@ -92,25 +91,14 @@ for (const s of cases) {
     for (const p of l.pieces) if (overlap(way, p)) say('aspirateur', `touche ${p.mark} ${p.name} (${at})`)
   }
 
-  // ---- réglages des places : au milieu des coulisses, vis entre eux, un outil passe dessous ----
-  if (l.jacks.length !== 12) say('places', 'il faut quatre réglages par place')
-  for (const [x, y, z] of l.jacks) {
-    const low = y + TRAY.gap - JACK.cap + JACK.into - LEVEL_ROD
-    const rail = l.pieces.find((p) => p.part === 'coulisses' && near((p.from[0] + p.to[0]) / 2, x))
-    if (!rail || z - 30 < rail.from[2] || z + 30 > rail.to[2]) say('places', `réglage hors d’une coulisse (${at})`)
-    for (const w of l.pieces) if (w !== rail && (overlap({ from: [x - 5, low, z - 5], to: [x + 5, y + TRAY.gap, z + 5] }, w) || overlap({ from: [x - 28, low - 200, z - 28], to: [x + 28, low, z + 28] }, w))) say('places', `${w.mark} ${w.name} gêne un réglage (${at})`)
-    for (const b of l.bolts) if (solids(b).some((q) => overlap(q, { from: [x - 5, low, z - 5], to: [x + 5, y, z + 5] }))) say('places', `tige du châssis dans un réglage (${at})`)
-  }
-  if (TRAY.clamp < JACK.front + 30 || TRAY.clamp > s.depth - JACK.back - 30) say('places', 'vis hors des réglages')
-
   // ---- places : le socle glisse vers soi sans rien toucher ----
   l.bays.forEach((bay, i) => {
-    const { sheets, clamps } = tray(l, bay)
+    const { sheets, screws } = tray(l, bay)
     const move = ([from, to]) => ({ from: [from[0] + bay.x, from[1], from[2]], to: [to[0] + bay.x, to[1], to[2] + 700] })
     for (const w of l.pieces) for (const q of sheets) if (overlap(move(q), w)) say('places', `socle ${i} touche ${w.mark} ${w.name} (${at})`)
-    const rails = l.pieces.filter((p) => p.part === 'coulisses' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
-    if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.rest))) say('places', `place ${i} sans ses deux coulisses (${at})`)
-    if (!near(l.rest + TRAY.gap + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
+    const rails = l.pieces.filter((p) => p.name === 'Glissière' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
+    if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.slide))) say('places', `place ${i} sans ses deux glissières (${at})`)
+    if (!near(l.slide + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
     // sa caisse glisse entre ses guides, sans les toucher
     const slide = machines().find((m) => m.id === 'planche').blocks
     for (const g of slide.filter((k) => /collée?/.test(k.what))) for (const k of slide) if (k.batten && overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, g)) say('places', `${k.what} touche son guide (${at})`)
@@ -118,8 +106,8 @@ for (const s of cases) {
     // la planche pleine remplit le trou
     const lid = machines().find((m) => m.id === 'planche').blocks.find((k) => k.what === 'Planche, plaque')
     if (i && (Math.abs(lid.to[0] - lid.from[0] - bay.wide + 2) > 0.1 || !near(lid.to[2], 0) || !near(lid.from[2], -START.depth) || !near(lid.to[1], 0))) say('places', `planche pas à la taille (${at})`)
-    // sans taquet, les deux vis placent le socle : chacune dans une coulisse
-    if (clamps.length !== 2 || clamps.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `vis ${i} hors des coulisses (${at})`)
+    // sans taquet, quatre vis à bois retiennent le socle : chacune dans une glissière
+    if (screws.length !== 4 || screws.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `vis ${i} hors des glissières (${at})`)
     for (const m of machines()) {
       if (m.centre && i) continue
       if (m.wide > bay.wide) say('machines', `${m.label} trop large (${at})`)
@@ -128,7 +116,7 @@ for (const s of cases) {
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
         for (const w of l.pieces) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
-        for (const [x, y, z] of clamps) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
+        for (const [x, y, z] of screws) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
         if (k.from[1] < -TRAY.drop - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
       // rien de dur au-dessus du niveau des tables hors de la place, sur le passage d'une planche
@@ -154,7 +142,6 @@ const flex = bending(l)
 verify('longueur de la pièce, course et flexion', [
   ...(ROOM.wall + ROOM.right === 5500 ? [] : ['longueur']),
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
-  ...(jackTravel.up >= 5 && jackTravel.down >= 5 ? [] : [`réglage des places ${jackTravel.up}/${jackTravel.down}`]),
   ...(feetLoad(l).worst <= 150 ? [] : [`pied le plus chargé : ${feetLoad(l).worst} kg`]),
   ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 8 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
 ])
@@ -235,7 +222,7 @@ for (const m of machines()) {
 verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.label} jamais dessiné`)])
 // ---- textes ----
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')]))
-const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'jamais un bloc branché dans un autre', 'masque FFP2'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques', 'tasseaux'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'] }
+const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'Remets les quatre vis', 'jamais un bloc branché dans un autre', 'masque FFP2'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques', 'tasseaux'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'] }
 verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) => !docs[f]?.includes(w)).map((w) => `${f} : « ${w} » absent`)))
 console.log(`      ${bars(l).length} chevrons, ${plates(l).length} plaques, plis : ${Object.entries(flex).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`)
 if (bad) process.exit(1)

@@ -29,24 +29,24 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 
 1. Débranche. Sur la scie, tête verrouillée en bas.
 2. Approche le chariot contre l'établi. **Roulettes freinées.**
-3. Dévisse les deux vis du socle, à la clé de 13.
-4. Tire le socle : il glisse des coulisses de l'établi sur celles du chariot. **À deux si la machine est lourde.**
-5. Glisse l'autre machine jusqu'à ce que ses deux trous tombent sur ceux des coulisses. **Rien ne l'arrête au fond** : pousse doucement.
-6. Visse et serre les deux vis, contrôle le niveau à la règle (voir **Régler une place**), puis branche.
+3. Enlève les quatre vis à bois du socle.
+4. Tire le socle : il glisse des chevrons de l'établi sur ceux du chariot. **À deux si la machine est lourde.**
+5. Glisse l'autre machine jusqu'à ce que son socle arrive à 1 cm du bord des tables. **Rien ne l'arrête au fond** : pousse doucement.
+6. **Remets les quatre vis** de 5 × 50, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
 Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, jamais seulement posée.
 
 ## Régler une place
 
-Chaque place a **quatre réglages** dans ses coulisses, scie comprise : une tige filetée M8 qui porte le socle, tournée par-dessous, 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de ce qui est dessus : planche, scie ou autre machine.
+Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où pose le socle, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de ce qui est dessus : planche, scie ou autre machine.
 
-1. **Débranche la machine.** Desserre les deux vis et les contre-écrous.
+1. **Débranche la machine.** Desserre les contre-écrous.
 2. Pose une grande règle à cheval sur la table et la machine.
 3. Tourne les deux réglages de devant pour lever le devant, les deux de gauche pour lever la gauche, et ainsi de suite.
-4. Les quatre doivent porter : si le socle boite, remonte celui qui ne touche pas.
-5. Bloque les contre-écrous, resserre les vis, contrôle encore à la règle.
+4. Les quatre doivent porter : aucune tige ne doit tourner dans le vide.
+5. Bloque les contre-écrous, contrôle encore à la règle.
 
-- La course est petite : 13 mm vers le haut, 7 vers le bas. C'est pour mettre à niveau, **pas pour couper en biais**.
+- La course est petite, la même que sous les tables. C'est pour mettre à niveau, **pas pour couper en biais**.
 - Le réglage reste quand tu changes de machine, mais chacune a son épaisseur : contrôle à chaque échange.
 - **Ne penche jamais la scie exprès** : son bras pourrait descendre ou remonter tout seul.
 
@@ -56,7 +56,7 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 
 - **La caisse glisse sur le socle**, guidée par deux bandes de contreplaqué de 15 mm collées dessus, contre le dedans de ses longerons du bas, jusqu'à une troisième qui l'arrête au fond. Le socle, lui, reste vissé.
 - Pour la bloquer : une vis de 4 × 60 de chaque côté, tout devant, à travers le longeron du bas dans le socle. **Mets-les toujours** : sans elles, la planche peut sortir quand tu pousses du bois dessus.
-- Pour sortir la caisse : enlève ces deux vis et tire. Tu as alors accès aux deux vis du socle.
+- Pour sortir la caisse : enlève ces deux vis et tire. Tu as alors accès aux quatre vis du socle.
 
 ## Niveau
 

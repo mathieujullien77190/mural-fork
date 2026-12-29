@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
-import { BACK, FOOT, JACK, LEVEL_ROD, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cart, machines, ROUTER, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import { ROUTER_PLATES, type RouterPlate } from './router-plates.ts'
@@ -21,7 +21,7 @@ const M_INFO = machines()
 export const PARTS: Part[] = [
   { id: 'plateaux', label: 'Plateaux', group: 'Tables', info: `Contreplaqué de ${PANEL} mm, posé sur ses traverses et vissé par-dessous. Au ras des machines, jamais plus haut : la planche buterait dessus.` },
   { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
-  { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse.' },
+  { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se déplace. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
@@ -29,10 +29,8 @@ export const PARTS: Part[] = [
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. En bas, un seul chevron tient toute la gauche, un autre toute la droite, et ceux du centre les relient sous le socle : devant et derrière chaque machine, rien ne gêne.' },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Seize pieds M10 à rotule, un par poteau : le châssis pose partout, même si le sol est en pente. Le contre-écrou, serré contre le bois, porte la charge.' },
-  { id: 'coulisses', label: 'Coulisses', group: 'Places', info: 'Deux chevrons boulonnés aux poteaux, de chaque côté d’une place. Ce sont eux qui donnent la hauteur de la machine, pas le sol.' },
-  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur ses quatre réglages, entre les poteaux ; ses deux vis le placent et le bloquent. Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
-  { id: 'calages', label: 'Réglages des places', group: 'Places', info: 'Quatre par place, scie comprise : une tige filetée M8 dans la coulisse, tournée par-dessous, 1,25 mm par tour. L’écrou borgne du bout porte le socle. Tourne les deux de devant, de derrière ou d’un côté pour incliner. Machine débranchée, vis desserrées ; puis bloque les contre-écrous et resserre les vis.' },
-  { id: 'vis-socles', label: 'Vis des socles', group: 'Places', info: 'Deux par socle, entre les réglages, dans un insert de la coulisse. Simples vis à tête hexagonale, à la clé de 13 : elles dépassent de 7 mm. Toujours serrées avant de brancher la machine.' },
+  { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Le socle glisse à plat sur la glissière.' },
+  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Quatre vis à bois, tête à fleur et pas dessinées, le retiennent : toujours mises avant de brancher. Le socle glisse sur les deux glissières, entre les poteaux . Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
@@ -165,20 +163,6 @@ export const createMachine = (l: Layout, choice: Choice) => {
     put('lampes', `lampe-${i}`, 'Lampe à col de cygne', o)
   })
 
-  // ---- réglages des places ----
-  {
-    const top = TRAY.gap - JACK.cap + JACK.into
-    const jack = new THREE.Group()
-    const low = top - LEVEL_ROD
-    jack.add(...[rod(4, LEVEL_ROD, low), rod(HEX, 8, TRAY.gap - JACK.cap, 6), new THREE.SphereGeometry(6, 14, 7, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, 7 / 6, 1).translate(0, TRAY.gap - 7, 0), rod(8.4, WASHER, -TALL - WASHER), rod(HEX, NUT, -TALL - WASHER - NUT, 6), rod(HEX, NUT, low + 0.5, 6), rod(HEX, NUT, low + 0.8 + NUT, 6)].map((g) => new THREE.Mesh(g, steel)))
-    fuse(jack)
-    l.jacks.forEach((at, i) => {
-      const o = new THREE.Mesh((jack.children[0] as THREE.Mesh).geometry, steel)
-      o.position.set(...at)
-      put('calages', `calage-${i}`, `Réglage d’une place : tige filetée M8, ${LEVEL_ROD} mm`, o)
-    })
-  }
-
   for (const { what, object } of createVacuum()) {
     object.position.set(l.vacuum, l.floor, -VACUUM.front - VACUUM.depth / 2)
     put('aspirateur', `aspirateur-${what}`, what, object)
@@ -208,19 +192,12 @@ export const createMachine = (l: Layout, choice: Choice) => {
     const moving = drawers[i]
     moving.position.x = bay.x
     const where = ['place du centre', 'place de droite', 'place de gauche'][i]
-    const { sheets, clamps } = tray(l, bay)
+    const { sheets } = tray(l, bay)
     const m = all.find((q) => q.id === choice[i])
     if (!m) return
     const base = new THREE.Group()
     base.add(...sheets.map(([a, b]) => board(a, b)))
     put('socles', `socle-${i}`, `Socle, ${where} : ${Math.round(sheets[0][1][0] - sheets[0][0][0])} × ${sheets[0][1][2] - sheets[0][0][2]} mm, deux couches`, base, moving)
-    clamps.forEach((at, n) => {
-      const o = new THREE.Group()
-      o.add(...[rod(4, 80, WASHER - 80), rod(8.4, WASHER, 0), rod(HEX, 5.3, WASHER, 6)].map((g) => new THREE.Mesh(g, steel)))
-      fuse(o)
-      o.position.set(...at)
-      put('vis-socles', `vis-${i}-${n}`, `Vis M8 × 80, ${where}`, o, moving)
-    })
     const detailed: Partial<Record<MachineId, () => Chunk[]>> = { scie: createSaw, perceuse: createDrill, raboteuse: createPlaner }
     for (const { what, object } of detailed[m.id]?.() ?? []) put(m.id, `${m.id}-${i}-${what}`, what, object, moving)
     if (m.id === 'affleureuse')
