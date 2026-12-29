@@ -143,7 +143,18 @@ export const createSign = (name: string, wide: number, high: number): THREE.Mesh
 }
 /** Une boîte d'outil toute simple, son nom et son dessin devant, à la demande de l'utilisateur ; ou sa mallette en aluminium, d'après la photo de sa fiche. Origine : son coin, à gauche, en bas, derrière. */
 export const createToolBox = (tool: Tool): THREE.Group => {
-  const { color, metal, size: [w, h, d] } = tool
+  const { color, metal, turned, size: [w, h, d] } = tool
+  if (turned) {
+    // sa mallette droite, sans étiquette, puis un quart de tour ; l'étiquette va sur le petit côté, devant
+    const whole = new THREE.Group()
+    const straight = createToolBox({ ...tool, turned: false, size: [d, h, w] })
+    straight.remove(straight.children[straight.children.length - 1])
+    straight.rotation.y = Math.PI / 2
+    straight.position.z = d
+    const label = createLabel(tool, 96, 112)
+    label.position.set(w / 2, h / 2, d + 1)
+    return whole.add(straight, label)
+  }
   const g = new THREE.Group()
   if (!metal) {
     const label = createLabel(tool, w - 12, h - 12)

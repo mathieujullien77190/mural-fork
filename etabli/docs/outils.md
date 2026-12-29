@@ -23,7 +23,7 @@ Liste faite à partir de tes messages et de tes 195 tickets Leroy Merlin. **Elle
 | ✅ Deux chargeurs DeWalt | Accrochés au fond, à droite de la scie |
 | ✅ Perceuse-visseuse AEG 12 V, chargeur et deux batteries de 2 Ah | Dans la deuxième mallette en métal, étage du haut |
 | ✅ Ponceuse excentrique DeWalt DWE6423, 125 mm | Étage du haut, sous la perceuse à colonne |
-| ✅ Ponceuse delta Metabo DSE 280 Intec | Bac sous la scie : plus de place sur les étages |
+| ✅ Ponceuse delta Metabo DSE 280 Intec | Étage du haut, derrière la ronde |
 | ✅ Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas, sur la mallette |
 | ✅ Deux affleureuses Metabo FM 500-6, 500 W | L'une dans la table d'affleureuse ; l'autre, pour le travail à la main, dans sa mallette Dexter en aluminium, étage du bas |
 | ✅ Scie sabre Evolution R230RCP, 850 W | Étage du bas, dans la profondeur, sans sa lame |
@@ -89,4 +89,4 @@ Sur les deux étages sous la perceuse à colonne, leur nom et leur dessin devant
 
 <!-- rangement -->
 
-**Mesure tes vraies boîtes.** Il y a 71 cm de large, 58 de profondeur, 26 de haut par étage, et 20 kg au plus. Les deux étages sont pleins : il reste environ 10 cm en bas, 7 en haut.
+**Mesure tes vraies boîtes.** Il y a 71 cm de large, 58 de profondeur, 26 de haut par étage, et 20 kg au plus. Les deux étages sont pleins : il reste environ 8 cm en bas, 4 en haut.
