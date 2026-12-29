@@ -6,7 +6,7 @@
 
 - Mêmes règles que pour la table de la scie : coupe 20 mm trop long, mets à 58 × 64, puis coupe à la longueur finie. Écris le repère sur chaque chevron.
 - **Ta raboteuse ne redresse pas un chevron tordu** : elle copie la face posée sur sa table. Pour la première face, cale-le sans le forcer sur une planche bien plate qui passe avec lui, puis retourne-le et rabote les autres sans la planche.
-- Les poteaux se coupent ensemble, avec une butée : d'abord ceux du fond, qui montent d'une seule pièce jusqu'en haut du fond, puis ceux de devant.
+- Les poteaux se coupent ensemble, avec une butée : d'abord ceux du fond, qui montent d'une seule pièce jusque sous l'étagère, puis ceux de devant.
 - **Garde les chevrons les plus droits pour les poteaux du fond** : ce sont eux qui font le fond plat.
 
 ## Perçage du châssis
@@ -41,11 +41,11 @@ Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diag
 
 Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure.
 
-1. Visse une joue de 659 × 100 contre les deux poteaux de chaque côté, son milieu à 652 mm du sol, de niveau. Quatre vis de 4 × 40.
+1. Visse une joue de 644 × 100 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, son milieu à 652 mm du sol, de niveau. Quatre vis de 4 × 40.
 2. **Mesure entre les deux joues, devant et derrière.** La largeur de la caisse est cette mesure moins 25,4 mm. Si devant et derrière diffèrent, glisse du carton derrière une joue.
 3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : les deux bouts et le dessous entre les deux côtés. Contrôle les deux diagonales avant que ça sèche.
-4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des poteaux, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
-5. Emboîte la caisse, essaie, puis visse la façade par le dedans avec des vis de 4 × 25 : **pas plus longues**, elles sortiraient devant.
+4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
+5. Emboîte la caisse, essaie, puis centre la façade entre les poteaux, 2 mm de jour de chaque côté, à fleur de leur devant, et visse-la par le dedans avec des vis de 4 × 25 : **pas plus longues**, elles sortiraient devant.
 
 ## Pieds
 
@@ -58,3 +58,4 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
 3. Fixe les blocs de prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.
+4. Visse les tasseaux de 27 × 40 debout contre le dos des poteaux, au ras de leur haut. Pose l'étagère dessus, contre le fond : deux vis de 4 × 60 par poteau, puis cinq de 4 × 40 par panneau, à travers le fond, dans son chant.

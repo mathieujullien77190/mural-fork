@@ -57,9 +57,9 @@ export const BIN = { long: 600, wide: 400, foot: 376, high: 320, front: 15, gap:
 /**
  * Un tiroir au-dessus de chaque paire de bacs, à la demande de l'utilisateur, qui s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
  * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
- * `cover` : ce que la façade couvre de chaque poteau ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
+ * `gap` : jour entre la façade et chaque poteau : elle est entre eux, à fleur de leur devant, à sa demande ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
  */
-export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 575, face: 160, side: 125, lift: 15, cover: 18, load: 30 }
+export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 575, face: 160, side: 125, lift: 15, gap: 2, load: 30 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -85,14 +85,21 @@ const INSET = { front: 20, back: -PANEL - TALL }
 const LEVEL_SHIFT = 8
 /**
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
- * elles se règlent. Rien derrière que les poteaux, à sa demande. Ouvert derrière la place du centre.
+ * elles se règlent. Rien derrière que les poteaux et l'étagère, à sa demande. Ouvert derrière la place du centre.
  */
 export const BACK = { height: 395, below: 60 }
 /**
- * Blocs de trois prises, demande de l'utilisateur : en haut du fond, rentrés de 1 cm (`inset`), le corps derrière, dans l'épaisseur des poteaux. `y` : dessous de l'ouverture ;
+ * Étagère derrière le haut du fond, demande de l'utilisateur : posée sur les poteaux, raccourcis pour elle. `lip` : ce que le fond dépasse au-dessus d'elle, le bord où se pincent les lampes ;
+ * `depth` : sa profondeur ; `load` : charge conseillée (kg par mètre).
+ */
+export const SHELF = { lip: 55, depth: 150, load: 20 }
+/** Haut des poteaux du fond, dessous de l'étagère. */
+export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
+/**
+ * Blocs de trois prises, demande de l'utilisateur : dans le fond, sous l'étagère, rentrés de 1 cm (`inset`), le corps derrière, dans l'épaisseur des poteaux. `y` : dessous de l'ouverture ;
  * `side` : du poteau voisin au bloc, le bois qui reste. Tailles supposées.
  */
-export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 256, side: 25, inset: 10 }
+export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 200, side: 25, inset: 10 }
 
 /**
  * Socle d'une machine : deux couches de contreplaqué collées, qui glissent sur les deux glissières. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,
@@ -127,7 +134,7 @@ export const layout = (s: Settings) => {
   interface Column { x: number; posts: Record<Row, Piece>; side: 1 | -1; bay: 1 | -1 | 0 }
   const column = (x: number, side: 1 | -1, bay: Column['bay'] = 0): Column => {
     const post = (name: string, z: number, up: number) => add('poteaux', name, [x, floor + FOOT, z], [x + THIN, up, z + TALL])
-    return { x, posts: { devant: post('Poteau de devant', Z.devant, top), derrière: post('Poteau du fond', Z.derrière, BACK.height - BACK.below) }, side, bay }
+    return { x, posts: { devant: post('Poteau de devant', Z.devant, top), derrière: post('Poteau du fond', Z.derrière, BACK_POST) }, side, bay }
   }
   const far = [column(left, 1), column(third[0] - THIN, -1, 1)]
   const close = [column(third[1], 1, -1), column(-half - THIN, -1, 1)]
@@ -218,12 +225,16 @@ export const layout = (s: Settings) => {
   // ---- fond : un panneau d'un poteau à l'autre ----
   const face = -s.depth // son devant, au bord des plateaux
   const spans: [number, number][] = []
+  /** Tasseaux sous l'étagère, derrière les poteaux : ils la portent entre eux. */
+  const bearers: { what: string; from: P3; to: P3 }[] = []
   for (const [cols, from, to] of [[[...far, ...close], left, -half], [[...middle, ...end], half, right]] as const) {
     const mids = cols.map((c) => c.x + THIN / 2)
     mids.slice(1).forEach((x, i) => {
       const [a, b] = [i ? mids[i] : from, i === mids.length - 2 ? to : x]
       spans.push([a, b])
       add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
+      add('fond', 'Étagère', [a, BACK_POST, face - PANEL - SHELF.depth], [b, BACK_POST + PANEL, face - PANEL])
+      bearers.push({ what: 'Tasseau sous l’étagère', from: [a, BACK_POST - 40, Z.derrière - 27], to: [b, BACK_POST, Z.derrière] })
     })
   }
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
@@ -259,7 +270,7 @@ export const layout = (s: Settings) => {
   type Slab = { what: string; from: P3; to: P3 }
   const chests = [close, far].map((cols) => {
     const [a, b] = [cols[0].x + THIN, cols[1].x] // faces des poteaux
-    const [front, bottom] = [Z.devant + TALL, floor + DRAWER.y + DRAWER.lift]
+    const [front, bottom] = [Z.devant + TALL - PANEL, floor + DRAWER.y + DRAWER.lift]
     const y = bottom + DRAWER.side / 2 // milieu des coulisses
     const { long, high, thick } = DRAWER.slide
     const [inner, outer] = [a + PANEL + thick, b - PANEL - thick]
@@ -276,11 +287,11 @@ export const layout = (s: Settings) => {
         slab('Tiroir, bout', [inner + PANEL, bottom, front - PANEL], [outer - PANEL, bottom + DRAWER.side, front]),
         slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + DRAWER.side, back + PANEL]),
         slab('Tiroir, dessous', [inner + PANEL, bottom, back + PANEL], [outer - PANEL, bottom + PANEL, front - PANEL]),
-        slab('Tiroir, façade', [a - DRAWER.cover, floor + DRAWER.y, front], [b + DRAWER.cover, floor + DRAWER.y + DRAWER.face, front + PANEL]),
+        slab('Tiroir, façade', [a + DRAWER.gap, floor + DRAWER.y, front], [b - DRAWER.gap, floor + DRAWER.y + DRAWER.face, front + PANEL]),
       ],
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, vacuum, chests, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, vacuum, bearers, chests, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
-import { BACK, BIN, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, BIN, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cart, machines, ROUTER, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import { ROUTER_PLATES, type RouterPlate } from './router-plates.ts'
@@ -24,6 +24,7 @@ export const PARTS: Part[] = [
   { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
+  { id: 'étagère', label: 'Étagère', group: 'Fond', info: `Contreplaqué de 15 mm, profond de ${SHELF.depth / 10} cm, posé sur les poteaux du fond et porté derrière eux par un tasseau. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se déplace. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
@@ -61,6 +62,19 @@ const routerPlate = (p: RouterPlate) => {
   return mesh
 }
 
+/** Planche de contreplaqué, à plat ou debout : ses couches ne se voient que sur son chant. */
+const sheet = (from: P3, to: P3) => {
+  const [w, h, d] = to.map((v, i) => v - from[i])
+  const thin = Math.min(w, h, d)
+  if (h === thin) return board(from, to)
+  const wide = w === thin ? d : w
+  const shape = new THREE.Shape([[0, 0], [wide, 0], [wide, h], [0, h]].map(([x, y]) => new THREE.Vector2(x, y)))
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false }), plywood(Math.round(thin)))
+  if (w === thin) mesh.rotation.y = Math.PI / 2
+  mesh.position.set(from[0], from[1], w === thin ? to[2] : from[2])
+  inkEdges(mesh, shape, thin, 1)
+  return mesh
+}
 /** Cylindre le long de y, de `y` à `y + h`. */
 const rod = (r: number, h: number, y: number, sides = quality.small ? 8 : 16) => new THREE.CylinderGeometry(r, r, h, sides).translate(0, y + h / 2, 0)
 const HEX = 6.5 / Math.cos(Math.PI / 6)
@@ -96,6 +110,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
   }
   // ---- bois ----
   l.pieces.forEach((p, i) => {
+    if (p.name === 'Étagère') return put('étagère', `étagère-${i}`, `Étagère : ${Math.round(p.to[0] - p.from[0])} × ${SHELF.depth} mm`, board(p.from, p.to))
     const size = p.to.map((v, a) => v - p.from[a])
     const o = new THREE.Group()
     if (p.name === 'Fond') {
@@ -161,6 +176,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
     put('prises', `prises-${i}`, `Bloc de ${SOCKETS.count} prises`, o)
   })
 
+  l.bearers.forEach((r, i) => put('étagère', `étagère-tasseau-${i}`, `${r.what} : ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine)))
   l.lamps.forEach((q, i) => {
     const o = createLamp(q.to)
     o.position.set(q.x, BACK.height - BACK.below, -l.settings.depth)
@@ -203,9 +219,9 @@ export const createMachine = (l: Layout, choice: Choice) => {
   const pulls = l.chests.map((c, i) => {
     const [half, whole] = [new THREE.Group(), new THREE.Group()]
     group.add(half, whole)
-    c.cheeks.forEach((k, n) => put('tiroirs', `tiroir-${i}-joue-${n}`, k.what, board(k.from, k.to)))
+    c.cheeks.forEach((k, n) => put('tiroirs', `tiroir-${i}-joue-${n}`, k.what, sheet(k.from, k.to)))
     c.slides.forEach((pair, n) => pair.forEach((k, side) => put('tiroirs', `tiroir-${i}-coulisse-${side}`, k.what, solid({ ...k, look: n % 2 ? 'alu' : 'noir' }), [group, half, whole][n])))
-    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, board(k.from, k.to), whole))
+    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to), whole))
     return { half, whole }
   })
   const all = machines()

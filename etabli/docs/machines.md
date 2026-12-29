@@ -96,15 +96,22 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (9 kg). Tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
 
+## L'étagère
+
+- Derrière le haut du fond, de chaque côté du centre : 15 cm de profondeur, posée sur les poteaux.
+- Le fond la dépasse de 5,5 cm. Ce bord retient ce qui est posé, et c'est là que se pincent les lampes.
+- **20 kg par mètre au plus**, le lourd contre le fond. Rien qui puisse rouler ou tomber sur une machine : ça vibre.
+- Il lui faut **76,5 cm** du bord des tables au mur, contre 68 au sol.
+
 ## Les lampes
 
-- Trois lampes à col de cygne pincées en haut du fond, une près de chaque machine : perceuse, scie, affleureuse. Elles se déplacent.
+- Trois lampes à col de cygne pincées sur le bord du fond, au-dessus de l'étagère, une près de chaque machine : perceuse, scie, affleureuse. Elles se déplacent.
 - **Règle le col machine arrêtée.** La lampe reste hors du passage de la planche, et loin de la lame, de la mèche et de la fraise.
 - Une lampe ne remplace pas un bon éclairage du garage : il ne faut pas d'ombre sur la coupe.
 
 ## Les prises
 
-- Quatre blocs de 3 prises, en haut du fond : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
+- Quatre blocs de 3 prises, dans le fond, juste sous l'étagère, à 20 cm des tables : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
 - Des blocs à encastrer **tout faits**, avec terre, câble et fiche moulée. Aucun 230 V à câbler.
 - Chacun sur sa prise murale : **jamais un bloc branché dans un autre**, ni sur un enrouleur enroulé. Quatre blocs demandent quatre prises au mur : si tu ne les as pas, fais passer un électricien.
 - **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur une prise de 16 A. La scie en prend déjà 2000, la raboteuse 1800.

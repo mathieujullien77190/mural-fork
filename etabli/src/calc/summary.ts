@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BACK, BIN, BITE, DRAWER, FOOT, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BIN, BITE, DRAWER, FOOT, SHELF, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { BATTEN, machines, tray, type Block } from './machines.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
@@ -35,7 +35,7 @@ export const bars = (l: Layout): number[][] => {
 export const STRIP = { length: 2400, cut: 4 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
 const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
-const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...layout(START).rails.map((r): Block => ({ ...r, look: 'bois', batten: true }))]
+const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).bearers].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -133,15 +133,16 @@ export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce(
 /** Bois d'un tiroir (kg). */
 export const chestWeight = (list: { from: number[]; to: number[] }[]) => list.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * DENSITY.panel, 0)
 /**
- * Charge des pieds (kg) : bois, socles, caissons, machines à demeure, 100 kg de bois et d'outils sur les tables, les bacs et les tiroirs pleins. Affleureuse : poids supposé.
+ * Charge des pieds (kg) : bois, socles, caissons, machines à demeure, 100 kg de bois et d'outils sur les tables, les bacs, les tiroirs et l'étagère pleins. Affleureuse : poids supposé.
  * Le plus chargé : sa part de tout ça, un quart de la scie, et une personne de 100 kg montée juste au-dessus de lui.
  */
 export const feetLoad = (l: Layout) => {
   const trays = l.bays.flatMap((bay) => tray(l, bay).sheets).reduce((n, [a, c]) => n + (c.reduce((v, t, i) => v * (t - a[i]), 1) / 1e9) * DENSITY.panel, 0)
   const crates = ['de la scie', 'de la perceuse'].reduce((n, of) => n + crateWeight(`Caisson ${of}`), 0)
   const chests = l.chests.reduce((n, c) => n + chestWeight(c.cheeks) + chestWeight(c.box) + DRAWER.load, 0)
+  const shelf = l.spans.reduce((n, [a, b]) => n + ((b - a) / 1000) * SHELF.load, 0)
   const [saw, drill, router, things] = [32, 11, 20, 100]
-  const still = weight(l) + trays + crates + drill + router + things + chests + l.bins.length * (BIN.load + 3)
+  const still = weight(l) + trays + crates + drill + router + things + chests + shelf + l.bins.length * (BIN.load + 3)
   return { total: Math.round(still + saw), mean: Math.round((still + saw) / l.posts.length), worst: Math.round(still / l.posts.length + saw / 4 + 100) }
 }
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
@@ -182,12 +183,14 @@ export const hardwareTable = (l: Layout) => {
     [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant. Avant-trou de 2,5 mm'],
+    ['Vis à bois 4 × 60, tête fraisée', `**${8 * l.spans.length}**`, 'Étagère : dans le haut des poteaux, et ses tasseaux contre leur dos'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.length}**`, 'En bas, deux sous chaque table de gauche : voir plus bas'],
     ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Un tiroir au-dessus de chaque paire de bacs : voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, avec de la colle'],
     ['Vis à bois 4 × 25', `**${6 * l.chests.length}**`, 'Façades des tiroirs, par le dedans'],
-    ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'En haut du fond, corps derrière : 6 cm de profondeur au plus'],
+    ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm, à mi-course : 9 mm de chaque côté. **150 kg chacun au moins** : voir plus bas`],
   ])
 }
@@ -201,10 +204,11 @@ export const summary = (l: Layout) => {
     ['Du bout de la place du centre au mur', `${nb((ROOM.wall - l.bays[0].wide / 2) / 10)} cm`],
     ['Du milieu du centre au milieu de la place de droite', `${nb(l.bays[1].x / 10)} cm`],
     ['Profondeur au sol, fond et poteaux compris', `${nb((l.settings.depth + PANEL + TALL) / 10, 1)} cm, plus 20 cm devant pour la poignée de la scie`],
+    ['Profondeur en haut, étagère comprise', `${nb((l.settings.depth + PANEL + SHELF.depth) / 10, 1)} cm`],
     ['Fond, au-dessus des tables', `${nb((BACK.height - BACK.below) / 10, 1)} cm`],
     ['Hauteur des tables', `${nb(l.settings.height / 10)} cm`],
     ['Poids du bois, sans les machines ni les socles', `${nb(weight(l))} kg`],
-    [`Charge des pieds, avec les machines, 100 kg de bois, ${BIN.load} kg par bac et ${DRAWER.load} par tiroir`, `${feetLoad(l).total} kg en tout, ${feetLoad(l).mean} kg par pied ; ${feetLoad(l).worst} kg si quelqu’un monte sur un coin`],
+    [`Charge des pieds, avec les machines, 100 kg de bois, ${BIN.load} kg par bac, ${DRAWER.load} par tiroir et ${SHELF.load} par mètre d’étagère`, `${feetLoad(l).total} kg en tout, ${feetLoad(l).mean} kg par pied ; ${feetLoad(l).worst} kg si quelqu’un monte sur un coin`],
     ['Course de chaque réglage', `${nb(Math.floor(travel.up + 1e-6))} mm vers le haut, ${nb(Math.floor(travel.down + 1e-6))} mm vers le bas`],
     ['Plateau, 20 kg entre deux traverses', `plie de ${mm(b.panel)}`],
     ['Fond, 10 kg poussés au milieu d’un panneau', `plie de ${mm(b.back)}`],

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BACK, BIN, BITE, DRAWER, FOOT, layout, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
+const { BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
@@ -34,7 +34,7 @@ for (const s of cases) {
   l.pieces.forEach((a, i) => {
     if (a.to.some((v, k) => v - a.from[k] < 1)) say('bois', `${a.mark} ${a.name} vide (${at})`)
     for (const b of l.pieces.slice(i + 1)) if (overlap(a, b)) say('bois', `${a.mark} ${a.name} dans ${b.mark} ${b.name} (${at})`)
-    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
+    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : a.name === 'Étagère' ? 15 + SHELF.depth : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
   })
   const parts = l.bolts.map(solids)
   l.bolts.forEach((b, i) => {
@@ -60,12 +60,23 @@ for (const s of cases) {
   // ---- fond : plat, continu de chaque côté du centre, ouvert derrière la scie, prises au-dessus des planches ----
   const boardsBack = l.pieces.filter((p) => p.name === 'Fond')
   const ups = l.posts.filter((p) => p.name === 'Poteau du fond')
-  if (ups.length !== l.posts.length / 2 || ups.some((p) => !near(p.from[1], l.floor + FOOT) || !near(p.to[1], BACK.height - BACK.below))) say('fond', `poteaux pas d’un seul tenant (${at})`)
+  if (ups.length !== l.posts.length / 2 || ups.some((p) => !near(p.from[1], l.floor + FOOT) || !near(p.to[1], BACK_POST))) say('fond', `poteaux pas d’un seul tenant (${at})`)
   if (boardsBack.some((p) => !near(p.to[2], -s.depth))) say('fond', `pas plat (${at})`)
   for (const p of boardsBack) {
     if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux poteaux (${at})`)
     if (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) say('fond', `ferme la place du centre (${at})`)
   }
+  // l'étagère : une planche par panneau, posée sur les deux mêmes poteaux, son tasseau contre leur dos ; le bord au-dessus laisse la place de la pince des lampes
+  const shelves = l.pieces.filter((p) => p.name === 'Étagère')
+  if (shelves.length !== boardsBack.length || SHELF.lip < LAMP.clamp + 10) say('fond', 'étagère incomplète, ou bord trop petit pour les lampes')
+  shelves.forEach((p, i) => {
+    const on = ups.filter((u) => near(u.to[1], p.from[1]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25)
+    if (on.length !== 2 || !near(p.to[2], boardsBack[i].from[2])) say('fond', 'étagère mal posée')
+    const b = l.bearers[i]
+    if (!near(b.to[1], p.from[1]) || on.some((u) => !near(u.from[2], b.to[2])) || b.from[2] < p.from[2]) say('fond', 'tasseau de l’étagère mal placé')
+    for (const w of l.pieces) if (overlap(b, w)) say('fond', `tasseau de l’étagère dans ${w.mark} ${w.name}`)
+  })
+  if (SOCKETS.y + SOCKETS.high > BACK_POST - 5) say('fond', 'prises contre l’étagère')
   if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
   for (const x of l.sockets) {
     // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux
@@ -125,10 +136,10 @@ for (const s of cases) {
     }
     for (const k of c.cheeks) {
       for (const p of l.pieces) if (overlap(k, p)) say('tiroirs', `joue dans ${p.mark} ${p.name}`)
-      const posts = l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 50)
+      const posts = l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 45)
       if (posts.length !== 2) say('tiroirs', `joue du tiroir ${i} sans ses deux poteaux`)
     }
-    if (Math.max(...c.box.map((k) => k.to[2])) > 0) say('tiroirs', 'dépasse devant')
+    if (!near(Math.max(...c.box.map((k) => k.to[2])), l.posts[0].to[2])) say('tiroirs', 'façade pas à fleur des poteaux')
     if (c.box[0].to[2] - c.box[0].from[2] < DRAWER.slide.long) say('tiroirs', 'plus court que ses coulisses')
   })
   // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----

@@ -72,6 +72,6 @@ Trois lampes, une par machine, pincées en haut du fond. Fiches lues le 29 déce
 
 - **Achètes-en une seule d'abord**, et essaie-la sur l'établi avant d'en prendre trois. Trois SKYLEO : 81,21 €.
 - Prends bien la version **à col de cygne** : la même page vend aussi un bras articulé.
-- Ouverture de la pince SKYLEO non indiquée. Le fond ne fait que 15 mm.
+- Ouverture de la pince SKYLEO non indiquée. Le bord ne fait que 15 mm d'épaisseur et 55 de haut : la pince ne doit pas descendre plus bas. À mesurer sur la première.
 - Aucune n'est prévue contre la sciure : dépoussière-les.
 - La minuterie de la SKYLEO éteint au bout de 45 minutes : ne la mets pas en marche quand une machine tourne.
