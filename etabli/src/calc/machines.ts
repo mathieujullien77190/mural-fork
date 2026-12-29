@@ -110,19 +110,5 @@ export const machines = (): Machine[] => [
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: DRILL.width, blocks: [], info: 'Bosch PBD 40, 710 W, 11 kg. Fixe. Sa semelle est sa table : elle est au ras du plateau, dans une découpe juste à sa taille, 1 mm autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée sur deux renforts en lambourde, comme ceux des plateaux : pour l’enlever, défais les boulons et lève-la. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: PLANER.open + 2 * PLANER.gap, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Boulonnée sur un cadre de lambourdes, sans contreplaqué dessous. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sa table est pile au ras de l’établi, et ses rallonges d’origine, ouvertes, font la suite jusqu’aux plateaux : 84 cm. Ferme-les avant de la ranger. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
-/** Chariot de transfert : ses coulisses sont à la hauteur des glissières. Pas encore dans les listes de bois. */
-export const cart = (l: Layout, wide: number): Block[] => {
-  const [x, near, far] = [wide / 2 - 2 * THIN, 30, 610]
-  const floor = l.ground(l.bays[0].x)
-  const base = floor + 110
-  const rest = -TRAY.centre
-  return [
-    ...both([b('Chariot, coulisse', 'bois', [x - THIN, rest - 64, near], [x, rest, far]), ...[near + 10, far - 74].flatMap((z) => [
-      b('Chariot, pied', 'bois', [x - THIN, base, z], [x, rest - 64, z + 64]),
-      b('Chariot, roulette à frein', 'noir', [x - THIN + 14, floor, z - 5], [x - 14, floor + 90, z + 69], 0),
-    ])]),
-    b('Chariot, tablette', 'bois', [-x, base - 20, near], [x, base, far]),
-  ]
-}
 /** Trait fin sur les tables fixes, des deux côtés de la scie, dans le prolongement de son guide ; pas sur l'affleureuse ni sur la semelle de la perceuse, à la demande de l'utilisateur. */
 export const GUIDE_LINE = { wide: 1.2 }

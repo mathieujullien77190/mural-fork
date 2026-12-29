@@ -6,7 +6,7 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BATTEN, DRILL_BED, KERF, MDF, PANEL, BACK, BACK_POST, BACK_GAP, BOLT, KEY, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
-const { APRON, DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SKID, SLEEPER, cart, machines, skids } = await import('../src/calc/machines.ts')
+const { APRON, DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SKID, SLEEPER, machines, skids } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, boardParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
@@ -216,7 +216,6 @@ for (const s of cases) {
       for (const k of m.blocks) if (k.to[1] > 0.01 && k.from[1] < 40 && Math.max(-k.from[0], k.to[0]) > bay.wide / 2) say('machines', `${k.what} barre le passage (${at})`)
     }
   })
-  for (const k of cart(l, s.bay)) for (const w of l.pieces) if (overlap(k, w)) say('places', `${k.what} touche ${w.mark} (${at})`)
   // ---- listes ----
   if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
   if (mdfSheets(l).flat().length !== mdfParts(l).length + drawerParts(l).length + shelfParts(l).length + boardParts(l).length || mdfSheets(l).some((s) => s.some((p, i) => s.slice(i + 1).some((q) => p.x < q.x + q.w + KERF - 1e-6 && q.x < p.x + p.w + KERF - 1e-6 && p.y < q.y + q.h + KERF - 1e-6 && q.y < p.y + p.h + KERF - 1e-6))) || mdfSheets(l).flat().some((p) => p.x + p.w > MDF.length + 1e-6 || p.y + p.h > MDF.width + 1e-6)) say('listes', `MDF (${at})`)
@@ -742,7 +741,7 @@ const lost = []
 const seen = new Set()
 for (const m of machines()) {
   const made = createMachine(layout({ ...START, bay: START.bay }), chosen(m.id), router)
-  made.slide(1, [0, 1, 1], 1, 1)
+  made.slide([1, 1, 1], 1, 1)
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
   made.dispose()
 }

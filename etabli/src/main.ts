@@ -56,7 +56,6 @@ press('#measure', (on) => {
   measured.hidden = !on
   scene.measure(on, tell)
 })
-press('#pull', scene.pull)
 press('#stored', scene.pullStored)
 // ---- laser et CNC : rangés sous la table du bout ; elle n'a la place que pour un des deux ----
 const stores = ['#laser', '#cnc'].map((id) => $(id))
@@ -145,7 +144,7 @@ createPartsList({
   onView: (id) => {
     const spot = scene.visit(id)
     showPart(id)
-    if (!spot) $('#card').append(paragraph('Pas dans la vue en ce moment : choisis la machine plus haut, ou sors celle du centre.', 'hint'))
+    if (!spot) $('#card').append(paragraph('Pas dans la vue en ce moment : choisis la machine plus haut.', 'hint'))
     else if (spot.total > 1) $('#card').append(paragraph(`Endroit ${spot.index + 1} sur ${spot.total} : reclique « Voir » pour le suivant.`, 'hint'))
   },
 })

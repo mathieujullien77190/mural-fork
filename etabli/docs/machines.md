@@ -22,7 +22,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 - **Elle met à l'épaisseur, elle ne redresse pas** un bois tordu : voir la page Découpe.
 - 3 mm par passe au plus. **Jamais une pièce trop courte** : la longueur la plus petite est dans sa notice.
 - Personne derrière le bois à l'entrée : il peut être rejeté. Mains loin de l'ouverture, lunettes, casque et aspiration.
-- 35 kg : à deux pour la passer sur le chariot.
+- 35 kg : à deux pour la déplacer.
 
 ## Ranger la raboteuse
 
@@ -40,9 +40,9 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 > **Débranche la machine avant de toucher aux vis de son cadre**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
 
 1. Débranche. Sur la scie, tête verrouillée en bas.
-2. Approche le chariot contre l'établi. **Roulettes freinées.** **Le sol descend : le chariot part tout seul.** Mets aussi une cale sous une roue.
+2. Dégage le sol devant l'établi, et mettez-vous **à deux** : une machine sur son cadre pèse plus de 30 kg. Si tu la poses sur un support à roulettes : **Roulettes freinées**, et une cale sous une roue, **le sol descend, il part tout seul**.
 3. Enlève les quatre vis à bois qui retiennent le cadre : deux de chaque côté, tout devant, **de dedans**, dans les patins. Les patins, eux, restent en place : le cadre glisse entre eux.
-4. Tire le cadre, jamais la machine : il glisse des chevrons de l'établi sur ceux du chariot, à la même hauteur. **À deux si la machine est lourde.**
+4. Tire le cadre, jamais la machine : il glisse vers toi sur ses chevrons. **Prenez-le à deux, un de chaque côté, avant que la moitié ne dépasse** : au-delà, il bascule.
 5. Glisse l'autre machine jusqu'à ce que son cadre arrive 2 cm en retrait du bord des tables. Raboteuse : rallonges **relevées** pour la glisser, puis ouvertes une fois en place : il reste environ 3 mm de chaque côté. **Rien ne l'arrête au fond** : pousse doucement.
 6. **Remets les quatre vis**, 5 × 100, tête 2 mm sous le bois : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
@@ -131,7 +131,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **Ils glissent sur des lambourdes** de 34 × 58 collées d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 12 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 364 mm, les rebords se toucheraient, et il faudrait épaissir la lambourde du milieu. La colle suffit, elles ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **la même debout**, en travers, collée sur les bouts des rails, qui dépassent de 34 mm derrière la poutre : elle arrête les bacs 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
 - **Ta caisse de 64 × 44 × 37 est sous la perceuse**, seule, sur **les mêmes rails que les bacs** : deux lambourdes à plat, deux debout qui la guident, une derrière qui l'arrête. Son pied est supposé de 416 mm : **mesure-le avant de coller les guides**. Il reste **16 cm** entre elle et les réglages du plateau. Tire-la de 27 cm au plus sans la tenir.
-- Un grand sous la scie, et un plus bas (40 L, 20 cm de haut) sous l'affleureuse : même montage, avec deux guides. Sous l'affleureuse, un grand n'entre pas : il ne reste que **3 cm** au-dessus du petit. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant, et **le tuyau de la scie passe juste derrière lui**.
+- Un grand sous la scie, et un plus bas (40 L, 20 cm de haut) sous l'affleureuse : même montage, avec deux guides. Sous l'affleureuse, un grand n'entre pas : il ne reste que **3 cm** au-dessus du petit. Ils restent là quand tu changes de machine. Celui du centre se tire comme les autres, et **le tuyau de la scie passe juste derrière lui**.
 - La façade du tiroir passe à **1 cm** au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 
 ## Le tiroir

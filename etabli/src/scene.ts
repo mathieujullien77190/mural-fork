@@ -62,7 +62,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, store: 0, storeOut: false, duct: 'saw' as Duct, hand: false, stowed: { laser: true, mill: true } }
+  const state = { sizes: false, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, store: 0, storeOut: false, duct: 'saw' as Duct, hand: false, stowed: { laser: true, mill: true } }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
@@ -70,7 +70,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const slide = () => {
     router.align(ease(state.guide))
     machine.suck(ease(state.guide), state.duct, state.hand)
-    machine.slide(ease(state.out), swap.map(ease), ease(state.bin), ease(state.drawer), ease(state.store))
+    machine.slide(swap.map(ease), ease(state.bin), ease(state.drawer), ease(state.store))
     redraw()
   }
   const show = () => {
@@ -220,8 +220,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       rebuild(entering)
       return
     }
-    if (state.out === state.goal && state.bin === state.binGoal && state.drawer === state.drawerGoal && state.guide === state.guideGoal && state.store === storeGoal && swap.every((v, i) => v === goals[i])) return
-    state.out = toward(state.out, state.goal, step)
+    if (state.bin === state.binGoal && state.drawer === state.drawerGoal && state.guide === state.guideGoal && state.store === storeGoal && swap.every((v, i) => v === goals[i])) return
     state.bin = toward(state.bin, state.binGoal, step)
     state.drawer = toward(state.drawer, state.drawerGoal, step)
     state.store = toward(state.store, storeGoal, step)
@@ -275,11 +274,6 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     showSizes: (on: boolean) => {
       state.sizes = on
       show()
-    },
-    /** La machine du centre glisse sur le chariot, ou revient. */
-    pull: (out: boolean) => {
-      state.goal = out ? 1 : 0
-      redraw()
     },
     /** La raboteuse rangée à droite sort de sa place, ou y rentre ; sans effet quand elle est au centre. */
     pullStored: (out: boolean) => {

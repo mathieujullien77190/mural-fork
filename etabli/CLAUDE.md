@@ -5,7 +5,7 @@
 | Chemin | Rôle |
 |---|---|
 | `src/calc/layout.ts` | **Source des cotes** : bois, tiges, places, fond, prises ; `START` : les tailles, fixes |
-| `src/calc/machines.ts` | Machines en blocs, cadres de la scie et de la raboteuse (`SKID` : vis des patins), traverses sous les pieds de l'affleureuse (`sleepers`), chariot (`cart`) |
+| `src/calc/machines.ts` | Machines en blocs, cadres de la scie et de la raboteuse (`SKID` : vis des patins), traverses sous les pieds de l'affleureuse (`sleepers`) |
 | `src/calc/summary.ts` | Barres, plaques, quincaillerie, flexion ; tableaux des pages (`<!-- barres -->`…) |
 | `src/calc/cuts.ts`, `src/cuts-page.ts` | Rangement des coupes dans les barres et les panneaux ; page « Calcul des coupes » : marges, prix, dessin. Barres de 3 m, 5 cm de marge par morceau, toujours un chevron et une lambourde en plus (`SPARE`), panneaux de 160 × 80 au plus, à sa demande |
 | `src/saw.ts` | La scie de l'utilisateur, Bosch GCM 12 GDL (0601B23600), dessinée d'après les photos de sa fiche |
@@ -24,7 +24,7 @@
 - Boutons de la vue 3D groupés par type d'action, un titre par groupe (`#actions`), à sa demande.
 - Bouton « Aligner → Guide de l'affleureuse » (`ROUTER.aligned`, `align`), à sa demande : 1 mm en retrait du guide de la scie. Protecteur et cales de côté enlevés de ce dessin seulement (`NO_CLAMP`), à sa demande : garder « remets le protecteur avant de fraiser » et « fraise descendue sous la table, débranchée ».
 - Place de l'affleureuse : 64 cm, sa vraie largeur vis comprises (629,4 mm) et 5 mm de chaque côté, à sa demande ; la table de droite (`SECOND.table`) laisse 61 cm libres entre ses poteaux, à sa demande, pas plus : la raboteuse s'y range.
-- Proposés, pas encore validés par lui : deuxième place à droite, coulisses et cadres, chariot, hauteur du fond, ouverture derrière la scie.
+- Proposés, pas encore validés par lui : deuxième place à droite, coulisses et cadres, hauteur du fond, ouverture derrière la scie.
 - Cadres du centre : deux lambourdes l'une sur l'autre sous la machine, à sa demande : leurs glissières sont plus hautes (`TRAY.centre`), et les coulisses du tiroir montent sous les poutres de côté pour laisser leurs écrous libres. Raboteuse rangée tout à droite sur son cadre, tournée d'un quart de tour (`STORE`), posée droit sur les deux poutres basses de côté, sans chevron contre elles, guidée par deux lambourdes vissées dessus (`store.guides`) et arrêtée au fond par deux butées (`store.stops`), à sa demande, le plus haut possible, manivelle pas comptée, à la place d'un tiroir et d'un bac, à sa demande ; elle dépasse un peu devant, accepté ; pas de poutre basse devant elle. La scie, elle, se posera à côté quand la raboteuse est au centre.
 - Deux planches percées pour les tuyaux (`holder`, `rearHolder`), au-dessus de l'aspirateur, à sa demande : ils partent droit de l'une à l'autre, puis descendent ; le flexible ne dépasse pas des tables.
 - Cadre de la scie tout en lambourdes, sur chant (58 en hauteur) pour la rigidité, sans plaque ni socle, à sa demande ; il glisse entre deux patins vissés à demeure sur les glissières (`skids`), communs avec celui de la raboteuse, à sa demande. Garder dans les textes les trois diagonales : elles remplacent la plaque. Raboteuse : même principe, sans contreplaqué dessous, à sa demande, et trois diagonales aussi. Le bois y entre à droite et sort à gauche, vers le mur, à sa demande.
@@ -45,7 +45,7 @@
 - Boîte à crayons accrochée sur le bord du fond comme les lampes (`src/calc/boxes.ts`, `src/boxes.ts`), à sa demande, crayons dedans ; pas de boîte à téléphone. Contreplaqué de 3 mm à crans ; la 3D et le plan laser sortent des mêmes contours.
 - Un petit morceau de MDF ferme la fente de l'étagère aux deux bouts de l'établi, à sa demande.
 - Équerre Dexter de 40 cm, son choix, sur l'étagère, entre le fond et la plaque arrière (`SQUARE`, tailles estimées sur photo).
-- Sol en pente (`SLOPE`, `l.ground(x)`) : environ 9 cm sur 5 m, sa mesure ; côté bas à droite, vers la porte, confirmé par lui. Tables de niveau, poteaux de longueurs différentes, établi 3,5 cm plus bas du côté haut, à sa demande. `l.floor` est à plat et ne sert qu'à placer le bois. Garder l'avertissement : chariot et aspirateur à caler.
+- Sol en pente (`SLOPE`, `l.ground(x)`) : environ 9 cm sur 5 m, sa mesure ; côté bas à droite, vers la porte, confirmé par lui. Tables de niveau, poteaux de longueurs différentes, établi 3,5 cm plus bas du côté haut, à sa demande. `l.floor` est à plat et ne sert qu'à placer le bois. Garder l'avertissement : aspirateur, et tout support à roulettes, à caler. Pas de chariot de transfert, à sa demande.
 - Laser (`LASER`, `src/laser.ts`) : sa Sculpfun E1 Pro, rangée sous la table du bout à gauche, à la place des deux bacs, au milieu, ou posée dessus par le bouton « Ranger sous la table → Laser », à sa demande ; il l'a déjà, donc pas dans les achats ; tailles estimées, sans tuyau de fumée, à sa demande. Garder dans sa fiche : fumée dehors, jamais dans l'aspirateur, jamais seule.
 - Planches du laser, de la CNC et de la caisse en MDF de 15, à sa demande, moins cher.
 - Sa caisse de 64 × 44 × 37 (`CRATE`), sous la perceuse, sur les mêmes rails que les bacs, à sa demande ; forme et charge supposées.

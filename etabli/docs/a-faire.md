@@ -48,6 +48,6 @@ Machines débranchées.
 ## 4. Pas encore dessiné
 
 - Les vis des plateaux et du fond, et les trous des réglages.
-- Le bois du chariot, absent des listes, et les boulons des machines : leurs trous sont à mesurer.
+- Les boulons des machines : leurs trous sont à mesurer.
 - Les colliers et les manchons des tuyaux des copeaux.
 - Les vraies façades des prises du fond.

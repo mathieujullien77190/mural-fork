@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { block, board, canvasTexture, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
 import { BACK, BIN, BOLT, CRATE, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, STORE, TALL, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
-import { GUIDE_LINE, SAW, cart, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
+import { GUIDE_LINE, SAW, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
 import { BACKER, backers, DUCTS, PLANER_PORT, NOZZLE, nozzleOf, isPort, PORTS, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
@@ -48,7 +48,6 @@ export const PARTS: Part[] = [
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Seize pieds M10 à rotule, un par poteau : le châssis pose partout, même si le sol est en pente. Le contre-écrou, serré contre le bois, porte la charge.' },
   { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes boulons que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
-  { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie et de la raboteuse, et renforts sous les plateaux. Sans colle : vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir : celles de la scie et de la raboteuse ne sont pas dessinées, seulement leurs trous. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
   { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Trois bacs Euronorm de 60 × 40 × 32 cm, deux en bas sous la deuxième table et un sous la scie, ta caisse de 64 × 44 × 37 sous la perceuse, et un bac de 20 cm de haut sous l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
@@ -112,9 +111,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   const group = new THREE.Group()
   /** Ce qui glisse, place par place : cadre et machine. */
   const drawers = l.bays.map(() => new THREE.Group())
-  const trolley = new THREE.Group()
-  trolley.visible = false
-  group.add(...drawers, trolley)
+  group.add(...drawers)
   const meshes: THREE.Mesh[] = []
   const put = (part: string, key: string, label: string, o: THREE.Object3D, parent: THREE.Object3D = group) => {
     o.traverse((c) => {
@@ -495,12 +492,6 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     for (const [key, label, list] of [['cadre', 'Vis à bois du cadre, avec de la colle', glued], ['tenue', 'Vis qui tiennent la machine sur l’établi, à enlever pour la sortir', m.id === 'affleureuse' ? keep : []]] as const)
       if (list.length) put('vis', `vis-${key}-${m.id}`, `${label} : ${list.length}`, createScrews([...list]), moving)
   })
-  const parts = cart(l, l.bays[0].wide)
-  for (const what of new Set(parts.map((k) => k.what))) {
-    const o = new THREE.Group()
-    o.add(...parts.filter((k) => k.what === what).map((k) => solid(k)))
-    put('chariot', `chariot-${what}`, what, o, trolley)
-  }
 
   const shownBy = (o: THREE.Object3D | null): boolean => !o || (o.visible && shownBy(o.parent))
   const meshesOf = (id: string) => meshes.filter((m) => (m.userData.part as Part).id === id && shownBy(m.parent))
@@ -516,7 +507,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         const { key } = m.userData.unit as Unit
         boxes.set(key, (boxes.get(key) ?? new THREE.Box3()).expandByObject(m))
       }
-      return id === 'chariot' || M_INFO.some((m) => m.id === id) ? (boxes.size ? [[...boxes.values()].reduce((a, b) => a.union(b))] : []).flat() : [...boxes.values()]
+      return M_INFO.some((m) => m.id === id) ? (boxes.size ? [[...boxes.values()].reduce((a, b) => a.union(b))] : []).flat() : [...boxes.values()]
     },
     /** Le laser et la CNC : rangés sous la table du bout, ou posés dessus. */
     stow: (on: { laser: boolean; mill: boolean }) => {
@@ -529,8 +520,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     hide: (parts: Set<string>, units: Set<string>) => {
       for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key)
     },
-    /** Tout ce qui glisse. `cart` : machine du centre, 0 en place, 1 sur le chariot ; `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier. */
-    slide: (cart: number, swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0, store = 0) => {
+    /** Tout ce qui glisse. `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier. */
+    slide: (swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0, store = 0) => {
       // la raboteuse rangée sort droit devant, en entier
       spot.position.z = STORE.z + store * STORE.pull
       for (const { half, whole } of pulls) {
@@ -539,10 +530,9 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       }
       for (const { o, z } of bins) o.position.z = z + bin * BIN.out
       drawers.forEach((d, i) => {
-        d.position.z = Math.max(i ? 0 : cart * 620, swap[i] * 900)
+        d.position.z = swap[i] * 900
       })
-      trolley.visible = cart > 0
-      connect([cart === 0 && swap[0] === 0, swap[1] === 0, true, true, true])
+      connect([swap[0] === 0, swap[1] === 0, true, true, true])
     },
     /** `guide` : la butée de l'affleureuse, que son tuyau suit ; `on` : le tuyau où l'aspirateur est branché ; `hand` : le tuyau à main montré sur sa prise. À appeler avant `slide`. */
     suck: (guide: number, on: Duct, hand: boolean) => {
