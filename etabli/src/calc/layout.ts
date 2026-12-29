@@ -46,7 +46,7 @@ export interface Settings {
 export const BACK_GAP = 2
 /**
  * Pente du sol du garage, mesurée au laser par l'utilisateur : environ 9 cm sur 5 m, constante. Les tables restent de niveau : ce sont les poteaux qui changent de longueur, à sa demande.
- * `low` : le côté bas, 1 à droite, −1 à gauche : supposé, il ne l'a pas dit. `lower` : ce que l'établi descend du côté haut, à sa demande, pour rester près de `height` au milieu.
+ * `low` : le côté bas, 1 à droite, −1 à gauche : à droite, vers la porte du garage, confirmé par lui. `lower` : ce que l'établi descend du côté haut, à sa demande, pour rester près de `height` au milieu.
  */
 export const SLOPE = { per: 90 / 5000, low: 1, lower: 35 }
 export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 720 }
