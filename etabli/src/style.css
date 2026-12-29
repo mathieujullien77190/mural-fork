@@ -6,3 +6,25 @@ aside select { font: inherit; width: 100%; }
 #card p { margin: 4px 0; }
 #status { position: absolute; inset: 0; margin: auto; height: 1.5em; text-align: center; color: var(--soft); }
 @media (max-width: 800px) { #stage { grid-template-columns: 1fr; grid-template-rows: 48dvh minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid var(--line); } }
+.cuts .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 16px; margin: 16px 0 24px; }
+.cuts .fields input, .cuts .fields select { display: block; width: 100%; margin-top: 4px; }
+.cuts .total td { font-weight: 700; }
+.cuts .warn { color: var(--warn); font-weight: 600; }
+.wide { overflow-x: auto; }
+.bars { min-width: 860px; }
+.bar-row { display: grid; grid-template-columns: 84px 1fr; align-items: center; margin: 6px 0; }
+.bar-name { color: var(--soft); font-size: 14px; }
+.bar { display: flex; height: 44px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.bar > div { min-width: 0; box-sizing: border-box; padding: 3px 6px; overflow: hidden; white-space: nowrap; font-size: 12px; line-height: 1.45; }
+.cut { background: #ecd9b0; border-right: 2px solid #7a5a22; }
+.cut b, .cut span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.cut b { font-size: 14px; }
+.rest { background: repeating-linear-gradient(135deg, #f3efe7 0 6px, #e4ddd0 6px 8px); color: var(--soft); }
+.sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 18px; }
+.sheets figure { margin: 0; }
+.sheets figcaption { color: var(--soft); font-size: 14px; }
+.sheet { display: block; width: 100%; }
+.sheet-rest { fill: #e9e3d8; stroke: #7a5a22; stroke-width: 3; }
+.sheet-part { fill: #ecd9b0; stroke: #7a5a22; stroke-width: 3; }
+.sheet text { text-anchor: middle; fill: #2b2620; }
+.sheet .soft { fill: #6b6256; }

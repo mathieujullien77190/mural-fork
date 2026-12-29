@@ -2,21 +2,35 @@
 
 > **N'achète rien avant les mesures** de la page **À faire**. Le chariot n'y est pas encore.
 
+## Bois
+
+Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. Le total, les marges et le dessin de chaque barre sont dans la page **Calcul des coupes**.
+
+| Bois | Prix | Stock ce jour-là |
+|---|---|---|
+| [Chevron sapin traité 63 × 75, 3 m](https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html) | 8,29 € | 345 à Melun Cesson. Pas de 63 × 70 dans leur liste |
+| [Lambourde sapin traité 38 × 63, 3 m](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html) | 4,79 € | 25 à Melun Cesson, **juste le compte** |
+| [Contreplaqué peuplier 15 mm, 250 × 122](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-250-x-l-122-cm-ep-15-mm-69124251.html) | 109 € | 7 à Melun Cesson |
+| [Contreplaqué peuplier 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html) | 63,99 € | Aucun à Melun Cesson, 4 à Brie-Comte-Robert |
+
+- Choix 2 : trie les barres une par une, prends les plus droites et les moins fendues.
+- Bois traité : **masque FFP2** pour le dégauchir et le couper, et ne brûle pas les copeaux.
+
 ## Chevrons
 
 <!-- barres -->
 
-## Tasseaux des caissons
+## Lambourdes : caissons et rails des bacs
 
 <!-- tasseaux -->
 
-Pin raboté, le plus droit possible.
+Prends-les les plus droites possible.
 
 ## Contreplaqué
 
 <!-- plaques -->
 
-Compte un peu large : les pièces sont rangées par bandes.
+Panneaux de 250 × 122. Avec des 160 × 80, le compte est dans la page **Calcul des coupes**.
 
 ## Quincaillerie
 

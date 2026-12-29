@@ -12,8 +12,11 @@ const dimensionsOf = (l: Layout): Dimension[] => {
   const [half, second, third] = [l.bays[0].wide / 2, l.bays[1], l.bays[2]]
   const back = -l.settings.depth
   return [
+    one('Longueur totale', [l.left, 0, 0], [l.right, 0, 0], [0, 0, 320]),
+    one('Profondeur totale', [l.right, 0, 0], [l.right, 0, l.rows.derrière], [320, 0, 0]),
+    one('Hauteur totale', [l.right, l.floor, l.rows.derrière], [l.right, BACK.height - BACK.below + BACK.over, l.rows.derrière], [320, 0, 0]),
     one('Du mur au milieu', [-ROOM.wall, 0, back], [0, 0, back], [0, 460, 0]),
-    one('Du milieu au bout', [0, 0, back], [l.right, 0, back], [0, 0, -260]),
+    one('Du milieu au bout', [0, 0, back], [l.right, 0, back], [0, 460, 0]),
     one('Table', [l.left, 0, 0], [third.x - third.wide / 2, 0, 0], [0, 0, 160]),
     one('Perceuse', [third.x - third.wide / 2, 0, 0], [third.x + third.wide / 2, 0, 0], [0, 0, 160]),
     one('Table', [third.x + third.wide / 2, 0, 0], [-half, 0, 0], [0, 0, 160]),

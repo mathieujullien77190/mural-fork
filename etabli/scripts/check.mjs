@@ -4,8 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
+const { packSheets } = await import('../src/calc/cuts.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
-const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, sheetParts, SHEETS, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -192,7 +193,7 @@ for (const s of cases) {
   for (const k of cart(l, s.bay)) for (const w of l.pieces) if (overlap(k, w)) say('places', `${k.what} touche ${w.mark} (${at})`)
   // ---- listes ----
   if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
-  if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || boards(l).some((r) => r.long > SHEET.length || r.wide > SHEET.width)) say('listes', `plaques (${at})`)
+  if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || SHEETS.some((sheet) => packSheets(sheetParts(l), sheet, SHEET.cut).some((s) => s.some((p, i) => p.x + p.w > sheet.length + 1e-6 || p.y + p.h > sheet.width + 1e-6 || s.slice(i + 1).some((q) => p.x < q.x + q.w + SHEET.cut - 1e-6 && q.x < p.x + p.w + SHEET.cut - 1e-6 && p.y < q.y + q.h + SHEET.cut - 1e-6 && q.y < p.y + p.h + SHEET.cut - 1e-6))))) say('listes', `plaques (${at})`)
 }
 for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'bacs', 'tiroirs', 'places', 'machines', 'listes']) {
   const list = [...(bag[kind] ?? [])]
@@ -221,8 +222,8 @@ verify('longueur de la pièce, course et flexion', [
       if (a.batten && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
     })
   }
-  if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length > STRIP.length)) wrong.push('liste')
-  verify('caissons en tasseaux', wrong)
+  if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length + STRIP.extra > STRIP.length)) wrong.push('liste')
+  verify('caissons en lambourdes', wrong)
 }
 // ---- les machines dessinées en détail : la boîte de chaque morceau, en place et pendant la sortie ----
 {

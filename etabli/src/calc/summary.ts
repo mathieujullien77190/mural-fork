@@ -1,11 +1,16 @@
 import { nb } from '#lib/ui'
-import { BACK, BIN, BITE, DRAWER, FOOT, SHELF, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
-import { BATTEN, machines, tray, type Block } from './machines.ts'
+import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, SHELF, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { packSheets, packSticks, type Part, type Stick } from './cuts.ts'
+import { machines, tray, type Block } from './machines.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
-/** Chevron du commerce, comme pour la table de la scie ; `extra` : par pièce, la lame et ce qu'on coupe en trop avant de dégauchir. */
-export const BAR = { length: 3000, extra: 24 }
-export const SHEET = { length: 1600, width: 800, cut: 4 }
+/** Chevron du commerce, comme pour la table de la scie ; `extra` : 5 cm de marge par morceau, à la demande de l'utilisateur, trait de scie compris. */
+export const BAR = { length: 3000, extra: 50 }
+/** Panneaux de peuplier de 15 mm de son magasin ; `cut` : le trait de scie. Le premier est celui des listes. */
+export const SHEETS = [{ length: 2500, width: 1220, price: 109 }, { length: 1600, width: 800, price: 63.99 }]
+export const SHEET = { ...SHEETS[0], cut: 4 }
+/** Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. */
+export const PRICES = { bar: 8.29, strip: 4.79 }
 const ROD = { length: 1000, cut: 3 }
 
 export const cutList = (l: Layout) => {
@@ -18,21 +23,12 @@ export const cutList = (l: Layout) => {
   }
   return rows.sort((a, b) => b.length - a.length)
 }
-/** Barres à acheter : la plus longue pièce d'abord, dans la première barre où elle tient. */
-export const bars = (l: Layout): number[][] => {
-  const out: { left: number; cuts: number[] }[] = []
-  for (const r of cutList(l))
-    for (const _ of r.marks) {
-      const need = r.length + BAR.extra
-      let bar = out.find((b) => b.left >= need)
-      if (!bar) out.push((bar = { left: BAR.length, cuts: [] }))
-      bar.left -= need
-      bar.cuts.push(r.length)
-    }
-  return out.map((b) => b.cuts)
-}
-/** Tasseaux du commerce, et ce qu'un trait de scie mange. */
-export const STRIP = { length: 2400, cut: 4 }
+/** Chevrons à couper, un par un, avec leur repère. */
+export const barSticks = (l: Layout): Stick[] => cutList(l).flatMap((r) => r.marks.map((name) => ({ name, length: r.length })))
+/** Barres à acheter, et ce qu'on prend dans chacune. */
+export const bars = (l: Layout): number[][] => packSticks(barSticks(l), BAR.length, BAR.extra).map((b) => b.cuts.map((c) => c.length))
+/** Lambourdes du commerce, même marge. */
+export const STRIP = { length: 3000, extra: 50 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
 const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
 const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...layout(START).rails.map((r): Block => ({ ...r, look: 'bois', batten: true }))]
@@ -46,17 +42,9 @@ export const battenList = () => {
   }
   return rows
 }
-export const strips = (): number[][] => {
-  const out: { left: number; cuts: number[] }[] = []
-  for (const length of battens().map(sizeOf).sort((a, b) => b - a)) {
-    let strip = out.find((q) => q.left >= length)
-    if (!strip) out.push((strip = { left: STRIP.length, cuts: [] }))
-    strip.left -= length + STRIP.cut
-    strip.cuts.push(length)
-  }
-  return out.map((q) => q.cuts)
-}
-/** Vis des caissons, là où deux tasseaux d'une même machine se touchent. À plat, 27 contre 27 : deux courtes. L'un sur l'autre ou en bout : des longues, une seule si le contact est petit. */
+export const stripSticks = (): Stick[] => battens().map((k) => ({ name: k.what, length: sizeOf(k) }))
+export const strips = (): number[][] => packSticks(stripSticks(), STRIP.length, STRIP.extra).map((b) => b.cuts.map((c) => c.length))
+/** Vis des caissons, là où deux lambourdes d'une même machine se touchent. À plat, l'une contre l'autre : deux courtes. L'un sur l'autre ou en bout : des longues, une seule si le contact est petit. */
 export const battenScrews = () => {
   const out = { short: 0, long: 0 }
   for (const m of built()) {
@@ -68,7 +56,7 @@ export const battenScrews = () => {
         const faces = share.filter((v) => v > 20)
         if (axis < 0 || faces.length !== 2) continue
         if ([a, c].every((q) => q.to[axis] - q.from[axis] === BATTEN.thin)) out.short += 2
-        else out.long += Math.max(...faces) > 30 ? 2 : 1
+        else out.long += Math.max(...faces) > 40 ? 2 : 1
       }
     })
   }
@@ -99,27 +87,10 @@ export const boards = (l: Layout) => {
   for (const k of built().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
-/** Plaques de 1600 × 800 : par bandes, chaque pièce dans la première où elle tient. Un compte un peu large. */
-export const plates = (l: Layout) => {
-  const out: { free: number; strips: { wide: number; free: number }[]; cuts: string[] }[] = []
-  for (const r of boards(l))
-    for (let i = 0; i < r.count; i++) {
-      const text = `${r.long} × ${r.wide}`
-      const need = Math.min(r.long + SHEET.cut, SHEET.length)
-      const place = out.flatMap((p) => p.strips.map((s) => ({ p, s }))).find(({ s }) => s.wide >= r.wide && s.free >= need)
-      if (place) {
-        place.s.free -= need
-        place.p.cuts.push(text)
-        continue
-      }
-      let plate = out.find((p) => p.free >= r.wide)
-      if (!plate) out.push((plate = { free: SHEET.width, strips: [], cuts: [] }))
-      plate.free -= r.wide + SHEET.cut
-      plate.strips.push({ wide: r.wide, free: SHEET.length - need })
-      plate.cuts.push(text)
-    }
-  return out.map((p) => p.cuts)
-}
+/** Pièces de contreplaqué, une par une. */
+export const sheetParts = (l: Layout): Part[] => boards(l).flatMap(({ name, long, wide, count }) => Array.from({ length: count }, () => ({ name, long, wide })))
+/** Plaques à acheter, et ce qu'on prend dans chacune. */
+export const plates = (l: Layout): string[][] => packSheets(sheetParts(l), SHEET, SHEET.cut).map((s) => s.map((p) => `${p.long} × ${p.wide}`))
 export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
   const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level][i] / Math.floor(ROD.length / (length + ROD.cut))))
@@ -164,7 +135,7 @@ export const bending = (l: Layout) => {
 const table = (heads: string[], rows: (string | number)[][]) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
 export const barTable = (l: Layout) => `**${bars(l).length} chevrons de ${BAR.length / 1000} m** :\n\n${table(['Chevron', 'Pièces à y prendre (mm)'], bars(l).map((b, i) => [i + 1, b.join(' + ')]))}`
 export const cutTable = (l: Layout) => table(['Pièce', 'Repères', 'Longueur finie (mm)', 'Nombre'], cutList(l).map((r) => [r.name, `**${r.marks.join(' ')}**`, `**${r.length}**`, r.marks.length]))
-export const stripTable = () => `**${strips().length} tasseaux de ${BATTEN.thin} × ${BATTEN.tall}, en ${STRIP.length / 1000} m** :\n\n${table(['Tasseau', 'Pièces à y prendre (mm)'], strips().map((q, i) => [i + 1, q.join(' + ')]))}`
+export const stripTable = () => `**${strips().length} lambourdes de ${BATTEN.raw.join(' × ')}, en ${STRIP.length / 1000} m, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}** :\n\n${table(['Lambourde', 'Pièces à y prendre (mm)'], strips().map((q, i) => [i + 1, q.join(' + ')]))}`
 export const battenTable = () => `${table(['Pièce', 'Longueur (mm)', 'Nombre'], battenList().map((r) => [r.name, `**${r.length}**`, r.count]))}\n\nPoids, plaque comprise : ${['de la scie', 'de la raboteuse', 'de la perceuse'].map((of) => `caisson ${of} ${nb(crateWeight(`Caisson ${of}`), 1)} kg`).join(', ')}.`
 export const plateTable = (l: Layout) => `**${plates(l).length} plaques de ${SHEET.length} × ${SHEET.width}, en ${PANEL} mm** :\n\n${table(['Plaque', 'Pièces à y prendre (mm)'], plates(l).map((p, i) => [i + 1, p.join(' + ')]))}\n\n${table(['Pièce', 'Taille (mm)', 'Nombre'], boards(l).map((r) => [r.name, `**${r.long} × ${r.wide}**`, r.count]))}`
 export const hardwareTable = (l: Layout) => {
@@ -179,8 +150,8 @@ export const hardwareTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     ['Vis à bois 5 × 50, tête fraisée', `**${h.clamps}**`, 'Retiennent les socles : quatre par place, tête à fleur. Pas dessinées'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
-    [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
-    [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
+    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : lambourdes à plat l’une contre l’autre, avec de la colle'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : lambourde posée sur une autre, ou contre son bout'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière : par-dessous, à travers l’étagère, dans son chant, avec de la colle'],
     ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],

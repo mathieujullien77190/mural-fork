@@ -8,6 +8,7 @@ import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
 import { barTable, battenTable, cutTable, hardwareTable, plateTable, stripTable, summary } from './calc/summary.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
+import { cutsPage } from './cuts-page.ts'
 import { createScene, type View } from './scene.ts'
 
 watchTrouble($('#view'))
@@ -115,7 +116,7 @@ const fill = (text: string) => {
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
 const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, decoupe: cutting, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['decoupe', 'Découpe'], ['calculs', 'Calculs']]
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')
@@ -128,8 +129,10 @@ const open = () => {
   const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'
   document.querySelectorAll('#tabs a').forEach((a) => (a.getAttribute('href') === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
   const doc = DOCS[id]
-  $('#stage').hidden = Boolean(doc)
-  $('#doc').hidden = !doc
+  const cuts = id === 'coupes'
+  $('#stage').hidden = Boolean(doc) || cuts
+  $('#doc').hidden = !doc && !cuts
+  if (cuts) return void $('#doc-text').replaceChildren(cutsPage())
   if (!doc) return
   $('#doc-text').innerHTML = fill(doc)
   $('#doc').scrollTop = 0

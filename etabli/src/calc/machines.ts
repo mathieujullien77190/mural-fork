@@ -1,4 +1,4 @@
-import { PANEL, THIN, TRAY, type Layout, type P3 } from './layout.ts'
+import { BATTEN, PANEL, THIN, TRAY, type Layout, type P3 } from './layout.ts'
 
 /** Ce qu'on peut poser dans une place. */
 export type MachineId = 'planche' | 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
@@ -24,8 +24,6 @@ const both = (list: Block[]): Block[] => list.flatMap((k) => [k, { ...k, from: [
 
 /** Hauteur de la table de la scie au-dessus de ses pieds : 3,75 pouces sur la fiche de sa jumelle américaine, la GCM12SD. À vérifier sur la sienne. */
 export const SAW_BASE = 95
-/** Tasseaux des caissons, demande de l'utilisateur : la structure des chevrons, en plus léger. Collés, deux vis par croisement. */
-export const BATTEN = { thin: 27, tall: 40, screw: 50, long: 70 }
 const { thin: T, tall: H } = BATTEN
 const batten = (what: string, from: P3, to: P3): Block => ({ ...b(what, 'bois', from, to), batten: true })
 /**
@@ -61,7 +59,7 @@ const router = (): Block[] => {
     ...both([b('Affleureuse, pied', 'noir', [223, -398, z(115)], [263, -340, z(155)], 1), b('Affleureuse, pied', 'noir', [223, -398, z(-320)], [263, -340, z(-280)], 1)]),
     // le vide de chaque côté, bouché pour que le bois ne s'y accroche pas
     ...both([b('Languette', 'bois', [319, -PANEL, -560], [350, 0, -10])]),
-    ...stand('Languette', 323, -550, -30, [-550, -300]),
+    ...stand('Languette', 350 - T, -550, -30, [-550, -300]),
   ]
 }
 /**
@@ -77,7 +75,7 @@ const drill = (): Block[] => {
     ...both([b('Table de la perceuse', 'bois', [half, -PANEL, -590], [350, 0, -10])]),
     b('Table de la perceuse, devant', 'bois', [-half, -PANEL, front], [half, 0, -10]),
     ...stand('Table de la perceuse', 184, -550, -30, [-550, -300]),
-    ...stand('Table de la perceuse', 323, -550, -30, [-550, -300]),
+    ...stand('Table de la perceuse', 350 - T, -550, -30, [-550, -300]),
     batten('Table de la perceuse, traverse', [-184, -PANEL - H, -70], [184, -PANEL, -70 + T]),
   ]
 }
@@ -92,7 +90,7 @@ const planer = (): Block[] => [
   // de sa table aux plateaux, au même niveau : elles remplacent ses rallonges
   ...both([b('Tablette de la raboteuse', 'bois', [PLANER.bed / 2 + 4, -PANEL, -590], [350, 0, -10])]),
   ...stand('Tablette de la raboteuse', 204, -550, -30, [-550, -300]),
-  ...stand('Tablette de la raboteuse', 323, -550, -30, [-550, -300]),
+  ...stand('Tablette de la raboteuse', 350 - T, -550, -30, [-550, -300]),
 ]
 /**
  * Planche pleine d'une place vide, demande de l'utilisateur : pile la taille du trou entre les tables, 1 mm de chaque côté pour glisser. Son caisson a la largeur du socle, à 1 cm des poteaux.
@@ -103,13 +101,13 @@ const GUIDE = 40
 const plank = (): Block[] => {
   const [back, front, x] = [-567, -10, 350 - 2 * T - 1]
   return [
-    ...crate('Planche', 0, 350, back + GUIDE, front, [-200, -380], [359, -600, 0]),
+    ...crate('Planche', 0, 350, back + GUIDE, front, [-167, -380], [359, -600, 0]),
     ...both([b('Planche, guide collé', 'bois', [x - GUIDE, floor, back + GUIDE], [x, floor + PANEL, front])]),
     b('Planche, butée collée au fond', 'bois', [-350, floor, back], [350, floor + PANEL, back + GUIDE]),
   ]
 }
 export const machines = (): Machine[] => [
-  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux, pour une place sans machine. La caisse glisse sur le socle : deux bandes de contreplaqué de 15 la guident par le dedans, jusqu’à une troisième au fond, collées tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
+  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en lambourdes, pour une place sans machine. La caisse glisse sur le socle : deux bandes de contreplaqué de 15 la guident par le dedans, jusqu’à une troisième au fond, collées tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },

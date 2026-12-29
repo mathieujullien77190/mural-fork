@@ -49,10 +49,10 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, behind: 46 }
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Quatre bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche, et un plus bas (`low`, 40 L) sous chaque machine, entre les coulisses : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 27, à sa demande ;
+ * Quatre bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche, et un plus bas (`low`, 40 L) sous chaque machine, entre les coulisses : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
-export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 5, out: 270, load: 20 }
+export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
 
 /**
  * Un tiroir au-dessus de chaque paire de bacs, et trois l'un sur l'autre sous la table de droite (`stack` : le bas de chaque façade, `low` leur hauteur), à la demande de l'utilisateur, qui s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
@@ -60,7 +60,13 @@ export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front
  * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `notch` : la poignée des trois de droite seulement, une encoche en haut de la façade, à sa demande ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
  * `gap` : jour entre la façade et chaque poteau : elle est entre eux, à fleur de leur devant, à sa demande ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
  */
-export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 575, face: 160, stack: [273, 428, 583], low: 152, cheek: 80, notch: { wide: 110, deep: 35, radius: 15 }, side: 125, lift: 15, gap: 2, load: 30 }
+export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, stack: [273, 428, 583], low: 152, cheek: 80, notch: { wide: 110, deep: 35, radius: 15 }, side: 125, lift: 15, gap: 2, load: 30 }
+
+/**
+ * Lambourdes de sapin de 38 × 63 dégauchies, choix de l'utilisateur, pour tout ce qui était en tasseau : caissons des machines, rails, guides et butées des bacs. Collées, deux vis par croisement :
+ * `screw` à plat, `long` à travers la largeur.
+ */
+export const BATTEN = { thin: 34, tall: 58, raw: [38, 63], screw: 60, long: 100 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -256,11 +262,11 @@ export const layout = (s: Settings) => {
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
-  // ---- bacs : deux sous chaque table de gauche. Ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des tasseaux posés sur les deux poutres basses, sans planche dessous ----
+  // ---- bacs : deux sous chaque table de gauche. Ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des lambourdes posées sur les deux poutres basses, sans planche dessous ----
   const stop = -BIN.front - BIN.long
   const under = (x: number, beam: number) => ({ a: x - BIN.foot / 2 - 1 - flat, b: x + BIN.foot / 2 + 1 + flat, sides: [0], high: BIN.low, shelf: beam })
   const pitch = BIN.wide + BIN.gap
-  const [flat, tall] = [27, 40] // tasseau
+  const { thin: flat, tall } = BATTEN
   const racks = [
     { a: close[0].x + THIN + 5, b: close[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
     { a: far[0].x + THIN + 5, b: far[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
@@ -274,10 +280,10 @@ export const layout = (s: Settings) => {
     const guides = sides.length > 1 ? [-1, 0, 1].map((k) => k * (pitch / 2 + BIN.foot / 2 + 1 + flat / 2)) : [-1, 1].map((k) => k * (BIN.foot / 2 + 1 + flat / 2))
     const bar = (what: string, x: number, wide: number, high: number, back: number) => ({ what, from: [x - wide / 2, shelf, back] as P3, to: [x + wide / 2, shelf + high, -20] as P3 })
     return {
-      /** Sous chaque bac, deux tasseaux à plat, un par bord ; de chaque côté de son pied, un tasseau debout qui le guide, 1 mm de jeu : 2 en tout, à la demande de l'utilisateur. Celui du milieu sert aux deux.
-       * Derrière, le même tasseau debout, en travers, collé sur les bouts des rails, qui dépassent pour lui : il arrête les bacs. */
+      /** Sous chaque bac, deux lambourdes à plat, un par bord ; de chaque côté de son pied, une lambourde debout qui le guide, 1 mm de jeu : 2 en tout, à la demande de l'utilisateur. Celui du milieu sert aux deux.
+       * Derrière, la même debout, en travers, collée sur les bouts des rails, qui dépassent pour lui : il arrête les bacs. */
       rails: [
-        ...sides.flatMap((k) => [-1, 1].map((n) => bar('Rail d’un bac', x0 + (k * pitch) / 2 + n * (BIN.wide / 2 - 35), tall, flat, stop - flat))),
+        ...sides.flatMap((k) => [-1, 1].map((n) => bar('Rail d’un bac', x0 + (k * pitch) / 2 + n * (BIN.foot / 2 - tall / 2 - 2), tall, flat, stop - flat))),
         ...guides.map((x) => bar('Guide des bacs', x0 + x, flat, tall, stop)),
         { what: 'Butée des bacs', from: [a, shelf + flat, stop - flat] as P3, to: [b, shelf + flat + tall, stop] as P3 },
       ],

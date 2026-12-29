@@ -4,7 +4,7 @@
 
 <!-- pieces -->
 
-- Mêmes règles que pour la table de la scie : coupe 20 mm trop long, mets à 58 × 64, puis coupe à la longueur finie. Écris le repère sur chaque chevron.
+- Mêmes règles que pour la table de la scie : coupe jusqu'à 5 cm trop long, mets à 58 × 64, puis coupe à la longueur finie. Écris le repère sur chaque chevron. Les lambourdes de 38 × 63, pareil, à **34 × 58**.
 - **Ta raboteuse ne redresse pas un chevron tordu** : elle copie la face posée sur sa table. Pour la première face, cale-le sans le forcer sur une planche bien plate qui passe avec lui, puis retourne-le et rabote les autres sans la planche.
 - Les poteaux se coupent ensemble, avec une butée : d'abord ceux du fond, qui montent d'une seule pièce jusque sous l'étagère, puis ceux de devant.
 - **Garde les chevrons les plus droits pour les poteaux du fond** : ce sont eux qui font le fond plat.
@@ -27,7 +27,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 <!-- caissons -->
 
-1. Monte à plat les deux côtés : deux montants et deux longerons, colle et deux vis de 4 × 50 à chaque croisement, en avant-trou de 3 mm. **Pas plus longues que 50** à ces endroits : elles sortiraient de l'autre côté. Là où un tasseau pose sur un autre ou contre son bout : 4 × 70.
+1. Monte à plat les deux côtés : deux montants et deux longerons, colle et deux vis de 5 × 60 à chaque croisement, en avant-trou de 3,5 mm. **Pas plus longues que 60** à ces endroits : elles sortiraient de l'autre côté. Là où une lambourde pose sur une autre ou contre son bout : 5 × 100, avant-trou de 3,5 mm sur toute la longueur.
 2. Relie-les avec les traverses, contre le dedans des montants, d'équerre avant de serrer.
 3. Colle et visse la plaque dessus : c'est elle qui empêche le caisson de se mettre de travers.
 4. Perce dans le socle quatre trous fraisés de 5 mm, deux par côté, à 25 mm du bord, à 11 et 20 cm de son devant. Si une vis ne mord plus après plusieurs échanges, perce à côté.
@@ -35,13 +35,13 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 **Caisses vides** : ne visse pas la caisse au socle. **Tout à la fin**, socle réglé et planche bien centrée dans son trou, colle à plat sur le socle une bande de contreplaqué de 15 mm, large de 40, contre le dedans de chaque longeron du bas, avec 1 mm de jeu (une carte pliée), puis une troisième en travers, juste derrière la caisse : elle l'arrête pile à sa place. Un coup de bougie sous la caisse, et elle glisse.
 
-Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diagonale derrière.
+Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en diagonale derrière.
 
 ## Tiroirs
 
 Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure.
 
-1. Visse une joue de 644 × 80 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 652 mm du sol à gauche, et à 350, 505 et 660 mm à droite. Quatre vis de 4 × 40.
+1. Visse une joue de 644 × 80 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 657 mm du sol à gauche, et à 350, 505 et 660 mm à droite. Quatre vis de 4 × 40.
 2. **Mesure entre les deux joues, devant et derrière.** La largeur de la caisse est cette mesure moins 25,4 mm. Si devant et derrière diffèrent, glisse du carton derrière une joue.
 3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
