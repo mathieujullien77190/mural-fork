@@ -54,6 +54,13 @@ export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, front: 15, gap: 5, out: 270, load: 20 }
 
+/**
+ * Un tiroir au-dessus de chaque paire de bacs, à la demande de l'utilisateur, qui s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
+ * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
+ * `cover` : ce que la façade couvre de chaque poteau ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
+ */
+export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 575, face: 160, side: 125, lift: 15, cover: 18, load: 30 }
+
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
 export const [THIN, TALL] = [58, 64]
@@ -248,7 +255,32 @@ export const layout = (s: Settings) => {
   })
   const rails = racks.flatMap((r) => r.rails)
   const bins = racks.flatMap((r) => r.bins)
+  // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
+  type Slab = { what: string; from: P3; to: P3 }
+  const chests = [close, far].map((cols) => {
+    const [a, b] = [cols[0].x + THIN, cols[1].x] // faces des poteaux
+    const [front, bottom] = [Z.devant + TALL, floor + DRAWER.y + DRAWER.lift]
+    const y = bottom + DRAWER.side / 2 // milieu des coulisses
+    const { long, high, thick } = DRAWER.slide
+    const [inner, outer] = [a + PANEL + thick, b - PANEL - thick]
+    const back = front - long
+    const slab = (what: string, from: P3, to: P3): Slab => ({ what, from, to })
+    const pair = (what: string, x: (k: 0 | 1) => [number, number], h: number, z: [number, number]) => ([0, 1] as const).map((k) => slab(what, [x(k)[0], y - h / 2, z[0]], [x(k)[1], y + h / 2, z[1]]))
+    const third = thick / 3
+    return {
+      cheeks: pair('Tiroir, joue de coulisse', (k) => (k ? [b - PANEL, b] : [a, a + PANEL]), 100, [Z.derrière, front]),
+      /** Les trois parties d'une coulisse : fixe, du milieu, et celle du tiroir. */
+      slides: ([0, 1, 2] as const).map((n) => pair('Coulisse à billes', (k) => (k ? [b - PANEL - (n + 1) * third, b - PANEL - n * third] : [a + PANEL + n * third, a + PANEL + (n + 1) * third]), high - 8 * n, [back, front])),
+      box: [
+        ...pair('Tiroir, côté', (k) => (k ? [outer - PANEL, outer] : [inner, inner + PANEL]), DRAWER.side, [back, front]),
+        slab('Tiroir, bout', [inner + PANEL, bottom, front - PANEL], [outer - PANEL, bottom + DRAWER.side, front]),
+        slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + DRAWER.side, back + PANEL]),
+        slab('Tiroir, dessous', [inner + PANEL, bottom, back + PANEL], [outer - PANEL, bottom + PANEL, front - PANEL]),
+        slab('Tiroir, façade', [a - DRAWER.cover, floor + DRAWER.y, front], [b + DRAWER.cover, floor + DRAWER.y + DRAWER.face, front + PANEL]),
+      ],
+    }
+  })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, vacuum, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, vacuum, chests, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

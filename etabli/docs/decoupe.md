@@ -37,6 +37,16 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diagonale derrière.
 
+## Tiroirs
+
+Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure.
+
+1. Visse une joue de 659 × 100 contre les deux poteaux de chaque côté, son milieu à 652 mm du sol, de niveau. Quatre vis de 4 × 40.
+2. **Mesure entre les deux joues, devant et derrière.** La largeur de la caisse est cette mesure moins 25,4 mm. Si devant et derrière diffèrent, glisse du carton derrière une joue.
+3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : les deux bouts et le dessous entre les deux côtés. Contrôle les deux diagonales avant que ça sèche.
+4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des poteaux, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
+5. Emboîte la caisse, essaie, puis visse la façade par le dedans avec des vis de 4 × 25 : **pas plus longues**, elles sortiraient devant.
+
 ## Pieds
 
 1. Perce le bout de chaque poteau, bien au milieu et bien droit : 12 mm, profond de 50 mm. Vérifie le diamètre sur l'écrou à griffes reçu.

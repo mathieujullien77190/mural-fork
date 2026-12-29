@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BACK, BIN, BITE, FOOT, layout, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
+const { BACK, BIN, BITE, DRAWER, FOOT, layout, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
@@ -110,6 +110,27 @@ for (const s of cases) {
       for (const o of rails) if (o !== r && overlap(r, o)) say('bacs', `${r.what} dans ${o.what}`)
     }
   }
+  // ---- tiroirs : ils s'ouvrent en entier sans rien toucher, bacs dessous compris ; rien ne se croise dans la caisse ----
+  if (l.chests.length !== 2) say('tiroirs', 'il en faut deux')
+  l.chests.forEach((c, i) => {
+    const fixed = [...c.cheeks, ...c.slides[0]]
+    const moving = [...c.box, ...c.slides[2]]
+    const all = [...c.cheeks, ...c.slides.flat(), ...c.box]
+    all.forEach((a, n) => all.slice(n + 1).forEach((b) => overlap(a, b) && say('tiroirs', `${a.what} dans ${b.what}`)))
+    for (const k of moving) {
+      const way = { from: k.from, to: [k.to[0], k.to[1], k.to[2] + DRAWER.slide.long] }
+      for (const p of l.pieces) if (overlap(way, p)) say('tiroirs', `${k.what} touche ${p.mark} ${p.name}`)
+      for (const f of fixed) if (overlap(way, f)) say('tiroirs', `${k.what} frotte sur ${f.what}`)
+      for (const [x, y, z] of l.bins) if (overlap(way, { from: [x - BIN.wide / 2, y, z - BIN.long / 2], to: [x + BIN.wide / 2, y + BIN.high + 10, z + BIN.long / 2 + 700] })) say('tiroirs', `${k.what} touche un bac`)
+    }
+    for (const k of c.cheeks) {
+      for (const p of l.pieces) if (overlap(k, p)) say('tiroirs', `joue dans ${p.mark} ${p.name}`)
+      const posts = l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 50)
+      if (posts.length !== 2) say('tiroirs', `joue du tiroir ${i} sans ses deux poteaux`)
+    }
+    if (Math.max(...c.box.map((k) => k.to[2])) > 0) say('tiroirs', 'dépasse devant')
+    if (c.box[0].to[2] - c.box[0].from[2] < DRAWER.slide.long) say('tiroirs', 'plus court que ses coulisses')
+  })
   // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----
   {
     const [x, w, y] = [l.vacuum, VACUUM.width / 2 + 5, l.floor]
@@ -154,7 +175,7 @@ for (const s of cases) {
   if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
   if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || boards(l).some((r) => r.long > SHEET.length || r.wide > SHEET.width)) say('listes', `plaques (${at})`)
 }
-for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'bacs', 'places', 'machines', 'listes']) {
+for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'bacs', 'tiroirs', 'places', 'machines', 'listes']) {
   const list = [...(bag[kind] ?? [])]
   if (list.length) bad++
   console[list.length ? 'error' : 'log'](`${list.length ? 'ECHEC' : 'ok   '} ${kind}${list.length ? ` (${list.length}) : ${list.slice(0, 5).join(' ; ')}` : ''}`)
@@ -241,7 +262,7 @@ const lost = []
 const seen = new Set()
 for (const m of machines()) {
   const made = createMachine(layout({ ...START, bay: START.bay }), [m.id, null, null])
-  made.slide(1, 1, [0, 1, 1], 1)
+  made.slide(1, 1, [0, 1, 1], 1, 1)
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
   made.dispose()
 }

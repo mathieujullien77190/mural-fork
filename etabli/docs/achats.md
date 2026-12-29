@@ -51,6 +51,16 @@ Fiches lues chez Leroy Merlin et Kärcher le 29 décembre 2026. Les deux mesuren
 
 Quatre [bacs Euronorm de 60 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-60-l-60-x-40-x-h-32-cm-parois-pleines-289716.html), 60 × 40 × 32 cm, à parois pleines : **15,90 € pièce**, 63,60 € les quatre. Fiche lue le 29 décembre 2026, en stock à Bonneuil sur Marne. **20 kg au plus dans chacun**, dit la fiche.
 
+## Coulisses des tiroirs
+
+Deux paires. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
+
+| Modèle | Prix, la paire | Remarque |
+|---|---|---|
+| **[ToBeGreat, 550 mm](https://www.amazon.fr/dp/B0FSKRB7BX)** | 23,71 € | **Proposée.** 550 fermée, 1100 ouverte. Le tiroir se déclipse en appuyant sur une languette de chaque côté : chaque moitié se visse à plat, puis s'emboîte. Vis fournies |
+| [AOLISHENG, 550 mm](https://www.amazon.fr/dp/B07Z4MTG1X) | 27,38 € | Mêmes cotes, se déclipse aussi, 2553 notes. Vis montrées en photo |
+| [Junker, 550 mm, 127 kg](https://www.amazon.fr/dp/B019FLHV4W) | 33,35 € | Pour très lourd. **19,5 mm d'épaisseur** au lieu de 12,7 : la caisse serait plus étroite de 14 mm. Vis non indiquées |
+
 ## Lampes
 
 Trois lampes, une par machine, pincées en haut du fond. Fiches lues le 29 décembre 2026, aucune essayée.

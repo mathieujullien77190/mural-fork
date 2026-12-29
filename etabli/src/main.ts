@@ -36,6 +36,7 @@ const press = (id: string, apply: (on: boolean) => void) => {
 press('#sizes', scene.showSizes)
 press('#pull', scene.pull)
 press('#bins', scene.slideBins)
+press('#drawers', scene.openDrawers)
 
 // ---- machines ----
 const boxes = $<HTMLButtonElement>('#boxes')

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
-import { BACK, BIN, FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, BIN, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cart, machines, ROUTER, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import { ROUTER_PLATES, type RouterPlate } from './router-plates.ts'
@@ -35,6 +35,7 @@ export const PARTS: Part[] = [
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Tasseaux de 27 × 40 collés sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celui du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, le même tasseau debout, en travers, collé sur les bouts des rails : il arrête les bacs.' },
   { id: 'bacs', label: 'Bacs de 60 L', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, petit côté devant, sur des rails en tasseau. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
+  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, en contreplaqué de 15 mm. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
@@ -198,6 +199,15 @@ export const createMachine = (l: Layout, choice: Choice) => {
     mesh.position.set(...(k.to.map((v, i) => (v + k.from[i]) / 2) as P3))
     return mesh
   }
+  // ---- tiroirs : la caisse sort en entier, la partie du milieu des coulisses de moitié ----
+  const pulls = l.chests.map((c, i) => {
+    const [half, whole] = [new THREE.Group(), new THREE.Group()]
+    group.add(half, whole)
+    c.cheeks.forEach((k, n) => put('tiroirs', `tiroir-${i}-joue-${n}`, k.what, board(k.from, k.to)))
+    c.slides.forEach((pair, n) => pair.forEach((k, side) => put('tiroirs', `tiroir-${i}-coulisse-${side}`, k.what, solid({ ...k, look: n % 2 ? 'alu' : 'noir' }), [group, half, whole][n])))
+    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, board(k.from, k.to), whole))
+    return { half, whole }
+  })
   const all = machines()
   l.bays.forEach((bay, i) => {
     const moving = drawers[i]
@@ -253,8 +263,12 @@ export const createMachine = (l: Layout, choice: Choice) => {
     hide: (parts: Set<string>, units: Set<string>) => {
       for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key)
     },
-    /** Tout ce qui glisse. `cart` : machine du centre, 0 en place, 1 sur le chariot ; `box` : caisses vides, leur socle reste ; `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore. */
-    slide: (cart: number, box = 0, swap: readonly number[] = [0, 0, 0], bin = 0) => {
+    /** Tout ce qui glisse. `cart` : machine du centre, 0 en place, 1 sur le chariot ; `box` : caisses vides, leur socle reste ; `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier. */
+    slide: (cart: number, box = 0, swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0) => {
+      for (const { half, whole } of pulls) {
+        half.position.z = (drawer * DRAWER.slide.long) / 2
+        whole.position.z = drawer * DRAWER.slide.long
+      }
       for (const { o, z } of bins) o.position.z = z + bin * BIN.out
       drawers.forEach((d, i) => {
         d.position.z = Math.max(i ? 0 : cart * 620, swap[i] * 900)

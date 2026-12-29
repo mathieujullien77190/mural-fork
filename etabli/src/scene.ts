@@ -56,13 +56,13 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0, box: 0, boxGoal: 0, bin: 0, binGoal: 0 }
+  const state = { sizes: false, out: 0, goal: 0, box: 0, boxGoal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0 }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
   const ease = (t: number) => THREE.MathUtils.smoothstep(t, 0, 1)
   const slide = () => {
-    machine.slide(ease(state.out), ease(state.box), swap.map(ease), ease(state.bin))
+    machine.slide(ease(state.out), ease(state.box), swap.map(ease), ease(state.bin), ease(state.drawer))
     redraw()
   }
   const show = () => {
@@ -176,10 +176,11 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
       rebuild(entering)
       return
     }
-    if (state.out === state.goal && state.box === state.boxGoal && state.bin === state.binGoal && swap.every((v, i) => v === goals[i])) return
+    if (state.out === state.goal && state.box === state.boxGoal && state.bin === state.binGoal && state.drawer === state.drawerGoal && swap.every((v, i) => v === goals[i])) return
     state.out = toward(state.out, state.goal, step)
     state.box = toward(state.box, state.boxGoal, step)
     state.bin = toward(state.bin, state.binGoal, step)
+    state.drawer = toward(state.drawer, state.drawerGoal, step)
     swap = swap.map((v, i) => toward(v, goals[i], step))
     slide()
   }
@@ -229,6 +230,10 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     /** Les caisses vides sortent de leur socle, ou y rentrent. */
     slideBoxes: (out: boolean) => {
       state.boxGoal = out ? 1 : 0
+      redraw()
+    },
+    openDrawers: (open: boolean) => {
+      state.drawerGoal = open ? 1 : 0
       redraw()
     },
     slideBins: (out: boolean) => {

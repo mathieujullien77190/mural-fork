@@ -87,7 +87,14 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 - Quatre bacs de 60 L en bas, deux côte à côte sous chaque table de gauche, petit côté devant : ils se tirent comme des tiroirs.
 - **Ils glissent sur des tasseaux** collés d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celui du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 5 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 372 mm, les rebords se toucheraient, et il faudrait épaissir le tasseau du milieu. La colle suffit, ils ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **le même tasseau debout**, en travers, collé sur les bouts des rails, qui dépassent de 27 mm derrière la poutre : il arrête les bacs 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
-- Il reste 17 cm libres au-dessus, de quoi voir dedans ou passer la main.
+- Le tiroir passe 3 cm au-dessus : un bac ne se remplit pas plus haut que son bord.
+
+## Les tiroirs
+
+- Un au-dessus de chaque paire de bacs. **Il s'ouvre en entier**, et se tire par le haut de sa façade : pas de poignée.
+- Dedans : 85 cm de large, 52 de profond, 11 de haut.
+- **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (9 kg). Tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
+- Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
 
 ## Les lampes
 
