@@ -103,19 +103,25 @@ export const machines = (): Machine[] => [
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
-/** Le socle d'une place, avec ses vis. */
-export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; clamps: P3[] } => {
+/**
+ * Le socle d'une place, avec ses vis et ses guides : deux tasseaux dessous, le long des coulisses, demande de l'utilisateur, pour qu'il glisse droit. Collés en dernier, module centré : ils ne portent rien.
+ */
+export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; guides: [P3, P3][]; clamps: P3[] } => {
   const half = bay.wide / 2
   const back = l.rows.derrière + TRAY.back
   const under = l.rest + TRAY.gap
   return {
     sheets: [0, 1].map((i) => [[-half + TRAY.play, under + i * PANEL, back], [half - TRAY.play, under + (i + 1) * PANEL, -TRAY.front]]),
+    guides: [-1, 1].map((k) => {
+      const x = half - THIN - 1 // 1 mm de jeu contre la coulisse
+      return [[Math.min(k * x, k * (x - T)), under - H, back], [Math.max(k * x, k * (x - T)), under, -TRAY.front]]
+    }),
     clamps: [-1, 1].map((k) => [k * (half - 25), under + TRAY.thick, -TRAY.clamp]),
   }
 }
-/** Chariot de transfert : ses coulisses sont à la hauteur du dessous des socles. Pas encore dans les listes de bois. */
+/** Chariot de transfert : ses coulisses sont à la hauteur du dessous des socles, et dans l'alignement de celles de l'établi, pour les guides. Pas encore dans les listes de bois. */
 export const cart = (l: Layout, wide: number): Block[] => {
-  const [x, near, far] = [wide / 2 - THIN, 30, 610]
+  const [x, near, far] = [wide / 2, 30, 610]
   const base = l.floor + 110
   const rest = l.rest + TRAY.gap
   return [

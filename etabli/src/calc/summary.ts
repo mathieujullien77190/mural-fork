@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BACK, BITE, FOOT, JACK, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BITE, FOOT, JACK, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { BATTEN, machines, tray, type Block } from './machines.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
@@ -35,7 +35,11 @@ export const bars = (l: Layout): number[][] => {
 export const STRIP = { length: 2400, cut: 4 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
 const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
-const battens = () => built().flatMap((m) => m.blocks.filter((k) => k.batten))
+const guides = (): Block[] => {
+  const l = layout(START)
+  return built().flatMap((m) => tray(l, l.bays[m.centre ? 0 : 1]).guides.map(([from, to]) => ({ from, to, look: 'bois' as const, what: 'Guide sous un socle', batten: true })))
+}
+const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...guides()]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
