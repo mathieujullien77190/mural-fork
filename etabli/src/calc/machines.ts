@@ -98,13 +98,12 @@ export const machines = (): Machine[] => [
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 714, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 714, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
-/** Le socle d'une place, avec son taquet et ses molettes. */
-export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; stops: [P3, P3][]; knobs: P3[] } => {
+/** Le socle d'une place, avec ses molettes. */
+export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; knobs: P3[] } => {
   const half = bay.wide / 2
-  const back = l.rows.derrière + TRAY.stop
+  const back = l.rows.derrière + TRAY.back
   return {
     sheets: [0, 1].map((i) => [[-half + TRAY.play, l.rest + i * PANEL, back], [half - TRAY.play, l.rest + (i + 1) * PANEL, -TRAY.front]]),
-    stops: [-1, 1].map((k) => [[Math.min(k * half, k * (half - THIN)), l.rest, l.rows.derrière], [Math.max(k * half, k * (half - THIN)), l.rest + TRAY.thick, back]]),
     knobs: [-1, 1].map((k) => [k * (half - THIN / 2), l.rest + TRAY.thick, -TRAY.knob]),
   }
 }

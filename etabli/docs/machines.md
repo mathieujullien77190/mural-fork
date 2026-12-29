@@ -31,8 +31,8 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 2. Approche le chariot contre l'établi. **Roulettes freinées.**
 3. Dévisse les deux molettes du socle.
 4. Tire le socle : il glisse des coulisses de l'établi sur celles du chariot. **À deux si la machine est lourde.**
-5. Glisse l'autre machine jusqu'aux taquets du fond.
-6. Serre les deux molettes, contrôle le niveau à la règle, puis branche.
+5. Glisse l'autre machine jusqu'à ce que ses deux trous tombent sur ceux des coulisses. **Rien ne l'arrête au fond** : pousse doucement.
+6. Visse et serre les deux molettes, contrôle le niveau à la règle, puis branche.
 
 Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, jamais seulement posée.
 

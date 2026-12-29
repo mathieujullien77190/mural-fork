@@ -84,9 +84,9 @@ export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 256, side: 
 
 /**
  * Socle d'une machine : deux couches de contreplaqué collées, posées sur les deux coulisses. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,
- * qui se pose dessus sans rien d'autre. `play` : de chaque côté. `stop` : le taquet du fond, qui l'arrête. `knob` : ses deux molettes, du bord de devant.
+ * qui se pose dessus sans rien d'autre. `play` : de chaque côté. `back` : du derrière des poteaux à lui. `knob` : ses deux molettes, du bord de devant ; ce sont elles qui l'arrêtent, sans taquet au fond, à la demande de l'utilisateur.
  */
-export const TRAY = { thick: 2 * PANEL, drop: 398, play: 2, front: 10, stop: 112, knob: 110 }
+export const TRAY = { thick: 2 * PANEL, drop: 398, play: 2, front: 10, back: 112, knob: 110 }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []

@@ -95,13 +95,14 @@ for (const s of cases) {
 
   // ---- places : le socle glisse vers soi sans rien toucher ----
   l.bays.forEach((bay, i) => {
-    const { sheets, stops } = tray(l, bay)
+    const { sheets, knobs } = tray(l, bay)
     const move = ([from, to]) => ({ from: [from[0] + bay.x, from[1], from[2]], to: [to[0] + bay.x, to[1], to[2] + 700] })
     for (const w of l.pieces) for (const q of sheets) if (overlap(move(q), w)) say('places', `socle ${i} touche ${w.mark} ${w.name} (${at})`)
     const rails = l.pieces.filter((p) => p.part === 'coulisses' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
     if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.rest))) say('places', `place ${i} sans ses deux coulisses (${at})`)
     if (!near(l.rest + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
-    for (const [from, to] of stops) if (!near(to[2], sheets[0][0][2]) || to[0] - from[0] !== THIN) say('places', `taquet ${i} mal placé (${at})`)
+    // sans taquet, les deux molettes placent le socle : chacune dans une coulisse
+    if (knobs.length !== 2 || knobs.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `molettes ${i} hors des coulisses (${at})`)
     for (const m of machines()) {
       if (m.centre && i) continue
       if (m.wide > bay.wide) say('machines', `${m.label} trop large (${at})`)

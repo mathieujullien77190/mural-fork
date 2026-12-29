@@ -30,7 +30,7 @@ export const PARTS: Part[] = [
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Seize pieds M10 à rotule, un par poteau : le châssis pose partout, même si le sol est en pente. Le contre-écrou, serré contre le bois, porte la charge.' },
   { id: 'coulisses', label: 'Coulisses', group: 'Places', info: 'Deux chevrons boulonnés aux poteaux, de chaque côté d’une place. Ce sont eux qui donnent la hauteur de la machine, pas le sol.' },
-  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur les coulisses, entre les poteaux, jusqu’aux taquets du fond. Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
+  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur les coulisses, entre les poteaux ; ses deux molettes le placent et le bloquent. Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
   { id: 'molettes', label: 'Molettes des socles', group: 'Places', info: 'Deux par socle, dans un insert de la coulisse. Toujours serrées avant de brancher la machine.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
@@ -189,12 +189,11 @@ export const createMachine = (l: Layout, choice: Choice) => {
   }
   const all = machines()
   l.bays.forEach((bay, i) => {
-    const [fixed, moving] = [new THREE.Group(), i ? new THREE.Group() : drawer]
-    fixed.position.x = moving.position.x = bay.x
-    group.add(fixed, moving)
+    const moving = i ? new THREE.Group() : drawer
+    moving.position.x = bay.x
+    group.add(moving)
     const where = ['place du centre', 'place de droite', 'place de gauche'][i]
-    const { sheets, stops, knobs } = tray(l, bay)
-    stops.forEach(([a, b], n) => put('socles', `taquet-${i}-${n}`, `Taquet, ${where}`, board(a, b), fixed))
+    const { sheets, knobs } = tray(l, bay)
     const m = all.find((q) => q.id === choice[i])
     if (!m) return
     const base = new THREE.Group()
