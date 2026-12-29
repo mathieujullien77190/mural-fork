@@ -4,7 +4,8 @@ import { PANEL, THIN, TRAY, type Layout, type P3 } from './layout.ts'
 export type MachineId = 'planche' | 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
 export type Look = 'bois' | 'alu' | 'fonte' | 'noir' | 'vert' | 'bleu' | 'rouge' | 'acier' | 'jaune'
 /** Bloc d'une machine. `round` : cylindre le long de cet axe, dans la boîte. Repère de la place : x depuis son milieu, y et z comme l'établi. */
-export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string; batten?: boolean }
+/** `split` : tasseau fendu en deux dans son épaisseur. */
+export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string; batten?: boolean; split?: boolean }
 export interface Machine {
   id: MachineId
   label: string
@@ -95,13 +96,15 @@ const planer = (): Block[] => [
   ...stand('Tablette de la raboteuse', 323, -550, -30, [-550, -300]),
 ]
 /** Planche pleine d'une place vide, demande de l'utilisateur : pile la taille du trou entre les tables, 1 mm de chaque côté pour glisser. Son caisson glisse sur le socle entre deux tasseaux collés en dernier,
- * à sa demande ; ils s'arrêtent autour de la vis du socle. Avec eux, il fait la largeur du socle, à 1 cm des poteaux. */
+ * à sa demande, contre un troisième au fond ; deux fois moins épais que les autres (`GUIDE`), à sa demande : un tasseau fendu en deux. Ils s'arrêtent autour de la vis du socle. Avec eux, il fait la largeur du socle, à 1 cm des poteaux. */
+const GUIDE = 12
 const plank = (): Block[] => [
-  ...crate('Planche', 0, 350 - T - 1, -567, -10, [-200, -380], [359, -600, 0]),
-  ...([[-567, -TRAY.clamp - 20], [-TRAY.clamp + 20, -10]] as const).flatMap(([back, front]) => both([batten('Planche, guide collé', [350 - T, floor, back], [350, floor + H, front])])),
+  ...crate('Planche', 0, 350 - GUIDE - 1, -567 + GUIDE, -10, [-200, -380], [359, -600, 0]),
+  ...([[-567, -TRAY.clamp - 20], [-TRAY.clamp + 20, -10]] as const).flatMap(([back, front]) => both([{ ...batten('Planche, guide collé', [350 - GUIDE, floor, back], [350, floor + H, front]), split: true }])),
+  { ...batten('Planche, butée collée au fond', [GUIDE - 350, floor, -567], [350 - GUIDE, floor + H, -567 + GUIDE]), split: true },
 ]
 export const machines = (): Machine[] => [
-  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux, pour une place sans machine. La caisse glisse sur le socle entre deux tasseaux, collés tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
+  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux, pour une place sans machine. La caisse glisse sur le socle entre deux petits tasseaux, jusqu’à un troisième au fond, collés tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle s’arrête juste avant le fond, et sa poignée d’onglet dépasse devant de 20 cm.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },

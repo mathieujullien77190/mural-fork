@@ -33,7 +33,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 4. Noie et colle quatre rondelles larges sous le socle, à fleur du bois, là où portent les réglages : l'écrou borgne marquerait le contreplaqué. Casse son bord de derrière, pour qu'il monte sur les réglages.
 5. Visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
 
-**Caisses vides** : ne visse pas la caisse au socle. **Tout à la fin**, socle réglé et planche bien centrée dans son trou, colle un tasseau debout sur le socle de chaque côté de la caisse, avec 1 mm de jeu (une carte pliée). Laisse 4 cm libres autour de chaque vis du socle : le tasseau est en deux morceaux. Un coup de bougie sous la caisse, et elle glisse.
+**Caisses vides** : ne visse pas la caisse au socle. **Tout à la fin**, socle réglé et planche bien centrée dans son trou, colle un petit tasseau debout sur le socle de chaque côté de la caisse, avec 1 mm de jeu (une carte pliée), et un autre en travers, juste contre son dos : il l'arrête pile à sa place. Ils font 12 mm d'épaisseur : un tasseau de 27 fendu en deux à la scie sur table, guide et poussoir, **protecteur et couteau diviseur en place**. Laisse 4 cm libres autour de chaque vis du socle : le tasseau est en deux morceaux. Un coup de bougie sous la caisse, et elle glisse.
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diagonale derrière.
 

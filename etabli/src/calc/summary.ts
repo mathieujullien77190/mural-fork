@@ -40,15 +40,17 @@ const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.fro
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
   for (const k of battens()) {
-    const same = rows.find((r) => r.name === k.what && r.length === sizeOf(k))
+    const same = rows.find((r) => r.name.startsWith(k.what) && r.length === sizeOf(k))
     if (same) same.count++
-    else rows.push({ name: k.what, length: sizeOf(k), count: 1 })
+    else rows.push({ name: k.split ? `${k.what}, fendu à 12 mm` : k.what, length: sizeOf(k), count: 1 })
   }
   return rows
 }
 export const strips = (): number[][] => {
   const out: { left: number; cuts: number[] }[] = []
-  for (const length of battens().map(sizeOf).sort((a, b) => b - a)) {
+  // deux pièces fendues sortent d'un même bout de tasseau
+  const split = battens().filter((k) => k.split).map(sizeOf).sort((a, b) => b - a).filter((_, i) => i % 2 === 0)
+  for (const length of [...battens().filter((k) => !k.split).map(sizeOf), ...split].sort((a, b) => b - a)) {
     let strip = out.find((q) => q.left >= length)
     if (!strip) out.push((strip = { left: STRIP.length, cuts: [] }))
     strip.left -= length + STRIP.cut
@@ -60,7 +62,7 @@ export const strips = (): number[][] => {
 export const battenScrews = () => {
   const out = { short: 0, long: 0 }
   for (const m of built()) {
-    const list = m.blocks.filter((k) => k.batten)
+    const list = m.blocks.filter((k) => k.batten && !k.split)
     list.forEach((a, i) => {
       for (const c of list.slice(i + 1)) {
         const share = [0, 1, 2].map((k) => Math.min(a.to[k], c.to[k]) - Math.max(a.from[k], c.from[k]))
@@ -121,7 +123,7 @@ export const hardware = (l: Layout) => {
   const jacks = l.jacks.length
   const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level + jacks][i] / Math.floor(ROD.length / (length + ROD.cut))))
   const clamps = 2 * l.bays.length
-  return { frame, level, jacks, clamps, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level + 3 * jacks, locknuts: level, washers: 2 * frame + 3 * level + 2 * jacks, inserts: level + clamps + jacks, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length + 4, sockets: l.sockets.length }
+  return { frame, level, jacks, clamps, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level + 3 * jacks, locknuts: level, washers: 2 * frame + 3 * level + 2 * jacks, inserts: level + clamps + jacks, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length, sockets: l.sockets.length }
 }
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
@@ -179,7 +181,8 @@ export const hardwareTable = (l: Layout) => {
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
     [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus. Et une de chaque côté des deux caisses vides, devant'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
+    ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'En haut du fond, corps derrière : 6 cm de profondeur au plus'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm. **150 kg chacun au moins** : voir plus bas`],

@@ -115,7 +115,8 @@ for (const s of cases) {
     if (!near(l.rest + TRAY.gap + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
     // sa caisse glisse entre ses guides, sans les toucher
     const slide = machines().find((m) => m.id === 'planche').blocks
-    for (const g of slide.filter((k) => k.what.includes('guide'))) for (const k of slide) if (!k.what.includes('guide') && overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, g)) say('places', `${k.what} touche son guide (${at})`)
+    for (const g of slide.filter((k) => k.split)) for (const k of slide) if (!k.split && overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, g)) say('places', `${k.what} touche son guide (${at})`)
+    if (!slide.some((g) => g.split && slide.some((k) => k.batten && !k.split && near(k.from[2], g.to[2])))) say('places', 'caisse sans butée au fond')
     // la planche pleine remplit le trou
     const lid = machines().find((m) => m.id === 'planche').blocks.find((k) => k.what === 'Planche, plaque')
     if (i && (Math.abs(lid.to[0] - lid.from[0] - bay.wide + 2) > 0.1 || !near(lid.to[2], 0) || !near(lid.from[2], -START.depth) || !near(lid.to[1], 0))) say('places', `planche pas à la taille (${at})`)
@@ -166,10 +167,11 @@ verify('longueur de la pièce, course et flexion', [
     const wood = m.blocks.filter((k) => k.look === 'bois')
     wood.forEach((a, i) => {
       for (const c of wood.slice(i + 1)) if (overlap(a, c)) wrong.push(`${a.what} dans ${c.what}`)
-      if (a.batten && !a.what.includes('guide') && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
+      if (a.batten && !a.split && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
     })
   }
-  if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length > STRIP.length)) wrong.push('liste')
+  const thin = machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m.blocks.filter((k) => k.split))).flat().length
+  if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) - Math.floor(thin / 2) || battenList().some((r) => r.length > STRIP.length)) wrong.push('liste')
   verify('caissons en tasseaux', wrong)
 }
 // ---- les machines dessinées en détail : la boîte de chaque morceau, en place et pendant la sortie ----
