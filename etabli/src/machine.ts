@@ -215,7 +215,16 @@ export const createMachine = (l: Layout, choice: Choice) => {
 
   // ---- places, socles et machines ----
   const solid = (k: Block): THREE.Object3D => {
-    if (k.look === 'bois') return k.to[1] - k.from[1] < 40 ? board(k.from, k.to) : block(k.from, k.to, pine)
+    if (k.bite) {
+      const [[x0, y, z0], [x1, top, z1], { half, front }] = [k.from, k.to, k.bite]
+      const shape = new THREE.Shape([[x0, z1], [x1, z1], [x1, z0], [half, z0], [half, front], [-half, front], [-half, z0], [x0, z0]].map(([x, z]) => new THREE.Vector2(x, -z)))
+      const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: top - y, bevelEnabled: false }), plywood(top - y))
+      mesh.rotation.x = -Math.PI / 2
+      mesh.position.y = y
+      inkEdges(mesh, shape, top - y, 1)
+      return mesh
+    }
+    if (k.look === 'bois') return k.to[1] - k.from[1] < 40 && !k.batten ? board(k.from, k.to) : block(k.from, k.to, pine)
     const size = k.to.map((v, i) => v - k.from[i]) as P3
     let g: THREE.BufferGeometry
     if (k.round === undefined) g = new THREE.BoxGeometry(...size)

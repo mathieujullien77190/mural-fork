@@ -279,6 +279,11 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   verify('aspirateur en détail', [VACUUM.width, VACUUM.height, VACUUM.depth].some((v, k) => Math.abs(v - size[k]) > 3) ? [size.map(Math.round).join(' × ')] : [])
   made.dispose()
 }
+// ---- la table de la perceuse : une pièce, entaillée juste autour de la semelle ----
+{
+  const { bite, from, to } = machines().find((m) => m.id === 'perceuse').blocks.find((k) => k.bite)
+  verify('table de la perceuse', bite.half > DRILL.width / 2 && bite.front > DRILL.back + DRILL.depth && bite.half < to[0] - 100 && bite.front < to[2] - 100 && from[2] < DRILL.back ? [] : ['entaille ratée'])
+}
 // ---- la 3D se construit, et chaque pièce a sa fiche ----
 const lost = []
 const seen = new Set()

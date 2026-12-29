@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { TRAY } from './calc/layout.ts'
 import { DRILL } from './calc/machines.ts'
 import { box, collect, paint, pair, rod, slab, type Chunk } from './shapes.ts'
 
@@ -28,9 +27,5 @@ export const createDrill = (): Chunk[] => {
     const a = Math.PI / 2 + (i * 2 * Math.PI) / 3
     return rod(M.cast, 9, [96, y, z], [96, y + 98 * Math.sin(a), z + 98 * Math.cos(a)], 7)
   }))
-  // l'étau, rangé dans le caisson : sur la semelle, il barrerait les longues planches
-  const v = -TRAY.drop
-  const w = front - 185
-  add('étau, rangé dans le caisson', box(M.cast, [-46, v, w - 90], [46, v + 16, w + 60]), box(M.black, [-40, v + 16, w - 82], [40, v + 62, w - 68]), box(M.black, [-40, v + 16, w - 40], [40, v + 62, w - 26]), box(M.cast, [-40, v + 16, w + 36], [40, v + 56, w + 56]), rod(M.chrome, 7, [0, v + 36, w - 26], [0, v + 36, w + 70]), rod(M.black, 11, [0, v + 36, w + 70], [0, v + 36, w + 100], 14))
   return out
 }

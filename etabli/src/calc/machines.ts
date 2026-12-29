@@ -3,8 +3,8 @@ import { BATTEN, PANEL, THIN, TRAY, type Layout, type P3 } from './layout.ts'
 /** Ce qu'on peut poser dans une place. */
 export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
 export type Look = 'bois' | 'alu' | 'fonte' | 'noir' | 'vert' | 'bleu' | 'rouge' | 'acier' | 'jaune'
-/** Bloc d'une machine. `round` : cylindre le long de cet axe, dans la boîte. Repère de la place : x depuis son milieu, y et z comme l'établi. */
-export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string; batten?: boolean }
+/** Bloc d'une machine. `bite` : planche entaillée par-derrière, au milieu, de cette demi-largeur et jusque-là. `round` : cylindre le long de cet axe, dans la boîte. Repère de la place : x depuis son milieu, y et z comme l'établi. */
+export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string; batten?: boolean; bite?: { half: number; front: number } }
 export interface Machine {
   id: MachineId
   label: string
@@ -80,9 +80,8 @@ const drill = (): Block[] => {
   const posts: [number, number] = [back, front - 5 - H]
   return [
     ...crate('Caisson de la perceuse', -DRILL.base, 180, back, front - 5, [DRILL.back + DRILL.depth / 2]),
-    // la table autour de la semelle, au même niveau : un chevron pose partout
-    ...both([b('Table de la perceuse', 'bois', [half, -PANEL, -590], [350, 0, -10])]),
-    b('Table de la perceuse, devant', 'bois', [-half, -PANEL, front], [half, 0, -10]),
+    // la table autour de la semelle, au même niveau : un chevron pose partout. D'une seule pièce, en U, à la demande de l'utilisateur
+    { ...b('Table de la perceuse', 'bois', [-350, -PANEL, -590], [350, 0, -10]), bite: { half, front } },
     ...stand('Table de la perceuse', 184, back, -30, posts),
     ...stand('Table de la perceuse', 350 - T, back, -30, posts),
     ...sleepers(posts),
@@ -105,7 +104,7 @@ const planer = (): Block[] => [
 export const machines = (): Machine[] => [
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', bay: 1, wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : ses pieds posent sur deux lambourdes en travers, et règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
-  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
+  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué d’une seule pièce, en U, la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
 /** Le socle de la place du centre, avec ses vis. */
