@@ -30,7 +30,7 @@ const solids = (b) => {
 }
 const steps = ([a, b], n) => Array.from({ length: n }, (_, i) => Math.round((a + ((b - a) * i) / (n - 1)) / 10) * 10)
 const cases = [START]
-for (const height of steps(LIMITS.height, 3)) for (const depth of steps(LIMITS.depth, 5)) for (const bay of steps(LIMITS.bay, 5)) cases.push({ height, depth, bay })
+for (const height of steps(LIMITS.height, 3)) for (const bay of steps(LIMITS.bay, 5)) cases.push({ ...START, height, bay })
 for (const s of cases) {
   const l = layout(s)
   const at = `${s.height}/${s.depth}/${s.bay}`
@@ -115,8 +115,8 @@ for (const s of cases) {
     if (!near(l.rest + TRAY.gap + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
     // sa caisse glisse entre ses guides, sans les toucher
     const slide = machines().find((m) => m.id === 'planche').blocks
-    for (const g of slide.filter((k) => k.split)) for (const k of slide) if (!k.split && overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, g)) say('places', `${k.what} touche son guide (${at})`)
-    if (!slide.some((g) => g.split && slide.some((k) => k.batten && !k.split && near(k.from[2], g.to[2])))) say('places', 'caisse sans butée au fond')
+    for (const g of slide.filter((k) => /collée?/.test(k.what))) for (const k of slide) if (k.batten && overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, g)) say('places', `${k.what} touche son guide (${at})`)
+    if (!slide.some((g) => g.what.includes('butée') && slide.some((k) => k.batten && near(k.from[2], g.to[2])))) say('places', 'caisse sans butée au fond')
     // la planche pleine remplit le trou
     const lid = machines().find((m) => m.id === 'planche').blocks.find((k) => k.what === 'Planche, plaque')
     if (i && (Math.abs(lid.to[0] - lid.from[0] - bay.wide + 2) > 0.1 || !near(lid.to[2], 0) || !near(lid.from[2], -START.depth) || !near(lid.to[1], 0))) say('places', `planche pas à la taille (${at})`)
@@ -130,8 +130,8 @@ for (const s of cases) {
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
         for (const w of l.pieces) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
-        for (const [x, y, z] of tray(l, bay, m.layers).clamps) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
-        if (k.from[1] < -TRAY.drop - (m.layers === 1 ? 15 : 0) - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
+        for (const [x, y, z] of clamps) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
+        if (k.from[1] < -TRAY.drop - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
       // rien de dur au-dessus du niveau des tables hors de la place, sur le passage d'une planche
       for (const k of m.blocks) if (k.to[1] > 0.01 && k.from[1] < 40 && Math.max(-k.from[0], k.to[0]) > bay.wide / 2) say('machines', `${k.what} barre le passage (${at})`)
@@ -167,18 +167,17 @@ verify('longueur de la pièce, course et flexion', [
     const wood = m.blocks.filter((k) => k.look === 'bois')
     wood.forEach((a, i) => {
       for (const c of wood.slice(i + 1)) if (overlap(a, c)) wrong.push(`${a.what} dans ${c.what}`)
-      if (a.batten && !a.split && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
+      if (a.batten && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
     })
   }
-  const thin = machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m.blocks.filter((k) => k.split))).flat().length
-  if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) - Math.floor(thin / 2) || battenList().some((r) => r.length > STRIP.length)) wrong.push('liste')
+  if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length > STRIP.length)) wrong.push('liste')
   verify('caissons en tasseaux', wrong)
 }
 // ---- les machines dessinées en détail : la boîte de chaque morceau, en place et pendant la sortie ----
 {
   const hits = new Set()
-  for (const depth of LIMITS.depth) for (const bay of LIMITS.bay) {
-    const plan = layout({ ...START, depth, bay })
+  for (const bay of LIMITS.bay) {
+    const plan = layout({ ...START, bay })
     for (const id of ['planche', 'scie', 'affleureuse', 'perceuse', 'raboteuse']) {
       const made = createMachine(plan, [id, null, null])
       made.group.updateMatrixWorld(true)
@@ -189,10 +188,10 @@ verify('longueur de la pièce, course et flexion', [
         const box = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld)
         const [from, to] = [box.min.toArray(), box.max.toArray()]
         if ([...from, ...to].some((v) => !Number.isFinite(v))) hits.add(`${q.userData.unit.label} : forme ratée`)
-        if (from[1] < -TRAY.drop - (id === 'planche' ? 15 : 0) - 0.5) hits.add(`${q.userData.unit.label} dans le socle`)
+        if (from[1] < -TRAY.drop - 0.5) hits.add(`${q.userData.unit.label} dans le socle`)
         // la raboteuse se mesure sans ses tablettes ni son caisson
         if (id !== 'raboteuse' || q.userData.unit.label.startsWith('Raboteuse')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
-        for (const w of plan.pieces) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${depth}/${bay})`)
+        for (const w of plan.pieces) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
 const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [700, 580, DRILL.height - DRILL.base] }[id]

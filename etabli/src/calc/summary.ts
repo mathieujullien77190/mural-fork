@@ -40,17 +40,15 @@ const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.fro
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
   for (const k of battens()) {
-    const same = rows.find((r) => r.name.startsWith(k.what) && r.length === sizeOf(k))
+    const same = rows.find((r) => r.name === k.what && r.length === sizeOf(k))
     if (same) same.count++
-    else rows.push({ name: k.split ? `${k.what}, fendu à 12 mm` : k.what, length: sizeOf(k), count: 1 })
+    else rows.push({ name: k.what, length: sizeOf(k), count: 1 })
   }
   return rows
 }
 export const strips = (): number[][] => {
   const out: { left: number; cuts: number[] }[] = []
-  // deux pièces fendues sortent d'un même bout de tasseau
-  const split = battens().filter((k) => k.split).map(sizeOf).sort((a, b) => b - a).filter((_, i) => i % 2 === 0)
-  for (const length of [...battens().filter((k) => !k.split).map(sizeOf), ...split].sort((a, b) => b - a)) {
+  for (const length of battens().map(sizeOf).sort((a, b) => b - a)) {
     let strip = out.find((q) => q.left >= length)
     if (!strip) out.push((strip = { left: STRIP.length, cuts: [] }))
     strip.left -= length + STRIP.cut
@@ -62,7 +60,7 @@ export const strips = (): number[][] => {
 export const battenScrews = () => {
   const out = { short: 0, long: 0 }
   for (const m of built()) {
-    const list = m.blocks.filter((k) => k.batten && !k.split)
+    const list = m.blocks.filter((k) => k.batten)
     list.forEach((a, i) => {
       for (const c of list.slice(i + 1)) {
         const share = [0, 1, 2].map((k) => Math.min(a.to[k], c.to[k]) - Math.max(a.from[k], c.from[k]))
@@ -92,7 +90,7 @@ export const boards = (l: Layout) => {
     add(p.name, long, wide)
   }
   // un socle par machine et par planche : la scie et la raboteuse au centre, les autres à la largeur des côtés
-  for (const m of built()) for (const [from, to] of tray(l, l.bays[m.centre ? 0 : 1], m.layers).sheets) add(m.centre ? 'Socle du centre' : m.layers === 1 ? 'Socle d’une planche pleine, une couche' : 'Socle de côté', to[0] - from[0], to[2] - from[2])
+  for (const m of built()) for (const [from, to] of tray(l, l.bays[m.centre ? 0 : 1]).sheets) add(m.centre ? 'Socle du centre' : 'Socle de côté', to[0] - from[0], to[2] - from[2])
   // plaques des caissons, tablettes et languettes
   for (const k of built().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
@@ -182,7 +180,7 @@ export const hardwareTable = (l: Layout) => {
     [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
     [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
-    ['Vis à bois 4 × 50, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
+    ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'En haut du fond, corps derrière : 6 cm de profondeur au plus'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm. **150 kg chacun au moins** : voir plus bas`],

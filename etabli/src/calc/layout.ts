@@ -27,7 +27,7 @@ export interface Bolt {
 export interface Settings {
   /** Du sol au plateau : la hauteur de la scie à onglet de l'utilisateur, sur son pied. */
   height: number
-  /** Profondeur des plateaux. */
+  /** Profondeur des plateaux : 60 cm, fixe, à la demande de l'utilisateur. */
   depth: number
   /** Largeur de la place du centre. */
   bay: number
@@ -35,7 +35,7 @@ export interface Settings {
 /** Hauteur, profondeur de 60 : choix de l'utilisateur. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
 export const START: Settings = { height: 970, depth: 600, bay: 720 }
 /** Plus bas que 93 cm, ou au-delà de 80 cm de place, l'aspirateur ne rentre plus à droite de la scie. */
-export const LIMITS: Record<keyof Settings, [min: number, max: number]> = { height: [930, 1020], depth: [600, 800], bay: [720, 800] }
+export const LIMITS: Record<'height' | 'bay', [min: number, max: number]> = { height: [930, 1020], bay: [720, 800] }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }

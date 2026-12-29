@@ -47,7 +47,7 @@ const refresh = () => {
     scene.rebuild(settings, choice())
   })
 }
-for (const key of Object.keys(LIMITS) as (keyof Settings)[]) {
+for (const key of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {
   const input = $<HTMLInputElement>(`#${key}`)
   ;[input.min, input.max] = LIMITS[key].map(String)
   input.step = '10'
