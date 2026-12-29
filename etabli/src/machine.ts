@@ -268,18 +268,38 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   // ---- tuyaux des copeaux : chacun avec le bout du flexible de l'aspirateur, montré sur l'un ou sur l'autre ----
   const soft = paint(0x3b4046, 0.7)
   const tubeOf = (way: P3[], r: number) => strand(way, r, 14)
+  const hollow = new THREE.MeshBasicMaterial({ color: 0x0b0c0d, side: THREE.DoubleSide })
+  /** Pose un disque au bout d'un tuyau, tourné comme lui : `at` le bout, `from` le point d'avant. */
+  const shut = (disc: THREE.Object3D, at: P3, from: P3) => {
+    const out = new THREE.Vector3(...at).sub(new THREE.Vector3(...from)).normalize()
+    disc.position.set(...at).addScaledVector(out, 0.3)
+    disc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), out)
+  }
+  /** Un tuyau, ses deux bouts fermés en noir : ouvert, on verrait à travers. */
+  const pipe = (way: P3[], r: number, matter: THREE.Material) => {
+    const o = new THREE.Group()
+    const tube = new THREE.Mesh(tubeOf(way, r), matter)
+    const caps = [0, 1].map(() => new THREE.Mesh(new THREE.CircleGeometry(r, quality.small ? 8 : 14), hollow))
+    const follow = (w: P3[]) => {
+      shut(caps[0], w[0], w[1])
+      shut(caps[1], w[w.length - 1], w[w.length - 2])
+    }
+    follow(way)
+    o.add(tube, ...caps)
+    return { o, tube, follow }
+  }
   const ducts = DUCTS.map((id) => {
     const [duct, link] = [new THREE.Group(), new THREE.Group()]
     const hose = hoses(l)[id]
-    const mesh = new THREE.Mesh(tubeOf(hose.way, HOSE.radius), soft)
-    put('tuyaux', `tuyau-${id}`, `${hose.label} : ${(hose.long / 1000).toFixed(1).replace('.', ',')} m`, mesh, duct)
-    put('tuyaux', `flexible-${id}`, 'Flexible de l’aspirateur, branché', new THREE.Mesh(tubeOf(hookUp(l, hose), HOSE.pipe), paint(0x9aa1a7, 0.6)), link)
+    const main = pipe(hose.way, HOSE.radius, soft)
+    put('tuyaux', `tuyau-${id}`, `${hose.label} : ${(hose.long / 1000).toFixed(1).replace('.', ',')} m`, main.o, duct)
+    put('tuyaux', `flexible-${id}`, 'Flexible de l’aspirateur, branché', pipe(hookUp(l, hose), HOSE.pipe, paint(0x9aa1a7, 0.6)).o, link)
     if (id === 'left' || id === 'right') {
       const way = handOf(l, id)
       const [x, , z] = way[way.length - 1]
       const k = id === 'left' ? -1 : 1
       const grey = paint(0x9aa1a7, 0.6)
-      put('tuyaux', `main-${id}`, 'Tuyau à main, à poser sur l’une ou l’autre prise', new THREE.Mesh(tubeOf(way, HOSE.pipe), grey), link)
+      put('tuyaux', `main-${id}`, 'Tuyau à main, à poser sur l’une ou l’autre prise', pipe(way, HOSE.pipe, grey).o, link)
       const brush = new THREE.Group()
       const head = new THREE.Mesh(new THREE.BoxGeometry(50, 26, 200), soft)
       head.position.set(x + k * 36, 14, z)
@@ -288,7 +308,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       put('tuyaux', `embout-${id}`, 'Embout plat de l’aspirateur', brush, link)
     }
     group.add(duct, link)
-    return { id, duct, link, mesh }
+    return { id, duct, link, main }
   })
   let aimed = 0
   let drawn: Duct = 'saw'
@@ -408,9 +428,11 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       drawn = on
       if (guide === aimed) return
       aimed = guide
-      const { mesh } = ducts[1]
-      mesh.geometry.dispose()
-      mesh.geometry = tubeOf(hoses(l, guide).router.way, HOSE.radius)
+      const { tube, follow } = ducts[1].main
+      const { way } = hoses(l, guide).router
+      tube.geometry.dispose()
+      tube.geometry = tubeOf(way, HOSE.radius)
+      follow(way)
     },
     dispose: () => {
       // elle resservira
