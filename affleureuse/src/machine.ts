@@ -422,9 +422,10 @@ export const createMachine = (take: TakeModule) => {
     for (const level of [-1, 0, 1]) at(g, box(1.2, WAGO.pitch - 0.7, WAGO.long - 6, M.lever), m * (WAGO.thick / 2 + 0.3), level * WAGO.pitch, 2)
     put(fence, 'cables', `Connecteur à levier du blocage, fils ${m > 0 ? 'blancs' : 'noirs'}`, g, x + (m * WAGO.thick) / 2, y, z).userData.cable = 'blocage'
   }
-  const { end: plug, wires: drop } = lockDrop()
+  const { end: plug, wires: drop } = lockDrop(0)
   put(fence, 'cables', BLOCKING, pairOf(lockTail(), plug.matters)).userData.cable = 'blocage'
-  put(group, 'cables', BLOCKING, pairOf(drop, plug.matters)).userData.cable = 'blocage'
+  const hanging = put(group, 'cables', BLOCKING, pairOf(drop, plug.matters))
+  hanging.userData.cable = 'blocage'
   put(group, 'cables', 'Raccord des deux fils Dupont', box(...LOCK_SPLICE.size, M.black), ...LOCK_SPLICE.at).userData.cable = 'blocage'
   // une fiche d'une broche par fil : celle du milieu, SDA, reste vide
   for (const y of [I2C.scl, I2C.ground]) put(group, 'cables', 'Fiche Dupont', box(2.4, 2.4, 14, M.black), I2C.x, y, plug.plug.at[2]).userData.cable = 'blocage'
@@ -637,12 +638,12 @@ export const createMachine = (take: TakeModule) => {
       phoneAt = distance
       phoneWire.geometry.dispose()
       phoneWire.geometry = tube(phoneCord(distance), 2, 12)
-      const { wires, r } = lockLoop(distance)
-      for (const [i, w] of lockWire.children.entries()) {
-        if (!(w instanceof THREE.Mesh)) continue
-        w.geometry.dispose()
-        w.geometry = strand(wires[i], r)
-      }
+      for (const [o, { wires, r }] of [[lockWire, lockLoop(distance)], [hanging, lockDrop(distance).wires]] as const)
+        for (const [i, w] of o.children.entries()) {
+          if (!(w instanceof THREE.Mesh)) continue
+          w.geometry.dispose()
+          w.geometry = strand(wires[i], r)
+        }
     }
     if (open !== height > LIFT.work) {
       open = !open

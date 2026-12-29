@@ -109,7 +109,7 @@ check('application : vitesses sous les limites de la carte', FEED.X <= rates[0] 
 
 const text = readFileSync(new URL('../src/app/helpers/link.ts', import.meta.url), 'utf8')
 const all = readdirSync(new URL('../src/app/', import.meta.url), { recursive: true }).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(new URL(`../src/app/${f.replaceAll('\\', '/')}`, import.meta.url), 'utf8')).join('\n')
-check('application : n’envoie que la question, le petit déplacement, « Ici = 0 », les deux recherches de zéro et leurs arrêts', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,HERE,HOLD,`${command}\\n${BACK}\\n`,`${command}\\n`' && /if \(!TOUCH\.includes\(command\)\) throw/.test(text) && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && [...all.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]).join() === 'FLUIDNC' && !/XMLHttpRequest/.test(all))
+check('application : n’envoie que la question, le petit déplacement, les deux recherches de zéro et leurs arrêts', [...all.matchAll(/\.send\(([^)]*)\)/g)].map((m) => m[1]).sort().join() === 'ASK,HALT,HOLD,`${command}\\n${BACK}\\n`,`${command}\\n`' && /if \(!TOUCH\.includes\(command\)\) throw/.test(text) && /const ASK = '\?'/.test(text) && /if \(!JOG\.test\(command\)\) throw/.test(text) && [...all.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]).join() === 'FLUIDNC' && !/XMLHttpRequest/.test(all))
 check('application : seuls les déplacements d’un axe vers un point fixe passent', ['$H', '$X', 'M3', 'G0 X0', '$J=G91 X1 F100', '$J=G53 G21 G90 X1.000 Z2.000 F100', '$J=G53 G21 G90 X1.000 F100\nM3'].every((c) => !JOG.test(c)))
 {
   // ---- guide des zéros : suivi pas à pas, pour toutes les longueurs de fraise ou de tige ----
@@ -160,7 +160,7 @@ check('application : adresses essayées', doors('192.168.1.20').join() === 'ws:/
   const packed = readFileSync(new URL('../app/index.html.gz', import.meta.url))
   const page = gunzipSync(packed).toString()
   check('application : page de la carte en un seul fichier, assez petite pour elle', packed.length < 40000 && !/<script[^>]+src=|<link/.test(page) && page.includes('G38.3 G21 G91') && page.includes('Pince noire sur la vis'))
-  check('butée : « Ici = 0 » ne bouge rien, un seul ordre fixe', text.includes("const HERE = 'G10 L20 P1 X0\\n'"))
+  check('application : plus de « Ici = 0 », et le guide des zéros est sur l’écran principal', !/G10|Ici = 0/.test(all) && readFileSync(new URL('../src/app/components/Screen/Screen.tsx', import.meta.url), 'utf8').includes('Trouver les zéros'))
   const moved = (o) => nudge(on({ carriage: 0, tip: 0, ...o }), 'fence', o.by)
   check('butée : zéro posé ailleurs, elle reste dans sa vraie course et ne touche pas', 'why' in moved({ fence: 0, shift: FENCE.min, by: -1 }) && moved({ fence: 0, shift: 40, by: -10 }).command === `$J=G53 G21 G90 X30.000 F${FEED.X}` && 'why' in moved({ fence: 0, shift: FENCE.max, by: 1 }) && 'why' in moved({ carriage: 40, tip: 40, fence: 90, shift: -18, by: -10 }))
 }

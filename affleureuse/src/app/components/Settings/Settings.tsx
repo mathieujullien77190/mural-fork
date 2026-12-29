@@ -3,8 +3,8 @@ import { TOOLS } from '../../constants.ts'
 import { limit, wrong } from '../../helpers/state.ts'
 import type { SettingsProps } from './types.ts'
 
-/** Réglages : la fraise montée, jusqu'où elle peut sortir et rentrer, le guide des zéros, la page de FluidNC. */
-export const Settings = ({ tool, zeroed, trial, limits, onSave, onZeros, onFluidnc, onClose }: SettingsProps) => {
+/** Réglages : la fraise montée, jusqu'où elle peut sortir et rentrer, la page de FluidNC. */
+export const Settings = ({ tool, zeroed, trial, limits, onSave, onFluidnc, onClose }: SettingsProps) => {
   const [label, setLabel] = useState(tool.label)
   const [done, setDone] = useState(zeroed)
   const [high, setHigh] = useState(limits.high === null ? '' : String(limits.high).replace('.', ','))
@@ -38,7 +38,6 @@ export const Settings = ({ tool, zeroed, trial, limits, onSave, onZeros, onFluid
         <label>Rentrée min, en mm<input type="text" value={low} placeholder="aucune" onInput={(e) => setLow(e.currentTarget.value)} /></label>
       </div>
       {why ? <p className="hint" role="alert">{why}</p> : <small>Pointe de la fraise, depuis le dessus de la table. En dessous : avec un moins, −5 par exemple. Vide : toute la course.</small>}
-      <button type="button" className="plain" disabled={Boolean(why)} onClick={() => onZeros(TOOLS.find((t) => t.label === label) ?? tool, done, next)}>Trouver les zéros</button>
       {!trial && <button type="button" className="plain" onClick={() => void onFluidnc().then((ok) => setMissing(!ok))}>Page de FluidNC</button>}
       {missing && <p className="hint" role="status">Absente de la carte : voir la page Logiciel.</p>}
       <div className="pair"><button type="button" className="plain" onClick={onClose}>Annuler</button><button type="submit" disabled={Boolean(why)}>Enregistrer</button></div>

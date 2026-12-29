@@ -254,8 +254,8 @@ const seam = (p: Vec, out: Vec, across: Vec, half = 0.7): End => ({
 })
 /** Connecteur à levier de trois entrées (Wago 221-413, à l'idée de l'utilisateur), cotes à 0,5 mm près : longueur, largeur, épaisseur ; écart de ses entrées. */
 export const WAGO = { long: 18.5, wide: 18.7, thick: 8.4, pitch: 5.9 } as const
-/** Les deux, un pour les blancs, un pour les noirs, debout côte à côte, leviers dehors, collés contre le dos de la butée, entrées vers l'arrière : les fils partent droit vers le trou, à la demande de l'utilisateur ; butée à 0. */
-export const LOCK_JOIN = { at: [LOCK_HOLE[0], SOLE + WAGO.wide / 2, -20 - WAGO.long / 2] as Vec, size: [2 * WAGO.thick, WAGO.wide, WAGO.long] as Vec } as const
+/** Les deux, un pour les blancs, un pour les noirs, debout côte à côte, leviers dehors, collés contre le dos de la butée, entrées vers l'arrière, presque en face du trou, à côté de la rainure du protecteur, qui doit rester libre, à la demande de l'utilisateur ; butée à 0. */
+export const LOCK_JOIN = { at: [76, SOLE + WAGO.wide / 2, -20 - WAGO.long / 2] as Vec, size: [2 * WAGO.thick, WAGO.wide, WAGO.long] as Vec } as const
 /** Broches de la prise I2C, vue de derrière : `SCL` (signal) et `G`. Entre les deux, `SDA` reste vide : elle sert au démarrage de la carte. */
 export const I2C = { x: -16.8, scl: BOARD_AT.y + 17.7, sda: BOARD_AT.y + 20.2, ground: BOARD_AT.y + 22.7 } as const
 /** Leurs entrées, vers l'arrière : `level` -1, 0 ou 1, de bas en haut. */
@@ -271,7 +271,7 @@ export const lockLead = (k: 1 | -1): { end: End; wires: Bundle } => {
   return { end, wires: bundle(end, to, [[k * 222, SOLE + CONTACT.plug, LOCK_SWITCH.z], [k * 216, y, z], ...into], LOCK_R, 9) }
 }
 /** Là où les deux fils quittent la butée, à 0, au-dessus de la semelle, et là où ils entrent dans le plateau. */
-const LEAVE: Vec = [LOCK_HOLE[0], 30, -108]
+const LEAVE: Vec = [LOCK_JOIN.at[0], 30, -108]
 const HOLE: Vec = [LOCK_HOLE[0], 0, LOCK_HOLE[1]]
 /** Des connecteurs au dos de la semelle, butée à 0. */
 export const lockTail = (): Bundle => {
@@ -279,36 +279,29 @@ export const lockTail = (): Bundle => {
   const [x, y, z] = LEAVE
   return bundle(from, seam(LEAVE, [0, 0, -1], [1, 0, 0]), [[x, from.grip[1], LOCK_LANE.z], [x, y, z + 10]], LOCK_R, 9)
 }
-/** Leur chemin sur le plateau, butée à `d`. `b` : de combien il s'écarte à gauche ; 0 : au plus court. */
-const lockWay = (d: number, b: number): Vec[] => {
+/** Sur le plateau, butée à `d` : tout droit jusqu'au trou, à la demande de l'utilisateur. */
+export const lockLoop = (d: number): Bundle => {
   const [x, y, z0] = LEAVE
   const [hx, , hz] = HOLE
-  const [z, flat, t] = [z0 - d, 1.8, Math.min(1, b / 45)]
-  const mix = (from: number, to: number) => from + (to - from) * t
-  // tendu, il arrive au trou de face ; avec du mou, de côté, après une boucle ronde
-  const [u, v] = [-Math.sin((t * Math.PI) / 2), Math.cos((t * Math.PI) / 2)]
-  return [
-    [x, y, z - 10], [x, flat, z - 14], [mix((x + hx) / 2, hx - b), flat, mix((z + hz) / 2 + 5, z - 14)], [mix((x + hx) / 2, hx - b), flat, mix((z + hz) / 2 - 5, hz)],
-    [hx + 22 * u, flat, hz + 22 * v], [hx + 11 * u, 13, hz + 11 * v], [hx, 13, hz],
-  ]
+  return bundle(seam([x, y, z0 - d], [0, 0, -1], [1, 0, 0]), seam(HOLE, [0, 1, 0], [0, 0, 1]), [[x, y, z0 - d - 6], [hx, 10, hz]], LOCK_R, 8)
 }
-const lockLong = (d: number, b: number) => lengthOf(rounded([[LEAVE[0], LEAVE[1], LEAVE[2] - d], ...lockWay(d, b), HOLE], 14))
-/** Mou posé sur le plateau, au plus court, à la demande de l'utilisateur : la butée tout devant le tend presque. */
-export const LOCK_SLACK = Math.ceil(lockLong(FENCE.min, 0)) + 5
-/** Le seul morceau qui bouge, butée à `d`. */
-export const lockLoop = (d: number): Bundle => {
-  const b = grow(0, 190, (v) => lockLong(d, v), LOCK_SLACK)
-  return bundle(seam([LEAVE[0], LEAVE[1], LEAVE[2] - d], [0, 0, -1], [1, 0, 0]), seam(HOLE, [0, 1, 0], [0, 0, 1]), lockWay(d, b), LOCK_R, 14)
-}
-/** Du plateau à la prise I2C : devant les autres fils, au-dessus de la carte, puis droit sur ses broches. */
-export const lockDrop = (): { end: End; wires: Bundle } => {
+/** Dans la niche : le mou y pend en U, jusqu'à la hauteur `low`, devant les autres fils, puis va à la prise I2C. */
+const lockHang = (low: number): { end: End; wires: Bundle } => {
   const [x, , z] = HOLE
   const y = (I2C.scl + I2C.ground) / 2
+  const [front, near, over] = [z - 15, z - 3, -133]
   const end: End = { matters: LOCK_PAIR, pins: [I2C.scl, I2C.ground].map((v): Vec => [I2C.x, v, PIN_Z]), out: OUT, grip: [I2C.x, y, GRIP_Z], plug: { at: [I2C.x, y, PLUG_Z], size: [2.4, 7.4, 14] } }
-  return { end, wires: bundle(seam(HOLE, [0, -1, 0], [0, 0, 1]), end, [[x, -20, z], [x, -135, z], [I2C.x, -135, z], [I2C.x, y, z], [I2C.x, y, GRIP_Z]], LOCK_R, 10) }
+  return { end, wires: bundle(seam(HOLE, [0, -1, 0], [0, 0, 1]), end, [[x, -56, z], [x, -72, front], [x, low, front], [x, low, near], [x, over, near], [I2C.x, over, near], [I2C.x, y, near], [I2C.x, y, GRIP_Z]], LOCK_R, 10) }
 }
-/** Raccord des deux fils Dupont, dans la niche : milieu et tailles. */
-export const LOCK_SPLICE = { at: [LOCK_HOLE[0], -100, LOCK_HOLE[1]] as Vec, size: [5, 14, 5] as Vec } as const
+/** Du dos de la semelle à la prise : la butée tout devant, le U est au plus court. */
+const LOCK_LONG = lengthOf(lockLoop(FENCE.min).centre) + lengthOf(lockHang(-146).wires.centre)
+/** Le fil coulisse dans le trou : ce qui n'est plus sur le plateau pend dans la niche. */
+export const lockDrop = (d: number) => {
+  const rest = LOCK_LONG - lengthOf(lockLoop(d).centre)
+  return lockHang(-grow(146, 240, (v) => lengthOf(lockHang(-v).wires.centre), rest))
+}
+/** Raccord des deux fils Dupont, dans la niche, sur la partie qui ne bouge pas : milieu et tailles. */
+export const LOCK_SPLICE = { at: [8, -133, LOCK_HOLE[1] - 3] as Vec, size: [14, 5, 5] as Vec } as const
 /** Câbles, de la machine à la carte. Aucun ne bouge, sauf ceux du blocage, à part. */
 export const CABLES: Cable[] = [liftMotor(), fenceMotor(1), fenceMotor(-1), liftContact(), fenceContact(1), fenceContact(-1), probe(), power()].map((c) => {
   const [a, b] = c.ends.length === 1 ? [PROBE_END, c.ends[0]] : c.ends

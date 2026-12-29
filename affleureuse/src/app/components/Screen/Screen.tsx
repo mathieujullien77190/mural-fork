@@ -4,12 +4,11 @@ import { advice, bounds, edge, end, free, measures, moving, status, STEPS, type 
 import Trips from '../Trips/index.ts'
 import { QUESTIONS } from '../Trips/constants.ts'
 import Button from '../ui/Button/index.ts'
-import Zero from '../Zero/index.ts'
 import { SIDES } from './constants.ts'
 import type { ScreenProps } from './types.ts'
 
 /** L'écran : deux mesures et leurs boutons, et deux grands trajets. Le même sur le vrai téléphone et sur celui de la vue 3D. */
-export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
+export const Screen = ({ live, onAct }: ScreenProps) => {
   const { text, tone } = status(live)
   const open = free(live)
   const [asked, setAsked] = useState<Way | null>(null)
@@ -30,7 +29,8 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
       <header>
         <p className={`state ${tone}`}><i />{text}</p>
         <Trips asked={question ? asked : null} disabled={!open} there={end(live)} onAsk={setAsked} onGo={(way) => act({ do: 'va', way })} />
-        {settings && <Button className="tool" onPress={() => act({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>}
+        <Button className="zeros" disabled={moving(live)} onPress={() => act({ do: 'zeros' })}>Trouver les zéros</Button>
+        <Button className="tool" onPress={() => act({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>
       </header>
       <div className="sides">
         {measures(live).map(({ name, value, note }, i) => {
@@ -50,7 +50,6 @@ export const Screen = ({ live, onAct, settings = true }: ScreenProps) => {
                 : (
                   <div className="moves">
                     <Button disabled={!open} onPress={() => act({ do: 'bouge', axis, by: -live.steps[axis] })}>{less}</Button>
-                    {axis === 'fence' && <Zero key={live.fence.toFixed(2)} disabled={!open || Math.abs(live.fence) < 0.005} onZero={() => act({ do: 'ici' })} />}
                     <Button disabled={!open} onPress={() => act({ do: 'bouge', axis, by: live.steps[axis] })}>{more}</Button>
                   </div>
                 )}

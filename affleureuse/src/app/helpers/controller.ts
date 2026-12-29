@@ -266,7 +266,7 @@ export const createController = (host: string | null) => {
         else if (live.ready && !live.held) warn('La butée n’est pas bloquée : serre ses deux molettes avant de couper.')
         return unlock(!live.ready)
       }
-      if (a.do === 'reglages' || !free(live)) return
+      if (a.do === 'reglages' || a.do === 'zeros' || !free(live)) return
       unlock(true)
       // un message cacherait le bouton qui arrête
       clearTimeout(quiet)
@@ -278,13 +278,6 @@ export const createController = (host: string | null) => {
         ;[legs, way] = [go.legs, a.way]
         if (legs.length) depart()
         return
-      }
-      if (a.do === 'ici') {
-        if (trial) {
-          goal = { ...goal, fence: 0 }
-          show({ shift: live.shift + live.fence, fence: 0 })
-        } else if (!link.here()) return warn('Pas envoyé : la carte répond mal. Réessaie.')
-        return warn('C’est noté : la butée est à 0 ici.')
       }
       if (a.do !== 'bouge') return
       const move = nudge(live, a.axis, a.by)

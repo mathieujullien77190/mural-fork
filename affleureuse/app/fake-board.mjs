@@ -76,12 +76,6 @@ server.on('upgrade', (req, socket) => {
         } }]
         continue
       }
-      if (code === 1 && text === 'G10 L20 P1 X0\n') {
-        console.log(`${text.trim()} (${state.mode})`)
-        ;[state.wco[0], state.fence, count] = [state.wco[0] + state.fence, 0, 0]
-        send('ok\r\n')
-        continue
-      }
       if (code === 1 && text === '\u0085') {
         console.log(`arrêt (${state.mode})`)
         if (state.mode === 'Jog') [jog, state.mode] = [null, 'Idle']

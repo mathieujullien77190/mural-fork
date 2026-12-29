@@ -22,7 +22,7 @@ export const App = ({ controller }: AppProps) => {
   const close = () => setSettings(false)
   return (
     <>
-      <Screen live={live} onAct={(act) => (act.do === 'reglages' ? setSettings(true) : controller.act(act))} />
+      <Screen live={live} onAct={(act) => (act.do === 'reglages' ? setSettings(true) : act.do === 'zeros' ? controller.openGuide() : controller.act(act))} />
       {settings && (
         <Sheet label="Réglages" onClose={close}>
           <Settings
@@ -34,12 +34,6 @@ export const App = ({ controller }: AppProps) => {
               controller.bound(limits)
               controller.choose(next, done)
               close()
-            }}
-            onZeros={(next, done, limits) => {
-              controller.bound(limits)
-              controller.choose(next, done)
-              close()
-              controller.openGuide()
             }}
             onFluidnc={openFluidnc}
             onClose={close}

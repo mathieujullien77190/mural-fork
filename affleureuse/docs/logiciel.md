@@ -21,19 +21,13 @@ Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, 
 ## À chaque mise en route
 
 1. Lance la prise d'origine (`$H`) : la fraise rentre sous la table, puis la butée va au fond et se remet d'équerre.
-2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Dans l'application : bouton **Fraise**, **Trouver les zéros**, **La hauteur**. L'écran dit quoi faire, **une étape à la fois**, avec un dessin qui suit la machine. Dans la vue 3D, le bouton **Zéro en place** montre le protecteur baissé et les deux pinces.
+2. **Zéro de la hauteur**, à refaire à chaque changement de fraise. Dans l'application : **Trouver les zéros**, en haut de l'écran, puis **La hauteur**. L'écran dit quoi faire, **une étape à la fois**, avec un dessin qui suit la machine. Dans la vue 3D, le bouton **Zéro en place** montre le protecteur baissé et les deux pinces.
    **Sans l'application** : affleureuse débranchée, juste après `$H`, butée à 33 mm, protecteur baissé jusqu'à la table, molettes **desserrées**, les deux pinces en place, contact essayé. Puis `G21 G91 G38.2 Z51 F100 P0`, puis `G90`. Si le protecteur se soulève, le contact ne marche pas : arrête tout de suite.
 3. Retire les deux pinces : la bleue sur sa languette, sous la table ; la noire, lâche-la, son fil redescend dans le trou. **Remonte le protecteur** et serre ses molettes. **Regarde que rien ne touche la fraise** avant de rebrancher.
 
 ## Zéro de la butée
 
-À faire une fois, puis si tu démontes la butée ou si une coupe tombe à côté. Le plus simple : dans l'application, le bouton **Ici = 0**, entre Avancer et Reculer. Amène la butée où tu veux ton zéro, touche-le, puis touche encore pour confirmer. Rien ne bouge, la carte s'en souvient même éteinte.
-
-**Le bon endroit :** le devant de la butée, pile au milieu de la fraise. Les distances affichées et la sécurité qui empêche de toucher partent de là. Pour l'aligner : une tige bien droite dans la pince, affleureuse **débranchée**, et une règle contre la butée.
-
-### Plus précis : le guide
-
-Bouton **Fraise**, **Trouver les zéros**, puis **La butée**. Il trouve les deux zéros à la suite, étape par étape.
+À faire une fois, puis si tu démontes la butée ou si une coupe tombe à côté. Dans l'application : **Trouver les zéros**, en haut de l'écran, puis **La butée**. Il trouve les deux zéros à la suite, étape par étape, et la carte s'en souvient même éteinte.
 
 1. Une **tige lisse de 6 mm** remplace la fraise, le temps du réglage. Un foret à métal va aussi, **à l'envers** : la partie torsadée dans la pince, la queue lisse en haut. **Ne lance jamais l'affleureuse avec.**
 2. Protecteur baissé, **molettes desserrées** : la tige monte doucement et touche la plaque. C'est la hauteur.
@@ -96,7 +90,7 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 ## L'application du téléphone
 
-Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1 ou 1 mm, et 10 mm pour la butée seulement ; et **Ici = 0**, qui dit à la carte que la butée est à 0 là où elle se trouve. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**.
+Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1 ou 1 mm, et 10 mm pour la butée seulement. En haut, **Trouver les zéros** ouvre le guide. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**. Sauf **Trouver les zéros** et **Fraise** : essaie-les avec le lien ci-dessous.
 
 - <a href="PAGE" download="index.html.gz">Télécharger la page pour la carte (index.html.gz)</a>
 - [L'essayer ici, sans machine](app/index.html)
@@ -126,7 +120,7 @@ Quelque chose cloche ? Rien n'est perdu : la liste des fichiers s'ouvre toujours
 2. Garde l'adresse sur l'écran d'accueil : menu du navigateur, « Ajouter à l'écran d'accueil ».
 3. Touche le bouton **Fraise**, en haut à droite, et choisis celle qui est montée : l'application s'en sert pour ne pas la laisser toucher la butée. À chaque changement, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
 
-Le même bouton mène à **Trouver les zéros** et à la **Page de FluidNC**, pour `$H` et les commandes. Une page web ne peut pas garder l'écran allumé : allonge la mise en veille dans les réglages du téléphone.
+Le même bouton mène à la **Page de FluidNC**, pour `$H` et les commandes. Une page web ne peut pas garder l'écran allumé : allonge la mise en veille dans les réglages du téléphone.
 
 ### Changer la fraise, et ranger
 

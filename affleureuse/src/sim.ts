@@ -138,8 +138,9 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   scene.onPhone((act, live) => {
     if (act.do === 'pas') scene.tell({ steps: { ...live.steps, [act.axis]: act.step } })
     if (act.do === 'serrure') toggle()
+    // ces deux écrans-là n'existent pas sur le téléphone dessiné ; n'ouvre rien à côté, à la demande de l'utilisateur
+    if (act.do === 'reglages' || act.do === 'zeros') return say(act.do === 'zeros' ? 'Trouver les zéros' : 'Choisir la fraise', 'Cet écran s’ouvre sur le vrai téléphone. Pour l’essayer sans machine : page Logiciel, « L’essayer ici ».')
     if (!free(live)) return
-    if (act.do === 'ici') scene.tell({ shift: now.fence, fence: 0 })
     if (act.do === 'va') {
       if (act.way === 'bas') return goTo({ ...now, height: LIFT.min })
       if (held && now.fence < FENCE.clear) return scene.tell({ say: HELD })
