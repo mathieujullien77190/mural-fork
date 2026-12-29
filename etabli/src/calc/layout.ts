@@ -86,9 +86,9 @@ const INSET = { front: 20, back: -PANEL - TALL }
 const LEVEL_SHIFT = 8
 /**
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
- * elles se règlent. Derrière les poteaux, une plaque d'un bout à l'autre, centre compris, de la même largeur mais posée plus haut de `over`, pour en couper deux par plaque : son mur n'est pas droit, à sa demande. Ouvert derrière la place du centre.
+ * elles se règlent. Derrière les poteaux, une bande en haut seulement, haute de `strip`, d'un bout à l'autre, centre compris, qui dépasse le fond de `over` : son mur n'est pas droit, à sa demande. Ouvert derrière la place du centre.
  */
-export const BACK = { height: 395, below: 60, over: 40 }
+export const BACK = { height: 395, below: 60, over: 40, strip: 150 }
 /**
  * Étagère derrière le haut du fond, demande de l'utilisateur : posée sur les poteaux, raccourcis pour elle. `lip` : ce que le fond dépasse au-dessus d'elle, le bord où se pincent les lampes ;
  * `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
@@ -236,7 +236,7 @@ export const layout = (s: Settings) => {
     })
   }
   const files = wings.flatMap((w) => w.cols).map((c) => c.x + THIN / 2)
-  files.slice(1).forEach((x, i) => add('fond', 'Plaque arrière', [i ? files[i] : left, BACK.over - BACK.below, Z.derrière - PANEL], [i === files.length - 2 ? right : x, BACK.height - BACK.below + BACK.over, Z.derrière]))
+  files.slice(1).forEach((x, i) => add('fond', 'Plaque arrière', [i ? files[i] : left, BACK.height - BACK.below + BACK.over - BACK.strip, Z.derrière - PANEL], [i === files.length - 2 ? right : x, BACK.height - BACK.below + BACK.over, Z.derrière]))
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   const sockets = [left + near, -half - near, half + near, right - near]

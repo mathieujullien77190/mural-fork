@@ -182,7 +182,7 @@ export const hardwareTable = (l: Layout) => {
     [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
     [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${8 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière, dans le dos des poteaux'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${8 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière, dans le dos des poteaux et le chant de l’étagère'],
     ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant, avec de la colle. Avant-trou de 2,5 mm'],
     ['Vis à bois 4 × 60, tête fraisée', `**${4 * l.spans.length}**`, 'Étagère : dans le haut des poteaux'],

@@ -78,7 +78,7 @@ for (const s of cases) {
   // plaque arrière : sans trou d'un bout à l'autre, contre le dos des poteaux, plus haute que le fond
   const plate = l.pieces.filter((p) => p.name === 'Plaque arrière')
   if (!near(plate[0].from[0], l.left) || !near(plate.at(-1).to[0], l.right) || plate.some((p, i) => i && !near(p.from[0], plate[i - 1].to[0]))) say('fond', 'plaque arrière avec un trou')
-  for (const p of plate) if (p.to[1] < boardsBack[0].to[1] + 20 || ups.filter((u) => near(u.from[2], p.to[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', 'plaque arrière mal posée')
+  for (const p of plate) if (p.to[1] < boardsBack[0].to[1] + 20 || BACK_POST - p.from[1] < 35 || ups.filter((u) => near(u.from[2], p.to[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', 'plaque arrière mal posée')
   if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
   for (const x of l.sockets) {
     // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux

@@ -69,8 +69,8 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 
 - Plat et vertical, au bord des tables : une planche s'y cale sur toute la longueur de chaque côté.
 - **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 35 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
-- Derrière les poteaux, une plaque court d'un bout à l'autre, 4 cm plus haute que le fond : ton mur peut être de travers, rien ne tombe derrière. Les câbles des prises descendent entre les deux, et sortent par-dessous.
-- Derrière le centre, il n'y a que cette plaque, pas de fond. La scie ne va pas jusque-là : elle est avancée, et s'arrête juste avant le fond. **Sa poignée d'onglet dépasse devant de 20 cm** : attention en passant.
+- Derrière le haut des poteaux, une bande de 15 cm court d'un bout à l'autre et dépasse le fond de 4 cm : ton mur peut être de travers, rien ne tombe derrière. Dessous, c'est ouvert : les câbles des prises passent.
+- Derrière le centre, il n'y a que cette bande, pas de fond. La scie ne va pas jusque-là : elle est avancée, et s'arrête juste avant le fond. **Sa poignée d'onglet dépasse devant de 20 cm** : attention en passant.
 
 ## L'aspirateur
 

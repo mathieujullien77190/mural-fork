@@ -60,4 +60,4 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
 3. Fixe les blocs de prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.
 4. Pose l'étagère sur les poteaux, contre le fond : colle son chant, deux vis de 4 × 60 à chaque bout dans les poteaux, puis cinq de 4 × 40 par panneau, à travers le fond, dans son chant.
-5. Passe les câbles des prises vers le bas, puis visse la plaque arrière contre le dos des poteaux, quatre vis de 4 × 40 à chaque bout de panneau. **Fais-le avant de pousser l'établi contre le mur** : après, tu n'y as plus accès.
+5. Visse la plaque arrière contre le dos des poteaux, son haut 4 cm au-dessus du fond : deux vis de 4 × 40 à chaque bout, dans les 4 cm du haut des poteaux, avant-trous de 2,5 mm, puis quatre dans le chant de l'étagère. **Fais-le avant de pousser l'établi contre le mur** : après, tu n'y as plus accès.
