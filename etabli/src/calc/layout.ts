@@ -11,9 +11,15 @@ export interface Piece {
   to: P3
   /** Encoche dans le bas d'un fond, d'un x à l'autre, jusqu'à la hauteur `up`. */
   bite?: { from: number; to: number; up: number }
+  /** Plateau : découpe de la perceuse, ouverte derrière, jusqu'à `front`. */
+  hole?: { from: number; to: number; front: number }
 }
 /** Ce qui reste d'une pièce autour de son encoche : une boîte, ou trois. */
 export const solidsOf = (p: Piece): Piece[] => {
+  if (p.hole) {
+    const { from, to, front } = p.hole
+    return [{ ...p, to: [from, p.to[1], p.to[2]] }, { ...p, from: [to, p.from[1], p.from[2]] }, { ...p, from: [from, p.from[1], front], to: [to, p.to[1], p.to[2]] }]
+  }
   if (!p.bite) return [p]
   const { from, to, up } = p.bite
   return [{ ...p, to: [from, p.to[1], p.to[2]] }, { ...p, from: [to, p.from[1], p.from[2]] }, { ...p, from: [from, up, p.from[2]], to: [to, p.to[1], p.to[2]] }]
@@ -59,8 +65,10 @@ export const SECOND = { bay: 640, play: 5, table: 842 }
 export const WALL_GAP = 10
 /** Encoche dans le bas du fond, derrière l'affleureuse, pour la reculer jusqu'au mur, à la demande de l'utilisateur : d'un poteau à l'autre, jusqu'à tant au-dessus des tables. */
 export const ROUTER_BITE = 10
-/** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. */
+/** Entre les poteaux du milieu, à gauche : la perceuse à colonne y est fixe, à sa demande. */
 export const THIRD = { bay: 720 }
+/** Plateau de gauche, à sa demande : deux planches, la première entière (`board`), avec une découpe juste à la taille de la semelle de la perceuse, mesurée par lui : 330 × 350 × 30. `gap` : jour autour ; `back` : derrière de la semelle. */
+export const DRILL_CUT = { board: 1600, width: 330, depth: 350, base: 30, back: -565, gap: 1 }
 
 /** Lampes à col de cygne, demande de l'utilisateur : une par machine, pincées en haut du fond. `rise` : du haut du fond à la barre, sur le dessin ; `reach` : leur portée ; `front` : ce que la vis de la pince dépasse devant le fond, de ce côté à sa demande. Tailles de la fiche, à peu près. */
 export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
@@ -105,6 +113,8 @@ export const BATTEN = { thin: 34, tall: 58, raw: [38, 63], screw: 60, long: 100 
  * Renforts sous les plateaux, demande de l'utilisateur : trois lambourdes debout entre deux traverses, en travers, collées sous le contreplaqué. `rows` : leur milieu, depuis le devant ;
  * `shift` : une rangée sur deux décalée, pour pouvoir visser à travers la traverse dans leur bout.
  */
+/** Les deux renforts qui portent la perceuse : les mêmes que sous les plateaux, à sa demande, 15 mm plus bas pour que sa semelle arrive au ras. */
+export const DRILL_BED = 'Renfort sous la perceuse'
 export const STAY = { rows: [70, 280, 490], shift: 45 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
@@ -200,13 +210,12 @@ export const layout = (s: Settings) => {
     const post = (name: string, z: number, up: number) => add('poteaux', name, [x, Math.round(ground(x + THIN / 2)) + FOOT, z], [x + THIN, up, z + TALL])
     return { x, posts: { devant: post('Poteau de devant', Z.devant, top), derrière: post('Poteau du fond', Z.derrière, BACK_POST) }, side, bay }
   }
-  const far = [column(left, 1), column(third[0] - THIN, -1, 1)]
-  const close = [column(third[1], 1, -1), column(-half - THIN, -1, 1)]
+  const far = [column(left, 1), column(third[0] - THIN, -1)]
+  const close = [column(third[1], 1), column(-half - THIN, -1, 1)]
   const middle = [column(half, 1, -1), column(second[0] - THIN, -1, 1)]
   const end = [column(second[1], 1, -1), column(right - THIN, -1)]
   const wings = [
-    { name: 'gauche', cols: far, from: left, to: third[0] },
-    { name: 'gauche', cols: close, from: third[1], to: -half },
+    { name: 'gauche', cols: [...far, ...close], from: left, to: -half },
     { name: 'milieu', cols: middle, from: half, to: second[0] },
     { name: 'droite', cols: end, from: second[1], to: right },
   ]
@@ -260,7 +269,7 @@ export const layout = (s: Settings) => {
   beamX('Poutre basse du milieu', low + TALL, 'derrière', middle)
   // tout à droite, la raboteuse rangée sur son cadre : rien devant, et derrière une poutre au-dessus de ses tablettes
   beamX('Poutre du fond, à droite', -596, 'derrière', end)
-  /** Dessus des glissières, dessous des cadres : celui de la perceuse et de l'affleureuse, et celui du centre. */
+  /** Dessus des glissières, dessous des cadres : celui de l'affleureuse, et celui du centre. */
   const slide = -TRAY.drop - TRAY.thick
   const slideOf = (c: Column) => (c === close[1] || c === middle[0] ? -TRAY.centre : slide)
   for (const w of wings) for (const c of w.cols) if (c.bay) beamZ('coulisses', 'Coulisse', slideOf(c) - TALL - PLAY, c, c.bay)
@@ -278,11 +287,14 @@ export const layout = (s: Settings) => {
     for (const z of [-TRAY.level.front, -s.depth + BACK_GAP + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
   }
   const stays: { what: string; from: P3; to: P3 }[] = []
+  const [cut, joint] = [DRILL_CUT.width / 2 + DRILL_CUT.gap, left + DRILL_CUT.board]
   wings.forEach((w, i) => {
     const mids = w.cols.map((c) => c.x + THIN / 2)
     // une traverse sur chaque file de poteaux, une entre deux
     const at = mids.flatMap((x, k) => {
       const next = mids[k + 1]
+      // de chaque côté de la perceuse, et sous le joint des deux planches
+      if (w.cols[k] === far[1]) return [x, mid - cut - THIN / 2, mid + cut + THIN / 2, joint]
       if (next === undefined) return [x]
       return next - x > 380 ? [x, (x + next) / 2] : [x]
     })
@@ -292,13 +304,21 @@ export const layout = (s: Settings) => {
     }
     // la petite table du milieu (H5, H6) s'en passe, à la demande de l'utilisateur : ses traverses sont à 21 cm
     if (w.cols !== middle) at.slice(1).forEach((x, k) => {
-      for (const row of STAY.rows) {
+      if (x - at[k] - THIN < 150) return
+      const drill = at[k] < mid && x > mid
+      // elle se boulonne sur deux renforts, d'une traverse à l'autre
+      if (drill) for (const z of [DRILL_CUT.back + 60, DRILL_CUT.back + DRILL_CUT.depth - 60]) stays.push({ what: DRILL_BED, from: [at[k] + THIN / 2, -DRILL_CUT.base - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -DRILL_CUT.base, z + BATTEN.thin / 2] })
+      for (const row of drill ? STAY.rows.slice(0, 1) : STAY.rows) {
         // à droite, c'est l'autre travée qui est décalée : les boulons de la cale passent devant la première
         const z = -row - ((k + (w.cols === end ? 1 : 0)) % 2) * STAY.shift
         stays.push({ what: 'Plateau, renfort', from: [at[k] + THIN / 2, -PANEL - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -PANEL, z + BATTEN.thin / 2] })
       }
     })
-    add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth + BACK_GAP], [w.to, 0, 0])
+    if (i) add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth + BACK_GAP], [w.to, 0, 0])
+    else {
+      add('plateaux', 'Plateau gauche', [w.from, -PANEL, -s.depth + BACK_GAP], [joint, 0, 0]).hole = { from: mid - cut, to: mid + cut, front: DRILL_CUT.back + DRILL_CUT.depth + DRILL_CUT.gap }
+      add('plateaux', 'Plateau gauche', [joint, -PANEL, -s.depth + BACK_GAP], [w.to, 0, 0])
+    }
   })
   // ---- cales de la planche devant l'affleureuse, contre les traverses de chaque côté ----
   for (const k of [-1, 1]) {
@@ -390,7 +410,7 @@ export const layout = (s: Settings) => {
   // ---- sous la table du bout : le laser, sur une planche collée sur les deux poutres basses ----
   const [inside, outside] = [far[0].x + THIN + 2, far[1].x - 2]
   const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, Z.derrière + TALL] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
-  // sous la perceuse, celle de sa caisse : la poutre y est basse, et son cadre n'a rien au milieu en bas
+  // sous la perceuse, celle de sa caisse : la poutre y est basse
   const crate = { x: mid, shelf: { what: 'Planche de la caisse', from: [mid - CRATE.wide / 2, low + TALL, Z.derrière + TALL] as P3, to: [mid + CRATE.wide / 2, low + TALL + PANEL, -20] as P3 } }
   // au-dessus du laser, celle de la CNC, sur deux lambourdes debout vissées aux poteaux
   const shelf = laser.shelf.to[1] + LASER.height + MILL.gap
@@ -440,6 +460,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, stays, vacuum, chests, racks, laser, crate, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, joint, stays, vacuum, chests, racks, laser, crate, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

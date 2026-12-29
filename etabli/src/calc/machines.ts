@@ -1,11 +1,11 @@
 import { FEET, FENCE, TABLE } from '#affleureuse/sizes'
-import { BACK_GAP, BATTEN, layout, PANEL, SECOND, START, THIN, THIRD, TRAY, WALL_GAP, type Layout, type P3 } from './layout.ts'
+import { BACK_GAP, BATTEN, DRILL_CUT, layout, PANEL, SECOND, START, THIN, THIRD, TRAY, WALL_GAP, type Layout, type P3 } from './layout.ts'
 
 /** Ce qu'on peut poser dans une place. */
 export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
 export type Look = 'bois' | 'alu' | 'fonte' | 'noir' | 'vert' | 'bleu' | 'rouge' | 'acier' | 'jaune'
-/** Bloc d'une machine. `bite` : planche entaillée par-derrière, au milieu, de cette demi-largeur et jusque-là. `round` : cylindre le long de cet axe, dans la boîte. Repère de la place : x depuis son milieu, y et z comme l'établi. */
-export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string; batten?: boolean; bite?: { half: number; front: number } }
+/** Bloc d'une machine. `round` : cylindre le long de cet axe, dans la boîte. Repère de la place : x depuis son milieu, y et z comme l'établi. */
+export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string; batten?: boolean }
 export interface Machine {
   id: MachineId
   label: string
@@ -27,7 +27,7 @@ const { thin: T, tall: H } = BATTEN
 const batten = (what: string, from: P3, to: P3): Block => ({ ...b(what, 'bois', from, to), batten: true })
 /**
  * Deux lambourdes à plat en travers d'une place, d'une glissière à l'autre, sous les pieds d'une machine qui n'en bouge plus : à la demande de l'utilisateur, pas de socle en contreplaqué sous
- * l'affleureuse. Rabotées à `TRAY.thick` : les glissières de l'affleureuse et de la perceuse restent à la même hauteur. `at` : leur arrière.
+ * l'affleureuse. Rabotées à `TRAY.thick`. `at` : leur arrière.
  */
 export const SLEEPER = { half: SECOND.bay / 2 - TRAY.play, screw: 290 }
 const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traverse sous les pieds', [-SLEEPER.half, floor - TRAY.thick, z], [SLEEPER.half, floor, z + H]))
@@ -76,36 +76,10 @@ const router = (): Block[] => {
   ]
 }
 /**
- * Perceuse à colonne Bosch PBD 40 : semelle de 330 × 350 × 30, 650 de haut, course de 90, sur sa fiche. Sa semelle est sa table : c'est elle qui vient au ras de l'établi, la tête monte et descend.
+ * Perceuse à colonne Bosch PBD 40 : semelle de 330 × 350 × 30, mesurée par l'utilisateur, 650 de haut, course de 90, sur sa fiche. Sa semelle est sa table : elle est au ras du plateau, dans sa découpe, boulonnée sur deux renforts (`DRILL_BED` dans `layout.ts`) ; la tête monte et descend.
  * `back` : derrière de la semelle ; `column` : milieu de la colonne ; `chuck` : bas du mandrin, tête remontée. Ces trois-là, et la forme, sont estimés sur photo. Dessin : `src/drill.ts`.
  */
-export const DRILL = { width: 330, depth: 350, base: 30, height: 650, back: -565, column: -522, reach: 130, chuck: 215 }
-/** Table de contreplaqué autour de la perceuse : à 2 mm des tables de chaque côté, et devant jusqu'à leur bord, à la demande de l'utilisateur. */
-export const DRILL_TABLE = { half: THIRD.bay / 2 - 2 }
-/**
- * Cadre de la perceuse, d'un seul tenant, à la demande de l'utilisateur : quatre montants aux coins, posés sur les glissières ; deux longerons de chaque côté, contre leur dedans, ceux du bas vissés
- * dans les glissières ; dessus, trois traverses à plat. La semelle se boulonne sur les deux de derrière. La table est 15 plus haut que le dessous de la semelle : elle pose sur les montants, et sur des
- * cales de contreplaqué.
- */
-/** Vis des longerons du bas de la perceuse dans les glissières, deux de chaque côté : x, z. */
-export const DRILL_SCREWS: [number, number][] = [[350 - 1.5 * T, -430], [350 - 1.5 * T, -160]]
-const drill = (): Block[] => {
-  const name = 'Caisson de la perceuse'
-  const [half, front] = [DRILL.width / 2 + 2, DRILL.back + DRILL.depth + 3]
-  const [x, rear, near] = [350 - T, DRILL.back + 2, -30]
-  const [bed, seat] = [floor - TRAY.thick, -DRILL.base] // dessus des glissières, dessous de la semelle
-  const flat = [rear, front - 20 - H, near - H] // les traverses, à plat : deux sous la semelle, une devant
-  return [
-    ...both([rear, near - H].map((z) => batten(`${name}, montant`, [x, bed, z], [x + T, -PANEL, z + H]))),
-    ...both([seat - T, bed + H].map((top) => batten(`${name}, longeron`, [x - T, top - H, rear], [x, top, near]))),
-    ...flat.map((z) => batten(`${name}, traverse à plat`, [-x, seat - T, z], [x, seat, z + H])),
-    ...[rear, near - T].map((z) => batten(`${name}, traverse du bas`, [-x, bed + H, z], [x, bed + 2 * H, z + T])),
-    ...both(flat.slice(0, 2).map((z) => b(`${name}, cale`, 'bois', [half + 5, seat, z], [x, -PANEL, z + H]))),
-    b(`${name}, cale de devant`, 'bois', [-x, seat, flat[2]], [x, -PANEL, flat[2] + H]),
-    // la table autour de la semelle, au même niveau : un chevron pose partout. D'une seule pièce, en U, à la demande de l'utilisateur
-    { ...b('Table de la perceuse', 'bois', [-DRILL_TABLE.half, -PANEL, -590], [DRILL_TABLE.half, 0, 0]), bite: { half, front } },
-  ]
-}
+export const DRILL = { width: DRILL_CUT.width, depth: DRILL_CUT.depth, base: DRILL_CUT.base, height: 650, back: DRILL_CUT.back, column: -522, reach: 130, chuck: 215 }
 /**
  * Raboteuse Metabo DH 330 : 579 de large, 574 de haut, passage de 330 × 152, sur sa fiche. Sans ses rallonges et pile au ras de l'établi, à la demande de l'utilisateur. `table` : du dessous à sa table,
  * `bed` : longueur de sa table, `length` : sans les rallonges, sortie des copeaux comprise ; ces trois-là sont estimés sur photo. `center` : milieu de sa largeur, qui prend toute la profondeur de
@@ -135,7 +109,7 @@ const planer = (): Block[] => [
 export const machines = (): Machine[] => [
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’au dos des poteaux, l’établi à 1 cm du mur, et sa poignée d’onglet dépasse devant de 12 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', bay: 1, wide: 2 * (ROUTER.arms + SECOND.play), blocks: router(), info: `La vraie, celle de son projet : tout ce qui change là-bas change ici. Ses pieds posent sur deux lambourdes en travers, et règlent le niveau. Butée dessinée reculée à fond : il reste ${Math.floor(ROUTER_FREE / 10)} cm libres devant, jusqu’au bord des tables. Un bouton la met dans l’alignement du guide de la scie, 1 mm en retrait : fraise descendue sous la table et machine débranchée. Son protecteur et ses cales de côté ne sont pas dessinés ici : remets le protecteur avant de fraiser. Reculée jusqu’à 2 cm du mur, dans une encoche du fond.` },
-  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: 2 * DRILL_TABLE.half, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué d’une seule pièce, en U, la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
+  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: DRILL.width, blocks: [], info: 'Bosch PBD 40, 710 W, 11 kg. Fixe. Sa semelle est sa table : elle est au ras du plateau, dans une découpe juste à sa taille, 1 mm autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée sur deux renforts en lambourde, comme ceux des plateaux : pour l’enlever, défais les boulons et lève-la. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: START.bay - 2 * PLANER.gap, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Boulonnée sur un cadre de lambourdes, sans contreplaqué dessous. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
 /** Chariot de transfert : ses coulisses sont à la hauteur des glissières. Pas encore dans les listes de bois. */

@@ -46,10 +46,10 @@ export const PARTS: Part[] = [
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. En bas, un seul chevron tient toute la gauche, un autre toute la droite, et ceux du centre les relient sous la machine : devant et derrière chaque machine, rien ne gêne.' },
   { id: 'boulons', label: 'Boulons du châssis', group: 'Châssis', info: 'Boulon M8 × 100 à tête hexagonale, tout fait. Tête, écrou et rondelles noyés de 17 mm dans le bois. Deux par croisement.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Seize pieds M10 à rotule, un par poteau : le châssis pose partout, même si le sol est en pente. Le contre-écrou, serré contre le bois, porte la charge.' },
-  { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie, de la perceuse et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
+  { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes boulons que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
-  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie, de la raboteuse et de la perceuse, et renforts sous les plateaux. Sans colle : dessus en contreplaqué, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
+  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie et de la raboteuse, et renforts sous les plateaux. Sans colle : tablettes de la raboteuse, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
   { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Deux bacs Euronorm de 60 × 40 × 32 cm, en bas, sous la deuxième table, ta caisse de 64 × 44 × 37 sous la perceuse, sur une planche, et deux bacs de 20 cm de haut sous la scie et l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
@@ -147,6 +147,15 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       sheet.position.set(...p.from)
       inkEdges(sheet, shape, size[2], 1)
       o.add(sheet)
+    } else if (p.hole) {
+      // la planche entaillée à la taille de la perceuse
+      const { from, to, front } = p.hole
+      const shape = new THREE.Shape([[p.from[0], p.from[2]], [from, p.from[2]], [from, front], [to, front], [to, p.from[2]], [p.to[0], p.from[2]], [p.to[0], p.to[2]], [p.from[0], p.to[2]]].map(([x, z]) => new THREE.Vector2(x, -z)))
+      const top = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[1], bevelEnabled: false }), plywood(size[1]))
+      top.rotation.x = -Math.PI / 2
+      top.position.y = p.from[1]
+      inkEdges(top, shape, size[1], 1)
+      o.add(top)
     } else if (!p.mark) o.add(board(p.from, p.to))
     else {
       const near = l.crossings.filter((c) => c.beam === p || c.post === p).map((c) => (c.beam === p ? c.post : c.beam))
@@ -413,15 +422,6 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
 
   // ---- places et machines ----
   const solid = (k: Block, screws: Screw[] = []): THREE.Object3D => {
-    if (k.bite) {
-      const [[x0, y, z0], [x1, top, z1], { half, front }] = [k.from, k.to, k.bite]
-      const shape = new THREE.Shape([[x0, z1], [x1, z1], [x1, z0], [half, z0], [half, front], [-half, front], [-half, z0], [x0, z0]].map(([x, z]) => new THREE.Vector2(x, -z)))
-      const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: top - y, bevelEnabled: false }), plywood(top - y))
-      mesh.rotation.x = -Math.PI / 2
-      mesh.position.y = y
-      inkEdges(mesh, shape, top - y, 1)
-      return mesh
-    }
     if (k.look === 'bois') return k.to[1] - k.from[1] < 40 && !k.batten ? board(k.from, k.to) : block(k.from, k.to, pine, null, k.batten ? holesIn(k, screws) : [])
     const size = k.to.map((v, i) => v - k.from[i]) as P3
     let g: THREE.BufferGeometry

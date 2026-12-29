@@ -11,7 +11,7 @@ const cm = (mm: number) => `${nb(mm / 10, Number.isInteger(mm / 10) ? 0 : 1)} cm
 
 const dimensionsOf = (l: Layout): Dimension[] => {
   const one = (name: string, from: P3, to: P3, off: P3): Dimension => ({ label: `${name} : ${cm(Math.hypot(...to.map((v, i) => v - from[i])))}`, from, to, off })
-  const [half, second, third] = [l.bays[0].wide / 2, l.bays[1], l.bays[2]]
+  const [half, second] = [l.bays[0].wide / 2, l.bays[1]]
   const back = -l.settings.depth
   return [
     one('Longueur totale', [l.left, 0, 0], [l.right, 0, 0], [0, 0, 320]),
@@ -19,9 +19,8 @@ const dimensionsOf = (l: Layout): Dimension[] => {
     one('Hauteur totale', [l.right, l.ground(l.right), l.rows.derrière], [l.right, BACK.height - BACK.below + BACK.over, l.rows.derrière], [320, 0, 0]),
     one('Du mur au milieu', [-ROOM.wall, 0, back], [0, 0, back], [0, 460, 0]),
     one('Du milieu au bout', [0, 0, back], [l.right, 0, back], [0, 460, 0]),
-    one('Table', [l.left, 0, 0], [third.x - third.wide / 2, 0, 0], [0, 0, 160]),
-    one('Perceuse', [third.x - third.wide / 2, 0, 0], [third.x + third.wide / 2, 0, 0], [0, 0, 160]),
-    one('Table', [third.x + third.wide / 2, 0, 0], [-half, 0, 0], [0, 0, 160]),
+    one('Planche', [l.left, 0, 0], [l.joint, 0, 0], [0, 0, 160]),
+    one('Planche', [l.joint, 0, 0], [-half, 0, 0], [0, 0, 160]),
     one('Centre', [-half, 0, 0], [half, 0, 0], [0, 0, 160]),
     one('Table', [half, 0, 0], [second.x - second.wide / 2, 0, 0], [0, 0, 160]),
     one('Affleureuse', [second.x - second.wide / 2, 0, 0], [second.x + second.wide / 2, 0, 0], [0, 0, 160]),

@@ -64,7 +64,7 @@ export const power = (l: Layout) => {
     for (let t = 0; t < n; t++) ties.push({ at: [x + ((s.x - x) * (t + 0.5)) / n - (k ? 0 : s.dir * -70), lane, slot], axis: 0, r: CABLE.lamp, plate: PANEL, face: rear })
   })
   const beam = (mark: string) => l.pieces.find((p) => p.mark === mark)!
-  const [bl, bc, br, bv] = ['H28', 'H29', 'H30', 'H31'].map(beam)
+  const [bl, bc, br, bv] = ['H26', 'H27', 'H28', 'H29'].map(beam)
   // ---- cordons des multiprises, jusqu'au groupe : derrière leur poteau, puis pour la droite derrière la poutre du centre ----
   strips.forEach((s, i) => {
     const [x, y] = [s.x + (s.dir * POWER_STRIP.deep) / 2, outletY(HUB, 3 - i)]
@@ -92,11 +92,11 @@ export const power = (l: Layout) => {
   {
     const x = l.bays[2].x + 40
     const [y, end] = [outletY(POWER_STRIP, 1), tip(POWER_STRIP, strips[0])]
-    // il passe sous les joues du tiroir, puis remonte devant V8, au-dessus de la coulisse du centre
+    // derrière la semelle, puis devant la poutre de niveau ; il passe ensuite sous les joues du tiroir, puis remonte devant V8, au-dessus de la coulisse du centre
     const [first, last] = l.chests[0].cheeks
     const below = last.from[1] - 8
     const dip: P3[] = [[first.from[0] - THIN / 2, over, way], [first.from[0] - THIN / 2, below, way], [last.to[0] + THIN / 2, below, way], [last.to[0] + THIN / 2, over, way]]
-    add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, over, -581], [x + 60, over, way], ...dip, [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
+    add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, -68, -581], [x, -68, -546], [x, over, -546], [x + 60, over, way], ...dip, [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
   }
   // l'affleureuse sur la multiprise de droite, à la demande de l'utilisateur ; elle en a déjà une dans son caisson : garder l'avertissement
   {
@@ -112,7 +112,7 @@ export const power = (l: Layout) => {
   }
   /** Du devant d'une poutre au dos du poteau : dessous la poutre, en `beside`, à côté de ce qui est boulonné au poteau. */
   const rise = (p: { from: P3; to: P3 }, beside: number, px: number, x: number): P3[] => [[beside, under(p), lane], [beside, under(p), cord], ...climb(px, under(p), x)]
-  const [v2, v16, side2, side16] = ['V2', 'V16', 'H10', 'H24'].map(beam)
+  const [v2, v16, side2, side16] = ['V2', 'V16', 'H8', 'H22'].map(beam)
   const middle = (p: { from: P3; to: P3 }) => (p.from[0] + p.to[0]) / 2
   const out = (x: number, y: number): P3[] => [[x, HUB.y, z], [x, y, z], [x, y, lane]]
   const [l1, l2, r1, r2] = l.sockets

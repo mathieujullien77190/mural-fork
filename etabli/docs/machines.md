@@ -2,9 +2,9 @@
 
 ## Les trois places
 
-- **À gauche** : la table du bout fait 97,4 cm, et s'arrête à **9 cm du mur**.
+- **À gauche** : le plateau fait 2,75 m, en deux planches, et s'arrête à **9 cm du mur**.
 - **Centre** : 3,20 m jusqu'au mur à gauche, 2,43 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, **une seule à la fois**. Ce sont les seules machines que tu échanges.
-- **À gauche** : la perceuse, et rien d'autre. Elle y reste montée, au milieu de la table : environ 1 m d'appui de chaque côté, sans compter la sienne.
+- **À gauche** : la perceuse, et rien d'autre. Elle y est **fixe**, dans une découpe à sa taille : 1,17 m de plateau à sa gauche, 1,25 m à sa droite. Pour l'enlever, défais ses boulons et lève-la.
 - **À droite** : l'affleureuse, et rien d'autre. Elle y reste montée. La scie reste au centre, pour la longueur libre de chaque côté.
 
 ## La perceuse et les longues planches
@@ -45,7 +45,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 5. Glisse l'autre machine jusqu'à ce que son cadre arrive 2 cm en retrait du bord des tables. Les tablettes de la raboteuse, elles, arrivent au ras du bord, avec 2 mm de jeu de chaque côté : va droit. **Rien ne l'arrête au fond** : pousse doucement.
 6. **Remets les quatre vis**, 5 × 100, tête 2 mm sous le bois : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
-L'affleureuse pose sur **deux lambourdes en travers**, juste sous ses pieds, vissées à chaque bout dans les glissières. Le cadre de la perceuse pose droit sur les glissières, vissé par ses deux longerons du bas. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée** à son cadre, jamais seulement posée.
+L'affleureuse pose sur **deux lambourdes en travers**, juste sous ses pieds, vissées à chaque bout dans les glissières. La perceuse, elle, est boulonnée sur deux renforts du plateau. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée**, jamais seulement posée.
 
 ## Régler une place
 
@@ -129,7 +129,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - Deux bacs de 60 L en bas, côte à côte entre la perceuse et la scie, petit côté devant : ils se tirent comme des tiroirs.
 - **Ils glissent sur des lambourdes** de 34 × 58 collées d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 12 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 364 mm, les rebords se toucheraient, et il faudrait épaissir la lambourde du milieu. La colle suffit, elles ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **la même debout**, en travers, collée sur les bouts des rails, qui dépassent de 34 mm derrière la poutre : elle arrête les bacs 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
-- **Ta caisse de 64 × 44 × 37 est sous la perceuse**, seule, sur une planche de MDF de 15 collée sur les deux poutres basses. Il reste **9 mm** entre elle et le cadre de la perceuse : ne la remplis pas plus haut que son bord. Sa planche ne la guide pas et **rien ne l'arrête au fond** : pousse-la au ras du bord des tables, pas plus, sinon elle appuie sur le tuyau d'aspiration de derrière. Tire-la de 27 cm au plus sans la tenir.
+- **Ta caisse de 64 × 44 × 37 est sous la perceuse**, seule, sur une planche de MDF de 15 collée sur les deux poutres basses. Il reste **18 cm** entre elle et les réglages du plateau. Sa planche ne la guide pas et **rien ne l'arrête au fond** : pousse-la au ras du bord des tables, pas plus, sinon elle appuie sur le tuyau d'aspiration de derrière. Tire-la de 27 cm au plus sans la tenir.
 - Deux plus bas (40 L, 20 cm de haut), un sous la scie, un sous l'affleureuse : même montage, avec deux guides. Là, un grand n'entre pas : les poutres basses y passent plus haut. Sous la scie et l'affleureuse, il reste **3 cm** au-dessus d'eux. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
 - La façade du tiroir passe à **1 cm** au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 

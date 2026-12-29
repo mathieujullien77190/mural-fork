@@ -69,7 +69,7 @@ export const boards = (l: Layout) => {
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
   for (const h of [holder(l), rearHolder(l)]) add(h.what, HOLDER.long, HOLDER.high)
-  // tablettes, table de la perceuse et ses cales
+  // tablettes de la raboteuse
   for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
@@ -131,7 +131,7 @@ export const chestWeight = (list: { from: number[]; to: number[]; mdf?: boolean 
  * Le plus chargé : sa part de tout ça, un quart de la scie, et une personne de 100 kg montée juste au-dessus de lui.
  */
 export const feetLoad = (l: Layout) => {
-  const crates = ['de la scie', 'de la perceuse'].reduce((n, of) => n + crateWeight(`Caisson ${of}`), 0)
+  const crates = ['de la scie'].reduce((n, of) => n + crateWeight(`Caisson ${of}`), 0)
   const chests = l.chests.reduce((n, c) => n + chestWeight(c.cheeks) + chestWeight(c.box) + DRAWER.load, 0)
   const shelf = l.spans.reduce((n, [a, b]) => n + ((b - a) / 1000) * SHELF.load, 0)
   const [saw, drill, router, things] = [32, 11, 20, 100]
@@ -141,7 +141,10 @@ export const feetLoad = (l: Layout) => {
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
 const sag = (force: number, span: number, width: number, height: number, stiffness: number) => (force * span ** 3) / (48 * stiffness * ((width * height ** 3) / 12))
 export const bending = (l: Layout) => {
-  const beam = Math.max(...l.pieces.filter((p) => p.name === 'Poutre de niveau').map((p) => p.to[0] - p.from[0] - THIN))
+  const beam = Math.max(...l.pieces.filter((p) => p.name === 'Poutre de niveau').flatMap((p) => {
+    const at = l.posts.filter((q) => q.name === 'Poteau de devant' && q.from[0] > p.from[0] - 1 && q.to[0] < p.to[0] + 1).map((q) => q.from[0])
+    return at.slice(1).map((x, i) => x - at[i])
+  }))
   const back = Math.max(...l.spans.map(([a, b]) => b - a))
   return {
     /** 10 kg poussés au milieu de la plus longue travée du fond, MDF compté seul : l'étagère collée derrière le raidit. */
@@ -157,7 +160,7 @@ export const bending = (l: Layout) => {
 }
 const table = (heads: string[], rows: (string | number)[][]) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
 export const cutTable = (l: Layout) => table(['Pièce', 'Repères', 'Longueur finie (mm)', 'Nombre'], cutList(l).map((r) => [r.name, `**${r.marks.join(' ')}**`, `**${r.length}**`, r.marks.length]))
-export const battenTable = () => `${table(['Pièce', 'Longueur (mm)', 'Nombre'], battenList().map((r) => [r.name, `**${r.length}**`, r.count]))}\n\nPoids, sans la machine : ${['de la scie', 'de la raboteuse', 'de la perceuse'].map((of) => `caisson ${of} ${nb(crateWeight(`Caisson ${of}`), 1)} kg`).join(', ')}.`
+export const battenTable = () => `${table(['Pièce', 'Longueur (mm)', 'Nombre'], battenList().map((r) => [r.name, `**${r.length}**`, r.count]))}\n\nPoids, sans la machine : ${['de la scie', 'de la raboteuse'].map((of) => `caisson ${of} ${nb(crateWeight(`Caisson ${of}`), 1)} kg`).join(', ')}.`
 const hardwareRows = (l: Layout): string[][] => {
   const h = hardware(l)
   return [
@@ -169,7 +172,6 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque tête et chaque écrou'],
     ['Insert à visser M8 × 20, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Traverses sous l’affleureuse : une à chaque bout, dans la glissière'],
-    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, '**4**', 'Cadre de la perceuse : deux par longeron du bas, dans la glissière'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${4 * SKID.at.length}**`, 'Cadres de la scie et de la raboteuse : deux par patin, dans la glissière, à enlever pour l’échange'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${screwCount().short}**`, 'Cadres des machines, tête cruciforme : lambourdes à plat l’une contre l’autre, avec de la colle'],
@@ -178,7 +180,7 @@ const hardwareRows = (l: Layout): string[][] => {
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${4 * l.mill.cleats.length}**`, 'Appuis de la planche de la CNC : deux dans chaque poteau, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${rearHolder(l).screws.length}**`, 'Planche percée de derrière, dans sa traverse'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rearHolder(l).pins.length}**`, 'Traverse de la planche percée de derrière, dans les deux poutres hautes de côté'],
-    ['Vis à bois 5 × 50, tête fraisée', `**${screwCount().tops}**`, 'Tablettes de la raboteuse et table de la perceuse, tête cruciforme : par-dessus, dans ce qui les porte'],
+    ['Vis à bois 5 × 50, tête fraisée', `**${screwCount().tops}**`, 'Tablettes de la raboteuse, tête cruciforme : par-dessus, dans ce qui les porte'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().stays}**`, 'Renforts des plateaux, tête cruciforme : une à chaque bout, à travers la traverse, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière : par-dessous, à travers l’étagère, dans son chant, avec de la colle'],
@@ -210,8 +212,8 @@ export const summary = (l: Layout) => {
   const b = bending(l)
   return table(['Mesure', 'Valeur'], [
     ['Longueur, vide contre le mur compris', `${nb((ROOM.wall + ROOM.right) / 10)} cm`],
-    ['Chacune des deux tables de gauche', `${nb((l.bays[2].x - l.bays[2].wide / 2 - l.left) / 10)} cm`],
-    ['Du milieu de la place de gauche au milieu du centre', `${nb(-l.bays[2].x / 10)} cm`],
+    ['Les deux planches du plateau de gauche', `${nb((l.joint - l.left) / 10)} et ${nb((-l.bays[0].wide / 2 - l.joint) / 10)} cm`],
+    ['Du milieu de la perceuse au milieu du centre', `${nb(-l.bays[2].x / 10)} cm`],
     ['Du bout de la place du centre au mur', `${nb((ROOM.wall - l.bays[0].wide / 2) / 10)} cm`],
     ['Du milieu du centre au milieu de la place de droite', `${nb(l.bays[1].x / 10)} cm`],
     ['Profondeur, fond et poteaux compris', `${nb((l.settings.depth + PANEL + TALL) / 10, 1)} cm, plus 12 cm devant pour la poignée de la scie et 1 cm derrière, jusqu’au mur`],

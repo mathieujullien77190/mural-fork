@@ -1,5 +1,5 @@
 import { BATTEN, layout, PANEL, START, THIN, type Layout, type P3 } from './layout.ts'
-import { DRILL_SCREWS, machines, SKID, SLEEPER, type Block, type MachineId } from './machines.ts'
+import { machines, SKID, SLEEPER, type Block, type MachineId } from './machines.ts'
 
 /**
  * Vis à bois des structures en lambourde, tête cruciforme, avec de la colle : choix de l'utilisateur. `radius` : du corps ; `head` : de la tête ; `sunk` : elle est enfoncée d'autant sous le bois, dans un creux de rayon `hole`, à la demande de l'utilisateur ;
@@ -27,7 +27,7 @@ export const holdScrews = (id: MachineId): Screw[] => {
   if (id === 'affleureuse') return wood.flatMap((k) => [-SLEEPER.screw, SLEEPER.screw].map((x): Screw => ({ at: [x, k.to[1], (k.from[2] + k.to[2]) / 2], axis: 1, dir: -1, long: BATTEN.screw })))
   const low = Math.min(...wood.map((k) => k.from[1])) + BATTEN.tall
   if (id === 'scie' || id === 'raboteuse') return [-SKID.screw, SKID.screw].flatMap((x) => SKID.at.map((d): Screw => ({ at: [x, low, -d], axis: 1, dir: -1, long: BATTEN.long })))
-  return id === 'perceuse' ? DRILL_SCREWS.flatMap(([x, z]) => [-x, x].map((n): Screw => ({ at: [n, low, z], axis: 1, dir: -1, long: BATTEN.long }))) : []
+  return []
 }
 
 /** Façons de placer les vis dans un contact : deux en diagonale quand il y a la place, pour ne pas fendre le bois ; sinon deux sur une ligne ; sinon une seule. */
@@ -96,7 +96,7 @@ export const frameScrews = (id: MachineId) => {
   return out
 }
 
-/** Vis des tablettes de la raboteuse et de la table de la perceuse, par-dessus, dans tout ce qui les porte : montants, longerons, et cales jusque dans leur traverse. Une tous les 20 cm environ. */
+/** Vis des tablettes de la raboteuse, par-dessus, dans tout ce qui les porte : montants et longerons. Une tous les 20 cm environ. */
 export const topScrews = (id: MachineId): Screw[] => {
   const blocks = woodOf(id)
   const taken = [...frameScrews(id).screws, ...holdScrews(id)]
@@ -125,7 +125,7 @@ export const holesIn = ({ from, to }: Box, list: Screw[]) => list
 
 /** Renforts des plateaux : une vis à chaque bout, à travers la traverse. */
 export const stayScrews = (l: Layout): Screw[] => l.stays.flatMap((k) => ([1, -1] as const).map((dir): Screw => ({
-  at: [dir > 0 ? k.from[0] - THIN : k.to[0] + THIN, -PANEL - BATTEN.tall / 2, (k.from[2] + k.to[2]) / 2], axis: 0, dir, long: BATTEN.long,
+  at: [dir > 0 ? k.from[0] - THIN : k.to[0] + THIN, (k.from[1] + k.to[1]) / 2, (k.from[2] + k.to[2]) / 2], axis: 0, dir, long: BATTEN.long,
 })))
 
 /** Vis à acheter pour les cadres, par longueur. */
