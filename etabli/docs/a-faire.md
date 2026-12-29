@@ -16,6 +16,7 @@ Machines débranchées.
 | Affleureuse, aspirateur | **Diamètre du trou du carter, et du bout du flexible** | 36 et 35 mm | Son plan, et une supposition : à mesurer avant d'acheter les tuyaux |
 | Raboteuse (Metabo DH 330) | Du dessous du socle au dessus de sa table | 95 mm | **Estimé** sur photo. Largeur et hauteur viennent de sa fiche : 579 et 574 mm |
 | Raboteuse | Longueur de sa table sans les rallonges, dans le sens du bois | 300 mm | **Estimé** sur photo : les tablettes commencent juste après |
+| Raboteuse | Place de sa sortie de copeaux | À gauche, 24 cm au-dessus de sa table | **Estimée** sur photo. Son diamètre vient de la notice : 64 mm dedans, 102 dehors |
 | Raboteuse | **Comment ses rallonges se démontent** | Retirées | À lire dans sa notice : elle dit si la machine peut marcher sans |
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
 | Perceuse | Du bord de derrière de la semelle à la colonne, et de la colonne à la mèche | 43 et 130 mm | **Estimé**. Semelle de 330 × 350 × 30 : sa fiche |

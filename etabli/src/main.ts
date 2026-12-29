@@ -86,6 +86,8 @@ hand.addEventListener('click', () => {
 const BUTTONS: [id: MachineId, label: string][] = [['scie', 'Scie'], ['raboteuse', 'Dégauchisseuse']]
 const refresh = () => {
   document.querySelectorAll<HTMLButtonElement>('#machines button').forEach((b) => b.setAttribute('aria-pressed', String(picked.includes(b.value as MachineId))))
+  // la dégauchisseuse prend le tuyau de la scie
+  sucks.find((b) => b.value === 'saw')!.textContent = picked[0] === 'raboteuse' ? 'Dégauchisseuse' : 'Scie'
   scene.change([...picked])
 }
 $('#machines').append(

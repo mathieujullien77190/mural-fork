@@ -4,7 +4,7 @@ import { BACK, BIN, BOLT, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCK
 import { GUIDE_LINE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
-import { DUCTS, FLANGE, NOZZLE, nozzleOf, isPort, handOf, HOLDER, holder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
+import { DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, handOf, HOLDER, holder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
@@ -328,10 +328,16 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   const ducts = DUCTS.map((id) => {
     // `hand` : le tuyau à main et son embout, montrés par leur bouton
     const [duct, link, hand] = [new THREE.Group(), new THREE.Group(), new THREE.Group()]
-    const hose = hoses(l)[id]
+    const hose = hoses(l, 0, choice[0] === 'raboteuse')[id]
     const main = pipe(hose.way, HOSE.radius, soft)
     put('tuyaux', `tuyau-${id}`, `${hose.label} : ${(hose.long / 1000).toFixed(1).replace('.', ',')} m`, main.o, duct)
     put('tuyaux', `flexible-${id}`, 'Flexible de l’aspirateur, branché', pipe(hookUp(l, hose), HOSE.pipe, paint(0x9aa1a7, 0.6)).o, link)
+    if (id === 'saw' && choice[0] === 'raboteuse') {
+      const { inside, cone, at } = PLANER_PORT
+      const o = new THREE.Mesh(new THREE.CylinderGeometry(HOSE.radius + 2, inside, cone + 8, 28).rotateZ(Math.PI / 2), soft)
+      o.position.set(at[0] - cone / 2 - 2, at[1], at[2])
+      put('tuyaux', 'reduction', 'Réduction : de la sortie de la dégauchisseuse, 64 mm dedans, au tuyau', o, duct)
+    }
     if (isPort(id)) {
       const way = handOf(l, id)
       const grey = paint(0x9aa1a7, 0.6)
@@ -373,7 +379,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   let drawn: Duct = 'saw'
   let shown = false
   /** Là, sa machine en place et immobile ? Sinon le tuyau est débranché. */
-  const joined = [choice[0] === 'scie', choice[1] === 'affleureuse', true, true, true]
+  const joined = [choice[0] === 'scie' || choice[0] === 'raboteuse', choice[1] === 'affleureuse', true, true, true]
   const connect = (still: boolean[]) => ducts.forEach(({ id, duct, link, hand }, i) => {
     duct.visible = joined[i] && still[i]
     link.visible = duct.visible && drawn === id

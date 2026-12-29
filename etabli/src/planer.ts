@@ -1,5 +1,8 @@
 import * as THREE from 'three'
 import { PLANER } from './calc/machines.ts'
+import { CENTRE_PLUG as PLUG, POWER_STRIP } from './calc/power.ts'
+import { cable, plug } from './power.ts'
+import { rounded } from '#lib/hardware'
 import { box, collect, link, paint, pair, rod, sides, slab, type Chunk } from './shapes.ts'
 
 const M = { cast: paint(0xc3c8cb, 0.45, 0.4), steel: paint(0xb4babf, 0.3, 0.8), green: paint(0x14563a, 0.55), dark: paint(0x1b3b2d, 0.6), black: paint(0x232528), red: paint(0xd02b20, 0.5), yellow: paint(0xeab51e), white: paint(0xf2f3f2) }
@@ -27,5 +30,7 @@ export const createPlaner = (): Chunk[] => {
     object.rotation.y = Math.PI / 2
     object.position.set(0, 0, PLANER.center)
   }
+  // son câble, déjà dans le repère de l'établi : derrière elle, puis par en dessous, à la même prise que la scie
+  add('câble', cable(rounded([[-90, 200, -575], [-90, 200, PLUG[2]], [-90, -230, PLUG[2]], [-256, -230, PLUG[2]], [-256, PLUG[1], PLUG[2]], PLUG], 25, 6) as [number, number, number][], 'lead'), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
   return out
 }

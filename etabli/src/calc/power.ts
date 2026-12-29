@@ -1,6 +1,6 @@
 /** Multiprises, groupe de prises technique et câbles, à la demande de l'utilisateur. Tailles supposées, mêmes axes que `layout.ts`. */
 import { lengthOf, rounded } from '#lib/hardware'
-import { BACK, PANEL, SOCKETS, TALL, VACUUM, type Layout, type P3 } from './layout.ts'
+import { BACK, layout, PANEL, SOCKETS, START, TALL, VACUUM, type Layout, type P3 } from './layout.ts'
 
 /** Multiprise de quatre, debout, collée sur le côté d'un poteau. `y` : son bas ; `pitch` : entre deux prises ; `shift` : elles sont plus bas que le milieu, pour laisser la place de l'interrupteur, en haut, à la demande de l'utilisateur ; `plug` : une fiche, rayon et longueur. */
 export const POWER_STRIP = { count: 4, long: 252, wide: 52, deep: 38, y: 10, pitch: 48, shift: -12, plug: { radius: 18, long: 45 } }
@@ -143,3 +143,5 @@ export const power = (l: Layout) => {
 }
 /** Mètres à acheter : les trois longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder. */
 export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main').reduce((n, c) => n + c.long, 0) + 10 * 200) / 1000)
+/** Bout de la fiche de la machine du centre, scie ou dégauchisseuse : la prise du bas de la multiprise de V8. */
+export const CENTRE_PLUG: P3 = [POWER_STRIP.deep + POWER_STRIP.plug.long - START.bay / 2, outletY(POWER_STRIP, 0), layout(START).rows.derrière + TALL / 2]

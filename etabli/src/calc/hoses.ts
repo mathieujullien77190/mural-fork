@@ -23,12 +23,14 @@ export const isPort = (id: Duct): id is Port => id in PORTS
 const HOOD = { y: HOLE.y, back: 95 }
 /** Haut de la sortie de sciure de la scie, tête levée, lu sur sa 3D : estimé. */
 const SPOUT: P3 = [-62, 330, -120]
+/** Sortie de la dégauchisseuse, à gauche, au-dessus du bois qui sort : 102 mm dehors et 64 dedans, dit sa notice ; sa place est estimée sur photo. `cone` : longueur de la réduction jusqu'au tuyau. */
+export const PLANER_PORT = { at: [-205, 238, -400] as P3, inside: 32, cone: 30 }
 /** Hauteur sous les tables, entre les poutres et le dessus de l'aspirateur, et bout des tuyaux devant. */
 const [LANE, FRONT] = [-207, -58]
 /** Les quatre bouts, de gauche à droite, depuis le milieu de l'aspirateur : scie, prise de gauche, prise de droite, affleureuse. */
 const SPREAD = [-135, -50, 35, 120]
 /** Ce que chacun aspire, écrit au-dessus de son trou, au marqueur, à la demande de l'utilisateur. */
-const NAMES = [['SCIE'], ['GAUCHE', 'PERCEUSE'], ['DROITE'], ['AFFLEU-', 'REUSE']]
+const NAMES = [['SCIE', 'DÉGAU'], ['GAUCHE', 'PERCEUSE'], ['DROITE'], ['AFFLEU-', 'REUSE']]
 /**
  * Planche percée qui tient les quatre bouts, à la demande de l'utilisateur : contreplaqué, vissé contre le devant de la poutre de niveau, au-dessus de l'aspirateur, entre les deux poutres hautes de côté.
  * `long`, `high` : sa taille ; `hole` : rayon des trous, juste celui du tuyau ; vis de 5 × 50.
@@ -44,8 +46,8 @@ export const holder = (l: Layout) => {
   return { what: 'Planche des tuyaux', from, to, holes: SPREAD.map((d, i) => ({ x: l.vacuum + d, y: LANE, name: NAMES[i] })), screws, beam }
 }
 export interface Hose { label: string; way: P3[]; long: number; end: P3 }
-/** `aligned` : la butée de l'affleureuse, 0 reculée à fond, 1 alignée avec le guide de la scie. */
-export const hoses = (l: Layout, aligned = 0): Record<Duct, Hose> => {
+/** `aligned` : la butée de l'affleureuse, 0 reculée à fond, 1 alignée avec le guide de la scie ; `planer` : la dégauchisseuse est au centre, et prend le tuyau de la scie, à la demande de l'utilisateur. */
+export const hoses = (l: Layout, aligned = 0, planer = false): Record<Duct, Hose> => {
   const make = (label: string, way: P3[], bend = HOSE.bend): Hose => {
     const round = rounded(way, bend, 8) as P3[]
     return { label, way: round, long: lengthOf(round), end: way[way.length - 1] }
@@ -69,12 +71,18 @@ export const hoses = (l: Layout, aligned = 0): Record<Duct, Hose> => {
   const joint = PORTS.drill.x + 90
   const under = -540
   const low = LANE - 100
+  const inner = l.rows.derrière + TALL
+  /** De la sortie de la dégauchisseuse, par-dessus la multiprise de V8, jusque derrière elle. */
+  const { at } = PLANER_PORT
+  const around: P3[] = [[at[0] - PLANER_PORT.cone, at[1], at[2]], [-275, at[1], at[2]], [-275, 300, -520], [-275, 300, inner], [-126, 300, inner]]
+  // entre la tablette de la dégauchisseuse et son câble
+  const down = planer ? -126 : -138
   return {
     // sous le câble de la scie, derrière son bras et son cadre, devant V10, sous les poutres hautes de côté, puis jusque devant
-    saw: make('Tuyau de la scie', [
-      [SPOUT[0], SPOUT[1], SPOUT[2] + SAW.fence], [SPOUT[0] - 24, SPOUT[1] - 25, SPOUT[2] + SAW.fence - 40], [-138, 270, -590], [-138, 150, l.rows.derrière + TALL], [-138, low, l.rows.derrière + TALL],
-      [300, low, l.rows.derrière + TALL], [352, low, l.rows.derrière + TALL + 27], [455, low, under], [toSaw, LANE - 20, under + 60], [toSaw, LANE, under + 130], [toSaw, LANE, FRONT],
-    ]),
+    saw: make(planer ? 'Tuyau de la dégauchisseuse' : 'Tuyau de la scie', [
+      ...(planer ? around : [[SPOUT[0], SPOUT[1], SPOUT[2] + SAW.fence], [SPOUT[0] - 24, SPOUT[1] - 25, SPOUT[2] + SAW.fence - 40], [-138, 270, -590]] as P3[]), [down, 150, inner], [down, low, inner],
+      [300, low, inner], [352, low, inner + 27], [455, low, under], [toSaw, LANE - 20, under + 60], [toSaw, LANE, under + 130], [toSaw, LANE, FRONT],
+    ], planer ? HOSE.tight : HOSE.bend),
     router: make('Tuyau de l’affleureuse', [
       [x, HOOD.y, out], [x, HOLE.y, face + 6], [x, HOLE.y, rear], [x, deep + 90, rear], [1034, deep + 90, rear], [1034, deep, rear], [978, deep, l.rows.derrière + TALL + 30], [900, deep, l.rows.derrière + TALL + 30],
       [toRouter, deep, under], [toRouter, LANE, under], [toRouter, LANE, FRONT],

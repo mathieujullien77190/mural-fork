@@ -312,7 +312,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
         if ([...from, ...to].some((v) => !Number.isFinite(v))) hits.add(`${q.userData.unit.label} : forme ratée`)
         if (from[1] < -TRAY.drop - 0.5 && from[1] < plan.slide - 0.5) hits.add(`${q.userData.unit.label} dans la glissière`)
         // la raboteuse se mesure sans ses tablettes ni son caisson
-        if (id !== 'raboteuse' || q.userData.unit.label.startsWith('Raboteuse')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
+        if (id !== 'raboteuse' || (q.userData.unit.label.startsWith('Raboteuse') && !q.userData.unit.label.endsWith('câble'))) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
         for (const w of plan.pieces.filter((p) => p.part !== 'cales').flatMap(solidsOf)) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
@@ -481,6 +481,30 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     if (Object.values(both).some((h) => h.way.some((p) => p[2] - HOSE.radius < l.rows.derrière - WALL_GAP))) wrong.add('tuyau dans le mur')
     const all = Object.values(both)
     all.forEach((a, i) => all.slice(i + 1).forEach((b) => { const y = a === both.left && b === both.drill ? b.way.at(-1) : null; const hit = a.way.find((p) => !(y && far(p, y) < 110) && b.way.some((q) => far(p, q) < 2 * HOSE.radius)); if (hit) wrong.add(`${a.label} contre ${b.label} en ${hit.map(Math.round)}`) }))
+  }
+  // la dégauchisseuse à la place de la scie, sur le même tuyau : ni elle, ni son cadre, ni son câble, ni le bois qui sort
+  {
+    const { createPlaner } = await import('../src/planer.ts')
+    const [body, lead] = [machines().find((m) => m.id === 'raboteuse').blocks.map((k) => shift(k, 0)), []]
+    for (const { what, object } of createPlaner()) { object.updateMatrixWorld(true); object.traverse((o) => {
+      if (!o.isMesh || what.endsWith('sortie des copeaux')) return
+      if (!what.endsWith('câble')) return void body.push(boxOf(o, what))
+      const at = o.geometry.attributes.position
+      for (let i = 0; i < at.count; i++) lead.push(new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld).toArray())
+    }) }
+    body.push({ name: 'bois raboté', from: [-3000, 0, PLANER.center - PLANER.pass[0] / 2], to: [1000, PLANER.pass[1], PLANER.center + PLANER.pass[0] / 2] })
+    const { POWER_STRIP } = await import('../src/calc/power.ts')
+    const strip = { name: 'multiprise', from: [-START.bay / 2, POWER_STRIP.y, -675], to: [-START.bay / 2 + POWER_STRIP.deep + POWER_STRIP.plug.long, POWER_STRIP.y + POWER_STRIP.long, -623] }
+    const all = hoses(l, 0, true)
+    for (const p of all.saw.way) {
+      const b = around(p, HOSE.radius * 0.95)
+      for (const q of [...wood, ...body, strip]) if (overlap(b, q)) wrong.add(`${all.saw.label} dans ${q.name} en ${p.map(Math.round)}`)
+      if (lead.some((q) => far(p, q) < HOSE.radius)) wrong.add(`${all.saw.label} dans son câble en ${p.map(Math.round)}`)
+      for (const c of cords) if (c.way.some((q) => far(p, q) < HOSE.radius + CABLE[c.kind])) wrong.add(`${all.saw.label} dans ${c.label} en ${p.map(Math.round)}`)
+      for (const o of [all.router, all.left, all.right]) if (o.way.some((q) => far(p, q) < 2 * HOSE.radius)) wrong.add(`${all.saw.label} contre ${o.label}`)
+    }
+    for (const p of lead) if (body.slice(0, -1).some((q) => p.every((v, i) => v > q.from[i] + 6 && v < q.to[i] - 6))) wrong.add(`câble de la dégauchisseuse dans elle en ${p.map(Math.round)}`)
+    console.log(`      ${all.saw.label} ${Math.round(all.saw.long)}`)
   }
   router.align(0)
   const { createDrill } = await import('../src/drill.ts')

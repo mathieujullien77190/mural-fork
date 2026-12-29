@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import { inkEdges } from '#lib/three'
-import { layout, START, TALL } from './calc/layout.ts'
 import { SAW, SAW_BASE } from './calc/machines.ts'
-import { outletY, POWER_STRIP } from './calc/power.ts'
+import { CENTRE_PLUG, POWER_STRIP } from './calc/power.ts'
 import { cable, plug } from './power.ts'
 import { rounded } from '#lib/hardware'
 import { box, collect, link, paint, pair, pipe, rod, round, sides, slab, type Chunk, type Side } from './shapes.ts'
@@ -28,7 +27,7 @@ export const createSaw = (): Chunk[] => {
   const [ankle, elbow, neck]: Side[] = [[-250, 150], [back + 32, 340], [-75, 270]]
   const R = SAW.blade / 2
   /** Bout de sa fiche, dans la prise du bas de la multiprise de gauche. */
-  const PLUG: [number, number, number] = [POWER_STRIP.deep + POWER_STRIP.plug.long - START.bay / 2, outletY(POWER_STRIP, 0), layout(START).rows.derrière + TALL / 2 - SAW.fence]
+  const PLUG: [number, number, number] = [CENTRE_PLUG[0], CENTRE_PLUG[1], CENTRE_PLUG[2] - SAW.fence]
 
   add('socle', ...pair(M.cast, [185, -40, -20], [300, 0, 150]), ...pair(M.cast, [205, foot + 12, 0], [290, -40, 130]), ...pair(M.cast, [195, foot, -110], [305, foot + 12, 150]), box(M.cast, [-205, foot + 12, -110], [205, -48, -20]), ...pair(M.cast, [205, foot + 12, -110], [290, -20, 0]))
   add('plateau tournant', rod(M.cast, 195, [0, foot + 14, 0], [0, -52, 0]), rod(M.blue, 176, [0, -52, 0], [0, -3, 0]), rod(M.cast, 170, [0, -3, 0], [0, 0, 0]))

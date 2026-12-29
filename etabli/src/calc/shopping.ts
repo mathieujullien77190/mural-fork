@@ -19,7 +19,8 @@ export const shopping = (l: Layout): Buy[] => {
   const h = hardware(l)
   const screws = woodScrews(l)
   const [leroy, tecnomat, store] = ['Leroy Merlin', 'Tecnomat', 'En magasin']
-  const tubes = Object.values(hoses(l)).reduce((n, q) => n + Math.ceil(q.long / 500) / 2, 0)
+  // avec la dégauchisseuse, son trajet est le plus long des deux
+  const tubes = Object.values(hoses(l, 0, true)).reduce((n, q) => n + Math.ceil(q.long / 500) / 2, 0)
   const wood = 'Bois'
   const metal = 'Visserie'
   const rest = 'Équipement'
@@ -46,9 +47,10 @@ export const shopping = (l: Layout): Buy[] => {
     { group: rest, name: 'Coulisses de 550 mm', need: l.chests.length, unit: 'paires', product: 'ToBeGreat, la paire', shop: 'Amazon', url: amazon('B0FSKRB7BX'), pack: 1, price: 23.71 },
     { group: rest, name: 'Lampes à pince', need: l.lamps.length, product: 'SKYLEO, col de cygne', shop: 'Amazon', url: amazon('B0D1FTG34T'), pack: 1, price: 27.07 },
     { group: rest, name: 'Aspirateur', need: 1, product: 'Kärcher WD 6 P S', shop: leroy, url: 'https://www.leroymerlin.fr/produits/aspirateur-de-chantier-eau-et-poussieres-karcher-wd6-p-s-28-kpa-30-l-classe-n-83744040.html', pack: 1, price: 182.77 },
-    { group: rest, name: 'Tuyau souple de 35 mm', need: tubes, unit: 'm', product: 'Cinq morceaux : scie, affleureuse et trois adaptateurs', shop: store, pack: 1 },
+    { group: rest, name: 'Tuyau souple de 35 mm', need: tubes, unit: 'm', product: 'Cinq morceaux : scie ou dégauchisseuse, affleureuse, trois adaptateurs', shop: store, pack: 1 },
     { group: rest, name: 'Tuyau à main de 35 mm', need: HAND / 1000, unit: 'm', product: 'Très souple, pour les trois adaptateurs', shop: store, pack: 1 },
     { group: rest, name: 'Adaptateurs muraux pour tuyau', need: 3, product: 'À collerette plate, avec bouchon', shop: store, pack: 1 },
+    { group: rest, name: 'Réduction de 64 mm vers le tuyau', need: 1, product: 'Sortie de la dégauchisseuse, 64 mm dedans, 102 dehors', shop: store, pack: 1 },
     { group: rest, name: 'Raccord en Y pour tuyau', need: 1, product: 'Perceuse et bout de gauche', shop: store, pack: 1 },
     { group: rest, name: 'Colliers et manchons des tuyaux', need: 5, unit: 'jeux', product: 'Après avoir mesuré les sorties', shop: store, pack: 1 },
     { group: rest, name: 'Équerre de 40 cm', need: 1, product: 'Dexter', shop: leroy, url: 'https://www.leroymerlin.fr/produits/equerre-dexter-40-cm-89124084.html', pack: 1, price: 12.99 },
