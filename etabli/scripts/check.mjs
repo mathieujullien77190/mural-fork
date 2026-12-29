@@ -107,18 +107,15 @@ for (const s of cases) {
 
   // ---- places : le socle glisse vers soi sans rien toucher ----
   l.bays.forEach((bay, i) => {
-    const { sheets, guides, clamps } = tray(l, bay)
+    const { sheets, clamps } = tray(l, bay)
     const move = ([from, to]) => ({ from: [from[0] + bay.x, from[1], from[2]], to: [to[0] + bay.x, to[1], to[2] + 700] })
-    for (const w of l.pieces) for (const q of [...sheets, ...guides]) if (overlap(move(q), w)) say('places', `socle ${i} touche ${w.mark} ${w.name} (${at})`)
+    for (const w of l.pieces) for (const q of sheets) if (overlap(move(q), w)) say('places', `socle ${i} touche ${w.mark} ${w.name} (${at})`)
     const rails = l.pieces.filter((p) => p.part === 'coulisses' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
     if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.rest))) say('places', `place ${i} sans ses deux coulisses (${at})`)
     if (!near(l.rest + TRAY.gap + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
-    // les guides descendent le long des coulisses, même réglages tout en haut, et passent sur le chariot
-    if (guides.length !== 2 || guides.some(([a]) => a[1] + jackTravel.up > l.rest - 4)) say('places', `guides trop courts (${at})`)
-    for (const [a, b] of guides) {
-      if (l.jacks.some(([x, , z]) => overlap({ from: [a[0] + bay.x, a[1], a[2]], to: [b[0] + bay.x, b[1], b[2]] }, { from: [x - 10, l.rest - 200, z - 10], to: [x + 10, l.rest + TRAY.gap, z + 10] }))) say('places', `guide sur un réglage (${at})`)
-      for (const k of cart(l, bay.wide)) if (overlap(k, { from: [a[0], a[1], 30], to: [b[0], b[1], 610] })) say('places', `guide dans ${k.what} (${at})`)
-    }
+    // sa caisse glisse entre ses guides, sans les toucher
+    const slide = machines().find((m) => m.id === 'planche').blocks
+    for (const g of slide.filter((k) => k.what.includes('guide'))) for (const k of slide) if (!k.what.includes('guide') && overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, g)) say('places', `${k.what} touche son guide (${at})`)
     // la planche pleine remplit le trou
     const lid = machines().find((m) => m.id === 'planche').blocks.find((k) => k.what === 'Planche, plaque')
     if (i && (Math.abs(lid.to[0] - lid.from[0] - bay.wide + 2) > 0.1 || !near(lid.to[2], 0) || !near(lid.from[2], -START.depth) || !near(lid.to[1], 0))) say('places', `planche pas à la taille (${at})`)
@@ -169,7 +166,7 @@ verify('longueur de la pièce, course et flexion', [
     const wood = m.blocks.filter((k) => k.look === 'bois')
     wood.forEach((a, i) => {
       for (const c of wood.slice(i + 1)) if (overlap(a, c)) wrong.push(`${a.what} dans ${c.what}`)
-      if (a.batten && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
+      if (a.batten && !a.what.includes('guide') && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
     })
   }
   if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length > STRIP.length)) wrong.push('liste')

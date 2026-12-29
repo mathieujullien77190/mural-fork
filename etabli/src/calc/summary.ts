@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BACK, BITE, FOOT, JACK, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BITE, FOOT, JACK, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { BATTEN, machines, tray, type Block } from './machines.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
@@ -35,11 +35,7 @@ export const bars = (l: Layout): number[][] => {
 export const STRIP = { length: 2400, cut: 4 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
 const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
-const guides = (): Block[] => {
-  const l = layout(START)
-  return built().flatMap((m) => tray(l, l.bays[m.centre ? 0 : 1]).guides.map(([from, to]) => ({ from, to, look: 'bois' as const, what: 'Guide sous un socle', batten: true })))
-}
-const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...guides()]
+const battens = () => built().flatMap((m) => m.blocks.filter((k) => k.batten))
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -125,7 +121,7 @@ export const hardware = (l: Layout) => {
   const jacks = l.jacks.length
   const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level + jacks][i] / Math.floor(ROD.length / (length + ROD.cut))))
   const clamps = 2 * l.bays.length
-  return { frame, level, jacks, clamps, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level + 3 * jacks, locknuts: level, washers: 2 * frame + 3 * level + 2 * jacks, inserts: level + clamps + jacks, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length, sockets: l.sockets.length }
+  return { frame, level, jacks, clamps, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level + 3 * jacks, locknuts: level, washers: 2 * frame + 3 * level + 2 * jacks, inserts: level + clamps + jacks, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length + 4, sockets: l.sockets.length }
 }
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
@@ -183,7 +179,7 @@ export const hardwareTable = (l: Layout) => {
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
     [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus. Et une de chaque côté des deux caisses vides, devant'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'En haut du fond, corps derrière : 6 cm de profondeur au plus'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm. **150 kg chacun au moins** : voir plus bas`],

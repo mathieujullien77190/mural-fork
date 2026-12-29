@@ -94,34 +94,32 @@ const planer = (): Block[] => [
   ...stand('Tablette de la raboteuse', 204, -550, -30, [-550, -300]),
   ...stand('Tablette de la raboteuse', 323, -550, -30, [-550, -300]),
 ]
-/** Planche pleine d'une place vide, demande de l'utilisateur : pile la taille du trou entre les tables, 1 mm de chaque côté pour glisser. Son caisson a la taille du socle, à 1 cm des poteaux. */
-const plank = (): Block[] => crate('Planche', 0, 350, -567, -10, [-200, -380], [359, -600, 0])
+/** Planche pleine d'une place vide, demande de l'utilisateur : pile la taille du trou entre les tables, 1 mm de chaque côté pour glisser. Son caisson glisse sur le socle entre deux tasseaux collés en dernier,
+ * à sa demande ; ils s'arrêtent autour de la vis du socle. Avec eux, il fait la largeur du socle, à 1 cm des poteaux. */
+const plank = (): Block[] => [
+  ...crate('Planche', 0, 350 - T - 1, -567, -10, [-200, -380], [359, -600, 0]),
+  ...([[-567, -TRAY.clamp - 20], [-TRAY.clamp + 20, -10]] as const).flatMap(([back, front]) => both([batten('Planche, guide collé', [350 - T, floor, back], [350, floor + H, front])])),
+]
 export const machines = (): Machine[] => [
-  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux aussi large que son socle, pour une place sans machine. Elle est vissée à un socle comme les machines : son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
+  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux, pour une place sans machine. La caisse glisse sur le socle entre deux tasseaux, collés tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle s’arrête juste avant le fond, et sa poignée d’onglet dépasse devant de 20 cm.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
-/**
- * Le socle d'une place, avec ses vis et ses guides : deux tasseaux dessous, le long des coulisses, demande de l'utilisateur, pour qu'il glisse droit. Collés en dernier, module centré : ils ne portent rien.
- */
-export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; guides: [P3, P3][]; clamps: P3[] } => {
+/** Le socle d'une place, avec ses vis. */
+export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; clamps: P3[] } => {
   const half = bay.wide / 2
   const back = l.rows.derrière + TRAY.back
   const under = l.rest + TRAY.gap
   return {
     sheets: [0, 1].map((i) => [[-half + TRAY.play, under + i * PANEL, back], [half - TRAY.play, under + (i + 1) * PANEL, -TRAY.front]]),
-    guides: [-1, 1].map((k) => {
-      const x = half - THIN - 1 // 1 mm de jeu contre la coulisse
-      return [[Math.min(k * x, k * (x - T)), under - H, back], [Math.max(k * x, k * (x - T)), under, -TRAY.front]]
-    }),
     clamps: [-1, 1].map((k) => [k * (half - 25), under + TRAY.thick, -TRAY.clamp]),
   }
 }
-/** Chariot de transfert : ses coulisses sont à la hauteur du dessous des socles, et dans l'alignement de celles de l'établi, pour les guides. Pas encore dans les listes de bois. */
+/** Chariot de transfert : ses coulisses sont à la hauteur du dessous des socles. Pas encore dans les listes de bois. */
 export const cart = (l: Layout, wide: number): Block[] => {
-  const [x, near, far] = [wide / 2, 30, 610]
+  const [x, near, far] = [wide / 2 - THIN, 30, 610]
   const base = l.floor + 110
   const rest = l.rest + TRAY.gap
   return [

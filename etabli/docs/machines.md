@@ -52,7 +52,11 @@ Chaque place a **quatre réglages** dans ses coulisses, scie comprise : une tige
 
 ## Les planches pleines
 
-Une place sans machine se ferme avec une planche au ras des tables, sur son caisson. Deux à construire, pour la gauche et la droite. Elle fait **pile la taille du trou**, 718 × 600 mm : 1 mm de chaque côté pour glisser. Mesure le trou une fois les tables montées, puis coupe-la. Sa caisse fait 70 cm de large, à 1 cm des poteaux.
+Une place sans machine se ferme avec une planche au ras des tables, sur son caisson. Deux à construire, pour la gauche et la droite. Elle fait **pile la taille du trou**, 718 × 600 mm : 1 mm de chaque côté pour glisser. Mesure le trou une fois les tables montées, puis coupe-la.
+
+- **La caisse glisse sur le socle**, entre deux tasseaux collés dessus. Le socle, lui, reste vissé.
+- Pour la bloquer : une vis de 4 × 40 de chaque côté, devant, du montant dans le tasseau. **Mets-les toujours** : sans elles, la planche peut sortir quand tu pousses du bois dessus.
+- Pour sortir la caisse : enlève ces deux vis et tire. Tu as alors accès aux deux vis du socle.
 
 ## Niveau
 
