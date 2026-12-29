@@ -4,7 +4,7 @@ import * as THREE from 'three'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
+const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
 const { DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SAW_FRAME, SLEEPER, cart, machines, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
@@ -208,7 +208,7 @@ for (const s of cases) {
         if (k.from.some((v, n) => k.to[n] - v <= 0)) say('machines', `${k.what} vide (${at})`)
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
-        for (const w of l.pieces) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
+        for (const w of l.pieces.flatMap(solidsOf)) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
         if (!bare) for (const [x, y, z] of screws) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
         if (k.from[1] < -TRAY.drop - 1e-6 && k.from[1] < (bare ? l.slide : 0) - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
@@ -272,7 +272,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
         if (from[1] < -TRAY.drop - 0.5 && !(from[1] > plan.slide - 0.5 && id !== 'raboteuse')) hits.add(`${q.userData.unit.label} dans le socle`)
         // la raboteuse se mesure sans ses tablettes ni son caisson
         if (id !== 'raboteuse' || q.userData.unit.label.startsWith('Raboteuse')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
-        for (const w of plan.pieces) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
+        for (const w of plan.pieces.flatMap(solidsOf)) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
 const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [700, 580, DRILL.height - DRILL.base] }[id]
@@ -294,7 +294,8 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   verify('vraie affleureuse', [
     ...(Math.abs(Math.max(-all.min.x, all.max.x) - ROUTER.arms) < 0.2 ? [] : [`dépasse de ${Math.max(-all.min.x, all.max.x).toFixed(1)} de chaque côté : reprendre ROUTER.arms, et la largeur de sa place`]),
     ...(Math.abs(all.min.y + TRAY.drop) < 0.2 ? [] : [`bas à ${all.min.y.toFixed(1)}`]),
-    ...(all.max.z <= 0.5 && all.min.z >= -START.depth ? [] : [`profondeur de ${all.min.z.toFixed(0)} à ${all.max.z.toFixed(0)}`]),
+    ...(Math.abs(all.min.z - l.rows.derrière - WALL_GAP) < 0.5 ? [] : [`dos à ${(all.min.z - l.rows.derrière).toFixed(1)} du mur : reprendre ROUTER_BACK`]),
+    ...(l.pieces.filter((p) => p.bite).length === 1 ? [] : ['fond sans son encoche']),
     ...(real.length === 4 && real.every((b) => feet.some((k) => [0, 2].every((a) => Math.abs(b.min.getComponent(a) - k.from[a]) < 1 && Math.abs(b.max.getComponent(a) - k.to[a]) < 1))) ? [] : ['pieds ailleurs que prévu']),
     ...(router.meshes.length > 300 && router.meshes.some((q) => q.key === 'affleureuse-vis') ? [] : ['pièces perdues']),
     ...router.meshes.filter((q) => /· (Câble|Fil|Rallonge|Fiche|Surplus|Pince)|Dupont| → [^8]/.test(q.label)).map((q) => `${q.label} encore là`),

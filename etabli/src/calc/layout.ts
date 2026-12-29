@@ -9,6 +9,14 @@ export interface Piece {
   name: string
   from: P3
   to: P3
+  /** Encoche dans le bas d'un fond, d'un x à l'autre, jusqu'à la hauteur `up`. */
+  bite?: { from: number; to: number; up: number }
+}
+/** Ce qui reste d'une pièce autour de son encoche : une boîte, ou trois. */
+export const solidsOf = (p: Piece): Piece[] => {
+  if (!p.bite) return [p]
+  const { from, to, up } = p.bite
+  return [{ ...p, to: [from, p.to[1], p.to[2]] }, { ...p, from: [to, p.from[1], p.from[2]] }, { ...p, from: [from, up, p.from[2]], to: [to, p.to[1], p.to[2]] }]
 }
 const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '' }
 export interface Bolt {
@@ -40,6 +48,10 @@ export const START: Settings = { height: 970, depth: 600, bay: 720 }
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 5 mm de chaque côté (`play`), à sa demande ; et la table au bout, à droite, celle des trois tiroirs, élargie d'autant à sa demande. */
 export const SECOND = { bay: 640, play: 5, table: 710 }
+/** Machines poussées contre le mur, à la demande de l'utilisateur : ce qui reste derrière elles. */
+export const WALL_GAP = 10
+/** Encoche dans le bas du fond, derrière l'affleureuse, pour la reculer jusqu'au mur, à la demande de l'utilisateur : d'un poteau à l'autre, jusqu'à tant au-dessus des tables. */
+export const ROUTER_BITE = 10
 /** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. */
 export const THIRD = { bay: 720 }
 
@@ -223,7 +235,9 @@ export const layout = (s: Settings) => {
     if (!c.bay) continue
     const beam = pieces.find((p) => p.name === 'Coulisse' && Math.abs((p.from[0] + p.to[0] - 2 * c.x - THIN) / 2 - c.bay * THIN) < 1)!
     const edge = (c.bay > 0 ? c.x + THIN : c.x) + c.bay * TRAY.play
-    const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slide - TALL, -s.depth + 2], [Math.max(edge, edge + c.bay * THIN), slide, -10])
+    // sous l'affleureuse, reculée jusqu'au mur, elles vont plus loin que les tables
+    const behind = c === middle[1] || c === end[0] ? Z.derrière + 15 : -s.depth + 2
+    const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slide - TALL, behind], [Math.max(edge, edge + c.bay * THIN), slide, -10])
     for (const z of [-TRAY.level.front, -s.depth + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
   }
   const stays: { what: string; from: P3; to: P3 }[] = []
@@ -276,7 +290,10 @@ export const layout = (s: Settings) => {
     }
     return out
   }
-  for (const [a, b] of join(MDF.length)) add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
+  for (const [a, b] of join(MDF.length)) {
+    const p = add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
+    if (a < second[0] && b > second[1]) p.bite = { from: second[0], to: second[1], up: ROUTER_BITE }
+  }
   // de chaque côté du centre, rien derrière la scie, à sa demande. L'étagère : autant de travées par morceau qu'il en tient dans un panneau, comptées depuis la droite pour décaler ses joints de ceux du fond
   for (const [a, b] of join(SHELF.piece, true)) add('fond', 'Étagère', [a, BACK_POST, Z.derrière], [b, BACK_POST + PANEL, face - PANEL])
   // sa bande : des morceaux de 160 cm, le court à gauche

@@ -73,6 +73,8 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 **Masque FFP2 et aspirateur** pour couper et poncer le MDF : sa poussière est très fine. Refends chaque panneau de 160 × 80 en deux bandes de **398 mm**, lame de 3 mm, puis coupe à la longueur. L'étagère et sa bande sont en MDF aussi, prises dans les chutes : voir la page **Calcul des coupes**.
 
+**Encoche derrière l'affleureuse**, dans le bas du fond, à la scie sauteuse : 640 mm de large, pile entre les deux poteaux de sa place, et 70 mm de haut. Trace-la poteaux montés, et découpe avant de visser le panneau. Le dos de l'affleureuse y passe.
+
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
 3. Fixe les blocs de prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.

@@ -1,5 +1,5 @@
 import { FEET, FENCE, TABLE } from '#affleureuse/sizes'
-import { BATTEN, PANEL, SECOND, THIN, TRAY, type Layout, type P3 } from './layout.ts'
+import { BATTEN, layout, PANEL, SECOND, START, THIN, TRAY, WALL_GAP, type Layout, type P3 } from './layout.ts'
 
 /** Ce qu'on peut poser dans une place. */
 export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
@@ -72,8 +72,11 @@ const saw = (): Block[] => {
     ...ends.map((z) => across('traverse du bas', bed + H, z)),
   ]
 }
-/** Table d'affleureuse : la vraie, dessinée par son projet (`src/router.ts`) ; ses cotes en viennent aussi (`#affleureuse/sizes`). Ici, ses pieds seulement, pour les contrôles : pas redessinés. `arms` : ce qui dépasse le plus de chaque côté, les têtes de vis des patins de la butée, mesuré sur la 3D de son projet. `shift` : devant de sa table au bord des plateaux ; `fence` : butée reculée à fond. */
-export const ROUTER = { arms: 314.7, shift: -TABLE.front, fence: FENCE.max }
+/** Table d'affleureuse : la vraie, dessinée par son projet (`src/router.ts`) ; ses cotes en viennent aussi (`#affleureuse/sizes`). Ici, ses pieds seulement, pour les contrôles : pas redessinés. `arms` : ce qui dépasse le plus de chaque côté, les têtes de vis des patins de la butée, mesuré sur la 3D de son projet. `shift` : elle recule jusqu'à 1 cm du mur, à la demande de l'utilisateur ; ce qui dépasse le plus derrière est la joue de son enrouleur (`ROUTER_BACK`) ; `fence` : butée reculée à fond. */
+const ROUTER_BACK = 375
+export const ROUTER = { arms: 314.7, shift: layout(START).rows.derrière + WALL_GAP + ROUTER_BACK, fence: FENCE.max }
+/** De la face de sa butée, reculée à fond, au bord des tables. */
+export const ROUTER_FREE = -(ROUTER.shift - ROUTER.fence)
 export const ROUTER_FOOT = 'Affleureuse, pied'
 const router = (): Block[] => {
   const r = FEET.radius
@@ -124,7 +127,7 @@ const planer = (): Block[] => [
 ]
 export const machines = (): Machine[] => [
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
-  { id: 'affleureuse', label: 'Table d’affleureuse', bay: 1, wide: 2 * (ROUTER.arms + SECOND.play), blocks: router(), info: 'La vraie, celle de son projet : tout ce qui change là-bas change ici. Ses pieds posent sur deux lambourdes en travers, et règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
+  { id: 'affleureuse', label: 'Table d’affleureuse', bay: 1, wide: 2 * (ROUTER.arms + SECOND.play), blocks: router(), info: `La vraie, celle de son projet : tout ce qui change là-bas change ici. Ses pieds posent sur deux lambourdes en travers, et règlent le niveau. Butée dessinée reculée à fond : il reste ${Math.floor(ROUTER_FREE / 10)} cm libres devant, jusqu’au bord des tables. Reculée jusqu’à 1 cm du mur, dans une encoche du fond.` },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué d’une seule pièce, en U, la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]

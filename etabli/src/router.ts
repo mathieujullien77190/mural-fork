@@ -12,7 +12,7 @@ const INSIDE = ['carte', 'contacts', 'vis-butee', 'vis-hauteur', 'rails-butee', 
 export interface RouterTable { group: THREE.Group; meshes: { mesh: THREE.Mesh; key: string; label: string; info: string }[] }
 /**
  * Construite une seule fois, puis reposée à chaque changement de machine : elle est lourde. C'est le modèle de son projet, pas une copie, à la demande de l'utilisateur :
- * tout changement là-bas se voit ici. Fraise au ras de la table, butée reculée à fond, devant de sa table au bord de l'établi. Ses câbles sont enlevés.
+ * tout changement là-bas se voit ici. Fraise au ras de la table, butée reculée à fond, son dos à 1 cm du mur. Ses câbles sont enlevés.
  */
 export const createRouterTable = (take: TakeModule): RouterTable => {
   const table = createMachine(take)

@@ -118,7 +118,9 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     const size = p.to.map((v, a) => v - p.from[a])
     const o = new THREE.Group()
     if (p.name === 'Fond') {
-      const shape = new THREE.Shape([[0, 0], [size[0], 0], [size[0], size[1]], [0, size[1]]].map(([x, y]) => new THREE.Vector2(x, y)))
+      const [w, h] = size
+      const cut = p.bite && [p.bite.from - p.from[0], p.bite.to - p.from[0], p.bite.up - p.from[1]]
+      const shape = new THREE.Shape([[0, 0], ...(cut ? [[cut[0], 0], [cut[0], cut[2]], [cut[1], cut[2]], [cut[1], 0]] : []), [w, 0], [w, h], [0, h]].map(([x, y]) => new THREE.Vector2(x, y)))
       for (const x of l.sockets.filter((v) => v > p.from[0] && v < p.to[0])) {
         const [a, b] = [x - SOCKETS.long / 2 - p.from[0], SOCKETS.y - p.from[1]]
         shape.holes.push(new THREE.Path([[a, b], [a + SOCKETS.long, b], [a + SOCKETS.long, b + SOCKETS.high], [a, b + SOCKETS.high]].map(([u, v]) => new THREE.Vector2(u, v))))

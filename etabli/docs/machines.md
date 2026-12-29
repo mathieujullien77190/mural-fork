@@ -53,7 +53,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## Niveau
 
 - **Scie** : **boulonnée** sur un cadre tout en lambourdes sur chant, sans contreplaqué, qui la met au ras des tables et glisse droit sur les glissières. Sa table doit être mesurée avant de le couper.
-- **Affleureuse** : 388 mm de haut, pieds à mi-course, posée sur deux traverses, réglée par ses pieds. Sa place fait 64 cm : 63 cm avec les vis de sa butée, et 5 mm de chaque côté, au plus juste. Avance-la tout droit, et contrôle à la main que la butée passe sur toute sa course. **Il reste un vide de 2,2 cm de chaque côté**, entre son plateau et les tables : une planche peut y plonger ou s'y accrocher. Solution à trouver, voir **À faire**.
+- **Affleureuse** : 388 mm de haut, pieds à mi-course, posée sur deux traverses, réglée par ses pieds. Sa place fait 64 cm : 63 cm avec les vis de sa butée, et 5 mm de chaque côté, au plus juste. Elle recule jusqu'à **1 cm du mur**, son plateau dans une encoche du bas du fond : il reste 43 cm entre sa butée, reculée à fond, et le bord des tables. Son plateau s'arrête donc à 9 cm de ce bord, et son **arrêt d'urgence** aussi : vérifie que tu l'attrapes d'un geste, sans te pencher au-dessus de la fraise. **Déroule toute la rallonge de son enrouleur avant de la pousser** : derrière, il n'est plus accessible. Pousse-la tout droit, et contrôle à la main que la butée passe sur toute sa course. **Il reste un vide de 2,2 cm de chaque côté**, entre son plateau et les tables : une planche peut y plonger ou s'y accrocher. Solution à trouver, voir **À faire**.
 - **Raboteuse** : sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 
@@ -86,7 +86,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## Les tiroirs
 
 - Cinq : un au-dessus de chaque paire de bacs, et trois l'un sur l'autre sous la table de droite. **Ils s'ouvrent en entier.** Ceux de gauche se tirent par le haut de leur façade, les trois de droite par une encoche découpée dedans.
-- Dedans, à gauche : 85 cm de large, 52 de profond, 10 de haut. À droite : 43 de large, même profondeur, même hauteur.
+- Dedans, à gauche : 85 cm de large, 52 de profond, 10 de haut. À droite : 51 de large, même profondeur, même hauteur.
 - À droite, le lourd en bas, et un seul tiroir plein ouvert à la fois.
 - Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Celui des grands peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
