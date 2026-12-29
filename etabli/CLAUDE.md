@@ -20,6 +20,7 @@
 - Proposés, pas encore validés par lui : places de 72 cm, deuxième place à droite, perceuse au milieu de la table de gauche, coulisses et socles, chariot, hauteur du fond, ouverture derrière la scie.
 - Le socle est à 398 mm sous les tables : la hauteur de l'affleureuse (`ROUTER.height`). Si elle change là-bas, la reprendre ici.
 - Scie : 70 × 80 cm mesurés par lui, hauteur de table de la fiche américaine, formes d'après photos ; son serre-joint n'est pas dessiné, à sa demande. Perceuse Bosch PBD 40 et raboteuse Metabo DH 330 : encombrement de leurs fiches, le reste estimé sur photo ; le dire dans les textes tant qu'il n'a pas mesuré.
+- La vue 3D s'ouvre avec la scie seule, places de gauche et de droite vides, à sa demande.
 - La scie ne dépasse jamais du fond, à sa demande : elle est avancée, et son bras d'onglet dépasse devant de 20 cm. Le fond est encore ouvert derrière le centre, mais plus rien ne l'exige.
 - L'aspirateur (`VACUUM`) entre et sort en roulant : pas de poutre basse devant lui, et les poutres basses de ses côtés passent du côté des places. Il limite les curseurs : 93 cm de haut au moins, 80 cm de place au plus.
 - Les longues planches passent devant la colonne de la perceuse et sous son mandrin, mèche retirée : garder ce passage libre.

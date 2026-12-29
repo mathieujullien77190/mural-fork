@@ -13,7 +13,8 @@ import { createScene, type View } from './scene.ts'
 watchTrouble($('#view'))
 const settings: Settings = { ...START }
 const ALL = machines()
-const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: 'affleureuse', gauche: 'perceuse' }
+/** Au départ, la scie seule, à la demande de l'utilisateur ; les deux autres places se remplissent avec les listes. */
+const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: null, gauche: null }
 const choice = (): Choice => [picked.centre, picked.droite, picked.gauche]
 const scene = createScene($('#view'), settings, choice())
 $('#status').hidden = true
