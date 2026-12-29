@@ -124,5 +124,5 @@ export const cart = (l: Layout, wide: number): Block[] => {
     b('Chariot, tablette', 'bois', [-x, base - 20, near], [x, base, far]),
   ]
 }
-/** Trait fin sur les tables fixes, des deux côtés de la scie, dans le prolongement de son guide ; pas sur l'affleureuse, à la demande de l'utilisateur. */
+/** Trait fin sur les tables fixes, des deux côtés de la scie, dans le prolongement de son guide ; pas sur l'affleureuse ni sur la planche de la perceuse, à la demande de l'utilisateur. */
 export const GUIDE_LINE = { wide: 1.2 }

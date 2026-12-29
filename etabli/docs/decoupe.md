@@ -30,7 +30,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 **Planche des tuyaux** : 350 × 148 mm, quatre trous de **43 mm**, à 40, 125, 210 et 295 mm du bord gauche, à 45 mm du bas. Mesure d'abord le vrai tuyau : il doit entrer juste. Perce avant de visser : quatre vis de 5 × 50 dans la poutre de devant, têtes creusées de 2 mm.
 
-**Trait d'alignement** : une fois tout réglé, pose une grande règle contre le guide de la scie, et trace un trait fin sur les tables, **des deux côtés de la scie**. Pas sur celle de l'affleureuse. La butée s'aligne **1 mm derrière** ce trait, jamais devant. Dans le modèle, il est à 33,1 cm du bord devant, une place **estimée** : ne le mesure pas au mètre, trace-le sur la vraie scie.
+**Trait d'alignement** : une fois tout réglé, pose une grande règle contre le guide de la scie, et trace un trait fin sur les tables, **des deux côtés de la scie**. Pas sur celle de l'affleureuse, ni sur la planche de la perceuse. La butée s'aligne **1 mm derrière** ce trait, jamais devant. Dans le modèle, il est à 33,1 cm du bord devant, une place **estimée** : ne le mesure pas au mètre, trace-le sur la vraie scie.
 
 **Plateaux** : 600 mm de profondeur, avec **2 mm de jour** entre eux et le fond. Sans ce jour, un plateau qu'on incline appuie sur le fond.
 

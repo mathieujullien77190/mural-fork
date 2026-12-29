@@ -372,7 +372,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   const drawn = createMachine(l, ['scie', 'affleureuse', null], router)
   drawn.group.updateMatrixWorld(true)
   const lines = drawn.meshes.filter((m) => m.userData.unit.key.startsWith('trait')).map((m) => new THREE.Box3().setFromObject(m, true))
-  if (lines.length !== l.pieces.filter((p) => p.part === 'plateaux').length || lines.some((b) => !near(Math.round(b.min.z * 100) / 100, SAW.fence) || b.max.y > 0.5)) wrong.push('trait mal placé')
+  if (lines.length !== l.pieces.filter((p) => p.part === 'plateaux' && !p.hole).length || lines.some((b) => !near(Math.round(b.min.z * 100) / 100, SAW.fence) || b.max.y > 0.5)) wrong.push('trait mal placé')
   drawn.dispose()
   router.align(0)
   if (Math.abs(spot(face).max.z - far) > 0.01) wrong.push('ne revient pas')
