@@ -4,8 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BACK, BITE, FOOT, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
+const { JACK, LEVEL_ROD } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
-const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, jackTravel, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -93,6 +94,17 @@ for (const s of cases) {
     for (const p of l.pieces) if (overlap(way, p)) say('aspirateur', `touche ${p.mark} ${p.name} (${at})`)
   }
 
+  // ---- réglages des places : au milieu des coulisses, molettes entre eux, un outil passe dessous ----
+  if (l.jacks.length !== 12) say('places', 'il faut quatre réglages par place')
+  for (const [x, y, z] of l.jacks) {
+    const low = y + TRAY.gap - JACK.cap + JACK.into - LEVEL_ROD
+    const rail = l.pieces.find((p) => p.part === 'coulisses' && near((p.from[0] + p.to[0]) / 2, x))
+    if (!rail || z - 30 < rail.from[2] || z + 30 > rail.to[2]) say('places', `réglage hors d’une coulisse (${at})`)
+    for (const w of l.pieces) if (w !== rail && (overlap({ from: [x - 5, low, z - 5], to: [x + 5, y + TRAY.gap, z + 5] }, w) || overlap({ from: [x - 28, low - 200, z - 28], to: [x + 28, low, z + 28] }, w))) say('places', `${w.mark} ${w.name} gêne un réglage (${at})`)
+    for (const b of l.bolts) if (solids(b).some((q) => overlap(q, { from: [x - 5, low, z - 5], to: [x + 5, y, z + 5] }))) say('places', `tige du châssis dans un réglage (${at})`)
+  }
+  if (TRAY.knob < JACK.front + 30 || TRAY.knob > s.depth - JACK.back - 30) say('places', 'molettes hors des réglages')
+
   // ---- places : le socle glisse vers soi sans rien toucher ----
   l.bays.forEach((bay, i) => {
     const { sheets, knobs } = tray(l, bay)
@@ -100,7 +112,7 @@ for (const s of cases) {
     for (const w of l.pieces) for (const q of sheets) if (overlap(move(q), w)) say('places', `socle ${i} touche ${w.mark} ${w.name} (${at})`)
     const rails = l.pieces.filter((p) => p.part === 'coulisses' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
     if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.rest))) say('places', `place ${i} sans ses deux coulisses (${at})`)
-    if (!near(l.rest + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
+    if (!near(l.rest + TRAY.gap + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
     // sans taquet, les deux molettes placent le socle : chacune dans une coulisse
     if (knobs.length !== 2 || knobs.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `molettes ${i} hors des coulisses (${at})`)
     for (const m of machines()) {
@@ -111,6 +123,7 @@ for (const s of cases) {
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
         for (const w of l.pieces) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
+        for (const [x, y, z] of knobs) if (overlap(k, { from: [x - 16, y, z - 16], to: [x + 16, y + 40, z + 16] })) say('machines', `${k.what} sur une molette (${at})`)
         if (k.from[1] < -TRAY.drop - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
       // rien de dur au-dessus du niveau des tables hors de la place, sur le passage d'une planche
@@ -136,6 +149,7 @@ const flex = bending(l)
 verify('longueur de la pièce, course et flexion', [
   ...(ROOM.wall + ROOM.right === 5500 ? [] : ['longueur']),
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
+  ...(jackTravel.up >= 5 && jackTravel.down >= 5 ? [] : [`réglage des places ${jackTravel.up}/${jackTravel.down}`]),
   ...(feetLoad(l).worst <= 150 ? [] : [`pied le plus chargé : ${feetLoad(l).worst} kg`]),
   ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 8 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
 ])
@@ -157,7 +171,7 @@ verify('longueur de la pièce, course et flexion', [
   const hits = new Set()
   for (const depth of LIMITS.depth) for (const bay of LIMITS.bay) {
     const plan = layout({ ...START, depth, bay })
-    for (const id of ['scie', 'affleureuse', 'perceuse', 'raboteuse']) {
+    for (const id of ['planche', 'scie', 'affleureuse', 'perceuse', 'raboteuse']) {
       const made = createMachine(plan, [id, null, null])
       made.group.updateMatrixWorld(true)
       const all = { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] }
@@ -173,7 +187,7 @@ verify('longueur de la pièce, course et flexion', [
         for (const w of plan.pieces) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${depth}/${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
-const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [714, 580, DRILL.height - DRILL.base] }[id]
+const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [700, 580, DRILL.height - DRILL.base] }[id]
       if (id === 'scie' && all.min[2] < -START.depth + 1) hits.add('la scie dépasse du fond')
       if (size && [w - size[0], d - size[1], all.max[1] - size[2]].some((v) => Math.abs(v) > 5)) hits.add(`${id} de ${w.toFixed(0)} × ${d.toFixed(0)}, haut à ${all.max[1].toFixed(0)}`)
       made.dispose()

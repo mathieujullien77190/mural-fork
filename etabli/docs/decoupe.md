@@ -16,6 +16,7 @@
 | Logements des écrous, sur le dehors des deux pièces, **d'abord** | 20 mm, profond de 13 mm |
 | Tiges du châssis, deux par croisement | 9 mm |
 | Réglages, dans les poutres de niveau, **décalés de 8 mm vers toi dans celles du fond** | 8,5 mm |
+| Réglages des places, à travers les coulisses, au milieu : à 175 mm du bord de devant des tables, et à 100 mm de celui de derrière | 8,5 mm, élargi en haut pour l'insert |
 | Inserts M8, dessous des traverses et dessus des coulisses | Selon la notice de l'insert |
 
 Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un au-dessus de l'autre, à 36 mm, dans celles d'avant en arrière et les coulisses.
@@ -29,7 +30,8 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 1. Monte à plat les deux côtés : deux montants et deux longerons, colle et deux vis de 4 × 50 à chaque croisement, en avant-trou de 3 mm. **Pas plus longues que 50** à ces endroits : elles sortiraient de l'autre côté. Là où un tasseau pose sur un autre ou contre son bout : 4 × 70.
 2. Relie-les avec les traverses, contre le dedans des montants, d'équerre avant de serrer.
 3. Colle et visse la plaque dessus : c'est elle qui empêche le caisson de se mettre de travers.
-4. Visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
+4. Noie et colle quatre rondelles larges sous le socle, à fleur du bois, là où portent les réglages : l'écrou borgne marquerait le contreplaqué. Casse son bord de derrière, pour qu'il monte sur les réglages.
+5. Visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diagonale derrière.
 

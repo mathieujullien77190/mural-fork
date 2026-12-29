@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BACK, BITE, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, TALL, THIN, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BITE, FOOT, JACK, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { BATTEN, machines, tray, type Block } from './machines.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
@@ -33,7 +33,9 @@ export const bars = (l: Layout): number[][] => {
 }
 /** Tasseaux du commerce, et ce qu'un trait de scie mange. */
 export const STRIP = { length: 2400, cut: 4 }
-const battens = () => machines().flatMap((m) => m.blocks.filter((k) => k.batten))
+/** Les machines, chacune autant de fois qu'elle est à construire. */
+const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
+const battens = () => built().flatMap((m) => m.blocks.filter((k) => k.batten))
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -57,7 +59,7 @@ export const strips = (): number[][] => {
 /** Vis des caissons, là où deux tasseaux d'une même machine se touchent. À plat, 27 contre 27 : deux courtes. L'un sur l'autre ou en bout : des longues, une seule si le contact est petit. */
 export const battenScrews = () => {
   const out = { short: 0, long: 0 }
-  for (const m of machines()) {
+  for (const m of built()) {
     const list = m.blocks.filter((k) => k.batten)
     list.forEach((a, i) => {
       for (const c of list.slice(i + 1)) {
@@ -87,11 +89,10 @@ export const boards = (l: Layout) => {
     const [, wide, long] = p.to.map((v, i) => v - p.from[i]).sort((a, b) => a - b)
     add(p.name, long, wide)
   }
-  l.bays.forEach((bay, i) => {
-    for (const [from, to] of tray(l, bay).sheets) add(`Socle, place ${['du centre', 'de droite', 'de gauche'][i]}`, to[0] - from[0], to[2] - from[2])
-  })
+  // un socle par machine et par planche : la scie et la raboteuse au centre, les autres à la largeur des côtés
+  for (const m of built()) for (const [from, to] of tray(l, l.bays[m.centre ? 0 : 1]).sheets) add(m.centre ? 'Socle du centre' : 'Socle de côté', to[0] - from[0], to[2] - from[2])
   // plaques des caissons, tablettes et languettes
-  for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
+  for (const k of built().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
 /** Plaques de 1600 × 800 : par bandes, chaque pièce dans la première où elle tient. Un compte un peu large. */
@@ -117,12 +118,15 @@ export const plates = (l: Layout) => {
 }
 export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
-  const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level][i] / Math.floor(ROD.length / (length + ROD.cut))))
+  const jacks = l.jacks.length
+  const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level + jacks][i] / Math.floor(ROD.length / (length + ROD.cut))))
   const knobs = 2 * l.bays.length
-  return { frame, level, knobs, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level + knobs, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length, sockets: l.sockets.length }
+  return { frame, level, jacks, knobs, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level + 3 * jacks, locknuts: level, washers: 2 * frame + 3 * level + 2 * jacks, inserts: level + knobs + jacks, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length, sockets: l.sockets.length }
 }
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
+/** Pareil pour les réglages des places. */
+export const jackTravel = { up: LEVEL_ROD - (TRAY.gap - JACK.cap + JACK.into) - TALL - WASHER - NUT - head, down: TRAY.gap - JACK.cap }
 const DENSITY = { pine: 480, panel: 600 } // kg/m³
 export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : DENSITY.panel), 0)
 /**
@@ -162,13 +166,16 @@ export const hardwareTable = (l: Layout) => {
   const h = hardware(l)
   return table(['Quincaillerie', 'Nombre', 'Où'], [
     ['Tige filetée M8, 115 mm', `**${h.frame}**`, 'Châssis : deux par croisement'],
-    [`Tige filetée M8, ${LEVEL_ROD} mm`, `**${h.level}**`, 'Réglages de niveau : deux par traverse'],
+    [`Tige filetée M8, ${LEVEL_ROD} mm`, `**${h.level}**`, 'Réglages de niveau des tables : deux par traverse'],
+    [`Tige filetée M8, ${LEVEL_ROD} mm`, `**${h.jacks}**`, 'Réglages des places : quatre par place, dans les coulisses'],
+    ['Écrou borgne M8', `**${h.jacks}**`, 'Au bout de ces réglages : le socle glisse dessus'],
+    ['Rondelle large M8, 24 mm', `**${4 * built().length}**`, 'Noyées sous les socles, là où portent les réglages'],
     ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper toutes ces tiges'],
     ['Écrou M8', `**${h.nuts}**`, 'Deux par tige du châssis, trois par réglage'],
-    ['Écrou frein M8', `**${h.locknuts}**`, 'Un par réglage'],
+    ['Écrou frein M8', `**${h.locknuts}**`, 'Un par réglage des tables'],
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque écrou'],
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et dessus des coulisses'],
-    ['Molette M8, tige de 50 mm', `**${h.knobs}**`, 'Bloquent les socles'],
+    ['Molette M8, tige de 80 mm', `**${h.knobs}**`, 'Bloquent les socles'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
     [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
@@ -193,6 +200,7 @@ export const summary = (l: Layout) => {
     ['Poids du bois, sans les machines ni les socles', `${nb(weight(l))} kg`],
     ['Charge des pieds, machines et 100 kg de bois compris', `${feetLoad(l).total} kg en tout, ${feetLoad(l).mean} kg par pied ; ${feetLoad(l).worst} kg si quelqu’un monte sur un coin`],
     ['Course de chaque réglage', `${nb(Math.floor(travel.up + 1e-6))} mm vers le haut, ${nb(Math.floor(travel.down + 1e-6))} mm vers le bas`],
+    ['Course de chaque réglage d’une place', `${nb(Math.floor(jackTravel.up))} mm vers le haut, ${nb(jackTravel.down)} mm vers le bas`],
     ['Plateau, 20 kg entre deux traverses', `plie de ${mm(b.panel)}`],
     ['Fond, 10 kg poussés au milieu d’un panneau', `plie de ${mm(b.back)}`],
     ['Une poutre de niveau seule, 50 kg au milieu', `plie de ${mm(b.beam)}`],

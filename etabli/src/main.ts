@@ -13,8 +13,8 @@ import { createScene, type View } from './scene.ts'
 watchTrouble($('#view'))
 const settings: Settings = { ...START }
 const ALL = machines()
-/** Au départ, la scie seule, à la demande de l'utilisateur ; les deux autres places se remplissent avec les listes. */
-const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: null, gauche: null }
+/** Au départ, la scie et deux planches pleines, à la demande de l'utilisateur ; les machines se choisissent dans les listes. */
+const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: 'planche', gauche: 'planche' }
 const choice = (): Choice => [picked.centre, picked.droite, picked.gauche]
 const scene = createScene($('#view'), settings, choice())
 $('#status').hidden = true
@@ -70,9 +70,9 @@ for (const where of PLACES) {
   select.value = picked[where] ?? ''
   select.addEventListener('change', () => {
     picked[where] = (select.value || null) as MachineId | null
-    // une seule machine de chaque : prise ailleurs, elle laisse sa place vide
+    // une seule machine de chaque, sauf les planches : prise ailleurs, elle laisse sa place vide
     for (const other of PLACES)
-      if (other !== where && picked[where] && picked[other] === picked[where]) {
+      if (other !== where && picked[where] && picked[where] !== 'planche' && picked[other] === picked[where]) {
         picked[other] = null
         $<HTMLSelectElement>(`#${other}`).value = ''
       }
