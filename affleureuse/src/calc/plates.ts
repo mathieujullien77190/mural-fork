@@ -51,6 +51,8 @@ const comb = (u0: number, v0: number, u1: number, v1: number, e: { bottom?: Tab[
   for (let i = spike(line); i >= 0; i = spike(line)) line.splice(i, 1)
   return line
 }
+/** Un tenon le long d'un bord, de `a` à `b`, sorti de `out`. */
+const tab = (a: Point, b: Point, [u, v]: Point): Point[] => [a, [a[0] + u, a[1] + v], [b[0] + u, b[1] + v], b]
 const arc = (r: number, from: number, to: number, n: number): Point[] => Array.from({ length: n + 1 }, (_, i) => [r * Math.cos(from + ((to - from) * i) / n), r * Math.sin(from + ((to - from) * i) / n)])
 /** Arrondit les coins donnés d'un contour : place du coin, rayon. Butée : 8 mm au plus, jamais sur la face ni en haut des bras, au choix de l'utilisateur. */
 const soften = (line: Point[], corners: [number, number, number][]): Point[] => {
@@ -174,6 +176,20 @@ const opening = (d: number): Point[] => {
 const SIDE_HOOKS = [30, -60, -165]
 const DOS_TABS: Point[] = [[190, -292], [190, -323], [-5, -307], [-108, -340], [-160, -340]]
 const NICHE_TABS: Tab[] = [[-30, 30, T], [130, 170, T]]
+/** Fond de la niche : ses tenons dans les parois (y). Le morceau du 230 V a les siens dans la grande joue, à d'autres hauteurs que l'autre, qui la traverse au même endroit. */
+const BACK_TAB: Tab = [-180, -120, T]
+const MAINS_TABS: Point[] = [[-235, -195], [-105, -65]]
+/** Dessus et dessous de la niche : tenon dans le dos (x). */
+const SHELF_TAB: Tab = [115, 175, T]
+/**
+ * Grandes joues, à l'idée de l'utilisateur : une planche de chaque côté, des rails de la hauteur au dos du caisson, à la fois joue du module et paroi de la niche. Le module ne tient plus seulement par le plateau.
+ * Tenons : dans le plateau (z), dans les montants des rails (y), dans le dos (y, à gauche seulement : à droite, la fenêtre de la niche), dans le dessus et le dessous de la niche (z, à droite), et ceux du dos du module, qu'elles reçoivent (y).
+ */
+const TOP_TABS: Point[] = [[-135, -105], [-205, -170]]
+const FRONT_TABS: Point[] = [[-110, -80], [-220, -190]]
+const CHEEK_TAB: Point = [-190, -110]
+const WALL_TAB: Point = [-280, -245]
+const MODULE_TABS: Tab[] = [[-130, -90, T], [-250, -210, T]]
 const railHoles = (start: number, length: number) => Array.from({ length: Math.round((length - 2 * RAIL.end) / RAIL.pitch) + 1 }, (_, i) => start + RAIL.end + i * RAIL.pitch)
 export const LIFT_HOLES = railHoles(LIFT.rail.top - LIFT.rail.length, LIFT.rail.length)
 export const FENCE_HOLES = railHoles(FENCE.rail.back, FENCE.rail.length)
@@ -188,14 +204,18 @@ export const REEL = { x: -180, y: -190, core: 30, cheek: 72, deep: 2 * T } as co
 /** Encoche sous le dos, par où la rallonge sort. */
 export const EXIT = -200
 export const CORD = { x: 112, radius: 4, length: 1800 } as const
-/** Trous des deux serflex du câble 20 V, roulé derrière au même endroit, un de chaque côté, à la demande de l'utilisateur (x, y). En biais : à plat, celui de gauche tomberait dans la cloison. */
+/** Trous des deux serflex du câble 20 V, roulé derrière au même endroit, un de chaque côté, à la demande de l'utilisateur (x, y). En biais : à plat, celui de gauche tomberait dans la grande joue de droite. */
 export const POWER_TILT = Math.PI / 6
 export const POWER_TIES: Point[] = [11.5, 28.5, -11.5, -28.5].map((d) => [110 + d * Math.cos(POWER_TILT), -150 + d * Math.sin(POWER_TILT)])
 /**
- * Surplus du câble de l'affleureuse, 1,80 m, mesuré par l'utilisateur : roulé à plat, en deux couches, devant la niche. `turns` : tours, moitié vers le centre, moitié en revenant ; `z` : milieu de chaque couche.
- * `ties` : trous de deux serflex, en haut et en bas du rouleau (x, y).
+ * Surplus du câble de l'affleureuse, 1,80 m, mesuré par l'utilisateur : roulé à plat, en deux couches, devant la niche, à droite de la grande joue. `turns` : tours, moitié vers le centre, moitié en revenant ; `z` : milieu de chaque couche.
+ * `ties` : trous de deux serflex (x, y), en haut et en bas du rouleau, penchés de `tilt` pour passer entre la multiprise et le câble 20 V, derrière.
  */
-export const SPOOL = { x: 110, y: -150, turns: 3.75, z: [-219, -210.6], pitch: 8.4, ties: [[110, -91], [110, -120], [110, -180], [110, -209]] } as const
+const SPOOL_AT = { x: 145, y: -150, tilt: (112 * Math.PI) / 180 } as const
+export const SPOOL = {
+  ...SPOOL_AT, turns: 3.75, z: [-219, -210.6], pitch: 8.4,
+  ties: [1, -1].flatMap((k) => [59, 30].map((r): Point => [SPOOL_AT.x + r * Math.cos(SPOOL_AT.tilt), SPOOL_AT.y + k * r * Math.sin(SPOOL_AT.tilt)])),
+} as const
 /**
  * Blocage de la butée, à l'idée de l'utilisateur : une vis de chaque côté, dans la semelle, pousse sur le plateau ; desserrée, elle ne touche plus rien et les moteurs ne forcent pas.
  * Place (x, z), hauteur du pied une fois remonté, trous de l'écrou à griffes : sa collerette dans la couche du dessous, son fût dans celle du dessus.
@@ -210,7 +230,7 @@ export const LOCK_SWITCH = { x: LOCK.x - 11, z: LOCK.z, nut: 3.7 } as const
 const lockSwitches = (r: number): [number, number, number][] => [-1, 1].flatMap((k) => [-1, 1].map((s): [number, number, number] => [k * LOCK_SWITCH.x, LOCK_SWITCH.z + s * SWITCH.holes, r]))
 /** Passage de leurs fils à travers les équerres et les côtés du carter, à la demande de l'utilisateur : rien derrière la butée qui puisse passer dessous. Place (z, y), rayon. Dans le carter, au fond, contre la semelle, loin de la fraise ; sans tube pour l'instant, à sa demande. */
 export const LOCK_LANE = { z: -80, y: 26, radius: 2.5 } as const
-/** Trou du plateau et du dessus de la niche pour les deux fils de ces contacts, devant la tablette des câbles, contre la cloison : le seul endroit où rien ne passe (x, z, rayon). */
+/** Trou du plateau et du dessus de la niche pour les deux fils de ces contacts, devant la tablette des câbles, contre la grande joue de droite : le seul endroit où rien ne passe (x, z, rayon). */
 export const LOCK_HOLE = [62, -301, 2] as const
 /** Rainure d'une tête M6 à six pans, 10 mm sur plats et 11,6 sur angles : demi-largeur, et ce qu'il faut au-delà de l'axe au bout. Elle y coulisse sans tourner, à la demande de l'utilisateur. */
 export const GROOVE = { half: 5.15, end: 6.5 } as const
@@ -280,6 +300,30 @@ const TOP: Point[] = ([[W, front], [-W, front], [-W, back], [W, back]] as Point[
 /** Tenons des cales des pieds, et leurs mortaises dans la couche de dedans. */
 const footTab = (mid: number): Tab => [mid - FEET.tenon / 2, mid + FEET.tenon / 2, T]
 const footSlot = (mid: number) => box(mid - FEET.tenon / 2, floor + FEET.up, mid + FEET.tenon / 2, floor + FEET.up + 2 * T)
+const cheek = (right: boolean): Plate => {
+  const x = right ? NICHE.wall : NICHE.left - T
+  const [rear, step, foot, front] = [-345 + D, -170, -297, RAIL_FACE - T]
+  return {
+    label: `Grande joue, côté ${right ? '230 V' : 'carte'}`, part: 'module-hauteur', group: 'fixe', plane: 'zy', from: x, t: PLY,
+    // au-dessus de la niche, et sous le bas du module, il reste le passage des câbles
+    outline: [
+      [rear, NICHE.low], ...(right ? tab([WALL_TAB[0], NICHE.low], [WALL_TAB[1], NICHE.low], [0, -T]) : []), [step, NICHE.low], [step, foot], [front, foot],
+      ...[...FRONT_TABS].reverse().flatMap(([a, b]) => tab([front, a], [front, b], [T, 0])),
+      [front, under], ...TOP_TABS.flatMap(([a, b]) => tab([b, under], [a, under], [0, T])), [NICHE.deep, under], [NICHE.deep, NICHE.high],
+      ...(right ? tab([WALL_TAB[1], NICHE.high], [WALL_TAB[0], NICHE.high], [0, T]) : []), [rear, NICHE.high],
+      // à droite, elle porte aussi le couvercle ; à gauche, un long tenon dans le dos
+      ...(right ? tab([rear, NICHE.high - NICHE.lip], [rear, NICHE.low + NICHE.lip], [-T, 0]) : tab([rear, CHEEK_TAB[1]], [rear, CHEEK_TAB[0]], [-T, 0])),
+    ],
+    round: right ? [] : COIL.ties.map(([z, y]): [number, number, number] => [z, y, 2.5]),
+    slots: [
+      box(NICHE.back, BACK_TAB[0], NICHE.back + T, BACK_TAB[1]), ...(right ? MAINS_TABS.map(([a, b]) => box(NICHE.back, a, NICHE.back + T, b)) : []),
+      ...MODULE_TABS.map(([a, b]) => box(-145 - T, a, -145, b)), box(-285, COIL.floor, -250, COIL.floor + T),
+      // le câble 20 V traverse celle de droite, au plus court, à la demande de l'utilisateur ; ceux de la carte entrent par celle de gauche
+      right ? box(-310, -216, -290, -196) : box(COIL.gate[2], COIL.gate[0], COIL.gate[3], COIL.gate[1]),
+    ],
+  }
+}
+const cheeks = [cheek(false), cheek(true)]
 const fixed: Plate[] = [
   ...doubled({ label: 'Plateau', part: 'table', group: 'fixe', plane: 'xz' }, [], [
     { name: 'dessus', from: -TABLE.top, outline: TOP, round: [[0, 0, INSERT.seat], [PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.radius], [...GROUND], [...LOCK_HOLE]], slots: [], cuts: [['v', CENTRE.back], ['u', -90, back, CENTRE.back], ['u', -CENTRE.x, CENTRE.back, front], ['u', CENTRE.x, CENTRE.back, front]] },
@@ -289,7 +333,7 @@ const fixed: Plate[] = [
       slots: [
         ...[-CASE.side, CASE.side - T].flatMap((x) => SIDE_TABS.map(([a, b]) => box(x, a, x + T, b))),
         ...[-345, CASE.front - T].flatMap((z) => LONG_TABS.map(([a, b]) => box(a, z, b, z + T))),
-        ...both([[35, 75, 0]]).map(([a, b]) => box(a, RAIL_FACE - T, b, RAIL_FACE)), ...both([[78, 78 + T, 0]]).map(([a, b]) => box(a, -135, b, -105)),
+        ...both([[35, 75, 0]]).map(([a, b]) => box(a, RAIL_FACE - T, b, RAIL_FACE)), ...both([[NICHE.wall, NICHE.wall + T, 0]]).flatMap(([a, b]) => TOP_TABS.map(([c, d]) => box(a, c, b, d))),
         box(REST.x, REST.z[0] + 4, REST.x + T, REST.z[1] - 4),
       ],
     },
@@ -299,7 +343,7 @@ const fixed: Plate[] = [
     // la couche de dehors porte les tenons du plateau
     name: k ? 'dedans' : 'dehors', from: -345 + k, outline: comb(-INNER, floor, INNER, under, { top: k ? [] : LONG_TABS, left: BACK_TABS, right: BACK_TABS, bottom: [[EXIT - 12, EXIT + 12, -25]] }), cuts: joints(k, 20),
     // la fenêtre de la niche : plus petite dedans, le couvercle s'y appuie
-    round: [], slots: [opening(k ? NICHE.lip : 0), ...(k ? [...DOS_TABS.map(([x, y]) => box(x, y, x + T, y + 10)), footSlot(FEET.x), footSlot(-FEET.x)] : [])],
+    round: [], slots: [opening(k ? NICHE.lip : 0), ...(k ? [box(NICHE.left - T, CHEEK_TAB[0], NICHE.left, CHEEK_TAB[1]), ...[NICHE.high, NICHE.low - T].map((y) => box(SHELF_TAB[0], y, SHELF_TAB[1], y + T)), ...DOS_TABS.map(([x, y]) => box(x, y, x + T, y + 10)), footSlot(FEET.x), footSlot(-FEET.x)] : [])],
   }))),
   ...doubled({ label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy' }, [...mirrored([[250, -40], [72, -45], [72, -105], [20, -45], [20, -105]]), [150, -40], [150, -105], [-250, -105], [250, -66]], [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }),
@@ -308,7 +352,7 @@ const fixed: Plate[] = [
   ...doubled({ label: 'Traverse du bas', part: 'caisson', group: 'fixe', plane: 'xy' }, mirrored([[212, -330], [150, -330], [72, -330], [20, -330]]), [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, floor, INNER, -310, { left: [[-340, -320, D]], right: [[-340, -320, D]] }), round: [], slots: k ? [footSlot(FEET.x), footSlot(-FEET.x)] : [], cuts: joints(k),
   }))),
-  { label: 'Dos du module', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: -145 - T, t: PLY, outline: comb(-78 - T, -297, 78 + T, under, { left: [[-130, -90, -T], [-250, -210, -T]], right: [[-130, -90, -T], [-250, -210, -T]], bottom: [[-46, 22, -297 - LIFT_WIRES.y + 18]] }), round: [[LIFT_WIRES.motor, LIFT_WIRES.y, 9], [LIFT_WIRES.contact, LIFT_WIRES.y, 7]], slots: [] },
+  { label: 'Dos du module', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: -145 - T, t: PLY, outline: comb(NICHE.left, -297, NICHE.wall, under, { left: MODULE_TABS, right: MODULE_TABS, bottom: [[-46, 22, -297 - LIFT_WIRES.y + 18]] }), round: [[LIFT_WIRES.motor, LIFT_WIRES.y, 9], [LIFT_WIRES.contact, LIFT_WIRES.y, 7]], slots: [] },
   { label: 'Tablette du palier', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.bearing - T, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 4.6], [-18, LIFT.z, M4], [18, LIFT.z, M4]], slots: [] },
   { label: 'Tablette du moteur', part: 'module-hauteur', group: 'fixe', plane: 'xz', from: LIFT.motor, t: PLY, outline: box(-32, -110, 32, -45), round: [[0, LIFT.z, 11.3], ...square(0, LIFT.z, 15.5, M3)], slots: [] },
   {
@@ -323,15 +367,16 @@ const fixed: Plate[] = [
     ],
   },
   // niche de la carte et du 230 V
-  { label: 'Niche, fond', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.right, NICHE.high, { left: [[-180, -120, T]], right: [[-180, -120, T]], top: NICHE_TABS, bottom: NICHE_TABS }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...COIL.holes.map(([x, y]): [number, number, number] => [x, y, 2.5]), ...[...STRIP_TIES, ...SPOOL.ties, ...POWER_TIES].map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(-40, COIL.floor, -10, COIL.floor + T), box(25, COIL.floor, 55, COIL.floor + T), box(NICHE.wall, -180, NICHE.wall + T, -120)] },
+  // en deux : la grande joue de droite passe entre eux
+  { label: 'Niche, fond, côté carte', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.wall, NICHE.high, { left: [BACK_TAB], right: [BACK_TAB], top: [NICHE_TABS[0]], bottom: [NICHE_TABS[0]] }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...COIL.holes.map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(-40, COIL.floor, -10, COIL.floor + T), box(25, COIL.floor, 55, COIL.floor + T)] },
+  { label: 'Niche, fond, côté 230 V', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.wall + T, NICHE.low, NICHE.right, NICHE.high, { left: MAINS_TABS.map(([a, b]): Tab => [a, b, T]), right: [BACK_TAB], top: [NICHE_TABS[1]], bottom: [NICHE_TABS[1]] }), round: [...STRIP_TIES, ...SPOOL.ties, ...POWER_TIES].map(([x, y]): [number, number, number] => [x, y, 2.5]), slots: [] },
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
-    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: box(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under], [...LOCK_HOLE]],
+    label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: comb(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep, { bottom: [SHELF_TAB] }), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under], [...LOCK_HOLE]],
     // dessous : une fente pour les fils de la carte, contre le mur, une petite pour son alimentation, une grande pour les fiches 230 V
-    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), ...(low ? [box(...MAINS_HOLE)] : [])],
+    slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), box(NICHE.wall, WALL_TAB[0], NICHE.wall + T, WALL_TAB[1]), ...(low ? [box(...MAINS_HOLE)] : [])],
   })),
-  ...[NICHE.left - T, NICHE.right].map((from, right): Plate => ({ label: `Niche, côté ${right ? '230 V' : 'carte'}`, part: 'boite', group: 'fixe', plane: 'zy', from, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: right ? [] : COIL.ties.map(([z, y]): [number, number, number] => [z, y, 2.5]), slots: [box(NICHE.back, -180, NICHE.back + T, -120), ...(right ? [] : [box(COIL.gate[2], COIL.gate[0], COIL.gate[3], COIL.gate[1]), box(-285, COIL.floor, -250, COIL.floor + T)])] })),
-  // le câble 20 V la traverse, au plus court, à la demande de l'utilisateur
-  { label: 'Niche, cloison', part: 'boite', group: 'fixe', plane: 'zy', from: NICHE.wall, t: PLY, outline: comb(-345 + D, NICHE.low, NICHE.back, NICHE.high, { left: [[NICHE.low + NICHE.lip, NICHE.high - NICHE.lip, T]], right: [[-180, -120, T]] }), round: [], slots: [box(-310, -216, -290, -196), box(-285, COIL.floor, -250, COIL.floor + T)] },
+  { label: 'Niche, côté 230 V', part: 'boite', group: 'fixe', plane: 'zy', from: NICHE.right, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: [], slots: [box(NICHE.back, BACK_TAB[0], NICHE.back + T, BACK_TAB[1])] },
+  ...cheeks,
   {
     label: 'Niche, tablette des câbles', part: 'boite', group: 'fixe', plane: 'xz', from: COIL.floor, t: PLY, round: [], slots: [],
     outline: comb(NICHE.left, COIL.front, NICHE.wall, NICHE.back, { top: [[-40, -10, T], [25, 55, T]], left: [[-285, -250, T]], right: [[-285, -250, T]], bottom: Object.values(COIL.notches).map(([x, half]): Tab => [x - half, x + half, COIL.front - COIL.notch]).sort((a, b) => a[0] - b[0]) }),
@@ -370,9 +415,8 @@ const liftHalf: Plate = {
   label: 'Montant du rail, droite', part: 'module-hauteur', group: 'fixe', plane: 'xy', from: RAIL_FACE - T, t: PLY,
   outline: [[21.5, LIFT_FOOT], [100, LIFT_FOOT], [100, under], [75, under], [75, under + T], [35, under + T], [35, under], [26, under], [26, LIFT.bearing], [32, LIFT.bearing], [32, LIFT.bearing - T], [23, LIFT.bearing - T], [23, LIFT.motor + T], [32, LIFT.motor + T], [32, LIFT.motor], [21.5, LIFT.motor]],
   round: LIFT_HOLES.map((y) => [LIFT.rail.x, y, M3]),
-  slots: [box(78, -110, 78 + T, -80), box(78, -220, 78 + T, -190)],
+  slots: FRONT_TABS.map(([a, b]) => box(NICHE.wall, a, NICHE.wall + T, b)),
 }
-const fin: Plate = { label: 'Joue du module, droite', part: 'module-hauteur', group: 'fixe', plane: 'zy', from: 78, t: PLY, outline: comb(-145, -297, RAIL_FACE - T, under, { top: [[-135, -105, T]], right: [[-110, -80, T], [-220, -190, T]], left: [[-130, -90, T], [-250, -210, T]] }), round: [], slots: [] }
 
 /** Collier : quatre couches collées, ouvertes devant et serrées par un boulon. */
 const collar = (tenon: boolean): Point[] => {
@@ -557,7 +601,7 @@ export const HELD: Clip[] = [
 export const CLIPS: Plate[] = HELD.map((c) => c.plate)
 
 /** Pièces qui vont par deux, de chaque côté. */
-const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.label.replace('droit', 'gauche')]), [liftHalf, 'Montant du rail, gauche'], [fin, 'Joue du module, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], ...footBlocks.map((p): [Plate, string] => [p, p.label.replace('droite', 'gauche')]), [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]
+const pairs: [Plate, string][] = [...side.map((p): [Plate, string] => [p, p.label.replace('droit', 'gauche')]), [liftHalf, 'Montant du rail, gauche'], [bearingShelf, 'Tablette du palier, gauche'], [motorShelf, 'Tablette du moteur, gauche'], ...footBlocks.map((p): [Plate, string] => [p, p.label.replace('droite', 'gauche')]), [rib, 'Équerre du collier, gauche'], [hood, 'Côté du carter, gauche'], [brace, 'Équerre de la butée, gauche'], [arm, 'Bras gauche'], [nutTab, 'Porte-écrou, gauche'], [shelf, 'Râtelier, tablette gauche'], ...legs.map((p, i): [Plate, string] => [p, `Râtelier, pied gauche ${i + 1}`])]
 DOWELS.push(...DOWELS.filter((d) => d.plane === 'zy').map((d) => ({ ...d, from: -d.from - D })))
 export const PLATES: Plate[] = [...fixed, ...reel, ...hooks, ...carriage, ...fence, ...pairs.flatMap(([p, left]) => {
   const other = flip(p, left)

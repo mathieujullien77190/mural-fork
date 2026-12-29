@@ -38,6 +38,7 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 - Les fils du blocage : ils doivent coulisser tout seuls dans leur trou quand la butée recule.
 - Les fils du blocage dans le carter d'aspiration : s'ils retiennent les copeaux ou s'abîment, on les met dans un petit tube.
 - Chaque assemblage à blanc, sans colle.
+- Le module de la hauteur : une fois le caisson fermé, pousse le collier à la main vers l'avant, l'arrière et les côtés. Rien ne doit bouger.
 - Première coupe dans une chute, 1 mm de profondeur.
 
 ## Déjà réglé

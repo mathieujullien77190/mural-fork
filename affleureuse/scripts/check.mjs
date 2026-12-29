@@ -71,6 +71,13 @@ check(`${PLATES.length} planches : aucune n’entre dans une autre`, !clash.size
 // chaque tenon touche du bois : une planche fixe ou mobile n'est jamais isolée
 const touches = (a, b) => boxes.get(a).clone().expandByScalar(0.6).intersectsBox(boxes.get(b)) && [...samples(boxes.get(a).clone().expandByScalar(0.6).intersect(boxes.get(b)))].some(([x, y, z]) => inPlate(b, x, y, z))
 const alone = PLATES.filter((a) => a.label !== 'Anneau' && !PLATES.some((b) => b !== a && b.group === a.group && (touches(a, b) || touches(b, a))))
+{
+  // le module tient par le haut, par l'arrière et par la niche, pas seulement par le plateau
+  const held = (cheek, names) => names.filter((n) => !PLATES.some((p) => p.label.startsWith(n) && (touches(cheek, p) || touches(p, cheek))))
+  const cheeks = PLATES.filter((p) => p.label.startsWith('Grande joue'))
+  const free = cheeks.flatMap((c) => held(c, ['Plateau, dessous', 'Montant du rail', 'Dos du module', 'Dos, dedans', 'Niche, fond', 'Niche, dessus', 'Niche, dessous']).map((n) => `${c.label} | ${n}`))
+  check('grandes joues : tenues par le plateau, les montants, le dos et la niche', cheeks.length === 2 && !free.length, free.join(', '))
+}
 check('chaque planche en touche une autre de son groupe', !alone.length, alone.map((p) => p.label).join(', '))
 
 // ---- vraie machine : pièces du commerce contre le bois, et entre elles ----
@@ -491,7 +498,7 @@ console.log(`      ${sizes.join(' ; ')}`)
     // les sept câbles de la carte, ou un seul
     if (/carte/.test(name) ? held.size < 7 : held.size !== 1) wrong.push(`${name} : tient ${[...held].join(', ') || 'rien'}`)
   }
-  const holes = [...SPOOL.ties, ...POWER_TIES].every(([x, y]) => !inPlate(PLATES.find((p) => p.label === 'Niche, fond'), x, y, -230)) && COIL.ties.every(([z, y]) => !inPlate(PLATES.find((p) => p.label === 'Niche, côté carte'), -75, y, z))
+  const holes = [...SPOOL.ties, ...POWER_TIES].every(([x, y]) => !inPlate(PLATES.find((p) => p.label === 'Niche, fond, côté 230 V'), x, y, -230)) && COIL.ties.every(([z, y]) => !inPlate(PLATES.find((p) => p.label === 'Grande joue, côté carte'), -75, y, z))
   check(`${ties.size} serflex de câbles : chacun passe par ses trous et serre les siens`, holes && !wrong.length, wrong.slice(0, 12).join('\n      '))
 }
 // ---- crochets ----

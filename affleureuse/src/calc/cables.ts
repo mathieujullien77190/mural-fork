@@ -123,18 +123,20 @@ const fit = (c: Omit<Plain, 'way'>, way: (t: number) => Vec[]): Plain => {
 }
 
 // ---- côté machine ----
+/** Ceux de la hauteur passent sous la grande joue, entre le bas du module et la niche (y). */
+const UNDER = -285
 const liftMotor = (): Plain => {
   const [a, b] = [motorEnd([0, LIFT.motor - MOTOR_PLUG.down, LIFT.z - MOTOR_PLUG.face], [0, 0, -1], [1, 0, 0], [13.6, 4, 5]), boardMotor('Z')]
   const y = a.grip[1]
   const to = RUNS.gate['moteur 0']
-  return fit({ from: 'Moteur de la hauteur', socket: 'Z-Motor', r: 2.5, ends: [a, b] }, (r) => [[LIFT_WIRES.motor, y, -165], [LIFT_WIRES.motor, y, -180], [RUNS.niche, to, -200], [RUNS.niche, to, lane('moteur 0').at[1]], ...climb('moteur 0', b, r)])
+  return fit({ from: 'Moteur de la hauteur', socket: 'Z-Motor', r: 2.5, ends: [a, b] }, (r) => [[LIFT_WIRES.motor, y, -165], [LIFT_WIRES.motor, y, -190], [RUNS.niche, UNDER, -200], [RUNS.niche, to, -200], [RUNS.niche, to, lane('moteur 0').at[1]], ...climb('moteur 0', b, r)])
 }
 const liftContact = (): Plain => {
   const base = LIFT.home + LIFT.foot - SWITCH.high
   const [a, b] = [leads(contactEnd([LIFT_SWITCH[0] - CONTACT.edge, base + CONTACT.plug, LIFT_SWITCH[1]], [-1, 0, 0], [0, 0, 1], [5, 4.6, 8.4])), boardContact('Z')]
   const [, y, z] = a.grip
   const to = RUNS.gate['contact 0']
-  return fit({ from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b] }, (r) => [[-112, y, z], [-112, -304, z], [-112, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -168], [RUNS.niche, to, -196], [RUNS.niche, to, lane('contact 0').at[1]], ...climb('contact 0', b, r)])
+  return fit({ from: 'Contact de la hauteur', socket: 'fin de course Z', r: 1.4, ends: [a, b] }, (r) => [[-112, y, z], [-112, -304, z], [-112, -304, -115], [LIFT_WIRES.contact, LIFT_WIRES.y, -135], [LIFT_WIRES.contact, LIFT_WIRES.y, -184], [RUNS.niche, UNDER + 5, -194], [RUNS.niche, to, -196], [RUNS.niche, to, lane('contact 0').at[1]], ...climb('contact 0', b, r)])
 }
 /** Descente commune, contre le fond, puis l'entrée de la niche. */
 const drop = (id: keyof typeof RUNS.down, y: number): Vec[] => [[RUNS.down[id], y, RUNS.back], [RUNS.down[id], RUNS.gate[id], RUNS.back]]
@@ -191,7 +193,7 @@ const grow = (low: number, high: number, length: (v: number) => number, goal: nu
   return low
 }
 /** Câble 20 V vendu : 2 m. Il en faut 25 cm : le reste est roulé contre le fond de la niche, côté chargeur. */
-export const POWER = { length: 2000, x: SPOOL.x, y: SPOOL.y, z: [-238.7, -258.7], turns: 14.5, pitch: 3.8 } as const
+export const POWER = { length: 2000, x: 110, y: SPOOL.y, z: [-238.7, -258.7], turns: 14.5, pitch: 3.8 } as const
 const powerWay = (r: number): Vec[] => [
   [JACK.x, JACK.y, JACK.z - JACK.length], [JACK.x, JACK.y, -280], [46, -206, -300], [90, -206, -300], [96, -190, -270], [98, POWER.y - r, POWER.z[0]],
   ...coil({ ...POWER, r, layers: 6, from: -0.25 }),
@@ -203,10 +205,10 @@ const PHONE_DIP = 62
 const PHONE_CORD = 460
 const power = (): Plain => ({
   from: 'Câble 20 V', socket: 'POWER', r: 1.8, ends: [],
-  // par le trou de la cloison, puis le surplus roulé contre le fond de la niche
+  // par le trou de la grande joue, puis le surplus roulé contre le fond de la niche
   way: powerWay(POWER_RADIUS),
 })
-/** Câble 230 V de l'affleureuse, à la hauteur `h` : la partie qui bouge, de la machine au rouleau. Elle passe à droite du module, sans toucher l'établi. */
+/** Câble 230 V de l'affleureuse, à la hauteur `h` : la partie qui bouge, de la machine au rouleau. Elle passe à droite de la grande joue, sans toucher l'établi. */
 export const routerLoop = (h: number): Vec[] => {
   const end = h - STICK - ROUTER.collet - ROUTER.length
   const low = -304 + CORD.radius
@@ -217,10 +219,10 @@ export const routerLoop = (h: number): Vec[] => {
 /** La partie fixe : le rouleau, puis la niche par-dessous, jusqu'à la prise du bas. `r` : rayon du tour de dehors. */
 const spooled = (r: number): Vec[] => {
   const roll = coil({ ...SPOOL, r, layers: 2, from: 0 })
-  return [[SPOOL.x + r, SPOOL.y - 30, SPOOL.z[0]], ...roll, [130, SPOOL.y - r - 2, SPOOL.z[1]], [134, -236, -208], [132, -274, -208], [140, -276, -262], [141, -250, -284], [142, -205, -325], [PLUG.x, PLUG.y - 12, -325], [PLUG.x, PLUG.y, PLUG.end]]
+  return [[SPOOL.x + r, SPOOL.y - 30, SPOOL.z[0]], ...roll, [SPOOL.x + 18, SPOOL.y - r - 2, SPOOL.z[1]], [SPOOL.x + 20, -236, -208], [SPOOL.x + 14, -274, -208], [140, -276, -262], [141, -250, -284], [142, -205, -325], [PLUG.x, PLUG.y - 12, -325], [PLUG.x, PLUG.y, PLUG.end]]
 }
-/** Rayon du rouleau qui donne au câble sa longueur : la partie qui bouge fait 430 mm, 25 de plus quand l'affleureuse est tout en haut. */
-const SPOOL_RADIUS: number = grow(40, 62, (r) => lengthOf(rounded(spooled(r), 22)) + 430, CORD.length)
+/** Rayon du rouleau qui donne au câble sa longueur : la partie qui bouge fait 470 mm, 25 de plus quand l'affleureuse est tout en haut. */
+const SPOOL_RADIUS: number = grow(40, 62, (r) => lengthOf(rounded(spooled(r), 22)) + 470, CORD.length)
 export const routerSpool = (): Vec[] => spooled(SPOOL_RADIUS)
 /** Le câble entier. */
 export const routerCord = (h: number): Vec[] => [...routerLoop(h), ...routerSpool().slice(1)]

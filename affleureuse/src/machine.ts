@@ -32,7 +32,7 @@ export const PARTS: Part[] = [
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
   { id: 'cles', label: 'Clés de la pince', group: 'Table', info: 'Pendues sur le côté gauche, vers l’avant, sur deux tourillons de 6 mm collés dans le bois. Remets-les là avant de rebrancher : jamais sur la pince ni sur la table.' },
-  { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux joues et un dos en font une boîte rigide. En bas du dos, une languette percée de deux trous tient les câbles du moteur et du contact.' },
+  { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux grandes joues vont des rails jusqu’au dos du caisson, où elles sont aussi les parois de la niche : le module est tenu par le haut et par l’arrière, pas seulement par le plateau. En bas du dos, une languette percée de deux trous tient les câbles du moteur et du contact.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 300 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
   { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids sans courant, avec peu de marge ; le moteur, alimenté pendant la coupe, tient le reste. L’écrou à ressort supprime le jeu.' },
   { id: 'moteur-hauteur', label: 'Moteur', group: 'Hauteur de la fraise', info: 'NEMA 17, le même modèle que pour la V1.' },
@@ -51,7 +51,7 @@ export const PARTS: Part[] = [
   { id: 'module-butee', label: 'Tablettes', group: 'Butée', info: 'Tiennent les paliers, les moteurs et les contacts, collées dans les côtés.' },
   { id: 'moteurs-butee', label: 'Moteurs', group: 'Butée', info: 'Deux moteurs, qui se remettent d’équerre à chaque prise d’origine : chacun s’arrête sur son propre contact.' },
   { id: 'carte', label: 'Carte', group: 'Électronique', info: 'MKS DLC32, la même que les robots, avec trois pilotes.' },
-  { id: 'boite', label: 'Niche de la carte et du 230 V', group: 'Électronique', info: 'Rentrée dans le dos du caisson, fermée par un couvercle aux coins ronds, au ras, qui tient en force : tire-le par son trou. La carte d’un côté, le 230 V de l’autre, une cloison entre les deux. Les câbles passent derrière le module et entrent par-dessous.' },
+  { id: 'boite', label: 'Niche de la carte et du 230 V', group: 'Électronique', info: 'Rentrée dans le dos du caisson, fermée par un couvercle aux coins ronds, au ras, qui tient en force : tire-le par son trou. La carte d’un côté, le 230 V de l’autre, la grande joue de droite entre les deux. Les câbles de la carte passent sous celle de gauche et entrent par le côté.' },
   { id: 'arret', label: 'Arrêt d’urgence', group: 'Électronique', info: 'Devant, à droite, dans un logement : rien ne dépasse du plateau. Une tape sur le clapet rouge coupe tout : l’affleureuse et la carte. Après une coupure de courant, rien ne repart seul. La fraise tourne encore quelques secondes. Forme et place des vis estimées sur l’annonce.' },
   { id: 'multiprise', label: 'Multiprise et câbles 230 V', group: 'Électronique', info: 'Dans la niche : l’affleureuse, le chargeur de la carte et celui du téléphone s’y branchent. Un seul câble va au mur, celui de l’arrêt d’urgence. Que des fiches, aucun fil à nu.' },
   { id: 'zero', label: 'Pinces et fils de zéro', group: 'Électronique', info: 'Pour régler la hauteur de la fraise. La plaque de métal est sous le protecteur : baisse-le jusqu’à la table, elle est pile à zéro. Fil noir : broche G de la prise Probe ; il pend sous la table, sa pince couchée au bord d’un petit trou, derrière à gauche. Tire dessus, pince le bout de la vis de la plaque ; après, laisse-le redescendre. Fil bleu : pince crocodile, broche S, rangée sur une languette sous la table, près de la fraise. Le bouton « Zéro en place » montre le réglage, plateau caché.' },
@@ -330,8 +330,8 @@ export const createMachine = (take: TakeModule) => {
   // serflex, chacun à travers ses deux trous : le rouleau de l'affleureuse, celui du câble 20 V derrière, les câbles de la carte contre le mur
   const tied = (part: string, label: string, at: Vec, turn: Vec, gap: number, deep: number) => put(group, part, label, createTie(M, gap, deep), ...at).rotation.set(...turn)
   for (const k of [0, 2]) {
-    const [[x, a], [, b]] = [SPOOL.ties[k], SPOOL.ties[k + 1]]
-    tied('multiprise', 'Serflex du câble de l’affleureuse', [x, (a + b) / 2, NICHE.back + PLY], [0, Math.PI, Math.PI / 2], a - b, SPOOL.z[1] + CORD.radius - NICHE.back - PLY)
+    const [[x, y], [u, v]] = [SPOOL.ties[k], SPOOL.ties[k + 1]]
+    tied('multiprise', 'Serflex du câble de l’affleureuse', [(x + u) / 2, (y + v) / 2, NICHE.back + PLY], [0, Math.PI, Math.PI - (k ? -SPOOL.tilt : SPOOL.tilt)], Math.hypot(u - x, v - y), SPOOL.z[1] + CORD.radius - NICHE.back - PLY)
   }
   for (const k of [0, 2]) {
     const [[x, y], [u, v]] = [POWER_TIES[k], POWER_TIES[k + 1]]

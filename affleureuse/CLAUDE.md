@@ -57,6 +57,7 @@ Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étu
 
 ## Affleureuse, collier, hauteur
 
+- Grandes joues (`cheek` dans `plates.ts`), à son idée : une planche de chaque côté, à la fois joue du module et paroi de la niche, du plateau et des rails jusqu'au dos. Il craignait que le module, collé par le haut seulement, bouge. Ne pas les recouper en deux. `NICHE.left` et `NICHE.wall` donnent leur place ; le fond de la niche est en deux morceaux autour de celle de droite. Rigidité pas calculée ni essayée.
 - `ROUTER` : corps de 65,3 mm (205 mm de tour) sur 82 mm de haut, mesurés par l'utilisateur ; bout de la pince, partie noire et moyeu (`collet`, `keys`, `hub`) lus sur deux photos, à 3 mm près ; tête et longueurs (`body`, `green`, `length`, `straight`) calculées sur sa photo le long d'une règle, à 3 à 5 mm près ; le reste estimé sur ses photos ou tiré de la notice. Le dire dans les textes tant qu'il n'a pas mesuré.
 - Collier en quatre couches ; trou de 66 et fente de 5 (`COLLAR_HOLE`), l'écart est rattrapé au serrage, à sa demande. Les deux équerres traversent les quatre couches et les alignent, sans tourillon, à sa demande.
 - Anneau (`INSERT`) : en force, sans vis, à sa demande.
@@ -82,13 +83,13 @@ Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étu
 
 ## Câbles
 
-- Niche (`NICHE`) : carte et multiprise rentrées dans le dos du caisson, cloison entre les deux, câbles derrière le module, à sa demande. Couvercle aux coins ronds, en force, sans vis, avec un trou pour le tirer, à sa demande.
+- Niche (`NICHE`) : carte et multiprise rentrées dans le dos du caisson, la grande joue de droite entre les deux, câbles derrière le module, à sa demande. Couvercle aux coins ronds, en force, sans vis, avec un trou pour le tirer, à sa demande.
 - Fils de 20 V et moins sans gaine, d'un seul tenant, sans se croiser ni tourner serré, à sa demande : contrôlé par `npm run check`. Fil rouge des contacts dessiné jusqu'à sa broche 5 V, à sa demande.
-- Tous les câbles sont dessinés à la longueur vendue ou presque, à sa demande (`SOLD`) ; celui de l'affleureuse fait 1,80 m, mesuré par lui (`CORD.length`), le surplus roulé devant la niche (`SPOOL`).
+- Tous les câbles sont dessinés à la longueur vendue ou presque, à sa demande (`SOLD`) ; celui de l'affleureuse fait 1,80 m, mesuré par lui (`CORD.length`), le surplus roulé devant la niche, à droite de la grande joue (`SPOOL`).
 - Câbles de la carte (`RACK` dans `cables.ts`, `COIL` dans `plates.ts`) : ils entrent tous au même endroit, montent contre le mur de la niche, jamais devant la carte. Le surplus s'enroule sur une tablette au-dessus d'elle, d'un mur à l'autre, sans serflex, à sa demande ; elle est ouverte devant, avec sept encoches, une par câble, larges mais avec assez de bois entre elles, à sa demande.
 - Petits U de 3 mm (`CLIP`, `RUNS`, `HELD` dans `plates.ts`), une seule taille pour tous les câbles, qu'il coupe à part, hors des plans de découpe, à sa demande : ils tiennent les câbles contre les parois, un juste avant et un juste après chaque angle. Aucun au-dessus de la niche : il ne pourrait pas les coller ; les deux câbles de droite y sont posés, puis rejoignent la descente commune au fond, à gauche de la niche.
 - Crochets en bois (`hooks` dans `plates.ts`), à sa demande : ouverts, pour le 230 V seulement, aucun fermé. Les câbles de la hauteur passent dans le dos du module (`LIFT_WIRES`).
-- Câble 20 V par la cloison, à sa demande, le surplus roulé derrière.
+- Câble 20 V par la grande joue de droite, à sa demande, le surplus roulé derrière.
 - Serflex : chacun passe par ses trous, à sa demande : deux au mur, deux pour le câble 20 V roulé (`POWER_TIES`), deux pour celui de l'affleureuse. Trous de 5 mm pour d'autres éventuels, à sa demande : six dans le fond, quatre dans le mur de part et d'autre des câbles.
 - Téléphone : prise USB-C encastrée dans le plateau, en face de lui (`PHONE_HOLE`), et câble court, à sa demande.
 

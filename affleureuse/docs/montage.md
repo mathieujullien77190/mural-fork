@@ -26,11 +26,15 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 5. Pose l'anneau. Il tient en force, sans vis, et doit entrer **serré** : appuie-le à la main. Trop serré, ponce son bord. S'il bouge ou se lève tout seul, colle du ruban sur son bord : au ras de la fraise, un anneau qui saute est dangereux. Il doit être **exactement au ras** : ponce son dessous s'il dépasse, cale-le avec du ruban s'il est trop bas. Une marche accroche la pièce de bois.
 6. Pour le retirer, affleureuse débranchée : pousse-le par-dessous, ou tire d'un doigt par son trou. Avant chaque mise en route, appuie dessus : il doit être au fond et ne pas bouger.
 
-## 3. Le module de la hauteur
+## 3. Le module de la hauteur et la niche
 
-1. Colle les deux montants, les deux joues et le dos. Glisse les deux tablettes dans leurs fentes **avant** que la colle prenne : elles tiennent les montants à la bonne distance.
-2. Visse les deux rails, **sans serrer**. Monte le chariot sur ses quatre patins, fais-le glisser de haut en bas, puis serre les rails petit à petit. S'il force quelque part, desserre et recommence : c'est **l'étape qui fait la précision**.
-3. Colle le support du contact à gauche, et visse son contact.
+Un seul bloc : les deux **grandes joues** vont des rails jusqu'au dos du caisson. Elles tiennent le module, et ce sont aussi les parois de la niche. Celle de gauche a quatre petits trous et une fente pour les câbles, et un long tenon derrière ; celle de droite a un trou carré.
+
+1. Pose une grande joue à plat. Colle dedans le dos du module, les deux morceaux du fond de la niche et la **tablette des câbles**, ses sept encoches vers le couvercle. Ferme avec l'autre joue. Contrôle à l'équerre : tout le module s'aligne là-dessus.
+2. Colle les deux montants devant. Glisse les deux tablettes dans leurs fentes **avant** que la colle prenne : elles tiennent les montants à la bonne distance.
+3. Colle le dessus et le dessous de la niche, puis son côté 230 V.
+4. Visse les deux rails, **sans serrer**. Monte le chariot sur ses quatre patins, fais-le glisser de haut en bas, puis serre les rails petit à petit. S'il force quelque part, desserre et recommence : c'est **l'étape qui fait la précision**.
+5. Colle le support du contact à gauche, et visse son contact.
 
 ## 4. Le chariot et le collier
 
@@ -52,10 +56,10 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 D'abord tout ce qui se colle dedans, le plateau ensuite.
 
-1. **La niche.** Colle le fond, les deux côtés, le dessus, le dessous, la cloison et la **tablette des câbles**, d'un mur à l'autre au-dessus de la carte, ses sept encoches vers le couvercle, puis colle cette boîte derrière la fenêtre du dos, **avant** de fermer le caisson. Le couvercle a la taille exacte de la fenêtre, coins ronds, et tient **en force**, sans vis. S'il flotte, colle une bande de ruban sur sa tranche ; s'il force trop, ponce.
+1. **Le bloc du module et de la niche.** Colle-le sur le dos, **avant** de fermer le caisson : le long tenon de la joue gauche et ceux du dessus et du dessous de la niche entrent dans les fentes du dos. **C'est ce collage qui empêche le module de bouger** : encolle toute la surface qui touche et serre bien. Contrôle l'équerre entre le dos et les joues. Le couvercle a la taille exacte de la fenêtre, coins ronds, et tient **en force**, sans vis. S'il flotte, colle une bande de ruban sur sa tranche ; s'il force trop, ponce.
 2. **Le cadre.** Colle deux à deux les **cales des pieds**, bien en face : le trou de 8 mm doit rester droit. Colle les tablettes de la butée dans les côtés. Mets ensuite les cales dans les mortaises du dos et de la traverse, puis ferme avec les côtés : leurs tenons et ceux des cales entrent **en même temps**, on ne peut plus ajouter les cales après. Colle aussi le bandeau. Mesure les **deux diagonales** : elles doivent être égales à 1 mm près.
 3. **Les crochets à câbles.** Colle leurs tenons dans les fentes des côtés, du dos et de la niche. Les câbles de la carte, eux, tiennent par les petits U de la page **Câblage** : pose maintenant ceux qui passent sur la niche, on n'y accède plus après.
-4. **Le plateau.** Avant de le poser, visse la prise USB-C et colle le **support de la pince bleue** dans sa fente, dessous, à gauche de la fraise. Colle ensuite le plateau sur le caisson, avec le module de la hauteur dans ses fentes.
+4. **Le plateau.** Avant de le poser, visse la prise USB-C et colle le **support de la pince bleue** dans sa fente, dessous, à gauche de la fraise. Colle ensuite le plateau sur le caisson : les tenons du haut des grandes joues et des montants entrent dans ses fentes.
 5. **Les rails de la butée.** Visse-les sur les côtés, à la même distance du plateau des deux côtés.
 6. **Les clés.** Colle les deux tourillons de **6 mm** dans les trous du **côté gauche**, près de l'avant, au ras dedans : ils dépassent de 15 mm dehors. Pends-y les deux clés. Le trou des clés fait à peine plus de 6 mm : si ça force, ponce le tourillon.
 7. **Le râtelier des fraises.** Colle deux pieds sous chaque tablette, puis pose l'ensemble à cheval sur la traverse du bas et colle-le. **Mesure la queue de tes fraises** avant : je l'ai estimée à 32 mm. Des copeaux tomberont dessus : un coup d'aspirateur de temps en temps.
@@ -83,7 +87,7 @@ D'abord tout ce qui se colle dedans, le plateau ensuite.
 
 1. **Débranche** l'affleureuse. Retire sa semelle transparente.
 2. Glisse-la **par-dessous** dans le collier, pince en haut, bouton rouge vers toi, et serre. Elle ne doit ni tourner ni glisser quand tu tires fort dessus. Ne serre pas au point de coincer le moteur : l'axe doit tourner librement à la main.
-3. Laisse ses fentes d'air libres, et aspire-les souvent. Fais passer son câble à droite du module, roule le surplus devant la niche, puis passe le bout dans la niche **par-dessous**, jusqu'à la multiprise. Le trou fait 50 × 50 mm : passe d'abord la fiche de la multiprise, celle de l'affleureuse ensuite, une à la fois. Garde assez de mou pour toute la course.
+3. Laisse ses fentes d'air libres, et aspire-les souvent. Fais passer son câble à droite de la grande joue, roule le surplus devant la niche, puis passe le bout dans la niche **par-dessous**, jusqu'à la multiprise. Le trou fait 50 × 50 mm : passe d'abord la fiche de la multiprise, celle de l'affleureuse ensuite, une à la fois. Garde assez de mou pour toute la course.
 4. **Avant la première coupe**, essaie l'arrêt d'urgence, affleureuse en route et **sans fraise** : une tape doit tout couper.
 
 ## 9. Électronique

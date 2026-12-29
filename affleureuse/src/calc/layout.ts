@@ -118,7 +118,7 @@ export const PHONE = { length: 172.8, width: 81.5, thick: 13.9 } as const
 /** Partie allumée de son écran, estimée. */
 export const SCREEN = { width: PHONE.length - 26, height: PHONE.width - 12 } as const
 /**
- * Niche dans le dos du caisson, fermée par un couvercle au ras : la carte à gauche de la cloison (x), le 230 V à droite.
+ * Niche dans le dos du caisson, fermée par un couvercle au ras : la carte à gauche, le 230 V à droite. Ses parois en `left` et `wall` (x) sont les deux grandes joues, qui portent aussi le module de la hauteur : les garder à égale distance de l'axe.
  * Mesures dedans ; `back` : face du fond, qui porte la carte et la multiprise ; `deep` : bout des parois ; `lip` : feuillure où se pose le couvercle.
  */
 export const NICHE = { left: -70, wall: 70, right: 210, low: -250, high: -50, back: -235, deep: -215, lip: 12 } as const

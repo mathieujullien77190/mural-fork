@@ -67,7 +67,7 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 
 ### La niche
 
-- La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous, par le côté et par des fentes : peu de sciure y entre.
+- La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. La grande joue de droite la sépare du 230 V. La niche est ouverte seulement par-dessous, par le côté et par des fentes : peu de sciure y entre.
 - **Tous les câbles y entrent au même endroit**, par une fente en bas de son côté gauche. Ils montent le long de ce mur, devant la tablette : rien ne passe devant la carte.
 - **Le fil en trop** va sur la tablette au-dessus de la carte : les câbles des moteurs et des contacts font 1 m, il en reste presque toujours. Enroule-le là, puis fais redescendre chaque câble par **son encoche**, au bord de la tablette, jusqu'à sa prise : il y en a sept, une par câble. **Ne coupe rien.**
 
@@ -84,7 +84,7 @@ Les trois moteurs et les trois contacts du zéro sont **fixes** : aucun de ces c
 - **Butée, à gauche** : contre le fond, jusqu'à la descente.
 - **Butée, à droite** : ils montent, se posent **sur le dessus de la niche**, sans U, et rejoignent les autres dans la descente. Pose-les avant le plateau.
 - **La descente**, contre le fond, juste à gauche de la niche : les cinq câbles y sont côte à côte, dans les mêmes U.
-- **Hauteur** : ses deux câbles passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
+- **Hauteur** : ses deux câbles passent dans les deux trous de la languette, en bas du dos du module, puis **sous la grande joue de gauche**, avant d'aller à la niche.
 
 ### Blocage de la butée
 
@@ -112,8 +112,8 @@ Les pinces ne servent que pendant le réglage. Le reste du temps, la bleue est p
 ### Téléphone, affleureuse, 20 V
 
 - **Câble du téléphone** : une **prise USB-C** est encastrée dans le plateau, en face du téléphone, derrière la butée : même reculée à fond, elle ne passe jamais dessus. Son petit câble descend dans la niche, jusqu'au chargeur. Dessus, un câble de 50 cm va au téléphone et suit la butée. **Laisse-le branché dans la prise**, ou couvre-la : elle regarde vers le haut, et la sciure y entrerait.
-- **Le câble de l'affleureuse** fait 1,80 m, il en faut environ 60 cm. Roule le reste **devant la niche**, à droite du module, en deux couches, sans serrer les tours, et tiens-le par **deux serflex** dans ses quatre trous. Passe ces serflex avant de rouler le câble 20 V, derrière. Entre l'affleureuse et le rouleau, laisse une boucle d'environ 40 cm : l'affleureuse monte et descend. Elle ne traîne pas sur l'établi et reste loin des vis. Le bout repart sous la niche, puis monte dedans, jusqu'à la prise du bas.
-- **Le câble 20 V** passe par le trou de la cloison. Il fait 2 m et il en faut moins de 30 cm : roule le reste contre le fond, côté chargeur, et tiens-le par **deux serflex**, un de chaque côté, dans ses quatre trous.
+- **Le câble de l'affleureuse** fait 1,80 m, il en faut environ 60 cm. Roule le reste **devant la niche**, à droite de la grande joue, en deux couches, sans serrer les tours, et tiens-le par **deux serflex** dans ses quatre trous. Passe ces serflex avant de rouler le câble 20 V, derrière. Entre l'affleureuse et le rouleau, laisse une boucle d'environ 40 cm : l'affleureuse monte et descend. Elle ne traîne pas sur l'établi et reste loin des vis. Le bout repart sous la niche, puis monte dedans, jusqu'à la prise du bas.
+- **Le câble 20 V** passe par le trou carré de la grande joue. Il fait 2 m et il en faut moins de 30 cm : roule le reste contre le fond, côté chargeur, et tiens-le par **deux serflex**, un de chaque côté, dans ses quatre trous.
 
 ## Si un moteur tourne à l'envers
 
