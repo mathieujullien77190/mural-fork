@@ -91,7 +91,7 @@ const LEVEL_SHIFT = 8
 export const BACK = { height: 395, below: 60, over: 40 }
 /**
  * Étagère derrière le haut du fond, demande de l'utilisateur : posée sur les poteaux, raccourcis pour elle. `lip` : ce que le fond dépasse au-dessus d'elle, le bord où se pincent les lampes ;
- * `piece` : longueur de ses morceaux, à sa demande ; ses joints et ceux de sa bande arrière sont décalés, l'une tient l'autre. `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
+ * `piece` : longueur de ses morceaux au plus, à sa demande ; ses joints tombent au milieu d'un poteau, ceux de sa bande arrière ailleurs. `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
  */
 export const SHELF = { lip: 55, depth: TALL, load: 10, piece: 1200 }
 /** Haut des poteaux du fond, dessous de l'étagère. */
@@ -234,15 +234,21 @@ export const layout = (s: Settings) => {
       add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
     })
   }
-  /** Morceaux de chaque côté du centre, rien derrière la scie, à sa demande ; le court à droite pour l'étagère, à gauche pour la bande. */
-  const runs = (shortFirst: boolean) =>
-    [[left, -half], [half, right]].flatMap(([a, b]) => {
-      const cuts = [a]
-      for (let x = a + (shortFirst ? (b - a) % SHELF.piece : SHELF.piece); x < b - 1; x += SHELF.piece) cuts.push(x)
-      return [...cuts, b].slice(1).map((to, i) => [cuts[i], to])
-    })
-  for (const [a, b] of runs(false)) add('fond', 'Étagère', [a, BACK_POST, Z.derrière], [b, BACK_POST + PANEL, face - PANEL])
-  for (const [a, b] of runs(true)) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
+  // de chaque côté du centre, rien derrière la scie, à sa demande. L'étagère : autant de travées par morceau qu'il en tient dans 120 cm
+  const planks: [number, number][] = []
+  for (const [a, b] of spans) {
+    const last = planks.at(-1)
+    if (last && Math.abs(last[1] - a) < 0.01 && b - last[0] <= SHELF.piece) last[1] = b
+    else planks.push([a, b])
+  }
+  for (const [a, b] of planks) add('fond', 'Étagère', [a, BACK_POST, Z.derrière], [b, BACK_POST + PANEL, face - PANEL])
+  // sa bande : des morceaux de 120 cm, le court à gauche
+  const strips = [[left, -half], [half, right]].flatMap(([a, b]) => {
+    const cuts = [a]
+    for (let x = a + ((b - a) % SHELF.piece); x < b - 1; x += SHELF.piece) cuts.push(x)
+    return [...cuts, b].slice(1).map((to, i) => [cuts[i], to])
+  })
+  for (const [a, b] of strips) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   const sockets = [left + near, -half - near, half + near, right - near]

@@ -70,9 +70,9 @@ for (const s of cases) {
   const [shelves, plate] = ['Étagère', 'Plaque arrière'].map((n) => l.pieces.filter((p) => p.name === n))
   if (LAMP.behind > SHELF.depth - 15 || SHELF.lip < LAMP.clamp + 10) say('fond', 'pas la place de la pince des lampes')
   for (const run of [shelves, plate]) if (!near(run[0].from[0], l.left) || !near(run.at(-1).to[0], l.right) || run.filter((p, i) => i && !near(p.from[0], run[i - 1].to[0])).length !== 1 || run.some((p) => (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) || p.to[0] - p.from[0] > SHELF.piece + 1e-6)) say('fond', 'étagère avec un trou, ou morceau trop long')
-  for (const p of shelves) if (!ups.some((u) => near(u.to[1], p.from[1]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25) || !near(p.to[2], boardsBack[0].from[2]) || p.from[2] < ups[0].from[2] - 1e-6) say('fond', 'étagère mal posée')
+  for (const p of shelves) if (ups.filter((u) => near(u.to[1], p.from[1]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length < 2 || !near(p.to[2], boardsBack[0].from[2]) || p.from[2] < ups[0].from[2] - 1e-6) say('fond', 'étagère mal posée')
   for (const p of plate) if (p.to[1] < boardsBack[0].to[1] + 20 || !near(p.from[1], shelves[0].to[1]) || !near(p.from[2], ups[0].from[2])) say('fond', 'plaque arrière mal posée')
-  if (shelves.some((p) => plate.some((q) => ![l.left, s.bay / 2].some((x) => near(p.from[0], x) || near(q.from[0], x)) && Math.abs(p.from[0] - q.from[0]) < 300))) say('fond', 'joints de l’étagère et de sa bande trop proches')
+  if (shelves.some((p) => plate.some((q) => ![l.left, s.bay / 2].some((x) => near(p.from[0], x) || near(q.from[0], x)) && Math.abs(p.from[0] - q.from[0]) < 150))) say('fond', 'joints de l’étagère et de sa bande trop proches')
   if (SOCKETS.y + SOCKETS.high > BACK_POST - 5) say('fond', 'prises contre l’étagère')
   if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
   for (const x of l.sockets) {
