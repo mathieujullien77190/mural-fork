@@ -145,7 +145,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ## Les outils dans leur boîte
 
-- Sur les **deux étages sous la perceuse à colonne** : en bas, les deux agrafeuses, l'électrique et la manuelle, et la scie sabre, **débranchée et sans sa lame** ; en haut, les deux ponceuses. Leur nom et leur dessin sont devant. Tailles et sources dans la page **Mes outils**.
+- Sur les **deux étages sous la perceuse à colonne** : en bas, la deuxième affleureuse, celle du travail à la main, dans sa mallette, **débranchée et sans sa fraise**, avec les deux agrafeuses posées dessus ; à côté, la scie sabre, **débranchée et sans sa lame** ; en haut, les deux ponceuses. Leur nom et leur dessin sont devant. Tailles et sources dans la page **Mes outils**.
 
 ## L'étagère
 

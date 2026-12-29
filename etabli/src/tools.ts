@@ -51,6 +51,19 @@ const PICTURES: Record<Tool['picture'], (c: Pen) => void> = {
     curve(c, '#c0392b', 'M52 47 Q48 58 56 66 L62 64 L61 47 Z')
     fill(c, '#26282b', [30, 24], [66, 21], [66, 30], [30, 33])
   },
+  affleureuse: (c) => {
+    cord(c, 'M50 8 C54 0 70 4 80 0')
+    // le corps, le collet et la fraise, puis la semelle sur ses deux joues
+    curve(c, '#1f6a4d', 'M34 14 Q34 7 42 7 L58 7 Q66 7 66 14 L66 52 L34 52 Z')
+    fill(c, '#26282b', [34, 20], [66, 20], [66, 28], [34, 28])
+    fill(c, '#c0392b', [46, 32], [54, 32], [54, 42], [46, 42])
+    fill(c, '#b4b9bd', [30, 52], [70, 52], [70, 64], [30, 64])
+    fill(c, '#26282b', [70, 55], [80, 55], [80, 61], [70, 61])
+    fill(c, '#3a3d41', [26, 64], [34, 64], [34, 86], [26, 86])
+    fill(c, '#3a3d41', [66, 64], [74, 64], [74, 86], [66, 86])
+    fill(c, '#b4b9bd', [46, 64], [54, 64], [54, 82], [46, 82])
+    fill(c, '#26282b', [16, 86], [84, 86], [84, 93], [16, 93])
+  },
   sabre: (c) => {
     cord(c, 'M92 60 C98 64 95 74 99 80')
     // la lame, le nez, le corps, puis la poignée fermée
@@ -70,9 +83,8 @@ const PICTURES: Record<Tool['picture'], (c: Pen) => void> = {
   },
 }
 
-/** Une boîte d'outil toute simple, son nom et son dessin devant, à la demande de l'utilisateur. Origine : son coin, à gauche, en bas, derrière. */
-export const createToolBox = ({ name, text, color, picture, size: [w, h, d] }: Tool): THREE.Group => {
-  const [wide, high] = [w - 12, h - 12]
+/** L'étiquette : le nom et le dessin. */
+const createLabel = ({ name, text, picture }: Tool, wide: number, high: number): THREE.Mesh => {
   const [W, H] = [512, Math.round((512 * high) / wide)]
   const map = canvasTexture(W, H, (c) => {
     c.fillStyle = '#f7f6f2'
@@ -101,7 +113,29 @@ export const createToolBox = ({ name, text, color, picture, size: [w, h, d] }: T
     line(name, 700, 0.36, 0.4)
     line(text, 500, 0.74, 0.26)
   })
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }))
-  label.position.set(w / 2, h / 2, d + 0.3)
-  return new THREE.Group().add(box(paint(color, 0.6), [0, 0, 0], [w, h, d]), label)
+  return new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }))
+}
+/** Une boîte d'outil toute simple, son nom et son dessin devant, à la demande de l'utilisateur ; ou sa mallette en aluminium, d'après la photo de sa fiche. Origine : son coin, à gauche, en bas, derrière. */
+export const createToolBox = (tool: Tool): THREE.Group => {
+  const { color, metal, size: [w, h, d] } = tool
+  const g = new THREE.Group()
+  if (!metal) {
+    const label = createLabel(tool, w - 12, h - 12)
+    label.position.set(w / 2, h / 2, d + 0.3)
+    return g.add(box(paint(color, 0.6), [0, 0, 0], [w, h, d]), label)
+  }
+  const [shell, edge, black, steel] = [paint(color, 0.45, 0.5), paint(0xdfe2e5, 0.3, 0.7), paint(0x1d1f22, 0.7), paint(0x9aa0a6, 0.3, 0.8)]
+  g.add(box(shell, [2, 2, 2], [w - 2, h - 2, d - 2]))
+  // les cornières, et le joint du couvercle
+  for (const y of [0, h - 12]) g.add(box(edge, [0, y, 0], [w, y + 12, d]))
+  for (const x of [0, w - 12]) for (const z of [0, d - 12]) g.add(box(edge, [x, 12, z], [x + 12, h - 12, z + 12]))
+  g.add(box(black, [12, h * 0.62, 1.4], [w - 12, h * 0.62 + 2, d - 1.4]))
+  // la poignée et les deux fermetures
+  const [mid, up] = [w / 2, h * 0.42]
+  g.add(box(black, [mid - 62, up - 9, d + 17], [mid + 62, up + 9, d + 29]))
+  for (const x of [mid - 62, mid + 50]) g.add(box(steel, [x, up - 7, d - 2], [x + 12, up + 7, d + 20]))
+  for (const x of [38, w - 38]) g.add(box(steel, [x - 13, h * 0.44, d - 2], [x + 13, h * 0.78, d + 5]))
+  const label = createLabel(tool, 96, 112)
+  label.position.set(108, h / 2, d + 1)
+  return g.add(label)
 }

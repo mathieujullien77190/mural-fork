@@ -23,12 +23,12 @@ Liste faite à partir de tes messages et de tes 195 tickets Leroy Merlin. **Elle
 | ✅ Deux chargeurs DeWalt | Accrochés au fond, à droite de la scie |
 | ✅ Ponceuse excentrique DeWalt DWE6423, 125 mm | Étage du haut, sous la perceuse à colonne |
 | ✅ Ponceuse delta Metabo DSE 280 Intec | Étage du haut |
-| ✅ Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas |
+| ✅ Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas, sur la mallette |
+| ✅ Deux affleureuses Metabo FM 500-6, 500 W | L'une dans la table d'affleureuse ; l'autre, pour le travail à la main, dans sa mallette Dexter en aluminium, étage du bas |
 | ✅ Scie sabre Evolution R230RCP, 850 W | Étage du bas, dans la profondeur, sans sa lame |
 
 Trouvés dans les vieux tickets, pas encore de place :
 
-- Affleureuse Metabo FM 500-6, 500 W.
 - Établi pliant Wolfcraft Master Cut 2500, avec butée de fraisage, servante à rouleau et mors de serrage.
 
 ## Mesure et traçage
@@ -41,7 +41,7 @@ Trouvés dans les vieux tickets, pas encore de place :
 
 ## Outils à main
 
-- ✅ Agrafeuse manuelle Dexter : dans sa boîte, étage du bas, sous la perceuse à colonne.
+- ✅ Agrafeuse manuelle Dexter : dans sa boîte, étage du bas, sur la mallette de l'affleureuse.
 
 Les autres n'ont pas encore de place : le tiroir ou les bacs iraient bien.
 
@@ -50,7 +50,7 @@ Les autres n'ont pas encore de place : le tiroir ou les bacs iraient bien.
 - Kit de pose et cale de frappe Wolfcraft pour parquet.
 - Peigne à colle, spatules, couteau de peintre, lisseur de joints.
 - Gabarits Wolfcraft : vissage invisible Undercover Jig, tourillons de 6, 8 et 10 mm, foret centreur.
-- Tire-fil de 30 m, valise à outils de 33 cm.
+- Tire-fil de 30 m.
 - Turbine de malaxeur pour peinture.
 - Pioche et bêche.
 
@@ -72,4 +72,4 @@ Sur les deux étages sous la perceuse à colonne, leur nom et leur dessin devant
 
 <!-- rangement -->
 
-**Mesure tes vraies boîtes.** Il y a 71 cm de large, 58 de profondeur, 26 de haut par étage, et 20 kg au plus. L'étage du bas est plein en largeur ; en haut, il reste 9 cm à côté des ponceuses, et de la hauteur sur les agrafeuses.
+**Mesure tes vraies boîtes.** Il y a 71 cm de large, 58 de profondeur, 26 de haut par étage, et 20 kg au plus. L'étage du bas est plein ; en haut, il reste 9 cm à côté des ponceuses.
