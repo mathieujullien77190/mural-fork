@@ -34,7 +34,7 @@ for (const s of cases) {
   l.pieces.forEach((a, i) => {
     if (a.to.some((v, k) => v - a.from[k] < 1)) say('bois', `${a.mark} ${a.name} vide (${at})`)
     for (const b of l.pieces.slice(i + 1)) if (overlap(a, b)) say('bois', `${a.mark} ${a.name} dans ${b.mark} ${b.name} (${at})`)
-    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
+    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : a.name === 'Plaque arrière' ? 94 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
   })
   const parts = l.bolts.map(solids)
   l.bolts.forEach((b, i) => {
@@ -75,6 +75,10 @@ for (const s of cases) {
     if (on.some((u) => p.from[2] < u.from[2] - 1e-6)) say('fond', 'étagère qui dépasse derrière les poteaux')
   })
   if (SOCKETS.y + SOCKETS.high > BACK_POST - 5) say('fond', 'prises contre l’étagère')
+  // plaque arrière : sans trou d'un bout à l'autre, contre le dos des poteaux, plus haute que le fond
+  const plate = l.pieces.filter((p) => p.name === 'Plaque arrière')
+  if (!near(plate[0].from[0], l.left) || !near(plate.at(-1).to[0], l.right) || plate.some((p, i) => i && !near(p.from[0], plate[i - 1].to[0]))) say('fond', 'plaque arrière avec un trou')
+  for (const p of plate) if (p.to[1] < boardsBack[0].to[1] + 20 || ups.filter((u) => near(u.from[2], p.to[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', 'plaque arrière mal posée')
   if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
   for (const x of l.sockets) {
     // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux

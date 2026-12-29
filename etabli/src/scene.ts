@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { createDimensions, createHighlight, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
-import { BACK, layout, PANEL, ROOM, TALL, type Layout, type P3, type Settings } from './calc/layout.ts'
+import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/layout.ts'
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
 
 export type View = 'tout' | 'gauche' | 'centre' | 'droite' | 'dessous' | 'arriere'
@@ -40,12 +40,10 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
   Object.assign(sun.shadow.camera, { left: -3300, right: 3300, top: 1700, bottom: -1700, near: 200, far: 7000 })
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(14000, 9000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.95 }))
   ground.receiveShadow = true
-  // les murs, au bout de gauche et derrière ; vus de dehors, ils s'effacent
+  // le mur au bout de gauche ; vu de dehors, il s'efface
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(3200, 2000).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.95 }))
   wall.receiveShadow = true
-  const rear = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.wall + ROOM.right, 2000), wall.material)
-  rear.receiveShadow = true
-  scene.add(sun, sun.target, ground, wall, rear)
+  scene.add(sun, sun.target, ground, wall)
 
   let dirty = true
   const redraw = () => {
@@ -72,9 +70,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     slide()
     sizes.visible = state.sizes
     ground.position.y = plan.floor - 0.5
-    const behind = -plan.settings.depth - PANEL - TALL - ROOM.behind
-    wall.position.set(-ROOM.wall, plan.floor + 1000, behind + 1600)
-    rear.position.set((ROOM.right - ROOM.wall) / 2, plan.floor + 1000, behind)
+    wall.position.set(-ROOM.wall, plan.floor + 1000, -300)
     redraw()
   }
   scene.add(machine.group, sizes)

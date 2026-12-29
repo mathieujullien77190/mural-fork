@@ -35,8 +35,8 @@ export interface Settings {
 /** Tout est fixe, sans curseur, à la demande de l'utilisateur : hauteur de 97 (pieds à mi-course), profondeur de 60, place du centre de 72. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
 export const START: Settings = { height: 970, depth: 600, bay: 720 }
 
-/** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. `behind` : des poteaux du fond au mur de derrière, pour les câbles, supposé. */
-export const ROOM = { wall: 3200, right: 2300, gap: 10, behind: 20 }
+/** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
+export const ROOM = { wall: 3200, right: 2300, gap: 10 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : sa largeur, et la table au bout, à droite. */
 export const SECOND = { bay: 720, table: 630 }
 /** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. Même largeur que la deuxième : leurs socles s'échangent. */
@@ -86,9 +86,9 @@ const INSET = { front: 20, back: -PANEL - TALL }
 const LEVEL_SHIFT = 8
 /**
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
- * elles se règlent. Rien derrière que les poteaux et l'étagère, à sa demande. Ouvert derrière la place du centre.
+ * elles se règlent. Derrière les poteaux, une plaque d'un bout à l'autre, centre compris, de la même largeur mais posée plus haut de `over`, pour en couper deux par plaque : son mur n'est pas droit, à sa demande. Ouvert derrière la place du centre.
  */
-export const BACK = { height: 395, below: 60 }
+export const BACK = { height: 395, below: 60, over: 40 }
 /**
  * Étagère derrière le haut du fond, demande de l'utilisateur : posée sur les poteaux, raccourcis pour elle. `lip` : ce que le fond dépasse au-dessus d'elle, le bord où se pincent les lampes ;
  * `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
@@ -235,6 +235,8 @@ export const layout = (s: Settings) => {
       add('fond', 'Étagère', [a, BACK_POST, face - PANEL - SHELF.depth], [b, BACK_POST + PANEL, face - PANEL])
     })
   }
+  const files = wings.flatMap((w) => w.cols).map((c) => c.x + THIN / 2)
+  files.slice(1).forEach((x, i) => add('fond', 'Plaque arrière', [i ? files[i] : left, BACK.over - BACK.below, Z.derrière - PANEL], [i === files.length - 2 ? right : x, BACK.height - BACK.below + BACK.over, Z.derrière]))
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   const sockets = [left + near, -half - near, half + near, right - near]
