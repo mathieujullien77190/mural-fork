@@ -175,7 +175,7 @@ const opening = (d: number): Point[] => {
 /** Tenons des crochets à câbles, dans la couche de dedans : le long des côtés (z), puis sur le dos (x, y). */
 const SIDE_HOOKS = [30, -60, -165]
 const DOS_TABS: Point[] = [[190, -292], [190, -323], [-5, -307], [-108, -340], [-160, -340]]
-/** Tenons des deux fonds de la niche, en haut et en bas seulement, à la demande de l'utilisateur : rien dans les grandes joues, qui restent pleines. */
+/** Tenons des deux fonds de la niche, en haut et en bas seulement, à la demande de l'utilisateur ; la tablette des câbles, elle, n'entre que dans le fond : rien dans les grandes joues, qui restent pleines. */
 const NICHE_TABS: Tab[] = [[-30, 30, T], [130, 170, T]]
 /** Dessus et dessous de la niche : tenon dans le dos (x). */
 const SHELF_TAB: Tab = [115, 175, T]
@@ -314,7 +314,7 @@ const cheek = (right: boolean): Plate => {
     ],
     round: right ? [] : COIL.ties.map(([z, y]): [number, number, number] => [z, y, 2.5]),
     slots: [
-      ...MODULE_TABS.map(([a, b]) => box(-145 - T, a, -145, b)), box(-285, COIL.floor, -250, COIL.floor + T),
+      ...MODULE_TABS.map(([a, b]) => box(-145 - T, a, -145, b)),
       // le câble 20 V traverse celle de droite, au plus court, à la demande de l'utilisateur ; ceux de la carte entrent par celle de gauche
       right ? box(-310, -216, -290, -196) : box(COIL.gate[2], COIL.gate[0], COIL.gate[3], COIL.gate[1]),
     ],
@@ -376,7 +376,7 @@ const fixed: Plate[] = [
   ...cheeks,
   {
     label: 'Niche, tablette des câbles', part: 'boite', group: 'fixe', plane: 'xz', from: COIL.floor, t: PLY, round: [], slots: [],
-    outline: comb(NICHE.left, COIL.front, NICHE.wall, NICHE.back, { top: [[-40, -10, T], [25, 55, T]], left: [[-285, -250, T]], right: [[-285, -250, T]], bottom: Object.values(COIL.notches).map(([x, half]): Tab => [x - half, x + half, COIL.front - COIL.notch]).sort((a, b) => a[0] - b[0]) }),
+    outline: comb(NICHE.left, COIL.front, NICHE.wall, NICHE.back, { top: [[-40, -10, T], [25, 55, T]], bottom: Object.values(COIL.notches).map(([x, half]): Tab => [x - half, x + half, COIL.front - COIL.notch]).sort((a, b) => a[0] - b[0]) }),
   },
   { label: 'Niche, couvercle', part: 'boite', group: 'fixe', plane: 'xy', from: -345, t: PLY, outline: opening(0), round: [[...LID_PULL]], slots: [-24, -12, 0, 12, 24, 115, 127, 139].map((x) => box(x - 2.5, -225, x + 2.5, -155)) },
   { label: 'Joue de l’arrêt d’urgence', part: 'arret', group: 'fixe', plane: 'zy', from: STOP_AT.cheek, t: PLY, outline: [[STOP_AT.z, -225], [CASE.front, -225], [CASE.front, -128], [lip, -128], [lip, under], [STOP_AT.z, under]], round: [], slots: [] },
