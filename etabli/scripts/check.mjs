@@ -909,6 +909,29 @@ for (const m of machines()) {
   made.dispose()
 }
 verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.label} jamais dessiné`)])
+// ---- fiche d'une pièce : ses liens tombent sur une vraie ligne d'achat, et chaque ligne a sa pièce ----
+{
+  const { buyNames, isOwned } = await import('../src/calc/buys.ts')
+  const { shopping } = await import('../src/calc/shopping.ts')
+  const [list, wrong, used, mute] = [shopping(l), new Set(), new Set(), new Set()]
+  for (const m of machines()) {
+    const made = createMachine(layout(START), chosen(m.id), router)
+    for (const { userData: { part, unit } } of made.meshes) {
+      const names = buyNames(part.id, unit.label)
+      if (!names.length && !isOwned(part.id) && part.id !== 'affleureuse') mute.add(`${part.id} : ${unit.label}`)
+      for (const name of names) {
+        const rows = list.filter((b) => b.name.startsWith(name))
+        if (rows.length !== 1) wrong.add(`${name} : ${rows.length} lignes`)
+        for (const b of rows) used.add(b.name)
+      }
+    }
+    made.dispose()
+  }
+  for (const b of list) if (!used.has(b.name)) wrong.add(`${b.name} : aucune pièce`)
+  const free = /^(homme|traits|prises : .*cordon|plateaux : Trait|multiprises : (Câble|Rallonge)|tuyaux : Embout fin)/
+  for (const k of mute) if (!free.test(k)) wrong.add(`${k} : sans achat`)
+  verify('liens vers les achats', [...wrong])
+}
 // ---- achats : une ligne par produit, assez de lots, et le total des prix relevés ----
 {
   const { lots, shopping, shoppingTable, totalOf } = await import('../src/calc/shopping.ts')

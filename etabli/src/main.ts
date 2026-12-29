@@ -8,13 +8,14 @@ import templates from '../docs/gabarits.md?raw'
 import swapping from '../docs/machines.md?raw'
 import { boxesSvg, boxSheets } from './calc/boxes.ts'
 import { binTable, rackSheets, rackSvg } from './calc/organizer.ts'
+import { buyLink, buysOf, isOwned } from './calc/buys.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
 import { battenTable, cutTable, hardwareTable, summary } from './calc/summary.ts'
 import { jigTable, poseTable, sheets, templateSvg } from './calc/templates.ts'
 import { SLOT, SLOTS } from '#lib/jigs'
 import { isPort, type Duct } from './calc/hoses.ts'
-import { shoppingTable } from './calc/shopping.ts'
+import { shopping, shoppingTable } from './calc/shopping.ts'
 import parts from '../docs/pieces.md?raw'
 import { toolTable } from './calc/tools.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
@@ -123,8 +124,29 @@ const hint = [...$('#card').childNodes]
 const hidden = createHidden<Unit>({ box: $('#hidden'), label: (u) => u.label, show: scene.showUnit })
 const hide = (u: Unit) => {
   hidden.hide(u)
+  scene.unlight()
   tip.hidden = true
   $('#card').replaceChildren(...hint.map((n) => n.cloneNode(true)))
+}
+const products = shopping(layout(START))
+/** Où acheter la pièce : un lien par ligne de la page « Achats ». */
+const buysCard = (id: string, labels: string[]) => {
+  const list = buysOf(products, id, labels)
+  // la table d'affleureuse a sa propre liste
+  const links = list.map((b) => [`#${buyLink(b)}`, b.name])
+  if (!links.length && id === 'affleureuse') links.push(['../affleureuse/#achats', 'Liste de la table d’affleureuse'])
+  if (!links.length) return paragraph(isOwned(id) ? 'Pas dans la liste d’achats : tu l’as déjà.' : 'Pas dans la liste d’achats.', 'hint')
+  const p = paragraph('Dans la liste d’achats : ')
+  p.className = 'buys'
+  p.append(
+    ...links.map(([href, text]) => {
+      const a = document.createElement('a')
+      a.href = href
+      a.textContent = text
+      return a
+    }),
+  )
+  return p
 }
 const showPart = (id: string, unit?: Unit) => {
   const p = PARTS.find((q) => q.id === id)
@@ -135,7 +157,7 @@ const showPart = (id: string, unit?: Unit) => {
   off.type = 'button'
   off.textContent = 'Cacher'
   off.addEventListener('click', () => unit && hide(unit))
-  $('#card').replaceChildren(title, paragraph(unit?.info ?? p.info), ...(unit ? [off] : []))
+  $('#card').replaceChildren(title, paragraph(unit?.info ?? p.info), buysCard(id, unit ? [unit.label] : scene.labelsOf(id)), ...(unit ? [off] : []))
 }
 const GROUPS: Part['group'][] = ['Tables', 'Fond', 'Châssis', 'Places', 'Machines', 'Gabarits']
 /** Gabarits et traits : un seul bouton, à la demande de l'utilisateur. */
@@ -165,7 +187,11 @@ showJigs(false)
 const man = $<HTMLInputElement>('#list input[value="homme"]')
 $('#person').addEventListener('click', () => man.click())
 if (man.checked) man.click()
-onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
+onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => {
+  if (button === 2) return hide(unit)
+  scene.light(unit)
+  showPart(part.id, unit)
+} })
 
 // ---- pages ----
 let slot = SLOT
@@ -187,7 +213,8 @@ $('#tabs').append(
   }),
 )
 const open = () => {
-  const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'
+  const [page, item] = location.hash.slice(1).split('/')
+  const id = TABS.find(([t]) => t === page)?.[0] ?? '3d'
   document.querySelectorAll('#tabs a').forEach((a) => (a.getAttribute('href') === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
   const doc = DOCS[id]
   const cuts = id === 'coupes'
@@ -197,6 +224,11 @@ const open = () => {
   if (!doc) return
   $('#doc-text').innerHTML = fill(doc)
   $('#doc').scrollTop = 0
+  // ligne demandée depuis la fiche d'une pièce
+  const line = item && [...document.querySelectorAll<HTMLElement>('[data-buy]')].find((row) => encodeURIComponent(row.dataset.buy ?? '') === item)
+  if (!line) return
+  line.classList.add('found')
+  line.scrollIntoView({ block: 'center' })
 }
 $('#doc-text').addEventListener('click', (e) => {
   const boxes = e.target instanceof HTMLElement ? e.target.dataset.boxes : undefined

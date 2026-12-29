@@ -78,7 +78,7 @@ export const shoppingTable = (l: Layout): string => {
   const row = (b: Buy) => {
     const n = lots(b)
     const text = `${b.product || '—'}${b.price && n > 1 ? ` : <b>en prendre ${n}</b>` : ''}`
-    return `<div class="buy"><b>${b.name} (${count(b.need)}${b.unit ? ` ${b.unit}` : ''})</b><span>${b.url ? `<a href="${b.url}" target="_blank" rel="noopener">${text}</a>` : text}</span><span>${b.price ? euros(b.price * n) : '—'}</span><span>${b.shop}</span></div>`
+    return `<div class="buy" data-buy="${b.name}"><b>${b.name} (${count(b.need)}${b.unit ? ` ${b.unit}` : ''})</b><span>${b.url ? `<a href="${b.url}" target="_blank" rel="noopener">${text}</a>` : text}</span><span>${b.price ? euros(b.price * n) : '—'}</span><span>${b.shop}</span></div>`
   }
   const missing = list.filter((b) => !b.price).length
   const groups = [...new Set(list.map((b) => b.group))].map((g) => {

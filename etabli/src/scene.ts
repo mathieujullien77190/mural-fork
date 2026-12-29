@@ -167,12 +167,18 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     look(c, THREE.MathUtils.clamp(spots[index].getSize(new THREE.Vector3()).length() * 1.5, 260, 6000), new THREE.Vector3(c.x < 0 ? -0.6 : 0.6, under ? 0.05 : 0.6, 1))
     return { index, total: spots.length }
   }
+  /** Met en orange le morceau cliqué, sans bouger la vue. */
+  const light = (u: Unit) => {
+    seen = null
+    highlight.set(machine.meshes.filter((m) => (m.userData.unit as Unit).key === u.key))
+    redraw()
+  }
   let press = [0, 0]
   renderer.domElement.addEventListener('pointerdown', (e) => {
     press = [e.clientX, e.clientY]
   })
   renderer.domElement.addEventListener('click', (e) => {
-    if (seen && !measuring && Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4) unlight()
+    if (!measuring && Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4 && !pick(e)) unlight()
   })
 
   const ray = new THREE.Raycaster()
@@ -305,5 +311,9 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     },
     showPart: (id: string, on: boolean) => toggle(parts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(units, u.key, on),
+    light,
+    unlight,
+    /** Noms des morceaux d'une pièce. */
+    labelsOf: (id: string) => machine.meshes.filter((m) => (m.userData.part as Part).id === id).map((m) => (m.userData.unit as Unit).label),
   }
 }

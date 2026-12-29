@@ -35,3 +35,5 @@ aside .hint { margin: 0; }
 /* Achats : une ligne par produit, rien à ouvrir */
 div.buy:not(.head) { border-bottom: 1px solid var(--line); }
 .buy { padding-left: 10px; }
+.buy.found { background: #ffdcb8; outline: 2px solid #ff6a00; border-radius: 4px; }
+.buys a { display: block; }
