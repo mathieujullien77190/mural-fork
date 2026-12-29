@@ -37,6 +37,14 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en diagonale derrière.
 
+## Renforts des plateaux
+
+Trois lambourdes debout entre deux traverses, en travers. Une travée sur deux est décalée de 45 mm, sinon la tête de vis tombe derrière la voisine.
+
+1. Pose le plateau à l'envers sur une surface plate, traverses vissées. Coupe chaque renfort juste entre ses deux traverses.
+2. Colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde.
+3. Laisse sécher avant de retourner. Le plateau est devenu raide : pour le niveau, règle d'abord les quatre coins, puis amène les réglages du milieu au contact, **sans forcer**.
+
 ## Tiroirs
 
 Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure. Côtés, dos et dessous en **MDF**, façade et joues en contreplaqué.
@@ -45,7 +53,7 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 1. Visse une joue de 644 × 80 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 657 mm du sol à gauche, et à 350, 505 et 660 mm à droite. Quatre vis de 4 × 40.
 2. **Mesure entre les deux joues, devant et derrière.** La largeur de la caisse est cette mesure moins 25,4 mm. Si devant et derrière diffèrent, glisse du carton derrière une joue.
-3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. Contrôle les deux diagonales avant que ça sèche.
+3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. **Le dessous est remonté de 1 cm.** Sous lui, colle les tasseaux de MDF de 10 × 40 : un devant, un derrière, un de chaque côté, et un en travers au milieu des deux grands. De la colle contre le dessous **et** contre les côtés, serre-joints, pas de vis : elles traverseraient. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
 5. Emboîte la caisse et essaie. Puis pose la façade contre elle, centrée entre les poteaux, 2 mm de jour de chaque côté, à fleur de leur devant. Trace, sors le tiroir, colle et visse **par-devant** : deux vis de 4 × 40 dans le chant de chaque côté, trois dans celui du dessous, avant-trous de 3 mm bien au milieu du chant, têtes noyées. La colle est indispensable : c'est là que tu tires.
 6. **À droite seulement**, découpe la poignée **avant** de poser la façade, au milieu du haut : 110 mm de large, 35 de profond, coins du bas arrondis à 15. Ponce les bords.

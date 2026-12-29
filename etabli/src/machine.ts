@@ -200,6 +200,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
     put('lampes', `lampe-${i}`, 'Lampe à col de cygne', o)
   })
 
+  l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine)))
   l.rails.forEach((r, i) => put('butée', `rail-${i}`, `${r.what} : lambourde de ${Math.round(Math.max(r.to[0] - r.from[0], r.to[2] - r.from[2]))} mm`, block(r.from, r.to, pine)))
   const bins = l.bins.map(({ at, high }, i) => {
     const o = createBin(high)

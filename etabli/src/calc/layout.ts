@@ -60,13 +60,19 @@ export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front
  * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `notch` : la poignée des trois de droite seulement, une encoche en haut de la façade, à sa demande ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
  * `gap` : jour entre la façade et chaque poteau : elle est entre eux, à fleur de leur devant, à sa demande ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
  */
-export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, stack: [273, 428, 583], low: 152, cheek: 80, notch: { wide: 110, deep: 35, radius: 15 }, side: 125, lift: 15, gap: 2, load: 30 }
+export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, stack: [273, 428, 583], low: 152, cheek: 80, notch: { wide: 110, deep: 35, radius: 15 }, side: 125, lift: 15, rib: { thick: 10, wide: 40, over: 600 }, gap: 2, load: 30 }
 
 /**
  * Lambourdes de sapin de 38 × 63 dégauchies, choix de l'utilisateur, pour tout ce qui était en tasseau : caissons des machines, rails, guides et butées des bacs. Collées, deux vis par croisement :
  * `screw` à plat, `long` à travers la largeur.
  */
 export const BATTEN = { thin: 34, tall: 58, raw: [38, 63], screw: 60, long: 100 }
+
+/**
+ * Renforts sous les plateaux, demande de l'utilisateur : trois lambourdes debout entre deux traverses, en travers, collées sous le contreplaqué. `rows` : leur milieu, depuis le devant ;
+ * `shift` : une rangée sur deux décalée, pour pouvoir visser à travers la traverse dans leur bout.
+ */
+export const STAY = { rows: [70, 280, 490], shift: 45 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -219,6 +225,7 @@ export const layout = (s: Settings) => {
     const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slide - TALL, -s.depth + 2], [Math.max(edge, edge + c.bay * THIN), slide, -10])
     for (const z of [-TRAY.level.front, -s.depth + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
   }
+  const stays: { what: string; from: P3; to: P3 }[] = []
   wings.forEach((w, i) => {
     const mids = w.cols.map((c) => c.x + THIN / 2)
     // une traverse sur chaque file de poteaux, une entre deux
@@ -231,6 +238,12 @@ export const layout = (s: Settings) => {
       const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + 2], [x + THIN / 2, -PANEL, -10])
       for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2 + (b === level[i][1] ? LEVEL_SHIFT : 0)], dir: [0, 1, 0], through: [t, b] })
     }
+    at.slice(1).forEach((x, k) => {
+      for (const row of STAY.rows) {
+        const z = -row - (k % 2) * STAY.shift
+        stays.push({ what: 'Plateau, renfort', from: [at[k] + THIN / 2, -PANEL - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -PANEL, z + BATTEN.thin / 2] })
+      }
+    })
     add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth], [w.to, 0, 0])
   })
   // ---- fond : des morceaux les plus longs possible dans un panneau de 1600, joints au milieu d'un poteau ----
@@ -303,7 +316,7 @@ export const layout = (s: Settings) => {
   const bins = racks.flatMap((r) => r.bins)
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
   /** `notch` : profondeur de l'encoche en haut de la planche. */
-  type Slab = { what: string; from: P3; to: P3; notch?: number }
+  type Slab = { what: string; from: P3; to: P3; notch?: number; mdf?: boolean; batten?: boolean }
   const chests = [
     ...[close, far].map((cols) => ({ cols, y0: DRAWER.y, face: DRAWER.face, notch: 0 })),
     ...DRAWER.stack.map((y0) => ({ cols: end, y0, face: DRAWER.low, notch: DRAWER.notch.deep })),
@@ -317,22 +330,28 @@ export const layout = (s: Settings) => {
     const slab = (what: string, from: P3, to: P3): Slab => ({ what, from, to })
     const pair = (what: string, x: (k: 0 | 1) => [number, number], h: number, z: [number, number]) => ([0, 1] as const).map((k) => slab(what, [x(k)[0], y - h / 2, z[0]], [x(k)[1], y + h / 2, z[1]]))
     const third = thick / 3
+    // renforts sous le dessous, remonté de leur épaisseur, à la demande de l'utilisateur : devant, derrière, au milieu des larges, et un de chaque côté
+    const { thick: under, wide: rib, over } = DRAWER.rib
+    const rows = [back + PANEL, ...(outer - inner > over ? [(back + PANEL + front - rib) / 2] : []), front - rib]
+    const ribs: Slab[] = [
+      ...rows.map((z) => slab('Tiroir, renfort en travers', [inner + PANEL, bottom, z], [outer - PANEL, bottom + under, z + rib])),
+      ...rows.slice(1).flatMap((z, i) => [inner + PANEL, outer - PANEL - rib].map((x) => slab('Tiroir, renfort de côté', [x, bottom, rows[i] + rib], [x + rib, bottom + under, z]))),
+    ]
+    const main: Slab[] = [
+      ...pair('Tiroir, côté', (k) => (k ? [outer - PANEL, outer] : [inner, inner + PANEL]), DRAWER.side, [back, front]),
+      slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + DRAWER.side, back + PANEL]),
+      slab('Tiroir, dessous', [inner + PANEL, bottom + under, back + PANEL], [outer - PANEL, bottom + under + PANEL, front]),
+    ]
+    const door: Slab = { ...slab(notch ? 'Tiroir, façade à encoche' : 'Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL]), notch }
     return {
       cheeks: pair('Tiroir, joue de coulisse', (k) => (k ? [b - PANEL, b] : [a, a + PANEL]), DRAWER.cheek, [Z.derrière, front]),
       /** Les trois parties d'une coulisse : fixe, du milieu, et celle du tiroir. */
       slides: ([0, 1, 2] as const).map((n) => pair('Coulisse à billes', (k) => (k ? [b - PANEL - (n + 1) * third, b - PANEL - n * third] : [a + PANEL + n * third, a + PANEL + (n + 1) * third]), high - 8 * n, [back, front])),
-      /** Caisse en MDF, façade en contreplaqué : choix de l'utilisateur. */
-      box: [
-        ...[
-        ...pair('Tiroir, côté', (k) => (k ? [outer - PANEL, outer] : [inner, inner + PANEL]), DRAWER.side, [back, front]),
-        slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + DRAWER.side, back + PANEL]),
-        slab('Tiroir, dessous', [inner + PANEL, bottom, back + PANEL], [outer - PANEL, bottom + PANEL, front])
-        ].map((k) => ({ ...k, mdf: true })),
-        { ...slab(notch ? 'Tiroir, façade à encoche' : 'Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL]), notch, mdf: false },
-      ],
+      /** Caisse et renforts en MDF, façade en contreplaqué : choix de l'utilisateur. */
+      box: [...main.map((k): Slab => ({ ...k, mdf: true })), ...ribs.map((k): Slab => ({ ...k, mdf: true, batten: true })), door],
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, vacuum, chests, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, stays, vacuum, chests, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

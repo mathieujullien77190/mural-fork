@@ -1,19 +1,17 @@
 import { nb } from '#lib/ui'
 import { packSheets, packSticks, type Bar, type Placed, type Sheet } from './calc/cuts.ts'
 import { BATTEN, KERF, layout, MDF, START } from './calc/layout.ts'
-import { BAR, barSticks, PRICES, mdfSheets, SHEET, sheetParts, SHEETS, STRIP, stripSticks } from './calc/summary.ts'
+import { BAR, barSticks, PRICES, mdfSheets, RIB, ribSticks, SHEET, sheetParts, STRIP, stripSticks } from './calc/summary.ts'
 
 const LINKS = {
   bar: 'https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html',
   strip: 'https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html',
   mdf: 'https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html',
-  sheets: [
-    'https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-250-x-l-122-cm-ep-15-mm-69124251.html',
-    'https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html',
-  ],
+  rib: 'https://www.leroymerlin.fr/produits/tasseau-medium-mdf-rabote-10-x-40-mm-l-2-44-m-69017886.html',
+  sheet: 'https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html',
 }
 /** Ce que l'utilisateur règle ; gardé tant que la page reste ouverte. Marges en cm, prix en euros. */
-const picked = { barMargin: BAR.extra / 10, stripMargin: STRIP.extra / 10, bar: PRICES.bar, strip: PRICES.strip, mdf: MDF.price, sheets: SHEETS.map((s) => s.price), size: 0 }
+const picked = { barMargin: BAR.extra / 10, stripMargin: STRIP.extra / 10, bar: PRICES.bar, strip: PRICES.strip, mdf: MDF.price, rib: RIB.price, sheet: SHEET.price }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '', ...children: Node[]) => {
   const node = document.createElement(tag)
@@ -23,7 +21,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className 
   return node
 }
 const euros = (v: number) => `${nb(v, 2)} €`
-const sizeName = (i: number) => `${SHEETS[i].length / 10} × ${SHEETS[i].width / 10} cm`
+const sizeName = ({ length, width }: Sheet) => `${length / 10} × ${width / 10} cm`
 
 /** Barres dessinées à l'échelle ; les pareilles une seule fois, avec leur nombre. */
 const drawBars = (bars: Bar[], stock: number, margin: number) => {
@@ -92,13 +90,15 @@ export const cutsPage = (): HTMLElement => {
       const [barMargin, stripMargin] = [picked.barMargin * 10, picked.stripMargin * 10]
       const bars = packSticks(barSticks(l), BAR.length, barMargin)
       const strips = packSticks(stripSticks(), STRIP.length, stripMargin)
-      const sheets = SHEETS.map((s) => packSheets(sheetParts(l), s, SHEET.cut))
+      const sheets = packSheets(sheetParts(l), SHEET, SHEET.cut)
       const mdf = mdfSheets(l)
+      const ribs = packSticks(ribSticks(l), RIB.length + KERF, KERF)
       const rows: [string, string, number, number][] = [
         ['Chevron sapin 63 × 75, 3 m', LINKS.bar, bars.length, picked.bar],
         [`Lambourde sapin ${BATTEN.raw.join(' × ')}, 3 m`, LINKS.strip, strips.length, picked.strip],
-        [`Contreplaqué peuplier 15 mm, ${sizeName(picked.size)}`, LINKS.sheets[picked.size], sheets[picked.size].length, picked.sheets[picked.size]],
-        [`MDF 15 mm, ${MDF.length / 10} × ${MDF.width / 10} cm`, LINKS.mdf, mdf.length, picked.mdf],
+        [`Contreplaqué peuplier 15 mm, ${sizeName(SHEET)}`, LINKS.sheet, sheets.length, picked.sheet],
+        [`MDF 15 mm, ${sizeName(MDF)}`, LINKS.mdf, mdf.length, picked.mdf],
+        ['Tasseau MDF 10 × 40, 2,44 m, renforts des tiroirs', LINKS.rib, ribs.length, picked.rib],
       ]
       const body = el('tbody')
       for (const [name, link, count, price] of rows) {
@@ -108,23 +108,23 @@ export const cutsPage = (): HTMLElement => {
       }
       const total = rows.reduce((n, [, , count, price]) => n + count * price, 0)
       body.append(el('tr', '', 'total', el('td', 'Total du bois'), el('td'), el('td'), el('td', euros(total))))
-      const other = 1 - picked.size
-      const swap = (sheets[other].length * picked.sheets[other]) - (sheets[picked.size].length * picked.sheets[picked.size])
       result.replaceChildren(
         el('table', '', '', el('thead', '', '', el('tr', '', '', ...['À acheter', 'Nombre', 'Prix', 'Total'].map((t) => el('th', t)))), body),
-        el('p', `Contreplaqué en panneaux de ${sizeName(other)} : ${sheets[other].length} panneaux, ${euros(Math.abs(swap))} de ${swap > 0 ? 'plus' : 'moins'}.`),
         el('h2', `Chevrons : ${bars.length} barres de 3 m`),
         el('p', `Longueurs finies, en mm. Coupe chaque morceau jusqu’à ${nb(picked.barMargin, 1)} cm plus long, dégauchis à 58 × 64, puis mets à la longueur.`),
         drawBars(bars, BAR.length, barMargin),
         el('h2', `Lambourdes : ${strips.length} barres de 3 m`),
         el('p', `Pareil, ${nb(picked.stripMargin, 1)} cm de marge, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}.`),
         drawBars(strips, STRIP.length, stripMargin),
-        el('h2', `Contreplaqué : ${sheets[picked.size].length} panneaux de ${sizeName(picked.size)}`),
+        el('h2', `Contreplaqué : ${sheets.length} panneaux de ${sizeName(SHEET)}`),
         el('p', `Cotes finies, ${SHEET.cut} mm laissés pour chaque trait de scie. Les pièces sont tournées sans tenir compte du sens du bois. Mesure sur l’établi avant de couper les façades des tiroirs.`),
-        el('div', '', 'sheets', ...sheets[picked.size].map((s, i) => drawSheet(s, SHEETS[picked.size], i))),
+        el('div', '', 'sheets', ...sheets.map((s, i) => drawSheet(s, SHEET, i))),
         el('h2', `MDF : fond, étagère et tiroirs, ${mdf.length} panneaux de ${MDF.length / 10} × ${MDF.width / 10} cm`),
         el('p', `Les deux premiers panneaux, pour le fond : refends-les d’abord en deux bandes de 398 mm, ${KERF} mm pour la lame, puis coupe à la longueur ; tiroirs et étagère prennent les chutes. Coupe les tiroirs en dernier, sur mesure.`),
         el('div', '', 'sheets', ...mdf.map((s, i) => drawSheet(s, MDF, i))),
+        el('h2', `Renforts des tiroirs : ${ribs.length} tasseaux de 2,44 m`),
+        el('p', 'Sans marge, juste le trait de scie. Coupe-les en dernier, sur mesure dans chaque caisse.'),
+        drawBars(ribs, RIB.length + KERF, KERF),
       )
     } catch (error) {
       result.replaceChildren(el('p', `Impossible avec ces marges : ${(error as Error).message}.`, 'warn'))
@@ -142,17 +142,6 @@ export const cutsPage = (): HTMLElement => {
     })
     return el('label', label, '', input)
   }
-  const price = el('div')
-  const size = el('select')
-  size.append(...SHEETS.map((_, i) => new Option(sizeName(i), String(i))))
-  size.value = String(picked.size)
-  const showPrice = () => price.replaceChildren(number('Prix du panneau (€)', picked.sheets[picked.size], 0.01, 0, (v) => (picked.sheets[picked.size] = v)))
-  size.addEventListener('change', () => {
-    picked.size = Number(size.value)
-    showPrice()
-    render()
-  })
-  showPrice()
   page.append(
     el('h1', 'Calcul des coupes'),
     el('p', 'Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. Change une marge ou un prix : tout se recalcule. Ni la quincaillerie, ni le chariot n’y sont.'),
@@ -160,11 +149,11 @@ export const cutsPage = (): HTMLElement => {
     el('div', '', 'fields',
       number('Marge par morceau de chevron (cm)', picked.barMargin, 0.5, 0.4, (v) => (picked.barMargin = v)),
       number('Marge par morceau de lambourde (cm)', picked.stripMargin, 0.5, 0.4, (v) => (picked.stripMargin = v)),
-      el('label', 'Panneaux', '', size),
       number('Prix du chevron (€)', picked.bar, 0.01, 0, (v) => (picked.bar = v)),
       number('Prix de la lambourde (€)', picked.strip, 0.01, 0, (v) => (picked.strip = v)),
-      price,
-      number('Prix du MDF (€)', picked.mdf, 0.01, 0, (v) => (picked.mdf = v))),
+      number('Prix du contreplaqué (€)', picked.sheet, 0.01, 0, (v) => (picked.sheet = v)),
+      number('Prix du MDF (€)', picked.mdf, 0.01, 0, (v) => (picked.mdf = v)),
+      number('Prix du tasseau (€)', picked.rib, 0.01, 0, (v) => (picked.rib = v))),
     result,
   )
   render()

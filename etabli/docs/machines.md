@@ -94,10 +94,10 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 ## Les tiroirs
 
 - Cinq : un au-dessus de chaque paire de bacs, et trois l'un sur l'autre sous la table de droite. **Ils s'ouvrent en entier.** Ceux de gauche se tirent par le haut de leur façade, les trois de droite par une encoche découpée dedans.
-- Dedans, à gauche : 85 cm de large, 52 de profond, 11 de haut. À droite : 43 de large, même profondeur, même hauteur.
+- Dedans, à gauche : 85 cm de large, 52 de profond, 10 de haut. À droite : 43 de large, même profondeur, même hauteur.
 - À droite, le lourd en bas, et un seul tiroir plein ouvert à la fois.
-- Caisse en MDF, façade en contreplaqué. Le dessous des grands peut se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
-- **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (9 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
+- Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Celui des grands peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
+- **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
 
 ## L'étagère

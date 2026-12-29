@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { machines, tray, type Block } from './machines.ts'
 
@@ -8,9 +8,8 @@ const isMdf = (p: Piece) => p.part === 'fond' && !p.mark
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
 /** Chevron du commerce, comme pour la table de la scie ; `extra` : 5 cm de marge par morceau, à la demande de l'utilisateur, trait de scie compris. */
 export const BAR = { length: 3000, extra: 50 }
-/** Panneaux de peuplier de 15 mm de son magasin ; `cut` : le trait de scie. Le premier est celui des listes. */
-export const SHEETS = [{ length: 2500, width: 1220, price: 109 }, { length: 1600, width: 800, price: 63.99 }]
-export const SHEET = { ...SHEETS[0], cut: KERF }
+/** Panneau de peuplier de 15 mm de son magasin, 160 cm au plus, à la demande de l'utilisateur ; `cut` : le trait de scie. */
+export const SHEET = { length: 1600, width: 800, price: 63.99, cut: KERF }
 /** Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. */
 export const PRICES = { bar: 8.29, strip: 4.79 }
 const ROD = { length: 1000, cut: 3 }
@@ -33,7 +32,7 @@ export const bars = (l: Layout): number[][] => packSticks(barSticks(l), BAR.leng
 export const STRIP = { length: 3000, extra: 50 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
 const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
-const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...layout(START).rails.map((r): Block => ({ ...r, look: 'bois', batten: true }))]
+const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -90,12 +89,15 @@ export const boards = (l: Layout) => {
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
 /** Caisses des tiroirs, en MDF, sauf les façades. */
-export const drawerParts = (l: Layout): Part[] => l.chests.flatMap((c) => c.box.filter((k) => k.mdf)).map((k) => {
+export const drawerParts = (l: Layout): Part[] => l.chests.flatMap((c) => c.box.filter((k) => k.mdf && !k.batten)).map((k) => {
   const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
   return { name: k.what, long: Math.floor(long), wide: Math.floor(wide + 1e-6) }
 })
 /** Le fond, en MDF, un morceau par pièce. */
 export const mdfParts = (l: Layout): Part[] => l.pieces.filter((p) => p.name === 'Fond').map((p) => ({ name: p.name, long: Math.round(p.to[0] - p.from[0]), wide: p.to[1] - p.from[1] }))
+/** Tasseaux de MDF des renforts de tiroir, tout faits. */
+export const RIB = { length: 2440, price: 3.49 }
+export const ribSticks = (l: Layout): Stick[] => l.chests.flatMap((c) => c.box.filter((k) => k.batten)).map((k) => ({ name: k.what, length: Math.floor(Math.max(k.to[0] - k.from[0], k.to[2] - k.from[2])) }))
 /** L'étagère et sa plaque arrière. */
 export const shelfParts = (l: Layout): Part[] => l.pieces.filter((p) => isMdf(p) && p.name !== 'Fond').map((p) => {
   const [, wide, long] = p.to.map((v, i) => Math.round(v - p.from[i])).sort((a, b) => a - b)
@@ -132,7 +134,7 @@ export const hardware = (l: Layout) => {
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
 const DENSITY = { pine: 480, panel: 600, mdf: 750 } // kg/m³
-export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : isMdf(p) ? DENSITY.mdf : DENSITY.panel), 0)
+export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : isMdf(p) ? DENSITY.mdf : DENSITY.panel), 0) + l.stays.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * DENSITY.pine, 0)
 /** Bois d'un tiroir (kg). */
 export const chestWeight = (list: { from: number[]; to: number[]; mdf?: boolean }[]) => list.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * (k.mdf ? DENSITY.mdf : DENSITY.panel), 0)
 /**
@@ -152,14 +154,13 @@ export const feetLoad = (l: Layout) => {
 const sag = (force: number, span: number, width: number, height: number, stiffness: number) => (force * span ** 3) / (48 * stiffness * ((width * height ** 3) / 12))
 export const bending = (l: Layout) => {
   const beam = Math.max(...l.pieces.filter((p) => p.name === 'Poutre de niveau').map((p) => p.to[0] - p.from[0] - THIN))
-  const ribs = l.pieces.filter((p) => p.part === 'traverses').map((p) => p.from[0]).sort((a, b) => a - b)
   const back = Math.max(...l.spans.map(([a, b]) => b - a))
   const wide = Math.max(...l.bays.map((b) => b.wide))
   return {
     /** 10 kg poussés au milieu de la plus longue travée du fond, MDF compté seul : l'étagère collée derrière le raidit. */
     back: sag(100, back, 300, PANEL, 2500),
-    /** 20 kg entre deux traverses ; 50 kg au milieu d'une poutre ; 50 kg au milieu d'un socle. */
-    panel: sag(200, ribs[1] - ribs[0], 300, PANEL, 4000),
+    /** 20 kg entre deux renforts ; 50 kg au milieu d'une poutre ; 50 kg au milieu d'un socle. */
+    panel: sag(200, STAY.rows[1] - STAY.rows[0], 300, PANEL, 4000),
     beam: sag(500, beam, THIN, TALL, 9000),
     tray: sag(500, wide - 2 * THIN, 400, 2 * PANEL, 4000),
   }
@@ -185,6 +186,7 @@ export const hardwareTable = (l: Layout) => {
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : lambourdes à plat l’une contre l’autre, avec de la colle'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : lambourde posée sur une autre, ou contre son bout'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${2 * l.stays.length}**`, 'Renforts des plateaux : une à chaque bout, à travers la traverse, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière : par-dessous, à travers l’étagère, dans son chant, avec de la colle'],
     ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
@@ -215,7 +217,7 @@ export const summary = (l: Layout) => {
     ['Poids du bois, sans les machines ni les socles', `${nb(weight(l))} kg`],
     [`Charge des pieds, avec les machines, 100 kg de bois, ${BIN.load} kg par bac, ${DRAWER.load} par tiroir et ${SHELF.load} par mètre d’étagère`, `${feetLoad(l).total} kg en tout, ${feetLoad(l).mean} kg par pied ; ${feetLoad(l).worst} kg si quelqu’un monte sur un coin`],
     ['Course de chaque réglage', `${nb(Math.floor(travel.up + 1e-6))} mm vers le haut, ${nb(Math.floor(travel.down + 1e-6))} mm vers le bas`],
-    ['Plateau, 20 kg entre deux traverses', `plie de ${mm(b.panel)}`],
+    ['Plateau, 20 kg entre deux renforts', `plie de ${mm(b.panel)}`],
     ['Fond, 10 kg poussés entre deux poteaux, sans compter l’étagère collée derrière', `plie de ${mm(b.back)}`],
     ['Une poutre de niveau seule, 50 kg au milieu', `plie de ${mm(b.beam)}`],
     ['Socle du centre, 50 kg au milieu', `plie de ${mm(b.tray)}`],

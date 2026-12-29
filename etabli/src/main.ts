@@ -1,4 +1,4 @@
-import { createHidden, createPartsList, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
+import { createHidden, createPartsList, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
 import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -9,6 +9,7 @@ import { machines, type MachineId } from './calc/machines.ts'
 import { barTable, battenTable, cutTable, hardwareTable, mdfTable, plateTable, stripTable, summary } from './calc/summary.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { cutsPage } from './cuts-page.ts'
+import type { Measure } from './measure.ts'
 import { createScene, type View } from './scene.ts'
 
 watchTrouble($('#view'))
@@ -35,6 +36,19 @@ const press = (id: string, apply: (on: boolean) => void) => {
   })
 }
 press('#sizes', scene.showSizes)
+const measured = $('#measured')
+const tell = (m: Measure | null) => {
+  const title = document.createElement('strong')
+  title.textContent = m ? `${nb(m.distance, 1)} mm` : 'Mesurer'
+  const text = m
+    ? `Largeur ${nb(m.width, 1)}, hauteur ${nb(m.height, 1)}, profondeur ${nb(m.depth, 1)} mm. Clique un autre coin pour recommencer.`
+    : 'Clique un coin, puis un deuxième : le rond montre le coin accroché. Échap ou clic droit pour effacer. Tourner la vue marche toujours.'
+  measured.replaceChildren(title, paragraph(text))
+}
+press('#measure', (on) => {
+  measured.hidden = !on
+  scene.measure(on, tell)
+})
 press('#pull', scene.pull)
 press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)

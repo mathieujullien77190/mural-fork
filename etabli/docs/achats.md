@@ -9,10 +9,10 @@ Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. 
 | Bois | Prix | Stock ce jour-là |
 |---|---|---|
 | [Chevron sapin traité 63 × 75, 3 m](https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html) | 8,29 € | 345 à Melun Cesson. Pas de 63 × 70 dans leur liste |
-| [Lambourde sapin traité 38 × 63, 3 m](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html) | 4,79 € | 25 à Melun Cesson, **juste le compte** |
-| [Contreplaqué peuplier 15 mm, 250 × 122](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-250-x-l-122-cm-ep-15-mm-69124251.html) | 109 € | 7 à Melun Cesson |
+| [Lambourde sapin traité 38 × 63, 3 m](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html) | 4,79 € | 25 à Melun Cesson, **pas assez** : il en faut plus. 402 à Bonneuil-sur-Marne |
 | [Contreplaqué peuplier 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html) | 63,99 € | Aucun à Melun Cesson, 4 à Brie-Comte-Robert |
 | [MDF 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html), pour le fond, l'étagère et les tiroirs | 23,99 € | **1 seul à Brie-Comte-Robert** : il en faut cinq : fais-les venir, ou cherche dans un autre magasin |
+| [Tasseau MDF raboté 10 × 40, 2,44 m](https://www.leroymerlin.fr/produits/tasseau-medium-mdf-rabote-10-x-40-mm-l-2-44-m-69017886.html), renforts des tiroirs | 3,49 € | 78 à Melun Cesson |
 
 - Choix 2 : trie les barres une par une, prends les plus droites et les moins fendues.
 - Bois traité : **masque FFP2** pour le dégauchir et le couper, et ne brûle pas les copeaux.
@@ -31,7 +31,7 @@ Prends-les les plus droites possible.
 
 <!-- plaques -->
 
-Panneaux de 250 × 122. Avec des 160 × 80, le compte est dans la page **Calcul des coupes**.
+Des panneaux de 160 × 80, pas plus grands : ceux de 250 × 122 sont trop encombrants.
 
 ## MDF : fond, étagère et tiroirs
 
