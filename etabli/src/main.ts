@@ -1,22 +1,21 @@
-import { createHidden, createPartsList, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
+import { createHidden, createPartsList, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
 import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
 import swapping from '../docs/machines.md?raw'
-import { layout, LIMITS, START, type Settings } from './calc/layout.ts'
+import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
 import { barTable, battenTable, cutTable, hardwareTable, plateTable, stripTable, summary } from './calc/summary.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 
 watchTrouble($('#view'))
-const settings: Settings = { ...START }
 const ALL = machines()
 /** Au départ, la scie et deux planches pleines, à la demande de l'utilisateur ; les machines se choisissent dans les listes. */
 const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: 'planche', gauche: 'planche' }
 const choice = (): Choice => [picked.centre, picked.droite, picked.gauche]
-const scene = createScene($('#view'), settings, choice())
+const scene = createScene($('#view'), START, choice())
 $('#status').hidden = true
 
 const paragraph = (text: string, className = '') => {
@@ -37,30 +36,15 @@ const press = (id: string, apply: (on: boolean) => void) => {
 press('#sizes', scene.showSizes)
 press('#pull', scene.pull)
 
-// ---- tailles et machines : la vue et les listes suivent ----
+// ---- machines ----
 let waiting = false
 const refresh = () => {
   if (waiting) return
   waiting = true
   requestAnimationFrame(() => {
     waiting = false
-    scene.rebuild(settings, choice())
+    scene.rebuild(START, choice())
   })
-}
-for (const key of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {
-  const input = $<HTMLInputElement>(`#${key}`)
-  ;[input.min, input.max] = LIMITS[key].map(String)
-  input.step = '10'
-  const write = (v: number) => {
-    settings[key] = v
-    input.value = String(v)
-    $(`#${key}-out`).textContent = `${nb(v / 10)} cm`
-  }
-  input.addEventListener('input', () => {
-    write(Number(input.value))
-    refresh()
-  })
-  write(settings[key])
 }
 const PLACES = ['gauche', 'centre', 'droite'] as const
 for (const where of PLACES) {
@@ -120,7 +104,7 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 
 // ---- pages ----
 const fill = (text: string) => {
-  const l = layout(settings)
+  const l = layout(START)
   const tables: Record<string, () => string> = { barres: () => barTable(l), pieces: () => cutTable(l), plaques: () => plateTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), tasseaux: stripTable, caissons: battenTable }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }

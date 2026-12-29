@@ -27,15 +27,13 @@ export interface Bolt {
 export interface Settings {
   /** Du sol au plateau : la hauteur de la scie à onglet de l'utilisateur, sur son pied. */
   height: number
-  /** Profondeur des plateaux : 60 cm, fixe, à la demande de l'utilisateur. */
+  /** Profondeur des plateaux. */
   depth: number
   /** Largeur de la place du centre. */
   bay: number
 }
-/** Hauteur, profondeur de 60 : choix de l'utilisateur. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
+/** Tout est fixe, sans curseur, à la demande de l'utilisateur : hauteur de 97 (pieds à mi-course), profondeur de 60, place du centre de 72. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
 export const START: Settings = { height: 970, depth: 600, bay: 720 }
-/** Plus bas que 93 cm, ou au-delà de 80 cm de place, l'aspirateur ne rentre plus à droite de la scie. */
-export const LIMITS: Record<'height' | 'bay', [min: number, max: number]> = { height: [930, 1020], bay: [720, 800] }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
@@ -53,8 +51,9 @@ export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
 export const [THIN, TALL] = [58, 64]
-/** Hauteur d'un pied réglé : ceux proposés (83 mm en tout, contre-écrou compris) vont d'environ 42 à 60 mm. */
-export const FOOT = 50
+/** Hauteur d'un pied, à mi-course, demande de l'utilisateur : ceux proposés (83 mm en tout, contre-écrou compris) vont d'environ 42 à 60 mm, donc 9 mm de chaque côté. */
+export const FOOT_RANGE = [42, 60]
+export const FOOT = (FOOT_RANGE[0] + FOOT_RANGE[1]) / 2
 /** Entre poutre et traverse : la place de l'écrou frein et du contre-écrou, et la course du réglage. */
 export const PLAY = 25
 export const LOCKNUT = 8

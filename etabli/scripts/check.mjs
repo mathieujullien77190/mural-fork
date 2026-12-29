@@ -1,9 +1,9 @@
-// Contrôle l'établi : bois, tiges, places, machines et textes, pour toutes les tailles permises.
+// Contrôle l'établi : bois, tiges, places, machines et textes, aux tailles de `START`.
 import { readdirSync, readFileSync } from 'node:fs'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BACK, BITE, FOOT, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
+const { BACK, BITE, FOOT, layout, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
 const { JACK, LEVEL_ROD } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, jackTravel, plates, SHEET, travel } = await import('../src/calc/summary.ts')
@@ -28,9 +28,7 @@ const solids = (b) => {
   if (b.sunk) return [rod, { what: 'logement', ...slab(b, POCKET.radius, -b.sunk, 0) }, { what: 'logement', ...slab(b, POCKET.radius, b.grip, b.grip + b.sunk) }]
   return [rod, { what: 'tête', ...slab(b, 8.4, -one - NUT, 0) }, { what: 'contre-écrou', ...slab(b, 8.4, b.grip - one, b.grip) }]
 }
-const steps = ([a, b], n) => Array.from({ length: n }, (_, i) => Math.round((a + ((b - a) * i) / (n - 1)) / 10) * 10)
 const cases = [START]
-for (const height of steps(LIMITS.height, 3)) for (const bay of steps(LIMITS.bay, 5)) cases.push({ ...START, height, bay })
 for (const s of cases) {
   const l = layout(s)
   const at = `${s.height}/${s.depth}/${s.bay}`
@@ -176,7 +174,7 @@ verify('longueur de la pièce, course et flexion', [
 // ---- les machines dessinées en détail : la boîte de chaque morceau, en place et pendant la sortie ----
 {
   const hits = new Set()
-  for (const bay of LIMITS.bay) {
+  for (const bay of [START.bay]) {
     const plan = layout({ ...START, bay })
     for (const id of ['planche', 'scie', 'affleureuse', 'perceuse', 'raboteuse']) {
       const made = createMachine(plan, [id, null, null])

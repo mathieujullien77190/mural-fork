@@ -41,7 +41,7 @@ Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diag
 
 1. Perce le bout de chaque poteau, bien au milieu et bien droit : 12 mm, profond de 50 mm. Vérifie le diamètre sur l'écrou à griffes reçu.
 2. Colle l'écrou à griffes et enfonce-le au serre-joint, sans taper fort : dans le bout du bois, il peut le fendre.
-3. Visse le pied, mets l'établi à niveau, puis **serre le contre-écrou contre l'écrou à griffes** : c'est lui qui bloque le réglage.
+3. Visse les seize pieds à mi-course, **51 mm du sol au bois** : les tables tombent à 97 cm, et il reste 9 mm de chaque côté. Mets l'établi à niveau, puis **serre le contre-écrou contre l'écrou à griffes** : c'est lui qui bloque le réglage.
 
 ## Fond
 
