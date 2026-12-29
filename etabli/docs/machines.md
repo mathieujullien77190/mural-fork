@@ -4,7 +4,7 @@
 
 - **À gauche** : le plateau fait 2,75 m, en deux planches, et s'arrête à **9 cm du mur**.
 - **Centre** : 3,20 m jusqu'au mur à gauche, 2,43 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, **une seule à la fois**. Ce sont les seules machines que tu échanges.
-- **À gauche** : la perceuse, et rien d'autre. Elle y est **fixe**, dans une découpe à sa taille : 1,17 m de plateau à sa gauche, 1,25 m à sa droite. Pour l'enlever, défais ses boulons et lève-la.
+- **À gauche** : la perceuse, et rien d'autre. Elle y est **fixe**, dans une découpe à sa taille : 1,24 m de plateau à sa gauche, 1,18 m à sa droite. Pour l'enlever, défais ses boulons et lève-la.
 - **À droite** : l'affleureuse, et rien d'autre. Elle y reste montée. La scie reste au centre, pour la longueur libre de chaque côté.
 
 ## La perceuse et les longues planches

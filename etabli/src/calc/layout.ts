@@ -288,13 +288,15 @@ export const layout = (s: Settings) => {
   }
   const stays: { what: string; from: P3; to: P3 }[] = []
   const [cut, joint] = [DRILL_CUT.width / 2 + DRILL_CUT.gap, left + DRILL_CUT.board]
+  /** Milieu de la perceuse. */
+  const drillX = joint - THIN / 2 - cut
   wings.forEach((w, i) => {
     const mids = w.cols.map((c) => c.x + THIN / 2)
     // une traverse sur chaque file de poteaux, une entre deux
     const at = mids.flatMap((x, k) => {
       const next = mids[k + 1]
-      // de chaque côté de la perceuse, et sous le joint des deux planches
-      if (w.cols[k] === far[1]) return [x, mid - cut - THIN / 2, mid + cut + THIN / 2, joint]
+      // de chaque côté de la perceuse ; celle de droite est aussi sous le joint des deux planches, à sa demande
+      if (w.cols[k] === far[1]) return [x, drillX - cut - THIN / 2, joint]
       if (next === undefined) return [x]
       return next - x > 380 ? [x, (x + next) / 2] : [x]
     })
@@ -305,9 +307,9 @@ export const layout = (s: Settings) => {
     // la petite table du milieu (H5, H6) s'en passe, à la demande de l'utilisateur : ses traverses sont à 21 cm
     if (w.cols !== middle) at.slice(1).forEach((x, k) => {
       if (x - at[k] - THIN < 150) return
-      const drill = at[k] < mid && x > mid
+      const drill = at[k] < drillX && x > drillX
       // elle se boulonne sur deux renforts, d'une traverse à l'autre
-      if (drill) for (const z of [DRILL_CUT.back + 60, DRILL_CUT.back + DRILL_CUT.depth - 60]) stays.push({ what: DRILL_BED, from: [at[k] + THIN / 2, -DRILL_CUT.base - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -DRILL_CUT.base, z + BATTEN.thin / 2] })
+      if (drill) for (const z of [DRILL_CUT.back + 45, DRILL_CUT.back + DRILL_CUT.depth - 35]) stays.push({ what: DRILL_BED, from: [at[k] + THIN / 2, -DRILL_CUT.base - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -DRILL_CUT.base, z + BATTEN.thin / 2] })
       for (const row of drill ? STAY.rows.slice(0, 1) : STAY.rows) {
         // à droite, c'est l'autre travée qui est décalée : les boulons de la cale passent devant la première
         const z = -row - ((k + (w.cols === end ? 1 : 0)) % 2) * STAY.shift
@@ -316,7 +318,7 @@ export const layout = (s: Settings) => {
     })
     if (i) add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth + BACK_GAP], [w.to, 0, 0])
     else {
-      add('plateaux', 'Plateau gauche', [w.from, -PANEL, -s.depth + BACK_GAP], [joint, 0, 0]).hole = { from: mid - cut, to: mid + cut, front: DRILL_CUT.back + DRILL_CUT.depth + DRILL_CUT.gap }
+      add('plateaux', 'Plateau gauche', [w.from, -PANEL, -s.depth + BACK_GAP], [joint, 0, 0]).hole = { from: drillX - cut, to: drillX + cut, front: DRILL_CUT.back + DRILL_CUT.depth + DRILL_CUT.gap }
       add('plateaux', 'Plateau gauche', [joint, -PANEL, -s.depth + BACK_GAP], [w.to, 0, 0])
     }
   })
@@ -379,7 +381,7 @@ export const layout = (s: Settings) => {
   /** Lampes : où elles sont pincées, et vers où leur col part. */
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
-  const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
+  const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: drillX, wide: DRILL_CUT.width }]
   // ---- bacs : deux sous la deuxième table de gauche. Ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des lambourdes posées sur les deux poutres basses, sans planche dessous ----
   const stop = -BIN.front - BIN.long
   const under = (x: number, beam: number, high = BIN.low) => ({ a: x - BIN.foot / 2 - 1 - flat, b: x + BIN.foot / 2 + 1 + flat, sides: [0], high, shelf: beam })
