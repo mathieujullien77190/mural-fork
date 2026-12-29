@@ -41,7 +41,9 @@ export const createSaw = (): Chunk[] => {
     inkEdges(mesh, shape, 14, 1)
     return mesh
   }), ...pair(M.blue, [275, 68, 0], [322, 90, 0.8]))
-  add('rallonges rentrées', ...sides.flatMap((k) => [rod(M.steel, 6, [k * 200, -52, 30], [k * (half - 12), -52, 30]), rod(M.steel, 6, [k * 200, -52, 110], [k * (half - 12), -52, 110])]), ...pair(M.cast, [half - 42, -14, 5], [half, 0, 135]), ...pair(M.cast, [half - 16, -70, 5], [half, -14, 135]), ...sides.map((k) => rod(M.red, 9, [k * 296, -22, 150], [k * 296, -22, 172])))
+  // tirées jusqu'à 3 mm des tables, à la demande de l'utilisateur, pour voir ce que ça donne
+  const tip = SAW.open / 2
+  add('rallonges ouvertes', ...sides.flatMap((k) => [rod(M.steel, 6, [k * 200, -52, 30], [k * (tip - 12), -52, 30]), rod(M.steel, 6, [k * 200, -52, 110], [k * (tip - 12), -52, 110])]), ...pair(M.cast, [tip - 42, -14, 5], [tip, 0, 135]), ...pair(M.cast, [tip - 16, -70, 5], [tip, -14, 135]), ...sides.map((k) => rod(M.red, 9, [k * 296, -22, 150], [k * 296, -22, 172])))
 
   // ---- bras : biseau, cheville, coude, tête ; plié, il ne recule pas plus loin que le coude ----
   add('réglage du biseau', rod(M.blue, 78, [0, 32, -60], [0, 32, -22]), rod(M.cast, 62, [0, 32, -185], [0, 32, -60]), rod(M.black, 7, [70, 32, -160], [130, 70, -170]), rod(M.red, 12, [130, 70, -170], [148, 81, -173]))

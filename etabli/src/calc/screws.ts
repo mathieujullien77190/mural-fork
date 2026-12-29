@@ -1,4 +1,4 @@
-import { BATTEN, layout, PANEL, START, THIN, type Layout, type P3 } from './layout.ts'
+import { BATTEN, layout, PANEL, START, STORE, THIN, type Layout, type P3 } from './layout.ts'
 import { machines, SKID, skids, SLEEPER, type Block, type MachineId } from './machines.ts'
 
 /**
@@ -33,6 +33,8 @@ export const holdScrews = (id: MachineId): Screw[] => {
 
 /** Vis des patins du centre dans leurs glissières, à demeure. */
 export const skidScrews = (): Screw[] => skids().flatMap((p) => SKID.at.map((d): Screw => ({ at: [(p.from[0] + p.to[0]) / 2, p.to[1], -d], axis: 1, dir: -1, long: BATTEN.long })))
+/** Celles des lambourdes qui guident la raboteuse rangée : par-dessus, dans les poutres basses de côté. */
+export const storeScrews = (l: Layout): Screw[] => l.store.guides.flatMap((p) => STORE.screws.map((d): Screw => ({ at: [(p.from[0] + p.to[0]) / 2, p.to[1], -d], axis: 1, dir: -1, long: BATTEN.long })))
 /** Façons de placer les vis dans un contact : deux en diagonale quand il y a la place, pour ne pas fendre le bois ; sinon deux sur une ligne ; sinon une seule. */
 const layouts = (wide: number, high: number): [number, number][][] => {
   const steps = (size: number) => (size > 40 ? [14, 18, 21, 10, 7] : [6, 8])

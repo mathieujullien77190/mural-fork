@@ -9,7 +9,7 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { frameScrews, holdScrews, holesIn, SCREW, skidScrews, stayScrews, type Screw } from './calc/screws.ts'
+import { frameScrews, holdScrews, holesIn, SCREW, skidScrews, stayScrews, storeScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
@@ -466,12 +466,14 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   const all = machines()
   skids().forEach((k, i) => put('coulisses', `patin-${i}`, `${k.what}, à demeure`, solid(k, skidScrews())))
   put('vis', 'vis-patins', `Vis à bois des patins du centre : ${skidScrews().length}`, createScrews(skidScrews()))
+  l.store.guides.forEach((k, i) => put('coulisses', `rangement-${i}`, `${k.what}, ${i ? 'à droite' : 'à gauche'}`, solid({ ...k, look: 'bois', batten: true }, storeScrews(l))))
+  put('vis', 'vis-rangement', `Vis à bois des glissières de la raboteuse rangée : ${storeScrews(l).length}`, createScrews(storeScrews(l)))
   // ---- raboteuse rangée tout à droite, sur son cadre, tournée d'un quart de tour, tant qu'elle n'est pas au centre ----
   if (choice[0] !== 'raboteuse') {
     const spot = new THREE.Group()
     group.add(spot)
     spot.rotation.y = -Math.PI / 2
-    spot.position.set(l.store.x - 300, l.store.y + TRAY.centre, STORE.z)
+    spot.position.set(l.store.x + STORE.shift, l.store.y + TRAY.centre, STORE.z)
     for (const { what, object } of createPlaner(true)) if (!/(câble|manivelle)$/.test(what)) put('raboteuse', `rangée-${what}`, `${what}, rangée`, object, spot)
     const screws = [...frameScrews('raboteuse').screws]
     all.find((q) => q.id === 'raboteuse')!.blocks.forEach((k, i) => put('raboteuse', `rangée-bois-${i}`, `${k.what}, rangé`, solid(k, screws), spot))

@@ -81,8 +81,8 @@ export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
 /** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; posée dessus, elle est au ras du bord et à 2 mm du fond, sans dépasser, à sa demande ; `gap` : du laser à la planche qui la porte. */
 export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, kg: 11.3 }
 
-/** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, elle dépasse donc un peu devant, accepté ; `top` : dessus de ses glissières, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande ; `bolts` : leurs boulons. */
-export const STORE = { z: -312, half: 321, top: -856, bolts: [-500, -160] }
+/** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, elle dépasse donc un peu devant, accepté ; `guide` : épaisseur des deux lambourdes qui la guident, rabotées : il reste 2,5 mm de chaque côté ; `shift` : de l'arrière de son cadre au milieu ; `screws` : leurs vis, depuis le devant ; `top` : dessus des poutres basses où elle pose, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande. */
+export const STORE = { z: -312, half: 321, top: -856, guide: 30, shift: -292.5, screws: [110, 300, 540] }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
@@ -442,15 +442,15 @@ export const layout = (s: Settings) => {
   }
   const rails = [...racks.flatMap((r) => r.rails), ...crate.rails]
   const bins = racks.flatMap((r) => r.bins)
-  // ---- raboteuse rangée : une glissière de chaque côté, boulonnée contre la poutre basse, où pose son cadre tourné d'un quart de tour ----
-  const store = { x: (end[0].x + THIN + end[1].x) / 2, y: STORE.top }
-  // elles s'arrêtent avant le tuyau de la prise de droite
-  for (const k of [-1, 1]) {
-    const beam = pieces.filter((p) => p.name === LOW_SIDE).at(k < 0 ? -2 : -1)!
-    const face = k < 0 ? beam.to[0] : beam.from[0]
-    const rail = add('coulisses', 'Glissière de la raboteuse rangée', [Math.min(face, face - k * THIN), STORE.top - TALL, Z.derrière + 85], [Math.max(face, face - k * THIN), STORE.top, 0])
-    crossings.push({ beam: rail, post: beam })
-    for (const z of STORE.bolts) bolts.push({ use: 'Châssis', length: BOLT.length, grip: 2 * THIN - 2 * POCKET.depth, over: WASHER, sunk: POCKET.depth, at: [face - k * (THIN - POCKET.depth), STORE.top - TALL / 2, z], dir: [k, 0, 0], through: [rail, beam] })
+  // ---- raboteuse rangée : son cadre, tourné d'un quart de tour, pose droit sur les deux poutres basses de côté ; dessus, contre les poteaux, une lambourde de chaque côté le guide, à la demande de l'utilisateur ----
+  const lows = pieces.filter((p) => p.name === LOW_SIDE).slice(-2)
+  const store = {
+    x: (end[0].x + THIN + end[1].x) / 2, y: STORE.top,
+    // elles s'arrêtent avant le tuyau de la prise de droite
+    guides: lows.map((beam, i) => {
+      const x = i ? beam.to[0] - STORE.guide : beam.from[0]
+      return { what: 'Glissière de la raboteuse rangée', from: [x, STORE.top, Z.derrière + 85] as P3, to: [x + STORE.guide, STORE.top + BATTEN.tall, -20] as P3 }
+    }),
   }
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
   type Slab = { what: string; from: P3; to: P3; mdf?: boolean; batten?: boolean }

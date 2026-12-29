@@ -33,14 +33,14 @@ Prix relevés le 29 décembre 2026, rien n'est acheté ni essayé. Lun Fix ajout
 
 | Pièce | Produit | Prix |
 |---|---|---|
-| Boulons M8 × 100, 164 | [Lun Fix DIN 931, 8.8, 1 kg, environ 22](https://www.amazon.fr/dp/B0CKNTXQ6B) × 8, environ 176 | 36,48 € |
-| Écrous M8, 272 | [Lun Fix, 1 kg, environ 220](https://www.amazon.fr/dp/B0C9JXLPY8) × 2 | 8,10 € |
-| Tiges des réglages, 6 barres | [Lun Fix 8.8, lot de 10](https://www.amazon.fr/dp/B0C8JCTBZD) | 14,51 € |
-| Rondelles M8, 436 | [Noldar inox, 500](https://www.amazon.fr/dp/B0C8CWZR9X) | 18,90 € |
-| Écrous frein M8, 36 | [lot de 50](https://www.amazon.fr/dp/B0GXDSNTXH) | 8,99 € |
-| Inserts M8 × 20, 36 | [lot de 45, avec clé](https://www.amazon.fr/dp/B0FB3Z6GMQ) | 9,99 € |
+| Boulons M8 × 100, 160 | [Lun Fix DIN 931, 8.8, 1 kg, environ 22](https://www.amazon.fr/dp/B0CKNTXQ6B) × 8, environ 176 | 36,48 € |
+| Écrous M8, 262 | [Lun Fix, 1 kg, environ 220](https://www.amazon.fr/dp/B0C9JXLPY8) × 2 | 8,10 € |
+| Tiges des réglages, 5 barres | [Lun Fix 8.8, lot de 10](https://www.amazon.fr/dp/B0C8JCTBZD) | 14,51 € |
+| Rondelles M8, 422 | [Noldar inox, 500](https://www.amazon.fr/dp/B0C8CWZR9X) | 18,90 € |
+| Écrous frein M8, 34 | [lot de 50](https://www.amazon.fr/dp/B0GXDSNTXH) | 8,99 € |
+| Inserts M8 × 20, 34 | [lot de 45, avec clé](https://www.amazon.fr/dp/B0FB3Z6GMQ) | 9,99 € |
 
-- **96,97 €, port de Lun Fix en plus.** Les lots au kilo sont « environ » : compte les boulons à la réception, il n'y en a que 12 d'avance.
+- **96,97 €, port de Lun Fix en plus.** Les lots au kilo sont « environ » : compte les boulons à la réception, il n'y en a que 16 d'avance.
 - Inserts : la fiche ne dit ni le trou à percer, ni la profondeur du creux de la clé, où il n'y a pas de filet. **Mesure-les avant de percer et de couper les tiges.**
 
 ## Pieds
