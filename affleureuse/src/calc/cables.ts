@@ -254,29 +254,30 @@ const seam = (p: Vec, out: Vec, across: Vec, half = 0.7): End => ({
 })
 /** Connecteur à levier de trois entrées (Wago 221-413, à l'idée de l'utilisateur), cotes à 0,5 mm près : longueur, largeur, épaisseur ; écart de ses entrées. */
 export const WAGO = { long: 18.5, wide: 18.7, thick: 8.4, pitch: 5.9 } as const
-/** Les deux, un pour les blancs, un pour les noirs, debout sur la tranche l'un contre l'autre, leviers dehors, sur la semelle, à droite du carter ; butée à 0. */
-export const LOCK_JOIN = { at: [62, SOLE + WAGO.wide / 2, -57] as Vec, size: [WAGO.long, WAGO.wide, 2 * WAGO.thick] as Vec } as const
+/** Les deux, un pour les blancs, un pour les noirs, debout côte à côte, leviers dehors, collés contre le dos de la butée, entrées vers l'arrière : les fils partent droit vers le trou, à la demande de l'utilisateur ; butée à 0. */
+export const LOCK_JOIN = { at: [LOCK_HOLE[0], SOLE + WAGO.wide / 2, -20 - WAGO.long / 2] as Vec, size: [2 * WAGO.thick, WAGO.wide, WAGO.long] as Vec } as const
 /** Broches de la prise I2C, vue de derrière : `SCL` (signal) et `G`. Entre les deux, `SDA` reste vide : elle sert au démarrage de la carte. */
 export const I2C = { x: -16.8, scl: BOARD_AT.y + 17.7, sda: BOARD_AT.y + 20.2, ground: BOARD_AT.y + 22.7 } as const
-/** Leurs entrées, vers la droite : `level` -1, 0 ou 1, de bas en haut. */
-const entry = (level: number): End => seam([LOCK_JOIN.at[0] + WAGO.long / 2, LOCK_JOIN.at[1] + level * WAGO.pitch, LOCK_JOIN.at[2]], [1, 0, 0], [0, 0, 1], WAGO.thick / 2)
+/** Leurs entrées, vers l'arrière : `level` -1, 0 ou 1, de bas en haut. */
+const entry = (level: number): End => seam([LOCK_JOIN.at[0], LOCK_JOIN.at[1] + level * WAGO.pitch, LOCK_JOIN.at[2] - WAGO.long / 2], [0, 0, -1], [1, 0, 0], WAGO.thick / 2)
 /** Un contact, butée à 0, et ses fils jusqu'aux connecteurs, à travers les équerres et le carter. */
 export const lockLead = (k: 1 | -1): { end: End; wires: Bundle } => {
   const end: End = { ...contactEnd([k * (LOCK_SWITCH.x - CONTACT.edge), SOLE + CONTACT.plug, LOCK_SWITCH.z], [-k, 0, 0], [0, 0, 1], [5, 4.6, 8.4]), matters: LOCK_PAIR }
   const { y, z } = LOCK_LANE
-  const to = entry(k)
-  const [, high, deep] = to.grip
-  const into: Vec[] = k > 0 ? [[160, y, z], [135, high, deep], [96, high, deep]] : [[60, y, z], [88, y, z], [88, high, deep]]
+  // celui de gauche en bas, celui de droite au milieu, le départ en haut : rien ne se croise
+  const to = entry(k > 0 ? 0 : -1)
+  const [x, high] = to.grip
+  const into: Vec[] = k > 0 ? [[160, y, z], [120, high, z + 10], [x, high, z + 10], [x, high, z + 25]] : [[x - 12, y, z], [x, high, z], [x, high, z + 25]]
   return { end, wires: bundle(end, to, [[k * 222, SOLE + CONTACT.plug, LOCK_SWITCH.z], [k * 216, y, z], ...into], LOCK_R, 9) }
 }
 /** Là où les deux fils quittent la butée, à 0, au-dessus de la semelle, et là où ils entrent dans le plateau. */
-const LEAVE: Vec = [104, 26, -108]
+const LEAVE: Vec = [LOCK_HOLE[0], 30, -108]
 const HOLE: Vec = [LOCK_HOLE[0], 0, LOCK_HOLE[1]]
 /** Des connecteurs au dos de la semelle, butée à 0. */
 export const lockTail = (): Bundle => {
-  const from = entry(0)
+  const from = entry(1)
   const [x, y, z] = LEAVE
-  return bundle(from, seam(LEAVE, [0, 0, -1], [1, 0, 0]), [[x, from.grip[1], LOCK_JOIN.at[2]], [x, y, LOCK_LANE.z], [x, y, z + 6]], LOCK_R, 9)
+  return bundle(from, seam(LEAVE, [0, 0, -1], [1, 0, 0]), [[x, from.grip[1], LOCK_LANE.z], [x, y, z + 10]], LOCK_R, 9)
 }
 /** Leur chemin sur le plateau, butée à `d`. `b` : de combien il s'écarte à gauche ; 0 : au plus court. */
 const lockWay = (d: number, b: number): Vec[] => {

@@ -418,9 +418,9 @@ export const createMachine = (take: TakeModule) => {
   for (const m of [1, -1]) {
     const g = new THREE.Group()
     const [x, y, z] = LOCK_JOIN.at
-    at(g, box(WAGO.long, WAGO.wide, WAGO.thick - 0.2, M.white), 0, 0, 0)
-    for (const level of [-1, 0, 1]) at(g, box(WAGO.long - 6, WAGO.pitch - 0.7, 1.2, M.lever), -2, level * WAGO.pitch, m * (WAGO.thick / 2 + 0.3))
-    put(fence, 'cables', `Connecteur à levier du blocage, fils ${m > 0 ? 'blancs' : 'noirs'}`, g, x, y, z + (m * WAGO.thick) / 2).userData.cable = 'blocage'
+    at(g, box(WAGO.thick - 0.2, WAGO.wide, WAGO.long, M.white), 0, 0, 0)
+    for (const level of [-1, 0, 1]) at(g, box(1.2, WAGO.pitch - 0.7, WAGO.long - 6, M.lever), m * (WAGO.thick / 2 + 0.3), level * WAGO.pitch, 2)
+    put(fence, 'cables', `Connecteur à levier du blocage, fils ${m > 0 ? 'blancs' : 'noirs'}`, g, x + (m * WAGO.thick) / 2, y, z).userData.cable = 'blocage'
   }
   const { end: plug, wires: drop } = lockDrop()
   put(fence, 'cables', BLOCKING, pairOf(lockTail(), plug.matters)).userData.cable = 'blocage'
