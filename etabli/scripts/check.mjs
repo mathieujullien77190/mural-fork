@@ -208,7 +208,7 @@ for (const s of cases) {
         if (k.from.some((v, n) => k.to[n] - v <= 0)) say('machines', `${k.what} vide (${at})`)
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
-        if (k.what !== APRON.screw) for (const w of l.pieces.flatMap(solidsOf)) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
+        for (const w of l.pieces.filter((p) => p.part !== 'cales').flatMap(solidsOf)) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
         if (!bare) for (const [x, y, z] of screws) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
         if (k.from[1] < -TRAY.drop - 1e-6 && k.from[1] < (bare ? l.slide : 0) - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
@@ -246,7 +246,7 @@ verify('longueur de la pièce, course et flexion', [
     const wood = m.blocks.filter((k) => k.look === 'bois')
     wood.forEach((a, i) => {
       for (const c of wood.slice(i + 1)) if (overlap(a, c)) wrong.push(`${a.what} dans ${c.what}`)
-      if (a.batten && !['Traverse sous les pieds', APRON.wedge].includes(a.what) && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
+      if (a.batten && a.what !== 'Traverse sous les pieds' && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
     })
   }
   if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length + STRIP.extra > STRIP.length)) wrong.push('liste')
@@ -272,7 +272,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
         if (from[1] < -TRAY.drop - 0.5 && !(from[1] > plan.slide - 0.5 && id !== 'raboteuse')) hits.add(`${q.userData.unit.label} dans le socle`)
         // la raboteuse se mesure sans ses tablettes ni son caisson
         if (id !== 'raboteuse' || q.userData.unit.label.startsWith('Raboteuse')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
-        if (q.userData.unit.label !== APRON.screw) for (const w of plan.pieces.flatMap(solidsOf)) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
+        for (const w of plan.pieces.filter((p) => p.part !== 'cales').flatMap(solidsOf)) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
 const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [700, 580, DRILL.height - DRILL.base] }[id]
@@ -295,19 +295,15 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     ...(Math.abs(Math.max(-all.min.x, all.max.x) - ROUTER.arms) < 0.2 ? [] : [`dépasse de ${Math.max(-all.min.x, all.max.x).toFixed(1)} de chaque côté : reprendre ROUTER.arms, et la largeur de sa place`]),
     ...(Math.abs(all.min.y + TRAY.drop) < 0.2 ? [] : [`bas à ${all.min.y.toFixed(1)}`]),
     ...(Math.abs(all.min.z - l.rows.derrière - WALL_GAP) < 0.5 ? [] : [`dos à ${(all.min.z - l.rows.derrière).toFixed(1)} du mur : reprendre ROUTER_BACK`]),
-    ...machines().find((m) => m.id === 'affleureuse').blocks.filter((k) => [APRON.board, APRON.wedge].includes(k.what)).flatMap((k) => {
+    ...machines().find((m) => m.id === 'affleureuse').blocks.filter((k) => k.what === APRON.board).flatMap((k) => {
       const [bay, from, to] = [l.bays[1].x, k.from, k.to]
       const touch = router.meshes.filter((q) => { const b = new THREE.Box3().setFromObject(q.mesh, true); return overlap({ from, to }, { from: b.min.toArray(), to: b.max.toArray() }) })
-      const held = k.what === APRON.board || l.pieces.some((p) => p.part === 'traverses' && (near(p.from[0], to[0] + bay) || near(p.to[0], from[0] + bay)) && p.from[2] < from[2] && p.to[2] >= to[2] && p.from[1] < to[1] - 50 && p.to[1] >= to[1])
-      return [...(touch.length ? [`${k.what} touche ${touch[0].label}`] : []), ...(held ? [] : [`${k.what} sans traverse`])]
+      return [...(touch.length ? [`${k.what} touche ${touch[0].label}`] : [])]
     }),
-    // chaque vis des cales mord dans la traverse voisine, loin de ses tiges
-    ...machines().find((m) => m.id === 'affleureuse').blocks.filter((k) => k.what === APRON.screw && k.to[0] - k.from[0] > 10).flatMap((k) => {
-      const at = { from: [k.from[0] + l.bays[1].x, k.from[1], k.from[2]], to: [k.to[0] + l.bays[1].x, k.to[1], k.to[2]] }
-      const hit = l.pieces.filter((p) => overlap(at, p))
-      const rod = l.bolts.some((q) => q.use === 'Niveau' && q.through[0] === hit[0] && [0, 2].every((a) => q.at[a] + 10 > at.from[a] && q.at[a] - 10 < at.to[a]))
-      return hit.length === 1 && hit[0].part === 'traverses' && !rod ? [] : ['vis de cale mal placée']
-    }),
+    // ses deux cales, enlevées avant qu'elle sorte : en place, elles ne la touchent pas, et la planche pose dessus
+    ...(l.pieces.filter((p) => p.part === 'cales').length === 2 ? [] : ['pas ses deux cales']),
+    ...l.pieces.filter((p) => p.part === 'cales').flatMap((p) => router.meshes.filter((q) => { const b = new THREE.Box3().setFromObject(q.mesh, true); return overlap(p, { from: [b.min.x + l.bays[1].x, b.min.y, b.min.z], to: [b.max.x + l.bays[1].x, b.max.y, b.max.z] }) }).map((q) => `cale dans ${q.label}`)),
+    ...(l.pieces.filter((p) => p.part === 'cales').every((p) => l.bolts.filter((b) => b.through[0] === p).length === 2) ? [] : ['cale sans ses deux tiges']),
     ...(l.pieces.filter((p) => p.bite).length === 1 ? [] : ['fond sans son encoche']),
     ...(real.length === 4 && real.every((b) => feet.some((k) => [0, 2].every((a) => Math.abs(b.min.getComponent(a) - k.from[a]) < 1 && Math.abs(b.max.getComponent(a) - k.to[a]) < 1))) ? [] : ['pieds ailleurs que prévu']),
     ...(router.meshes.length > 300 && router.meshes.some((q) => q.key === 'affleureuse-vis') ? [] : ['pièces perdues']),

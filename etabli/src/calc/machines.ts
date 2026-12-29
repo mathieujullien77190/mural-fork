@@ -79,9 +79,9 @@ export const ROUTER = { arms: 314.7, shift: layout(START).rows.derrière + WALL_
 export const ROUTER_FREE = -(ROUTER.shift - ROUTER.fence)
 /**
  * Planche de contreplaqué devant l'affleureuse, au ras des tables, collée sur deux cales, à la demande de l'utilisateur : elle bouche le vide laissé quand on l'a reculée. `gap` : jusqu'à son plateau, à sa demande.
- * Les cales sont vissées (`at` : leurs deux vis, du bord des tables), à sa demande, pas collées, contre les traverses des tables voisines : sans ça, l'affleureuse ne sortirait plus.
+ * Les cales sont boulonnées (`WEDGE` dans `layout.ts`), pas collées, contre les traverses des tables voisines : sans ça, l'affleureuse ne sortirait plus.
  */
-export const APRON = { gap: 2, side: 1, board: 'Planche de devant', wedge: 'Cale de la planche de devant', screw: `Vis 5 × ${BATTEN.screw} de la cale`, at: [-30, -70] }
+export const APRON = { gap: 2, side: 1, board: 'Planche de devant' }
 export const ROUTER_FOOT = 'Affleureuse, pied'
 const router = (): Block[] => {
   const r = FEET.radius
@@ -89,9 +89,6 @@ const router = (): Block[] => {
   return [
     ...both(FEET.z.map((z) => b(ROUTER_FOOT, 'noir', [FEET.x - r, floor, z + ROUTER.shift - r], [FEET.x + r, floor + 58, z + ROUTER.shift + r], 1))),
     b(APRON.board, 'bois', [-side + APRON.side, -PANEL, back], [side - APRON.side, 0, 0]),
-    ...both([batten(APRON.wedge, [side - T, -PANEL - H, back + 2], [side, -PANEL, -10])]),
-    // vissées de dedans vers la table voisine, par-dessous la planche : la tige, puis la tête, noyée
-    ...both(APRON.at.flatMap((z) => [[2.5, BATTEN.screw], [5, 3]].map(([r, long]) => b(APRON.screw, 'acier', [side - T, -PANEL - H / 2 - r, z - r], [side - T + long, -PANEL - H / 2 + r, z + r], 0)))),
     ...sleepers([FEET.z[1] + ROUTER.shift - H / 2, FEET.z[0] + ROUTER.shift - H / 2]),
   ]
 }

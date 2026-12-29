@@ -176,7 +176,7 @@ export const plateTable = (l: Layout) => `**${plates(l).length} plaques de ${SHE
 export const hardwareTable = (l: Layout) => {
   const h = hardware(l)
   return table(['Quincaillerie', 'Nombre', 'Où'], [
-    ['Tige filetée M8, 115 mm', `**${h.frame}**`, 'Châssis : deux par croisement'],
+    ['Tige filetée M8, 115 mm', `**${h.frame}**`, 'Châssis : deux par croisement, et deux par cale de la planche de devant'],
     [`Tige filetée M8, ${LEVEL_ROD} mm`, `**${h.level}**`, 'Réglages de niveau : deux par traverse des tables, et quatre par place'],
     ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper toutes ces tiges'],
     ['Écrou M8', `**${h.nuts}**`, 'Deux par tige du châssis, trois par réglage'],
@@ -185,7 +185,6 @@ export const hardwareTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     ['Vis à bois 5 × 50, tête fraisée', `**${h.clamps}**`, 'Retiennent le socle de la raboteuse, tête à fleur. Pas dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Traverses sous l’affleureuse : une à chaque bout, dans la glissière. Pas dessinées'],
-    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Cales de la planche de devant : deux chacune, dans la traverse voisine, sans colle'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, '**4**', 'Cadre de la perceuse : deux par longeron du bas, dans la glissière. Pas dessinées'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${2 * SAW_FRAME.at.length}**`, 'Cadre de la scie : deux par patin, dans la glissière, à enlever pour l’échange. Pas dessinées'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],

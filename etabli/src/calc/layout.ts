@@ -2,9 +2,9 @@ import { BENCH } from '#affleureuse/sizes'
 /** Source des cotes. Repère (mm) : x droite, y haut, z vers soi. Origine : milieu de la place du centre, au ras des tables, au bord de devant. */
 export type P3 = [x: number, y: number, z: number]
 export interface Piece {
-  /** Repère écrit sur le chevron, comme sur la table pour la scie : V debout, H couché, P sous un plateau, C coulisse. Vide pour du contreplaqué. */
+  /** Repère écrit sur le chevron, comme sur la table pour la scie : V debout, H couché, P sous un plateau, C coulisse, K cale. Vide pour du contreplaqué. */
   mark: string
-  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'fond'
+  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'fond' | 'cales'
   /** Même nom : même pièce. */
   name: string
   from: P3
@@ -18,7 +18,7 @@ export const solidsOf = (p: Piece): Piece[] => {
   const { from, to, up } = p.bite
   return [{ ...p, to: [from, p.to[1], p.to[2]] }, { ...p, from: [to, p.from[1], p.from[2]] }, { ...p, from: [from, up, p.from[2]], to: [to, p.to[1], p.to[2]] }]
 }
-const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '' }
+const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '', cales: 'K' }
 export interface Bolt {
   use: 'Châssis' | 'Niveau'
   length: number
@@ -98,6 +98,8 @@ export const PLAY = 25
 export const LOCKNUT = 8
 export const FRAME_ROD = 115
 export const POCKET = { radius: 10, depth: 13 }
+/** Cales de la planche devant l'affleureuse : un bout de chevron, tenu contre la traverse voisine par deux tiges, les mêmes que celles du châssis, à la demande de l'utilisateur. `long` : longueur de la cale ; `at` : les tiges, du bord des tables. */
+export const WEDGE = { long: 80, at: [-30, -70] }
 export const LEVEL_ROD = 120
 export const NUT = 6.8
 export const WASHER = 1.6
@@ -256,12 +258,22 @@ export const layout = (s: Settings) => {
     // la petite table du milieu (H5, H6) s'en passe, à la demande de l'utilisateur : ses traverses sont à 21 cm
     if (w.cols !== middle) at.slice(1).forEach((x, k) => {
       for (const row of STAY.rows) {
-        const z = -row - (k % 2) * STAY.shift
+        // à droite, c'est l'autre travée qui est décalée : les tiges de la cale passent devant la première
+        const z = -row - ((k + (w.cols === end ? 1 : 0)) % 2) * STAY.shift
         stays.push({ what: 'Plateau, renfort', from: [at[k] + THIN / 2, -PANEL - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -PANEL, z + BATTEN.thin / 2] })
       }
     })
     add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth], [w.to, 0, 0])
   })
+  // ---- cales de la planche devant l'affleureuse, contre les traverses de chaque côté ----
+  for (const k of [-1, 1]) {
+    const face = k < 0 ? second[0] : second[1]
+    const cale = add('cales', 'Cale de la planche de devant', [Math.min(face, face - k * THIN), -PANEL - TALL, -10 - WEDGE.long], [Math.max(face, face - k * THIN), -PANEL, -10])
+    const beam = pieces.find((p) => p.name === 'Traverse' && Math.abs((k < 0 ? p.to[0] : p.from[0]) - face) < 0.01)!
+    const grip = 2 * THIN - 2 * POCKET.depth
+    crossings.push({ beam: cale, post: beam })
+    for (const z of WEDGE.at) bolts.push({ use: 'Châssis', length: FRAME_ROD, grip, over: (FRAME_ROD - grip) / 2, sunk: POCKET.depth, at: [face - k * (THIN - POCKET.depth), -PANEL - TALL / 2, z], dir: [k, 0, 0], through: [cale, beam] })
+  }
   // ---- fond : des morceaux les plus longs possible dans un panneau de 1600, joints au milieu d'un poteau ----
   const face = -s.depth // son devant, au bord des plateaux
   const spans: [number, number][] = []
