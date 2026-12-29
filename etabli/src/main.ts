@@ -37,14 +37,18 @@ press('#sizes', scene.showSizes)
 press('#pull', scene.pull)
 
 // ---- machines ----
-let waiting = false
+const boxes = $<HTMLButtonElement>('#boxes')
+let out = false
+const slideBoxes = (on: boolean) => {
+  out = on
+  boxes.textContent = out ? 'Rentrer les blocs vides' : 'Sortir les blocs vides'
+  scene.slideBoxes(out)
+}
+boxes.addEventListener('click', () => slideBoxes(!out))
 const refresh = () => {
-  if (waiting) return
-  waiting = true
-  requestAnimationFrame(() => {
-    waiting = false
-    scene.rebuild(START, choice())
-  })
+  boxes.disabled = !choice().includes('planche')
+  if (boxes.disabled) slideBoxes(false)
+  scene.change(choice())
 }
 const PLACES = ['gauche', 'centre', 'droite'] as const
 for (const where of PLACES) {

@@ -209,12 +209,26 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   verify('aspirateur en détail', [VACUUM.width, VACUUM.height, VACUUM.depth].some((v, k) => Math.abs(v - size[k]) > 3) ? [size.map(Math.round).join(' × ')] : [])
   made.dispose()
 }
+// ---- les caisses vides sortent, leur socle reste ----
+{
+  const made = createMachine(l, [null, 'planche', 'planche'])
+  const front = (what) => {
+    made.group.updateMatrixWorld(true)
+    return made.meshes.filter((q) => q.userData.unit.label.includes(what)).map((q) => q.geometry.computeBoundingBox() ?? q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld).max.z)
+  }
+  const names = ['Planche, plaque', 'Planche, guide', 'Planche, butée', 'Socle, place de']
+  const before = names.map(front)
+  made.slide(0, 1)
+  const after = names.map(front)
+  verify('blocs vides qui glissent', names.filter((_, i) => before[i].length < 2 || before[i].some((z, k) => Math.abs(after[i][k] - z - (i ? 0 : 620)) > 0.1)))
+  made.dispose()
+}
 // ---- la 3D se construit, et chaque pièce a sa fiche ----
 const lost = []
 const seen = new Set()
 for (const m of machines()) {
   const made = createMachine(layout({ ...START, bay: START.bay }), [m.id, null, null])
-  made.pull(1)
+  made.slide(1, 1, [0, 1, 1])
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
   made.dispose()
 }

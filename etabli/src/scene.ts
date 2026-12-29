@@ -27,7 +27,7 @@ const dimensionsOf = (l: Layout): Dimension[] => {
   ]
 }
 
-/** Vue 3D de l'établi ; se refait quand une taille ou une machine change. */
+/** Vue 3D de l'établi ; une machine se change en glissant. */
 export const createScene = (host: HTMLElement, start: Settings, first: Choice) => {
   const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 40, far: 30000, closest: 150, farthest: 14000 })
   const sun = new THREE.DirectionalLight(0xfff1de, 2.2)
@@ -51,15 +51,23 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
   }
   controls.addEventListener('change', redraw)
 
-  let plan = layout(start)
+  const plan = layout(start)
   let machine = createMachine(plan, first)
-  let sizes = createDimensions(dimensionsOf(plan))
+  const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0 }
+  const state = { sizes: false, out: 0, goal: 0, box: 0, boxGoal: 0 }
+  // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
+  let [current, next] = [first, first]
+  let swap = [0, 0, 0]
+  const ease = (t: number) => THREE.MathUtils.smoothstep(t, 0, 1)
+  const slide = () => {
+    machine.slide(ease(state.out), ease(state.box), swap.map(ease))
+    redraw()
+  }
   const show = () => {
     machine.hide(parts, units)
-    machine.pull(state.out)
+    slide()
     sizes.visible = state.sizes
     ground.position.y = plan.floor - 0.5
     wall.position.set(-ROOM.wall, plan.floor + 1000, -300)
@@ -147,17 +155,39 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     if (fresh) aim('tout', false)
     redraw()
   }).observe(host)
+  const rebuild = (choice: Choice) => {
+    unlight()
+    scene.remove(machine.group)
+    machine.dispose()
+    machine = createMachine(plan, choice)
+    scene.add(machine.group)
+    current = choice
+    show()
+  }
+  const toward = (from: number, to: number, step: number) => (from < to ? Math.min(to, from + step) : Math.max(to, from - step))
+  /** Avance d'un pas tout ce qui glisse. */
+  const move = (seconds: number) => {
+    const step = still ? 1 : seconds / 1.2
+    const change = [0, 1, 2].filter((i) => current[i] !== next[i])
+    const goals = [0, 1, 2].map((i) => (change.includes(i) && current[i] ? 1 : 0))
+    if (change.length && change.every((i) => swap[i] === goals[i])) {
+      const entering = next
+      swap = swap.map((v, i) => (change.includes(i) ? (entering[i] ? 1 : 0) : v))
+      rebuild(entering)
+      return
+    }
+    if (state.out === state.goal && state.box === state.boxGoal && swap.every((v, i) => v === goals[i])) return
+    state.out = toward(state.out, state.goal, step)
+    state.box = toward(state.box, state.boxGoal, step)
+    swap = swap.map((v, i) => toward(v, goals[i], step))
+    slide()
+  }
   let last = performance.now()
   renderer.setAnimationLoop((t: number) => {
     const seconds = Math.min(0.1, Math.max(0, t - last) / 1000)
     last = t
     if (!host.clientWidth) return
-    if (state.out !== state.goal) {
-      const step = still ? 1 : seconds / 1.2
-      state.out = state.out < state.goal ? Math.min(state.goal, state.out + step) : Math.max(state.goal, state.out - step)
-      machine.pull(state.out)
-      redraw()
-    }
+    move(seconds)
     if (flight) {
       flight.done = Math.min(1, flight.done + seconds / 0.7)
       const k = THREE.MathUtils.smoothstep(flight.done, 0, 1)
@@ -181,22 +211,10 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     aim,
     visit,
     pick,
-    rebuild: (s: Settings, choice: Choice) => {
-      unlight()
-      scene.remove(machine.group, sizes)
-      machine.dispose()
-      sizes.traverse((o) => {
-        if (o instanceof THREE.Mesh) o.geometry.dispose()
-        if (o instanceof THREE.Sprite) {
-          o.material.map?.dispose()
-          o.material.dispose()
-        }
-      })
-      plan = layout(s)
-      machine = createMachine(plan, choice)
-      sizes = createDimensions(dimensionsOf(plan))
-      scene.add(machine.group, sizes)
-      show()
+    /** Change les machines, en glissant. */
+    change: (choice: Choice) => {
+      next = choice
+      redraw()
     },
     showSizes: (on: boolean) => {
       state.sizes = on
@@ -205,6 +223,11 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     /** La machine du centre glisse sur le chariot, ou revient. */
     pull: (out: boolean) => {
       state.goal = out ? 1 : 0
+      redraw()
+    },
+    /** Les caisses vides sortent de leur socle, ou y rentrent. */
+    slideBoxes: (out: boolean) => {
+      state.boxGoal = out ? 1 : 0
       redraw()
     },
     showPart: (id: string, on: boolean) => toggle(parts, id, on),
