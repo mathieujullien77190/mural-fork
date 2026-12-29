@@ -144,9 +144,9 @@ Leur nom est écrit devant.
 | **Outils à main**, à gauche | Pinces, tournevis, clés plates Kenston et à molette, ciseaux à bois, spatules, brosse, pieds-de-biche |
 | **Colles et mastics**, à côté | Cartouches debout, pistolet, colles, huiles |
 | Sous la scie | Rien pour l'instant |
-| **AEG 12 V**, sous l'affleureuse | Perceuse-visseuse AEG, son chargeur, ses deux batteries |
+| **AEG 12 V**, sous l'affleureuse | Ta deuxième mallette en métal, à plat : la visseuse AEG, son chargeur, ses deux batteries |
 
-- **Bac AEG** : rien de métallique avec les batteries, une vis peut les mettre en court-circuit. Pour charger, sors le chargeur du bac, et ne le laisse pas seul.
+- **Mallette AEG** : supposée pareille à celle de l'affleureuse, 455 × 330 × 152 mm. Dans le bac, il ne reste que quelques millimètres de chaque côté, poignée comprise : **mesure-la, et le dedans du bac**. Enlève l'embout. La mallette est en métal : la batterie en réserve à part, contacts couverts, **ni vis ni embout en vrac avec elle**, ça peut faire un court-circuit. Pour charger, sors le chargeur, et ne le laisse pas seul.
 - **Colles et huiles** : bouchons fermés, loin des copeaux et de la chaleur. **Un chiffon plein d'huile à bois peut prendre feu tout seul** : fais-le sécher à plat dehors, ou mets-le dans l'eau, jamais en boule dans le bac.
 - Les ciseaux à bois avec un capuchon.
 - Les serre-joints n'y vont pas : ils y rentreraient mal.

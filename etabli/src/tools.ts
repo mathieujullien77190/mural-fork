@@ -74,6 +74,17 @@ const PICTURES: Record<Tool['picture'], (c: Pen) => void> = {
     curve(c, '#f7f6f2', 'M74 42 Q86 40 88 48 L87 58 Q82 64 77 58 Z')
     fill(c, '#26282b', [50, 42], [68, 40], [68, 48], [50, 49])
   },
+  visseuse: (c) => {
+    // l'embout, le mandrin et la bague, le corps, la poignée, puis la batterie
+    fill(c, '#b4b9bd', [2, 26], [14, 26], [14, 30], [2, 30])
+    fill(c, '#26282b', [14, 18], [24, 16], [24, 40], [14, 38])
+    fill(c, '#b4b9bd', [24, 14], [42, 14], [42, 42], [24, 42])
+    curve(c, '#e8781b', 'M42 12 L80 14 Q92 16 92 28 Q92 42 80 44 L42 44 Z')
+    fill(c, '#26282b', [54, 20], [76, 21], [76, 32], [54, 31])
+    curve(c, '#26282b', 'M50 44 L78 44 Q70 60 74 80 L50 80 Q54 62 50 44 Z')
+    curve(c, '#e8781b', 'M44 44 L54 44 L58 62 L50 60 Z')
+    fill(c, '#3a3d41', [48, 80], [76, 80], [76, 95], [48, 95])
+  },
   manuelle: (c) => {
     // le levier, au-dessus, puis le corps et son nez
     curve(c, '#26282b', 'M30 34 L84 12 Q94 10 95 18 Q95 24 88 26 L40 46 Z')

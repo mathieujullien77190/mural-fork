@@ -14,7 +14,7 @@ import { createScrews } from './screws.ts'
 import { createBox, createCase, createCharger, createCut, createCutters, createGun, createLevel, createPencils, createTray, createWrenches } from './boxes.ts'
 import { binAt, BINS, rackPlace, slats } from './calc/organizer.ts'
 import { createSign, createToolBox } from './tools.ts'
-import { BIN_USES, toolBoxes } from './calc/tools.ts'
+import { AEG_CASE, BIN_USES, toolBoxes } from './calc/tools.ts'
 import { BOX, CASE, GUN, cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP, tableLeads } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
@@ -324,6 +324,14 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       const keys = createWrenches()
       keys.position.set(0, 10, 0)
       put('bacs', 'clés-plates', 'Clés plates Kenston, 6 à 22 mm', keys, o)
+    }
+    if (i === l.bins.length - 1) {
+      const suitcase = createToolBox(AEG_CASE)
+      const [w, , d] = AEG_CASE.size
+      // un quart de tour, sa poignée vers la droite ; elle dépasse de 29 mm
+      suitcase.rotation.y = Math.PI / 2
+      suitcase.position.set(-(d + 29) / 2, 10, w / 2)
+      put('bacs', 'mallette-aeg', 'Mallette de la visseuse AEG 12 V, de son chargeur et de ses batteries', suitcase, o)
     }
     return { o, z: at[2] }
   })

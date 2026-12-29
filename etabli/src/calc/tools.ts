@@ -2,7 +2,7 @@
 import type { Layout, P3 } from './layout.ts'
 
 /** `size` : largeur, hauteur, profondeur ; `picture` : son dessin ; `metal` : sa mallette en aluminium, pas une boîte ; `on` : posé sur cet autre ; `floor` : étage, 0 en bas ; `source` : d'où vient sa taille. */
-export interface Tool { id: string; name: string; text: string; color: number; picture: 'delta' | 'ronde' | 'agrafeuse' | 'manuelle' | 'sabre' | 'affleureuse'; metal?: boolean; on?: string; size: P3; floor: 0 | 1; source: string }
+export interface Tool { id: string; name: string; text: string; color: number; picture: 'delta' | 'ronde' | 'agrafeuse' | 'manuelle' | 'sabre' | 'affleureuse' | 'visseuse'; metal?: boolean; on?: string; size: P3; floor: 0 | 1; source: string }
 export const TOOLS: Tool[] = [
   { id: 'delta', name: 'Ponceuse delta', text: 'Metabo DSE 280', color: 0x1f5a43, picture: 'delta', size: [300, 200, 300], floor: 1, source: 'Taille annoncée par Amazon, à vérifier' },
   { id: 'excentrique', name: 'Ponceuse ronde', text: 'DeWalt DWE6423', color: 0xe0a800, picture: 'ronde', size: [260, 160, 190], floor: 1, source: 'Emballage, sur la fiche Leroy Merlin : 25,9 × 18,8 × 16 cm' },
@@ -13,12 +13,14 @@ export const TOOLS: Tool[] = [
   // dans la profondeur : elle fait 516 mm de long, sans sa lame
   { id: 'sabre', name: 'Scie sabre', text: 'Evolution R230RCP', color: 0xd9601a, picture: 'sabre', size: [140, 200, 530], floor: 0, source: 'Longueur chez Screwfix : 516 mm ; le reste estimé' },
 ]
+/** Sa deuxième mallette en métal, pareille à celle de l'affleureuse, supposée de la même taille : sa visseuse AEG et son chargeur, à sa demande. Dans le bac sous l'affleureuse, son long côté d'avant en arrière. */
+export const AEG_CASE: Tool = { id: 'aeg', name: 'Visseuse', text: 'AEG 12 V', color: 0xb9bec3, picture: 'visseuse', metal: true, size: [455, 152, 330], floor: 0, source: 'Supposée pareille à celle de l’affleureuse' }
 /** Ce qui va dans chaque bac, de gauche à droite : son nom, écrit devant, et le détail ; `null` : vide pour l'instant. Pas de serre-joints : ils y rentreraient mal, l'utilisateur ne les veut nulle part pour le moment. */
 export const BIN_USES: ({ name: string; what: string } | null)[] = [
   { name: 'Outils à main', what: 'pinces, tournevis, clés, ciseaux à bois, spatules, brosse, pieds-de-biche' },
   { name: 'Colles et mastics', what: 'cartouches et pistolet, colle à bois, huiles' },
   null,
-  { name: 'AEG 12 V', what: 'la perceuse-visseuse AEG, son chargeur et ses deux batteries' },
+  { name: 'AEG 12 V', what: 'la mallette en métal de la visseuse AEG, avec son chargeur et ses deux batteries' },
 ]
 /** `gap` : entre deux boîtes ; `tight` : entre deux boîtes posées sur une autre ; `front` : du bord des tables à elles. */
 export const ROW = { gap: 60, tight: 20, front: 30 }

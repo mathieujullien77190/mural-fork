@@ -767,7 +767,10 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     for (const g of all.slice(TRAYS.length + 6)) if (g.from[0] < home[0] || g.to[0] > home[0] + pot.wide || g.from[1] < home[1] + BOX.wall - 0.1 || g.from[2] < home[2] + BOX.wall || g.to[2] > home[2] + pot.deep + 30) wrong.add(`cutters ou crayons hors de leur boîte ${JSON.stringify(g)}`)
     if (all[TRAYS.length + 6].to[2] > home[2] + 40 + BOX.wall) wrong.add('cutters sur les crayons')
     const { BIN_USES } = await import('../src/calc/tools.ts')
-    if (BIN_USES.length !== l.bins.length || made.locate('bacs').length !== l.bins.length + 1) wrong.add('bac sans nom, ou clés pas dessinées')
+    if (BIN_USES.length !== l.bins.length || made.locate('bacs').length !== l.bins.length + 2) wrong.add('bac sans nom, clés ou mallette pas dessinées')
+    const kept = made.locate('bacs').map((b) => ({ from: b.min.toArray(), to: b.max.toArray() }))
+    const [last, trunk] = [l.bins.at(-1), kept.at(-1)]
+    if (trunk.from[0] < last.at[0] - BIN.foot / 2 + 4 || trunk.to[0] > last.at[0] + BIN.foot / 2 - 4 || trunk.to[1] > last.at[1] + last.high || trunk.from[2] < last.at[2] - BIN.long / 2 + 16 || trunk.to[2] > last.at[2] + BIN.long / 2 - 16) wrong.add(`mallette AEG trop grande pour son bac ${JSON.stringify(trunk)}`)
     if (!press.length) wrong.add('perceuse à colonne introuvable')
     // les boîtes d'outils : posées sur leur étage, entre les poteaux, sans rien toucher
     const { toolBoxes, TOOLS } = await import('../src/calc/tools.ts')

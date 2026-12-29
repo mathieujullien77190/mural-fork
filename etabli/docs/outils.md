@@ -21,7 +21,7 @@ Liste faite à partir de tes messages et de tes 195 tickets Leroy Merlin. **Elle
 | ✅ Visseuse à chocs DeWalt DCF840D2T, 18 V | À côté |
 | ✅ Quatre batteries 18 V de 2 Ah | Deux sur les machines, deux clipsées dans les chargeurs |
 | ✅ Deux chargeurs DeWalt | Accrochés au fond, à droite de la scie |
-| ✅ Perceuse-visseuse AEG 12 V, chargeur et deux batteries de 2 Ah | Bac « AEG 12 V », sous l'affleureuse |
+| ✅ Perceuse-visseuse AEG 12 V, chargeur et deux batteries de 2 Ah | Dans la deuxième mallette en métal, bac « AEG 12 V », sous l'affleureuse |
 | ✅ Ponceuse excentrique DeWalt DWE6423, 125 mm | Étage du haut, sous la perceuse à colonne |
 | ✅ Ponceuse delta Metabo DSE 280 Intec | Étage du haut |
 | ✅ Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas, sur la mallette |
