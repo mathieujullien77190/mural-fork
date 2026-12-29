@@ -55,8 +55,8 @@ export const ROUTER_BITE = 10
 /** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. */
 export const THIRD = { bay: 720 }
 
-/** Lampes à col de cygne, demande de l'utilisateur : une par machine, pincées en haut du fond. `rise` : du haut du fond à la barre, sur le dessin ; `reach` : leur portée. Tailles de la fiche, à peu près. */
-export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, behind: 46 }
+/** Lampes à col de cygne, demande de l'utilisateur : une par machine, pincées en haut du fond. `rise` : du haut du fond à la barre, sur le dessin ; `reach` : leur portée ; `front` : ce que la vis de la pince dépasse devant le fond, de ce côté à sa demande. Tailles de la fiche, à peu près. */
+export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }

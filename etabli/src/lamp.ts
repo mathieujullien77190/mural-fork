@@ -13,8 +13,9 @@ export const createLamp = (to: number[]): THREE.Group => {
   const neck = LAMP.reach - LAMP.bar
   /** Un point du col : sa distance au pied, sa hauteur. */
   const at = (d: number, y: number): [number, number, number] => [dx * d, y, z + dz * d]
-  o.add(box(M.black, [-18, 0, -PANEL - 12], [18, 9, 8]), box(M.black, [-18, -LAMP.clamp, 0], [18, 0, 8]), box(M.black, [-18, -LAMP.clamp, -PANEL - 34], [18, 9, -PANEL - 26]), box(M.black, [-18, 0, -PANEL - 34], [18, 9, -PANEL - 12]))
-  o.add(rod(M.steel, 5, [0, -22, -PANEL - LAMP.behind + 8], [0, -22, -PANEL]), rod(M.black, 11, [0, -22, -PANEL - LAMP.behind], [0, -22, -PANEL - LAMP.behind + 10]))
+  // la vis de serrage est devant, à la demande de l'utilisateur : elle se dévisse sans passer la main derrière
+  o.add(box(M.black, [-18, 0, -PANEL - 8], [18, 9, 34]), box(M.black, [-18, -LAMP.clamp, -PANEL - 8], [18, 0, -PANEL]), box(M.black, [-18, -LAMP.clamp, 26], [18, 0, 34]))
+  o.add(rod(M.steel, 5, [0, -22, LAMP.front - 8], [0, -22, 0]), rod(M.black, 11, [0, -22, LAMP.front], [0, -22, LAMP.front - 10]))
   o.add(rod(M.black, 7, [0, 9, z], [0, rise * 0.5, z]), pipe(M.black, 6, [at(0, rise * 0.48), at(6, rise * 0.75), at(neck * 0.35, rise * 0.98), at(neck * 0.75, rise + 8), at(neck, rise)]))
   const head = new THREE.Group()
   head.add(box(M.black, [-20, -8, 0], [20, 8, LAMP.bar]), box(M.light, [-15, -9.5, 10], [15, -8, LAMP.bar - 10]))

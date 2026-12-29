@@ -26,8 +26,8 @@ Machines débranchées.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 13 cm.
 - **Derrière la scie et l'affleureuse : 1 cm jusqu'au mur**, si le mur touche les poteaux. À vérifier tête levée et reculée à fond.
-- Où arrive la ligne du tableau, et ce que protège son disjoncteur.
-- **Le jour derrière les poteaux** : il faut 1 cm pour les câbles des lampes et des multiprises, le modèle n'en a pas.
+- **Le trou du plafond d'où vient le 3G2,5** : placé au-dessus de V2, à 2,44 m du sol, plafond supposé à 2,50 m. Mesure sa place, et regarde ce que protège son disjoncteur au tableau.
+- **Le jour derrière les poteaux** : il faut 1,5 cm pour les câbles, le modèle n'en a pas ; l'autre choix est une gorge dans les poteaux.
 
 ## 3. À décider
 

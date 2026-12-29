@@ -100,7 +100,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 ## Les lampes
 
-- Trois lampes à col de cygne pincées sur le bord du fond, au-dessus de l'étagère, une près de chaque machine : perceuse, scie, affleureuse. Elles se déplacent.
+- Trois lampes à col de cygne pincées sur le bord du fond, au-dessus de l'étagère, une près de chaque machine : perceuse, scie, affleureuse. La vis de la pince est **devant** : tu la desserres sans passer la main derrière, et la lampe se déplace. Elle dépasse d'environ 5 cm, à 30 cm au-dessus des tables : attention aux panneaux tenus debout.
 - **Règle le col machine arrêtée.** La lampe reste hors du passage de la planche, et loin de la lame, de la mèche et de la fraise.
 - Une lampe ne remplace pas un bon éclairage du garage : il ne faut pas d'ombre sur la coupe.
 
@@ -109,11 +109,11 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 - Quatre blocs de 3 prises, dans le fond, juste sous l'étagère, à 20 cm des tables : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
 - **Deux multiprises de quatre**, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche : la scie, dans la prise du bas, et les lampes de la perceuse et de la scie. À droite : la lampe de l'affleureuse. Dégraisse et ponce le bois avant de coller ; la colle peut lâcher quand tu tires une fiche : tiens la multiprise de l'autre main.
 - **Le groupe technique** : quatre prises fixes, en bas de V8, derrière la poutre du centre. Les deux multiprises s'y branchent, il reste deux prises libres.
-- **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il arrive au groupe, puis court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et monte derrière le fond jusqu'aux quatre blocs.
-- **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, les boîtes de dérivation et les blocs se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
+- **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il sort du trou au plafond, en haut à gauche, descend au bloc de gauche, puis le long de V2, et va au groupe. Il court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et remonte au dos des poteaux V8, V10 et V16 jusqu'aux trois autres blocs.
+- **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, la boîte de dérivation et les blocs se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
 - **Jamais une multiprise dans une autre, jamais un bloc branché dans un autre**, ni rien sur un enrouleur enroulé.
 - Serflex : serre sans écraser la gaine, et laisse un peu de mou avant chaque boîte. Rien ne doit pendre là où passent les bacs, les tiroirs ou l'aspirateur.
-- Les câbles des lampes passent derrière les poteaux, à ta demande. Ils prennent 1 cm : **si le mur touche les poteaux, ils seraient écrasés**. Laisse ce jour, ou fais une entaille dans le dos des poteaux. Le cordon des multiprises y passe aussi.
+- Les câbles passent au dos des poteaux, à ta demande : le 3G2,5, les cordons des multiprises et ceux des lampes. Il leur faut **1,5 cm** : **si le mur touche les poteaux, ils seraient écrasés**. Laisse ce jour, ou creuse une gorge dans le dos des poteaux avant de les monter.
 - **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur toute la ligne, comptée à 16 A. La scie en prend déjà 2000, la raboteuse 1800.
 - Le dos des blocs reste protégé de la sciure, et les câbles restent loin du bras de la scie : promène la tête à la main dans toutes ses positions, à 45° des deux côtés, avant de brancher.
 - L'arrêt d'urgence de l'affleureuse, devant à droite, reste libre.
