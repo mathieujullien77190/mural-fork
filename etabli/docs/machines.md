@@ -143,13 +143,13 @@ Leur nom est écrit devant.
 |---|---|
 | **Outils à main**, à gauche | Pinces, tournevis, clés plates Kenston et à molette, ciseaux à bois, spatules, brosse, pieds-de-biche |
 | **Colles et mastics**, à côté | Cartouches debout, pistolet, colles, huiles |
-| **Serre-joints**, sous la scie | Tes serre-joints et la lime |
+| Sous la scie | Rien pour l'instant |
 | **AEG 12 V**, sous l'affleureuse | Perceuse-visseuse AEG, son chargeur, ses deux batteries |
 
 - **Bac AEG** : rien de métallique avec les batteries, une vis peut les mettre en court-circuit. Pour charger, sors le chargeur du bac, et ne le laisse pas seul.
 - **Colles et huiles** : bouchons fermés, loin des copeaux et de la chaleur. **Un chiffon plein d'huile à bois peut prendre feu tout seul** : fais-le sécher à plat dehors, ou mets-le dans l'eau, jamais en boule dans le bac.
 - Les ciseaux à bois avec un capuchon.
-- Je n'ai pas mesuré tes outils : un serre-joint de plus de 55 cm n'entre pas.
+- Les serre-joints n'y vont pas : ils y rentreraient mal.
 
 ## Le tiroir
 

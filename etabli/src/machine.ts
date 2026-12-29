@@ -313,11 +313,13 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   const bins = l.bins.map(({ at, high }, i) => {
     const o = createBin(high)
     o.position.set(...at)
-    const { name, what } = BIN_USES[i]
-    const sign = createSign(name, 200, 44)
-    sign.position.set(0, (10 + high * 0.44) / 2, BIN.long / 2 - 9.5)
-    o.add(sign)
-    put('bacs', `bac-${i}`, `${name} : ${what}. Bac Euronorm ${high === BIN.high ? 60 : 40} L : ${BIN.long} × ${BIN.wide} × ${high} mm`, o)
+    const use = BIN_USES[i]
+    if (use) {
+      const sign = createSign(use.name, 200, 44)
+      sign.position.set(0, (10 + high * 0.44) / 2, BIN.long / 2 - 9.5)
+      o.add(sign)
+    }
+    put('bacs', `bac-${i}`, `${use ? `${use.name} : ${use.what}` : 'Vide'}. Bac Euronorm ${high === BIN.high ? 60 : 40} L : ${BIN.long} × ${BIN.wide} × ${high} mm`, o)
     if (!i) {
       const keys = createWrenches()
       keys.position.set(0, 10, 0)

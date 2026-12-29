@@ -49,13 +49,13 @@ Trouvés dans les vieux tickets, pas encore de place :
 - ✅ Pinces : universelle, à bec, multiprise, coupante, tenaille, coupe-tôle, à dénuder. Même bac.
 - ✅ Clé à molette, clé en T, tournevis et tournevis testeurs. Même bac.
 - ✅ Ciseaux à bois, spatules, couteau de peintre, brosse métallique, deux petits pieds-de-biche. Même bac.
-- ✅ Serre-joints, environ sept, et une lime : bac « Serre-joints ».
 - ✅ Pistolet à cartouche, avec les colles, mastics et huiles : bac « Colles et mastics ».
 
 Vus sur tes photos, sauf les cutters et les clés, ils ne sont pas dessinés un par un. Les autres n'ont pas encore de place :
 
 - Ciseaux, scie à plaque de plâtre, scie à dos de 35 cm, grattoir de 60 mm.
 - Kit de pose et cale de frappe Wolfcraft pour parquet.
+- Serre-joints, environ sept, et une lime : nulle part pour le moment, à ta demande.
 - Peigne à colle, lisseur de joints.
 - Gabarits Wolfcraft : vissage invisible Undercover Jig, tourillons de 6, 8 et 10 mm, foret centreur.
 - Tire-fil de 30 m.
