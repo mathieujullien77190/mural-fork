@@ -109,7 +109,7 @@ export const KERF = 3
  * Étagère derrière le haut du fond, demande de l'utilisateur : posée sur les poteaux, raccourcis pour elle. `lip` : ce que le fond dépasse au-dessus d'elle, le bord où se pincent les lampes ;
  * `piece` : longueur de ses morceaux au plus, à sa demande ; ses joints tombent au milieu d'un poteau, ceux de sa bande arrière ailleurs. `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
  */
-export const SHELF = { lip: 55, depth: TALL, load: 10, piece: 1200 }
+export const SHELF = { lip: 55, depth: TALL, load: 10, piece: 1600 }
 /** Haut des poteaux du fond, dessous de l'étagère. */
 export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
 /**
@@ -257,8 +257,16 @@ export const layout = (s: Settings) => {
     })
   }
   /** Autant de travées par morceau qu'il en tient dans `most`. */
-  const join = (most: number) => {
+  const join = (most: number, fromRight = false) => {
     const out: [number, number][] = []
+    if (fromRight) {
+      for (const [a, b] of [...spans].reverse()) {
+        const last = out[0]
+        if (last && Math.abs(last[0] - b) < 0.01 && last[1] - a <= most) last[0] = a
+        else out.unshift([a, b])
+      }
+      return out
+    }
     for (const [a, b] of spans) {
       const last = out.at(-1)
       if (last && Math.abs(last[1] - a) < 0.01 && b - last[0] <= most) last[1] = b
@@ -267,9 +275,9 @@ export const layout = (s: Settings) => {
     return out
   }
   for (const [a, b] of join(MDF.length)) add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
-  // de chaque côté du centre, rien derrière la scie, à sa demande. L'étagère : autant de travées par morceau qu'il en tient dans 120 cm
-  for (const [a, b] of join(SHELF.piece)) add('fond', 'Étagère', [a, BACK_POST, Z.derrière], [b, BACK_POST + PANEL, face - PANEL])
-  // sa bande : des morceaux de 120 cm, le court à gauche
+  // de chaque côté du centre, rien derrière la scie, à sa demande. L'étagère : autant de travées par morceau qu'il en tient dans un panneau, comptées depuis la droite pour décaler ses joints de ceux du fond
+  for (const [a, b] of join(SHELF.piece, true)) add('fond', 'Étagère', [a, BACK_POST, Z.derrière], [b, BACK_POST + PANEL, face - PANEL])
+  // sa bande : des morceaux de 160 cm, le court à gauche
   const strips = [[left, -half], [half, right]].flatMap(([a, b]) => {
     const cuts = [a]
     for (let x = a + ((b - a) % SHELF.piece); x < b - 1; x += SHELF.piece) cuts.push(x)

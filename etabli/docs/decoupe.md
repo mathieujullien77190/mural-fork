@@ -71,6 +71,6 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
 3. Fixe les blocs de prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.
-4. L'étagère : un morceau par travée, 120 cm au plus, **joints au milieu des poteaux**. Mesure tes poteaux en place avant de couper. Sa bande : des morceaux de 1200, le court à gauche ; à gauche de la scie deux et un de 430, à droite un et un de 740. Leurs joints tombent ailleurs que ceux de l'étagère.
+4. L'étagère : 1026, 778 et 1026 à gauche de la scie, 561 et 1379 à droite, **joints au milieu des poteaux**. Mesure tes poteaux en place avant de couper. Sa bande : 1230 et 1600 à gauche, 340 et 1600 à droite. Ses joints tombent ailleurs que ceux de l'étagère. Les morceaux de 1600 prennent toute la longueur du panneau : vérifie qu'il fait bien 1600.
 5. Pose l'étagère sur les poteaux, contre le fond : colle son chant, deux vis de 4 × 60 dans chaque poteau, et une de 4 × 40 tous les 20 cm à travers le fond, dans son chant.
 6. Colle la bande debout sur le bord arrière, à fleur du dos des poteaux, et visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 3 mm au milieu du chant : c'est du MDF, il se fend vite.
