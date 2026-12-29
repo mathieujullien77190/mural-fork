@@ -172,8 +172,12 @@ Des boîtes en contreplaqué de 3 mm à crans, le nom gravé dans le dos, sur **
 
 ## Les outils dans leur boîte
 
-- Sur les **deux étages sous la perceuse à colonne** : en bas, la deuxième affleureuse, celle du travail à la main, dans sa mallette, **débranchée et sans sa fraise**, avec les deux agrafeuses posées dessus ; à côté, la scie sabre, **débranchée et sans sa lame** ; en haut, la visseuse AEG et son chargeur dans ta deuxième mallette en métal, la ponceuse ronde, et la ponceuse delta derrière elle, plus haute de 4 cm : sors la ronde pour l'attraper. Leur nom et leur dessin sont devant. Tailles et sources dans la page **Mes outils**.
+- Sur les **deux étages sous la perceuse à colonne** : en bas, la deuxième affleureuse, celle du travail à la main, dans sa mallette, **débranchée et sans sa fraise**, avec les deux agrafeuses posées dessus ; à côté, la scie sabre, **débranchée et sans sa lame** ; en haut, la visseuse AEG et son chargeur dans ta deuxième mallette en métal, la ponceuse ronde, et la ponceuse delta derrière elle, plus haute de 4 cm : sors la ronde pour l'attraper. Leur nom et leur dessin sont devant. Tailles et sources dans le tableau.
 - **Mallette AEG** : supposée pareille à celle de l'affleureuse, 455 × 330 × 152 mm. Elle est tournée, le petit côté devant, la poignée à droite : **mesure-la**. Enlève l'embout. La mallette est en métal : la batterie en réserve à part, contacts couverts, **ni vis ni embout en vrac avec elle**, ça peut faire un court-circuit. Pour charger, sors le chargeur, et ne le laisse pas seul.
+
+<!-- rangement -->
+
+**Mesure tes vraies boîtes.** Il y a 71 cm de large, 58 de profondeur, 26 de haut par étage. Les deux étages sont pleins : il reste environ 8 cm en bas, 4 en haut.
 
 ## L'étagère
 

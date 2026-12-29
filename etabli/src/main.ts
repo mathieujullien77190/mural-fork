@@ -16,7 +16,6 @@ import { SLOT, SLOTS } from '#lib/jigs'
 import { isPort, type Duct } from './calc/hoses.ts'
 import { shoppingTable } from './calc/shopping.ts'
 import parts from '../docs/pieces.md?raw'
-import owned from '../docs/outils.md?raw'
 import { toolTable } from './calc/tools.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { cutsPage } from './cuts-page.ts'
@@ -177,8 +176,8 @@ const fill = (text: string) => {
   const tables: Record<string, () => string> = { rangement: toolTable, tiroir: binTable, 'plan-tiroir': () => rackSheets().map((s, i, { length }) => `<div class="laser-plan"><h3>${i ? `Feuille ${i} sur ${length - 1}` : 'Feuille d’essai'}</h3><button type="button" data-rack="${i}">Télécharger (SVG, échelle 1)</button>${rackSvg(s)}</div>`).join(''), achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => Array.from({ length: boxSheets() }, (_, i) => `<div class="laser-plan"><h3>Feuille ${i + 1} sur ${boxSheets()}</h3><button type="button" data-boxes="${i}">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg(i)}</div>`).join(''), caissons: battenTable, fente: slotPicker, plan: () => `<div id="plans">${plans()}</div>`, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, outils: owned, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['outils', 'Mes outils'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')

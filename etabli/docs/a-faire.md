@@ -25,13 +25,12 @@ Machines débranchées.
 | Perceuse et visseuse DeWalt | Largeur et longueur de la batterie montée | 80 × 110 mm | Fiches DeWalt, à vérifier avant de couper leurs boîtes |
 | Interrupteurs Miluz bipolaires | Calibre écrit derrière | 16 A | **Supposé**, à montrer à l'électricien |
 | Chargeurs DeWalt, niveau laser | Largeur et profondeur, du chargeur avec sa batterie | 118 × 165 et 66 × 86 mm | **Estimé**, avant de couper leurs boîtes |
-| Boîtes des outils | Largeur, profondeur, hauteur de chacune | Page Mes outils | **Plusieurs estimées** |
+| Boîtes des outils | Largeur, profondeur, hauteur de chacune | Page Machines | **Plusieurs estimées** |
+| Tes trois cutters | Longueur, largeur, épaisseur | 210 × 48 × 30 mm le plus grand | **Estimé**, avant de couper la boîte à crayons |
 
 ## 2. À mesurer dans le garage
 
 - **La pente du sol** : environ 9 cm sur 5 m, constante, mesurée au laser et au niveau de 2 m. Le sol descend **vers la droite, du côté de la porte**. Les tables restent de niveau, et chaque poteau a sa longueur : la page Calcul des coupes les donne, **du plus court au plus long, sur presque 10 cm**.
-- **La visserie du tiroir** : trie, dis-moi ce qui manque ou n'existe plus dans la liste, puis coupe la feuille d'essai.
-- **La boîte à crayons et cutters** : mesure tes trois cutters, tailles estimées sur photo.
 - **Avant de couper les poteaux** : laser au mur, mesure du trait au sol à 12, 104, 181, 281, 359, 412, 482 et 547 cm du mur de gauche, contre le mur puis 65 cm devant. Les pieds ne rattrapent que **9 mm de chaque côté** : corrige la longueur de tout poteau qui s'écarte de plus de 5 mm. Rien n'est prévu pour une pente du mur vers toi.
 - La longueur libre : 5,58 m dans le modèle.
 - **La largeur du pied d'un bac** : 376 mm, supposés.
@@ -43,6 +42,7 @@ Machines débranchées.
 
 ## 3. À décider
 
+- **La visserie du tiroir** : trie, dis-moi ce qui manque ou n'existe plus dans la liste, puis coupe la feuille d'essai.
 - **La largeur des places** : 84,6 cm au centre, 64 cm pour l'affleureuse, qui en fait 63 avec ses vis. Les quatre machines y tiennent, chacune à sa place ; à revoir si une mesure bloque.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **Comment tenir les câbles des outils** sous les tables : à voir une fois tout monté. Ils doivent pouvoir s'enlever.
