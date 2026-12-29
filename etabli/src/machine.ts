@@ -294,8 +294,9 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     line.position.set((a + b) / 2, 0.2, SAW.fence + GUIDE_LINE.wide / 2)
     return line
   }
-  // pas sur la planche de la perceuse, à sa demande
-  l.pieces.filter((p) => p.part === 'plateaux' && !p.hole).forEach((p, i) => put('plateaux', `trait-${i}`, 'Trait : dans le prolongement du guide de la scie', mark(p.from[0], p.to[0])))
+  // sur le bois seulement : il s'arrête de chaque côté de la semelle de la perceuse, à sa demande
+  const runs = l.pieces.filter((p) => p.part === 'plateaux').flatMap((p) => (p.hole ? [[p.from[0], p.hole.from], [p.hole.to, p.to[0]]] : [[p.from[0], p.to[0]]]))
+  runs.forEach(([a, b], i) => put('plateaux', `trait-${i}`, 'Trait : dans le prolongement du guide de la scie', mark(a, b)))
 
   // ---- tuyaux des copeaux : chacun avec le bout du flexible de l'aspirateur, montré sur l'un ou sur l'autre ----
   const soft = paint(0x3b4046, 0.7)
