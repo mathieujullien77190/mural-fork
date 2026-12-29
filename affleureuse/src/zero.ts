@@ -49,7 +49,7 @@ const [gx, gz] = GROUND
 const LAID: Vec = [gx - 24, 0.6, gz]
 /** Butée quand le zéro est montré, et pince noire sur le haut de la vis. */
 export const SHOWN_AT = 33
-const BITE: Vec = [-ZERO.screw - 10, 17.5, ZERO.deep - SHOWN_AT]
+const BITE: Vec = [ZERO.x - 10, 17.5, ZERO.deep - SHOWN_AT]
 /** Le noir, contre le fond jusqu'à son dernier petit U, par-dessus les câbles de la butée. */
 const up: Vec[] = [[-157, sy - 4, sz + 2], [-168, sy - 4, sz + 4.4], [-168, -184, sz + 4.4], [-168, -174, sz], [-168, -100, sz], [-168, -92, sz + 2.4], [-168, -62, sz + 2.4]]
 /** Chemins des deux fils après leur séparation, les pinces rangées. */
@@ -57,13 +57,13 @@ export const STORED: { blue: Vec[]; black: Vec[] } = {
   // une boucle courte pend sous le support, jusqu'à la pince
   blue: [...toRest, [-98, HOME[1] - 48, hz], [HOME[0], HOME[1] - 48, HOME[2]], [HOME[0], HOME[1] - 17, HOME[2]]],
   // le mou pend sous la table, puis remonte par le trou
-  black: [...up, [-168, -62, -304], [-164, -262, -302], [gx, -262, gz], [gx, 3, gz], [LAID[0] + 18, 3, gz]],
+  black: [...up, [-168, -62, -304], [-164, -276, -302], [gx, -276, gz], [gx, 3, gz], [LAID[0] + 18, 3, gz]],
 }
 /** Plaque de zéro, sous la tablette du protecteur ; origine : sa face de dessous, au devant de la butée. Un trou taraudé. */
 export const createPlate = (M: Matters): THREE.Mesh => {
   const { half, back, edge, plate } = GAUGE
   const s = new THREE.Shape([[-half, -edge], [half, -edge], [half, -back], [-half, -back]].map(([x, y]) => new THREE.Vector2(x, y)))
-  s.holes = [-1].map((k) => new THREE.Path().absarc(k * ZERO.screw, -ZERO.deep, 1.5, 0, 2 * Math.PI, true))
+  s.holes = [new THREE.Path().absarc(ZERO.x, -ZERO.deep, 1.5, 0, 2 * Math.PI, true)]
   return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: plate, bevelEnabled: false }).rotateX(-Math.PI / 2), M.brushed)
 }
 const CLIP = -STICK + 12

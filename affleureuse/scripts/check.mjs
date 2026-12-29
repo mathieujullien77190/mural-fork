@@ -513,7 +513,9 @@ console.log(`      ${sizes.join(' ; ')}`)
   const plate = new THREE.Box3().setFromObject(machine.group.children[1].children.find((o) => o.userData.guard !== undefined))
   const [clip, ground] = [ of('Pince crocodile : fil bleu'), of('Pince crocodile : fil noir')]
   check('zéro : la plaque touche la pointe de la fraise, la pince tient sa queue', near(plate.min.y, 0, 0.01) && plate.min.z < -INSERT.hole && plate.max.z > INSERT.hole && clip.max.y < -20 && clip.min.y > -STICK && clip.containsPoint(v.set(0, (clip.min.y + clip.max.y) / 2, 0)), `${plate.min.y} ; ${clip.min.y} à ${clip.max.y}`)
-  check('zéro : l’autre pince tient le bout de la vis de la plaque', ground.containsPoint(v.set(-ZERO.screw, 20, ZERO.deep - SHOWN_AT)) && ground.min.y > PLY + GAUGE.plate + 2.9, `${ground.min.toArray()} ; ${ground.max.toArray()}`)
+  const knob = BOLTS.find((b) => b.use === 'Protecteur')
+  check('zéro : la vis de la pince est à plus de 35 mm des molettes', Math.abs(knob.at[0]) - 16 - Math.abs(ZERO.x) > 35)
+  check('zéro : l’autre pince tient le bout de la vis de la plaque', ground.containsPoint(v.set(ZERO.x, 20, ZERO.deep - SHOWN_AT)) && ground.min.y > PLY + GAUGE.plate + 2.9, `${ground.min.toArray()} ; ${ground.max.toArray()}`)
   check('zéro : la plaque dépasse du bois de 3 mm : elle touche la tige la première, même un peu penchée', near(GAUGE.edge - GUARD_DEEP, GAUGE.out) && near(plate.max.z + SHOWN_AT, GAUGE.edge, 0.01))
   const inside = new Set()
   machine.used.traverse((o) => {

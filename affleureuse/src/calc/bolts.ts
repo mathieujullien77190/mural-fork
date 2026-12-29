@@ -43,7 +43,7 @@ export const BOLTS: Bolt[] = [
   // interrupteur : ses pattes font environ 4 mm
   ...[STOP_AT.top, STOP_AT.bottom].map((y): Bolt => ({ use: 'Arrêt d’urgence', size: 'M4', length: 20, head: 'cylindrique', group: 'fixe', at: [STOP_AT.x, y, STOP_AT.z + 4], dir: [0, 0, -1], into: 'écrou', grip: PLY + 4 })),
   // plaque de zéro : une vis de la boîte, par le dessus, vissée dans le métal ; un écrou la bloque contre la tablette, et ce qui dépasse est la prise de la pince
-  { use: 'Plaque de zéro', size: 'M3', length: 30, head: 'cylindrique', group: 'butee', at: [-ZERO.screw, GUARD_LOW + 30, ZERO.deep], dir: [0, -1, 0], into: 'plaque', grip: 30 - GAUGE.plate },
+  { use: 'Plaque de zéro', size: 'M3', length: 30, head: 'cylindrique', group: 'butee', at: [ZERO.x, GUARD_LOW + 30, ZERO.deep], dir: [0, -1, 0], into: 'plaque', grip: 30 - GAUGE.plate },
   // à la main : tout en M6, une seule taille de molette. Tête à six pans dans une rainure de la couche de derrière (`GROOVE`), où elle ne tourne pas ; longueurs d'une seule boîte (40, 50 et 60), les plus courtes possible pour que le bout dépasse peu, à la demande de l'utilisateur
   { use: 'Serrage du collier', size: 'M6', length: 60, head: 'six pans', group: 'chariot', at: [-CLAMP.half, CLAMP.y, CLAMP.z], dir: [1, 0, 0], into: 'écrou freiné', grip: 2 * CLAMP.half },
   ...R.map((k): Bolt => ({ use: 'Blocage de la butée', size: 'M6', length: 50, head: 'six pans', group: 'butee', at: [k * (INNER + PLY), LOCK[1], LOCK[0]], dir: [k, 0, 0], into: 'molette', grip: 301 - INNER })),
