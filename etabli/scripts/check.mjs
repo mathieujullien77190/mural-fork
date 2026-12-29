@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BACK, BITE, FOOT, layout, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
+const { BACK, BIN, BITE, FOOT, layout, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
@@ -84,6 +84,15 @@ for (const s of cases) {
   if (DRILL.chuck < PLANER.pass[1] || DRILL.column + 25 > Math.min(SAW.fence, PLANER.center - PLANER.pass[0] / 2)) say('machines', 'la perceuse barre la longue planche')
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
+  // ---- bacs : posés sur leur tablette, ils se tirent sans rien toucher et se soulèvent un peu ----
+  if (l.bins.length !== 2) say('bacs', 'il en faut deux')
+  l.bins.forEach(([x, y, z], i) => {
+    const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + BIN.high + 60, 700] }
+    for (const p of l.pieces) if (overlap(way, p)) say('bacs', `bac ${i} touche ${p.mark} ${p.name} (${at})`)
+    if (z + BIN.long / 2 > 0) say('bacs', 'dépasse devant')
+  })
+  const board = l.pieces.find((p) => p.name === 'Tablette des bacs')
+  if (l.pieces.filter((p) => p.name === 'Poutre basse de gauche' && near(p.to[1], board.from[1]) && Math.min(p.to[2], board.to[2]) - Math.max(p.from[2], board.from[2]) > 50).length !== 2) say('bacs', 'tablette sans ses deux poutres')
   // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----
   {
     const [x, w, y] = [l.vacuum, VACUUM.width / 2 + 5, l.floor]
@@ -128,7 +137,7 @@ for (const s of cases) {
   if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
   if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || boards(l).some((r) => r.long > SHEET.length || r.wide > SHEET.width)) say('listes', `plaques (${at})`)
 }
-for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'places', 'machines', 'listes']) {
+for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'bacs', 'places', 'machines', 'listes']) {
   const list = [...(bag[kind] ?? [])]
   if (list.length) bad++
   console[list.length ? 'error' : 'log'](`${list.length ? 'ECHEC' : 'ok   '} ${kind}${list.length ? ` (${list.length}) : ${list.slice(0, 5).join(' ; ')}` : ''}`)

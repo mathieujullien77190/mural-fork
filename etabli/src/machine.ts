@@ -6,6 +6,7 @@ import { cart, machines, ROUTER, tray, type Block, type Look, type MachineId } f
 import { ROUTER_PLATES, type RouterPlate } from './router-plates.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
+import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
 import { createSaw } from './saw.ts'
 import { createVacuum } from './vacuum.ts'
@@ -32,6 +33,8 @@ export const PARTS: Part[] = [
   { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Le socle glisse à plat sur la glissière.' },
   { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Quatre vis à bois, tête à fleur et pas dessinées, le retiennent : toujours mises avant de brancher. Le socle glisse sur les deux glissières, entre les poteaux . Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
+  { id: 'tablettes', label: 'Tablette des bacs', group: 'Machines', info: 'Contreplaqué de 15 mm posé et vissé sur les poutres basses, entre les poteaux. Une bande collée au fond arrête les bacs.' },
+  { id: 'bacs', label: 'Bacs de 60 L', group: 'Machines', info: 'Deux bacs Euronorm de 60 × 40 × 32 cm, en bas sous la table à gauche de la scie, petit côté devant. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
@@ -161,6 +164,12 @@ export const createMachine = (l: Layout, choice: Choice) => {
     const o = createLamp(q.to)
     o.position.set(q.x, BACK.height - BACK.below, -l.settings.depth)
     put('lampes', `lampe-${i}`, 'Lampe à col de cygne', o)
+  })
+
+  l.bins.forEach((at, i) => {
+    const o = createBin()
+    o.position.set(...at)
+    put('bacs', `bac-${i}`, 'Bac Euronorm 60 L : 600 × 400 × 320 mm', o)
   })
 
   for (const { what, object } of createVacuum()) {

@@ -82,6 +82,12 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 - La raboteuse fait beaucoup de copeaux : les 30 L se remplissent vite.
 - Débranche la scie de l'aspirateur avant de la sortir.
 
+## Les bacs
+
+- Deux bacs de 60 L côte à côte, en bas sous la table à gauche de la scie, petit côté devant : ils se tirent comme des tiroirs.
+- Ils posent sur une tablette de contreplaqué de 15 mm, vissée sur les poutres basses. Une bande collée au fond les arrête, 2 cm en retrait du bord des tables.
+- 20 kg au plus par bac. Il reste 19 cm libres au-dessus, de quoi voir dedans ou passer la main.
+
 ## Les lampes
 
 - Trois lampes à col de cygne pincées en haut du fond, une près de chaque machine : perceuse, scie, affleureuse. Elles se déplacent.

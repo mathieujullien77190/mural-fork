@@ -24,7 +24,7 @@ Compte un peu large : les pièces sont rangées par bandes.
 
 ## Pieds
 
-Il en faut 16. Chacun porte une vingtaine de kilos, machines et bois compris, et environ 130 kg si quelqu'un monte sur un coin : prends **150 kg au moins par pied**, en M10. Fiches lues le 29 décembre 2026.
+Il en faut 16. Chacun porte environ 25 kg, machines et bois compris, et environ 130 kg si quelqu'un monte sur un coin : prends **150 kg au moins par pied**, en M10. Fiches lues le 29 décembre 2026.
 
 | Modèle | Prix | Charge annoncée | Remarque |
 |---|---|---|---|
@@ -46,6 +46,10 @@ Fiches lues chez Leroy Merlin et Kärcher le 29 décembre 2026. Les deux mesuren
 
 - **Sans sac** : la notice Kärcher de cette famille dit que le décolmatage est fait pour aspirer sans sac, filtre plissé en place. Un sac est livré avec : ne le monte pas.
 - Le flexible du WD 6 P S n'est pas le même selon les versions, 2,2 ou 3,5 m : regarde la fiche avant de payer.
+
+## Bacs
+
+Deux [bacs Euronorm de 60 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-60-l-60-x-40-x-h-32-cm-parois-pleines-289716.html), 60 × 40 × 32 cm, à parois pleines : **15,90 € pièce**, 31,80 € les deux. Fiche lue le 29 décembre 2026, en stock à Bonneuil sur Marne. **20 kg au plus dans chacun**, dit la fiche.
 
 ## Lampes
 

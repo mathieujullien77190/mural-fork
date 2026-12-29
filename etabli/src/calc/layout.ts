@@ -3,13 +3,13 @@ export type P3 = [x: number, y: number, z: number]
 export interface Piece {
   /** Repère écrit sur le chevron, comme sur la table pour la scie : V debout, H couché, P sous un plateau, C coulisse. Vide pour du contreplaqué. */
   mark: string
-  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'fond'
+  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'fond' | 'tablettes'
   /** Même nom : même pièce. */
   name: string
   from: P3
   to: P3
 }
-const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '' }
+const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '', tablettes: '' }
 export interface Bolt {
   use: 'Châssis' | 'Niveau'
   length: number
@@ -47,6 +47,12 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
+
+/**
+ * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas sous la table à gauche de la scie : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `gap` : entre les deux ;
+ * `load` : ce que chacun porte au plus, sur sa fiche (kg).
+ */
+export const BIN = { long: 600, wide: 400, high: 320, front: 18, gap: 30, load: 20 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -220,7 +226,14 @@ export const layout = (s: Settings) => {
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
+  // ---- bacs : une tablette sur les poutres basses, entre les poteaux, et une bande collée au fond qui les arrête ----
+  const [a, b] = [close[0].x + THIN + 5, close[1].x - 5]
+  const [shelf, stop] = [low + TALL, -BIN.front - BIN.long]
+  add('tablettes', 'Tablette des bacs', [a, shelf, stop - 40], [b, shelf + PANEL, -BIN.front - 6])
+  add('tablettes', 'Butée des bacs', [a, shelf + PANEL, stop - 40], [b, shelf + 2 * PANEL, stop])
+  /** Dessous de chaque bac, au milieu. */
+  const bins = [-1, 1].map((k): P3 => [(a + b) / 2 + (k * (BIN.wide + BIN.gap)) / 2, shelf + PANEL, stop + BIN.long / 2])
   const vacuum = (half + second[0]) / 2
-  return { settings: s, vacuum, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, vacuum, bins, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>
