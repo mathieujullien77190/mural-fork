@@ -1,11 +1,12 @@
 import * as THREE from 'three'
 import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
-import { FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cart, machines, ROUTER, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import { ROUTER_PLATES, type RouterPlate } from './router-plates.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
+import { createLamp } from './lamp.ts'
 import { createSaw } from './saw.ts'
 import type { Chunk } from './shapes.ts'
 
@@ -22,6 +23,7 @@ export const PARTS: Part[] = [
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
+  { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se déplace. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. Les poutres de liaison relient les tables en bas, sous les socles : devant et derrière chaque machine, rien ne gêne.' },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
@@ -151,6 +153,12 @@ export const createMachine = (l: Layout, choice: Choice) => {
     }
     o.position.set(x, SOCKETS.y + SOCKETS.high / 2, -l.settings.depth - SOCKETS.inset)
     put('prises', `prises-${i}`, `Bloc de ${SOCKETS.count} prises`, o)
+  })
+
+  l.lamps.forEach((q, i) => {
+    const o = createLamp(q.to)
+    o.position.set(q.x, BACK.height - BACK.below, -l.settings.depth)
+    put('lampes', `lampe-${i}`, 'Lampe à col de cygne', o)
   })
 
   // ---- places, socles et machines ----

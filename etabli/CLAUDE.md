@@ -8,7 +8,7 @@
 | `src/calc/machines.ts` | Machines en blocs, socle (`tray`), chariot (`cart`) |
 | `src/calc/summary.ts` | Barres, plaques, quincaillerie, flexion ; tableaux des pages (`<!-- barres -->`…) |
 | `src/saw.ts` | La scie de l'utilisateur, Bosch GCM 12 GDL (0601B23600), dessinée d'après les photos de sa fiche |
-| `src/drill.ts`, `planer.ts`, `shapes.ts` | Sa perceuse, sa raboteuse ; les formes communes aux trois |
+| `src/drill.ts`, `planer.ts`, `lamp.ts`, `shapes.ts` | Sa perceuse, sa raboteuse, les lampes ; les formes communes |
 | `src/router-plates.ts` | **Généré** : planches de l'affleureuse, sans électronique, moteurs, fraises ni rangement, à sa demande. Après un changement de son bois : `npm run router-plates` |
 | `src/machine.ts`, `scene.ts`, `main.ts` | 3D et fiches ; vue ; page |
 | `scripts/check.mjs` | Ce qui se traverse, sur toute la plage des curseurs, machine en place et pendant sa sortie |
@@ -16,7 +16,7 @@
 ## Règles
 
 - Repère (mm) : x droite, y haut, z vers soi. Origine : milieu de la place du centre, au ras des tables, au bord de devant.
-- Demandes de l'utilisateur : hauteur 97 cm ; tables de 60 cm de profondeur ; milieu du centre à 3,20 m du mur à gauche et 2,30 m à droite ; châssis identique à celui de `scie/` (sections, tiges noyées, réglages) ; un caisson de scie qui s'enlève ; une deuxième place pour l'affleureuse, pour ne pas démonter ; une troisième place à gauche où la perceuse à colonne reste montée ; les poteaux du fond d'un seul chevron, du sol au haut du fond ; la raboteuse (il l'appelle « dégauchisseuse ») toujours au centre ; un fond plat où caler les planches, et rien derrière que les poteaux ; caissons des machines en tasseaux, comme le châssis mais plus légers ; quatre blocs de trois prises en haut du fond, dans l'épaisseur des chevrons et rentrés de 1 cm, aux deux bouts et de chaque côté du centre.
+- Demandes de l'utilisateur : hauteur 97 cm ; tables de 60 cm de profondeur ; milieu du centre à 3,20 m du mur à gauche et 2,30 m à droite ; châssis identique à celui de `scie/` (sections, tiges noyées, réglages) ; un caisson de scie qui s'enlève ; une deuxième place pour l'affleureuse, pour ne pas démonter ; une troisième place à gauche où la perceuse à colonne reste montée ; les poteaux du fond d'un seul chevron, du sol au haut du fond ; la raboteuse (il l'appelle « dégauchisseuse ») toujours au centre ; un fond plat où caler les planches, et rien derrière que les poteaux ; caissons des machines en tasseaux, comme le châssis mais plus légers ; quatre blocs de trois prises en haut du fond, dans l'épaisseur des chevrons et rentrés de 1 cm, aux deux bouts et de chaque côté du centre ; trois lampes à col de cygne réparties.
 - Proposés, pas encore validés par lui : places de 72 cm, deuxième place à droite, perceuse au milieu de la table de gauche, coulisses et socles, chariot, hauteur du fond, ouverture derrière la scie.
 - Le socle est à 398 mm sous les tables : la hauteur de l'affleureuse (`ROUTER.height`). Si elle change là-bas, la reprendre ici.
 - Scie : 70 × 80 cm mesurés par lui, hauteur de table de la fiche américaine, formes d'après photos. Perceuse Bosch PBD 40 et raboteuse Metabo DH 330 : encombrement de leurs fiches, le reste estimé sur photo ; le dire dans les textes tant qu'il n'a pas mesuré.

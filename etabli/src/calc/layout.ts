@@ -43,6 +43,9 @@ export const SECOND = { bay: 720, table: 630 }
 /** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. Même largeur que la deuxième : leurs socles s'échangent. */
 export const THIRD = { bay: 720 }
 
+/** Lampes à col de cygne, demande de l'utilisateur : une par machine, pincées en haut du fond. `rise` : du haut du fond à la barre, sur le dessin ; `reach` : leur portée. Tailles de la fiche, à peu près. */
+export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
+
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
 export const [THIN, TALL] = [58, 64]
@@ -193,8 +196,10 @@ export const layout = (s: Settings) => {
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   const sockets = [left + near, -half - near, half + near, right - near]
+  /** Lampes : où elles sont pincées, et vers où leur col part. */
+  const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
-  return { settings: s, pieces, bolts, crossings, floor, left, right, bays, sockets, spans, rest, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

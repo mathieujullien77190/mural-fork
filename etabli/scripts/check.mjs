@@ -76,6 +76,12 @@ for (const s of cases) {
     if (box.from[2] < l.posts.find((p) => p.name === 'Poteau du fond').from[2]) say('fond', `prises plus profondes que les poteaux (${at})`)
     for (const w of l.pieces) if (w.name !== 'Fond' && overlap(box, w)) say('fond', `prises dans ${w.mark} ${w.name} (${at})`)
   }
+  // chaque lampe est pincée sur un panneau, loin des poteaux et des prises
+  if (l.lamps.length !== 3) say('fond', 'il faut trois lampes')
+  for (const { x } of l.lamps) {
+    if (!boardsBack.some((p) => x - 30 > p.from[0] && x + 30 < p.to[0])) say('fond', `lampe hors d’un panneau (${at})`)
+    if (l.posts.some((p) => x + 30 > p.from[0] && x - 30 < p.to[0]) || l.sockets.some((v) => Math.abs(v - x) < SOCKETS.long / 2 + 30)) say('fond', `lampe sur un poteau ou une prise (${at})`)
+  }
   // une longue planche, contre le guide de la scie ou sortant de la raboteuse, passe devant la colonne de la perceuse et sous son mandrin
   if (DRILL.chuck < PLANER.above + PLANER.pass[1] || DRILL.column + 25 > Math.min(SAW.fence, PLANER.center - PLANER.pass[0] / 2)) say('machines', 'la perceuse barre la longue planche')
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')

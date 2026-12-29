@@ -49,6 +49,12 @@ Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, 
 - **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 35 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
 - Il est ouvert derrière le centre. La scie n'y passe plus : elle est avancée, et s'arrête juste avant le fond. **Sa poignée d'onglet dépasse devant de 20 cm** : attention en passant.
 
+## Les lampes
+
+- Trois lampes à col de cygne pincées en haut du fond, une près de chaque machine : perceuse, scie, affleureuse. Elles se déplacent.
+- **Règle le col machine arrêtée.** La lampe reste hors du passage de la planche, et loin de la lame, de la mèche et de la fraise.
+- Une lampe ne remplace pas un bon éclairage du garage : il ne faut pas d'ombre sur la coupe.
+
 ## Les prises
 
 - Quatre blocs de 3 prises, en haut du fond : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
