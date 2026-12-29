@@ -430,7 +430,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
 }
 // ---- tuyaux des copeaux : rien ne les coince, butée reculée ou alignée, et l'aspirateur sort toujours ----
 {
-  const { handOf, HOLDER, holder, HOLE, holesOf, HOSE, hookUp, hoses } = await import('../src/calc/hoses.ts')
+  const { NOZZLE, nozzleOf, handOf, HOLDER, holder, HOLE, holesOf, HOSE, hookUp, hoses } = await import('../src/calc/hoses.ts')
   const { CABLE, power } = await import('../src/calc/power.ts')
   const { createSaw } = await import('../src/saw.ts')
   const wrong = new Set()
@@ -486,6 +486,11 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const { createDrill } = await import('../src/drill.ts')
   const tool = createDrill().flatMap(({ what, object }) => { object.updateMatrixWorld(true); const list = []; object.traverse((o) => o.isMesh && list.push(shift(boxOf(o, what), l.bays[2].x))); return list })
   for (const side of ['left', 'drill', 'right']) for (const p of handOf(l, side)) for (const q of [...wood, ...tool]) if (overlap(around(p, HOSE.pipe * 0.9), q) && !(q.name === 'Fond' && p[2] < -START.depth + 20)) wrong.add(`tuyau à main dans ${q.name} en ${p.map(Math.round)}`)
+  for (const side of ['left', 'drill', 'right']) {
+    const { from, to } = nozzleOf(l, side)
+    for (let t = 0; t <= 1; t += 0.05) { const p = from.map((v, i) => v + (to[i] - v) * t); for (const q of [...wood, ...tool]) if (overlap(around(p, 20 + (NOZZLE.mouth[1] / 2 - 20) * t), q)) wrong.add(`embout dans ${q.name}`) }
+    if (to[1] > 15 || to[0] > l.right || to[0] < l.left) wrong.add('embout loin de la table')
+  }
   for (const hose of Object.values(hoses(l))) for (const p of hookUp(l, hose)) for (const q of wood) if (q !== vacuum && overlap(around(p, HOSE.pipe * 0.9), q)) wrong.add(`flexible dans ${q.name}`)
   verify('tuyaux des copeaux', [...wrong])
   console.log(`      ${Object.values(hoses(l)).map((h) => `${h.label} ${Math.round(h.long)}`).join(', ')}`)

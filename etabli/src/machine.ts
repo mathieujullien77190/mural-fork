@@ -4,7 +4,7 @@ import { BACK, BIN, BOLT, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCK
 import { GUIDE_LINE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
-import { DUCTS, FLANGE, isPort, handOf, HOLDER, holder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
+import { DUCTS, FLANGE, NOZZLE, nozzleOf, isPort, handOf, HOLDER, holder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
@@ -52,7 +52,7 @@ export const PARTS: Part[] = [
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Cinq bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche et un sous la perceuse, et trois de 20 cm de haut sous la scie, l’affleureuse et le tiroir de droite, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
-  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois adaptateurs dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec son embout. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
+  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois adaptateurs dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec un embout fin. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
 export interface Unit {
@@ -334,8 +334,6 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('tuyaux', `flexible-${id}`, 'Flexible de l’aspirateur, branché', pipe(hookUp(l, hose), HOSE.pipe, paint(0x9aa1a7, 0.6)).o, link)
     if (isPort(id)) {
       const way = handOf(l, id)
-      const [x, , z] = way[way.length - 1]
-      const k = id === 'drill' ? -1 : 1
       const grey = paint(0x9aa1a7, 0.6)
       put('tuyaux', `main-${id}`, 'Tuyau à main, à brancher sur un des trois adaptateurs', pipe(way, HOSE.pipe, grey).o, hand)
       // l'adaptateur : sa collerette contre le fond, sa bouche noire au milieu
@@ -349,12 +347,24 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         sleeve.position.set(...hose.way[hose.way.length - 1])
         put('tuyaux', 'raccord-y', 'Raccord en Y : perceuse et bout de gauche sur le même tuyau', sleeve, duct)
       }
-      const brush = new THREE.Group()
-      const head = new THREE.Mesh(new THREE.BoxGeometry(50, 26, 200), soft)
-      head.position.set(x + k * 36, 14, z)
-      const neck = new THREE.Mesh(strand([way[way.length - 1], [x + k * 22, 50, z], [x + k * 36, 24, z]], HOSE.pipe - 2, 12), soft)
-      brush.add(head, neck)
-      put('tuyaux', `embout-${id}`, 'Embout plat de l’aspirateur', brush, hand)
+      // le suceur : rond côté tuyau, puis de plus en plus plat jusqu'à sa fente, noire
+      const { from, to } = nozzleOf(l, id)
+      const tip = new THREE.CylinderGeometry(1, 1, NOZZLE.long, 28, 24, true).rotateX(Math.PI / 2).translate(0, 0, NOZZLE.long / 2)
+      const spot = tip.attributes.position
+      const wide = HOSE.pipe + 2
+      for (let i = 0; i < spot.count; i++) {
+        const t = Math.max(0, (spot.getZ(i) - NOZZLE.sleeve) / (NOZZLE.long - NOZZLE.sleeve))
+        spot.setXY(i, spot.getX(i) * THREE.MathUtils.lerp(wide, NOZZLE.mouth[0] / 2, t), spot.getY(i) * THREE.MathUtils.lerp(wide, NOZZLE.mouth[1] / 2, Math.min(1, t * 1.6)))
+      }
+      tip.computeVertexNormals()
+      const slit = new THREE.Mesh(new THREE.CircleGeometry(1, 28).scale(NOZZLE.mouth[0] / 2, NOZZLE.mouth[1] / 2, 1), hollow)
+      slit.position.z = NOZZLE.long - 0.5
+      const nozzle = new THREE.Group()
+      nozzle.add(new THREE.Mesh(tip, soft), slit)
+      nozzle.position.set(...from)
+      nozzle.up.set(0, 1, 0)
+      nozzle.lookAt(...to)
+      put('tuyaux', `embout-${id}`, `Embout fin de ${NOZZLE.long / 10} cm, pour les coins`, nozzle, hand)
     }
     group.add(duct, link, hand)
     return { id, duct, link, hand, main }

@@ -86,14 +86,22 @@ export const hoses = (l: Layout, aligned = 0): Record<Duct, Hose> => {
     right: make('Prise de droite', port(PORTS.right, toRight)),
   }
 }
-/** Tuyau à main posé sur la table, de sa prise à son embout. */
+/** Embout du tuyau à main, demande de l'utilisateur : un suceur long et fin, pour les coins. `long` : sa longueur ; `mouth` : sa fente, largeur et hauteur ; `sleeve` : le bout rond où entre le tuyau. Tailles supposées. */
+export const NOZZLE = { long: 200, mouth: [32, 12], sleeve: 45 }
+/** Tuyau à main, de son adaptateur à son embout, tenu en biais au-dessus de la table, comme dans la main. */
 export const handOf = (l: Layout, side: Port): P3[] => {
   const { x, y } = PORTS[side]
   const [face, lie] = [-l.settings.depth, HOSE.pipe + 1]
-  const way: P3[] = side === 'drill'
-    ? [[x, y, face], [x, y, -470], [x - 20, lie, -350], [x - 60, lie, -120], [x - 300, lie, -110], [x - 370, lie, -110], [x - 430, lie + 45, -110]]
-    : [[x, y, face], [x, y, -470], [x + 25, lie, -350], [x + 60, lie, -120], [x + 240, lie, -110], [x + 330, lie, -330], [x + 430, lie, -330], [x + 500, lie + 45, -330]]
-  return rounded(way, 70, 8) as P3[]
+  const k = side === 'drill' ? -1 : 1
+  const at = (d: number, up: number, z: number): P3 => [x + k * d, up, z]
+  return rounded([at(0, y, face), at(0, y, -470), at(20, lie, -350), at(60, lie, -120), at(180, lie, -110), at(240, lie + 130, -110), at(330, 209, -110), at(390, 149, -110)], 70, 8) as P3[]
+}
+/** L'embout, du tuyau à sa fente, dans le prolongement. */
+export const nozzleOf = (l: Layout, side: Port): { from: P3; to: P3 } => {
+  const way = handOf(l, side)
+  const [a, from] = way.slice(-2)
+  const d = Math.hypot(...from.map((v, i) => v - a[i]))
+  return { from, to: from.map((v, i) => v + ((v - a[i]) / d) * NOZZLE.long) as P3 }
 }
 /** Bout du flexible de l'aspirateur, de la cuve au tuyau choisi. */
 export const hookUp = (l: Layout, to: Hose): P3[] => {
