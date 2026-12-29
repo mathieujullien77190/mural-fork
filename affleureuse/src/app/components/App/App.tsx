@@ -40,7 +40,7 @@ export const App = ({ controller }: AppProps) => {
         </Sheet>
       )}
       {guide && (
-        <Sheet label="Trouver les zéros" onClose={controller.closeGuide}>
+        <Sheet full label="Trouver les zéros" onClose={controller.closeGuide}>
           <Guide live={live} guide={guide} onChoose={controller.pickGuide} onNext={controller.nextStep} onStop={controller.stopGuide} onClose={controller.closeGuide} />
         </Sheet>
       )}

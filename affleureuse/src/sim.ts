@@ -6,7 +6,7 @@ import { type Controller, createController } from './app/helpers/controller.ts'
 import type { Steer } from './app/phone.tsx'
 import type { Act } from './app/types.ts'
 import type { Stage } from './machine.ts'
-import { type Look, lookOf, stageOf } from './stage.ts'
+import { stageOf } from './stage.ts'
 import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
 /** Vitesse de l'affleureuse, à vide, d'après sa plaque : 32 000 tours par minute, en radians par seconde. */
@@ -38,7 +38,6 @@ interface SimScene {
   power: (on: boolean) => void
   /** Mise à zéro en cours, sur la machine et sur le téléphone. */
   zeroing: (next: { live: Live; guide: Guide; stage: Stage; steer: Steer } | null) => void
-  watch: (where: Look) => void
   /** Bouton touché sur le téléphone dessiné. */
   onPhone: (hear: (act: Act, live: Live) => void) => void
 }
@@ -155,7 +154,6 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     if (at !== seen) {
       seen = at
       if (hands.protecteur !== dropped(guide)) adjust('protecteur', dropped(guide))
-      scene.watch(lookOf(guide))
     }
     // rien n'a changé : ni la machine ni le téléphone à redessiner
     const key = [at, guide.busy, live.carriage, live.fence, live.say, live.mode].join()

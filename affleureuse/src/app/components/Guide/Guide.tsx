@@ -7,7 +7,7 @@ import type { GuideProps } from './types.ts'
 export const Guide = ({ live, guide, onChoose, onNext, onStop, onClose }: GuideProps) => {
   const step = current(guide)
   if (!step || !guide.kind) return (
-    <div className="guide">
+    <div className="guide pick">
       <h2>Trouver les zéros</h2>
       <p className="hint">Je te dis quoi faire, une étape à la fois.</p>
       {CHOICES.map(({ kind, title, note }) => <button type="button" key={kind} className="choice" onClick={() => onChoose(kind)}><b>{title}</b>{note}</button>)}

@@ -7,21 +7,27 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10161d; col
   /* debout : les deux trajets passent sur une deuxième ligne */
   .screen header { flex-wrap: wrap; height: auto; }
   .screen header button { height: calc(56 * var(--u)); }
-  .screen .state { flex: 1 1 calc(240 * var(--u)); }
+  .screen .state { flex: 1 1 calc(120 * var(--u)); }
   .screen .trip { order: 1; flex: 1 1 0; }
   .screen section + section { border-left: 0; border-top: calc(2 * var(--u)) solid #2c3947; }
 }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 dialog { background: #10161d; color: inherit; border: 1px solid #2c3947; border-radius: 14px; padding: 18px 20px; width: min(560px, 90vw); max-height: 92vh; box-sizing: border-box; overflow: auto; }
+/* guide des zéros : tout l'écran */
+dialog.full { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; }
 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 form { display: grid; gap: 10px; }
 label { display: grid; gap: 4px; }
 label.line { display: flex; gap: 10px; align-items: center; }
 select, input[type='text'] { font: inherit; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid #465666; background: #1d2833; color: inherit; }
+dialog button { font: inherit; min-height: 48px; padding: 0 12px; border-radius: 10px; background: #3ecf73; color: #10161d; border: 0; font-weight: 700; }
+dialog button.plain { background: #2c3947; color: inherit; }
+dialog button:disabled { background: #2c3947; color: #8fa1b3; }
 input[type='checkbox'] { width: 26px; height: 26px; }
+.pair { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 .pair.even { grid-template-columns: 1fr 1fr; }
 .pair input { width: 100%; box-sizing: border-box; }
 ol { margin: 8px 0; padding-left: 24px; }
 li { margin: 4px 0; }
-small { color: #a9b8c6; margin: 0; font-size: 15px; }
-@media (orientation: portrait) { .guide .step { grid-template-columns: 1fr; } }
+small, .hint { color: #a9b8c6; margin: 0; font-size: 15px; }
+@media (orientation: portrait) { dialog .guide .step { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } }

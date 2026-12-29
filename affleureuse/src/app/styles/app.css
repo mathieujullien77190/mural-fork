@@ -3,7 +3,7 @@
 .screen { --yellow: #ffd23f; --blue: #5cc8ff; width: 100%; height: 100%; display: flex; flex-direction: column; background: #10161d; color: #fff; font: 600 calc(20 * var(--u)) / 1.2 system-ui, Roboto, sans-serif; padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); gap: calc(8 * var(--u)); }
 .screen button { font: 700 calc(24 * var(--u)) / 1.1 system-ui, Roboto, sans-serif; border: 0; border-radius: calc(14 * var(--u)); background: #26323e; color: #fff; padding: 0 calc(10 * var(--u)); touch-action: manipulation; }
 .screen header { display: flex; align-items: center; gap: calc(16 * var(--u)); height: calc(56 * var(--u)); flex: none; }
-.screen header button { height: 100%; }
+.screen header button { height: 100%; padding: 0 calc(6 * var(--u)); }
 .screen .state { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(10 * var(--u)); font-size: calc(24 * var(--u)); font-weight: 700; }
 .screen .state i { width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: 50%; background: #8fa1b3; flex: none; }
 .screen .ok i { background: #3ecf73; }
@@ -14,10 +14,10 @@
 .screen .steps button { width: calc(62 * var(--u)); height: 100%; padding: 0; }
 .screen .steps button[aria-pressed='true'] { background: #e8eef4; color: #10161d; }
 .screen .tool { width: calc(130 * var(--u)); font-size: calc(22 * var(--u)); }
-.screen .zeros { width: calc(130 * var(--u)); font-size: calc(21 * var(--u)); }
+.screen .zeros { width: calc(150 * var(--u)); font-size: calc(22 * var(--u)); }
 .screen .zeros:disabled { background: #1d2731; color: #5d6c7b; }
 .screen .trip { width: calc(150 * var(--u)); font-size: calc(22 * var(--u)); }
-.screen .trip.bas { width: calc(120 * var(--u)); }
+.screen .trip.bas { width: calc(134 * var(--u)); }
 .screen .trip.asked { background: #ffb52e; color: #10161d; }
 .screen .trip:disabled { background: #1d2731; color: #5d6c7b; }
 .screen .sides { flex: 1; min-height: 0; display: flex; }

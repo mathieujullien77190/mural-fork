@@ -155,6 +155,13 @@ check('application : seuls les déplacements d’un axe vers un point fixe passe
   check('zéros : contact vu avant de chercher, molettes desserrées puis serrées, pinces rangées à la fin', Object.values(GUIDE).every((list) => /Débranche/.test(list[0].title) && list.findIndex((s) => s.task === 'contact') < list.findIndex((s) => s.task === 'monte') && list.at(-1).task === 'fin' && /remonte le protecteur/i.test(list.at(-1).lines.join())) && /desserrées/.test(GUIDE.butee.find((s) => /Baisse/.test(s.title)).lines.join()) && /serre/.test(GUIDE.butee.find((s) => s.task === 'avance').lines.join()))
   check('zéros : arrivée jugée sur la position de la carte, pas sur le zéro', there(on({ fence: 33, shift: 0 }), place()[1]) && there(on({ fence: 30, shift: 3 }), place()[1]) && !there(on({ fence: 33, shift: 3 }), place()[1]))
 }
+{
+  // le guide tient dans l'écran : 485 unités de haut, au moins 900 de large (`guide.css`). Lettres comptées larges : 0,56 de leur hauteur
+  const rows = (t, size, wide) => Math.ceil((t.length * size * 0.56) / wide)
+  const [wide, high] = [((900 - 36 - 18) * 6) / 10, 485 - 28 - 20 - 68 - 2 * 12]
+  const tall = Object.values(GUIDE).flat().map((s) => [s.title, rows(s.title, 28, wide) * 32 + 6 + s.lines.reduce((n, l) => n + rows(l, 22, wide - 24) * 28.6 + 8, 0) + 2 * 28.6 + 6])
+  check('zéros : chaque étape tient dans l’écran, boutons compris', tall.every(([, h]) => h <= high), tall.filter(([, h]) => h > high).map(([t, h]) => `${t} : ${Math.round(h)} pour ${high}`).join(' ; '))
+}
 check('application : adresses essayées', doors('192.168.1.20').join() === 'ws://192.168.1.20/?independent_session,ws://192.168.1.20:81/' && doors('10.0.2.2:8080').join() === 'ws://10.0.2.2:8080/?independent_session')
 {
   const packed = readFileSync(new URL('../app/index.html.gz', import.meta.url))

@@ -79,8 +79,8 @@ class Helix extends THREE.Curve<THREE.Vector3> {
   }
 }
 
-/** Une étape de la mise à zéro. `bare` : plateau et bandeau cachés, pour voir dessous. */
-export type Stage = { black: boolean; blue: 'rangee' | 'essai' | 'fraise'; rod: boolean; bare: boolean }
+/** Une étape de la mise à zéro. */
+export type Stage = { black: boolean; blue: 'rangee' | 'essai' | 'fraise'; rod: boolean }
 /** La table et ses deux réglages. */
 export const createMachine = (take: TakeModule) => {
   // tranche unie : les planches sont bordées d'un trait noir, pas leurs couches
@@ -595,7 +595,7 @@ export const createMachine = (take: TakeModule) => {
   /** Bois qui cache la pince quand elle est en place. */
   const covers = (o: THREE.Object3D) => o.userData.plate?.part === 'table' || /^Bandeau/.test(o.userData.plate?.label ?? '')
   const refresh = () => {
-    for (const { mesh, part, unit } of meshes) mesh.visible = !off.parts.has(part) && !off.units.has(unit) && !(open && ring.has(mesh)) && !((stage ? stage.bare : used.visible) && covers(mesh)) && !tucked.has(mesh)
+    for (const { mesh, part, unit } of meshes) mesh.visible = !off.parts.has(part) && !off.units.has(unit) && !(open && ring.has(mesh)) && !(!stage && used.visible && covers(mesh)) && !tucked.has(mesh)
     spindle.visible = !off.parts.has('fraise') && !off.units.has('fraise')
   }
 

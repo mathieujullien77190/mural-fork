@@ -1,23 +1,26 @@
-/* Fiches et guide des zéros. Le même style sert au téléphone de la vue 3D, où la fiche est `.card`. */
-dialog button, .card button { font: inherit; min-height: 48px; padding: 0 12px; border-radius: 10px; }
-dialog button, .card button { background: #3ecf73; color: #10161d; border: 0; font-weight: 700; }
-dialog button.plain, .card button.plain { background: #2c3947; color: inherit; }
-dialog button:disabled, .card button:disabled { background: #2c3947; color: #8fa1b3; }
-.pair { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
-.hint { color: #a9b8c6; margin: 0; font-size: 15px; }
-.guide { display: grid; gap: 12px; }
-.guide h2 { margin: 0 0 6px; font-size: 24px; }
-.guide ul { margin: 0; padding-left: 20px; }
-.guide .choice { display: grid; gap: 2px; padding: 12px; font-weight: 500; font-size: 16px; }
-.guide .choice b { font-size: 21px; }
-.guide .dots { display: flex; align-items: center; gap: 7px; color: #a9b8c6; }
-.guide .dots i { flex: 1; height: 7px; border-radius: 4px; background: #2c3947; }
+/* Guide des zéros : tout l'écran, compté en `--u` comme lui, pour que les boutons du bas y soient toujours. Le même style sert au téléphone de la vue 3D. */
+.guide, .guide * { box-sizing: border-box; }
+.guide { width: 100%; height: 100%; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(12 * var(--u)); padding: calc(14 * var(--u)) calc(18 * var(--u)); background: #10161d; color: #e8eef4; font: 500 calc(22 * var(--u)) / 1.3 system-ui, Roboto, sans-serif; }
+.guide button { font: 700 calc(24 * var(--u)) / 1.15 system-ui, Roboto, sans-serif; border: 0; border-radius: calc(14 * var(--u)); padding: 0 calc(12 * var(--u)); min-height: 0; height: calc(68 * var(--u)); width: 100%; background: #3ecf73; color: #10161d; touch-action: manipulation; }
+.guide button.plain { background: #2c3947; color: #e8eef4; }
+.guide button:disabled { background: #2c3947; color: #8fa1b3; }
+.guide .stop { background: #ff5a4f; }
+.guide h2 { margin: 0 0 calc(6 * var(--u)); font-size: calc(28 * var(--u)); line-height: 1.15; }
+.guide p { margin: 0; }
+.guide ul { margin: 0; padding-left: calc(24 * var(--u)); }
+.guide li { margin: calc(4 * var(--u)) 0; }
+.guide.pick { grid-template-rows: auto auto 1fr 1fr auto; }
+.guide .hint { color: #a9b8c6; font-size: calc(20 * var(--u)); }
+.guide .choice { height: 100%; display: grid; align-content: center; gap: calc(4 * var(--u)); font-weight: 500; font-size: calc(20 * var(--u)); }
+.guide .choice b { font-size: calc(28 * var(--u)); }
+.guide .dots { display: flex; align-items: center; gap: calc(8 * var(--u)); color: #a9b8c6; font-size: calc(20 * var(--u)); line-height: 1; }
+.guide .dots i { flex: 1; height: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); background: #2c3947; }
 .guide .dots .done { background: #3ecf73; }
 .guide .dots .now { background: #ffb52e; }
-.guide .step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: center; min-height: 190px; }
-.guide svg { width: 100%; background: #1a232c; border-radius: 12px; }
+.guide .step { min-height: 0; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); grid-template-rows: minmax(0, 1fr); gap: calc(18 * var(--u)); align-items: center; }
+.guide svg { width: 100%; height: 100%; background: #1a232c; border-radius: calc(12 * var(--u)); }
 .guide .guard { transition: transform 0.8s; }
-.guide .busy { font-size: 21px; margin: 0; color: #ffb52e; }
-.guide .why { margin: 8px 0 0; color: #ff8a80; }
-.guide .wait { margin: 0; display: grid; place-items: center; color: #ffb52e; font-weight: 700; }
-.guide .stop { background: #ff5a4f; }
+.guide .busy { font-size: calc(28 * var(--u)); color: #ffb52e; }
+.guide .why { margin-top: calc(6 * var(--u)); color: #ff8a80; }
+.guide .pair { display: grid; grid-template-columns: 1fr 2fr; gap: calc(12 * var(--u)); height: calc(68 * var(--u)); }
+.guide .wait { display: grid; place-items: center; color: #ffb52e; font-weight: 700; }
