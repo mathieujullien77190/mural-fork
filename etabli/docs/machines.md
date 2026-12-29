@@ -160,7 +160,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ## La boîte à crayons et les mèches
 
-- **Ton étui à mèches** se pose dans un support accroché pareil, entre la perceuse et la boîte à crayons, les grosses mèches derrière. Son dessous est à 21 cm au-dessus des tables, et il s'arrête 6 cm derrière le guide de la scie : les planches passent. Soulève-le pour l'emporter.
+- **Ton étui à mèches** se pose dans un support accroché pareil, entre la perceuse et la boîte à crayons, les grosses mèches derrière. Son dessous est à 21 cm au-dessus des tables, et il s'arrête 6 cm derrière le guide de la scie : les planches passent. Le support est ouvert devant, pour son petit tiroir : pousse l'étui au fond, et referme le tiroir avant de travailler.
 
 - À cheval sur le bord du fond, entre la perceuse et la scie. Elle descend jusqu'à 21 cm au-dessus des tables et glisse où tu veux.
 - **Rien ne la bloque vers le haut** : ça vibre, surveille qu'elle reste en place, et tiens-la loin de la lame, de la mèche et de la fraise. Prends ton crayon machine arrêtée.

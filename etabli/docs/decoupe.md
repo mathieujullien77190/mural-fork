@@ -105,14 +105,14 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 ## La boîte à crayons et le support des mèches
 
-Boîte de 90 × 60 × 90 mm, et support de 217 × 206 mm pour ton étui à mèches, à cheval sur le bord du fond. **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayés. Le plan ne donne que le support : l'étui, lui, est dans ton projet de découpe, « Étui à mèches ».
+Boîte de 90 × 60 × 90 mm, et support de 217 × 202 mm pour ton étui à mèches, ouvert devant pour son petit tiroir, à cheval sur le bord du fond. **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayés. Le plan ne donne que le support : l'étui, lui, est dans ton projet de découpe, « Étui à mèches ».
 
 1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord deux bouts à crans dans une chute, ils doivent s'emboîter sans forcer.
 2. Mesure aussi l'épaisseur du fond : le crochet est prévu pour 15 mm, avec 1 mm de jeu.
 3. Le noir se coupe, le bleu donne le nom des planches.
 4. Colle le dessous et les quatre côtés, puis le crochet : le dessus sur le dos, la petite planche derrière. Contrôle l'équerre et laisse sécher.
 5. Pose-la à cheval sur le bord du fond. Charge légère seulement : seule la colle tient le crochet.
-6. **Le support des mèches est plus chargé** : l'étui plein pèse environ 2 kg, estimé, et il avance de 20 cm. Une fois sa place choisie, **visse son dos dans le fond**, quatre petites vis de 12 mm avec rondelle, pas plus longues que 15 : elles sortiraient derrière. Mesure d'abord ton étui : le support ne laisse que 2 mm de jeu.
+6. **Le support des mèches est plus chargé** : l'étui plein pèse environ 2 kg, estimé, et il avance de 20 cm. Une fois sa place choisie, **visse son dos dans le fond**, quatre petites vis de 12 mm avec rondelle, pas plus longues que 15 : elles sortiraient derrière. Mesure d'abord ton étui : le support ne laisse que 2 mm de jeu. Rien ne le retient devant : s'il avance avec les vibrations, mets un bout de velcro dessous.
 
 Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais couper seul**.
 

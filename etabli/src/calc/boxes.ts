@@ -4,11 +4,12 @@ import { BACK, PANEL, type P3 } from './layout.ts'
 export type Point = [number, number]
 /** `wall` : épaisseur du contreplaqué ; `play` : jeu du crochet sur le fond ; `lip` : ce qui descend derrière ; `finger` : largeur d'un cran, à peu près. */
 export const BOX = { wall: 3, play: 1, lip: 43, finger: 12 }
-/** `x` : son milieu sur l'établi ; tailles dehors ; `high` : la boîte ; `bottom` : son dessous, au-dessus des tables. */
-export interface Tray { id: string; label: string; x: number; wide: number; deep: number; high: number; bottom: number }
+/** `x` : son milieu sur l'établi ; tailles dehors ; `high` : la boîte ; `bottom` : son dessous, au-dessus des tables ; `open` : sans devant. */
+export interface Tray { id: string; label: string; x: number; wide: number; deep: number; high: number; bottom: number; open?: boolean }
 export const TRAYS: Tray[] = [
   { id: 'crayons', label: 'Boîte à crayons', x: -930, wide: 90, deep: 60, high: 90, bottom: 210 },
-  { id: 'mèches', label: 'Support de l’étui à mèches', x: -1180, wide: 217, deep: 206, high: 36, bottom: 210 },
+  // sans devant, à la demande de l'utilisateur : son étui a un petit tiroir ; il arrive au ras
+  { id: 'mèches', label: 'Support de l’étui à mèches', x: -1180, wide: 217, deep: 202, high: 36, bottom: 210, open: true },
 ]
 /**
  * Étui à mèches de l'utilisateur, déjà conçu dans son projet de découpe (`range-meches`) : cotes recopiées de là, à reprendre s'il change. Posé dans son support, à sa demande.
@@ -70,12 +71,13 @@ export const platesOf = (t: Tray): Plate[] => {
   const away: P3 = [0, 0, -1]
   const make = (label: string, wide: number, high: number, edges: Edges, at: P3, u: P3, v: P3): Plate => ({ tray: t, label, wide, high, outline: outline(wide, high, edges), at, u, v })
   const [up, down] = [{ keep: true, open: h }, { keep: false, open: h }]
+  const front = t.open ? undefined : down
   return [
     make('Dos', w, tall, { left: up, right: up, bottom: { keep: true }, top: { keep: true } }, [0, 0, 0], X, Y),
-    make('Devant', w, h, { left: up, right: up, bottom: { keep: true } }, [0, 0, d - T], X, Y),
-    make('Côté gauche', d, h, { left: down, right: down, bottom: { keep: true } }, [0, 0, d], away, Y),
-    make('Côté droit', d, h, { left: down, right: down, bottom: { keep: true } }, [w - T, 0, d], away, Y),
-    make('Dessous', w, d, { left: { keep: false }, right: { keep: false }, bottom: { keep: false }, top: { keep: false } }, [0, 0, d], X, away),
+    ...(t.open ? [] : [make('Devant', w, h, { left: up, right: up, bottom: { keep: true } }, [0, 0, d - T], X, Y)]),
+    make('Côté gauche', d, h, { left: front, right: down, bottom: { keep: true } }, [0, 0, d], away, Y),
+    make('Côté droit', d, h, { left: front, right: down, bottom: { keep: true } }, [w - T, 0, d], away, Y),
+    make('Dessous', w, d, { left: { keep: false }, right: { keep: false }, bottom: t.open ? undefined : { keep: false }, top: { keep: false } }, [0, 0, d], X, away),
     make('Crochet, dessus', w, over, { bottom: { keep: false }, top: { keep: false } }, [0, tall - T, T], X, away),
     make('Crochet, derrière', w, BOX.lip, { top: { keep: true } }, [0, tall - BOX.lip, T - over], X, Y),
   ]

@@ -706,7 +706,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const pace = t.wide > 100 ? 2 : 1
     for (let x = 0.5; x < t.wide; x += pace) for (let y = 0.5; y < tall; y += pace) for (let z = T - over + 0.5; z < t.deep; z += pace) {
       const count = plates.filter((p) => has(p, [x, y, z])).length
-      const shell = z > 0 ? y < t.high && (x < T || x > t.wide - T || y < T || z < T || z > t.deep - T) || (z < T && y < tall) : y > tall - T || (z < T - over + T && y > tall - BOX.lip)
+      const shell = z > 0 ? y < t.high && (x < T || x > t.wide - T || y < T || z < T || (!t.open && z > t.deep - T)) || (z < T && y < tall) : y > tall - T || (z < T - over + T && y > tall - BOX.lip)
       if (count !== (shell ? 1 : 0)) wrong.add(`${t.label} : ${count} planche(s) en ${[x, y, z]}`)
     }
     const whole = { from: [corner[0], corner[1], corner[2]], to: [corner[0] + t.wide, corner[1] + tall, corner[2] + t.deep] }
@@ -718,10 +718,11 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   const spots = layOut().map(({ plate: p, sheet, x, y }) => ({ from: [x + 1000 * sheet, y], to: [x + 1000 * sheet + p.wide, y + p.high], right: x + p.wide }))
   if (spots.some((a, i) => a.right > PLAN.width - 4 || a.to[1] > PLAN.height - 4 || spots.some((b, j) => j > i && [0, 1].every((k) => Math.min(a.to[k], b.to[k]) > Math.max(a.from[k], b.from[k]))))) wrong.add('plan qui déborde')
   const plan = Array.from({ length: boxSheets() }, (_, i) => boxesSvg(i)).join('')
-  if ((plan.match(/<path/g) ?? []).length !== 7 * TRAYS.length || /NaN/.test(plan)) wrong.add('plan incomplet')
+  if ((plan.match(/<path/g) ?? []).length !== TRAYS.reduce((n, t) => n + (t.open ? 6 : 7), 0) || /NaN/.test(plan)) wrong.add('plan incomplet')
   // l'étui à mèches : dans son support, avec un peu de jeu, et ses mèches dedans
   const holder = TRAYS.find((t) => t.id === 'mèches')
-  const spare = [holder.wide - 2 * BOX.wall - CASE.wide, holder.deep - 2 * BOX.wall - CASE.deep]
+  const spare = [holder.wide - 2 * BOX.wall - CASE.wide, holder.deep - (holder.open ? 1 : 2) * BOX.wall - CASE.deep]
+  if (!holder.open) wrong.add('devant du support : le tiroir de l’étui ne s’ouvre plus')
   if (spare.some((v) => v < 1 || v > 4) || CASE.cols.length * CASE.rows.length !== 90 || CASE.cols.some((x) => x < 8 || x > CASE.wide - 8) || CASE.rows.some(([, z]) => z < 8 || z > CASE.deep - 8)) wrong.add('étui à mèches mal posé')
   if (holder.bottom < 200 || -START.depth + holder.deep > SAW.fence - 20) wrong.add('étui à mèches sur le passage des planches')
   // les crayons : dans la boîte jusqu'en haut, sans se toucher
