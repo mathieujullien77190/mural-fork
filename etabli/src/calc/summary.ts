@@ -3,6 +3,7 @@ import { nb } from '#lib/ui'
 import { BACK, BOLT, KEY, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { screwCount } from './screws.ts'
+import { holder, HOLDER } from './hoses.ts'
 import { machines, type Block, SKID } from './machines.ts'
 
 /** Pièces du châssis en MDF : tout ce qui est derrière, à la demande de l'utilisateur. Le reste est en contreplaqué. */
@@ -67,6 +68,7 @@ export const boards = (l: Layout) => {
     const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
+  add(holder(l).what, HOLDER.long, HOLDER.high)
   // tablettes, table de la perceuse et ses cales
   for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
@@ -167,6 +169,7 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${screwCount().short}**`, 'Cadres des machines, tête cruciforme : lambourdes à plat l’une contre l’autre, avec de la colle'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().long}**`, 'Cadres des machines, tête cruciforme : lambourde posée sur une autre, ou contre son bout, avec de la colle'],
+    [`Vis à bois 5 × ${HOLDER.screw}, tête fraisée`, `**${holder(l).screws.length}**`, 'Planche percée des tuyaux, dans la poutre de devant, au-dessus de l’aspirateur'],
     ['Vis à bois 5 × 50, tête fraisée', `**${screwCount().tops}**`, 'Tablettes de la raboteuse et table de la perceuse, tête cruciforme : par-dessus, dans ce qui les porte'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().stays}**`, 'Renforts des plateaux, tête cruciforme : une à chaque bout, à travers la traverse, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],

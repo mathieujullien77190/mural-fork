@@ -1,24 +1,48 @@
 /** Tuyaux souples des copeaux, demande de l'utilisateur : un sur la scie, un sur l'affleureuse. Leurs bouts libres arrivent devant, au-dessus de l'aspirateur, qui se branche sur l'un ou sur l'autre. Mêmes axes que `layout.ts`. */
 import { lengthOf, rounded } from '#lib/hardware'
-import { TALL, VACUUM, type Layout, type P3 } from './layout.ts'
+import { PANEL, TALL, THIN, VACUUM, type Layout, type P3 } from './layout.ts'
 import { ROUTER, SAW } from './machines.ts'
+import type { Screw } from './screws.ts'
 
-/** `radius` : dehors, tuyau de 35 mm dedans, supposé ; `bend` : son plus petit rayon ; `pipe` : flexible de l'aspirateur. */
-export const HOSE = { radius: 21, bend: 50, pipe: 19 }
-/** Trous dans le fond, demande de l'utilisateur. Le tuyau de l'affleureuse passe droit derrière son carter, au-dessus de l'encoche du bas ; à gauche, près de la perceuse, et à droite de l'affleureuse, une prise d'aspiration où se branche un tuyau à main. 60 mm de diamètre. */
-export const HOLE = { y: 51, radius: 30 }
-export const PORTS = { left: { x: -1500, y: 110 }, right: { x: 1735, y: 110 } }
-export const holesOf = (l: Layout): { x: number; y: number }[] => [{ x: l.bays[1].x, y: HOLE.y }, PORTS.left, PORTS.right]
+/** `radius` : dehors, tuyau de 35 mm dedans, supposé ; `bend` : son rayon dans les virages, `tight` : derrière l'affleureuse, où la place manque ; `pipe` : flexible de l'aspirateur. */
+export const HOSE = { radius: 21, bend: 50, tight: 38, pipe: 19 }
+/** Trous dans le fond, pile au diamètre du tuyau, à la demande de l'utilisateur. Celui de l'affleureuse passe tout droit derrière son carter, au-dessus de l'encoche du bas. */
+export const HOLE = { y: 43, radius: 21.5 }
+/** Adaptateurs dans le fond où se branche un tuyau à main, à sa demande : tout à gauche, derrière la perceuse, et à droite de l'affleureuse. */
+export const PORTS = { left: { x: -2925, y: 110 }, drill: { x: -1500, y: 110 }, right: { x: 1735, y: 110 } }
+/** Collerette d'un adaptateur : rayon, et ce qu'elle dépasse du fond ; le reste est derrière, pour que le fond reste plat. */
+export const FLANGE = { radius: 32, thick: 3 }
+export const holesOf = (l: Layout): { x: number; y: number }[] => [{ x: l.bays[1].x, y: HOLE.y }, ...Object.values(PORTS)]
 /** Tuyau à main, pour nettoyer l'établi : un seul, qui va sur l'une ou l'autre prise. Longueur à acheter. */
 export const HAND = 2500
-export const DUCTS = ['saw', 'router', 'left', 'right'] as const
+export const DUCTS = ['saw', 'router', 'left', 'drill', 'right'] as const
 export type Duct = (typeof DUCTS)[number]
+export type Port = keyof typeof PORTS
+export const isPort = (id: Duct): id is Port => id in PORTS
 /** Sortie du carter de l'affleureuse, lue sur sa 3D : hauteur, et derrière la face de la butée. */
-const HOOD = { y: 43, back: 95 }
+const HOOD = { y: HOLE.y, back: 95 }
 /** Haut de la sortie de sciure de la scie, tête levée, lu sur sa 3D : estimé. */
 const SPOUT: P3 = [-62, 330, -120]
 /** Hauteur sous les tables, entre les poutres et le dessus de l'aspirateur, et bout des tuyaux devant. */
 const [LANE, FRONT] = [-207, -58]
+/** Les quatre bouts, de gauche à droite, depuis le milieu de l'aspirateur : scie, prise de gauche, prise de droite, affleureuse. */
+const SPREAD = [-135, -50, 35, 120]
+/** Ce que chacun aspire, écrit au-dessus de son trou, au marqueur, à la demande de l'utilisateur. */
+const NAMES = [['SCIE'], ['GAUCHE', 'PERCEUSE'], ['DROITE'], ['AFFLEU-', 'REUSE']]
+/**
+ * Planche percée qui tient les quatre bouts, à la demande de l'utilisateur : contreplaqué, vissé contre le devant de la poutre de niveau, au-dessus de l'aspirateur, entre les deux poutres hautes de côté.
+ * `long`, `high` : sa taille ; `hole` : rayon des trous, juste celui du tuyau ; vis de 5 × 50.
+ */
+export const HOLDER = { long: 350, high: 148, hole: HOLE.radius, screw: 50 }
+export const holder = (l: Layout) => {
+  const beam = l.pieces.find((p) => p.name === 'Poutre de niveau' && p.from[0] < l.vacuum && p.to[0] > l.vacuum && p.to[2] > -200)!
+  const front = beam.from[2] + THIN
+  const top = beam.to[1]
+  const from: P3 = [l.vacuum - HOLDER.long / 2, top - HOLDER.high, front]
+  const to: P3 = [l.vacuum + HOLDER.long / 2, top, front + PANEL]
+  const screws = [-150, -50, 50, 150].map((d, i): Screw => ({ at: [l.vacuum + d, top - (i % 2 ? 26 : 14), to[2]], axis: 2, dir: -1, long: HOLDER.screw }))
+  return { what: 'Planche des tuyaux', from, to, holes: SPREAD.map((d, i) => ({ x: l.vacuum + d, y: LANE, name: NAMES[i] })), screws, beam }
+}
 export interface Hose { label: string; way: P3[]; long: number; end: P3 }
 /** `aligned` : la butée de l'affleureuse, 0 reculée à fond, 1 alignée avec le guide de la scie. */
 export const hoses = (l: Layout, aligned = 0): Record<Duct, Hose> => {
@@ -34,13 +58,15 @@ export const hoses = (l: Layout, aligned = 0): Record<Duct, Hose> => {
   /** Sous les coulisses ; avant elles, il passe au-dessus de la butée des bacs. */
   const deep = -606
   /** Les quatre bouts, devant, de gauche à droite. */
-  const [toSaw, toLeft, toRight, toRouter] = [-135, -50, 35, 120].map((d) => l.vacuum + d)
+  const [toSaw, toLeft, toRight, toRouter] = SPREAD.map((d) => l.vacuum + d)
   /** Au sol, devant les pieds ; et juste derrière l'aspirateur, devant le câble de la poutre basse. */
   const [ground, feet, behind] = [l.floor + HOSE.radius + 3, l.rows.derrière + TALL + 22, -510]
   const port = ({ x, y }: { x: number; y: number }, to: number): P3[] => {
     const k = Math.sign(to - x)
     return [[x, y, face], [x, y, rear], [x, ground, rear], [x + k * 60, ground, feet], [to - k * 80, ground, feet], [to, ground, behind], [to, LANE, behind], [to, LANE, FRONT]]
   }
+  const left = make('Prise de gauche', port(PORTS.left, toLeft))
+  const joint = PORTS.drill.x + 90
   const under = -540
   const low = LANE - 100
   return {
@@ -52,18 +78,20 @@ export const hoses = (l: Layout, aligned = 0): Record<Duct, Hose> => {
     router: make('Tuyau de l’affleureuse', [
       [x, HOOD.y, out], [x, HOLE.y, face + 6], [x, HOLE.y, rear], [x, deep + 90, rear], [1034, deep + 90, rear], [1034, deep, rear], [978, deep, l.rows.derrière + TALL + 30], [900, deep, l.rows.derrière + TALL + 30],
       [toRouter, deep, under], [toRouter, LANE, under], [toRouter, LANE, FRONT],
-    ]),
+    ], HOSE.tight),
     // du fond jusqu'au sol, puis sous l'établi, devant les pieds, et derrière l'aspirateur : entre les tiroirs, les bacs et les poteaux, il n'y a pas la place
-    left: make('Prise de gauche', port(PORTS.left, toLeft)),
+    left,
+    // celle de la perceuse rejoint ce tuyau au sol, par un raccord en Y : l'aspirateur se branche au même bout
+    drill: { ...make('Prise de la perceuse', [...port(PORTS.drill, toLeft).slice(0, 3), [joint, ground, feet]]), end: left.end },
     right: make('Prise de droite', port(PORTS.right, toRight)),
   }
 }
 /** Tuyau à main posé sur la table, de sa prise à son embout. */
-export const handOf = (l: Layout, side: 'left' | 'right'): P3[] => {
+export const handOf = (l: Layout, side: Port): P3[] => {
   const { x, y } = PORTS[side]
   const [face, lie] = [-l.settings.depth, HOSE.pipe + 1]
-  const way: P3[] = side === 'left'
-    ? [[x, y, face], [x, y, -470], [x - 20, lie, -350], [x - 60, lie, -120], [x - 560, lie, -110], [x - 850, lie, -330], [x - 1180, lie, -200], [x - 1260, lie + 45, -200]]
+  const way: P3[] = side === 'drill'
+    ? [[x, y, face], [x, y, -470], [x - 20, lie, -350], [x - 60, lie, -120], [x - 300, lie, -110], [x - 370, lie, -110], [x - 430, lie + 45, -110]]
     : [[x, y, face], [x, y, -470], [x + 25, lie, -350], [x + 60, lie, -120], [x + 240, lie, -110], [x + 330, lie, -330], [x + 430, lie, -330], [x + 500, lie + 45, -330]]
   return rounded(way, 70, 8) as P3[]
 }

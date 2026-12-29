@@ -44,7 +44,7 @@
 - Un petit morceau de MDF ferme la fente de l'étagère aux deux bouts de l'établi, à sa demande.
 - Équerre Dexter de 40 cm, son choix, sur l'étagère, entre le fond et la plaque arrière (`SQUARE`, tailles estimées sur photo).
 - Page « Achats » (`src/calc/shopping.ts`) : une liste simple, une ligne par produit, à sa demande. Tout détail va dans la page « Pièces » (`docs/pieces.md`), jamais dans la liste.
-- Quatre tuyaux souples pour les copeaux (`src/calc/hoses.ts`), à sa demande : scie, affleureuse, et deux prises dans le fond (`PORTS`) pour un tuyau à main ; l'aspirateur se branche sur un seul à la fois. Celui de l'affleureuse sort par-derrière, par un trou de 60 mm dans le fond (`HOLE`), à sa demande.
+- Tuyaux souples pour les copeaux (`src/calc/hoses.ts`), à sa demande : scie, affleureuse, et trois adaptateurs dans le fond (`PORTS`), tout à gauche, derrière la perceuse et à droite, pour un tuyau à main ; les deux de gauche partagent un tuyau par un raccord en Y. L'aspirateur se branche sur un seul à la fois. Leurs bouts tiennent dans une planche percée au-dessus de lui (`holder`), à sa demande. Celui de l'affleureuse sort par-derrière. Trous du fond pile au diamètre du tuyau (`HOLE`), à sa demande.
 - Trait fin sur les tables fixes, des deux côtés de la scie, jamais sur l'affleureuse, dans le prolongement du guide de la scie (`GUIDE_LINE`), à sa demande.
 - Table du bout, à gauche, réduite de 8,1 cm (`ROOM.trim`), à sa demande, au plus étroit avec ses guides de bac en lambourde de 34, qui y restent, à sa demande ; l'établi s'arrête à 9 cm du mur de gauche, la perceuse n'a pas bougé.
 - Calculs : bacs toujours comptés pleins, au maximum marqué sur leur fiche (`BIN.load`), à sa demande.

@@ -9,7 +9,7 @@ import { boxesSvg } from './calc/boxes.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
 import { battenTable, cutTable, hardwareTable, summary } from './calc/summary.ts'
-import type { Duct } from './calc/hoses.ts'
+import { isPort, type Duct } from './calc/hoses.ts'
 import { shoppingTable } from './calc/shopping.ts'
 import parts from '../docs/pieces.md?raw'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
@@ -60,10 +60,25 @@ press('#pull', scene.pull)
 press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)
 press('#guide', scene.alignGuide)
-const sucks = [...document.querySelectorAll<HTMLButtonElement>('#suck button')]
+const sucks = [...document.querySelectorAll<HTMLButtonElement>('#suck button[value]')]
+const hand = document.querySelector<HTMLButtonElement>('#hand')!
+const suck = (on: Duct) => {
+  sucks.forEach((q) => q.setAttribute('aria-pressed', String(q.value === on)))
+  scene.suck(on)
+}
+/** Le tuyau à main ne va que sur un adaptateur : sur une machine, il se range. */
+const showHand = (on: boolean) => {
+  hand.setAttribute('aria-pressed', String(on))
+  scene.showHand(on)
+}
 for (const b of sucks) b.addEventListener('click', () => {
-  sucks.forEach((q) => q.setAttribute('aria-pressed', String(q === b)))
-  scene.suck(b.value as Duct)
+  if (!isPort(b.value as Duct)) showHand(false)
+  suck(b.value as Duct)
+})
+hand.addEventListener('click', () => {
+  const on = hand.getAttribute('aria-pressed') !== 'true'
+  if (on && !sucks.some((q) => q.getAttribute('aria-pressed') === 'true' && isPort(q.value as Duct))) suck('drill')
+  showHand(on)
 })
 
 // ---- machines ----

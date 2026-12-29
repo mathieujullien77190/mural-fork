@@ -61,14 +61,14 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, duct: 'saw' as Duct }
+  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, duct: 'saw' as Duct, hand: false }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
   const ease = (t: number) => THREE.MathUtils.smoothstep(t, 0, 1)
   const slide = () => {
     router.align(ease(state.guide))
-    machine.suck(ease(state.guide), state.duct)
+    machine.suck(ease(state.guide), state.duct, state.hand)
     machine.slide(ease(state.out), swap.map(ease), ease(state.bin), ease(state.drawer))
     redraw()
   }
@@ -286,6 +286,11 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     /** Le tuyau où l'aspirateur est branché. */
     suck: (on: Duct) => {
       state.duct = on
+      slide()
+    },
+    /** Le tuyau à main et son embout, sur l'adaptateur choisi. */
+    showHand: (on: boolean) => {
+      state.hand = on
       slide()
     },
     slideBins: (out: boolean) => {

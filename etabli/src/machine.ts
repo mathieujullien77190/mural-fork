@@ -1,15 +1,15 @@
 import * as THREE from 'three'
-import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
+import { block, board, canvasTexture, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
 import { BACK, BIN, BOLT, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { GUIDE_LINE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
-import { DUCTS, handOf, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
+import { DUCTS, FLANGE, isPort, handOf, HOLDER, holder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { frameScrews, holdScrews, holesIn, stayScrews, topScrews, type Screw } from './calc/screws.ts'
+import { frameScrews, holdScrews, holesIn, SCREW, stayScrews, topScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
@@ -52,7 +52,7 @@ export const PARTS: Part[] = [
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Cinq bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche et un sous la perceuse, et trois de 20 cm de haut sous la scie, l’affleureuse et le tiroir de droite, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
-  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Quatre tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et deux prises dans le fond, près de la perceuse et à droite de l’affleureuse, pour un tuyau à main avec son embout. Leurs bouts arrivent devant, au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
+  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois adaptateurs dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec son embout. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
 export interface Unit {
@@ -288,37 +288,88 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     o.add(tube, ...caps)
     return { o, tube, follow }
   }
+  // la planche percée qui tient leurs bouts, en deux couches : celle de devant porte aussi les creux des vis
+  {
+    const h = holder(l)
+    const [w, tall, deep] = h.to.map((v, i) => v - h.from[i])
+    const o = new THREE.Group()
+    for (const [back, thick, sunk] of [[0, deep - SCREW.sunk, false], [deep - SCREW.sunk, SCREW.sunk, true]] as const) {
+      const shape = new THREE.Shape([[0, 0], [w, 0], [w, tall], [0, tall]].map(([x, y]) => new THREE.Vector2(x, y)))
+      const round = (x: number, y: number, r: number) => shape.holes.push(new THREE.Path().absarc(x - h.from[0], y - h.from[1], r, 0, 2 * Math.PI, true) as THREE.Path)
+      for (const q of h.holes) round(q.x, q.y, HOLDER.hole)
+      if (!sunk) {
+        const edges = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }), plywood(deep))
+        inkEdges(edges, shape, deep, 1)
+        edges.position.set(h.from[0], h.from[1], h.from[2] + back)
+        o.add(edges)
+        continue
+      }
+      for (const s of h.screws) round(s.at[0], s.at[1], SCREW.hole)
+      const face = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }), plywood(deep))
+      face.position.set(h.from[0], h.from[1], h.from[2] + back)
+      o.add(face)
+    }
+    // au marqueur, au-dessus de chaque trou
+    for (const q of h.holes) {
+      const map = canvasTexture(256, 128, (c) => {
+        c.fillStyle = '#14202c'
+        c.font = '700 44px system-ui, sans-serif'
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        q.name.forEach((t, i) => c.fillText(t, 128, 64 + (i - (q.name.length - 1) / 2) * 50))
+      })
+      const ink = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))
+      ink.position.set(q.x, q.y + HOLDER.hole + 24, h.to[2] + 0.2)
+      o.add(ink)
+    }
+    put('tuyaux', 'planche-tuyaux', `Planche percée des tuyaux : ${Math.round(w)} × ${Math.round(tall)} mm`, o)
+    put('vis', 'vis-planche-tuyaux', `Vis à bois de la planche des tuyaux : ${h.screws.length}`, createScrews(h.screws))
+  }
   const ducts = DUCTS.map((id) => {
-    const [duct, link] = [new THREE.Group(), new THREE.Group()]
+    // `hand` : le tuyau à main et son embout, montrés par leur bouton
+    const [duct, link, hand] = [new THREE.Group(), new THREE.Group(), new THREE.Group()]
     const hose = hoses(l)[id]
     const main = pipe(hose.way, HOSE.radius, soft)
     put('tuyaux', `tuyau-${id}`, `${hose.label} : ${(hose.long / 1000).toFixed(1).replace('.', ',')} m`, main.o, duct)
     put('tuyaux', `flexible-${id}`, 'Flexible de l’aspirateur, branché', pipe(hookUp(l, hose), HOSE.pipe, paint(0x9aa1a7, 0.6)).o, link)
-    if (id === 'left' || id === 'right') {
+    if (isPort(id)) {
       const way = handOf(l, id)
       const [x, , z] = way[way.length - 1]
-      const k = id === 'left' ? -1 : 1
+      const k = id === 'drill' ? -1 : 1
       const grey = paint(0x9aa1a7, 0.6)
-      put('tuyaux', `main-${id}`, 'Tuyau à main, à poser sur l’une ou l’autre prise', pipe(way, HOSE.pipe, grey).o, link)
+      put('tuyaux', `main-${id}`, 'Tuyau à main, à brancher sur un des trois adaptateurs', pipe(way, HOSE.pipe, grey).o, hand)
+      // l'adaptateur : sa collerette contre le fond, sa bouche noire au milieu
+      const flange = new THREE.Shape().absarc(0, 0, FLANGE.radius, 0, 2 * Math.PI, false) as THREE.Shape
+      flange.holes.push(new THREE.Path().absarc(0, 0, HOSE.pipe, 0, 2 * Math.PI, true) as THREE.Path)
+      const ring = new THREE.Mesh(new THREE.ExtrudeGeometry(flange, { depth: FLANGE.thick, bevelEnabled: false, curveSegments: 20 }), soft)
+      ring.position.set(...way[0])
+      put('tuyaux', `adaptateur-${id}`, `Adaptateur : ${hose.label.toLowerCase()}`, ring, duct)
+      if (id === 'drill') {
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 110, 20).rotateZ(Math.PI / 2), soft)
+        sleeve.position.set(...hose.way[hose.way.length - 1])
+        put('tuyaux', 'raccord-y', 'Raccord en Y : perceuse et bout de gauche sur le même tuyau', sleeve, duct)
+      }
       const brush = new THREE.Group()
       const head = new THREE.Mesh(new THREE.BoxGeometry(50, 26, 200), soft)
       head.position.set(x + k * 36, 14, z)
       const neck = new THREE.Mesh(strand([way[way.length - 1], [x + k * 22, 50, z], [x + k * 36, 24, z]], HOSE.pipe - 2, 12), soft)
       brush.add(head, neck)
-      put('tuyaux', `embout-${id}`, 'Embout plat de l’aspirateur', brush, link)
+      put('tuyaux', `embout-${id}`, 'Embout plat de l’aspirateur', brush, hand)
     }
-    group.add(duct, link)
-    return { id, duct, link, main }
+    group.add(duct, link, hand)
+    return { id, duct, link, hand, main }
   })
   let aimed = 0
   let drawn: Duct = 'saw'
+  let shown = false
   /** Là, sa machine en place et immobile ? Sinon le tuyau est débranché. */
-  const joined = [choice[0] === 'scie', choice[1] === 'affleureuse', true, true]
-  const connect = (still: boolean[]) => ducts.forEach(({ id, duct, link }, i) => {
+  const joined = [choice[0] === 'scie', choice[1] === 'affleureuse', true, true, true]
+  const connect = (still: boolean[]) => ducts.forEach(({ id, duct, link, hand }, i) => {
     duct.visible = joined[i] && still[i]
     link.visible = duct.visible && drawn === id
+    hand.visible = link.visible && shown
   })
-  connect([true, true, true, true])
+  connect([true, true, true, true, true])
 
   // ---- places et machines ----
   const solid = (k: Block, screws: Screw[] = []): THREE.Object3D => {
@@ -421,11 +472,12 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         d.position.z = Math.max(i ? 0 : cart * 620, swap[i] * 900)
       })
       trolley.visible = cart > 0
-      connect([cart === 0 && swap[0] === 0, swap[1] === 0, true, true])
+      connect([cart === 0 && swap[0] === 0, swap[1] === 0, true, true, true])
     },
-    /** `guide` : la butée de l'affleureuse, que son tuyau suit ; `on` : le tuyau où l'aspirateur est branché. À appeler avant `slide`. */
-    suck: (guide: number, on: Duct) => {
+    /** `guide` : la butée de l'affleureuse, que son tuyau suit ; `on` : le tuyau où l'aspirateur est branché ; `hand` : le tuyau à main montré sur son adaptateur. À appeler avant `slide`. */
+    suck: (guide: number, on: Duct, hand: boolean) => {
       drawn = on
+      shown = hand
       if (guide === aimed) return
       aimed = guide
       const { tube, follow } = ducts[1].main

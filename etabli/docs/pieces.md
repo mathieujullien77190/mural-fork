@@ -67,7 +67,7 @@ Fiches lues chez Leroy Merlin et Kärcher le 29 décembre 2026. Les deux mesuren
 
 ## Tuyaux des copeaux
 
-Quatre morceaux de tuyau souple de 35 mm, et 2,50 m de plus, très souple, pour le tuyau à main : une longueur que l'aspirateur accepte **sans doute** : mesure d'abord la sortie de la scie, celle du carter de l'affleureuse (36 mm sur son plan) et le bout du flexible du Kärcher. Prends un tuyau **lisse dedans**, antistatique si tu en trouves, et un manchon à chaque bout : l'aspirateur se branche sur un seul à la fois. Pas cherché ni essayé.
+Cinq morceaux de tuyau souple de 35 mm, et 2,50 m de plus, très souple, pour le tuyau à main : une longueur que l'aspirateur accepte **sans doute** : mesure d'abord la sortie de la scie, celle du carter de l'affleureuse (36 mm sur son plan) et le bout du flexible du Kärcher. Prends un tuyau **lisse dedans**, antistatique si tu en trouves, et un manchon à chaque bout : l'aspirateur se branche sur un seul à la fois. Pas cherché ni essayé.
 
 ## Bacs
 

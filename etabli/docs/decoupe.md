@@ -23,9 +23,12 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 **Boulons du châssis** : tête d'un côté, écrou de l'autre, une rondelle sous chacun, au fond des logements. Il faut deux douilles de 13, qui entrent dans un trou de 20 mm : essaie-les dans une chute avant de tout percer, et vérifie sur le premier croisement que l'écrou se bloque sur le bois, pas au bout du filetage. Resserre tout après quelques semaines : le bois sèche et rétrécit.
 
-**Trou du tuyau de l'affleureuse** : 60 mm, dans le fond, **droit derrière sa butée**, son milieu à environ 5 cm au-dessus des tables. Perce-le une fois l'affleureuse en place, pour tomber pile en face de son carter. Il ne reste que 11 mm de MDF entre lui et l'encoche du bas : va doucement, une planche serrée derrière.
+**Trous des tuyaux dans le fond** : quatre, **pile au diamètre du tuyau**, 43 mm pour un tuyau de 42 dehors, supposé. Achète le tuyau et les adaptateurs d'abord, mesure-les, et essaie la scie cloche dans une chute.
 
-**Trous des deux prises d'aspiration** : 60 mm aussi, dans le fond, à 11 cm au-dessus des tables, un à gauche entre la perceuse et la table d'à côté, un à droite de l'affleureuse. Serre le bout du tuyau dans le trou avec un manchon.
+- **Affleureuse** : droit derrière la sortie de son carter, à 4,3 cm au-dessus des tables. Perce-le une fois l'affleureuse en place : si le trou est décalé, le tuyau force. Il doit y **glisser** : la butée avance de 10 cm. Il ne reste que 11 mm de MDF entre lui et l'encoche du bas : va doucement, une planche serrée derrière.
+- **Trois adaptateurs**, à 11 cm au-dessus des tables : tout à gauche, à 18 cm du bout de l'établi ; derrière la perceuse, à 8,5 cm du bord droit de sa place ; et à droite de l'affleureuse. Leur collerette dépasse le fond de 3 mm : visse-la, le reste est derrière.
+
+**Planche des tuyaux** : 350 × 148 mm, quatre trous de **43 mm**, à 40, 125, 210 et 295 mm du bord gauche, à 45 mm du bas. Mesure d'abord le vrai tuyau : il doit entrer juste. Perce avant de visser : quatre vis de 5 × 50 dans la poutre de devant, têtes creusées de 2 mm.
 
 **Trait d'alignement** : une fois tout réglé, pose une grande règle contre le guide de la scie, et trace un trait fin sur les tables, **des deux côtés de la scie**. Pas sur celle de l'affleureuse. La butée s'aligne **1 mm derrière** ce trait, jamais devant. Dans le modèle, il est à 33,1 cm du bord devant, une place **estimée** : ne le mesure pas au mètre, trace-le sur la vraie scie.
 
