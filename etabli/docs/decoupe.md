@@ -30,8 +30,9 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 1. Monte à plat les deux côtés : deux montants et deux longerons, colle et deux vis de 5 × 60 à chaque croisement, en avant-trou de 3,5 mm. **Pas plus longues que 60** à ces endroits : elles sortiraient de l'autre côté. Là où une lambourde pose sur une autre ou contre son bout : 5 × 100, avant-trou de 3,5 mm sur toute la longueur.
 2. Relie-les avec les traverses, contre le dedans des montants, d'équerre avant de serrer.
 3. Colle et visse la plaque dessus : c'est elle qui empêche le caisson de se mettre de travers.
-4. Perce dans le socle quatre trous fraisés de 5 mm, deux par côté, à 25 mm du bord, à 11 et 20 cm de son devant. Si une vis ne mord plus après plusieurs échanges, perce à côté.
-5. Visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
+4. **Au centre seulement** : perce dans le socle quatre trous fraisés de 5 mm, deux par côté, à 25 mm du bord, à 11 et 20 cm de son devant. Si une vis ne mord plus après plusieurs échanges, perce à côté.
+5. Scie et raboteuse : visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
+6. **Perceuse et affleureuse**, pas de socle : deux lambourdes de 700 mm à plat, **rabotées à 30 mm** d'épaisseur, en travers sous les montants et les pieds. Visse-les par-dessous dans le bout des montants, 5 × 100, puis une vis de 5 × 60 à chaque bout dans la glissière, tête noyée, à 46 mm du bout.
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en diagonale derrière.
 

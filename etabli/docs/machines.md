@@ -34,11 +34,11 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 5. Glisse l'autre machine jusqu'à ce que son socle arrive à 1 cm du bord des tables. **Rien ne l'arrête au fond** : pousse doucement.
 6. **Remets les quatre vis** de 5 × 50, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
-La perceuse et l'affleureuse ont aussi leur socle et ses quatre vis, mais n'en bougent plus. La perceuse, lourde du haut, est **boulonnée** à son caisson, jamais seulement posée.
+La perceuse et l'affleureuse n'ont pas de socle. Elles posent sur **deux lambourdes en travers**, juste sous leurs pieds, vissées à chaque bout dans les glissières. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée** à son caisson, jamais seulement posée.
 
 ## Régler une place
 
-Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où pose le socle, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de la machine posée dessus.
+Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où posent le socle ou les deux traverses, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de la machine posée dessus.
 
 1. **Débranche la machine.** Desserre les contre-écrous.
 2. Pose une grande règle à cheval sur la table et la machine.
@@ -53,7 +53,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## Niveau
 
 - **Scie** : son caisson la met au ras des tables. Sa table doit être mesurée avant de le couper.
-- **Affleureuse** : 398 mm de haut, posée sur le socle, réglée par ses pieds. À droite, des languettes bouchent le vide de chaque côté, 2 mm plus bas pour ne rien accrocher.
+- **Affleureuse** : 398 mm de haut, posée sur deux traverses, réglée par ses pieds. À droite, des languettes bouchent le vide de chaque côté, 2 mm plus bas pour ne rien accrocher.
 - **Raboteuse** : sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 
@@ -80,7 +80,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 - Quatre bacs de 60 L en bas, deux côte à côte sous chaque table de gauche, petit côté devant : ils se tirent comme des tiroirs.
 - **Ils glissent sur des lambourdes** de 34 × 58 collées d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 12 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 364 mm, les rebords se toucheraient, et il faudrait épaissir la lambourde du milieu. La colle suffit, elles ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **la même debout**, en travers, collée sur les bouts des rails, qui dépassent de 34 mm derrière la poutre : elle arrête les bacs 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
-- Trois plus bas (40 L, 20 cm de haut), un sous la perceuse, un sous la scie, un sous l'affleureuse : même montage, avec deux guides. Ils passent entre les coulisses, avec 9 cm libres sous le socle à gauche et **3 cm au centre et à droite**. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
+- Trois plus bas (40 L, 20 cm de haut), un sous la perceuse, un sous la scie, un sous l'affleureuse : même montage, avec deux guides. Ils passent entre les coulisses, avec 9 cm libres au-dessus d'eux à gauche et **3 cm au centre et à droite**. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
 - La façade du tiroir passe à **1 cm** au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 
 ## Les tiroirs

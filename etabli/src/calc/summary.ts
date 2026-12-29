@@ -77,8 +77,8 @@ export const boards = (l: Layout) => {
     const [, wide, long] = p.to.map((v, i) => v - p.from[i]).sort((a, b) => a - b)
     add(p.name, long, wide)
   }
-  // un socle par machine
-  for (const m of machines()) for (const [from, to] of tray(l, l.bays[m.bay]).sheets) add(m.bay === 0 ? 'Socle du centre' : 'Socle de côté', to[0] - from[0], to[2] - from[2])
+  // un socle pour chaque machine du centre
+  for (const m of machines().filter((q) => q.bay === 0)) for (const [from, to] of tray(l, l.bays[0]).sheets) add('Socle du centre', to[0] - from[0], to[2] - from[2])
   for (const k of l.chests.flatMap((c) => [...c.cheeks, ...c.box.filter((q) => !q.mdf)])) {
     const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
@@ -127,7 +127,7 @@ export const plates = (l: Layout): string[][] => packSheets(sheetParts(l), SHEET
 export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
   const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level][i] / Math.floor(ROD.length / (length + ROD.cut))))
-  const clamps = 2 * TRAY.screws.length * l.bays.length
+  const clamps = 2 * TRAY.screws.length
   return { frame, level, clamps, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 4 * (l.spans.length + mdfParts(l).length), sockets: l.sockets.length }
 }
 const head = WASHER + 2 * NUT + 0.8
@@ -141,7 +141,7 @@ export const chestWeight = (list: { from: number[]; to: number[]; mdf?: boolean 
  * Le plus chargé : sa part de tout ça, un quart de la scie, et une personne de 100 kg montée juste au-dessus de lui.
  */
 export const feetLoad = (l: Layout) => {
-  const trays = l.bays.flatMap((bay) => tray(l, bay).sheets).reduce((n, [a, c]) => n + (c.reduce((v, t, i) => v * (t - a[i]), 1) / 1e9) * DENSITY.panel, 0)
+  const trays = tray(l, l.bays[0]).sheets.reduce((n, [a, c]) => n + (c.reduce((v, t, i) => v * (t - a[i]), 1) / 1e9) * DENSITY.panel, 0)
   const crates = ['de la scie', 'de la perceuse'].reduce((n, of) => n + crateWeight(`Caisson ${of}`), 0)
   const chests = l.chests.reduce((n, c) => n + chestWeight(c.cheeks) + chestWeight(c.box) + DRAWER.load, 0)
   const shelf = l.spans.reduce((n, [a, b]) => n + ((b - a) / 1000) * SHELF.load, 0)
@@ -162,6 +162,8 @@ export const bending = (l: Layout) => {
     panel: sag(200, STAY.rows[1] - STAY.rows[0], 300, PANEL, 4000),
     beam: sag(500, beam, THIN, TALL, 9000),
     tray: sag(500, wide - 2 * THIN, 400, 2 * PANEL, 4000),
+    /** 50 kg au milieu des deux traverses sous l'affleureuse ou la perceuse. */
+    sleeper: sag(250, wide - 2 * THIN, BATTEN.tall, TRAY.thick, 9000),
   }
 }
 const table = (heads: string[], rows: (string | number)[][]) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
@@ -181,7 +183,8 @@ export const hardwareTable = (l: Layout) => {
     ['Écrou frein M8', `**${h.locknuts}**`, 'Un par réglage'],
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque écrou'],
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
-    ['Vis à bois 5 × 50, tête fraisée', `**${h.clamps}**`, 'Retiennent les socles : quatre par place, tête à fleur. Pas dessinées'],
+    ['Vis à bois 5 × 50, tête fraisée', `**${h.clamps}**`, 'Retiennent le socle du centre, tête à fleur. Pas dessinées'],
+    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**8**', 'Traverses sous l’affleureuse et la perceuse : une à chaque bout, dans la glissière. Pas dessinées'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : lambourdes à plat l’une contre l’autre, avec de la colle'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : lambourde posée sur une autre, ou contre son bout'],
@@ -219,5 +222,6 @@ export const summary = (l: Layout) => {
     ['Fond, 10 kg poussés entre deux poteaux, sans compter l’étagère collée derrière', `plie de ${mm(b.back)}`],
     ['Une poutre de niveau seule, 50 kg au milieu', `plie de ${mm(b.beam)}`],
     ['Socle du centre, 50 kg au milieu', `plie de ${mm(b.tray)}`],
+    ['Traverses sous l’affleureuse ou la perceuse, 50 kg au milieu', `plient de ${mm(b.sleeper)}`],
   ])
 }

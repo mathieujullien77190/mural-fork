@@ -32,8 +32,8 @@ export const PARTS: Part[] = [
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. En bas, un seul chevron tient toute la gauche, un autre toute la droite, et ceux du centre les relient sous le socle : devant et derrière chaque machine, rien ne gêne.' },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Seize pieds M10 à rotule, un par poteau : le châssis pose partout, même si le sol est en pente. Le contre-écrou, serré contre le bois, porte la charge.' },
-  { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Le socle glisse à plat sur la glissière.' },
-  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Quatre vis à bois, tête à fleur et pas dessinées, le retiennent : toujours mises avant de brancher. Le socle glisse sur les deux glissières, entre les poteaux . Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
+  { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Au centre, le socle glisse à plat sur la glissière ; à gauche et à droite, deux lambourdes en travers y sont vissées.' },
+  { id: 'socles', label: 'Socles', group: 'Places', info: 'Au centre seulement, un par machine : deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Quatre vis à bois, tête à fleur et pas dessinées, le retiennent : toujours mises avant de brancher. Le socle glisse sur les deux glissières, entre les poteaux . Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, et un de 20 cm de haut sous chaque machine, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
@@ -245,13 +245,14 @@ export const createMachine = (l: Layout, choice: Choice) => {
   l.bays.forEach((bay, i) => {
     const moving = drawers[i]
     moving.position.x = bay.x
-    const where = ['place du centre', 'place de droite', 'place de gauche'][i]
     const { sheets } = tray(l, bay)
     const m = all.find((q) => q.id === choice[i])
     if (!m) return
-    const base = new THREE.Group()
-    base.add(...sheets.map(([a, b]) => board(a, b)))
-    put('socles', `socle-${i}`, `Socle, ${where} : ${Math.round(sheets[0][1][0] - sheets[0][0][0])} × ${sheets[0][1][2] - sheets[0][0][2]} mm, deux couches`, base, moving)
+    if (m.bay === 0) {
+      const base = new THREE.Group()
+      base.add(...sheets.map(([a, b]) => board(a, b)))
+      put('socles', `socle-${i}`, `Socle du centre : ${Math.round(sheets[0][1][0] - sheets[0][0][0])} × ${sheets[0][1][2] - sheets[0][0][2]} mm, deux couches`, base, moving)
+    }
     const detailed: Partial<Record<MachineId, () => Chunk[]>> = { scie: createSaw, perceuse: createDrill, raboteuse: createPlaner }
     for (const { what, object } of detailed[m.id]?.() ?? []) put(m.id, `${m.id}-${i}-${what}`, what, object, moving)
     if (m.id === 'affleureuse')
