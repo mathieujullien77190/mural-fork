@@ -174,7 +174,7 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${screwCount().short}**`, 'Cadres des machines, tête cruciforme : lambourdes à plat l’une contre l’autre, avec de la colle'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().long}**`, 'Cadres des machines, tête cruciforme : lambourde posée sur une autre, ou contre son bout, avec de la colle'],
-    [`Vis à bois 5 × ${HOLDER.screw}, tête fraisée`, `**${holder(l).screws.length}**`, 'Planche percée des tuyaux, dans la poutre de devant, au-dessus de l’aspirateur'],
+    [`Vis à bois 5 × ${HOLDER.screw}, tête fraisée`, `**${holder(l).screws.length}**`, 'Planche percée des tuyaux, par-derrière, dans la poutre de devant, au-dessus de l’aspirateur'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${4 * l.mill.cleats.length}**`, 'Appuis de la planche de la CNC : deux dans chaque poteau, avec de la colle'],
     ['Vis à bois 5 × 50, tête fraisée', `**${screwCount().tops}**`, 'Tablettes de la raboteuse et table de la perceuse, tête cruciforme : par-dessus, dans ce qui les porte'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().stays}**`, 'Renforts des plateaux, tête cruciforme : une à chaque bout, à travers la traverse, avec de la colle'],

@@ -310,12 +310,12 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     o.add(tube, ...caps)
     return { o, tube, follow }
   }
-  // la planche percée qui tient leurs bouts, en deux couches : celle de devant porte aussi les creux des vis
+  // la planche percée qui tient leurs bouts, en deux couches : celle de derrière porte aussi les creux des vis
   {
     const h = holder(l)
     const [w, tall, deep] = h.to.map((v, i) => v - h.from[i])
     const o = new THREE.Group()
-    for (const [back, thick, sunk] of [[0, deep - SCREW.sunk, false], [deep - SCREW.sunk, SCREW.sunk, true]] as const) {
+    for (const [back, thick, sunk] of [[SCREW.sunk, deep - SCREW.sunk, false], [0, SCREW.sunk, true]] as const) {
       const shape = new THREE.Shape([[0, 0], [w, 0], [w, tall], [0, tall]].map(([x, y]) => new THREE.Vector2(x, y)))
       const round = (x: number, y: number, r: number) => shape.holes.push(new THREE.Path().absarc(x - h.from[0], y - h.from[1], r, 0, 2 * Math.PI, true) as THREE.Path)
       for (const q of h.holes) round(q.x, q.y, HOLDER.hole)
@@ -331,7 +331,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       face.position.set(h.from[0], h.from[1], h.from[2] + back)
       o.add(face)
     }
-    // au marqueur, au-dessus de chaque trou
+    // au marqueur, sur la poutre, au-dessus de chaque bout
     for (const q of h.holes) {
       const map = canvasTexture(256, 128, (c) => {
         c.fillStyle = '#14202c'
@@ -341,7 +341,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         q.name.forEach((t, i) => c.fillText(t, 128, 64 + (i - (q.name.length - 1) / 2) * 50))
       })
       const ink = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))
-      ink.position.set(q.x, q.y + HOLDER.hole + 24, h.to[2] + 0.2)
+      ink.position.set(q.x, (h.beam.from[1] + h.beam.to[1]) / 2, h.beam.to[2] + 0.2)
       o.add(ink)
     }
     put('tuyaux', 'planche-tuyaux', `Planche percée des tuyaux : ${Math.round(w)} × ${Math.round(tall)} mm`, o)

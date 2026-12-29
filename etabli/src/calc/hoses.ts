@@ -26,23 +26,22 @@ const SPOUT: P3 = [-62, 330, -120]
 /** Sortie de la dégauchisseuse, à gauche, au-dessus du bois qui sort : 102 mm dehors et 64 dedans, dit sa notice ; sa place est estimée sur photo. `cone` : longueur de la réduction jusqu'au tuyau. */
 export const PLANER_PORT = { at: [-205, 238, -400] as P3, inside: 32, cone: 30 }
 /** Hauteur sous les tables, entre les poutres et le dessus de l'aspirateur, et bout des tuyaux devant. */
-const [LANE, FRONT] = [-207, -58]
+const [LANE, FRONT] = [-207, -131]
 /** Les quatre bouts, de gauche à droite, depuis le milieu de l'aspirateur : scie, prise de gauche, prise de droite, affleureuse. */
 const SPREAD = [-135, -50, 35, 120]
 /** Ce que chacun aspire, écrit au-dessus de son trou, au marqueur, à la demande de l'utilisateur. */
 const NAMES = [['SCIE', 'DÉGAU'], ['GAUCHE', 'PERCEUSE'], ['DROITE'], ['AFFLEU-', 'REUSE']]
 /**
- * Planche percée qui tient les quatre bouts, à la demande de l'utilisateur : contreplaqué, vissé contre le devant de la poutre de niveau, au-dessus de l'aspirateur, entre les deux poutres hautes de côté.
+ * Planche percée qui tient les quatre bouts, à la demande de l'utilisateur : contreplaqué, vissé contre le dos de la poutre de niveau, au-dessus de l'aspirateur, entre les deux poutres hautes de côté : les bouts passent sous la poutre, et le flexible de l'aspirateur ne dépasse pas des tables, à sa demande. Les noms sont écrits sur la poutre.
  * `long`, `high` : sa taille ; `hole` : rayon des trous, juste celui du tuyau ; vis de 5 × 50.
  */
 export const HOLDER = { long: 350, high: 148, hole: HOLE.radius, screw: 50 }
 export const holder = (l: Layout) => {
   const beam = l.pieces.find((p) => p.name === 'Poutre de niveau' && p.from[0] < l.vacuum && p.to[0] > l.vacuum && p.to[2] > -200)!
-  const front = beam.from[2] + THIN
   const top = beam.to[1]
-  const from: P3 = [l.vacuum - HOLDER.long / 2, top - HOLDER.high, front]
-  const to: P3 = [l.vacuum + HOLDER.long / 2, top, front + PANEL]
-  const screws = [-150, -50, 50, 150].map((d, i): Screw => ({ at: [l.vacuum + d, top - (i % 2 ? 26 : 14), to[2]], axis: 2, dir: -1, long: HOLDER.screw }))
+  const from: P3 = [l.vacuum - HOLDER.long / 2, top - HOLDER.high, beam.from[2] - PANEL]
+  const to: P3 = [l.vacuum + HOLDER.long / 2, top, beam.from[2]]
+  const screws = [-150, -50, 50, 150].map((d, i): Screw => ({ at: [l.vacuum + d, top - (i % 2 ? 26 : 14), from[2]], axis: 2, dir: 1, long: HOLDER.screw }))
   return { what: 'Planche des tuyaux', from, to, holes: SPREAD.map((d, i) => ({ x: l.vacuum + d, y: LANE, name: NAMES[i] })), screws, beam }
 }
 export interface Hose { label: string; way: P3[]; long: number; end: P3 }
@@ -112,9 +111,9 @@ export const nozzleOf = (l: Layout, side: Port): { from: P3; to: P3 } => {
   const d = Math.hypot(...from.map((v, i) => v - a[i]))
   return { from, to: from.map((v, i) => v + ((v - a[i]) / d) * NOZZLE.long) as P3 }
 }
-/** Bout du flexible de l'aspirateur, de la cuve au tuyau choisi. */
+/** Bout du flexible de l'aspirateur, de la cuve au tuyau choisi : il monte devant lui, sans dépasser du bord des tables. Virages supposés, à peu près le plus serré qu'il accepte. */
 export const hookUp = (l: Layout, to: Hose): P3[] => {
   const [x, y, z] = to.end
   const port: P3 = [l.vacuum, l.ground(l.vacuum) + 350, -VACUUM.front - VACUUM.depth / 2 + 162]
-  return rounded([port, [port[0], port[1], 90], [x, y - 60, 90], [x, y, 45], [x, y, z]] as P3[], 60, 8) as P3[]
+  return rounded([port, [port[0], port[1], -HOSE.pipe - 1], [x, y, -HOSE.pipe - 1], [x, y, z]] as P3[], 60, 8) as P3[]
 }

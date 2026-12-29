@@ -505,10 +505,16 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const held = holder(l)
   for (const q of [...wood, ...l.bins.map(({ at, high }) => ({ name: 'bac', from: [at[0] - BIN.wide / 2, at[1], at[2] - BIN.long / 2], to: [at[0] + BIN.wide / 2, at[1] + high, at[2] + BIN.long / 2] }))]) if (overlap(held, q)) wrong.add(`planche des tuyaux dans ${q.name}`)
   if (held.from[1] < l.ground(l.vacuum) + VACUUM.height + 20) wrong.add('planche des tuyaux trop près de l’aspirateur')
-  if (Math.abs(held.from[2] - held.beam.to[2]) > 0.01) wrong.add('planche des tuyaux pas contre sa poutre')
+  if (Math.abs(held.to[2] - held.beam.from[2]) > 0.01) wrong.add('planche des tuyaux pas contre sa poutre')
   for (const h of Object.values(hoses(l))) if (!held.holes.some((q) => Math.abs(q.x - h.end[0]) < 0.01 && Math.abs(q.y - h.end[1]) < 0.01) || h.end[2] < held.to[2] + 5) wrong.add(`${h.label} hors de son trou`)
   held.holes.forEach((a, i) => { if (a.x - HOLDER.hole < held.from[0] + 12 || a.x + HOLDER.hole > held.to[0] - 12 || a.y - HOLDER.hole < held.from[1] + 12 || held.holes.slice(i + 1).some((b) => Math.abs(a.x - b.x) < 2 * HOLDER.hole + 12)) wrong.add('trou de la planche trop près d’un bord') })
-  for (const s of held.screws) if (s.at[1] - 10 < held.beam.from[1] || s.at[1] + 10 > held.beam.to[1] || s.at[2] - s.long - 2 < held.beam.from[2] + 4 || l.bolts.some((b) => b.dir[2] && Math.hypot(b.at[0] - s.at[0], b.at[1] - s.at[1]) < 16) || l.bolts.some((b) => b.dir[1] && Math.hypot(b.at[0] - s.at[0], b.at[2] - Math.max(s.at[2] - s.long - 2, Math.min(s.at[2], b.at[2]))) < 9)) wrong.add(`vis de la planche des tuyaux mal placée en ${s.at.map(Math.round)}`)
+  for (const s of held.screws) if (s.at[1] - 10 < held.beam.from[1] || s.at[1] + 10 > held.beam.to[1] || s.at[2] + s.long + 2 > held.beam.to[2] - 4 || l.bolts.some((b) => b.dir[2] && Math.hypot(b.at[0] - s.at[0], b.at[1] - s.at[1]) < 16) || l.bolts.some((b) => b.dir[1] && Math.hypot(b.at[0] - s.at[0], b.at[2] - Math.max(s.at[2], Math.min(s.at[2] + s.long + 2, b.at[2]))) < 9)) wrong.add(`vis de la planche des tuyaux mal placée en ${s.at.map(Math.round)}`)
+  // le flexible, branché sur chacun : jamais devant les tables, ni dans le bois, ni dans l'aspirateur au-dessus de sa prise
+  for (const h of Object.values(hoses(l))) for (const p of hookUp(l, h)) {
+    if (p[2] + HOSE.pipe > 0) wrong.add(`flexible de ${h.label} devant l’établi de ${Math.round(p[2] + HOSE.pipe)} mm`)
+    for (const q of wood) if (q !== vacuum && overlap(around(p, HOSE.pipe * 0.95), q)) wrong.add(`flexible de ${h.label} dans ${q.name} en ${p.map(Math.round)}`)
+    if (p[2] < -VACUUM.front && p[1] > -400 && p[1] - HOSE.pipe < l.ground(l.vacuum) + VACUUM.height + 5) wrong.add(`flexible de ${h.label} dans l’aspirateur`)
+  }
   const cords = power(l).cords
   router.group.removeFromParent()
   for (const t of [0, 0.5, 1]) {
