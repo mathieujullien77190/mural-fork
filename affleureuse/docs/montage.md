@@ -30,9 +30,9 @@ Dos, côtés, bandeau, traverse, face et semelle de la butée : même méthode p
 
 Un seul bloc : les deux **grandes joues** vont des rails jusqu'au dos du caisson. Elles tiennent le module, et ce sont aussi les parois de la niche. Celle de gauche a quatre petits trous et une fente pour les câbles, et un long tenon derrière ; celle de droite a un trou carré.
 
-1. Pose une grande joue à plat. Colle dedans le dos du module, les deux morceaux du fond de la niche et la **tablette des câbles**, ses sept encoches vers le couvercle. Ferme avec l'autre joue. Contrôle à l'équerre : tout le module s'aligne là-dessus.
+1. Pose une grande joue à plat. Colle dedans le dos du module, les deux morceaux du fond de la niche et la **tablette des câbles**, ses sept encoches vers le couvercle. Ferme avec l'autre joue. Les deux fonds n'ont de tenons **qu'en haut et en bas** : ils sont juste collés contre les joues. Contrôle à l'équerre : tout le module s'aligne là-dessus.
 2. Colle les deux montants devant. Glisse les deux tablettes dans leurs fentes **avant** que la colle prenne : elles tiennent les montants à la bonne distance.
-3. Colle le dessus et le dessous de la niche, puis son côté 230 V.
+3. Colle le dessus et le dessous de la niche, leurs fentes sur les tenons des fonds, puis son côté 230 V.
 4. Visse les deux rails, **sans serrer**. Monte le chariot sur ses quatre patins, fais-le glisser de haut en bas, puis serre les rails petit à petit. S'il force quelque part, desserre et recommence : c'est **l'étape qui fait la précision**.
 5. Colle le support du contact à gauche, et visse son contact.
 

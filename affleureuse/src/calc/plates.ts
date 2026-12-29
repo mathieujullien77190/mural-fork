@@ -175,10 +175,8 @@ const opening = (d: number): Point[] => {
 /** Tenons des crochets à câbles, dans la couche de dedans : le long des côtés (z), puis sur le dos (x, y). */
 const SIDE_HOOKS = [30, -60, -165]
 const DOS_TABS: Point[] = [[190, -292], [190, -323], [-5, -307], [-108, -340], [-160, -340]]
+/** Tenons des deux fonds de la niche, en haut et en bas seulement, à la demande de l'utilisateur : rien dans les grandes joues, qui restent pleines. */
 const NICHE_TABS: Tab[] = [[-30, 30, T], [130, 170, T]]
-/** Fond de la niche : ses tenons dans les parois (y). Le morceau du 230 V a les siens dans la grande joue, à d'autres hauteurs que l'autre, qui la traverse au même endroit. */
-const BACK_TAB: Tab = [-180, -120, T]
-const MAINS_TABS: Point[] = [[-235, -195], [-105, -65]]
 /** Dessus et dessous de la niche : tenon dans le dos (x). */
 const SHELF_TAB: Tab = [115, 175, T]
 /**
@@ -316,7 +314,6 @@ const cheek = (right: boolean): Plate => {
     ],
     round: right ? [] : COIL.ties.map(([z, y]): [number, number, number] => [z, y, 2.5]),
     slots: [
-      box(NICHE.back, BACK_TAB[0], NICHE.back + T, BACK_TAB[1]), ...(right ? MAINS_TABS.map(([a, b]) => box(NICHE.back, a, NICHE.back + T, b)) : []),
       ...MODULE_TABS.map(([a, b]) => box(-145 - T, a, -145, b)), box(-285, COIL.floor, -250, COIL.floor + T),
       // le câble 20 V traverse celle de droite, au plus court, à la demande de l'utilisateur ; ceux de la carte entrent par celle de gauche
       right ? box(-310, -216, -290, -196) : box(COIL.gate[2], COIL.gate[0], COIL.gate[3], COIL.gate[1]),
@@ -368,14 +365,14 @@ const fixed: Plate[] = [
   },
   // niche de la carte et du 230 V
   // en deux : la grande joue de droite passe entre eux
-  { label: 'Niche, fond, côté carte', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.wall, NICHE.high, { left: [BACK_TAB], right: [BACK_TAB], top: [NICHE_TABS[0]], bottom: [NICHE_TABS[0]] }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...COIL.holes.map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(-40, COIL.floor, -10, COIL.floor + T), box(25, COIL.floor, 55, COIL.floor + T)] },
-  { label: 'Niche, fond, côté 230 V', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.wall + T, NICHE.low, NICHE.right, NICHE.high, { left: MAINS_TABS.map(([a, b]): Tab => [a, b, T]), right: [BACK_TAB], top: [NICHE_TABS[1]], bottom: [NICHE_TABS[1]] }), round: [...STRIP_TIES, ...SPOOL.ties, ...POWER_TIES].map(([x, y]): [number, number, number] => [x, y, 2.5]), slots: [] },
+  { label: 'Niche, fond, côté carte', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.left, NICHE.low, NICHE.wall, NICHE.high, { top: [NICHE_TABS[0]], bottom: [NICHE_TABS[0]] }), round: [...[-41, 41].flatMap((x) => [-31, 31].map((y): [number, number, number] => [x, BOARD_AT.y + y, M3])), ...COIL.holes.map(([x, y]): [number, number, number] => [x, y, 2.5])], slots: [box(-40, COIL.floor, -10, COIL.floor + T), box(25, COIL.floor, 55, COIL.floor + T)] },
+  { label: 'Niche, fond, côté 230 V', part: 'boite', group: 'fixe', plane: 'xy', from: NICHE.back, t: PLY, outline: comb(NICHE.wall + T, NICHE.low, NICHE.right, NICHE.high, { top: [NICHE_TABS[1]], bottom: [NICHE_TABS[1]] }), round: [...STRIP_TIES, ...SPOOL.ties, ...POWER_TIES].map(([x, y]): [number, number, number] => [x, y, 2.5]), slots: [] },
   ...[NICHE.high, NICHE.low - T].map((from, low): Plate => ({
     label: `Niche, ${low ? 'dessous' : 'dessus'}`, part: 'boite', group: 'fixe', plane: 'xz', from, t: PLY, outline: comb(NICHE.left - T, -345 + D, NICHE.right + T, NICHE.deep, { bottom: [SHELF_TAB] }), round: low ? [] : [[PHONE_HOLE.x, PHONE_HOLE.z, PHONE_HOLE.under], [...LOCK_HOLE]],
     // dessous : une fente pour les fils de la carte, contre le mur, une petite pour son alimentation, une grande pour les fiches 230 V
     slots: [...NICHE_TABS.map(([a, b]) => box(a, NICHE.back, b, NICHE.back + T)), box(NICHE.wall, WALL_TAB[0], NICHE.wall + T, WALL_TAB[1]), ...(low ? [box(...MAINS_HOLE)] : [])],
   })),
-  { label: 'Niche, côté 230 V', part: 'boite', group: 'fixe', plane: 'zy', from: NICHE.right, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: [], slots: [box(NICHE.back, BACK_TAB[0], NICHE.back + T, BACK_TAB[1])] },
+  { label: 'Niche, côté 230 V', part: 'boite', group: 'fixe', plane: 'zy', from: NICHE.right, t: PLY, outline: box(-345 + D, NICHE.low, NICHE.deep, NICHE.high), round: [], slots: [] },
   ...cheeks,
   {
     label: 'Niche, tablette des câbles', part: 'boite', group: 'fixe', plane: 'xz', from: COIL.floor, t: PLY, round: [], slots: [],
