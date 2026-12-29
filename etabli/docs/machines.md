@@ -143,10 +143,9 @@ Leur nom est écrit devant.
 |---|---|
 | **Outils à main**, à gauche | Pinces, tournevis, clés plates Kenston et à molette, ciseaux à bois, spatules, brosse, pieds-de-biche |
 | **Colles et mastics**, à côté | Cartouches debout, pistolet, colles, huiles |
-| Sous la scie | Rien pour l'instant |
-| **AEG 12 V**, sous l'affleureuse | Ta deuxième mallette en métal, à plat : la visseuse AEG, son chargeur, ses deux batteries |
+| **Ponceuse delta**, sous la scie | La ponceuse Metabo dans sa boîte, il reste de la place |
+| Sous l'affleureuse | Rien pour l'instant |
 
-- **Mallette AEG** : supposée pareille à celle de l'affleureuse, 455 × 330 × 152 mm. Dans le bac, il ne reste que quelques millimètres de chaque côté, poignée comprise : **mesure-la, et le dedans du bac**. Enlève l'embout. La mallette est en métal : la batterie en réserve à part, contacts couverts, **ni vis ni embout en vrac avec elle**, ça peut faire un court-circuit. Pour charger, sors le chargeur, et ne le laisse pas seul.
 - **Colles et huiles** : bouchons fermés, loin des copeaux et de la chaleur. **Un chiffon plein d'huile à bois peut prendre feu tout seul** : fais-le sécher à plat dehors, ou mets-le dans l'eau, jamais en boule dans le bac.
 - Les ciseaux à bois avec un capuchon.
 - Les serre-joints n'y vont pas : ils y rentreraient mal.
@@ -173,7 +172,8 @@ Des boîtes en contreplaqué de 3 mm à crans, le nom gravé dans le dos, sur **
 
 ## Les outils dans leur boîte
 
-- Sur les **deux étages sous la perceuse à colonne** : en bas, la deuxième affleureuse, celle du travail à la main, dans sa mallette, **débranchée et sans sa fraise**, avec les deux agrafeuses posées dessus ; à côté, la scie sabre, **débranchée et sans sa lame** ; en haut, les deux ponceuses. Leur nom et leur dessin sont devant. Tailles et sources dans la page **Mes outils**.
+- Sur les **deux étages sous la perceuse à colonne** : en bas, la deuxième affleureuse, celle du travail à la main, dans sa mallette, **débranchée et sans sa fraise**, avec les deux agrafeuses posées dessus ; à côté, la scie sabre, **débranchée et sans sa lame** ; en haut, la visseuse AEG et son chargeur dans ta deuxième mallette en métal, et la ponceuse ronde. Leur nom et leur dessin sont devant. Tailles et sources dans la page **Mes outils**.
+- **Mallette AEG** : supposée pareille à celle de l'affleureuse, 455 × 330 × 152 mm. Il reste environ 2 cm de chaque côté sur l'étage : **mesure-la**. Enlève l'embout. La mallette est en métal : la batterie en réserve à part, contacts couverts, **ni vis ni embout en vrac avec elle**, ça peut faire un court-circuit. Pour charger, sors le chargeur, et ne le laisse pas seul.
 
 ## L'étagère
 

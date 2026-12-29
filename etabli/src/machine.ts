@@ -14,7 +14,8 @@ import { createScrews } from './screws.ts'
 import { createBox, createCase, createCharger, createCut, createCutters, createGun, createLevel, createPencils, createTray, createWrenches } from './boxes.ts'
 import { binAt, BINS, rackPlace, slats } from './calc/organizer.ts'
 import { createSign, createToolBox } from './tools.ts'
-import { AEG_CASE, BIN_USES, toolBoxes } from './calc/tools.ts'
+import { createPerson, PERSON } from './person.ts'
+import { BIN_USES, IN_BIN, toolBoxes } from './calc/tools.ts'
 import { BOX, CASE, GUN, cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP, tableLeads } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
@@ -58,7 +59,8 @@ export const PARTS: Part[] = [
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Trois bacs Euronorm de 60 × 40 × 32 cm, deux en bas sous la deuxième table et un sous la scie, et un bac de 20 cm de haut sous l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'casiers', label: 'Visserie du tiroir', group: 'Machines', info: 'Ouvre le tiroir pour la voir. Des boîtes en contreplaqué de 3 mm à crans, sur deux couches, leur nom gravé dans le dos. Celles du dessous sont posées sur un quadrillage de 10 × 6 cases, celles du dessus s’emboîtent sur elles. Dessous, le long et le lourd ; dessus, ce qui sert souvent. Plan laser dans la page Découpe. Pas encore essayé.' },
-  { id: 'outils', label: 'Outils dans leur boîte', group: 'Machines', info: 'Sur les deux étages sous la perceuse à colonne, leur nom écrit devant. En bas, la deuxième affleureuse dans sa mallette en aluminium, les deux agrafeuses posées dessus, et la scie sabre, sans sa lame. En haut, les deux ponceuses. Tailles à vérifier : plusieurs sont estimées, voir la page Mes outils. 20 kg au plus par étage.' },
+  { id: 'homme', label: 'Homme de 1,82 m', group: 'Machines', info: 'Pour l’échelle, caché au départ. Un mannequin de 1,82 m, debout devant la scie, chaussures comprises. Proportions courantes : son coude est à 1,15 m du sol, 18 cm au-dessus des tables.' },
+  { id: 'outils', label: 'Outils dans leur boîte', group: 'Machines', info: 'Sur les deux étages sous la perceuse à colonne, leur nom écrit devant. En bas, la deuxième affleureuse dans sa mallette en aluminium, les deux agrafeuses posées dessus, et la scie sabre, sans sa lame. En haut, la visseuse AEG dans sa mallette, avec son chargeur, et la ponceuse ronde. La ponceuse delta est dans le bac sous la scie. Tailles à vérifier : plusieurs sont estimées, voir la page Mes outils. 20 kg au plus par étage.' },
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
@@ -325,13 +327,10 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       keys.position.set(0, 10, 0)
       put('bacs', 'clés-plates', 'Clés plates Kenston, 6 à 22 mm', keys, o)
     }
-    if (i === l.bins.length - 1) {
-      const suitcase = createToolBox(AEG_CASE)
-      const [w, , d] = AEG_CASE.size
-      // un quart de tour, sa poignée vers la droite ; elle dépasse de 29 mm
-      suitcase.rotation.y = Math.PI / 2
-      suitcase.position.set(-(d + 29) / 2, 10, w / 2)
-      put('bacs', 'mallette-aeg', 'Mallette de la visseuse AEG 12 V, de son chargeur et de ses batteries', suitcase, o)
+    if (i === 2) {
+      const crate = createToolBox(IN_BIN)
+      crate.position.set(-IN_BIN.size[0] / 2, 10, -IN_BIN.size[2] / 2)
+      put('bacs', 'ponceuse-delta', `${IN_BIN.name}, ${IN_BIN.text}, dans sa boîte`, crate, o)
     }
     return { o, z: at[2] }
   })
@@ -566,6 +565,11 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       o.position.set(...(binAt(b).map((v, k) => v + at[k]) as P3))
       put('casiers', `casier-${b.id}`, `${b.name} : ${b.what}`, o, pulls[drawer].whole)
     }
+  }
+  {
+    const man = createPerson()
+    man.position.set(0, l.ground(0), PERSON.front)
+    put('homme', 'homme', `Homme de ${(PERSON.high / 1000).toFixed(2).replace('.', ',')} m`, man)
   }
   const all = machines()
   ;[...l.mill.cleats, ...l.rack.cleats, l.rack.rear, l.mill.rear].forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(Math.max(k.to[2] - k.from[2], k.to[0] - k.from[0]))} mm`, solid({ ...k, look: 'bois', batten: true }, [...cleatScrews(l), ...rackScrews(l)])))

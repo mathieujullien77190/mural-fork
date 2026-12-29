@@ -147,6 +147,7 @@ createPartsList({
   groups: GROUPS.map((title) => ({ title, items: PARTS.filter((p) => p.group === title) })),
   show: (id, on) => {
     scene.showPart(id, on)
+    if (id === 'homme') $('#person').setAttribute('aria-pressed', String(on))
     if (id === 'plateaux') $('#tops').setAttribute('aria-pressed', String(on))
     if (JIG_PARTS.includes(id)) $('#jigs').setAttribute('aria-pressed', String(jigBoxes().some((b) => b.checked)))
   },
@@ -161,6 +162,10 @@ $('#tops').addEventListener('click', () => $<HTMLInputElement>('#list input[valu
 const showJigs = (on: boolean) => jigBoxes().forEach((b) => b.checked !== on && b.click())
 $('#jigs').addEventListener('click', () => showJigs($('#jigs').getAttribute('aria-pressed') !== 'true'))
 showJigs(false)
+// l'homme est caché au départ, à la demande de l'utilisateur
+const man = $<HTMLInputElement>('#list input[value="homme"]')
+$('#person').addEventListener('click', () => man.click())
+if (man.checked) man.click()
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----

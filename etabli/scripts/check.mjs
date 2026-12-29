@@ -767,10 +767,14 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     for (const g of all.slice(TRAYS.length + 6)) if (g.from[0] < home[0] || g.to[0] > home[0] + pot.wide || g.from[1] < home[1] + BOX.wall - 0.1 || g.from[2] < home[2] + BOX.wall || g.to[2] > home[2] + pot.deep + 30) wrong.add(`cutters ou crayons hors de leur boîte ${JSON.stringify(g)}`)
     if (all[TRAYS.length + 6].to[2] > home[2] + 40 + BOX.wall) wrong.add('cutters sur les crayons')
     const { BIN_USES } = await import('../src/calc/tools.ts')
-    if (BIN_USES.length !== l.bins.length || made.locate('bacs').length !== l.bins.length + 2) wrong.add('bac sans nom, clés ou mallette pas dessinées')
+    if (BIN_USES.length !== l.bins.length || made.locate('bacs').length !== l.bins.length + 2) wrong.add('bac sans nom, clés ou ponceuse pas dessinées')
     const kept = made.locate('bacs').map((b) => ({ from: b.min.toArray(), to: b.max.toArray() }))
-    const [last, trunk] = [l.bins.at(-1), kept.at(-1)]
-    if (trunk.from[0] < last.at[0] - BIN.foot / 2 + 4 || trunk.to[0] > last.at[0] + BIN.foot / 2 - 4 || trunk.to[1] > last.at[1] + last.high || trunk.from[2] < last.at[2] - BIN.long / 2 + 16 || trunk.to[2] > last.at[2] + BIN.long / 2 - 16) wrong.add(`mallette AEG trop grande pour son bac ${JSON.stringify(trunk)}`)
+    const [last, trunk] = [l.bins[2], kept.find((k) => k.from[1] > l.bins[2].at[1] + 5 && Math.abs(k.from[0] - l.bins[2].at[0]) < 200)]
+    if (trunk.from[0] < last.at[0] - BIN.foot / 2 + 4 || trunk.to[0] > last.at[0] + BIN.foot / 2 - 4 || trunk.to[1] > last.at[1] + last.high || trunk.from[2] < last.at[2] - BIN.long / 2 + 16 || trunk.to[2] > last.at[2] + BIN.long / 2 - 16) wrong.add(`ponceuse delta trop grande pour son bac ${JSON.stringify(trunk)}`)
+    // l'homme : sa taille pile, les pieds au sol, devant les tables, sans rien toucher
+    const { PERSON } = await import('../src/person.ts')
+    const [man] = made.locate('homme')
+    if (Math.abs(man.max.y - man.min.y - PERSON.high) > 0.01 || Math.abs(man.min.y - l.ground(0)) > 0.01 || man.min.z < 0) wrong.add(`homme mal posé : ${JSON.stringify(man)}`)
     if (!press.length) wrong.add('perceuse à colonne introuvable')
     // les boîtes d'outils : posées sur leur étage, entre les poteaux, sans rien toucher
     const { toolBoxes, TOOLS } = await import('../src/calc/tools.ts')
@@ -934,7 +938,7 @@ verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) =
   camera.position.set(1500, 1500, 4000)
   camera.lookAt(0, -200, -300)
   camera.updateMatrixWorld(true)
-  const view = { camera, width: 1200, height: 800, meshes: () => machine.meshes }
+  const view = { camera, width: 1200, height: 800, meshes: () => machine.meshes.filter((m) => m.userData.part.id !== 'homme') } // il est caché au départ
   const px = (p) => {
     const s = new Vector3(...p).project(camera)
     return { x: ((s.x + 1) / 2) * 1200, y: ((1 - s.y) / 2) * 800 }
