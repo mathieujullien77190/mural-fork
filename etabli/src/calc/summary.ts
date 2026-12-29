@@ -1,5 +1,5 @@
 import { nb } from '#lib/ui'
-import { BACK, BIN, BITE, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BIN, BITE, FOOT, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { BATTEN, machines, tray, type Block } from './machines.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
@@ -35,7 +35,7 @@ export const bars = (l: Layout): number[][] => {
 export const STRIP = { length: 2400, cut: 4 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
 const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
-const battens = () => built().flatMap((m) => m.blocks.filter((k) => k.batten))
+const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...layout(START).rails.map((r): Block => ({ ...r, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -58,7 +58,8 @@ export const strips = (): number[][] => {
 }
 /** Vis des caissons, là où deux tasseaux d'une même machine se touchent. À plat, 27 contre 27 : deux courtes. L'un sur l'autre ou en bout : des longues, une seule si le contact est petit. */
 export const battenScrews = () => {
-  const out = { short: 0, long: 0 }
+  // deux vis par rail et par guide des bacs, dans les poutres basses
+  const out = { short: 8, long: 6 }
   for (const m of built()) {
     const list = m.blocks.filter((k) => k.batten)
     list.forEach((a, i) => {
@@ -171,8 +172,8 @@ export const hardwareTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     ['Vis à bois 5 × 50, tête fraisée', `**${h.clamps}**`, 'Retiennent les socles : quatre par place, tête à fleur. Pas dessinées'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
-    [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
-    [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
+    [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle ; rails des bacs'],
+    [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout ; guides des bacs'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],

@@ -50,9 +50,9 @@ export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1
 
 /**
  * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas sous la table à gauche de la scie : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `gap` : entre les deux ;
- * `load` : ce que chacun porte au plus, sur sa fiche (kg).
+ * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
-export const BIN = { long: 600, wide: 400, high: 320, front: 15, gap: 30, load: 20 }
+export const BIN = { long: 600, wide: 400, high: 320, front: 15, gap: 30, out: 270, load: 20 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -226,13 +226,21 @@ export const layout = (s: Settings) => {
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
-  // ---- bacs : posés sur les deux poutres basses, sans planche dessous, à la demande de l'utilisateur ; une bande vissée derrière celle du fond les arrête ----
+  // ---- bacs : ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des tasseaux posés sur les deux poutres basses, sans planche dessous ; une bande vissée derrière celle du fond les arrête ----
   const [a, b] = [close[0].x + THIN + 5, close[1].x - 5]
   const [shelf, stop] = [low + TALL, -BIN.front - BIN.long]
-  add('butée', 'Butée des bacs', [a, shelf - 50, stop - PANEL], [b, shelf + 15, stop])
+  add('butée', 'Butée des bacs', [a, shelf - 50, stop - PANEL], [b, shelf + 45, stop])
+  /** Sous chaque bac, deux tasseaux à plat, un par bord ; entre les bacs et de chaque côté, un tasseau debout qui les guide, 1,5 mm de jeu. */
+  const mid2 = (a + b) / 2
+  const bar = (what: string, x: number, wide: number, high: number) => ({ what, from: [x - wide / 2, shelf, stop] as P3, to: [x + wide / 2, shelf + high, -20] as P3 })
+  const pitch = BIN.wide + BIN.gap
+  const rails = [
+    ...[-1, 1].flatMap((k) => [-1, 1].map((n) => bar('Rail d’un bac', mid2 + (k * pitch) / 2 + n * (BIN.wide / 2 - 35), 40, 27))),
+    ...[-1, 0, 1].map((k) => bar('Guide des bacs', mid2 + k * pitch, 27, 40)),
+  ]
   /** Dessous de chaque bac, au milieu. */
-  const bins = [-1, 1].map((k): P3 => [(a + b) / 2 + (k * (BIN.wide + BIN.gap)) / 2, shelf, stop + BIN.long / 2])
+  const bins = [-1, 1].map((k): P3 => [mid2 + (k * pitch) / 2, shelf + 27, stop + BIN.long / 2])
   const vacuum = (half + second[0]) / 2
-  return { settings: s, vacuum, bins, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, vacuum, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

@@ -91,10 +91,13 @@ for (const s of cases) {
     for (const p of l.pieces) if (overlap(way, p)) say('bacs', `bac ${i} touche ${p.mark} ${p.name} (${at})`)
     if (z + BIN.long / 2 > 0) say('bacs', 'dépasse devant')
   })
-  // chacun pose sur les deux poutres, devant et derrière, et la butée touche son dos
+  // chacun pose sur ses deux rails, eux sur les deux poutres, et la butée touche son dos ; tiré, son milieu reste au-dessus de la poutre de devant ou derrière elle
   const [, y0, z0] = l.bins[0]
-  const under = l.pieces.filter((p) => p.name === 'Poutre basse de gauche' && near(p.to[1], y0))
-  if (under.length !== 2 || under.some((p) => Math.min(p.to[2], z0 + BIN.long / 2) - Math.max(p.from[2], z0 - BIN.long / 2) < 50)) say('bacs', 'pas posés sur les deux poutres')
+  const under = l.pieces.filter((p) => p.name === 'Poutre basse de gauche' && near(p.to[1], l.rails[0].from[1]))
+  if (under.length !== 2 || under.some((p) => l.rails.some((r) => Math.min(p.to[2], r.to[2]) - Math.max(p.from[2], r.from[2]) < 50))) say('bacs', 'rails pas posés sur les deux poutres')
+  for (const [x] of l.bins) if (l.rails.filter((r) => r.what.startsWith('Rail') && near(r.to[1], y0) && Math.abs((r.from[0] + r.to[0]) / 2 - x) < BIN.wide / 2).length !== 2) say('bacs', 'bac sans ses deux rails')
+  if (z0 + BIN.out > l.rails[0].to[2] - 20) say('bacs', 'un bac tiré bascule')
+  for (const r of l.rails) for (const p of l.pieces) if (overlap(r, p)) say('bacs', `${r.what} dans ${p.mark} ${p.name}`)
   if (!near(l.pieces.find((p) => p.name === 'Butée des bacs').to[2], z0 - BIN.long / 2)) say('bacs', 'butée mal placée')
   // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----
   {
@@ -227,7 +230,7 @@ const lost = []
 const seen = new Set()
 for (const m of machines()) {
   const made = createMachine(layout({ ...START, bay: START.bay }), [m.id, null, null])
-  made.slide(1, 1, [0, 1, 1])
+  made.slide(1, 1, [0, 1, 1], 1)
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
   made.dispose()
 }

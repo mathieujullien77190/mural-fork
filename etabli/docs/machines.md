@@ -85,8 +85,9 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 ## Les bacs
 
 - Deux bacs de 60 L côte à côte, en bas sous la table à gauche de la scie, petit côté devant : ils se tirent comme des tiroirs.
-- Ils posent directement sur les deux poutres basses, sans planche dessous. Une bande de contreplaqué, vissée derrière celle du fond, les arrête 1,5 cm en retrait du bord des tables.
-- 20 kg au plus par bac. Il reste 20 cm libres au-dessus, de quoi voir dedans ou passer la main.
+- **Ils glissent sur des tasseaux** vissés d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, trois debout pour les guider. Bougie dessus. Pas de planche. Une bande de contreplaqué, vissée derrière la poutre du fond, les arrête 1,5 cm en retrait du bord des tables.
+- 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
+- Il reste 17 cm libres au-dessus, de quoi voir dedans ou passer la main.
 
 ## Les lampes
 
