@@ -243,7 +243,7 @@ verify('longueur de la pièce, course et flexion', [
 {
   const wrong = []
   for (const m of machines()) {
-    const wood = m.blocks.filter((k) => k.look === 'bois' && k.round === undefined)
+    const wood = m.blocks.filter((k) => k.look === 'bois')
     wood.forEach((a, i) => {
       for (const c of wood.slice(i + 1)) if (overlap(a, c)) wrong.push(`${a.what} dans ${c.what}`)
       if (a.batten && !['Traverse sous les pieds', APRON.wedge].includes(a.what) && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)

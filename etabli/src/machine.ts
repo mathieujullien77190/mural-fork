@@ -213,7 +213,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       inkEdges(mesh, shape, top - y, 1)
       return mesh
     }
-    if (k.look === 'bois' && k.round === undefined) return k.to[1] - k.from[1] < 40 && !k.batten ? board(k.from, k.to) : block(k.from, k.to, pine)
+    if (k.look === 'bois') return k.to[1] - k.from[1] < 40 && !k.batten ? board(k.from, k.to) : block(k.from, k.to, pine)
     const size = k.to.map((v, i) => v - k.from[i]) as P3
     let g: THREE.BufferGeometry
     if (k.round === undefined) g = new THREE.BoxGeometry(...size)
@@ -226,7 +226,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       s[v] = size[v] / size[u]
       g.scale(...s)
     }
-    const mesh = new THREE.Mesh(g, k.look === 'bois' ? pine : LOOKS[k.look])
+    const mesh = new THREE.Mesh(g, LOOKS[k.look])
     mesh.position.set(...(k.to.map((v, i) => (v + k.from[i]) / 2) as P3))
     return mesh
   }
