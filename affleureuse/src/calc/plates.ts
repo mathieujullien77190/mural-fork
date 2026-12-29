@@ -203,8 +203,8 @@ export const GROOVE = { half: 5.15, end: 6.5 } as const
 export const GUARD: Point = [56, 50]
 /** Dessous de la plaque de métal collée sous le protecteur : juste au-dessus d'une planche de 18 mm. Ses deux fentes la laissent monter, ou descendre jusqu'à la table, à la demande de l'utilisateur. */
 export const GUARD_LOW = 20
-/** Tablette du protecteur; la plaque de métal en dépasse (`GAUGE.out`) : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
-export const [GUARD_HALF, GUARD_DEEP] = [80, 60]
+/** Tablette du protecteur, large comme la plaque de métal vendue (150 mm), qui en dépasse devant (`GAUGE.out`), coins carrés, à la demande de l'utilisateur : demi-largeur et profondeur, choix de l'utilisateur ; `GUARD.fence` de `moves.ts` en dépend. */
+export const [GUARD_HALF, GUARD_DEEP] = [75, 60]
 /** Vis de la cale de droite (x, hauteur), une seule, à sa demande ; la même à gauche. La cale descend jusqu'à la table, à sa demande. */
 export const PRESSER: Point = [260, 50]
 /**
@@ -418,7 +418,7 @@ const holderCorner = (): Point[] => soften([[KEYS, TRAY_BACK], [TRAY_X, TRAY_BAC
 /** Bloc réglable en hauteur devant la butée : un montant vissé dans deux fentes, et une tablette au-dessus du bois. */
 const hold = (name: string, part: string, [a, b]: Point, deep: number, screws: Point[], tabs: Point[], high = GUARD[1] + 8, low: number = GUARD_LOW, holes: [number, number, number][] = []): Plate[] => [
   { label: `${name}, montant`, part, group: 'butee', plane: 'xy', from: 0, t: PLY, outline: soften(comb(a, low + T, b, high, { bottom: tabs.map(([u, v]): Tab => [u, v, T]) }), [[a, high, 8], [b, high, 8]]), round: screws.map(([x, y]) => [x, y, 3.1]), slots: [] },
-  { label: `${name}, tablette`, part, group: 'butee', plane: 'xz', from: low, t: PLY, outline: soften(comb(a, 0, b, deep, { bottom: tabs.map(([u, v]): Tab => [u, v, -T]) }), [[a, deep, 8], [b, deep, 8]]), round: holes, slots: [] },
+  { label: `${name}, tablette`, part, group: 'butee', plane: 'xz', from: low, t: PLY, outline: soften(comb(a, 0, b, deep, { bottom: tabs.map(([u, v]): Tab => [u, v, -T]) }), part === 'protecteur' ? [] : [[a, deep, 8], [b, deep, 8]]), round: holes, slots: [] },
 ]
 /** Deux petits blocs vers les bouts de la butée, à sa demande : ils tiennent la planche à plat avant et après la fraise. */
 const pressers = hold('Cale de côté droite', 'presseurs', [PRESSER[0] - 28, PRESSER[0] + 28], 40, [PRESSER], [[PRESSER[0] - 20, PRESSER[0] - 7], [PRESSER[0] + 7, PRESSER[0] + 20]], PRESSER[1] + 16)

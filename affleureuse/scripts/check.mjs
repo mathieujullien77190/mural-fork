@@ -206,7 +206,7 @@ for (const c of lines)
     }
   }
 // câble de l'affleureuse : suit le chariot, vérifié à chaque hauteur ; et loin de ceux de la carte
-const { CORD, GROUND, GUARD_DEEP, HANGERS, REEL, ZERO } = await import('../src/calc/plates.ts')
+const { CORD, GROUND, GUARD_DEEP, GUARD_HALF, HANGERS, REEL, ZERO } = await import('../src/calc/plates.ts')
 for (const pose of POSES)
   for (const [n, [x, y, z]] of walk(routerCord(pose[0])).entries()) {
     const last = Math.hypot(...walk(routerCord(pose[0])).at(-1).map((c, k) => c - [x, y, z][k])) < 14
@@ -516,7 +516,7 @@ console.log(`      ${sizes.join(' ; ')}`)
   const knob = BOLTS.find((b) => b.use === 'Protecteur')
   check('zéro : la vis de la pince est à plus de 35 mm des molettes', Math.abs(knob.at[0]) - 16 - Math.abs(ZERO.x) > 35)
   check('zéro : l’autre pince tient le bout de la vis de la plaque', ground.containsPoint(v.set(ZERO.x, 20, ZERO.deep - SHOWN_AT)) && ground.min.y > PLY + GAUGE.plate + 2.9, `${ground.min.toArray()} ; ${ground.max.toArray()}`)
-  check('zéro : la plaque dépasse du bois de 3 mm : elle touche la tige la première, même un peu penchée', near(GAUGE.edge - GUARD_DEEP, GAUGE.out) && near(plate.max.z + SHOWN_AT, GAUGE.edge, 0.01))
+  check('zéro : la plaque dépasse du bois de 3 mm : elle touche la tige la première, même un peu penchée', near(GAUGE.edge - GUARD_DEEP, GAUGE.out) && GAUGE.half === GUARD_HALF && GUARD_HALF <= 75 && near(plate.max.z + SHOWN_AT, GAUGE.edge, 0.01))
   const inside = new Set()
   machine.used.traverse((o) => {
     if (!o.isMesh) return
