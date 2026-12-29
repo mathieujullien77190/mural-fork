@@ -4,16 +4,18 @@ Le détail de la page **Achats** : à quoi sert chaque pièce, pourquoi ce modè
 
 ## Bois
 
-Le dessin de chaque barre et de chaque panneau est dans la page **Calcul des coupes**. Magasin de Melun Cesson.
+Le dessin de chaque barre et de chaque panneau est dans la page **Calcul des coupes**. Magasins autour de Melun Cesson.
 
 | Bois | Prix | Stock ce jour-là |
 |---|---|---|
-| [Chevron sapin traité 63 × 75, 3 m](https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html) | 8,29 € | 345 à Melun Cesson. Pas de 63 × 70 dans leur liste |
-| [Lambourde sapin traité 38 × 63, 3 m](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html) | 4,79 € | 25 à Melun Cesson, **pas assez** : il en faut plus. 402 à Bonneuil-sur-Marne |
+| [Chevron sapin épicéa traité 63 × 75, 3 m](https://www.leroymerlin.fr/produits/chevron-sapin-epicea-traite-63-x-75-mm-longueur-3-m-choix-2-classe-2-67006415.html) | 5,90 € | 28 à Brie-Comte-Robert, aucun à Melun Cesson. **Livrable** |
+| [Lambourde sapin épicéa traitée 38 × 63, 3 m](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-epicea-traite-38x63-mm-long-3-m-chx-2-classe-2-67006443.html) | 4,79 € | 529 à Brie-Comte-Robert, aucune à Melun Cesson. **Livrable** |
 | [Contreplaqué peuplier 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html) | 63,99 € | Aucun à Melun Cesson, 4 à Brie-Comte-Robert |
-| [MDF 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html), pour le fond, l'étagère, le tiroir et les planches du laser et de la CNC | 23,99 € | **1 seul à Brie-Comte-Robert** : il en faut six : fais-les venir, ou cherche dans un autre magasin |
+| [MDF 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html), pour le fond, l'étagère, le tiroir et les planches du laser et de la CNC | 23,99 € | Il en faut six : **sur commande à Melun Cesson**, retrait le 7 janvier 2027. 1 seul à Brie-Comte-Robert |
 | [Tasseau MDF raboté 10 × 40, 2,44 m](https://www.leroymerlin.fr/produits/tasseau-medium-mdf-rabote-10-x-40-mm-l-2-44-m-69017886.html), renforts du tiroir | 3,49 € | 78 à Melun Cesson |
 
+- **Livraison chez toi** : les fiches du chevron et de la lambourde l'annoncent dès 49,90 €, en 4 jours ouvrés, ou dès 59,90 € le lendemain. Les 39 barres pèsent environ 230 kg : la grille du magasin donne alors **79,90 €**. Le vrai prix se lit dans le panier. Livré, tu ne choisis pas tes barres : compte deux ou trois chevrons de plus.
+- **À trier sur place** : les mêmes tailles à Melun Cesson, retrait seulement : [chevron à 8,29 €](https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html), 345 en stock, et [lambourde à 4,79 €](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html), 25 en stock pour 14 à prendre.
 - Choix 2 : trie les barres une par une, prends les plus droites et les moins fendues.
 - Bois traité : **masque FFP2** pour le dégauchir et le couper, et ne brûle pas les copeaux.
 - Contreplaqué : des panneaux de 160 × 80, pas plus grands : ceux de 250 × 122 sont trop encombrants.
@@ -25,7 +27,7 @@ Le dessin de chaque barre et de chaque panneau est dans la page **Calcul des cou
 
 ### Vis à bois proposées
 
-Tête fraisée, cruciforme (Pozidriv), Leroy Merlin, en stock à Melun Cesson : 4 × 60 (100), 5 × 50 (80), 5 × 60 (70) de Standers, et 5 × 100 (80) de Spax. Il faut deux boîtes de 5 × 60 et deux de 5 × 100 ; le stock des 5 × 100 n'est pas vérifié.
+Tête fraisée, cruciforme (Pozidriv), Leroy Merlin, en stock à Melun Cesson : 4 × 60 (100), 5 × 50 (80), 5 × 60 (70) de Standers, et 5 × 100 (80) de Spax. Il faut une boîte de chaque, et deux de 5 × 100 : celles-là ne sont **pas en stock à Melun Cesson**, sur commande pour le 13 janvier 2027, ou 7 à Sainte-Geneviève-des-Bois.
 
 ### Visserie métallique proposée
 
@@ -45,7 +47,7 @@ Prix relevés le 29 décembre 2026, rien n'est acheté ni essayé. Lun Fix ajout
 
 ## Pieds
 
-Il en faut 16. Chacun porte environ 45 kg, tiroir, bacs et étagère pleins, et environ 150 kg si quelqu'un monte sur un coin : prends **200 kg au moins par pied**, en M10.
+Il en faut 16. Chacun porte environ 40 kg, tiroir, bacs et étagère pleins, et environ 150 kg si quelqu'un monte sur un coin : prends **200 kg au moins par pied**, en M10.
 
 | Modèle | Prix | Charge annoncée | Remarque |
 |---|---|---|---|
@@ -94,6 +96,7 @@ Les fiches sont lues, rien n'est essayé. **Mesure d'abord** la sortie de la sci
 | Leurs boîtes | [Lot de 2](https://www.leroymerlin.fr/produits/lot-de-2-boites-encastrement-simple-pour-cloison-seche-placo-68-mm-profondeur-40-mm-abs-ref-fwsacp12-1-goodies-domobip-67755360.html), 7,99 € | Trou rond de 68 mm dans le fond. Vérifie qu'elles serrent un panneau de 15 mm |
 | Groupe technique | [Miratic, 4 prises](https://www.amazon.fr/dp/B0CYHW1HDF), 12,29 € | 198 × 64 mm, à visser |
 | Boîte de dérivation | [Legrand Plexo](https://www.amazon.fr/dp/B00BBI02XU), 5,60 € | 80 × 80 mm |
+| Embases à visser | [Lot de 100](https://www.leroymerlin.fr/produits/lot-de-100-embases-noir-pour-collier-de-cablage-a-visser-vis-5-83118898.html), 14,91 € | Port dès 5,99 €, **21 jours ouvrés**. La fiche ne dit pas si un serflex de 4,8 mm y passe : demande au vendeur |
 | Câble | [Offgridtec 3G2,5, 15 m](https://www.amazon.fr/dp/B0GGTKC1Z9), 49,10 € | Avant de payer, mesure le vrai trajet depuis le trou du plafond : **les 15 m sont tout juste**. Les deux bouts courts, de l'interrupteur aux prises de gauche, 50 cm chacun, se font dans une chute : tu as acheté 100 m de 3G2,5 noir rigide, s'il t'en reste |
 
 - **Montre cette liste à l'électricien avant d'acheter** : c'est lui qui raccorde les prises, les boîtes et l'arrivée.

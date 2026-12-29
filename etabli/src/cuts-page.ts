@@ -44,7 +44,7 @@ const drawBars = (bars: Bar[], stock: number, margin: number) => {
     box.append(el('div', '', 'bar-row', el('span', count > 1 ? `n° ${n + 1} à ${n + count}` : `n° ${n + 1}`, 'bar-name'), line))
     n += count
   }
-  return el('div', '', 'wide', box)
+  return box
 }
 const NS = 'http://www.w3.org/2000/svg'
 const shape = (tag: string, attributes: Record<string, string | number>, text = '') => {
@@ -139,7 +139,7 @@ export const cutsPage = (): HTMLElement => {
   }
   page.append(
     el('h1', 'Calcul des coupes'),
-    el('p', 'Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. Change une marge ou un prix : tout se recalcule. La quincaillerie n’y est pas.'),
+    el('p', 'Prix relevés chez Leroy Merlin le 29 décembre 2026. Change une marge ou un prix : tout se recalcule. La quincaillerie n’y est pas.'),
     el('blockquote', '', '', el('p', 'Mesure les machines avant d’acheter et de couper : voir la page « À faire ».')),
     el('div', '', 'fields',
       number('Marge par morceau de chevron (cm)', picked.barMargin, 0.5, 0.4, (v) => (picked.barMargin = v)),

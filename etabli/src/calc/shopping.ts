@@ -12,8 +12,8 @@ export const LINKS = {
   site: 'https://www.leroymerlin.fr/produits/',
   screw: 'https://www.leroymerlin.fr/produits/vis-acier-tete-fraisee-pozidriv-',
   thin: 'https://www.leroymerlin.fr/produits/panneau-contreplaque-peuplier-ep-3-mm-x-l-100-x-90-cm-82707644.html',
-  bar: 'https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html',
-  strip: 'https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html',
+  bar: 'https://www.leroymerlin.fr/produits/chevron-sapin-epicea-traite-63-x-75-mm-longueur-3-m-choix-2-classe-2-67006415.html',
+  strip: 'https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-epicea-traite-38x63-mm-long-3-m-chx-2-classe-2-67006443.html',
   mdf: 'https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html',
   rib: 'https://www.leroymerlin.fr/produits/tasseau-medium-mdf-rabote-10-x-40-mm-l-2-44-m-69017886.html',
   sheet: 'https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html',
@@ -67,6 +67,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: power230, name: 'Boîte de dérivation étanche', need: 1, product: 'Legrand Plexo, 80 × 80', shop: 'Amazon', url: amazon('B00BBI02XU'), pack: 1, price: 5.6 },
     { group: power230, name: 'Câble 3G2,5 H07RN-F noir', need: mainLength(l), unit: 'm', product: 'Offgridtec, 15 m', shop: 'Amazon', url: amazon('B0GGTKC1Z9'), pack: 15, price: 49.1 },
     { group: power230, name: 'Serflex 300 × 4,8', need: power(l).ties.length, product: 'Donau Tech noirs, lot de 100', shop: 'Amazon', url: amazon('B07LDGTQ9M'), pack: 100, price: 3.79 },
+    { group: power230, name: 'Embases à visser pour serflex', need: power(l).ties.filter((t) => !t.plate && !t.beam).length, product: 'Noires, vis de 5, lot de 100', shop: leroy, url: `${LINKS.site}lot-de-100-embases-noir-pour-collier-de-cablage-a-visser-vis-5-83118898.html`, pack: 100, price: 14.91 },
   ]
 }
 export const lots = (b: Buy): number => Math.ceil(b.need / b.pack - 1e-9)

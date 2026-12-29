@@ -9,8 +9,9 @@ aside .hint { margin: 0; }
 .cuts .fields input, .cuts .fields select { display: block; width: 100%; margin-top: 4px; }
 .cuts .total td { font-weight: 700; }
 .cuts .warn { color: var(--warn); font-weight: 600; }
-.wide { overflow-x: auto; }
-.bars { min-width: 860px; }
+/* Calcul des coupes : toute la largeur, jamais de défilement de côté, à la demande de l'utilisateur */
+#doc-text:has(.cuts) { max-width: 1600px; }
+@media (max-width: 700px) { .bar-row { grid-template-columns: 1fr; } .bar > div { padding: 3px 2px; } }
 .bar-row { display: grid; grid-template-columns: 84px 1fr; align-items: center; margin: 6px 0; }
 .bar-name { color: var(--soft); font-size: 14px; }
 .bar { display: flex; height: 44px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }

@@ -17,7 +17,7 @@ export const BAR = { length: 3000, extra: 50 }
 /** Panneau de peuplier de 15 mm de son magasin, 160 cm au plus, à la demande de l'utilisateur ; `cut` : le trait de scie. */
 export const SHEET = { length: 1600, width: 800, price: 63.99, cut: KERF }
 /** Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. */
-export const PRICES = { bar: 8.29, strip: 4.79 }
+export const PRICES = { bar: 5.9, strip: 4.79 }
 /** Barres achetées en plus des coupes, au cas où, à la demande de l'utilisateur : tant de chevrons, et autant de lambourdes. */
 export const SPARE = 1
 const ROD = { length: 1000, cut: 3 }
@@ -211,6 +211,7 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Câble 3G2,5 souple, gaine noire en caoutchouc (H07RN-F)', `**${mainLength(l)} m**`, 'Du trou au plafond aux quatre prises du fond et au groupe, plafond supposé à 2,50 m. Du trou au tableau : pas compté'],
     ['Boîte de dérivation étanche', '**1**', 'Contre la poutre basse, à droite de V10 : le câble de droite s’y partage'],
     ['Serflex noirs ou blancs de 300 × 4,8 mm', `**${power(l).ties.length}**`, 'Autour des poutres basses ; dans deux trous de la plaque arrière pour les lampes ; au dos des poteaux, sur une embase vissée'],
+    ['Embase à visser pour serflex de 4,8 mm', `**${power(l).ties.filter((t) => !t.plate && !t.beam).length}**`, 'Au dos des poteaux, au mur, et sous les planches où un serflex ne fait pas le tour. À fixer avec les vis de 4 × 25 qui restent du lot, à essayer'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm, à mi-course : 9 mm de chaque côté. **200 kg chacun au moins** : voir plus bas`],
     ['Rondelle large M10 de 30 mm', `**${h.feet}**`, 'Entre l’écrou à griffes et le contre-écrou, à plat contre le bois : elle répartit la charge du pied'],
   ]
