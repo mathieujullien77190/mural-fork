@@ -68,10 +68,13 @@ for (const s of cases) {
     if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux poteaux (${at})`)
     if (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) say('fond', `ferme la place du centre (${at})`)
   }
+  if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
   for (const x of l.sockets) {
-    const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth + SOCKETS.deep] }
-    if (!boardsBack.some((p) => p.from[0] <= box.from[0] && p.to[0] >= box.to[0] && p.to[1] >= box.to[1])) say('fond', `prises hors d’un panneau (${at})`)
-    l.bays.forEach((bay) => { for (const m of machines(s.depth)) for (const k of m.blocks) if (overlap(box, { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2]] })) say('fond', `prises dans ${k.what} (${at})`) })
+    // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux
+    const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth - SOCKETS.deep], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth] }
+    if (!boardsBack.some((p) => box.from[0] - p.from[0] >= 20 && p.to[0] - box.to[0] >= 20 && p.to[1] - box.to[1] >= 20)) say('fond', `prises trop près d’un bord (${at})`)
+    if (box.from[2] < l.posts.find((p) => p.name === 'Poteau du fond').from[2]) say('fond', `prises plus profondes que les poteaux (${at})`)
+    for (const w of l.pieces) if (w.name !== 'Fond' && overlap(box, w)) say('fond', `prises dans ${w.mark} ${w.name} (${at})`)
   }
   // une longue planche, contre le guide de la scie ou sortant de la raboteuse, passe devant la colonne de la perceuse et sous son mandrin
   if (DRILL.chuck < PLANER.above + PLANER.pass[1] || DRILL.column + 25 > Math.min(SAW.fence, PLANER.center - PLANER.pass[0] / 2)) say('machines', 'la perceuse barre la longue planche')
@@ -86,7 +89,7 @@ for (const s of cases) {
     if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.rest))) say('places', `place ${i} sans ses deux coulisses (${at})`)
     if (!near(l.rest + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
     for (const [from, to] of stops) if (!near(to[2], sheets[0][0][2]) || to[0] - from[0] !== THIN) say('places', `taquet ${i} mal placé (${at})`)
-    for (const m of machines(s.depth)) {
+    for (const m of machines()) {
       if (m.centre && i) continue
       if (m.wide > bay.wide) say('machines', `${m.label} trop large (${at})`)
       for (const k of m.blocks) {
@@ -142,6 +145,7 @@ verify('longueur de la pièce, course et flexion', [
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
 const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table + PLANER.above], perceuse: [714, 580, DRILL.height - DRILL.base] }[id]
+      if (id === 'scie' && all.min[2] < -START.depth + 1) hits.add('la scie dépasse du fond')
       if (size && [w - size[0], d - size[1], all.max[1] - size[2]].some((v) => Math.abs(v) > 5)) hits.add(`${id} de ${w.toFixed(0)} × ${d.toFixed(0)}, haut à ${all.max[1].toFixed(0)}`)
       made.dispose()
     }
@@ -151,7 +155,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
 // ---- la 3D se construit, et chaque pièce a sa fiche ----
 const lost = []
 const seen = new Set()
-for (const m of machines(START.depth)) {
+for (const m of machines()) {
   const made = createMachine(layout({ ...START, bay: START.bay }), [m.id, null, null])
   made.pull(1)
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
@@ -160,7 +164,7 @@ for (const m of machines(START.depth)) {
 verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.label} jamais dessiné`)])
 // ---- textes ----
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')]))
-const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'jamais une réglette branchée dans une autre'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques'], 'decoupe.md': ['pieces'], 'calculs.md': ['mesures'] }
+const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'jamais un bloc branché dans un autre'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques'], 'decoupe.md': ['pieces'], 'calculs.md': ['mesures'] }
 verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) => !docs[f]?.includes(w)).map((w) => `${f} : « ${w} » absent`)))
 console.log(`      ${bars(l).length} chevrons, ${plates(l).length} plaques, plis : ${Object.entries(flex).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`)
 if (bad) process.exit(1)

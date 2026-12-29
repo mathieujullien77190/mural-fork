@@ -11,7 +11,7 @@ export interface Machine {
   info: string
   /** Largeur qu'il lui faut entre les poteaux. */
   wide: number
-  /** Seulement au centre : la scie pour son bras, qui passe derrière les tables ; la raboteuse pour la longueur libre de chaque côté. */
+  /** Seulement au centre : la scie et la raboteuse, pour la longueur libre de chaque côté. */
   centre?: boolean
   blocks: Block[]
 }
@@ -32,10 +32,10 @@ const crate = (name: string, top: number, half: number, back: number, front: num
  * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `fence` : la face de son guide ; il lui faut 34 cm
  * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
  */
-export const SAW = { width: 700, depth: 800, front: 10, fence: -440, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
-const saw = (deep: number): Block[] => {
-  const list = crate('Caisson de la scie', -SAW_BASE, 300, -deep + 35, -20)
-  return [...list, b('Caisson de la scie, montant du milieu', 'bois', [-PANEL / 2, floor, -deep + 35 + PANEL], [PANEL / 2, -SAW_BASE - PANEL, -20])]
+export const SAW = { width: 700, depth: 800, front: 205, fence: -245, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
+const saw = (): Block[] => {
+  const list = crate('Caisson de la scie', -SAW_BASE, 300, -565, -20)
+  return [...list, b('Caisson de la scie, montant du milieu', 'bois', [-PANEL / 2, floor, -565 + PANEL], [PANEL / 2, -SAW_BASE - PANEL, -20])]
 }
 /** Table d'affleureuse : encombrement du projet `affleureuse/`. Ses planches sont copiées dans `src/router-plates.ts`. `shift` : devant de sa table au bord des plateaux ; `fence` : butée reculée à fond. */
 export const ROUTER = { half: 298, arms: 311.5, shift: -200, fence: -140, height: 398 }
@@ -70,8 +70,8 @@ const drill = (): Block[] => {
  */
 export const PLANER = { width: 579, length: 857, height: 574, pass: [330, 152], table: 95, above: 2 * PANEL, center: -300 }
 const planer = (): Block[] => crate('Caisson de la raboteuse', PLANER.above - PLANER.table, 200, -565, -20)
-export const machines = (deep: number): Machine[] => [
-  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(deep), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule 19 cm derrière les tables, donc elle ne va qu’au centre, où le fond est ouvert.' },
+export const machines = (): Machine[] => [
+  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle s’arrête juste avant le fond, et sa poignée d’onglet dépasse devant de 20 cm.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 714, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 400, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sa table est 3 cm au-dessus de l’établi, pour que ses rallonges s’ouvrent par-dessus les plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },

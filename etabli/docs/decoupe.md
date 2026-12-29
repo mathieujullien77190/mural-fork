@@ -24,4 +24,4 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
-3. Pose les réglettes en dernier.
+3. Découpe les ouvertures des prises **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.

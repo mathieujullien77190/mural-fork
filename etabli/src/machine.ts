@@ -15,13 +15,13 @@ export interface Part {
   group: 'Tables' | 'Fond' | 'Châssis' | 'Places' | 'Machines'
   info: string
 }
-const M_INFO = machines(600)
+const M_INFO = machines()
 export const PARTS: Part[] = [
   { id: 'plateaux', label: 'Plateaux', group: 'Tables', info: `Contreplaqué de ${PANEL} mm, posé sur ses traverses et vissé par-dessous. Au ras des machines, jamais plus haut : la planche buterait dessus.` },
   { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse.' },
-  { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre : le bras de la scie y passe. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
-  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Réglettes toutes faites, avec terre et interrupteur, vissées sur le fond au-dessus du passage des planches. Aucun 230 V à câbler. Jamais une réglette branchée dans une autre, et une seule grosse machine à la fois. Taille et place supposées.' },
+  { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
+  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Rien ne dépasse devant : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. Les poutres de liaison relient les tables en bas, sous les socles : devant et derrière chaque machine, rien ne gêne.' },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
@@ -91,11 +91,14 @@ export const createMachine = (l: Layout, choice: Choice) => {
     const size = p.to.map((v, a) => v - p.from[a])
     const o = new THREE.Group()
     if (p.name === 'Fond') {
-      // couché, puis redressé : ses plis se voient sur la tranche
-      const sheet = new THREE.Group()
-      sheet.add(board([0, 0, 0], [size[0], size[2], size[1]]))
-      sheet.rotation.x = -Math.PI / 2
-      sheet.position.set(p.from[0], p.from[1], p.to[2])
+      const shape = new THREE.Shape([[0, 0], [size[0], 0], [size[0], size[1]], [0, size[1]]].map(([x, y]) => new THREE.Vector2(x, y)))
+      for (const x of l.sockets.filter((v) => v > p.from[0] && v < p.to[0])) {
+        const [a, b] = [x - SOCKETS.long / 2 - p.from[0], SOCKETS.y - p.from[1]]
+        shape.holes.push(new THREE.Path([[a, b], [a + SOCKETS.long, b], [a + SOCKETS.long, b + SOCKETS.high], [a, b + SOCKETS.high]].map(([u, v]) => new THREE.Vector2(u, v))))
+      }
+      const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[2], bevelEnabled: false }), plywood(size[2]))
+      sheet.position.set(...p.from)
+      inkEdges(sheet, shape, size[2], 1)
       o.add(sheet)
     } else if (!p.mark) o.add(board(p.from, p.to))
     else {
@@ -131,25 +134,23 @@ export const createMachine = (l: Layout, choice: Choice) => {
     put('pieds', `pied-${i}`, 'Pied réglable M10', o)
   })
 
-  // ---- prises ----
+  // ---- prises : devant au ras du fond, corps derrière ----
   l.sockets.forEach((x, i) => {
     const o = new THREE.Group()
-    const front = -l.settings.depth + SOCKETS.deep
     const add = (g: THREE.BufferGeometry, m: THREE.Material, dx: number, z: number) => {
       const q = new THREE.Mesh(g, m)
       q.position.set(dx, 0, z)
       o.add(q)
     }
-    add(new THREE.BoxGeometry(SOCKETS.long, SOCKETS.high, SOCKETS.deep), LOOKS.noir, 0, front - SOCKETS.deep / 2)
+    add(new THREE.BoxGeometry(SOCKETS.long - 1, SOCKETS.high - 1, SOCKETS.deep - 1), LOOKS.noir, 0, -SOCKETS.deep / 2 - 0.5)
     const disc = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, quality.small ? 16 : 32).rotateX(Math.PI / 2)
-    for (let n = 0; n < 6; n++) {
-      const at = -SOCKETS.long / 2 + 75 + n * 57
-      add(disc(21, 1), LOOKS.alu, at, front + 0.5)
-      for (const k of [-9.5, 9.5]) add(disc(2.6, 1), LOOKS.noir, at + k, front + 1.2)
+    for (let n = 0; n < SOCKETS.count; n++) {
+      const at = (n - (SOCKETS.count - 1) / 2) * 54
+      add(disc(21, 0.8), LOOKS.alu, at, -0.7)
+      for (const k of [-9.5, 9.5]) add(disc(2.6, 0.5), LOOKS.noir, at + k, -0.25)
     }
-    add(new THREE.BoxGeometry(16, 26, 5), LOOKS.rouge, -SOCKETS.long / 2 + 24, front + 2)
-    o.position.set(x, SOCKETS.y + SOCKETS.high / 2, 0)
-    put('prises', `prises-${i}`, 'Réglette de prises, avec interrupteur', o)
+    o.position.set(x, SOCKETS.y + SOCKETS.high / 2, -l.settings.depth)
+    put('prises', `prises-${i}`, `Bloc de ${SOCKETS.count} prises`, o)
   })
 
   // ---- places, socles et machines ----
@@ -171,7 +172,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
     mesh.position.set(...(k.to.map((v, i) => (v + k.from[i]) / 2) as P3))
     return mesh
   }
-  const all = machines(l.settings.depth)
+  const all = machines()
   l.bays.forEach((bay, i) => {
     const [fixed, moving] = [new THREE.Group(), i ? new THREE.Group() : drawer]
     fixed.position.x = moving.position.x = bay.x

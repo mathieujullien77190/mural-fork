@@ -12,7 +12,7 @@ import { createScene, type View } from './scene.ts'
 
 watchTrouble($('#view'))
 const settings: Settings = { ...START }
-const ALL = machines(START.depth)
+const ALL = machines()
 const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: 'affleureuse', gauche: 'perceuse' }
 const choice = (): Choice => [picked.centre, picked.droite, picked.gauche]
 const scene = createScene($('#view'), settings, choice())

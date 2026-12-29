@@ -4,7 +4,7 @@
 
 - **Centre** : 3,20 m jusqu'au mur à gauche, 2,30 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, et au besoin perceuse ou affleureuse.
 - **À gauche** : la perceuse y reste montée, au milieu de la table : environ 1 m d'appui de chaque côté, sans compter la sienne.
-- **À droite** : l'affleureuse y reste montée. La scie ne va qu'au centre : ailleurs, son bras toucherait le fond.
+- **À droite** : l'affleureuse y reste montée. La scie reste au centre, pour la longueur libre de chaque côté.
 
 ## La perceuse et les longues planches
 
@@ -46,13 +46,14 @@ Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, 
 ## Le fond
 
 - Plat et vertical, au bord des tables : une planche s'y cale sur toute la longueur de chaque côté.
-- **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 16 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
-- Il est ouvert derrière le centre : le bras de la scie y passe.
+- **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 35 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
+- Il est ouvert derrière le centre. La scie n'y passe plus : elle est avancée, et s'arrête juste avant le fond. **Sa poignée d'onglet dépasse devant de 20 cm** : attention en passant.
 
 ## Les prises
 
-- Des réglettes **toutes faites**, avec terre et interrupteur. Aucun 230 V à câbler.
-- Chacune sur sa prise murale : **jamais une réglette branchée dans une autre**, ni sur un enrouleur enroulé.
-- **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur une prise de 16 A. La scie en prend déjà 2000.
-- Elles sont 24 cm au-dessus des tables, au-dessus du passage des planches. Le câble passe au-dessus du fond, jamais sur la table.
+- Quatre blocs de 3 prises, en haut du fond : aux deux bouts, et de chaque côté du centre. Rien ne dépasse devant.
+- Des blocs à encastrer **tout faits**, avec terre, câble et fiche moulée. Aucun 230 V à câbler.
+- Chacun sur sa prise murale : **jamais un bloc branché dans un autre**, ni sur un enrouleur enroulé. Quatre blocs demandent quatre prises au mur : si tu ne les as pas, fais passer un électricien.
+- **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur une prise de 16 A. La scie en prend déjà 2000, la raboteuse 1800.
+- Le dos des blocs reste protégé de la sciure, et leurs câbles sont fixés aux poteaux, loin du bras de la scie.
 - L'arrêt d'urgence de l'affleureuse, devant à droite, reste libre.

@@ -11,7 +11,7 @@ Machines débranchées.
 | Scie à onglet (Bosch GCM 12 GDL) | Du dessous de son socle, sans le pied, au dessus de sa table | 95 mm | Fiche de sa jumelle américaine, la GCM12SD (3,75 pouces) |
 | Scie à onglet | Largeur, rallonges rentrées, et profondeur, bras compris | 700 × 800 mm | Tes mesures |
 | Scie à onglet | Place et diamètre des trous de fixation | | Inconnus |
-| Scie à onglet | **De combien le bras part sur le côté, derrière, à 45° à gauche et à droite** | Dessiné droit | Il doit passer dans l'ouverture du fond, large de 72 cm : ce sera juste |
+| Scie à onglet | **De combien le bras part sur le côté, derrière, à 45° à gauche et à droite** | Dessiné droit | Il doit tourner sans toucher les côtés ni les prises |
 | Raboteuse (Metabo DH 330) | Du dessous du socle au dessus de sa table | 95 mm | **Estimé** sur photo. Le reste vient de sa fiche : 857 × 579 × 574 mm |
 | Raboteuse | Épaisseur de ses rallonges ouvertes, au bout | 21 mm | **Estimé** : elles doivent passer au-dessus des plateaux |
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
@@ -20,14 +20,15 @@ Machines débranchées.
 ## 2. À mesurer dans le garage
 
 - La longueur libre : 5,50 m dans le modèle.
-- Ce que le bras de la scie demande derrière : il dépasse les tables d'environ 19 cm, et le fond avec ses poteaux de 8 cm. **L'établi ne se colle donc pas au mur** derrière la scie.
+- La place derrière : 68 cm du bord des tables à l'arrière des poteaux. Laisse de quoi passer les câbles des prises.
+- La place devant la scie : sa poignée d'onglet dépasse les tables de 20 cm.
 - Les prises murales, et ce que protège leur disjoncteur.
 
 ## 3. À décider
 
 - **La largeur des places** : 72 cm suffisent aux quatre machines, et leurs socles vont partout.
 - **La hauteur du fond** : 33,5 cm au-dessus des tables.
-- **Le nombre de prises** : trois réglettes, place supposée.
+- **Les blocs de prises** : choisir le modèle, puis mesurer son ouverture (170 × 56 mm supposés) et sa profondeur, 6 cm au plus.
 
 ## 4. Pas encore dessiné
 

@@ -65,11 +65,14 @@ const INSET = { front: 20, back: -PANEL - TALL }
 const LEVEL_SHIFT = 8
 /**
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
- * elles se règlent. Rien derrière que les poteaux, à sa demande. Ouvert derrière la place du centre : le bras de la scie y passe.
+ * elles se règlent. Rien derrière que les poteaux, à sa demande. Ouvert derrière la place du centre.
  */
 export const BACK = { height: 395, below: 60 }
-/** Réglettes de prises du commerce, posées sur le fond : `y` leur dessous, au-dessus des planches. Taille supposée. */
-export const SOCKETS = { long: 400, high: 60, deep: 45, y: 240 }
+/**
+ * Blocs de trois prises, demande de l'utilisateur : en haut du fond, devant au ras du panneau, le corps derrière, dans l'épaisseur des poteaux. `y` : dessous de l'ouverture ;
+ * `side` : du poteau voisin au bloc, le bois qui reste. Tailles supposées.
+ */
+export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 256, side: 25 }
 
 /**
  * Socle d'une machine : deux couches de contreplaqué collées, posées sur les deux coulisses. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,
@@ -187,8 +190,9 @@ export const layout = (s: Settings) => {
       add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
     })
   }
-  /** Une réglette de prises de chaque côté du centre, une au bout de droite : milieu, en largeur. */
-  const sockets = [spans[2], spans[3], spans[5]].map(([a, b]) => (a + b) / 2)
+  /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
+  const near = THIN + SOCKETS.side + SOCKETS.long / 2
+  const sockets = [left + near, -half - near, half + near, right - near]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
   return { settings: s, pieces, bolts, crossings, floor, left, right, bays, sockets, spans, rest, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
