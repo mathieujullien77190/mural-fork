@@ -83,7 +83,7 @@ export const boards = (l: Layout) => {
     const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
-  // plaques des caissons, tablettes et languettes
+  // plaques des caissons, tablettes, table de la perceuse et ses cales
   for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
@@ -162,7 +162,7 @@ export const bending = (l: Layout) => {
     panel: sag(200, STAY.rows[1] - STAY.rows[0], 300, PANEL, 4000),
     beam: sag(500, beam, THIN, TALL, 9000),
     tray: sag(500, wide - 2 * THIN, 400, 2 * PANEL, 4000),
-    /** 50 kg au milieu des deux traverses sous l'affleureuse ou la perceuse. */
+    /** 50 kg au milieu des deux traverses sous l'affleureuse. */
     sleeper: sag(250, wide - 2 * THIN, BATTEN.tall, TRAY.thick, 9000),
   }
 }
@@ -184,7 +184,8 @@ export const hardwareTable = (l: Layout) => {
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque écrou'],
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     ['Vis à bois 5 × 50, tête fraisée', `**${h.clamps}**`, 'Retiennent le socle du centre, tête à fleur. Pas dessinées'],
-    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**8**', 'Traverses sous l’affleureuse et la perceuse : une à chaque bout, dans la glissière. Pas dessinées'],
+    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Traverses sous l’affleureuse : une à chaque bout, dans la glissière. Pas dessinées'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, '**4**', 'Cadre de la perceuse : deux par longeron du bas, dans la glissière. Pas dessinées'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : lambourdes à plat l’une contre l’autre, avec de la colle'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : lambourde posée sur une autre, ou contre son bout'],
@@ -222,6 +223,6 @@ export const summary = (l: Layout) => {
     ['Fond, 10 kg poussés entre deux poteaux, sans compter l’étagère collée derrière', `plie de ${mm(b.back)}`],
     ['Une poutre de niveau seule, 50 kg au milieu', `plie de ${mm(b.beam)}`],
     ['Socle du centre, 50 kg au milieu', `plie de ${mm(b.tray)}`],
-    ['Traverses sous l’affleureuse ou la perceuse, 50 kg au milieu', `plient de ${mm(b.sleeper)}`],
+    ['Traverses sous l’affleureuse, 50 kg au milieu', `plient de ${mm(b.sleeper)}`],
   ])
 }

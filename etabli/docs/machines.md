@@ -34,7 +34,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 5. Glisse l'autre machine jusqu'à ce que son socle arrive à 1 cm du bord des tables. **Rien ne l'arrête au fond** : pousse doucement.
 6. **Remets les quatre vis** de 5 × 50, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
-La perceuse et l'affleureuse n'ont pas de socle. Elles posent sur **deux lambourdes en travers**, juste sous leurs pieds, vissées à chaque bout dans les glissières. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée** à son caisson, jamais seulement posée.
+La perceuse et l'affleureuse n'ont pas de socle. L'affleureuse pose sur **deux lambourdes en travers**, juste sous ses pieds, vissées à chaque bout dans les glissières. Le cadre de la perceuse pose droit sur les glissières, vissé par ses deux longerons du bas. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée** à son cadre, jamais seulement posée.
 
 ## Régler une place
 
@@ -53,7 +53,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## Niveau
 
 - **Scie** : son caisson la met au ras des tables. Sa table doit être mesurée avant de le couper.
-- **Affleureuse** : 398 mm de haut, posée sur deux traverses, réglée par ses pieds. À droite, des languettes bouchent le vide de chaque côté, 2 mm plus bas pour ne rien accrocher.
+- **Affleureuse** : 398 mm de haut, posée sur deux traverses, réglée par ses pieds. **Il reste un vide de 6 cm de chaque côté**, entre elle et les tables : une planche peut y plonger ou s'y accrocher. Solution à trouver, voir **À faire**.
 - **Raboteuse** : sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 

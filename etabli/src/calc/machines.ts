@@ -41,7 +41,7 @@ const crate = (name: string, top: number, half: number, back: number, front: num
 }
 /**
  * Deux lambourdes à plat en travers d'une place, d'une glissière à l'autre, sous les pieds d'une machine qui n'en bouge plus : à la demande de l'utilisateur, pas de socle en contreplaqué sous
- * l'affleureuse ni sous la perceuse. Rabotées à l'épaisseur du socle : les glissières restent partout à la même hauteur. `at` : leur arrière.
+ * l'affleureuse. Rabotées à l'épaisseur du socle : les glissières restent partout à la même hauteur. `at` : leur arrière.
  */
 export const SLEEPER = { half: 350, screw: 304 }
 const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traverse sous les pieds', [-SLEEPER.half, floor - TRAY.thick, z], [SLEEPER.half, floor, z + H]))
@@ -61,10 +61,6 @@ const router = (): Block[] => {
   return [
     b('Affleureuse, moteur', 'vert', [-33, -202, z(-33)], [33, -57, z(33)], 1),
     ...both([b('Affleureuse, pied', 'noir', [223, -398, z(115)], [263, -340, z(155)], 1), b('Affleureuse, pied', 'noir', [223, -398, z(-320)], [263, -340, z(-280)], 1)]),
-    // le vide de chaque côté, bouché pour que le bois ne s'y accroche pas
-    ...both([b('Languette', 'bois', [319, -PANEL, -560], [350, 0, -10])]),
-    // ses montants sur les mêmes traverses que les pieds
-    ...stand('Languette', 350 - T, -550, -30, [-529, -94]),
     ...sleepers([-529, -94]),
   ]
 }
@@ -73,19 +69,26 @@ const router = (): Block[] => {
  * `back` : derrière de la semelle ; `column` : milieu de la colonne ; `chuck` : bas du mandrin, tête remontée. Ces trois-là, et la forme, sont estimés sur photo. Dessin : `src/drill.ts`.
  */
 export const DRILL = { width: 330, depth: 350, base: 30, height: 650, back: -565, column: -522, reach: 130, chuck: 215 }
+/**
+ * Cadre de la perceuse, d'un seul tenant, à la demande de l'utilisateur : quatre montants aux coins, posés sur les glissières ; deux longerons de chaque côté, contre leur dedans, ceux du bas vissés
+ * dans les glissières ; dessus, trois traverses à plat. La semelle se boulonne sur les deux de derrière. La table est 15 plus haut que le dessous de la semelle : elle pose sur les montants, et sur des
+ * cales de contreplaqué.
+ */
 const drill = (): Block[] => {
+  const name = 'Caisson de la perceuse'
   const [half, front] = [DRILL.width / 2 + 2, DRILL.back + DRILL.depth + 3]
-  // montants du caisson et des tablettes alignés, sur deux traverses
-  const back = DRILL.back + 2
-  const posts: [number, number] = [back, front - 5 - H]
+  const [x, rear, near] = [350 - T, DRILL.back + 2, -30]
+  const [bed, seat] = [floor - TRAY.thick, -DRILL.base] // dessus des glissières, dessous de la semelle
+  const flat = [rear, front - 20 - H, near - H] // les traverses, à plat : deux sous la semelle, une devant
   return [
-    ...crate('Caisson de la perceuse', -DRILL.base, 180, back, front - 5, [DRILL.back + DRILL.depth / 2]),
+    ...both([rear, near - H].map((z) => batten(`${name}, montant`, [x, bed, z], [x + T, -PANEL, z + H]))),
+    ...both([seat - T, bed + H].map((top) => batten(`${name}, longeron`, [x - T, top - H, rear], [x, top, near]))),
+    ...flat.map((z) => batten(`${name}, traverse à plat`, [-x, seat - T, z], [x, seat, z + H])),
+    ...[rear, near - T].map((z) => batten(`${name}, traverse du bas`, [-x, bed + H, z], [x, bed + 2 * H, z + T])),
+    ...both(flat.slice(0, 2).map((z) => b(`${name}, cale`, 'bois', [half + 5, seat, z], [x, -PANEL, z + H]))),
+    b(`${name}, cale de devant`, 'bois', [-x, seat, flat[2]], [x, -PANEL, flat[2] + H]),
     // la table autour de la semelle, au même niveau : un chevron pose partout. D'une seule pièce, en U, à la demande de l'utilisateur
     { ...b('Table de la perceuse', 'bois', [-350, -PANEL, -590], [350, 0, -10]), bite: { half, front } },
-    ...stand('Table de la perceuse', 184, back, -30, posts),
-    ...stand('Table de la perceuse', 350 - T, back, -30, posts),
-    ...sleepers(posts),
-    batten('Table de la perceuse, traverse', [-184, -PANEL - H, -70], [184, -PANEL, -70 + T]),
   ]
 }
 /**
