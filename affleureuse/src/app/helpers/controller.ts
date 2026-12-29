@@ -1,24 +1,25 @@
-import { AWAKE, FRAME, LONG, TOOLS, USUAL, WARN } from '../constants.ts'
-import type { Act, State, Tool } from '../types.ts'
+import { AWAKE, FRAME, LONG, WARN } from '../constants.ts'
+import type { Act, State } from '../types.ts'
 import { createLink } from './link.ts'
-import { save, saved } from './memory.ts'
+import * as memory from './memory.ts'
 import { LIFT } from '../../calc/layout.ts'
 import { ADVANCE, blocked, current, FIND, type Guide, type Kind, leave, lower, type Move, place, RISE, rise, STEPS, there } from './guide.ts'
 import { arrived, FEED, free, HELD, type Leg, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, START, toLive, trip, type Way, wrong } from './state.ts'
 
 // L'état de l'application et ce que font ses boutons, sans rien dessiner. React l'écoute par `subscribe` et `read`.
 
-/** `host` : adresse de la carte ; null : essai, une fausse machine suit les boutons. */
-export const createController = (host: string | null) => {
+/** `host` : adresse de la carte ; null : essai, une fausse machine suit les boutons. `from` : essai qui part de là, et n'écrit rien dans la mémoire du navigateur. */
+export const createController = (host: string | null, from?: { height: number; fence: number }) => {
   const trial = host === null
+  const save = from ? () => {} : memory.save
+  const saved = from ? () => '' : memory.saved
   let reading: Reading = NOTHING
   /** Décalage de hauteur au moment où la fraise a changé (NaN : pas encore reçu) : tant qu'il n'a pas bougé, le zéro n'est pas refait. */
   let zeroAt: number | null = saved('zero') === '' ? null : Number(saved('zero'))
-  const first = TOOLS.find((t) => t.label === saved('fraise')) ?? TOOLS.find((t) => t.diameter === USUAL) ?? TOOLS[0]
   const kept: Limits = { high: limit(saved('sortie')), low: limit(saved('rentree')) }
-  let state: State = { live: { ...START, bit: first.diameter, limits: wrong(kept) ? START.limits : kept }, tool: first, zeroed: zeroAt === null, guide: null }
+  let state: State = { live: { ...START, ...(from && { tip: from.height, carriage: from.height, fence: from.fence }), limits: wrong(kept) ? START.limits : kept }, zeroed: zeroAt === null, guide: null }
   /** Essai : où va la fausse machine. */
-  let goal = { height: START.carriage, fence: START.fence }
+  let goal = from ? { ...from } : { height: START.carriage, fence: START.fence }
   const listeners = new Set<() => void>()
   const set = (next: Partial<State>) => {
     state = { ...state, ...next }
@@ -76,7 +77,7 @@ export const createController = (host: string | null) => {
   /** Chariot quand la tige ou la fraise a touché la plaque. */
   let contact: number | null = null
   const lead = (next: Partial<Guide>) => state.guide && set({ guide: { ...state.guide, ...next } })
-  /** `ok` : la hauteur affichée est celle de la fraise choisie. */
+  /** `ok` : la hauteur affichée est celle de la fraise montée. */
   const mark = (ok: boolean) => {
     remember(ok ? null : (reading.wco?.[2] ?? NaN))
     set({ zeroed: ok, live: { ...state.live, stale: !ok } })
@@ -182,7 +183,7 @@ export const createController = (host: string | null) => {
       if (zeroAt !== null && z !== undefined && !(Math.abs(z - zeroAt) <= 0.004)) remember(Number.isNaN(zeroAt) ? z : null)
       // avec la tige, un nouveau zéro n'est pas celui de la fraise
       if (state.guide?.kind === 'butee' && contact !== null) zeroAt = z ?? NaN
-      set({ live: toLive(r, 'direct', state.tool.diameter, zeroAt !== null, state.live), zeroed: zeroAt === null })
+      set({ live: toLive(r, 'direct', zeroAt !== null, state.live), zeroed: zeroAt === null })
       grip(before)
       follow()
       proceed()
@@ -205,10 +206,10 @@ export const createController = (host: string | null) => {
   )
 
   let wait = 0
-  /** Essai : la fausse machine va où on l'envoie, à la vitesse de la vraie. */
-  const play = (seconds: number) => {
+  /** Essai : la fausse machine va où on l'envoie, à la vitesse de la vraie, ou `pace` fois plus vite. */
+  const play = (seconds: number, pace = 1) => {
     const { live } = state
-    const go = (a: number, b: number, feed: number) => a + Math.min(Math.abs(b - a), (feed / 60) * seconds) * Math.sign(b - a)
+    const go = (a: number, b: number, feed: number) => a + Math.min(Math.abs(b - a), (feed / 60) * seconds * pace) * Math.sign(b - a)
     const [height, fence] = [go(live.carriage, goal.height, FEED.Z), go(live.fence, goal.fence, FEED.X)]
     const mode = height !== goal.height || fence !== goal.fence ? 'Jog' : 'Idle'
     // rien de vrai à toucher : l'essai voit le contact tout seul
@@ -226,6 +227,7 @@ export const createController = (host: string | null) => {
 
   return {
     trial,
+    play,
     read: (): State => state,
     subscribe: (f: () => void) => {
       listeners.add(f)
@@ -286,10 +288,9 @@ export const createController = (host: string | null) => {
       else if (!link.jog(move.command)) warn('Pas envoyé : la carte répond mal. Réessaie.')
     },
     /** Une autre fraise n'a pas la même longueur : la hauteur affichée est fausse jusqu'au prochain zéro. */
-    choose: (tool: Tool, zeroed: boolean) => {
-      save('fraise', tool.label)
+    trust: (zeroed: boolean) => {
       remember(zeroed ? null : (zeroAt ?? reading.wco?.[2] ?? NaN))
-      set({ tool, zeroed, live: { ...state.live, bit: tool.diameter, stale: !zeroed } })
+      set({ zeroed, live: { ...state.live, stale: !zeroed } })
     },
     /** Sortie max et rentrée min de la pointe ; refusées si elles se contredisent. */
     bound: (limits: Limits) => {

@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { TOOLS } from '../../constants.ts'
+import { ROUTER } from '../../../calc/layout.ts'
 import { limit, wrong } from '../../helpers/state.ts'
 import type { SettingsProps } from './types.ts'
 
-/** Réglages : la fraise montée, jusqu'où elle peut sortir et rentrer, la page de FluidNC. */
-export const Settings = ({ tool, zeroed, trial, limits, onSave, onFluidnc, onClose }: SettingsProps) => {
-  const [label, setLabel] = useState(tool.label)
+/** Réglages : jusqu'où la fraise peut sortir et rentrer, la page de FluidNC. */
+export const Settings = ({ zeroed, trial, limits, onSave, onFluidnc, onClose }: SettingsProps) => {
   const [done, setDone] = useState(zeroed)
   const [high, setHigh] = useState(limits.high === null ? '' : String(limits.high).replace('.', ','))
   const [low, setLow] = useState(limits.low === null ? '' : String(limits.low).replace('.', ','))
@@ -16,23 +15,12 @@ export const Settings = ({ tool, zeroed, trial, limits, onSave, onFluidnc, onClo
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (!why) onSave(TOOLS.find((t) => t.label === label) ?? tool, done, next)
+        if (!why) onSave(done, next)
       }}
     >
       {trial && <p className="hint">Ceci est un essai, sans la machine. La vraie page s’ouvre à l’adresse de la carte.</p>}
-      <label>Fraise montée
-        <select
-          value={label}
-          onChange={(e) => {
-            setLabel(e.currentTarget.value)
-            setDone(false)
-          }}
-        >
-          {TOOLS.map((t) => <option key={t.label}>{t.label}</option>)}
-        </select>
-        <small>Sert à ne pas laisser la fraise toucher la butée.</small>
-      </label>
-      <label className="line"><input type="checkbox" checked={done} onChange={(e) => setDone(e.currentTarget.checked)} /> Zéro de la hauteur fait avec cette fraise</label>
+      <label className="line"><input type="checkbox" checked={done} onChange={(e) => setDone(e.currentTarget.checked)} /> Zéro de la hauteur fait avec la fraise montée</label>
+      <small>Jamais de fraise de plus de {ROUTER.maxBit} mm de diamètre : interdite sur cette affleureuse. L’application ne peut pas la voir.</small>
       <div className="pair even">
         <label>Sortie max, en mm<input type="text" value={high} placeholder="aucune" onInput={(e) => setHigh(e.currentTarget.value)} /></label>
         <label>Rentrée min, en mm<input type="text" value={low} placeholder="aucune" onInput={(e) => setLow(e.currentTarget.value)} /></label>

@@ -1,12 +1,20 @@
 import { query } from '#lib/ui'
 import { FEET, FENCE, LIFT, ROUTER } from './calc/layout.ts'
 import { free, HELD, type Live, nudge } from './app/helpers/state.ts'
+import { blocked, current, dropped, type Guide, STEPS } from './app/helpers/guide.ts'
+import { type Controller, createController } from './app/helpers/controller.ts'
+import type { Steer } from './app/phone.tsx'
 import type { Act } from './app/types.ts'
+import type { Stage } from './machine.ts'
+import { type Look, lookOf, stageOf } from './stage.ts'
 import { BLOCKS, CHANGE, clampPose, type Pose, refusal, REST, route, step } from './calc/moves.ts'
 
 /** Vitesse de l'affleureuse, à vide, d'après sa plaque : 32 000 tours par minute, en radians par seconde. */
 const TURN = (ROUTER.rpm / 60) * 2 * Math.PI
 
+/** Mise à zéro : la machine va cinq fois plus vite que la vraie. */
+const PACE = 5
+const CHOICES = [['hauteur', 'La hauteur', 'À chaque changement de fraise.'], ['butee', 'La butée', 'La première fois, avec une tige lisse de 6 mm.']] as const
 type ByHand = 'protecteur' | 'presseurs' | 'pieds'
 const BY_HAND: Record<ByHand, { title: string; start: number; min: number; max: number; step: number }> = {
   protecteur: { title: 'Protecteur', start: 0, ...BLOCKS.protecteur, step: 5 },
@@ -28,6 +36,9 @@ interface SimScene {
   tell: (state: Partial<Live>) => void
   /** Écran du téléphone : l'application, ou noir. */
   power: (on: boolean) => void
+  /** Mise à zéro en cours, sur la machine et sur le téléphone. */
+  zeroing: (next: { live: Live; guide: Guide; stage: Stage; steer: Steer } | null) => void
+  watch: (where: Look) => void
   /** Bouton touché sur le téléphone dessiné. */
   onPhone: (hear: (act: Act, live: Live) => void) => void
 }
@@ -35,6 +46,9 @@ interface SimScene {
 /** Page « Simulation » : un bouton par mouvement. */
 export const createSim = (host: HTMLElement, scene: SimScene) => {
   host.innerHTML = `
+    <section class="move"><strong>Zéros</strong>
+      <div class="row"><button type="button" data-zeros>Trouver les zéros</button></div></section>
+    <section class="move" data-guide hidden></section>
     <section class="move"><strong>Fraise</strong>
       <div class="row"><button type="button" data-by="height:5">Monter</button><button type="button" data-by="height:-5">Descendre</button></div></section>
     <section class="move"><div class="row"><button type="button" data-spin aria-pressed="false">Lancer la fraise</button></div></section>
@@ -63,6 +77,95 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     b.textContent = title
     note.replaceChildren(b, ...(text ? [document.createElement('br'), text] : []))
   }
+  // ---- mise à zéro : le vrai guide de l'application, branché sur la machine dessinée ----
+  const panel = query('[data-guide]', host)
+  let trial: Controller | null = null
+  let told = ''
+  const button = (label: string, press: () => void, off = false) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = label
+    b.disabled = off
+    b.addEventListener('click', press)
+    return b
+  }
+  const line = (tag: 'p' | 'li' | 'strong', text: string) => {
+    const o = document.createElement(tag)
+    o.textContent = text
+    return o
+  }
+  const steering = (c: Controller): Steer => ({ onChoose: c.pickGuide, onNext: c.nextStep, onStop: c.stopGuide, onClose: c.closeGuide })
+  /** Le même texte et les mêmes boutons que le téléphone, dans la colonne. */
+  const write = (c: Controller, guide: Guide, live: Live) => {
+    const step = current(guide)
+    const why = step && !guide.busy && step.task !== 'fin' ? live.say || blocked(live, guide) : ''
+    const key = [guide.kind, guide.step, guide.busy, why].join()
+    if (key === told) return
+    told = key
+    const row = document.createElement('div')
+    row.className = 'row'
+    if (!step || !guide.kind) {
+      row.append(...CHOICES.map(([kind, title]) => button(title, () => c.pickGuide(kind))), button('Fermer', c.closeGuide))
+      return panel.replaceChildren(line('strong', 'Trouver les zéros'), ...CHOICES.map(([, title, note]) => line('p', `${title} : ${note.toLowerCase()}`)), row)
+    }
+    const list = document.createElement('ul')
+    list.append(...step.lines.map((t) => line('li', t)))
+    if (guide.busy) row.append(button('Arrêter', c.stopGuide))
+    else row.append(...(step.task === 'contact' ? [] : [button(step.button, c.nextStep, Boolean(why))]), button('Quitter', c.closeGuide))
+    const text = guide.busy ? line('p', step.busy ?? '') : list
+    panel.replaceChildren(line('strong', `${guide.step + 1} / ${STEPS[guide.kind].length} · ${step.title}`), text, ...(step.task === 'contact' ? [line('p', 'J’attends le contact…')] : []), ...(why ? [line('p', why)] : []), row)
+  }
+  const sections = (guided: boolean) => {
+    host.querySelectorAll<HTMLElement>('section').forEach((s) => (s.hidden = guided !== (s === panel)))
+  }
+  const leaveZeros = () => {
+    if (!trial) return
+    const { live } = trial.read()
+    now = { height: live.carriage, fence: live.fence }
+    trial = null
+    told = ''
+    sections(false)
+    adjust('protecteur', 0)
+    scene.zeroing(null)
+    say(live.say)
+    draw()
+  }
+  const startZeros = () => {
+    if (trial) return
+    if (spinning) return say('Arrête d’abord la fraise.')
+    if (path.length) return say('Attends que la machine s’arrête.')
+    say('')
+    if (now.height > LIFT.work) return say('Fais d’abord redescendre la fraise.')
+    lock(false)
+    adjust('protecteur', 0)
+    adjust('presseurs', 0)
+    ;[seen, drawn] = ['', '']
+    trial = createController(null, { ...now })
+    trial.openGuide()
+    sections(true)
+    frameZeros(trial, 0)
+  }
+  /** Étape et image déjà montrées. */
+  let [seen, drawn] = ['', '']
+  const frameZeros = (c: Controller, seconds: number) => {
+    c.play(seconds, PACE)
+    const { live, guide } = c.read()
+    if (!guide) return leaveZeros()
+    const at = `${guide.kind}${guide.step}`
+    if (at !== seen) {
+      seen = at
+      if (hands.protecteur !== dropped(guide)) adjust('protecteur', dropped(guide))
+      scene.watch(lookOf(guide))
+    }
+    // rien n'a changé : ni la machine ni le téléphone à redessiner
+    const key = [at, guide.busy, live.carriage, live.fence, live.say, live.mode].join()
+    if (key !== drawn) {
+      drawn = key
+      scene.zeroing({ live, guide, stage: stageOf(guide), steer: steering(c) })
+    }
+    write(c, guide, live)
+  }
+  query('[data-zeros]', host).addEventListener('click', startZeros)
   const draw = () => {
     scene.pose(now.height, now.fence)
   }
@@ -138,8 +241,9 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   scene.onPhone((act, live) => {
     if (act.do === 'pas') scene.tell({ steps: { ...live.steps, [act.axis]: act.step } })
     if (act.do === 'serrure') toggle()
-    // ces deux écrans-là n'existent pas sur le téléphone dessiné ; n'ouvre rien à côté, à la demande de l'utilisateur
-    if (act.do === 'reglages' || act.do === 'zeros') return say(act.do === 'zeros' ? 'Trouver les zéros' : 'Choisir la fraise', 'Cet écran s’ouvre sur le vrai téléphone. Pour l’essayer sans machine : page Logiciel, « L’essayer ici ».')
+    if (act.do === 'zeros') return startZeros()
+    // cet écran-là n'existe pas sur le téléphone dessiné ; n'ouvre rien à côté, à la demande de l'utilisateur
+    if (act.do === 'reglages') return say('Réglages', 'Sur le vrai téléphone, tu y choisis jusqu’où la fraise peut sortir et rentrer.')
     if (!free(live)) return
     if (act.do === 'va') {
       if (act.way === 'bas') return goTo({ ...now, height: LIFT.min })
@@ -153,6 +257,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
   })
   scene.onFrame((seconds) => {
     if (!active) return
+    if (trial) return frameZeros(trial, seconds)
     if (spinning) scene.spin(seconds * TURN)
     if (!path.length) return
     now = step(now, path[0], seconds)
@@ -169,6 +274,7 @@ export const createSim = (host: HTMLElement, scene: SimScene) => {
     },
     close: () => {
       if (!active) return
+      leaveZeros()
       active = false
       scene.power(false)
       path = []

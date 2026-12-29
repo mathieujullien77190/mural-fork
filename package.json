@@ -24,7 +24,7 @@
     "app": "node affleureuse/app/build.mjs",
     "check:courroies": "node courroies/scripts/check.mjs",
     "check:portique": "node portique/scripts/check.mjs",
-    "check:affleureuse": "node affleureuse/scripts/check.mjs && node affleureuse/scripts/check-app.mjs",
+    "check:affleureuse": "node affleureuse/scripts/check.mjs && node affleureuse/scripts/check-app.mjs && node affleureuse/scripts/check-zeros.mjs",
     "check:scie": "node scie/scripts/check.mjs",
     "check:laser": "node laser/scripts/check.mjs"
   },

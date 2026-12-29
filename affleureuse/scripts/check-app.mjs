@@ -1,7 +1,7 @@
 // Application du téléphone : lecture des messages de la carte, mesures affichées, et boutons : rien d'autre qu'un petit déplacement permis.
 import { readdirSync, readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { advice, bounds, edge, FEED, free, limit, measures, NOTHING, nudge, read, START, status, STEPS, toLive, trip, wrong } from '../src/app/helpers/state.ts'
+import { advice, bounds, FEED, free, limit, measures, NOTHING, nudge, read, START, status, STEPS, toLive, trip, wrong } from '../src/app/helpers/state.ts'
 import { doors, JOG, TOUCH } from '../src/app/helpers/link.ts'
 import { ADVANCE, blocked, FIND, FITS, leave, lower, place, RISE, rise, STEPS as GUIDE, there } from '../src/app/helpers/guide.ts'
 import { FENCE, GAUGE, LIFT, STICK, STICKS } from '../src/calc/layout.ts'
@@ -15,7 +15,7 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'ok   ' : 'ECHEC'} ${name}${ok ? '' : ` : ${detail}`}`)
 }
 const say = (line, last = NOTHING) => read(line, last)
-const live = (r, bit = 12, stale = false) => toLive(r, 'direct', bit, stale, START)
+const live = (r, stale = false) => toLive(r, 'direct', stale, START)
 
 const first = say('<Idle|MPos:3.250,0.000,7.250|FS:0,0|WCO:1.250,0.000,0.750>\r')
 const then = say('<Run|MPos:4.250,0.000,7.750|FS:300,0|Ov:100,100,100>', first)
@@ -27,16 +27,16 @@ check('application : lignes abîmées ignorées', ['', 'ok', '<Idle|MPos:1,2', '
 const values = (l) => measures(l).map((m) => m.value).join(' ')
 const groove = live(say('<Idle|MPos:31,0,8|WCO:0,0,0>'))
 check('application : deux mesures, à deux décimales', values(live(first)) === '6,50 2,00' && values(groove) === '8,00 31,00')
-check('application : distance au bord de la fraise', edge(groove) === 'bord de la fraise à 25,00 mm' && edge(live(first)) === 'la fraise sort de 8,00 mm' && edge(START) === '')
+check('application : ni diamètre ni bord de la fraise, seulement la sortie et la distance au centre', !/bord de la fraise|Fraise montée<|diameter|\bbit\b/.test(readdirSync(new URL('../src/app/', import.meta.url), { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/phone/.test(f)).map((f) => readFileSync(new URL(`../src/app/${f.replaceAll('\\', '/')}`, import.meta.url), 'utf8')).join()))
 const low = live(say('<Idle|MPos:40,0,-6|WCO:0,0,0>'))
 check('application : dit quand la fraise est sous la table', measures(low)[0].value === '6,00' && measures(low)[0].note === 'sous la table' && measures({ ...low, tip: 6 }).every((m) => !m.note))
 
 const blank = (l) => !l.known && measures(l).every((m) => m.value === '—')
 check('application : aucune mesure sans position sûre', [
   START, live(say('<Alarm|MPos:0,0,0|WCO:0,0,0>')), live(say('<Home|MPos:0,0,0|WCO:0,0,0>')), live(say('<Idle|MPos:3,0,7>')),
-  toLive(first, 'perdu', 12, false, live(first)), toLive(first, 'recherche', 12, false, live(first)),
+  toLive(first, 'perdu', false, live(first)), toLive(first, 'recherche', false, live(first)),
 ].every(blank))
-check('application : alarme, carte perdue et fraise changée sont dites', status(live(say('<Alarm:1|MPos:0,0,0|WCO:0,0,0>'))).text === 'Alarme' && /\$H/.test(advice(live(say('<Alarm|MPos:0,0,0|WCO:0,0,0>')))) && /effacées/.test(advice({ ...START, link: 'perdu' })) && /zéro/.test(advice(live(first, 10, true))))
+check('application : alarme, carte perdue et fraise changée sont dites', status(live(say('<Alarm:1|MPos:0,0,0|WCO:0,0,0>'))).text === 'Alarme' && /\$H/.test(advice(live(say('<Alarm|MPos:0,0,0|WCO:0,0,0>')))) && /effacées/.test(advice({ ...START, link: 'perdu' })) && /zéro/.test(advice(live(first, true))))
 check('application : plaque touchée', live(say('<Run|MPos:0,0,0|Pn:PZ|WCO:0,0,0>')).probe && !live(first).probe)
 
 check('application : butée bloquée, vue par ses contacts, sans la confondre avec la plaque', live(say('<Idle|MPos:0,0,0|Pn:0|WCO:0,0,0>')).held && !live(say('<Idle|MPos:0,0,0|Pn:0|WCO:0,0,0>')).probe && live(say('<Idle|MPos:0,0,0|Pn:PX0|WCO:0,0,0>')).probe && !live(say('<Idle|MPos:0,0,0|Pn:PX|WCO:0,0,0>')).held && !live(first).held)
@@ -44,14 +44,14 @@ check('application : butée bloquée, vue par ses contacts, sans la confondre av
 // ---- boutons ----
 const on = (o) => ({ ...START, link: 'direct', known: true, mode: 'Idle', ready: true, tip: 0, carriage: 0, fence: 40, ...o })
 check('application : aucun bouton sans position sûre, déverrouillage et machine arrêtée', free(on({})) && ![{ known: false }, { ready: false }, { mode: 'Jog' }, { mode: 'Run' }, { mode: 'Alarm' }, { mode: 'Hold' }].some((o) => free(on(o))) && !START.ready)
-const shifted = toLive(first, 'direct', 12, false, { ...START, ready: true })
+const shifted = toLive(first, 'direct', false, { ...START, ready: true })
 check('application : ordres en position de la carte', nudge(shifted, 'height', 1).command === `$J=G53 G21 G90 Z8.250 F${FEED.Z}` && nudge(shifted, 'fence', -1).command === `$J=G53 G21 G90 X2.250 F${FEED.X}` && nudge(shifted, 'fence', -1).to === 1)
 {
   // de partout, chaque bouton : jamais hors des courses, jamais dans le protecteur ni la butée, toujours un ordre bien écrit
   const bad = new Set()
-  for (const bit of [8, 12, 20, 35]) for (const longer of [-8, 0, 8]) for (let carriage = LIFT.home; carriage <= LIFT.max; carriage += 1.7) for (let fence = FENCE.min; fence <= FENCE.home; fence += 4.3) {
+  for (const bit of [8, 12, 20, 25]) for (const longer of [-8, 0, 8]) for (let carriage = LIFT.home; carriage <= LIFT.max; carriage += 1.7) for (let fence = FENCE.min; fence <= FENCE.home; fence += 4.3) {
     for (const axis of ['height', 'fence']) for (const by of STEPS[axis].flatMap((s) => [s, -s])) {
-      const from = on({ bit, carriage, tip: carriage + longer, fence })
+      const from = on({ carriage, tip: carriage + longer, fence })
       const m = nudge(from, axis, by)
       if ('why' in m) {
         if (!m.why) bad.add('refus muet')
@@ -81,8 +81,8 @@ check('application : ordres en position de la carte', nudge(shifted, 'height', 1
 {
   // changer la fraise, ranger : de partout, jamais dans le protecteur ni la butée
   const bad = new Set()
-  for (const bit of [8, 12, 25, 35]) for (const shift of [-18, 0, 30]) for (let carriage = LIFT.home; carriage <= LIFT.max; carriage += 4.7) for (let real = FENCE.min; real <= FENCE.home; real += 4.3) {
-    const from = on({ bit, carriage, tip: carriage + 8, fence: real - shift, shift })
+  for (const bit of [8, 12, 25]) for (const shift of [-18, 0, 30]) for (let carriage = LIFT.home; carriage <= LIFT.max; carriage += 4.7) for (let real = FENCE.min; real <= FENCE.home; real += 4.3) {
+    const from = on({ carriage, tip: carriage + 8, fence: real - shift, shift })
     const near = Math.min(real, real - shift)
     if (refusal({ height: carriage + 8, fence: near }) || (carriage + 8 > 17 && near < 70 + bit / 2)) continue
     for (const way of ['haut', 'bas']) {
@@ -151,7 +151,7 @@ check('application : seuls les déplacements d’un axe vers un point fixe passe
   }
   check('zéros : le guide ne touche rien, fraise sortie de 20 à 60 mm', !bad.size, [...bad].join(' ; '))
   const at = (o, g) => blocked(on(o), { kind: 'hauteur', step: 5, busy: false, ...g })
-  check('zéros : ne part pas sans position, en mouvement, déjà en contact, ou fraise interdite', !at({}) && at({ known: false }) && at({ mode: 'Jog' }) && at({ probe: true }) && at({ held: true }) && at({ held: true }, { step: 1 }) && !at({ held: true }, { step: 0 }) && at({ bit: 30 }) && !at({ bit: 30 }, { kind: 'butee', step: 6 }))
+  check('zéros : ne part pas sans position, en mouvement, déjà en contact', !at({}) && at({ known: false }) && at({ mode: 'Jog' }) && at({ probe: true }) && at({ held: true }) && at({ held: true }, { step: 1 }) && !at({ held: true }, { step: 0 }))
   check('zéros : contact vu avant de chercher, molettes desserrées puis serrées, pinces rangées à la fin', Object.values(GUIDE).every((list) => /Débranche/.test(list[0].title) && list.findIndex((s) => s.task === 'contact') < list.findIndex((s) => s.task === 'monte') && list.at(-1).task === 'fin' && /remonte le protecteur/i.test(list.at(-1).lines.join())) && /desserrées/.test(GUIDE.butee.find((s) => /Baisse/.test(s.title)).lines.join()) && /serre/.test(GUIDE.butee.find((s) => s.task === 'avance').lines.join()))
   check('zéros : arrivée jugée sur la position de la carte, pas sur le zéro', there(on({ fence: 33, shift: 0 }), place()[1]) && there(on({ fence: 30, shift: 3 }), place()[1]) && !there(on({ fence: 33, shift: 3 }), place()[1]))
 }

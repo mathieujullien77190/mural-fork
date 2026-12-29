@@ -3,13 +3,15 @@ import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
 import { type Live, START } from './app/helpers/state.ts'
-import { createPhone } from './app/phone.tsx'
+import type { Guide } from './app/helpers/guide.ts'
+import { createPhone, type Steer } from './app/phone.tsx'
 import type { Act } from './app/types.ts'
 import { SCREEN } from './calc/layout.ts'
 import { REST } from './calc/moves.ts'
 import { PHONE_AT } from './calc/plates.ts'
 import { dimensionsOf } from './dimensions.ts'
-import { createMachine, type Part, type Unit } from './machine.ts'
+import type { Look } from './stage.ts'
+import { createMachine, type Part, type Stage, type Unit } from './machine.ts'
 
 export type View = 'tout' | 'fraise' | 'dessous' | 'cote' | 'arriere' | 'telephone'
 const VIEWS: Record<View, { target: [number, number, number]; size: number; from: [number, number, number] }> = {
@@ -19,6 +21,14 @@ const VIEWS: Record<View, { target: [number, number, number]; size: number; from
   cote: { target: [295, -90, -120], size: 420, from: [1, 0.25, 0.35] },
   arriere: { target: [0, -180, -350], size: 760, from: [-0.5, 0.2, -1] },
   telephone: { target: [0, PHONE_AT.y + 16, PHONE_AT.z - REST.fence], size: 175, from: [0, 1, 0.45] },
+}
+
+/** Mise à zéro : une vue par endroit. */
+const LOOKS: Record<Look, { target: [number, number, number]; size: number; from: [number, number, number] }> = {
+  prise: VIEWS.arriere,
+  table: { target: [0, 10, -30], size: 420, from: [-0.6, 0.55, 1] },
+  plaque: { target: [0, 10, 10], size: 240, from: [-0.75, 0.35, 1] },
+  dessous: { target: [-30, -20, 30], size: 270, from: [-0.45, 0.2, 1] },
 }
 
 /** Vue 3D de la table. */
@@ -38,7 +48,14 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
 
   // ---- application du téléphone : la vraie, copiée en image sur son écran. Allumée dans la page Simulation seulement ----
   let onPhone: (act: Act, live: Live) => void = () => {}
-  const phone = createPhone(SCREEN.width / SCREEN.height, quality.small ? 0.8 : 1.3, (act) => onPhone(act, live), () => {
+  let steer: Steer | null = null
+  let guide: Guide | null = null
+  const phone = createPhone(SCREEN.width / SCREEN.height, quality.small ? 0.8 : 1.3, (act) => onPhone(act, live), {
+    onChoose: (kind) => steer?.onChoose(kind),
+    onNext: () => steer?.onNext(),
+    onStop: () => steer?.onStop(),
+    onClose: () => steer?.onClose(),
+  }, () => {
     glass.needsUpdate = true
     redraw()
   })
@@ -48,14 +65,14 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   let live: Live = { ...START, link: 'direct', mode: 'Idle', known: true }
   const tell = (next: Partial<Live>) => {
     live = { ...live, ...next }
-    if (lit) phone.set(live)
+    if (lit) phone.set(live, guide)
   }
   const [off, app] = [machine.screen.material, new THREE.MeshBasicMaterial({ map: glass, toneMapped: false })]
   let lit = false
   const power = (on: boolean) => {
     lit = on
     machine.screen.material = on ? app : off
-    if (on) phone.set(live)
+    if (on) phone.set(live, guide)
     redraw()
   }
 
@@ -231,6 +248,26 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     power,
     onPhone: (act: typeof onPhone) => {
       onPhone = act
+    },
+    /** Mise à zéro : ce que montrent la machine et le téléphone ; null : finie. */
+    zeroing: (next: { live: Live; guide: Guide; stage: Stage; steer: Steer } | null) => {
+      steer = next?.steer ?? null
+      guide = next?.guide ?? null
+      machine.show(next?.stage ?? null)
+      if (!next) {
+        // la fin du guide n'a rien décalé ici : la machine dessinée connaît déjà ses zéros
+        tell({ say: '', mode: 'Idle' })
+        return redraw()
+      }
+      machine.move(next.live.carriage, next.live.fence)
+      tell({ mode: next.live.mode, tip: next.live.tip, carriage: next.live.carriage, fence: next.live.fence, say: next.live.say })
+      redraw()
+    },
+    /** Va voir l'endroit dont parle l'étape. */
+    watch: (where: Look) => {
+      const { target, size, from } = LOOKS[where]
+      unlight()
+      look(new THREE.Vector3(...target), size, new THREE.Vector3(...from))
     },
     /** Protecteur baissé, plaque sur la table, et pince sur la fraise ; plateau et bandeau cachés, pour voir les deux. */
     showZero: (on: boolean) => {

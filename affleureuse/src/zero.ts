@@ -67,12 +67,13 @@ export const createPlate = (M: Matters): THREE.Mesh => {
   return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: plate, bevelEnabled: false }).rotateX(-Math.PI / 2), M.brushed)
 }
 const CLIP = -STICK + 12
-/** `height` : hauteur de la fraise ; la pince la suit. */
-export const usedWays = (height = 0): { blue: Vec[]; black: Vec[] } => ({
-  black: [...up, [-168, -62, -304], [gx, -40, gz], [gx, 14, gz], [-124, 97, -72], [-104, 97, -26], [-92, 24, 4], [BITE[0] - 34, 20.5, BITE[2]], [BITE[0] - 17, 20.5, BITE[2]]],
-  blue: [...toRest, [-60, -50, 86], [0, CLIP + height - 3, 62], [0, CLIP + height - 3, 26.5]],
+/** `height` : hauteur de la fraise, que la pince bleue suit ; `distance` : place de la butée, que la noire suit. */
+export const usedWays = (height = 0, distance = SHOWN_AT): { blue: Vec[]; black: Vec[] } => ({
+  black: [...up, [-168, -62, -304], [gx, -40, gz], [gx, 14, gz], ...([[-124, 97, -72], [-104, 97, -26], [-92, 24, 4], [BITE[0] - 34, 20.5, BITE[2]], [BITE[0] - 17, 20.5, BITE[2]]] as Vec[]).map(([x, y, z]): Vec => [x, y, z + SHOWN_AT - distance])],
+  blue: [...toRest, [-60, -50, 86], [0, Math.min(-29, CLIP + height - 3), 62], ...(height > 0 ? [[0, -29, 42] as Vec] : []), [0, CLIP + height - 3, 26.5]],
 })
 export const usedBlue = (height: number) => strand(wholeWire(0, usedWays(height).blue, 14), PROBE.r)
+export const usedBlack = (distance: number) => strand(wholeWire(1, usedWays(0, distance).black, 12), PROBE.r)
 
 export const storedZero = (M: Matters): ZeroPiece[] => {
   // pointe en haut, une mâchoire de chaque côté de la languette
@@ -102,5 +103,15 @@ export const usedZero = (M: Matters): ZeroPiece[] => {
     { label: labels.black, object: wire(1, usedWays().black, 12), at: [0, 0, 0], wire: true },
     { label: labels.clip, object: clip, at: [0, CLIP, 9], rides: true },
     { label: labels.blue, object: wire(0, usedWays().blue, 14), at: [0, 0, 0], wire: true, rides: true },
+  ]
+}
+
+/** Essai du contact : la pince bleue, tenue à la main, debout dans le trou de l'anneau, touche la plaque par-dessous. */
+export const touchZero = (M: Matters): ZeroPiece[] => {
+  const clip = crocodile(M, 0)
+  clip.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1)))
+  return [
+    { label: labels.clip, object: clip, at: [0, -16.5, 12.5] },
+    { label: labels.blue, object: wire(0, [...toRest, [-60, -60, 86], [0, -62, 62], [0, -62, 9.5], [0, -34, 9.5]], 12), at: [0, 0, 0], wire: true },
   ]
 }

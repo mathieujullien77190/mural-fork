@@ -1,4 +1,4 @@
-import { FENCE, GAUGE, LIFT, ROUTER } from '../../calc/layout.ts'
+import { FENCE, GAUGE, LIFT } from '../../calc/layout.ts'
 import { BLOCKS, type Pose } from '../../calc/moves.ts'
 import { FEED, HELD, type Live } from './state.ts'
 
@@ -69,7 +69,6 @@ export const leave = (): Move[] => [move('fence', FIND.away), move('height', LIF
 export const blocked = (l: Live, g: Guide): string => {
   if (!l.known) return 'Position inconnue : fais d’abord la prise d’origine ($H), dans la page de FluidNC.'
   if (l.mode !== 'Idle') return 'La machine bouge ou n’est pas prête.'
-  if (g.kind === 'hauteur' && l.bit > ROUTER.maxBit) return `Fraise de plus de ${ROUTER.maxBit} mm : interdite sur cette affleureuse.`
   const task = current(g)?.task
   if ((task === 'place' || task === 'monte' || task === 'avance') && l.held) return HELD
   if ((task === 'monte' || task === 'avance') && l.probe) return 'La pince bleue touche encore la plaque : écarte-la.'

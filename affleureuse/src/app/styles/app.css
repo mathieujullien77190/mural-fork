@@ -13,7 +13,7 @@
 .screen .steps { display: flex; align-items: center; gap: calc(6 * var(--u)); height: 100%; color: #a9b8c6; }
 .screen .steps button { width: calc(62 * var(--u)); height: 100%; padding: 0; }
 .screen .steps button[aria-pressed='true'] { background: #e8eef4; color: #10161d; }
-.screen .tool { width: calc(156 * var(--u)); font-size: calc(22 * var(--u)); }
+.screen .tool { width: calc(130 * var(--u)); font-size: calc(22 * var(--u)); }
 .screen .zeros { width: calc(130 * var(--u)); font-size: calc(21 * var(--u)); }
 .screen .zeros:disabled { background: #1d2731; color: #5d6c7b; }
 .screen .trip { width: calc(150 * var(--u)); font-size: calc(22 * var(--u)); }

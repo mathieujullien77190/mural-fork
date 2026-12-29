@@ -12,7 +12,7 @@ import { CLIPS, COIL, CORD, DOWEL, DOWELS, FENCE_HOLES, FENCE_SWITCH, GUARD_LOW,
 import { createCharger, createCube, createFoot, createJoin, createPlug, createSlack, createStop, createStrip, createTie } from './mains.ts'
 import { plankShape } from './plank.ts'
 import { createRouter } from './router.ts'
-import { createPlate, SHOWN_AT, storedZero, usedBlue, usedZero, type ZeroPiece } from './zero.ts'
+import { createPlate, SHOWN_AT, storedZero, touchZero, usedBlack, usedBlue, usedZero, type ZeroPiece } from './zero.ts'
 
 export interface Part {
   id: string
@@ -79,6 +79,8 @@ class Helix extends THREE.Curve<THREE.Vector3> {
   }
 }
 
+/** Une étape de la mise à zéro. `bare` : plateau et bandeau cachés, pour voir dessous. */
+export type Stage = { black: boolean; blue: 'rangee' | 'essai' | 'fraise'; rod: boolean; bare: boolean }
 /** La table et ses deux réglages. */
 export const createMachine = (take: TakeModule) => {
   // tranche unie : les planches sont bordées d'un trait noir, pas leurs couches
@@ -461,9 +463,9 @@ export const createMachine = (take: TakeModule) => {
   }
 
   // ---- plaque et pince de zéro : rangées ; en place, dessinées à la première demande ----
-  const [stored, used] = [new THREE.Group(), new THREE.Group()]
-  group.add(stored, used)
-  used.visible = false
+  const [stored, used, touch] = [new THREE.Group(), new THREE.Group(), new THREE.Group()]
+  group.add(stored, used, touch)
+  used.visible = touch.visible = false
   const riders: { object: THREE.Object3D; y: number; wire: boolean }[] = []
   const place = (home: THREE.Group, list: ZeroPiece[]) => {
     for (const { label, object, at: spot, wire, rides } of list) {
@@ -593,23 +595,74 @@ export const createMachine = (take: TakeModule) => {
   /** Bois qui cache la pince quand elle est en place. */
   const covers = (o: THREE.Object3D) => o.userData.plate?.part === 'table' || /^Bandeau/.test(o.userData.plate?.label ?? '')
   const refresh = () => {
-    for (const { mesh, part, unit } of meshes) mesh.visible = !off.parts.has(part) && !off.units.has(unit) && !(open && ring.has(mesh)) && !(used.visible && covers(mesh))
+    for (const { mesh, part, unit } of meshes) mesh.visible = !off.parts.has(part) && !off.units.has(unit) && !(open && ring.has(mesh)) && !((stage ? stage.bare : used.visible) && covers(mesh)) && !tucked.has(mesh)
     spindle.visible = !off.parts.has('fraise') && !off.units.has('fraise')
+  }
+
+  // ---- démonstration du guide des zéros, page « Simulation » ----
+  let stage: Stage | null = null
+  /** Pinces et fils qui ne sont pas là à cette étape. */
+  const tucked = new Set<THREE.Object3D>()
+  /** Tige lisse de 6 mm, à la place de la fraise. */
+  const rod = cyl(1, ROUTER.shank / 2, STICK + 14, M.steel)
+  rod.position.y = (STICK - 14) / 2
+  rod.visible = false
+  rod.castShadow = true
+  Object.assign(rod.userData, { part: PAIR.get('fraise'), unit: { key: 'tige', label: 'Tige lisse de 6 mm, le temps du réglage' } })
+  bit.add(rod)
+  let staged = [0, SHOWN_AT]
+  /** Place de la pince noire, butée à `SHOWN_AT`. */
+  let groundAt = 0
+  /** La pince bleue suit la fraise, la noire suit la plaque. */
+  const follow = (height: number, distance: number) => {
+    if (staged[0] !== height) ride(height)
+    if (staged[1] !== distance) {
+      const [ground, black] = used.children
+      ground.position.z = groundAt + SHOWN_AT - distance
+      if (black instanceof THREE.Mesh) {
+        black.geometry.dispose()
+        black.geometry = usedBlack(distance)
+      }
+    }
+    staged = [height, distance]
+  }
+  const show = (next: Stage | null) => {
+    if (next && !touch.children.length) place(touch, touchZero(M))
+    if (next && !used.children.length) place(used, usedZero(M))
+    if (next && !stage) groundAt = used.children[0].position.z
+    if (!next && stage) follow(0, SHOWN_AT)
+    stage = next
+    rod.visible = Boolean(next?.rod)
+    cutter.visible = !next?.rod
+    tucked.clear()
+    const tuck = (o: THREE.Object3D, away: boolean) => away && o.traverse((c) => tucked.add(c))
+    if (next) {
+      const { black, blue } = next
+      ;[!black, !black, blue !== 'fraise', blue !== 'fraise'].forEach((away, i) => tuck(used.children[i], away))
+      ;[blue !== 'rangee', blue !== 'rangee', black, black].forEach((away, i) => tuck(stored.children[i], away))
+      follow(lift.position.y, -fence.position.z)
+    }
+    used.visible = Boolean(next)
+    stored.visible = true
+    touch.visible = next?.blue === 'essai'
+    refresh()
+  }
+  const ride = (height: number) => {
+    ridden = height
+    for (const { object, y, wire } of riders) {
+      if (!wire) object.position.y = y + height
+      else if (object instanceof THREE.Mesh) {
+        object.geometry.dispose()
+        object.geometry = usedBlue(height)
+      }
+    }
   }
 
   /** En place seulement fraise au ras, sous la plaque : protecteur baissé jusqu'à la table. */
   const showZero = (height: number, distance: number) => {
+    if (stage) return follow(height, distance)
     const on = zeroing && height <= 0 && Math.abs(distance - SHOWN_AT) < 0.5
-    if (on && height !== ridden) {
-      ridden = height
-      for (const { object, y, wire } of riders) {
-        if (!wire) object.position.y = y + height
-        else if (object instanceof THREE.Mesh) {
-          object.geometry.dispose()
-          object.geometry = usedBlue(height)
-        }
-      }
-    }
+    if (on && height !== ridden) ride(height)
     if (on === used.visible) return
     used.visible = on
     stored.visible = !on
@@ -685,6 +738,6 @@ export const createMachine = (take: TakeModule) => {
     for (const { mesh, part } of meshes) if (part !== 'cables' && !mesh.userData.cable) b.union(new THREE.Box3().setFromObject(mesh))
     return b
   }
-  return { group, screen, bounds, move, zero, used, spin, whirl, slide, lock, stand, setBit, locate, meshesOf, hide }
+  return { group, screen, bounds, move, zero, show, used, spin, whirl, slide, lock, stand, setBit, locate, meshesOf, hide }
 }
 export type Machine = ReturnType<typeof createMachine>

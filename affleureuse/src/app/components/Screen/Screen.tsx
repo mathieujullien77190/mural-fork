@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { WARN } from '../../constants.ts'
-import { advice, bounds, edge, end, free, measures, moving, status, STEPS, type Way } from '../../helpers/state.ts'
+import { advice, bounds, end, free, measures, moving, status, STEPS, type Way } from '../../helpers/state.ts'
 import Trips from '../Trips/index.ts'
 import { QUESTIONS } from '../Trips/constants.ts'
 import Button from '../ui/Button/index.ts'
@@ -22,7 +22,7 @@ export const Screen = ({ live, onAct }: ScreenProps) => {
     setAsked(null)
     onAct(a)
   }
-  const extra = [live.probe ? 'touche la plaque de zéro' : live.known && live.stale ? 'fraise changée : refais son zéro' : bounds(live), edge(live)]
+  const extra = [live.probe ? 'touche la plaque de zéro' : live.known && live.stale ? 'fraise changée : refais son zéro' : bounds(live), '']
   const said = question || (live.known ? live.say : advice(live))
   return (
     <main className="screen">
@@ -30,7 +30,7 @@ export const Screen = ({ live, onAct }: ScreenProps) => {
         <p className={`state ${tone}`}><i />{text}</p>
         <Trips asked={question ? asked : null} disabled={!open} there={end(live)} onAsk={setAsked} onGo={(way) => act({ do: 'va', way })} />
         <Button className="zeros" disabled={moving(live)} onPress={() => act({ do: 'zeros' })}>Trouver les zéros</Button>
-        <Button className="tool" onPress={() => act({ do: 'reglages' })}>{`Fraise ${live.bit.toLocaleString('fr-FR')}`}</Button>
+        <Button className="tool" onPress={() => act({ do: 'reglages' })}>Réglages</Button>
       </header>
       <div className="sides">
         {measures(live).map(({ name, value, note }, i) => {

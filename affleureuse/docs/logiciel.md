@@ -90,7 +90,7 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 ## L'application du téléphone
 
-Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte) et, en dessous, au bord de la fraise. Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1 ou 1 mm, et 10 mm pour la butée seulement. En haut, **Trouver les zéros** ouvre le guide. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**. Sauf **Trouver les zéros** et **Fraise** : essaie-les avec le lien ci-dessous.
+Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte). Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1 ou 1 mm, et 10 mm pour la butée seulement. En haut, **Trouver les zéros** ouvre le guide. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**. **Trouver les zéros** y marche aussi : la machine en 3D suit chaque étape.
 
 - <a href="PAGE" download="index.html.gz">Télécharger la page pour la carte (index.html.gz)</a>
 - [L'essayer ici, sans machine](app/index.html)
@@ -118,7 +118,7 @@ Quelque chose cloche ? Rien n'est perdu : la liste des fichiers s'ouvre toujours
    - **Au garage, sans le Wi-Fi de la maison :** la carte fait le sien, nommé `FluidNC`, mot de passe d'origine `12345678`. Change-le dans la page de FluidNC : avec lui, n'importe qui à portée peut bouger la machine. Puis ouvre `http://192.168.0.1`. Android prévient qu'il n'y a pas internet : reste connecté. Si la page ne vient pas, coupe les données mobiles.
    - **Sur le Wi-Fi de la maison :** ouvre `http://fluidnc.local`, ou les quatre nombres que ta box donne à la carte.
 2. Garde l'adresse sur l'écran d'accueil : menu du navigateur, « Ajouter à l'écran d'accueil ».
-3. Touche le bouton **Fraise**, en haut à droite, et choisis celle qui est montée : l'application s'en sert pour ne pas la laisser toucher la butée. À chaque changement, choisis la nouvelle : l'écran rappelle de refaire le zéro, jusqu'à ce qu'il soit refait.
+3. Le bouton **Réglages**, en haut à droite, fixe jusqu'où la fraise peut sortir et rentrer. L'application ne connaît pas le diamètre de ta fraise : pour l'écart avec la butée, elle compte toujours la plus grosse permise, 25 mm.
 
 Le même bouton mène à la **Page de FluidNC**, pour `$H` et les commandes. Une page web ne peut pas garder l'écran allumé : allonge la mise en veille dans les réglages du téléphone.
 
@@ -144,7 +144,7 @@ Dans les réglages de la carte, c'est `macro0_pin`, avec une macro **vide** : el
 
 ### Sortie max et rentrée min
 
-La machine monte et descend plus que nécessaire, pour accepter toutes les longueurs de fraise. À toi de fixer jusqu'où, dans le bouton **Fraise** :
+La machine monte et descend plus que nécessaire, pour accepter toutes les longueurs de fraise. À toi de fixer jusqu'où, dans le bouton **Réglages** :
 
 - **Sortie max** : la pointe ne montera pas plus haut au-dessus de la table. Par exemple `20`.
 - **Rentrée min** : la pointe ne descendra pas plus bas. Par exemple `-5`, soit 5 mm sous la table.
@@ -160,7 +160,7 @@ L'application s'arrête aussi toute seule avant que l'affleureuse pousse l'annea
 3. Choisis le pas, puis règle. Un appui, un pas.
 4. **Resserre les deux molettes** : l'écran dit « Bloquée ». Touche **Je lance la fraise**, puis mets-la en route à son interrupteur.
 
-L'application refuse de sortir des courses, et de faire toucher la fraise ou la pince à la butée, d'après la hauteur, la distance et la fraise choisie. Une fraise mal choisie dans la liste fausse ce contrôle.
+L'application refuse de sortir des courses, et de faire toucher la fraise ou la pince à la butée, d'après la hauteur et la distance, pour une fraise de 25 mm au plus.
 
 | L'écran dit | Pourquoi |
 |---|---|
@@ -180,7 +180,7 @@ Il est aussi dans `affleureuse/firmware/config.yaml`.
 
 ## Changer le logiciel par Wi-Fi
 
-Le câble USB ne sert que la **première fois**, pour installer FluidNC. Ensuite, tout passe par le Wi-Fi, depuis la page de FluidNC : bouton **Fraise**, puis **Page de FluidNC** dans l'application.
+Le câble USB ne sert que la **première fois**, pour installer FluidNC. Ensuite, tout passe par le Wi-Fi, depuis la page de FluidNC : bouton **Réglages**, puis **Page de FluidNC** dans l'application.
 
 | Quoi | Comment |
 |---|---|

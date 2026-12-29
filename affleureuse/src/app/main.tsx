@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import App from './components/App/index.ts'
 import { createController } from './helpers/controller.ts'
 import './styles/app.css'
+import './styles/guide.css'
 import './styles/page.css'
 
 // La page que la carte donne au téléphone. Ailleurs (le site, ce poste), pas de carte : un essai. `?carte=hôte:port` : la fausse carte.

@@ -52,8 +52,6 @@ export interface Live {
   /** Décalage entre la butée affichée et la position de la carte. */
   shift: number
   probe: boolean
-  /** Diamètre de la fraise choisie dans l'application. */
-  bit: number
   /** Fraise changée, zéro pas refait. */
   stale: boolean
   /** Protecteur remonté d'autant ; dans la vraie application, toujours 0 : elle ne peut pas le voir. */
@@ -71,15 +69,15 @@ export interface Live {
 }
 /** Pas proposés ; pas de 10 pour la fraise, à la demande de l'utilisateur. */
 export const STEPS: Record<keyof Pose, readonly number[]> = { height: [0.1, 1], fence: [0.1, 1, 10] }
-export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, bit: 12, stale: false, raise: 0, ready: false, held: false, steps: { height: 1, fence: 1 }, limits: NO_LIMITS, say: '' }
+export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, stale: false, raise: 0, ready: false, held: false, steps: { height: 1, fence: 1 }, limits: NO_LIMITS, say: '' }
 
 /** Sans décalage reçu, ou après une alarme, la carte ne sait pas où est la fraise : rien n'est affiché comme sûr. */
-export const toLive = (r: Reading, link: Link, bit: number, stale: boolean, last: Live): Live => {
+export const toLive = (r: Reading, link: Link, stale: boolean, last: Live): Live => {
   const { wco } = r
   const work = r.wpos ?? (r.mpos && wco ? r.mpos.map((v, i) => v - wco[i]) : null)
   const machine = r.mpos ?? (r.wpos && wco ? r.wpos.map((v, i) => v + wco[i]) : null)
   const known = link === 'direct' && Boolean(work && machine) && !['', 'Alarm', 'Home', 'Sleep', 'Critical', 'ConfigAlarm'].includes(r.mode)
-  const base = { ...last, link, mode: r.mode, known, probe: r.pins.includes('P'), held: r.pins.includes('0'), bit, stale }
+  const base = { ...last, link, mode: r.mode, known, probe: r.pins.includes('P'), held: r.pins.includes('0'), stale }
   return work && machine ? { ...base, tip: work[2], carriage: machine[2], fence: work[0], shift: machine[0] - work[0] } : base
 }
 
@@ -95,7 +93,6 @@ const PLAY = 0.001
 export const HELD = 'Butée bloquée : desserre ses deux molettes, de deux tours.'
 /** Où mène un appui sur un bouton, ou pourquoi c'est refusé. */
 export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; command: string } | { why: string } => {
-  const r = l.bit / 2
   if (axis === 'height') {
     const to = l.carriage + by
     // en revenir est toujours permis
@@ -114,13 +111,12 @@ export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; comm
   // la course se compte depuis la prise d'origine : poser le zéro ailleurs ne la change pas
   const real = to + l.shift
   if (real > FENCE.max + PLAY || real < FENCE.min - PLAY) return { why: by > 0 ? 'Butée au fond de sa course.' : 'Butée au bout de sa course.' }
-  if (by < 0 && to < r && l.bit > ROUTER.maxBit) return { why: `Refusé : fraise de plus de ${ROUTER.maxBit} mm, trop grosse pour l’affleureuse et pour l’ouverture.` }
   const why = by < 0 ? clash(l, { height: Math.max(l.carriage, l.tip), fence: Math.min(to, real) }) : ''
   return why ? { why } : { to, command: `$J=G53 G21 G90 X${real.toFixed(3)} F${FEED.X}` }
 }
-/** Les règles de la page Simulation valent pour une fraise de 12 ; une plus grosse demande plus de recul. */
+/** Les règles de la page Simulation valent pour une fraise de 12. L'application ne connaît pas la fraise montée : elle compte toujours la plus grosse permise. */
+const more = ROUTER.maxBit / 2 - 6
 const clash = (l: Live, p: Pose): string => {
-  const more = Math.max(0, l.bit / 2 - 6)
   if (p.height > GUARD.low + l.raise && p.fence - more < GUARD.fence) return refusal({ height: Math.min(p.height, LIFT.work), fence: Math.min(p.fence - more, GUARD.fence - 1) }, l.raise).replace(String(GUARD.fence), String(Math.ceil(GUARD.fence + more)))
   return refusal(p, l.raise)
 }
@@ -154,12 +150,6 @@ export const measures = (l: Live): Measure[] => {
     { name: 'BUTÉE', value: v(l.fence), note: '' },
   ]
 }
-/** Du devant de la butée au bord de la fraise ; quand la fraise est en partie dans la butée, ce qui en sort. */
-export const edge = (l: Live): string => {
-  if (!l.known) return ''
-  const gap = l.fence - l.bit / 2
-  return gap >= 0 ? `bord de la fraise à ${mm(gap)} mm` : `la fraise sort de ${mm(Math.max(0, l.fence + l.bit / 2))} mm`
-}
 /** Lit une limite tapée ; vide : aucune. NaN : illisible. */
 export const limit = (text: string): number | null => (text.trim() === '' ? null : Number(text.trim().replace(',', '.').replace('−', '-')))
 /** Pourquoi ces limites sont refusées ; vide si elles sont bonnes. */
@@ -187,6 +177,6 @@ export const advice = (l: Live): string => {
   if (l.mode === 'Alarm') return 'La carte a perdu sa position. Refais la prise d’origine ($H).'
   if (!l.known && l.link === 'direct') return l.mode === 'Home' ? 'Prise d’origine en cours.' : 'Attend la position de la carte.'
   if (l.probe) return 'La fraise touche la plaque de zéro.'
-  if (l.stale) return 'Fraise changée : bouton Fraise, puis Trouver les zéros.'
+  if (l.stale) return 'Fraise changée : touche Trouver les zéros, puis La hauteur.'
   return ''
 }

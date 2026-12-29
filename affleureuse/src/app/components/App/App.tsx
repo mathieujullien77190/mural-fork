@@ -7,7 +7,7 @@ import Sheet from '../ui/Sheet/index.ts'
 import type { AppProps } from './types.ts'
 
 export const App = ({ controller }: AppProps) => {
-  const { live, tool, zeroed, guide } = useSyncExternalStore(controller.subscribe, controller.read)
+  const { live, zeroed, guide } = useSyncExternalStore(controller.subscribe, controller.read)
   const [settings, setSettings] = useState(false)
   useEffect(() => {
     const stop = controller.start()
@@ -26,13 +26,12 @@ export const App = ({ controller }: AppProps) => {
       {settings && (
         <Sheet label="Réglages" onClose={close}>
           <Settings
-            tool={tool}
             zeroed={zeroed}
             trial={controller.trial}
             limits={live.limits}
-            onSave={(next, done, limits) => {
+            onSave={(done, limits) => {
               controller.bound(limits)
-              controller.choose(next, done)
+              controller.trust(done)
               close()
             }}
             onFluidnc={openFluidnc}
