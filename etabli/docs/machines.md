@@ -85,7 +85,7 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 ## Les bacs
 
 - Deux bacs de 60 L côte à côte, en bas sous la table à gauche de la scie, petit côté devant : ils se tirent comme des tiroirs.
-- **Ils glissent sur des tasseaux** vissés d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, trois debout pour les guider. Bougie dessus. Pas de planche. Une bande de contreplaqué, vissée derrière la poutre du fond, les arrête 1,5 cm en retrait du bord des tables.
+- **Ils glissent sur des tasseaux** vissés d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, trois debout pour les guider, écartés de **402 mm** : 2 mm de jeu en tout. Visse les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté : son pied peut être un peu plus étroit que son rebord. Bougie dessus. Pas de planche. Une bande de contreplaqué, vissée derrière la poutre du fond, les arrête 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
 - Il reste 17 cm libres au-dessus, de quoi voir dedans ou passer la main.
 

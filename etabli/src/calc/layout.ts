@@ -49,10 +49,10 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas sous la table à gauche de la scie : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `gap` : entre les deux ;
+ * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas sous la table à gauche de la scie : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `gap` : entre les deux, un guide de 27 et 2 mm de jeu en tout par bac, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
-export const BIN = { long: 600, wide: 400, high: 320, front: 15, gap: 30, out: 270, load: 20 }
+export const BIN = { long: 600, wide: 400, high: 320, front: 15, gap: 29, out: 270, load: 20 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -230,7 +230,7 @@ export const layout = (s: Settings) => {
   const [a, b] = [close[0].x + THIN + 5, close[1].x - 5]
   const [shelf, stop] = [low + TALL, -BIN.front - BIN.long]
   add('butée', 'Butée des bacs', [a, shelf - 50, stop - PANEL], [b, shelf + 45, stop])
-  /** Sous chaque bac, deux tasseaux à plat, un par bord ; entre les bacs et de chaque côté, un tasseau debout qui les guide, 1,5 mm de jeu. */
+  /** Sous chaque bac, deux tasseaux à plat, un par bord ; entre les bacs et de chaque côté, un tasseau debout qui les guide, 1 mm de jeu de chaque côté. */
   const mid2 = (a + b) / 2
   const bar = (what: string, x: number, wide: number, high: number) => ({ what, from: [x - wide / 2, shelf, stop] as P3, to: [x + wide / 2, shelf + high, -20] as P3 })
   const pitch = BIN.wide + BIN.gap
