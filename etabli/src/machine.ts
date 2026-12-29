@@ -4,7 +4,7 @@ import { BACK, BIN, BOLT, CRATE, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL,
 import { GUIDE_LINE, SAW, cart, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
-import { DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
+import { DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, PORTS, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
@@ -105,6 +105,13 @@ const pocketsOf = (l: Layout, p: Piece) =>
 
 /** Machine choisie dans chaque place ; `null` : vide. */
 export type Choice = [centre: MachineId | null, droite: MachineId | null, gauche: MachineId | null]
+/** Carré aux coins arrondis, autour d'un point. */
+const squarePath = <T extends THREE.Path>(path: T, x: number, y: number, half: number, corner: number): T => {
+  const flat = half - corner
+  ;([[flat, flat, 0], [-flat, flat, 1], [-flat, -flat, 2], [flat, -flat, 3]] as const).forEach(([u, v, k]) => path.absarc(x + u, y + v, corner, (k * Math.PI) / 2, ((k + 1) * Math.PI) / 2, false))
+  path.closePath()
+  return path
+}
 /** Tout l'établi, pour des tailles et des machines données. `router` : la vraie table d'affleureuse. */
 export const createMachine = (l: Layout, choice: Choice, router: RouterTable | null) => {
   const pine = underInk(woodMaterials().face)
@@ -143,8 +150,19 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       }
       // les trous des tuyaux
       for (const q of holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0])) shape.holes.push(new THREE.Path().absarc(q.x - p.from[0], q.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path)
-      const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[2], bevelEnabled: false }), fibre)
+      // devant, une couche de l'épaisseur des collerettes, aux trous plus larges : elles y sont noyées
+      const ports = Object.values(PORTS).filter((q) => q.x > p.from[0] && q.x < p.to[0])
+      const skin = ports.length ? FLANGE.thick : 0
+      const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[2] - skin, bevelEnabled: false }), fibre)
       sheet.position.set(...p.from)
+      if (skin) {
+        const front = shape.clone()
+        front.holes = shape.holes.slice(0, shape.holes.length - holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0]).length)
+        for (const q of holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0])) front.holes.push(ports.some((o) => o.x === q.x) ? squarePath(new THREE.Path(), q.x - p.from[0], q.y - p.from[1], FLANGE.side / 2 + FLANGE.play, FLANGE.corner) : (new THREE.Path().absarc(q.x - p.from[0], q.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path))
+        const layer = new THREE.Mesh(new THREE.ExtrudeGeometry(front, { depth: skin, bevelEnabled: false }), fibre)
+        layer.position.set(p.from[0], p.from[1], p.to[2] - skin)
+        o.add(layer)
+      }
       inkEdges(sheet, shape, size[2], 1)
       o.add(sheet)
     } else if (p.hole) {
@@ -375,11 +393,13 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       const way = handOf(l, id)
       const grey = paint(0x9aa1a7, 0.6)
       put('tuyaux', `main-${id}`, 'Tuyau à main, à brancher sur un des trois adaptateurs', pipe(way, HOSE.pipe, grey).o, hand)
-      // l'adaptateur : sa collerette contre le fond, sa bouche noire au milieu
-      const flange = new THREE.Shape().absarc(0, 0, FLANGE.radius, 0, 2 * Math.PI, false) as THREE.Shape
-      flange.holes.push(new THREE.Path().absarc(0, 0, HOSE.pipe, 0, 2 * Math.PI, true) as THREE.Path)
+      // l'adaptateur : sa collerette noyée dans le fond, à son ras, sa bouche noire au milieu
+      const flange = squarePath(new THREE.Shape(), 0, 0, FLANGE.side / 2, FLANGE.corner)
+      flange.holes.push(new THREE.Path().absarc(0, 0, FLANGE.bore, 0, 2 * Math.PI, true) as THREE.Path)
+      const spots = [-1, 1].flatMap((a) => [-1, 1].map((b) => [a * FLANGE.screw, b * FLANGE.screw]))
+      for (const [a, b] of spots) flange.holes.push(new THREE.Path().absarc(a, b, FLANGE.hole, 0, 2 * Math.PI, true) as THREE.Path)
       const ring = new THREE.Mesh(new THREE.ExtrudeGeometry(flange, { depth: FLANGE.thick, bevelEnabled: false, curveSegments: 20 }), soft)
-      ring.position.set(...way[0])
+      ring.position.set(way[0][0], way[0][1], -l.settings.depth - FLANGE.thick)
       put('tuyaux', `adaptateur-${id}`, `Adaptateur : ${hose.label.toLowerCase()}`, ring, duct)
       if (id === 'drill') {
         const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 110, 20).rotateZ(Math.PI / 2), soft)

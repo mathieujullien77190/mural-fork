@@ -10,8 +10,11 @@ export const HOSE = { radius: 21, bend: 50, tight: 38, pipe: 19 }
 export const HOLE = { y: 43, radius: 21.5 }
 /** Adaptateurs dans le fond où se branche un tuyau à main, à sa demande : tout à gauche, derrière la perceuse, et à droite de l'affleureuse. */
 export const PORTS = { left: { x: -2925, y: 110 }, drill: { x: -1500, y: 110 }, right: { x: 1735, y: 110 } }
-/** Collerette d'un adaptateur : rayon, et ce qu'elle dépasse du fond ; le reste est derrière, pour que le fond reste plat. */
-export const FLANGE = { radius: 32, thick: 3 }
+/**
+ * Bride d'une sortie, celle de la liste d'achats (Eva Auto ZP90453), cotes de sa fiche : plaque carrée de `side`, coins arrondis d'après sa photo, trou de `bore`, quatre vis à `screw` du milieu, estimé sur la photo. Elle est noyée dans le fond,
+ * à son ras, à la demande de l'utilisateur : rien ne dépasse. `play` : jeu autour d'elle dans son creux. `tube` : ce qu'on garde de son tube de 30, scié : entier, il empêcherait le tuyau de tourner avant le mur.
+ */
+export const FLANGE = { side: 65, thick: 4, corner: 5, bore: 15.5, screw: 25, hole: 2.25, play: 0.5, tube: 15 }
 export const holesOf = (l: Layout): { x: number; y: number }[] => [{ x: l.bays[1].x, y: HOLE.y }, ...Object.values(PORTS)]
 /** Tuyau à main, pour nettoyer l'établi : un seul, qui va sur l'une ou l'autre prise. Longueur à acheter. */
 export const HAND = 2500

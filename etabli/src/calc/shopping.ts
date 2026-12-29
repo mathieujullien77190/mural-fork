@@ -41,6 +41,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: metal, name: 'Barres filetées M8, 1 m', need: h.rods, product: 'Lun Fix, lot de 10', shop: 'Amazon', url: amazon('B0C8JCTBZD'), pack: 10, price: 14.51 },
     { group: metal, name: 'Écrous frein M8', need: h.locknuts, product: 'Lot de 50', shop: 'Amazon', url: amazon('B0GXDSNTXH'), pack: 50, price: 8.99 },
     { group: metal, name: 'Inserts M8 × 20', need: h.inserts, product: 'Lot de 45, avec clé', shop: 'Amazon', url: amazon('B0FB3Z6GMQ'), pack: 45, price: 9.99 },
+    { group: metal, name: 'Vis à bois 4 × 12', need: screws['4 × 12'], product: 'TPOHH inox, PH2, lot de 100', shop: 'Amazon', url: amazon('B07J9RX2RY'), pack: 100, price: 8.99 },
     { group: metal, name: 'Vis à bois 4 × 40', need: screws['4 × 40'], product: 'Meister, seau de 500', shop: 'Amazon', url: amazon('B00DZFYC7Y'), pack: 500, price: 8.06 },
     { group: metal, name: 'Vis à bois 4 × 60', need: screws['4 × 60'], product: 'Standers Pozidriv, boîte de 100', shop: leroy, url: `${LINKS.screw}standers-4-x-l-60-mm-82231855.html`, pack: 100, price: 8.59 },
     { group: metal, name: 'Vis à bois 5 × 50', need: screws['5 × 50'], product: 'Standers Pozidriv, boîte de 80', shop: leroy, url: `${LINKS.screw}standers-5-x-l-50-mm-82231861.html`, pack: 80, price: 9.99 },

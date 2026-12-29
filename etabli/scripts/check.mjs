@@ -432,8 +432,8 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (overlap(way, { from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add(`${where}, touche un réglage`)
     // sur la table, les tuyaux restent derrière le fond, sauf la collerette de l'adaptateur : pièce par pièce
     const shapes = stowed ? [way] : made.locate(id).map((q) => ({ from: q.min.toArray(), to: q.max.toArray() }))
-    const ahead = (z) => (stowed ? z + HOSE.radius : Math.min(z + HOSE.radius, FLANGE.thick - START.depth - 2))
-    for (const h of Object.values(hoses(l))) if (h.way.some((p) => shapes.some((q) => overlap(q, { from: p.map((v) => v - FLANGE.radius), to: [p[0] + FLANGE.radius, p[1] + FLANGE.radius, ahead(p[2])] })))) wrong.add(`${where}, touche ${h.label}`)
+    const ahead = (z) => (stowed ? z + HOSE.radius : Math.min(z + HOSE.radius, -START.depth))
+    for (const h of Object.values(hoses(l))) if (h.way.some((p) => shapes.some((q) => overlap(q, { from: p.map((v) => v - FLANGE.side / 2), to: [p[0] + FLANGE.side / 2, p[1] + FLANGE.side / 2, ahead(p[2])] })))) wrong.add(`${where}, touche ${h.label}`)
     for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`${where}, touche ${c.label}`)
     if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > 0.5 || Math.abs((body.from[0] + body.to[0]) / 2 - l.laser.x) > 9) wrong.add(`${where}, mal posé`)
     if ([size.width, size.height, size.depth].some((v, k) => Math.abs(v - (body.to[k] - body.from[k])) > 18)) wrong.add(`${id} pas à sa taille`)
@@ -484,6 +484,17 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     for (const h of Object.values(hoses(l))) for (const p of h.way) if (rails.some((q) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`rail de la raboteuse dans ${h.label}`)
   }
   made.dispose()
+  // les brides des sorties de tuyau : noyées, rien ne dépasse devant le fond, loin des joints et des prises ; derrière, le tuyau reste droit jusqu'au bout du tube scié
+  const { PORTS } = await import('../src/calc/hoses.ts')
+  for (const [id, { x, y }] of Object.entries(PORTS)) {
+    if (!l.pieces.some((p) => p.name === 'Fond' && x - 50 > p.from[0] && x + 50 < p.to[0] && y - 50 > p.from[1] && y + 50 < p.to[1])) wrong.add('bride sur un joint du fond')
+    if (l.sockets.some((s) => Math.abs(s - x) < SOCKETS.long / 2 + 40)) wrong.add('bride sur une prise')
+    if (hoses(l)[id].way.some((p) => p[2] > -START.depth - FLANGE.thick - FLANGE.tube + 1 && p[1] > 0 && Math.hypot(p[0] - x, p[1] - y) > 1)) wrong.add('tuyau plié avant le bout de la bride')
+  }
+  for (const id of ['left', 'drill', 'right']) {
+    const rings = made.meshes.filter((q) => q.userData.unit.key === `adaptateur-${id}`)
+    if (!rings.length || rings.some((q) => new THREE.Box3().setFromObject(q, true).max.z > -START.depth + 0.01)) wrong.add('collerette qui dépasse du fond')
+  }
   verify('laser, CNC, caisse et raboteuse', [...wrong])
 }
 // ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----

@@ -76,7 +76,7 @@ Les fiches sont lues, rien n'est essayé. **Mesure d'abord** la sortie de la sci
 | Pièce | Produit | Remarque |
 |---|---|---|
 | Tuyau | [Wessper, 20 m](https://www.amazon.fr/dp/B08H2CL45Q), 65,99 € | 35 mm dedans, 42 dehors : la taille du dessin. Souple, mais **annelé dedans aussi** : il freine un peu l'air. Il sert aussi au tuyau à main |
-| Adaptateurs muraux | [Bride de 35 mm](https://www.amazon.fr/dp/B0HW7YVLRY), 15 € pièce | Plaque de 65 × 65, tube de 35 vers l'arrière, où s'enfile le tuyau. Trou de 31 mm devant : le tuyau à main y entre par un embout à étages. **Sans bouchon** : à faire toi-même |
+| Adaptateurs muraux | [Bride de 35 mm](https://www.amazon.fr/dp/B0HW7YVLRY), 15 € pièce | Plaque de 65 × 65 × 4, noyée dans le fond ; tube de 35 vers l'arrière, 30 mm de long, **à scier à 15**, où s'enfile le tuyau. Trou de 31 mm devant : le tuyau à main y entre par un embout à étages. **Sans bouchon** : à faire toi-même |
 | Embouts à étages | [Lot de 6](https://www.amazon.fr/dp/B0CKSJLMLG), 9,99 € | 25, 30, 34 et 42 mm dehors, à couper à la bonne taille |
 | Sortie de la dégauchisseuse | [Kit de 4 manchons](https://www.amazon.fr/dp/B0B1CBSRZ8), 12,99 € | Celui de 63 mm dehors va dans la sortie de 64 ; son autre bout fait 41 dedans, juste pour le tuyau de 42 : **à essayer** |
 | Raccord en Y | [Culotte PVC de 50](https://www.leroymerlin.fr/produits/culotte-de-branchement-45-en-pvc-a-coller-femelle-femelle-d-50-56178885.html), 3,29 € | Faute d'un vrai Y pour ce tuyau. Il y entre avec 4 mm de jeu de chaque côté : enroule du ruban dessus jusqu'à ce que ça serre |
