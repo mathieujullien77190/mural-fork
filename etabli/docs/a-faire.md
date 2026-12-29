@@ -24,6 +24,7 @@ Machines débranchées.
 ## 2. À mesurer dans le garage
 
 - La longueur libre : 5,50 m dans le modèle.
+- **La largeur de deux bacs côte à côte**, rebords compris : 81,2 cm dans le modèle, pour 81,9 cm entre les pieds du bout de gauche.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 12 cm.
 - **Derrière l'établi : 1 cm jusqu'au mur**. La scie arrive au ras du dos des poteaux ; l'affleureuse s'arrête 1 cm avant. À vérifier tête levée et reculée à fond.
