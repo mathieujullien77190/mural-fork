@@ -127,15 +127,15 @@ export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce(
 /** Bois d'un tiroir (kg). */
 export const chestWeight = (list: { from: number[]; to: number[]; mdf?: boolean }[]) => list.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * (k.mdf ? DENSITY.mdf : DENSITY.panel), 0)
 /**
- * Charge des pieds (kg), scie en place : bois, caissons, machines à demeure, 100 kg de bois et d'outils sur les tables, les bacs, les tiroirs et l'étagère pleins. Affleureuse : poids supposé.
+ * Charge des pieds (kg), scie en place, raboteuse rangée : bois, caissons, machines à demeure, 100 kg de bois et d'outils sur les tables, les bacs, les tiroirs et l'étagère pleins. Affleureuse : poids supposé.
  * Le plus chargé : sa part de tout ça, un quart de la scie, et une personne de 100 kg montée juste au-dessus de lui.
  */
 export const feetLoad = (l: Layout) => {
-  const crates = ['de la scie'].reduce((n, of) => n + crateWeight(`Caisson ${of}`), 0)
+  const crates = ['de la scie', 'de la raboteuse'].reduce((n, of) => n + crateWeight(`Caisson ${of}`), 0)
   const chests = l.chests.reduce((n, c) => n + chestWeight(c.cheeks) + chestWeight(c.box) + DRAWER.load, 0)
   const shelf = l.spans.reduce((n, [a, b]) => n + ((b - a) / 1000) * SHELF.load, 0)
-  const [saw, drill, router, things] = [32, 11, 20, 100]
-  const still = weight(l) + crates + drill + router + things + chests + shelf + l.bins.length * (BIN.load + 3) + RACK.load * l.rack.shelves.length + LASER.kg + MILL.kg
+  const [saw, drill, router, planer, things] = [32, 11, 20, 35, 100]
+  const still = weight(l) + crates + drill + router + planer + things + chests + shelf + l.bins.length * (BIN.load + 3) + RACK.load * l.rack.shelves.length + LASER.kg + MILL.kg
   return { total: Math.round(still + saw), mean: Math.round((still + saw) / l.posts.length), worst: Math.round(still / l.posts.length + saw / 4 + 100) }
 }
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
