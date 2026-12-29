@@ -7,7 +7,7 @@ export const POWER_STRIP = { count: 4, long: 230, wide: 74, deep: 37, y: 10, pit
 /** Groupe de prises technique, en bas du même poteau : tout part de lui. */
 export const HUB = { ...POWER_STRIP, long: 198, wide: 64, deep: 40, y: -850, pitch: 39, shift: 0 }
 /** Rayon des câbles : gaine noire de 3G2,5, et cordons. `off` : du bois à leur milieu ; `tie` : entre deux serflex, à peu près. */
-export const CABLE = { main: 5.5, lead: 4, lamp: 3, bend: 25, off: 7, tie: 300 }
+export const CABLE = { main: 4.5, lead: 4, lamp: 3, bend: 25, off: 7, tie: 300 }
 /** Trous d'un serflex dans la plaque arrière : du câble à leur milieu, et leur diamètre. */
 export const TIE_HOLES = { up: 7, wide: 5 }
 /** Boîte de dérivation, contre la poutre, où le câble se partage : largeur, épaisseur. Taille supposée. */
@@ -165,7 +165,7 @@ export const tableLeads = (l: Layout, edge: number, count: 1 | 2): P3[][] => {
   const two: P3[] = [[b, y, tip], [b, y, tip + 32], [b + 26, y, tip + 32], [b + 26, flat, tip + 32], [b + 26, flat, -420], [edge + 20, flat, -420]]
   return [one, two].slice(0, count).map((way) => rounded(way, CABLE.bend, 6) as P3[])
 }
-/** Mètres à acheter : les longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder ; sans les deux bouts courts entre l'interrupteur et les prises de gauche, pris dans une chute : sinon le rouleau de 15 m manque de peu. */
-export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main' && !c.label.includes('prises de gauche')).reduce((n, c) => n + c.long + 400, 0)) / 1000)
+/** Mètres à acheter : les longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder. */
+export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main').reduce((n, c) => n + c.long + 400, 0)) / 1000)
 /** Bout de la fiche de la machine du centre, scie ou dégauchisseuse : la prise du bas de la multiprise de V8. */
 export const CENTRE_PLUG: P3 = [POWER_STRIP.deep + POWER_STRIP.plug.long - START.bay / 2, outletY(POWER_STRIP, 0), layout(START).rows.derrière + TALL / 2]

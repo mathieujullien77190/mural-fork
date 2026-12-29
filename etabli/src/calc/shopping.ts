@@ -66,7 +66,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: power230, name: 'Boîtes d’encastrement, 68 mm', need: h.sockets + 1, product: 'Pour cloison sèche, 40 mm de profondeur, lot de 2', shop: leroy, url: `${LINKS.site}lot-de-2-boites-encastrement-simple-pour-cloison-seche-placo-68-mm-profondeur-40-mm-abs-ref-fwsacp12-1-goodies-domobip-67755360.html`, pack: 2, price: 7.99 },
     { group: power230, name: 'Groupe de 4 prises en saillie', need: 1, product: 'Miratic noir, 16 A', shop: 'Amazon', url: amazon('B0CYHW1HDF'), pack: 1, price: 12.29 },
     { group: power230, name: 'Boîte de dérivation étanche', need: 1, product: 'Legrand Plexo, 80 × 80', shop: 'Amazon', url: amazon('B00BBI02XU'), pack: 1, price: 5.6 },
-    { group: power230, name: 'Câble 3G2,5 H07RN-F noir', need: mainLength(l), unit: 'm', product: 'Offgridtec, 15 m', shop: 'Amazon', url: amazon('B0GGTKC1Z9'), pack: 15, price: 49.1 },
+    { group: power230, name: 'Câble 3G2,5 rigide U1000R2V noir', need: mainLength(l), unit: 'm', product: 'Couronne de 50 m', shop: leroy, url: `${LINKS.site}cable-electrique-3g-2-5-mm2-u1000r2v-l-50-m-noir-70808703.html`, pack: 50, price: 69.99 },
     { group: power230, name: 'Embases à visser pour serflex', need: power(l).ties.filter((t) => !t.plate && !t.beam).length, product: 'Noires, vis de 5, lot de 100', shop: leroy, url: `${LINKS.site}lot-de-100-embases-noir-pour-collier-de-cablage-a-visser-vis-5-83118898.html`, pack: 100, price: 14.91 },
   ]
 }

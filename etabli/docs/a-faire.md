@@ -23,7 +23,6 @@ Machines débranchées.
 | CNC à fraise | Hauteur, des pieds au haut du moteur, chariot monté à fond | 300 mm | Sur sa fiche. **30,5 cm au plus** pour la ranger au-dessus du laser |
 | Bac de 60 L | Largeur de son pied, tout en bas | 376 mm | **Estimé** : les guides se collent contre lui |
 | Perceuse et visseuse DeWalt | Largeur et longueur de la batterie montée | 80 × 110 mm | Fiches DeWalt, à vérifier avant de couper leurs boîtes |
-| Câble noir rigide 3G2,5 | Ce qui reste de tes 100 m | 15 m à acheter, souple | Les prises choisies veulent du **rigide**. Avec 15 m, rien à acheter |
 | Chargeurs DeWalt, niveau laser | Largeur et profondeur, du chargeur avec sa batterie | 118 × 165 et 66 × 86 mm | **Estimé**, avant de couper leurs boîtes |
 | Boîtes des outils | Largeur, profondeur, hauteur de chacune | Page Machines | **Plusieurs estimées** |
 | Tes trois cutters | Longueur, largeur, épaisseur | 210 × 48 × 30 mm le plus grand | **Estimé**, avant de couper la boîte à crayons |
@@ -38,7 +37,7 @@ Machines débranchées.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 12 cm.
 - **Derrière l'établi : 1 cm jusqu'au mur**. La scie arrive au ras du dos des poteaux ; l'affleureuse s'arrête 1 cm avant. À vérifier tête levée et reculée à fond.
 - **Le trou du plafond d'où vient le 3G2,5** : placé dans le coin, contre le mur de gauche, à 2,44 m du sol, plafond supposé à 2,50 m. Mesure sa place, et regarde ce que protège son disjoncteur au tableau.
-- **Le jour derrière les poteaux** : 1 cm décidé, mais le 3G2,5 en fait environ 11 mm. Mesure le vrai câble, puis choisis : 1,5 cm, ou une gorge au dos de quatre poteaux.
+- **Le jour derrière les poteaux** : 1 cm décidé, et le 3G2,5 choisi fait 8,9 mm sur sa fiche : il passe à 1 mm près, sur un mur bien droit. Mesure-le, et mesure le mur, puis choisis : 1 cm, 1,5 cm, ou une gorge au dos de quatre poteaux.
 
 ## 3. À décider
 

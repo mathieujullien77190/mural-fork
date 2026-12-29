@@ -208,7 +208,7 @@ const hardwareRows = (l: Layout): string[][] => {
     ['[Règle Dexter de 1 m](https://www.leroymerlin.fr/produits/regle-dexter-100-cm-75540766.html)', '**1**', '10,99 € le 29 décembre 2026. Tout à droite de l’étagère'],
     ['Multiprise de 4 à interrupteur, 16 A, avec terre, cordon de 1,5 m au moins en 3G1,5', '**2**', 'Collées sur V8 et V10, de chaque côté de la scie : scie, perceuse, affleureuse, aspirateur et lampes. 25 cm de haut au plus'],
     ['Groupe de 4 prises en saillie, 16 A, avec terre', '**1**', 'En bas de V8 : l’arrivée, les départs, et les deux multiprises'],
-    ['Câble 3G2,5 souple, gaine noire en caoutchouc (H07RN-F)', `**${mainLength(l)} m**`, 'Du trou au plafond aux quatre prises du fond et au groupe, plafond supposé à 2,50 m. Du trou au tableau : pas compté'],
+    ['Câble 3G2,5 rigide, gaine noire (U1000R2V)', `**${mainLength(l)} m**`, 'Du trou au plafond aux quatre prises du fond et au groupe, plafond supposé à 2,50 m. Du trou au tableau : pas compté'],
     ['Boîte de dérivation étanche', '**1**', 'Contre la poutre basse, à droite de V10 : le câble de droite s’y partage'],
     ['Serflex noirs ou blancs de 300 × 4,8 mm', `**${power(l).ties.length}**`, 'Autour des poutres basses ; dans deux trous de la plaque arrière pour les lampes ; au dos des poteaux, sur une embase vissée. Tu en as déjà : pas dans les achats. 300 mm de long pour faire le tour d’une poutre'],
     ['Embase à visser pour serflex de 4,8 mm', `**${power(l).ties.filter((t) => !t.plate && !t.beam).length}**`, 'Au dos des poteaux, au mur, et sous les planches où un serflex ne fait pas le tour. À fixer avec les vis de 4 × 25 qui restent du lot, à essayer'],
