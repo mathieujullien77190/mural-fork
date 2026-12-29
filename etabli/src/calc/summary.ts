@@ -165,7 +165,7 @@ export const bending = (l: Layout) => {
     beam: sag(500, beam, THIN, TALL, 9000),
     tray: sag(500, wide - 2 * THIN, 400, 2 * PANEL, 4000),
     /** 50 kg au milieu des deux traverses sous l'affleureuse. */
-    sleeper: sag(250, wide - 2 * THIN, BATTEN.tall, TRAY.thick, 9000),
+    sleeper: sag(250, l.bays[1].wide - 2 * THIN, BATTEN.tall, TRAY.thick, 9000),
   }
 }
 const table = (heads: string[], rows: (string | number)[][]) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')

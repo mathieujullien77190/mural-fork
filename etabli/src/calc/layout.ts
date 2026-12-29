@@ -37,9 +37,9 @@ export const START: Settings = { height: 970, depth: 600, bay: 720 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
-/** Deuxième place, celle où l'affleureuse reste montée, à sa demande : sa largeur, et la table au bout, à droite. */
-export const SECOND = { bay: 720, table: 630 }
-/** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. Même largeur que la deuxième : leurs socles s'échangent. */
+/** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 1 cm de chaque côté, à sa demande ; et la table au bout, à droite, celle des trois tiroirs, élargie d'autant à sa demande. */
+export const SECOND = { bay: 650, table: 700 }
+/** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. */
 export const THIRD = { bay: 720 }
 
 /** Lampes à col de cygne, demande de l'utilisateur : une par machine, pincées en haut du fond. `rise` : du haut du fond à la barre, sur le dessin ; `reach` : leur portée. Tailles de la fiche, à peu près. */

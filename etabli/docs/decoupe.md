@@ -32,7 +32,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 3. Colle et visse la plaque dessus : c'est elle qui empêche le caisson de se mettre de travers.
 4. **Au centre seulement** : perce dans le socle quatre trous fraisés de 5 mm, deux par côté, à 25 mm du bord, à 11 et 20 cm de son devant. Si une vis ne mord plus après plusieurs échanges, perce à côté.
 5. Scie et raboteuse : visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
-6. **Affleureuse**, pas de socle : deux lambourdes de 700 mm à plat, **rabotées à 30 mm** d'épaisseur, en travers sous ses pieds. Une vis de 5 × 60 à chaque bout dans la glissière, tête noyée, à 46 mm du bout.
+6. **Affleureuse**, pas de socle : deux lambourdes de 630 mm à plat, **rabotées à 30 mm** d'épaisseur, en travers sous ses pieds. Une vis de 5 × 60 à chaque bout dans la glissière, tête noyée, à 25 mm du bout.
 7. **Cadre de la perceuse**, pas de socle : quatre montants, et de chaque côté deux longerons contre leur dedans. Dessus, trois traverses à plat ; en bas, deux debout. Pose-le sur les glissières, deux vis de 5 × 100 par longeron du bas. **Boulonne la semelle dans les deux traverses de derrière** : présente la perceuse avant de les visser, pour que ses trous tombent au milieu.
 8. **Table de la perceuse** : une seule pièce de 700 × 580, entaillée par-derrière au milieu, 334 de large et 378 de profond, juste autour de la semelle. Elle pose sur les montants et sur des cales de contreplaqué de 15 mm. **Mesure ta semelle avant de découper.** Perce un trou de 10 mm dans chaque coin de l'entaille avant de scier : le contreplaqué ne se fendra pas.
 
