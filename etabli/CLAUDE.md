@@ -41,6 +41,7 @@
 - Raboteuse sans ses rallonges, table pile au ras de l'établi, à sa demande ; deux tablettes de contreplaqué bouchent le vide de chaque côté, à 2 mm (`PLANER.gap`) et de la profondeur des tables, à sa demande.
 - Boîte à crayons accrochée sur le bord du fond comme les lampes (`src/calc/boxes.ts`, `src/boxes.ts`), à sa demande, crayons dedans ; pas de boîte à téléphone. Contreplaqué de 3 mm à crans ; la 3D et le plan laser sortent des mêmes contours.
 - Tiroir de droite vide pour l'instant, à sa demande : son rangement se verra après.
+- Un petit morceau de MDF ferme la fente de l'étagère aux deux bouts de l'établi, à sa demande.
 - Équerre Dexter de 40 cm, son choix, sur l'étagère, entre le fond et la plaque arrière (`SQUARE`, tailles estimées sur photo).
 - Page « Achats » (`src/calc/shopping.ts`) : une liste simple, une ligne par produit, à sa demande. Tout détail va dans la page « Pièces » (`docs/pieces.md`), jamais dans la liste.
 - Quatre tuyaux souples pour les copeaux (`src/calc/hoses.ts`), à sa demande : scie, affleureuse, et deux prises dans le fond (`PORTS`) pour un tuyau à main ; l'aspirateur se branche sur un seul à la fois. Celui de l'affleureuse sort par-derrière, par un trou de 60 mm dans le fond (`HOLE`), à sa demande.

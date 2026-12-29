@@ -324,6 +324,8 @@ export const layout = (s: Settings) => {
     return [...cuts, b].slice(1).map((to, i) => [cuts[i], to])
   })
   for (const [a, b] of strips) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
+  // aux deux bouts de l'établi, un petit morceau ferme la fente entre le fond et cette bande, à la demande de l'utilisateur
+  for (const x of [left, right - PANEL]) add('fond', 'Bout de l’étagère', [x, BACK_POST + PANEL, Z.derrière + PANEL], [x + PANEL, BACK.height - BACK.below, face - PANEL])
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   const sockets = [left + near, -half - near, half + near, right - near]
