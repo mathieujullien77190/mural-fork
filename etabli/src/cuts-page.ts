@@ -1,7 +1,7 @@
 import { nb } from '#lib/ui'
 import { packSheets, packSticks, type Bar, type Placed, type Sheet } from './calc/cuts.ts'
 import { BATTEN, KERF, layout, MDF, START } from './calc/layout.ts'
-import { BAR, barSticks, PRICES, mdfSheets, RIB, ribSticks, SHEET, sheetParts, STRIP, stripSticks } from './calc/summary.ts'
+import { BAR, barSticks, PRICES, mdfSheets, RIB, ribSticks, SHEET, sheetParts, SPARE, STRIP, stripSticks } from './calc/summary.ts'
 
 const LINKS = {
   bar: 'https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html',
@@ -94,8 +94,8 @@ export const cutsPage = (): HTMLElement => {
       const mdf = mdfSheets(l)
       const ribs = packSticks(ribSticks(l), RIB.length + KERF, KERF)
       const rows: [string, string, number, number][] = [
-        ['Chevron sapin 63 × 75, 3 m', LINKS.bar, bars.length, picked.bar],
-        [`Lambourde sapin ${BATTEN.raw.join(' × ')}, 3 m`, LINKS.strip, strips.length, picked.strip],
+        ['Chevron sapin 63 × 75, 3 m', LINKS.bar, bars.length + SPARE, picked.bar],
+        [`Lambourde sapin ${BATTEN.raw.join(' × ')}, 3 m`, LINKS.strip, strips.length + SPARE, picked.strip],
         [`Contreplaqué peuplier 15 mm, ${sizeName(SHEET)}`, LINKS.sheet, sheets.length, picked.sheet],
         [`MDF 15 mm, ${sizeName(MDF)}`, LINKS.mdf, mdf.length, picked.mdf],
         ['Tasseau MDF 10 × 40, 2,44 m, renforts des tiroirs', LINKS.rib, ribs.length, picked.rib],
@@ -110,6 +110,7 @@ export const cutsPage = (): HTMLElement => {
       body.append(el('tr', '', 'total', el('td', 'Total du bois'), el('td'), el('td'), el('td', euros(total))))
       result.replaceChildren(
         el('table', '', '', el('thead', '', '', el('tr', '', '', ...['À acheter', 'Nombre', 'Prix', 'Total'].map((t) => el('th', t)))), body),
+        el('p', `Le compte prend toujours ${SPARE} chevron et ${SPARE} lambourde en plus, au cas où. Ils ne sont pas dans les dessins.`),
         el('h2', `Chevrons : ${bars.length} barres de 3 m`),
         el('p', `Longueurs finies, en mm. Coupe chaque morceau jusqu’à ${nb(picked.barMargin, 1)} cm plus long, dégauchis à 58 × 64, puis mets à la longueur.`),
         drawBars(bars, BAR.length, barMargin),

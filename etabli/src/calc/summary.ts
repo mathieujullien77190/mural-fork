@@ -12,6 +12,8 @@ export const BAR = { length: 3000, extra: 50 }
 export const SHEET = { length: 1600, width: 800, price: 63.99, cut: KERF }
 /** Prix relevés chez Leroy Merlin, magasin de Melun Cesson, le 29 décembre 2026. */
 export const PRICES = { bar: 8.29, strip: 4.79 }
+/** Barres achetées en plus des coupes, au cas où, à la demande de l'utilisateur : tant de chevrons, et autant de lambourdes. */
+export const SPARE = 1
 const ROD = { length: 1000, cut: 3 }
 
 export const cutList = (l: Layout) => {
@@ -167,9 +169,9 @@ export const bending = (l: Layout) => {
   }
 }
 const table = (heads: string[], rows: (string | number)[][]) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
-export const barTable = (l: Layout) => `**${bars(l).length} chevrons de ${BAR.length / 1000} m** :\n\n${table(['Chevron', 'Pièces à y prendre (mm)'], bars(l).map((b, i) => [i + 1, b.join(' + ')]))}`
+export const barTable = (l: Layout) => `**${bars(l).length + SPARE} chevrons de ${BAR.length / 1000} m**, dont ${SPARE} en plus au cas où :\n\n${table(['Chevron', 'Pièces à y prendre (mm)'], bars(l).map((b, i) => [i + 1, b.join(' + ')]))}`
 export const cutTable = (l: Layout) => table(['Pièce', 'Repères', 'Longueur finie (mm)', 'Nombre'], cutList(l).map((r) => [r.name, `**${r.marks.join(' ')}**`, `**${r.length}**`, r.marks.length]))
-export const stripTable = () => `**${strips().length} lambourdes de ${BATTEN.raw.join(' × ')}, en ${STRIP.length / 1000} m, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}** :\n\n${table(['Lambourde', 'Pièces à y prendre (mm)'], strips().map((q, i) => [i + 1, q.join(' + ')]))}`
+export const stripTable = () => `**${strips().length + SPARE} lambourdes de ${BATTEN.raw.join(' × ')}, en ${STRIP.length / 1000} m, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}**, dont ${SPARE} en plus au cas où :\n\n${table(['Lambourde', 'Pièces à y prendre (mm)'], strips().map((q, i) => [i + 1, q.join(' + ')]))}`
 export const battenTable = () => `${table(['Pièce', 'Longueur (mm)', 'Nombre'], battenList().map((r) => [r.name, `**${r.length}**`, r.count]))}\n\nPoids, plaque comprise : ${['de la scie', 'de la raboteuse', 'de la perceuse'].map((of) => `caisson ${of} ${nb(crateWeight(`Caisson ${of}`), 1)} kg`).join(', ')}.`
 export const mdfTable = (l: Layout) => { const list = mdfSheets(l); return `**${list.length} panneaux de MDF de ${MDF.length} × ${MDF.width}, en ${PANEL} mm** :\n\n${table(['Panneau', 'Pièces à y prendre (mm)'], list.map((s, i) => [i + 1, s.map((p) => `${p.long} × ${p.wide}`).join(' + ')]))}` }
 export const plateTable = (l: Layout) => `**${plates(l).length} plaques de ${SHEET.length} × ${SHEET.width}, en ${PANEL} mm** :\n\n${table(['Plaque', 'Pièces à y prendre (mm)'], plates(l).map((p, i) => [i + 1, p.join(' + ')]))}\n\n${table(['Pièce', 'Taille (mm)', 'Nombre'], boards(l).map((r) => [r.name, `**${r.long} × ${r.wide}**`, r.count]))}`

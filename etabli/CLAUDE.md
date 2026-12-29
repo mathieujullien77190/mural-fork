@@ -7,7 +7,7 @@
 | `src/calc/layout.ts` | **Source des cotes** : bois, tiges, places, fond, prises ; `START` : les tailles, fixes |
 | `src/calc/machines.ts` | Machines en blocs, socle du centre (`tray`), traverses sous les pieds de l'affleureuse (`sleepers`), chariot (`cart`) |
 | `src/calc/summary.ts` | Barres, plaques, quincaillerie, flexion ; tableaux des pages (`<!-- barres -->`…) |
-| `src/calc/cuts.ts`, `src/cuts-page.ts` | Rangement des coupes dans les barres et les panneaux ; page « Calcul des coupes » : marges, prix, dessin. Barres de 3 m, 5 cm de marge par morceau, panneaux de 160 × 80 au plus, à sa demande |
+| `src/calc/cuts.ts`, `src/cuts-page.ts` | Rangement des coupes dans les barres et les panneaux ; page « Calcul des coupes » : marges, prix, dessin. Barres de 3 m, 5 cm de marge par morceau, toujours un chevron et une lambourde en plus (`SPARE`), panneaux de 160 × 80 au plus, à sa demande |
 | `src/saw.ts` | La scie de l'utilisateur, Bosch GCM 12 GDL (0601B23600), dessinée d'après les photos de sa fiche |
 | `src/drill.ts`, `planer.ts`, `lamp.ts`, `vacuum.ts`, `bin.ts`, `shapes.ts` | Sa perceuse, sa raboteuse, les lampes, l'aspirateur, les bacs ; les formes communes |
 | `src/router-plates.ts` | **Généré** : planches de l'affleureuse, sans électronique, moteurs, fraises ni rangement, à sa demande. Après un changement de son bois : `npm run router-plates` |
