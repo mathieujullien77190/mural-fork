@@ -77,7 +77,7 @@ export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, k
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous la deuxième table de gauche, et un plus bas (`low`, 40 L) sous la scie et l'affleureuse, entre les coulisses, et sous le tiroir de droite, où les poutres basses passent trop haut pour un grand : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
+ * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous la deuxième table de gauche, et un plus bas (`low`, 40 L) sous la scie et l'affleureuse, entre les coulisses, où les poutres basses passent trop haut pour un grand : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
@@ -251,7 +251,8 @@ export const layout = (s: Settings) => {
   for (const row of ['devant', 'derrière'] as const) {
     beamX('Poutre basse de gauche', low + TALL, row, [...far, ...close])
     beamX('Poutre de liaison du centre', low + 2 * TALL, row, [close[1], middle[0]])
-    beamX('Poutre basse de droite', low + 2 * TALL, row, [middle[1], ...end])
+    // rien devant la raboteuse, rangée au sol sous le tiroir de droite, à sa demande
+    beamX('Poutre basse de droite', low + 2 * TALL, row, row === 'devant' ? [middle[1], end[0]] : [middle[1], ...end])
   }
   // rien devant l'aspirateur : il roule dessous
   beamX('Poutre basse du milieu', low + TALL, 'derrière', middle)
@@ -364,7 +365,6 @@ export const layout = (s: Settings) => {
     // au centre et à droite, la poutre basse passe plus haut
     under(0, low + 2 * TALL),
     under((second[0] + second[1]) / 2, low + 2 * TALL),
-    under((end[0].x + THIN + end[1].x) / 2, low + 2 * TALL),
   ].map(({ a, b, sides, high, shelf }) => {
     const x0 = (a + b) / 2
     // un bac seul est au milieu ; ses guides touchent son pied des deux côtés
@@ -432,6 +432,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, stays, vacuum, chests, racks, laser, crate, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, stays, vacuum, chests, racks, laser, crate, store: (end[0].x + THIN + end[1].x) / 2, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

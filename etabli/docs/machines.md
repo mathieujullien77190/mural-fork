@@ -24,6 +24,15 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 - Personne derrière le bois à l'entrée : il peut être rejeté. Mains loin de l'ouverture, lunettes, casque et aspiration.
 - 35 kg : à deux pour la passer sur le chariot.
 
+## Ranger la raboteuse
+
+- Quand la scie est au centre, elle va **au sol, sous le tiroir de droite**, posée sur ses pieds, manivelle au fond. Quand la raboteuse est au centre, la scie se pose à côté de l'établi.
+- **Sans son cadre** : il est plus large que le passage, 48 cm entre les poutres basses de côté. À chaque échange, il faut la déboulonner de son cadre, et poser le cadre ailleurs.
+- Elle dépasse devant d'environ **4 cm**, au ras du sol : derrière, la poutre basse et son câble l'arrêtent. **Ne force pas** : le câble 3G2,5 passe là.
+- Il reste **environ 1 cm** sous le tiroir : mesure sa hauteur, manivelle comprise, et l'écart au sol une fois l'établi monté. Au plus juste, la manivelle se démonte.
+- 35 kg : **à deux** pour la lever du sol jusqu'au centre.
+- La poutre basse de devant s'arrête au poteau V13, pour la laisser entrer : le coin de devant à droite est un peu moins tenu. S'il bouge, visse une équerre en haut.
+
 ## Changer de machine, au centre
 
 > **Débranche la machine avant de toucher aux vis de son cadre**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
@@ -120,12 +129,12 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **Ils glissent sur des lambourdes** de 34 × 58 collées d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 12 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 364 mm, les rebords se toucheraient, et il faudrait épaissir la lambourde du milieu. La colle suffit, elles ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **la même debout**, en travers, collée sur les bouts des rails, qui dépassent de 34 mm derrière la poutre : elle arrête les bacs 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
 - **Ta caisse de 64 × 44 × 37 est sous la perceuse**, seule, sur une planche de MDF de 15 collée sur les deux poutres basses. Il reste **9 mm** entre elle et le cadre de la perceuse : ne la remplis pas plus haut que son bord. Sa planche ne la guide pas et **rien ne l'arrête au fond** : pousse-la au ras du bord des tables, pas plus, sinon elle appuie sur le tuyau d'aspiration de derrière. Tire-la de 27 cm au plus sans la tenir.
-- Trois plus bas (40 L, 20 cm de haut), un sous la scie, un sous l'affleureuse, un sous le tiroir de droite : même montage, avec deux guides. Là, un grand n'entre pas : les poutres basses y passent plus haut. Il reste **1,8 cm** entre ce bac et la façade du tiroir. Sous la scie et l'affleureuse, il reste **3 cm** au-dessus d'eux. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
+- Deux plus bas (40 L, 20 cm de haut), un sous la scie, un sous l'affleureuse : même montage, avec deux guides. Là, un grand n'entre pas : les poutres basses y passent plus haut. Sous la scie et l'affleureuse, il reste **3 cm** au-dessus d'eux. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
 - La façade du tiroir passe à **1 cm** au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 
 ## Les tiroirs
 
-- Deux : un au-dessus de la paire de bacs, et un à droite, au-dessus de son bac. **Ils s'ouvrent en entier.** Aucune poignée : ils se tirent par le haut de leur façade.
+- Deux : un au-dessus de la paire de bacs, et un à droite, au-dessus de la raboteuse. **Ils s'ouvrent en entier.** Aucune poignée : ils se tirent par le haut de leur façade.
 - Dedans, à gauche : 85 cm de large, 52 de profond, 10 de haut. À droite : 51 de large, même profondeur, **15 de haut**.
 - Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Celui du grand peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.

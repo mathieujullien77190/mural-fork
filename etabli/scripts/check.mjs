@@ -71,8 +71,8 @@ for (const s of cases) {
     for (const b of l.bolts) for (const q of solids(b)) if (overlap(k, q, -1)) say('niveau', 'renfort de plateau contre une tige')
     for (const o of l.stays) if (o !== k && Math.abs(o.from[0] - k.to[0] - THIN) < 1 && Math.abs(o.from[2] - k.from[2]) < BATTEN.thin / 2 + 8) say('niveau', 'pas la place de visser un renfort')
   }
-  // chaque file de poteaux tient par une poutre haute et une basse dans les deux sens
-  for (const p of l.posts) if (l.crossings.filter((c) => c.post === p).length < 4) say('châssis', `${p.mark} mal tenu (${at})`)
+  // chaque file de poteaux tient par une poutre haute et une basse dans les deux sens, sauf le coin de devant à droite : rien en bas devant la raboteuse rangée
+  for (const p of l.posts) if (l.crossings.filter((c) => c.post === p).length < (p.from[0] === l.right - THIN && p.name === 'Poteau de devant' ? 3 : 4)) say('châssis', `${p.mark} mal tenu (${at})`)
 
   // ---- fond : plat, continu de chaque côté du centre, ouvert derrière la scie, prises au-dessus des planches ----
   const boardsBack = l.pieces.filter((p) => p.name === 'Fond')
@@ -113,7 +113,7 @@ for (const s of cases) {
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- bacs : posés sur leur tablette, ils se tirent sans rien toucher et se soulèvent un peu ----
-  if (l.bins.length !== 5) say('bacs', 'il en faut cinq')
+  if (l.bins.length !== 4) say('bacs', 'il en faut quatre')
   l.bins.forEach(({ at: [x, y, z], high }, i) => {
     if (l.bins.some(({ at: [o] }, j) => j !== i && Math.abs(x - o) < BIN.wide + 3)) say('bacs', 'les deux rebords se touchent')
     const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + high + 60, 700] }
@@ -437,8 +437,19 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     if (l.pieces.filter((p) => /^Poutre basse/.test(p.name) && near(p.to[1], shelf.from[1]) && p.from[0] < shelf.from[0] && p.to[0] > shelf.to[0]).length !== 2) wrong.add('planche de la caisse pas posée')
     if (at.from[2] + CRATE.long / 2 + CRATE.out > shelf.to[2] - 20) wrong.add('caisse tirée bascule')
   }
+  // la raboteuse, rangée au sol : elle sort droit devant, sous le tiroir
+  {
+    const box = made.locate('raboteuse').reduce((a, q) => a.union(q), new THREE.Box3())
+    const at = { from: box.min.toArray(), to: box.max.toArray() }
+    console.log(`      raboteuse rangée : ${at.from.map(Math.round)} à ${at.to.map(Math.round)}`)
+    const way = { from: [at.from[0] - 10, at.from[1] + 8, at.from[2]], to: [at.to[0] + 10, at.to[1] + 4, 700] }
+    for (const q of solid) if (overlap(way, q)) wrong.add(`raboteuse rangée, touche ${q.name}`)
+    for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(at, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`raboteuse rangée, touche ${h.label}`)
+    for (const c of power(l).cords) if (c.way.some((p) => overlap(at, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`raboteuse rangée, touche ${c.label}`)
+    if (Math.abs((at.from[1] + at.to[1] - PLANER.height) / 2 - l.ground(l.store)) > 8) wrong.add('raboteuse rangée, pas au sol')
+  }
   made.dispose()
-  verify('laser, CNC et caisse', [...wrong])
+  verify('laser, CNC, caisse et raboteuse', [...wrong])
 }
 // ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----
 {

@@ -112,6 +112,8 @@ const drill = (): Block[] => {
  * l'établi. Dessin : `src/planer.ts`.
  */
 export const PLANER = { width: 579, length: 390, height: 574, pass: [330, 152], table: 95, bed: 300, center: -300, feet: 244, gap: 2 }
+/** Rangée au sol sous le tiroir de droite, sans son cadre, quand la scie est au centre, à la demande de l'utilisateur. `back` : son dos, 5 mm devant le câble de la poutre basse. */
+export const PLANER_STORE = { back: -541 }
 /**
  * Son cadre, tout en lambourdes sur chant, sans plaque ni socle en contreplaqué, à la demande de l'utilisateur : les patins de celui de la scie, des montants qui montent jusqu'aux tablettes,
  * et une traverse sous chaque paire de pieds, où la machine se boulonne (`feet` : leur milieu, estimé sur photo).
