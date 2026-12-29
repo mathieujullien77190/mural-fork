@@ -78,21 +78,37 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
-3. Fixe les blocs de prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.
+3. Fixe les quatre prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des prises achetées. Pose les prises en dernier.
 4. L'étagère : 1026, 778 et 1026 à gauche de la scie, 561 et 1379 à droite, **joints au milieu des poteaux**. Mesure tes poteaux en place avant de couper. Sa bande : 1230 et 1600 à gauche, 340 et 1600 à droite. Ses joints tombent ailleurs que ceux de l'étagère. Les morceaux de 1600 prennent toute la longueur du panneau : vérifie qu'il fait bien 1600.
 5. Pose l'étagère sur les poteaux, contre le fond : colle son chant, deux vis de 4 × 60 dans chaque poteau, et une de 4 × 40 tous les 20 cm à travers le fond, dans son chant.
-6. Colle la bande debout sur l'étagère, **1 cm en avant** de son bord arrière, pour laisser passer les câbles des lampes. Avant, perce-y les trous des serflex : deux de 5 mm l'un au-dessus de l'autre, à 14 mm, tous les 30 cm environ, à la hauteur du câble. Puis visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 3 mm au milieu du chant : c'est du MDF, il se fend vite.
+6. Dans la bande debout, perce les trous des serflex : deux de 5 mm l'un au-dessus de l'autre, à 14 mm, tous les 30 cm environ, à la hauteur de chaque câble. Colle-la sur le bord arrière, à fleur du dos des poteaux, et visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 3 mm au milieu du chant : c'est du MDF, il se fend vite.
 
-## Les deux boîtes à accrocher
+## La boîte à crayons
 
-Pour essayer : une boîte à crayons de 90 × 60 × 90 mm, et une à téléphone de 96 × 28 × 90, assez large pour ton Crosscall debout **sans coque**, avec un trou dessous pour son câble. **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayées.
+90 × 60 × 90 mm, à cheval sur le bord du fond. **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayée.
 
-1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord un coin d'essai.
+1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord la feuille d'essai du tiroir, plus bas.
 2. Mesure aussi l'épaisseur du fond : le crochet est prévu pour 15 mm, avec 1 mm de jeu.
-3. Le noir se coupe, le bleu donne le nom des planches. C : crayons, T : téléphone.
+3. Le noir se coupe, le bleu donne le nom des planches.
 4. Colle le dessous et les quatre côtés, puis le crochet : le dessus sur le dos, la petite planche derrière. Contrôle l'équerre et laisse sécher.
 5. Pose-la à cheval sur le bord du fond. Charge légère seulement : seule la colle tient le crochet.
 
 Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais couper seul**.
 
 <!-- boites -->
+
+## Le rangement du tiroir
+
+Pour le tiroir de droite, en haut : un quadrillage de 6 × 6 cases de 84 mm au fond, et 20 boîtes qui s'y emboîtent. Même contreplaqué de 3 mm. **Rien n'est essayé.**
+
+<!-- rangement -->
+
+1. **Coupe d'abord la feuille d'essai** : deux petites boîtes. Elles doivent s'emboîter l'une sur l'autre sans forcer. Trop serré ou trop lâche : dis-le-moi avec l'épaisseur mesurée, je refais le plan.
+2. Mesure le dedans du tiroir une fois monté : il faut **508 mm de large** au moins, 510 de profond et 10 cm de haut. Le quadrillage en fait 507.
+3. **Le quadrillage** : les lattes sont en deux morceaux, plus longues que la feuille. Assemble chaque latte par sa queue d'aronde, avec une goutte de colle, à plat. Retourne-en une sur deux, pour que les raccords ne soient pas en face.
+4. Les lattes A vont de gauche à droite, entailles en haut. Les B vont d'avant en arrière, entailles en bas : elles descendent dans les A. Les petits creux sont toujours en haut.
+5. Pose-le au fond du tiroir, contre la façade. Il reste 2,5 cm vides derrière. Pas de colle dessous : il se retire pour nettoyer.
+6. **Les boîtes** : le dessous d'abord dans le dos et le devant, puis les deux côtés. Colle, élastiques, équerre. Aucune colle sur les pieds.
+7. Une boîte basse va dans le quadrillage, ou sur une autre basse. Deux étages au plus : au-dessus, le tiroir ne ferme plus.
+
+<!-- plan-rangement -->

@@ -2,10 +2,10 @@
 import { lengthOf, rounded } from '#lib/hardware'
 import { BACK, PANEL, SOCKETS, TALL, type Layout, type P3 } from './layout.ts'
 
-/** Multiprise de quatre, debout, collée sur le côté d'un poteau. `y` : son bas ; `pitch` : entre deux prises ; `plug` : une fiche, rayon et longueur. */
-export const POWER_STRIP = { count: 4, long: 240, wide: 52, deep: 38, y: 14, pitch: 50, plug: { radius: 18, long: 45 } }
+/** Multiprise de quatre, debout, collée sur le côté d'un poteau. `y` : son bas ; `pitch` : entre deux prises ; `shift` : elles sont plus bas que le milieu, pour laisser la place de l'interrupteur, en haut, à la demande de l'utilisateur ; `plug` : une fiche, rayon et longueur. */
+export const POWER_STRIP = { count: 4, long: 252, wide: 52, deep: 38, y: 10, pitch: 48, shift: -12, plug: { radius: 18, long: 45 } }
 /** Groupe de prises technique, en bas du même poteau : tout part de lui. */
-export const HUB = { ...POWER_STRIP, wide: 60, deep: 45, y: -850 }
+export const HUB = { ...POWER_STRIP, long: 240, wide: 60, deep: 45, y: -850, pitch: 50, shift: 0 }
 /** Rayon des câbles : gaine noire de 3G2,5, et cordons. `off` : du bois à leur milieu ; `tie` : entre deux serflex, à peu près. */
 export const CABLE = { main: 5.5, lead: 4, lamp: 3, bend: 25, off: 7, tie: 300 }
 /** Trous d'un serflex dans la plaque arrière : du câble à leur milieu, et leur diamètre. */
@@ -13,15 +13,19 @@ export const TIE_HOLES = { up: 7, wide: 5 }
 /** Boîte de dérivation, contre la poutre, où le câble se partage : largeur, épaisseur. Taille supposée. */
 export const JUNCTION = { size: 56, deep: 32 }
 
+/** Haut du rond où s'enroule la rallonge de l'affleureuse, au dos de sa table, lu sur sa 3D : x depuis le milieu de sa place, hauteur, profondeur. */
+export const ROUTER_REEL = { x: -180, y: -156, z: -649 }
 /** Trou d'où vient la ligne, en haut à gauche de l'établi, au plafond, sur ce que dit l'utilisateur. `ceiling` : hauteur au-dessus du sol, supposée ; `down` : du plafond au trou. */
 export const SUPPLY = { ceiling: 2500, down: 60 }
 
 /** Hauteur d'une prise, comptée depuis le bas. */
-export const outletY = (o: { y: number; long: number; pitch: number; count: number }, n: number): number => o.y + o.long / 2 + (n - (o.count - 1) / 2) * o.pitch
+export const outletY = (o: { y: number; long: number; pitch: number; shift: number; count: number }, n: number): number => o.y + o.long / 2 + o.shift + (n - (o.count - 1) / 2) * o.pitch
 
 /** Serflex : autour d'une poutre et du câble (`beam`), par deux trous à travers une planche de cette épaisseur (`plate`), à la demande de l'utilisateur, ou sur une embase vissée. `axis` : le sens du câble ; `face` : du bois vers lui. */
 export interface Tie { at: P3; axis: number; r: number; plate?: number; face: P3; beam?: { from: P3; to: P3 } }
-export interface Cord { label: string; kind: 'main' | 'lead' | 'lamp'; lamp?: number; way: P3[]; long: number }
+/** Fiche au bout d'un cordon : la face de sa prise en `x`, vers où elle regarde. */
+export interface Plug { x: number; y: number; dir: number; into: 'strip' | 'hub' }
+export interface Cord { label: string; kind: 'main' | 'lead' | 'lamp'; plug?: Plug; way: P3[]; long: number }
 export const power = (l: Layout) => {
   const [v8, v10] = ['V8', 'V10'].map((mark) => l.pieces.find((p) => p.mark === mark)!)
   const [left, right] = [v8.to[0], v10.from[0]]
@@ -31,28 +35,28 @@ export const power = (l: Layout) => {
   const strips = [{ x: left, dir: 1, post: v8 }, { x: right, dir: -1, post: v10 }]
   const hub = { x: left, dir: 1, post: v8 }
   const tip = (o: { deep: number }, s: { x: number; dir: number }) => s.x + s.dir * (o.deep + POWER_STRIP.plug.long)
+  const plugs: Plug[] = []
   const cords: Cord[] = []
   const ties: Tie[] = []
   const rear: P3 = [0, 0, -1]
-  const add = (label: string, kind: Cord['kind'], way: P3[], lamp?: number) => {
+  const add = (label: string, kind: Cord['kind'], way: P3[], plug?: Plug) => {
+    if (plug) plugs.push(plug)
     const round = rounded(way, CABLE.bend, 6) as P3[]
-    cords.push({ label, kind, way: round, long: lengthOf(round), ...(lamp === undefined ? {} : { lamp }) })
+    cords.push({ label, kind, way: round, long: lengthOf(round), ...(plug ? { plug } : {}) })
   }
   /** Fiches : dans quelle multiprise, ou dans le groupe, et à quelle hauteur. Celle de la scie est dessinée avec elle (`saw.ts`). */
-  const plugs: { x: number; y: number; dir: number; into: 'strip' | 'hub'; lamp?: number }[] = []
-  // ---- lampes : par-dessus la plaque arrière, puis derrière elle, dans son retrait, jusqu'à la place de la scie, où ils descendent : jamais derrière un poteau ; chacune de son côté, rien ne passe derrière la scie ----
+  // ---- lampes : par-dessus la plaque arrière, puis contre son dos, jusqu'à la place de la scie, où ils descendent : jamais derrière un poteau ; chacune de son côté, rien ne passe derrière la scie ----
   const top = BACK.height - BACK.below
   l.lamps.forEach(({ x }, i) => {
     const s = strips[x < 0 ? 0 : 1]
     /** La plus loin passe dessous et s'arrête plus bas : rien ne se croise. */
     const k = x < 0 ? 1 - i : 0
     const y = outletY(POWER_STRIP, 3 - k)
-    const [end, lane] = [tip(POWER_STRIP, s), top - 8 - 12 * k]
-    const down = end + s.dir * (36 - 12 * k)
-    const slot = l.rows.derrière + BACK.inset - CABLE.lamp
+    const [end, lane] = [tip(POWER_STRIP, s), top - 8 - 28 * k]
+    const down = end + s.dir * (36 - 24 * k)
+    const slot = l.rows.derrière - CABLE.lamp
     const over = top + BACK.over + 22
-    plugs.push({ x: s.x + s.dir * POWER_STRIP.deep, y, dir: s.dir, into: 'strip', lamp: i })
-    add('Câble de lampe', 'lamp', [[x, top + 4, -l.settings.depth - PANEL - 6], [x, over, -l.settings.depth - PANEL - 10], [x, over, slot], [x, lane, slot], [down, lane, slot], [down, y, slot], [down, y, z], [end, y, z]], i)
+    add('Câble de lampe', 'lamp', [[x, top + 4, -l.settings.depth - PANEL - 6], [x, over, -l.settings.depth - PANEL - 10], [x, over, slot], [x, lane, slot], [down, lane, slot], [down, y, slot], [down, y, z], [end, y, z]], { x: s.x + s.dir * POWER_STRIP.deep, y, dir: s.dir, into: 'strip' })
     // sur le dos de la plaque arrière, au-dessus de l'étagère
     const run = Math.abs(s.x - x)
     const n = Math.max(1, Math.floor(run / CABLE.tie))
@@ -65,14 +69,14 @@ export const power = (l: Layout) => {
   strips.forEach((s, i) => {
     const [x, y] = [s.x + (s.dir * POWER_STRIP.deep) / 2, outletY(HUB, 3 - i)]
     const end = tip(HUB, hub)
-    plugs.push({ x: hub.x + HUB.deep, y, dir: 1, into: 'hub' })
+    const plug: Plug = { x: hub.x + HUB.deep, y, dir: 1, into: 'hub' }
     const [low, behind, mid] = [-640, bc.from[2] - CABLE.off, (bc.from[1] + bc.to[1]) / 2]
     /** Au dos du poteau, près de son bord. */
     const px = s.x - s.dir * 14
     const start: P3[] = [[x, POWER_STRIP.y, z], [x, POWER_STRIP.y - 26, z], [x, POWER_STRIP.y - 26, cord], [px, POWER_STRIP.y - 26, cord]]
     add(`Cordon de la multiprise, ${i ? 'droite' : 'gauche'}`, 'lead', i
       ? [...start, [px, low, cord], [x, low, cord], [x, low, behind], [x, mid, behind], [end + 60, mid, behind], [end + 60, y, z], [end, y, z]]
-      : [...start, [px, y, cord], [end + 28, y, cord], [end + 28, y, z], [end, y, z]])
+      : [...start, [px, y, cord], [end + 28, y, cord], [end + 28, y, z], [end, y, z]], plug)
     for (const h of [-120, -300, -460]) ties.push({ at: [px, h, cord], axis: 1, r: CABLE.lead, face: rear })
     if (i) for (const u of [230, 0, -130]) ties.push({ at: [u, mid, behind], axis: 0, r: CABLE.lead, face: rear })
   })
@@ -83,6 +87,26 @@ export const power = (l: Layout) => {
   const high = SOCKETS.y + SOCKETS.high / 2
   /** Au dos d'un poteau, jusqu'au bloc voisin, à la demande de l'utilisateur ; il entre par derrière. */
   const climb = (px: number, y: number, x: number): P3[] => [[px, y, cord], [px, high, cord], [x, high, cord], [x, high, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]]
+  // ---- perceuse et affleureuse : sous les tables, sans serflex, à la demande de l'utilisateur : il doit pouvoir les enlever. Posés dans des crochets ouverts, sous la poutre haute de derrière ----
+  const hooks: { at: P3; top: number }[] = []
+  const [way, over] = [-600, -241]
+  const hang = (mark: string) => {
+    const p = beam(mark)
+    for (const f of [0.2, 0.5, 0.8]) hooks.push({ at: [p.from[0] + (p.to[0] - p.from[0]) * f, over, way], top: p.from[1] })
+  }
+  {
+    const x = l.bays[2].x + 40
+    const [y, end] = [outletY(POWER_STRIP, 1), tip(POWER_STRIP, strips[0])]
+    add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, over, -581], [x + 60, over, way], [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
+    hang('H4')
+  }
+  // l'affleureuse va dans le groupe fixe : elle a déjà une multiprise dans son caisson
+  {
+    const { x, y: reel, z: deep } = ROUTER_REEL
+    const [from, y, end] = [l.bays[1].x + x, outletY(HUB, 1), tip(HUB, hub)]
+    add('Rallonge de l’affleureuse', 'lead', [[from, reel, deep], [from - 90, reel, deep], [from - 90, over, deep], [from - 90, over, way], [right - 120, over, way], [right - 120, over, z], [right - 120, y, z], [end, y, z]], { x: hub.x + HUB.deep, y, dir: 1, into: 'hub' })
+    hang('H6')
+  }
   /** Du devant d'une poutre au dos du poteau : dessous la poutre, en `beside`, à côté de ce qui est boulonné au poteau. */
   const rise = (p: { from: P3; to: P3 }, beside: number, px: number, x: number): P3[] => [[beside, under(p), lane], [beside, under(p), cord], ...climb(px, under(p), x)]
   const [v2, v16, side2, side16] = ['V2', 'V16', 'H10', 'H24'].map(beam)
@@ -116,7 +140,7 @@ export const power = (l: Layout) => {
   }
   // et sur embase, au dos des poteaux
   for (const x of [middle(v2), v8.from[0] + 10, v10.to[0] - 10, middle(v16)]) for (const y of [-700, -480, -260, -40, 180]) ties.push({ at: [x, y, cord], axis: 1, r: CABLE.main, face: rear })
-  return { strips, hub, z, plugs, cords, junctions, ties }
+  return { strips, hub, z, plugs, cords, junctions, ties, hooks }
 }
 /** Mètres à acheter : les trois longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder. */
 export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main').reduce((n, c) => n + c.long, 0) + 10 * 200) / 1000)

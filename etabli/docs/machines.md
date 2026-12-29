@@ -60,9 +60,9 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## Le fond
 
 - Plat et vertical, au bord des tables : une planche s'y cale sur toute la longueur de chaque côté.
-- **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 28 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
+- **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 27 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
 - Rien ne dépasse derrière les poteaux. Sous l'étagère, c'est ouvert : les câbles des prises passent.
-- Derrière le centre, il n'y a rien : ni fond, ni étagère. La scie recule jusqu'à **1 cm du mur**, l'établi poussé contre lui. **Sa poignée d'onglet dépasse devant de 13 cm** : attention en passant. Avant de la brancher, promène la tête à la main dans toutes ses positions : rien ne doit toucher le mur.
+- Derrière le centre, il n'y a rien : ni fond, ni étagère. La scie recule **jusqu'au dos des poteaux**, et l'établi reste à **1 cm du mur**. **Sa poignée d'onglet dépasse devant de 12 cm** : attention en passant. Avant de la brancher, promène la tête à la main dans toutes ses positions : rien ne doit toucher le mur.
 
 ## L'aspirateur
 
@@ -92,9 +92,16 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
 
+## Le rangement du tiroir
+
+- Dans le tiroir de droite, en haut : 20 boîtes en contreplaqué de 3 mm sur un quadrillage. Chaque pied tombe dans un creux : elles ne glissent pas quand tu ouvres. Elles se déplacent d'une case à l'autre.
+- Les basses s'empilent par deux. Les hautes prennent les deux étages.
+- Les 30 kg du tiroir ne changent pas, boîtes comprises : attention aux vis, ça pèse vite.
+
 ## L'étagère
 
-- Derrière le haut du fond, de chaque côté du centre, rien derrière la scie : 6,4 cm de profondeur, pile l'épaisseur des poteaux. À 1 cm du bord arrière, une bande debout dépasse le fond de 4 cm : ton mur peut être de travers, rien ne tombe derrière. Les câbles des lampes passent dans ce centimètre, contre son dos : à chaque attache, deux trous et un serflex. Il reste 3,9 cm de large entre les deux.
+- **L'équerre de 40 cm** s'y range, entre le fond et la plaque arrière : lame sur le chant, talon vers le haut. Il y a 4,9 cm de large, son talon est estimé à 1,4 cm.
+- Derrière le haut du fond, de chaque côté du centre, rien derrière la scie : 6,4 cm de profondeur, pile l'épaisseur des poteaux. Au bord arrière, une bande debout dépasse le fond de 4 cm : ton mur peut être de travers, rien ne tombe derrière. Les câbles des lampes passent contre son dos, dans le centimètre laissé au mur : à chaque attache, deux trous et un serflex. Il reste 4,9 cm de large entre les deux.
 - Le fond la dépasse de 5,5 cm. Ce bord retient ce qui est posé, et c'est là que se pincent les lampes.
 - **10 kg par mètre au plus** : de petites choses, comme des boîtes de vis, des crayons, des mèches. Rien qui puisse rouler ou tomber sur une machine : ça vibre.
 
@@ -104,21 +111,25 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 - **Règle le col machine arrêtée.** La lampe reste hors du passage de la planche, et loin de la lame, de la mèche et de la fraise.
 - Une lampe ne remplace pas un bon éclairage du garage : il ne faut pas d'ombre sur la coupe.
 
-## Les boîtes à accrocher
+## La boîte à crayons
 
-- Deux boîtes d'essai, crayons et téléphone, posées à cheval sur le bord du fond, entre la perceuse et la scie. Elles descendent jusqu'à 21 cm au-dessus des tables et glissent où tu veux.
-- **Rien ne les bloque vers le haut** : ça vibre, surveille qu'elles restent en place, et tiens-les loin de la lame, de la mèche et de la fraise. Prends ton crayon ou ton téléphone machine arrêtée.
+- À cheval sur le bord du fond, entre la perceuse et la scie. Elle descend jusqu'à 21 cm au-dessus des tables et glisse où tu veux.
+- **Rien ne la bloque vers le haut** : ça vibre, surveille qu'elle reste en place, et tiens-la loin de la lame, de la mèche et de la fraise. Prends ton crayon machine arrêtée.
 
 ## Les prises
 
-- Quatre blocs de 3 prises, dans le fond, juste sous l'étagère, à 20 cm des tables : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
-- **Deux multiprises de quatre**, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche : la scie, dans la prise du bas, et les lampes de la perceuse et de la scie. À droite : la lampe de l'affleureuse. Dégraisse et ponce le bois avant de coller ; la colle peut lâcher quand tu tires une fiche : tiens la multiprise de l'autre main.
-- **Le groupe technique** : quatre prises fixes, en bas de V8, derrière la poutre du centre. Les deux multiprises s'y branchent, il reste deux prises libres.
-- **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il sort du trou au plafond, en haut à gauche, descend au bloc de gauche, puis le long de V2, et va au groupe. Il court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et remonte au dos des poteaux V8, V10 et V16 jusqu'aux trois autres blocs.
-- **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, la boîte de dérivation et les blocs se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
+- Quatre prises simples, une par endroit, dans le fond, juste sous l'étagère, à 20 cm des tables : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
+- **Deux multiprises de quatre, avec interrupteur**, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche : la scie, dans la prise du bas, la perceuse, et les lampes de la perceuse et de la scie. À droite : la lampe de l'affleureuse. Dégraisse et ponce le bois avant de coller ; la colle peut lâcher quand tu tires une fiche : tiens la multiprise de l'autre main.
+- **Leur interrupteur ne remplace pas la fiche** : pour changer une lame, une mèche ou une fraise, débranche la machine. Et ce n'est pas un arrêt d'urgence. Celui de gauche coupe aussi deux lampes : n'éteins jamais avant que la lame soit arrêtée.
+- **Le groupe technique** : quatre prises fixes, en bas de V8, derrière la poutre du centre. Les deux multiprises s'y branchent, et la rallonge de l'affleureuse. Il reste une prise libre.
+- **L'affleureuse va dans le groupe, pas dans la multiprise de V10** : elle a déjà une multiprise dans son caisson, et on n'en branche jamais une dans une autre. Déroule sa rallonge en entier avant de t'en servir ; le surplus en grandes boucles sous l'établi, jamais sur son rond.
+- **Débranche la perceuse ou l'affleureuse** avant de changer la mèche ou la fraise, et avant de les sortir.
+- **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il sort du trou au plafond, en haut à gauche, descend à la prise de gauche, puis le long de V2, et va au groupe. Il court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et remonte au dos des poteaux V8, V10 et V16 jusqu'aux trois autres prises.
+- **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, la boîte de dérivation et les prises du fond se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
 - **Jamais une multiprise dans une autre, jamais un bloc branché dans un autre**, ni rien sur un enrouleur enroulé.
 - Serflex : serre sans écraser la gaine, et laisse un peu de mou avant chaque boîte. Rien ne doit pendre là où passent les bacs, les tiroirs ou l'aspirateur.
-- Les câbles passent au dos des poteaux, à ta demande : le 3G2,5 et les cordons des multiprises. Ceux des lampes, non : ils restent derrière la plaque arrière, puis descendent à côté de la scie. Il faut **1,5 cm** : **si le mur touche les poteaux, ils seraient écrasés**. Laisse ce jour, ou creuse une gorge dans le dos des poteaux avant de les monter.
+- Les câbles passent au dos des poteaux, à ta demande : le 3G2,5 et les cordons des multiprises. Le 3G2,5 fait environ 11 mm : **à 1 cm du mur, il serait écrasé contre les poteaux**. Mets l'établi à **1,5 cm**, ou creuse une gorge de quelques millimètres au dos de V2, V8, V10 et V16 avant de les monter. Les autres câbles tiennent dans 1 cm.
+- **Les câbles de la perceuse et de l'affleureuse** passent sous les tables, sans serflex : posés dans des crochets ouverts, vissés sous la poutre haute de derrière, trois par machine. Tu débranches, tu les sors à la main, et la machine s'en va. Rien ne doit pendre dans les tiroirs.
 - **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur toute la ligne, comptée à 16 A. La scie en prend déjà 2000, la raboteuse 1800.
-- Le dos des blocs reste protégé de la sciure, et les câbles restent loin du bras de la scie : promène la tête à la main dans toutes ses positions, à 45° des deux côtés, avant de brancher.
+- Le dos des prises reste protégé de la sciure, et les câbles restent loin du bras de la scie : promène la tête à la main dans toutes ses positions, à 45° des deux côtés, avant de brancher.
 - L'arrêt d'urgence de l'affleureuse, devant à droite, reste libre.

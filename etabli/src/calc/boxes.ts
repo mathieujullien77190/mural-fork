@@ -1,27 +1,36 @@
-/** Petites boîtes en contreplaqué de 3 mm à crans, accrochées sur le bord du fond comme les lampes, à la demande de l'utilisateur. Deux, pour essayer. La 3D et le plan laser sortent d'ici. */
+/** Petites boîtes en contreplaqué de 3 mm à crans, accrochées sur le bord du fond comme les lampes, à la demande de l'utilisateur. Une seule pour l'instant, à crayons. La 3D et le plan laser sortent d'ici. */
 import { BACK, PANEL, type P3 } from './layout.ts'
 
 export type Point = [number, number]
 /** `wall` : épaisseur du contreplaqué ; `play` : jeu du crochet sur le fond ; `lip` : ce qui descend derrière ; `finger` : largeur d'un cran, à peu près. */
 export const BOX = { wall: 3, play: 1, lip: 43, finger: 12 }
-/** `x` : son milieu sur l'établi ; tailles dehors ; `high` : la boîte ; `bottom` : son dessous, au-dessus des tables ; `slot` : passage du câble dans le dessous. */
-export interface Tray { id: string; label: string; x: number; wide: number; deep: number; high: number; bottom: number; slot?: Point }
+/** `x` : son milieu sur l'établi ; tailles dehors ; `high` : la boîte ; `bottom` : son dessous, au-dessus des tables. */
+export interface Tray { id: string; label: string; x: number; wide: number; deep: number; high: number; bottom: number }
 export const TRAYS: Tray[] = [
   { id: 'crayons', label: 'Boîte à crayons', x: -930, wide: 90, deep: 60, high: 90, bottom: 210 },
-  { id: 'telephone', label: 'Boîte à téléphone', x: -1050, wide: 96, deep: 28, high: 90, bottom: 210, slot: [34, 14] },
+]
+/** Crayons dans leur boîte, pour montrer : posés au fond en `foot`, appuyés au ras du haut en `rim` (x, z depuis son coin). */
+export const PENCIL = { long: 175, radius: 3.6 }
+export const PENCILS: { foot: Point; rim: Point; color: number }[] = [
+  { foot: [30, 20], rim: [9, 12], color: 0xe3b21c },
+  { foot: [40, 40], rim: [24, 50], color: 0xc0392b },
+  { foot: [48, 16], rim: [45, 14], color: 0x2f6fb0 },
+  { foot: [56, 36], rim: [80, 48], color: 0x2e8b57 },
+  { foot: [66, 22], rim: [81, 14], color: 0x26282b },
 ]
 /** Haut du fond. */
 const RIM = BACK.height - BACK.below
 
-/** Un bord à crans : `keep`, il garde le premier et le dernier ; `open` : le joint s'arrête là, au bout du bord ou avant, sans coin en face. */
-interface Edge { keep: boolean; open?: number }
+/** Un bord à crans : `keep`, il garde le premier et le dernier ; `open` : le joint s'arrête là, au bout du bord ou avant, sans coin en face ; `path` : le bord tout tracé, place et retrait, à la place des crans réguliers. */
+export interface Edge { keep: boolean; open?: number; path?: Point[] }
 type Edges = Partial<Record<'left' | 'right' | 'bottom' | 'top', Edge>>
 /** Contour d'une planche ; le même découpage des deux côtés d'un joint, donc les crans s'emboîtent. */
-const outline = (w: number, h: number, edges: Edges): Point[] => {
+export const outline = (w: number, h: number, edges: Edges): Point[] => {
   const T = BOX.wall
   /** Le long d'un bord : où ça change, et de combien le bord rentre. */
   const steps = (long: number, e?: Edge): Point[] => {
     if (!e) return [[0, 0], [long, 0]]
+    if (e.path) return e.path
     const [a, b] = [T, e.open ?? long - T]
     const n = Math.max(3, 2 * Math.floor((b - a) / BOX.finger / 2) + 1)
     const out: Point[] = []
@@ -45,22 +54,22 @@ const outline = (w: number, h: number, edges: Edges): Point[] => {
 }
 
 /** Une planche : son plan, puis où elle va : `at` le coin, `u` et `v` ses deux sens ; l'épaisseur part vers u × v. */
-export interface Plate { tray: Tray; label: string; wide: number; high: number; outline: Point[]; holes: Point[][]; at: P3; u: P3; v: P3 }
+export interface Panel { label: string; wide: number; high: number; outline: Point[]; at: P3; u: P3; v: P3 }
+export interface Plate extends Panel { tray: Tray }
 export const platesOf = (t: Tray): Plate[] => {
   const T = BOX.wall
   const { wide: w, deep: d, high: h } = t
   const [tall, over] = [RIM + T - t.bottom, 2 * T + PANEL + BOX.play]
   const [X, Y]: P3[] = [[1, 0, 0], [0, 1, 0]]
   const away: P3 = [0, 0, -1]
-  const make = (label: string, wide: number, high: number, edges: Edges, at: P3, u: P3, v: P3, holes: Point[][] = []): Plate => ({ tray: t, label, wide, high, outline: outline(wide, high, edges), holes, at, u, v })
-  const slot: Point[][] = t.slot ? [([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([a, b]): Point => [w / 2 + (a * t.slot![0]) / 2, d / 2 + (b * t.slot![1]) / 2])] : []
+  const make = (label: string, wide: number, high: number, edges: Edges, at: P3, u: P3, v: P3): Plate => ({ tray: t, label, wide, high, outline: outline(wide, high, edges), at, u, v })
   const [up, down] = [{ keep: true, open: h }, { keep: false, open: h }]
   return [
     make('Dos', w, tall, { left: up, right: up, bottom: { keep: true }, top: { keep: true } }, [0, 0, 0], X, Y),
     make('Devant', w, h, { left: up, right: up, bottom: { keep: true } }, [0, 0, d - T], X, Y),
     make('Côté gauche', d, h, { left: down, right: down, bottom: { keep: true } }, [0, 0, d], away, Y),
     make('Côté droit', d, h, { left: down, right: down, bottom: { keep: true } }, [w - T, 0, d], away, Y),
-    make('Dessous', w, d, { left: { keep: false }, right: { keep: false }, bottom: { keep: false }, top: { keep: false } }, [0, 0, d], X, away, slot),
+    make('Dessous', w, d, { left: { keep: false }, right: { keep: false }, bottom: { keep: false }, top: { keep: false } }, [0, 0, d], X, away),
     make('Crochet, dessus', w, over, { bottom: { keep: false }, top: { keep: false } }, [0, tall - T, T], X, away),
     make('Crochet, derrière', w, BOX.lip, { top: { keep: true } }, [0, tall - BOX.lip, T - over], X, Y),
   ]
@@ -84,8 +93,8 @@ const r = (v: number) => String(Math.round(v * 1000) / 1000)
 export const boxesSvg = (): string => {
   const all = layOut()
   const ring = (points: Point[], x: number, y: number, high: number) => `M${points.map(([a, b]) => `${r(x + a)} ${r(y + high - b)}`).join('L')}Z`
-  const paths = all.map(({ plate: p, x, y }) => `<path d="${[p.outline, ...p.holes].map((q) => ring(q, x, y, p.high)).join('')}"/>`)
-  const names = all.map(({ plate: p, x, y }) => `<text x="${r(x + p.wide / 2)}" y="${r(y + (p.holes.length ? 7.5 : p.high / 2 + 1.5))}" font-size="4" text-anchor="middle">${p.tray.id === 'crayons' ? 'C' : 'T'} ${p.label}</text>`)
+  const paths = all.map(({ plate: p, x, y }) => `<path d="${ring(p.outline, x, y, p.high)}"/>`)
+  const names = all.map(({ plate: p, x, y }) => `<text x="${r(x + p.wide / 2)}" y="${r(y + p.high / 2 + 1.5)}" font-size="4" text-anchor="middle">${p.label}</text>`)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${PLAN.width}mm" height="${PLAN.height}mm" viewBox="0 0 ${PLAN.width} ${PLAN.height}">
 <g id="decoupe" fill="none" stroke="#000" stroke-width="0.3">
 ${paths.join('\n')}

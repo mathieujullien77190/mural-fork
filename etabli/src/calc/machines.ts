@@ -53,7 +53,7 @@ const stand = (name: string, x: number, back: number, front: number, posts: [num
  * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `fence` : la face de son guide ; il lui faut 34 cm
  * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
  */
-export const SAW = { width: 700, depth: 800, front: 131, fence: -319, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
+export const SAW = { width: 700, depth: 800, front: 121, fence: -329, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
 /**
  * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, à la demande de l'utilisateur. De chaque côté, un patin dehors, qui glisse sur la glissière ; les montants
  * contre lui ; le longeron du haut contre leur dedans, pour laisser la visseuse descendre jusqu'aux vis du patin (`screw`, `at` : depuis le bord des tables). La scie se boulonne sur les deux traverses du milieu.
@@ -68,7 +68,7 @@ const saw = (): Block[] => {
     ...both([batten(`${name}, patin`, [post + T, bed, back], [350, bed + H, front])]),
     ...both([back, front - H].map((z) => batten(`${name}, montant`, [post, bed, z], [post + T, top, z + H]))),
     ...both([batten(`${name}, longeron`, [post - T, top - 2 * H, back], [post, top - H, front])]),
-    ...[...ends, -404 - T / 2, -204 - T / 2].map((z) => across('traverse', top, z)),
+    ...[...ends, -414 - T / 2, -214 - T / 2].map((z) => across('traverse', top, z)),
     ...ends.map((z) => across('traverse du bas', bed + H, z)),
   ]
 }
@@ -135,7 +135,7 @@ const planer = (): Block[] => [
   ...stand('Tablette de la raboteuse', 350 - T, -550, -30, [-550, -300]),
 ]
 export const machines = (): Machine[] => [
-  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
+  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’au dos des poteaux, l’établi à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', bay: 1, wide: 2 * (ROUTER.arms + SECOND.play), blocks: router(), info: `La vraie, celle de son projet : tout ce qui change là-bas change ici. Ses pieds posent sur deux lambourdes en travers, et règlent le niveau. Butée dessinée reculée à fond : il reste ${Math.floor(ROUTER_FREE / 10)} cm libres devant, jusqu’au bord des tables. Reculée jusqu’à 1 cm du mur, dans une encoche du fond.` },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: 2 * DRILL_TABLE.half, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué d’une seule pièce, en U, la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },

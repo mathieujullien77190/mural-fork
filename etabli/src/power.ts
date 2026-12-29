@@ -4,7 +4,7 @@ import { CABLE, HUB, outletY, POWER_STRIP, TIE_HOLES, type Cord, type Tie } from
 import type { P3 } from './calc/layout.ts'
 import { box, paint, rod } from './shapes.ts'
 
-const M = { white: paint(0xe9ebec, 0.5), grey: paint(0x9aa1a7, 0.6), hole: paint(0x26282b, 0.7), steel: paint(0xb4babf, 0.3, 0.8), black: paint(0x17181a, 0.75), tie: paint(0xf1f2f0, 0.5) }
+const M = { red: paint(0xd0301f, 0.4), white: paint(0xe9ebec, 0.5), grey: paint(0x9aa1a7, 0.6), hole: paint(0x26282b, 0.7), steel: paint(0xb4babf, 0.3, 0.8), black: paint(0x17181a, 0.75), tie: paint(0xf1f2f0, 0.5) }
 /** Prises contre la face d'un poteau. Origine : cette face, au milieu du poteau ; elles regardent vers `dir`. */
 export const createOutlets = (o: typeof POWER_STRIP, dir: number, hub: boolean): THREE.Group => {
   const g = new THREE.Group()
@@ -16,6 +16,15 @@ export const createOutlets = (o: typeof POWER_STRIP, dir: number, hub: boolean):
     for (const k of [-9.5, 9.5]) g.add(rod(M.hole, 2.6, [face, y, k], [face + dir * 1.2, y, k]))
     g.add(rod(M.steel, 2.4, [face, y + 10, 0], [face + dir * 5, y + 10, 0]))
   }
+  if (!hub) {
+    // l'interrupteur, allumé : enfoncé en haut
+    const y = o.y + o.long - 22
+    g.add(box(M.hole, [Math.min(face, face + dir * 1.5), y - 14, -11], [Math.max(face, face + dir * 1.5), y + 14, 11]))
+    const key = box(M.red, [-2.5, -12, -9], [2.5, 12, 9])
+    key.position.set(face + dir * 2.5, y, 0)
+    key.rotation.z = dir * 0.12
+    g.add(key, box(M.white, [Math.min(face + dir * 4, face + dir * 6), y + 3, -0.6], [Math.max(face + dir * 4, face + dir * 6), y + 9, 0.6]))
+  }
   return g
 }
 /** Fiche droite, enfoncée dans une prise dont la face est en `x`. */
@@ -26,6 +35,11 @@ export const plug = (x: number, y: number, z: number, dir: number): THREE.Mesh[]
 export const cable = (way: readonly P3[], kind: Cord['kind']) => new THREE.Mesh(strand(way, CABLE[kind], 10), M.black)
 export const createHub = () => createOutlets(HUB, 1, true)
 export const createJunction = ({ from, to }: { from: P3; to: P3 }) => box(M.grey, from, to)
+/** Crochet ouvert, vissé sous une poutre : le câble s'y pose et en sort à la main. */
+export const createHook = ({ at: [x, y, z], top }: { at: P3; top: number }): THREE.Mesh[] => {
+  const [r, low] = [1.6, y - CABLE.lead - 1.6]
+  return [rod(M.steel, r, [x, top, z + 9], [x, low, z + 9]), rod(M.steel, r, [x, low, z + 9], [x, low, z - 8]), rod(M.steel, r, [x, low, z - 8], [x, y + 3, z - 8])]
+}
 /** Serflex : une bande autour de la poutre et du câble, ou un anneau sur son embase. */
 export const createTie = ({ at, axis, r, plate, face, beam }: Tie): THREE.Mesh[] => {
   if (beam) {

@@ -86,10 +86,10 @@ for (const s of cases) {
   if (LAMP.front > 60 || SHELF.lip < LAMP.clamp + 10) say('fond', 'pas la place de la pince des lampes')
   for (const run of [shelves, plate]) if (!near(run[0].from[0], l.left) || !near(run.at(-1).to[0], l.right) || run.filter((p, i) => i && !near(p.from[0], run[i - 1].to[0])).length !== 1 || run.some((p) => (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) || p.to[0] - p.from[0] > SHELF.piece + 1e-6)) say('fond', 'étagère avec un trou, ou morceau trop long')
   for (const p of shelves) if (ups.filter((u) => near(u.to[1], p.from[1]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length < 2 || !near(p.to[2], boardsBack[0].from[2]) || p.from[2] < ups[0].from[2] - 1e-6) say('fond', 'étagère mal posée')
-  for (const p of plate) if (p.to[1] < boardsBack[0].to[1] + 20 || !near(p.from[1], shelves[0].to[1]) || !near(p.from[2], ups[0].from[2] + BACK.inset)) say('fond', 'plaque arrière mal posée')
+  for (const p of plate) if (p.to[1] < boardsBack[0].to[1] + 20 || !near(p.from[1], shelves[0].to[1]) || !near(p.from[2], ups[0].from[2])) say('fond', 'plaque arrière mal posée')
   if (shelves.some((p) => plate.some((q) => ![l.left, s.bay / 2].some((x) => near(p.from[0], x) || near(q.from[0], x)) && Math.abs(p.from[0] - q.from[0]) < 150))) say('fond', 'joints de l’étagère et de sa bande trop proches')
   if (SOCKETS.y + SOCKETS.high > BACK_POST - 5) say('fond', 'prises contre l’étagère')
-  if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
+  if (l.sockets.length !== 4) say('fond', 'il faut quatre prises')
   for (const x of l.sockets) {
     // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux
     const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth - SOCKETS.inset - SOCKETS.deep], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth] }
@@ -276,7 +276,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
 const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [2 * DRILL_TABLE.half, 590, DRILL.height - DRILL.base] }[id]
-      if (id === 'scie' && Math.abs(all.min[2] - plan.posts.find((p) => p.name === 'Poteau du fond').from[2] - 10) > 2) hits.add('la scie pas à 1 cm du mur')
+      if (id === 'scie' && Math.abs(all.min[2] - plan.posts.find((p) => p.name === 'Poteau du fond').from[2]) > 2) hits.add('la scie pas au ras du dos des poteaux')
       if (size && [w - size[0], d - size[1], all.max[1] - size[2]].some((v) => Math.abs(v) > 5)) hits.add(`${id} de ${w.toFixed(0)} × ${d.toFixed(0)}, haut à ${all.max[1].toFixed(0)}`)
       made.dispose()
     }
@@ -322,7 +322,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
 // ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----
 {
   const { CABLE, HUB, outletY, power, POWER_STRIP } = await import('../src/calc/power.ts')
-  const { strips, hub, z, cords, junctions, ties, plugs } = power(l)
+  const { strips, hub, z, cords, junctions, ties, plugs, hooks } = power(l)
   const solid = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.rails.map((r) => ({ ...r, name: r.what })),
     ...l.bins.map(({ at, high }) => ({ name: 'bac', from: [at[0] - BIN.wide / 2, at[1], at[2] - BIN.long / 2], to: [at[0] + BIN.wide / 2, at[1] + high, at[2] + BIN.long / 2] })),
     ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()].map((k) => ({ name: k.what, from: k.from, to: k.to }))),
@@ -341,8 +341,13 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   if (outletY(POWER_STRIP, 0) - POWER_STRIP.plug.radius < 10 || POWER_STRIP.y + POWER_STRIP.long > BACK_POST - 5) wrong.add('multiprise trop basse ou trop haute')
   for (const p of l.sockets) if (!cords.some((c) => { const e = c.way.at(-1); return c.kind === 'main' && Math.abs(e[0] - p) < 1 && e[1] > SOCKETS.y && e[1] < SOCKETS.y + SOCKETS.high && Math.abs(e[2] + START.depth + SOCKETS.inset + SOCKETS.deep) < 1 })) wrong.add(`bloc en ${Math.round(p)} sans courant`)
   if (cords.filter((c) => c.kind === 'lamp').length !== l.lamps.length || new Set(plugs.map((p) => `${p.into} ${p.dir} ${p.y}`)).size !== plugs.length || plugs.some((p) => p.into === 'strip' && p.dir > 0 && p.y === outletY(POWER_STRIP, 0))) wrong.add('deux fiches dans la même prise')
-  // les câbles des lampes restent en avant du dos des poteaux : le mur ne les touche pas
-  if (cords.some((c) => c.kind === 'lamp' && c.way.some((p) => p[2] - CABLE.lamp < l.rows.derrière))) wrong.add('câble de lampe contre le mur')
+  // ceux des outils : dans leurs crochets, sans serflex, et jamais derrière les poteaux
+  for (const c of cords.filter((q) => /perceuse|affleureuse/.test(q.label))) if (c.way.some((p) => p[2] < l.rows.derrière) || ties.some((t) => c.way.some((p) => Math.hypot(...p.map((v, k) => v - t.at[k])) < 8))) wrong.add(`${c.label} attaché, ou contre le mur`)
+  for (const h of hooks) { if (!cords.some((c) => c.way.some((p) => Math.hypot(...p.map((v, k) => v - h.at[k])) < 8))) wrong.add('crochet vide'); against('crochet', { from: [h.at[0] - 2, h.at[1] - 7, h.at[2] - 10], to: [h.at[0] + 2, h.top, h.at[2] + 11] }) }
+  // les câbles des lampes tiennent dans le centimètre laissé au mur
+  if (cords.some((c) => c.kind === 'lamp' && c.way.some((p) => p[2] - CABLE[c.kind] < l.rows.derrière - WALL_GAP))) wrong.add('câble de lampe contre le mur')
+  // deux câbles ne passent jamais au même endroit
+  for (const [i, a] of cords.entries()) for (const b of cords.slice(i + 1)) if (a.way.some((p) => b.way.some((q) => Math.hypot(...p.map((v, k) => v - q[k])) < CABLE[a.kind] + CABLE[b.kind]))) wrong.add(`${a.label} dans ${b.label}`)
   // les trous des serflex restent dans la plaque arrière, loin de ses bouts et les uns des autres
   const holed = ties.filter((t) => t.plate)
   if (!holed.length || holed.some((t, i) => !l.pieces.some((p) => p.name === 'Plaque arrière' && t.at[0] - p.from[0] > 20 && p.to[0] - t.at[0] > 20 && t.at[1] - 12 > p.from[1] && t.at[1] + 12 < p.to[1]) || holed.some((u, j) => j > i && Math.abs(u.at[0] - t.at[0]) < 30))) wrong.add('trous de serflex mal placés')
@@ -353,7 +358,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
 }
 // ---- boîtes à accrocher : les crans s'emboîtent, le crochet coiffe le fond, le plan tient sur la feuille ----
 {
-  const { BOX, boxesSvg, cornerOf, layOut, PLAN, platesOf, TRAYS } = await import('../src/calc/boxes.ts')
+  const { BOX, boxesSvg, cornerOf, layOut, PENCIL, PENCILS, PLAN, platesOf, TRAYS } = await import('../src/calc/boxes.ts')
   const wrong = new Set()
   const inside = ([x, y], ring) => ring.reduce((odd, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd }, false)
   const fond = l.pieces.filter((p) => p.name === 'Fond')
@@ -364,15 +369,14 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     const has = (p, q) => {
       const d = q.map((v, i) => v - p.at[i])
       const [a, b, c] = [p.u, p.v, n(p)].map((w) => w.reduce((s, v, i) => s + v * d[i], 0))
-      return c > 0 && c < BOX.wall && inside([a, b], p.outline) && !p.holes.some((h) => inside([a, b], h))
+      return c > 0 && c < BOX.wall && inside([a, b], p.outline)
     }
     // point par point : jamais deux planches au même endroit, et aucun trou dans l'enveloppe des joints
     const [tall, T, over] = [Math.max(...plates.map((p) => p.high)), BOX.wall, 2 * BOX.wall + PANEL + BOX.play]
     for (let x = 0.5; x < t.wide; x += 1) for (let y = 0.5; y < tall; y += 1) for (let z = T - over + 0.5; z < t.deep; z += 1) {
       const count = plates.filter((p) => has(p, [x, y, z])).length
       const shell = z > 0 ? y < t.high && (x < T || x > t.wide - T || y < T || z < T || z > t.deep - T) || (z < T && y < tall) : y > tall - T || (z < T - over + T && y > tall - BOX.lip)
-      const hole = t.slot && y < T && Math.abs(x - t.wide / 2) < t.slot[0] / 2 && Math.abs(z - t.deep / 2) < t.slot[1] / 2
-      if (count !== (shell && !hole ? 1 : 0)) wrong.add(`${t.label} : ${count} planche(s) en ${[x, y, z]}`)
+      if (count !== (shell ? 1 : 0)) wrong.add(`${t.label} : ${count} planche(s) en ${[x, y, z]}`)
     }
     const whole = { from: [corner[0], corner[1], corner[2]], to: [corner[0] + t.wide, corner[1] + tall, corner[2] + t.deep] }
     if (!fond.some((p) => near(corner[1] + tall - T, p.to[1]) && near(corner[2], p.to[2]) && whole.from[0] > p.from[0] + 10 && whole.to[0] < p.to[0] - 10)) wrong.add(`${t.label} ne coiffe pas le fond`)
@@ -383,7 +387,74 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const spots = layOut().map(({ plate: p, x, y }) => ({ from: [x, y], to: [x + p.wide, y + p.high] }))
   if (spots.some((a, i) => a.to[0] > PLAN.width - 4 || a.to[1] > PLAN.height - 4 || spots.some((b, j) => j > i && [0, 1].every((k) => Math.min(a.to[k], b.to[k]) > Math.max(a.from[k], b.from[k]))))) wrong.add('plan qui déborde')
   if ((boxesSvg().match(/<path/g) ?? []).length !== 7 * TRAYS.length || /NaN/.test(boxesSvg())) wrong.add('plan incomplet')
+  // les crayons : dans la boîte jusqu'en haut, sans se toucher
+  const [t] = TRAYS
+  const at = (p, y) => [0, 1].map((k) => p.foot[k] + ((p.rim[k] - p.foot[k]) * y) / (t.high - BOX.wall))
+  for (const [i, p] of PENCILS.entries()) for (let y = 0; y <= PENCIL.long; y += 2) {
+    const [x, z] = at(p, y)
+    const r = PENCIL.radius * 1.05
+    if (y <= t.high && (x < BOX.wall + r || x > t.wide - BOX.wall - r || z < BOX.wall + r || z > t.deep - BOX.wall - r)) wrong.add(`crayon ${i + 1} dans la boîte`)
+    if (z < BOX.wall + r && y < 128) wrong.add(`crayon ${i + 1} dans le dos`)
+    for (const [j, q] of PENCILS.entries()) if (j > i && Math.hypot(...at(q, y).map((v, k) => v - [x, z][k])) < 2.2 * PENCIL.radius) wrong.add(`crayons ${i + 1} et ${j + 1} se touchent`)
+  }
   verify('boîtes à accrocher', [...wrong].slice(0, 6))
+}
+// ---- l'équerre tient entre le fond et la plaque arrière, loin des lampes et du crochet de la boîte ----
+{
+  const { SQUARE } = await import('../src/calc/layout.ts')
+  const { TRAYS } = await import('../src/calc/boxes.ts')
+  const made = createMachine(l, [null, null, null], null)
+  made.group.updateMatrixWorld(true)
+  const [b] = made.locate('équerre')
+  const box = { from: b.min.toArray(), to: b.max.toArray() }
+  const wrong = l.pieces.filter((p) => overlap(box, p, 0.05)).map((p) => `dans ${p.name}`)
+  const shelf = l.pieces.find((p) => p.name === 'Étagère' && p.from[0] < box.from[0] && p.to[0] > box.from[0])
+  const plate = l.pieces.find((p) => p.name === 'Plaque arrière')
+  const gap = -START.depth - PANEL - plate.to[2]
+  if (!near(box.from[1], shelf.to[1])) wrong.push('pas posée')
+  if (gap - SQUARE.thick < 10 || box.from[2] < plate.to[2] + 5.1 || box.to[2] > -START.depth - PANEL - 5) wrong.push('trop juste')
+  for (const [x, half] of [...l.lamps.map((q) => [q.x, 40]), ...TRAYS.map((t) => [t.x, t.wide / 2 + 10])]) if (x + half > box.from[0] && x - half < box.to[0]) wrong.push(`contre ce qui est en ${x}`)
+  verify('équerre', wrong)
+  made.dispose()
+}
+// ---- rangement du tiroir : rien ne se traverse, tout tient dans le tiroir et sur les feuilles ----
+{
+  const { BOX, PLAN } = await import('../src/calc/boxes.ts')
+  const { binAt, binName, binPlates, BINS, RACK, rackPlace, rackSheets, rackSvg, slats } = await import('../src/calc/organizer.ts')
+  const wrong = new Set()
+  const { at, inside: room } = rackPlace(l)
+  const inside = ([x, y], ring) => ring.reduce((odd, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd }, false)
+  const cross = ([a, b, c], [d, e, f]) => [b * f - c * e, c * d - a * f, a * e - b * d]
+  const place = (p, shift, name) => {
+    const [n, base] = [cross(p.u, p.v), p.at.map((v, i) => v + shift[i] + at[i])]
+    const world = (a, b, c) => base.map((v, i) => v + p.u[i] * a + p.v[i] * b + n[i] * c)
+    const ends = p.outline.flatMap(([a, b]) => [world(a, b, 0), world(a, b, BOX.wall)])
+    return { p, n, base, world, name, from: [0, 1, 2].map((i) => Math.min(...ends.map((q) => q[i]))), to: [0, 1, 2].map((i) => Math.max(...ends.map((q) => q[i]))) }
+  }
+  const all = [...slats().map((p) => place(p, [0, 0, 0], p.label)), ...BINS.flatMap((b, i) => binPlates(b).map((p) => place(p, binAt(b), `${binName(b)} n° ${i + 1}, ${p.label}`)))]
+  for (const q of all) if (![0, 1, 2].every((i) => q.from[i] > room.from[i] + (i === 1 ? -0.01 : 0.3) && q.to[i] < room.to[i] - (i === 1 ? 2 : 0.3))) wrong.add(`${q.name} dépasse du tiroir`)
+  // chaque planche, tâtée tous les 1,4 mm et sur trois couches, contre celles qui l'approchent
+  for (const a of all) for (const b of all) {
+    if (a === b || !overlap(a, b, 0.02)) continue
+    const xs = a.p.outline.map((q) => q[0])
+    const ys = a.p.outline.map((q) => q[1])
+    search: for (let u = Math.min(...xs) + 0.13; u < Math.max(...xs); u += 1.4) for (let v = Math.min(...ys) + 0.13; v < Math.max(...ys); v += 1.4) for (const c of [0.1, 1.5, 2.9]) {
+      const w = a.world(u, v, c)
+      if (w.some((q, i) => q < b.from[i] || q > b.to[i])) continue
+      const d = w.map((q, i) => q - b.base[i])
+      const [e, f, g] = [b.p.u, b.p.v, b.n].map((k) => k.reduce((s, q, i) => s + q * d[i], 0))
+      if (g > 0.01 && g < BOX.wall - 0.01 && inside([u, v], a.p.outline) && inside([e, f], b.p.outline)) { wrong.add(`${a.name} dans ${b.name}`); break search }
+    }
+  }
+  // chaque pied est au-dessus d'un creux, et chaque case est prise une fois par étage
+  const taken = new Map()
+  for (const b of BINS) for (let x = 0; x < b.wide; x++) for (let z = 0; z < b.deep; z++) for (let f = 0; f < b.floors; f++) { const k = [b.at[0] + x, b.at[1] + z, f + (b.on ? 1 : 0)].join(); taken.set(k, (taken.get(k) ?? 0) + 1) }
+  if (taken.size !== RACK.cells ** 2 * 2 || [...taken.values()].some((n) => n !== 1)) wrong.add('case vide ou prise deux fois')
+  const sheets = rackSheets()
+  for (const s of sheets) for (const v of [...rackSvg(s).matchAll(/ d="([^"]+)"/g)].map((m) => m[1].slice(1, -1).split('L').map((q) => q.split(' ').map(Number)))) if (v.flat().some(Number.isNaN) || v.some(([x, y]) => x < 4.9 || y < 4.9 || x > PLAN.width - 4.9 || y > PLAN.height - 4.9)) wrong.add('plan qui déborde')
+  if (sheets.flat().length !== 10 + all.length) wrong.add('planches oubliées au plan')
+  verify('rangement du tiroir', [...wrong].slice(0, 6))
+  console.log(`      ${BINS.length} boîtes, ${all.length} planches, ${sheets.length - 1} feuilles`)
 }
 // ---- la table de la perceuse : une pièce, entaillée juste autour de la semelle ----
 {

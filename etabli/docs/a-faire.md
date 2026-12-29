@@ -24,19 +24,20 @@ Machines débranchées.
 
 - La longueur libre : 5,50 m dans le modèle.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
-- La place devant la scie : sa poignée d'onglet dépasse les tables de 13 cm.
-- **Derrière la scie et l'affleureuse : 1 cm jusqu'au mur**, si le mur touche les poteaux. À vérifier tête levée et reculée à fond.
+- La place devant la scie : sa poignée d'onglet dépasse les tables de 12 cm.
+- **Derrière l'établi : 1 cm jusqu'au mur**. La scie arrive au ras du dos des poteaux ; l'affleureuse s'arrête 1 cm avant. À vérifier tête levée et reculée à fond.
 - **Le trou du plafond d'où vient le 3G2,5** : placé au-dessus de V2, à 2,44 m du sol, plafond supposé à 2,50 m. Mesure sa place, et regarde ce que protège son disjoncteur au tableau.
-- **Le jour derrière les poteaux** : il faut 1,5 cm pour les câbles, le modèle n'en a pas ; l'autre choix est une gorge dans les poteaux.
+- **Le jour derrière les poteaux** : 1 cm décidé, mais le 3G2,5 en fait environ 11 mm. Mesure le vrai câble, puis choisis : 1,5 cm, ou une gorge au dos de quatre poteaux.
 
 ## 3. À décider
 
 - **La largeur des places** : 72 cm au centre et à gauche, 64 cm pour l'affleureuse, qui en fait 63 avec ses vis. Les quatre machines y tiennent, chacune à sa place ; à revoir si une mesure bloque.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
-- **Les blocs de prises** : choisir le modèle, puis mesurer son ouverture (170 × 56 mm supposés) et sa profondeur, 6 cm au plus.
-- **Les deux boîtes à accrocher** : les essayer, puis dire quelles autres tailles il te faut.
-- **Les multiprises et le groupe technique** : tailles supposées, 240 × 52 × 38 mm et 240 × 60 × 45 mm. Il faut 24 cm de haut entre la table et l'étagère.
+- **Les quatre prises du fond** : choisir le modèle, puis mesurer son ouverture (60 × 60 mm supposés) et sa profondeur, 6 cm au plus.
+- **Le rangement du tiroir et la boîte à crayons** : couper la feuille d'essai, puis dire quelles tailles de boîtes il te faut.
+- **L'équerre** : mesurer son talon, longueur et épaisseur ; dessiné à 150 × 14 mm d'après la photo.
+- **Les multiprises et le groupe technique** : tailles supposées, 252 × 52 × 38 mm et 240 × 60 × 45 mm. Il faut 25 cm de haut entre la table et l'étagère.
 
 ## 4. Pas encore dessiné
 

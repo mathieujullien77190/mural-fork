@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
-import { BACK, BIN, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, BIN, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cart, machines, ROUTER_FOOT, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
@@ -8,10 +8,12 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { createTray } from './boxes.ts'
+import { createCut, createPencils, createTray } from './boxes.ts'
+import { binAt, binName, binPlates, BINS, rackPlace, slats } from './calc/organizer.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP } from './calc/power.ts'
-import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
+import { cable, createHook, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
+import { createSquare } from './square.ts'
 import { createSaw } from './saw.ts'
 import { createVacuum } from './vacuum.ts'
 import type { Chunk } from './shapes.ts'
@@ -29,11 +31,12 @@ export const PARTS: Part[] = [
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'MDF de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
-  { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur l’étagère, 1 cm en avant du dos des poteaux : les câbles des lampes passent dans ce creux ; rien derrière la scie, qui va jusqu’au mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
-  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
-  { id: 'boîtes', label: 'Boîtes à accrocher', group: 'Fond', info: 'Deux boîtes d’essai, une pour les crayons, une pour le téléphone, en contreplaqué de 3 mm à crans, collées. Leur crochet coiffe le bord du fond, avec 1 mm de jeu : elles se posent et s’enlèvent sans outil, et glissent où tu veux. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
-  { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie et deux lampes ; à droite, la troisième lampe. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
-  { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. La ligne vient du trou au plafond, en haut à gauche, passe par le premier bloc et arrive ici, puis repart vers les trois autres blocs : du câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière, puis au dos des poteaux, tenu par des serflex ; les deux multiprises s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
+  { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, au ras du dos des poteaux ; rien derrière la scie. Les câbles des lampes sont tenus contre son dos : l’établi reste à 1 cm du mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
+  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre prises simples : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
+  { id: 'boîtes', label: 'Boîte à crayons', group: 'Fond', info: 'En contreplaqué de 3 mm à crans, collée. Son crochet coiffe le bord du fond, avec 1 mm de jeu : elle se pose et s’enlève sans outil, et glisse où tu veux. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
+  { id: 'équerre', label: 'Équerre', group: 'Fond', info: 'Équerre Dexter de 40 cm, Leroy Merlin. Posée sur l’étagère, entre le fond et la plaque arrière : lame sur le chant, talon vers le haut pour l’attraper. La fiche ne donne que les 40 cm : largeur, talon et épaisseur sont estimés sur sa photo.' },
+  { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, avec interrupteur, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie, la perceuse et deux lampes ; à droite, la troisième lampe. Les câbles de la perceuse et de l’affleureuse passent sous les tables, posés dans des crochets ouverts, sans serflex : ils s’enlèvent. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
+  { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. La ligne vient du trou au plafond, en haut à gauche, passe par la première prise et arrive ici, puis repart vers les trois autres : du câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière, puis au dos des poteaux, tenu par des serflex ; les deux multiprises et la rallonge de l’affleureuse s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se desserre par-devant pour la déplacer. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi la machine qu’on glisse. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. En bas, un seul chevron tient toute la gauche, un autre toute la droite, et ceux du centre les relient sous la machine : devant et derrière chaque machine, rien ne gêne.' },
@@ -46,6 +49,7 @@ export const PARTS: Part[] = [
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, et un de 20 cm de haut sous chaque machine, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et trois l’un sur l’autre sous la table de droite : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. À gauche, il se tire par le haut de sa façade ; à droite, par une encoche. ${DRAWER.load} kg au plus dedans.` },
+  { id: 'rangement', label: 'Boîtes de rangement', group: 'Machines', info: 'Dans le tiroir de droite, en haut : ouvre les tiroirs pour les voir. Contreplaqué de 3 mm à crans. Un quadrillage de 6 × 6 cases est posé au fond ; chaque boîte a un pied au milieu de chaque côté de case, qui tombe dans un creux. Les mêmes creux sont en haut des boîtes basses : elles s’empilent. Plan laser dans la page Découpe. Pas encore essayé.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. La scie est dessinée branchée sur la multiprise : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
@@ -187,7 +191,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       for (const k of [-9.5, 9.5]) add(disc(2.6, 0.5), LOOKS.noir, at + k, -0.25)
     }
     o.position.set(x, SOCKETS.y + SOCKETS.high / 2, -l.settings.depth - SOCKETS.inset)
-    put('prises', `prises-${i}`, `Bloc de ${SOCKETS.count} prises`, o)
+    put('prises', `prises-${i}`, 'Prise simple', o)
   })
 
   l.lamps.forEach((q, i) => {
@@ -202,9 +206,19 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('boîtes', `boîte-${t.id}`, `${t.label} : ${t.wide} × ${t.deep} × ${t.high} mm`, o)
   }
 
+  const pencils = createPencils(TRAYS[0].high)
+  pencils.position.set(...cornerOf(TRAYS[0], l.settings.depth))
+  put('boîtes', 'crayons', 'Crayons', pencils)
+  const square = createSquare()
+  fuse(square)
+  const shelf = l.pieces.find((p) => p.name === 'Étagère')!
+  const plate = l.pieces.find((p) => p.name === 'Plaque arrière')!
+  square.position.set(SQUARE.x, shelf.to[1], (plate.to[2] - l.settings.depth - PANEL) / 2)
+  put('équerre', 'équerre', 'Équerre Dexter de 40 cm', square)
+
   // ---- multiprises, groupe technique et câbles ; le câble de la scie est avec elle ----
   {
-    const { strips, hub, z, plugs, cords, junctions, ties } = power(l)
+    const { strips, hub, z, cords, junctions, ties, hooks } = power(l)
     strips.forEach(({ x, dir }, i) => {
       const o = createOutlets(POWER_STRIP, dir, false)
       o.position.set(x, 0, z)
@@ -216,11 +230,13 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     const loose = (list: THREE.Object3D[]) => new THREE.Group().add(...list)
     cords.forEach((c, i) => {
       const parts: THREE.Object3D[] = [cable(c.way, c.kind)]
-      const end = plugs.filter((p) => (c.kind === 'lamp' ? p.lamp === c.lamp : p.into === 'hub'))[c.kind === 'lead' ? cords.filter((q) => q.kind === 'lead').indexOf(c) : 0]
-      if (c.kind !== 'main') parts.push(...plug(end.x, end.y, z, end.dir))
+      if (c.plug) parts.push(...plug(c.plug.x, c.plug.y, z, c.plug.dir))
       put(c.kind === 'main' ? 'technique' : c.kind === 'lead' ? 'multiprises' : 'lampes', `câble-${i}`, `${c.label} : ${(c.long / 1000).toFixed(1).replace('.', ',')} m`, loose(parts))
     })
     junctions.forEach((j, i) => put('technique', `dérivation-${i}`, 'Boîte de dérivation', createJunction(j)))
+    const hung = loose(hooks.flatMap(createHook))
+    fuse(hung)
+    put('multiprises', 'crochets', `Crochets ouverts : ${hooks.length}`, hung)
     const held = loose(ties.flatMap(createTie))
     fuse(held)
     put('technique', 'serflex', `Serflex : ${ties.length}`, held)
@@ -277,6 +293,18 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to, k.notch, k.mdf), whole))
     return { half, whole }
   })
+  // ---- rangement du tiroir de droite, en haut : il s'ouvre avec lui ----
+  {
+    const { drawer, at } = rackPlace(l)
+    const net = createCut(slats())
+    net.position.set(...at)
+    put('rangement', 'quadrillage', 'Quadrillage du tiroir', net, pulls[drawer].whole)
+    BINS.forEach((b, i) => {
+      const o = createCut(binPlates(b))
+      o.position.set(...(binAt(b).map((v, k) => v + at[k]) as P3))
+      put('rangement', `rangement-${i}`, binName(b), o, pulls[drawer].whole)
+    })
+  }
   const all = machines()
   l.bays.forEach((bay, i) => {
     const moving = drawers[i]
