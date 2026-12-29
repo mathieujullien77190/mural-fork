@@ -69,10 +69,10 @@ const LEVEL_SHIFT = 8
  */
 export const BACK = { height: 395, below: 60 }
 /**
- * Blocs de trois prises, demande de l'utilisateur : en haut du fond, devant au ras du panneau, le corps derrière, dans l'épaisseur des poteaux. `y` : dessous de l'ouverture ;
+ * Blocs de trois prises, demande de l'utilisateur : en haut du fond, rentrés de 1 cm (`inset`), le corps derrière, dans l'épaisseur des poteaux. `y` : dessous de l'ouverture ;
  * `side` : du poteau voisin au bloc, le bois qui reste. Tailles supposées.
  */
-export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 256, side: 25 }
+export const SOCKETS = { count: 3, long: 170, high: 56, deep: 60, y: 256, side: 25, inset: 10 }
 
 /**
  * Socle d'une machine : deux couches de contreplaqué collées, posées sur les deux coulisses. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,

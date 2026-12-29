@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { TRAY } from './calc/layout.ts'
 import { DRILL } from './calc/machines.ts'
-import { box, collect, link, paint, pair, rod, slab, type Chunk } from './shapes.ts'
+import { box, collect, paint, pair, rod, slab, type Chunk } from './shapes.ts'
 
 const M = { cast: paint(0xc3c8cb, 0.45, 0.45), chrome: paint(0xd4d9dd, 0.2, 0.9), green: paint(0x23704a, 0.5), black: paint(0x232528), red: paint(0xc8281c, 0.5), screen: paint(0xb9c4b4, 0.4) }
 
@@ -28,9 +29,8 @@ export const createDrill = (): Chunk[] => {
     return rod(M.cast, 9, [96, y, z], [96, y + 98 * Math.sin(a), z + 98 * Math.cos(a)], 7)
   }))
   // l'étau, rangé dans le caisson : sur la semelle, il barrerait les longues planches
-  const v = -DRILL.base - 15 - 250
-  const w = front - 130
-  add('étau, rangé dans le caisson', box(M.cast, [-46, v, w - 90], [46, v + 16, w + 60]), box(M.black, [-40, v + 16, w - 82], [40, v + 62, w - 68]), box(M.black, [-40, v + 16, w - 40], [40, v + 62, w - 26]), box(M.cast, [-40, v + 16, w + 36], [40, v + 56, w + 56]), rod(M.chrome, 7, [0, v + 36, w - 26], [0, v + 36, w + 70]), rod(M.black, 11, [0, v + 36, w + 70], [0, v + 36, w + 122], 14))
-  add('support de l’étau', slab(M.cast, link([w - 60, v - 8], 7, [w + 40, v - 8], 6.9), -160, 160))
+  const v = -TRAY.drop
+  const w = front - 185
+  add('étau, rangé dans le caisson', box(M.cast, [-46, v, w - 90], [46, v + 16, w + 60]), box(M.black, [-40, v + 16, w - 82], [40, v + 62, w - 68]), box(M.black, [-40, v + 16, w - 40], [40, v + 62, w - 26]), box(M.cast, [-40, v + 16, w + 36], [40, v + 56, w + 56]), rod(M.chrome, 7, [0, v + 36, w - 26], [0, v + 36, w + 70]), rod(M.black, 11, [0, v + 36, w + 70], [0, v + 36, w + 100], 14))
   return out
 }

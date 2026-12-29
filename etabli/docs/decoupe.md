@@ -20,8 +20,21 @@
 
 Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un au-dessus de l'autre, à 36 mm, dans celles d'avant en arrière et les coulisses.
 
+## Caissons des machines
+
+> **Mesure la hauteur de table de chaque machine avant de couper ses montants** : c'est elle qui donne leur longueur.
+
+<!-- caissons -->
+
+1. Monte à plat les deux côtés : deux montants et deux longerons, colle et deux vis de 4 × 50 à chaque croisement, en avant-trou de 3 mm. **Pas plus longues que 50** à ces endroits : elles sortiraient de l'autre côté. Là où un tasseau pose sur un autre ou contre son bout : 4 × 70.
+2. Relie-les avec les traverses, contre le dedans des montants, d'équerre avant de serrer.
+3. Colle et visse la plaque dessus : c'est elle qui empêche le caisson de se mettre de travers.
+4. Visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
+
+Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diagonale derrière.
+
 ## Fond
 
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
-3. Découpe les ouvertures des prises **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.
+3. Fixe les blocs de prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.

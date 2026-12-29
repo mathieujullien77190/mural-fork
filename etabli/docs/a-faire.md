@@ -33,5 +33,5 @@ Machines débranchées.
 ## 4. Pas encore dessiné
 
 - Les vis des plateaux et du fond, et les trous des réglages.
-- Le bois du chariot et des caissons, absent des listes.
+- Le bois du chariot, absent des listes, et les vis des caissons.
 - L'aspiration, les câbles et le rangement sous les tables.

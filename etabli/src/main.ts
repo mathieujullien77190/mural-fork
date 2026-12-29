@@ -6,7 +6,7 @@ import cutting from '../docs/decoupe.md?raw'
 import swapping from '../docs/machines.md?raw'
 import { layout, LIMITS, START, type Settings } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
-import { barTable, cutTable, hardwareTable, plateTable, summary } from './calc/summary.ts'
+import { barTable, battenTable, cutTable, hardwareTable, plateTable, stripTable, summary } from './calc/summary.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
 
@@ -120,7 +120,7 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 // ---- pages ----
 const fill = (text: string) => {
   const l = layout(settings)
-  const tables: Record<string, () => string> = { barres: () => barTable(l), pieces: () => cutTable(l), plaques: () => plateTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l) }
+  const tables: Record<string, () => string> = { barres: () => barTable(l), pieces: () => cutTable(l), plaques: () => plateTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), tasseaux: stripTable, caissons: battenTable }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
 const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, decoupe: cutting, calculs: theory }

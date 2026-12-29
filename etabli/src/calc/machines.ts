@@ -4,7 +4,7 @@ import { PANEL, THIN, TRAY, type Layout, type P3 } from './layout.ts'
 export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
 export type Look = 'bois' | 'alu' | 'fonte' | 'noir' | 'vert' | 'bleu' | 'rouge' | 'acier' | 'jaune'
 /** Bloc d'une machine. `round` : cylindre le long de cet axe, dans la boîte. Repère de la place : x depuis son milieu, y et z comme l'établi. */
-export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string }
+export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string; batten?: boolean }
 export interface Machine {
   id: MachineId
   label: string
@@ -22,21 +22,34 @@ const both = (list: Block[]): Block[] => list.flatMap((k) => [k, { ...k, from: [
 
 /** Hauteur de la table de la scie au-dessus de ses pieds : 3,75 pouces sur la fiche de sa jumelle américaine, la GCM12SD. À vérifier sur la sienne. */
 export const SAW_BASE = 95
-/** Caisson sous une machine, ouvert devant : il la met à la bonne hauteur et sert de rangement. */
-const crate = (name: string, top: number, half: number, back: number, front: number): Block[] => [
-  b(`${name}, dessus`, 'bois', [-half, top - PANEL, back], [half, top, front]),
-  ...both([b(`${name}, côté`, 'bois', [half - PANEL, floor, back], [half, top - PANEL, front])]),
-  b(`${name}, fond`, 'bois', [-half + PANEL, floor, back], [half - PANEL, top - PANEL, back + PANEL]),
-]
+/** Tasseaux des caissons, demande de l'utilisateur : la structure des chevrons, en plus léger. Collés, deux vis par croisement. */
+export const BATTEN = { thin: 27, tall: 40, screw: 50, long: 70 }
+const { thin: T, tall: H } = BATTEN
+const batten = (what: string, from: P3, to: P3): Block => ({ ...b(what, 'bois', from, to), batten: true })
+/**
+ * Caisson sous une machine : quatre montants, un cadre en haut et un en bas, les traverses contre le dedans des montants comme sur l'établi, et une plaque où boulonner la machine.
+ * `mids` : milieu des traverses en plus sous la plaque ; elles posent sur les longerons.
+ */
+const crate = (name: string, top: number, half: number, back: number, front: number, mids: number[]): Block[] => {
+  const y = top - PANEL
+  const across = (what: string, up: number, z: number) => batten(`${name}, ${what}`, [-half, up - H, z], [half, up, z + T])
+  return [
+    b(`${name}, plaque`, 'bois', [-half, y, back], [half, top, front]),
+    ...[back, front - H].flatMap((z) => both([batten(`${name}, montant`, [half - T, floor, z], [half, y, z + H])])),
+    ...[y - H, floor + H].flatMap((up) => both([batten(`${name}, longeron`, [half - 2 * T, up - H, back], [half - T, up, front])])),
+    ...[y, floor + 2 * H].flatMap((up) => [back + H, front - H - T].map((z) => across('traverse', up, z))),
+    ...mids.map((z) => across('traverse', y, z - T / 2)),
+  ]
+}
+/** Support d'une tablette de côté : deux montants, un longeron par-dessus, un autre entre eux en bas, vissé au socle. */
+const stand = (name: string, x: number, back: number, front: number, posts: [number, number]): Block[] =>
+  both([batten(`${name}, longeron`, [x, -PANEL - H, back], [x + T, -PANEL, front]), batten(`${name}, longeron du bas`, [x, floor, posts[0] + H], [x + T, floor + H, posts[1]]), ...posts.map((z) => batten(`${name}, montant`, [x, floor, z], [x + T, -PANEL - H, z + H]))])
 /**
  * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `fence` : la face de son guide ; il lui faut 34 cm
  * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
  */
 export const SAW = { width: 700, depth: 800, front: 205, fence: -245, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
-const saw = (): Block[] => {
-  const list = crate('Caisson de la scie', -SAW_BASE, 300, -565, -20)
-  return [...list, b('Caisson de la scie, montant du milieu', 'bois', [-PANEL / 2, floor, -565 + PANEL], [PANEL / 2, -SAW_BASE - PANEL, -20])]
-}
+const saw = (): Block[] => crate('Caisson de la scie', -SAW_BASE, 300, -565, -20, [-330, -130])
 /** Table d'affleureuse : encombrement du projet `affleureuse/`. Ses planches sont copiées dans `src/router-plates.ts`. `shift` : devant de sa table au bord des plateaux ; `fence` : butée reculée à fond. */
 export const ROUTER = { half: 298, arms: 311.5, shift: -200, fence: -140, height: 398 }
 const router = (): Block[] => {
@@ -44,8 +57,9 @@ const router = (): Block[] => {
   return [
     b('Affleureuse, moteur', 'vert', [-33, -202, z(-33)], [33, -57, z(33)], 1),
     ...both([b('Affleureuse, pied', 'noir', [223, -398, z(115)], [263, -340, z(155)], 1), b('Affleureuse, pied', 'noir', [223, -398, z(-320)], [263, -340, z(-280)], 1)]),
-    // le vide de chaque côté, bouché 2 mm plus bas pour ne jamais accrocher le bois
-    ...both([b('Languette', 'bois', [319, -2 - PANEL, -560], [357, -2, -10]), b('Languette, support', 'bois', [330, floor, -530], [345, -2 - PANEL, -170])]),
+    // le vide de chaque côté, bouché pour que le bois ne s'y accroche pas
+    ...both([b('Languette', 'bois', [319, -PANEL, -560], [357, 0, -10])]),
+    ...stand('Languette', 330, -550, -30, [-550, -200]),
   ]
 }
 /**
@@ -56,11 +70,13 @@ export const DRILL = { width: 330, depth: 350, base: 30, height: 650, back: -565
 const drill = (): Block[] => {
   const [half, front] = [DRILL.width / 2 + 2, DRILL.back + DRILL.depth + 3]
   return [
-    ...crate('Caisson de la perceuse', -DRILL.base, 180, DRILL.back + 2, front - 5),
+    ...crate('Caisson de la perceuse', -DRILL.base, 180, DRILL.back + 2, front - 5, [DRILL.back + DRILL.depth / 2]),
     // la table autour de la semelle, au même niveau : un chevron pose partout
-    ...both([b('Table de la perceuse', 'bois', [half, -PANEL, -590], [357, 0, -10]), b('Table de la perceuse, support', 'bois', [184, floor, -560], [199, -PANEL, -40]), b('Table de la perceuse, support', 'bois', [338, floor, -520], [353, -PANEL, -170])]),
+    ...both([b('Table de la perceuse', 'bois', [half, -PANEL, -590], [357, 0, -10])]),
     b('Table de la perceuse, devant', 'bois', [-half, -PANEL, front], [half, 0, -10]),
-    b('Table de la perceuse, support', 'bois', [-half, -PANEL - 60, -60], [half, -PANEL, -45]),
+    ...stand('Table de la perceuse', 184, -550, -30, [-550, -200]),
+    ...stand('Table de la perceuse', 330, -550, -30, [-550, -200]),
+    batten('Table de la perceuse, traverse', [-184, -PANEL - H, -70], [184, -PANEL, -70 + T]),
   ]
 }
 /**
@@ -69,7 +85,7 @@ const drill = (): Block[] => {
  * `center` : milieu de sa largeur, qui prend toute la profondeur de l'établi. Dessin : `src/planer.ts`.
  */
 export const PLANER = { width: 579, length: 857, height: 574, pass: [330, 152], table: 95, above: 2 * PANEL, center: -300 }
-const planer = (): Block[] => crate('Caisson de la raboteuse', PLANER.above - PLANER.table, 200, -565, -20)
+const planer = (): Block[] => crate('Caisson de la raboteuse', PLANER.above - PLANER.table, 200, -565, -20, [PLANER.center])
 export const machines = (): Machine[] => [
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle s’arrête juste avant le fond, et sa poignée d’onglet dépasse devant de 20 cm.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },

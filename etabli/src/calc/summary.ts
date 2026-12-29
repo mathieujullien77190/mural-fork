@@ -1,6 +1,6 @@
 import { nb } from '#lib/ui'
 import { BACK, BITE, FOOT, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, TALL, THIN, WASHER, type Layout, type Piece } from './layout.ts'
-import { tray } from './machines.ts'
+import { BATTEN, machines, tray, type Block } from './machines.ts'
 
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
 /** Chevron du commerce, comme pour la table de la scie ; `extra` : par pièce, la lame et ce qu'on coupe en trop avant de dégauchir. */
@@ -31,6 +31,49 @@ export const bars = (l: Layout): number[][] => {
     }
   return out.map((b) => b.cuts)
 }
+/** Tasseaux du commerce, et ce qu'un trait de scie mange. */
+export const STRIP = { length: 2400, cut: 4 }
+const battens = () => machines().flatMap((m) => m.blocks.filter((k) => k.batten))
+const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
+export const battenList = () => {
+  const rows: { name: string; length: number; count: number }[] = []
+  for (const k of battens()) {
+    const same = rows.find((r) => r.name === k.what && r.length === sizeOf(k))
+    if (same) same.count++
+    else rows.push({ name: k.what, length: sizeOf(k), count: 1 })
+  }
+  return rows
+}
+export const strips = (): number[][] => {
+  const out: { left: number; cuts: number[] }[] = []
+  for (const length of battens().map(sizeOf).sort((a, b) => b - a)) {
+    let strip = out.find((q) => q.left >= length)
+    if (!strip) out.push((strip = { left: STRIP.length, cuts: [] }))
+    strip.left -= length + STRIP.cut
+    strip.cuts.push(length)
+  }
+  return out.map((q) => q.cuts)
+}
+/** Vis des caissons, là où deux tasseaux d'une même machine se touchent. À plat, 27 contre 27 : deux courtes. L'un sur l'autre ou en bout : des longues, une seule si le contact est petit. */
+export const battenScrews = () => {
+  const out = { short: 0, long: 0 }
+  for (const m of machines()) {
+    const list = m.blocks.filter((k) => k.batten)
+    list.forEach((a, i) => {
+      for (const c of list.slice(i + 1)) {
+        const share = [0, 1, 2].map((k) => Math.min(a.to[k], c.to[k]) - Math.max(a.from[k], c.from[k]))
+        const axis = share.findIndex((v) => Math.abs(v) < 0.01)
+        const faces = share.filter((v) => v > 20)
+        if (axis < 0 || faces.length !== 2) continue
+        if ([a, c].every((q) => q.to[axis] - q.from[axis] === BATTEN.thin)) out.short += 2
+        else out.long += Math.max(...faces) > 30 ? 2 : 1
+      }
+    })
+  }
+  return out
+}
+/** Bois d'un caisson, avec sa plaque, sans son socle (kg). */
+export const crateWeight = (name: string) => machines().flatMap((m) => m.blocks).filter((k) => k.what.startsWith(name)).reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * (k.batten ? DENSITY.pine : DENSITY.panel), 0)
 /** Contreplaqué de 15 : plateaux, puis les deux couches de chaque socle. */
 export const boards = (l: Layout) => {
   const rows: { name: string; long: number; wide: number; count: number }[] = []
@@ -47,6 +90,8 @@ export const boards = (l: Layout) => {
   l.bays.forEach((bay, i) => {
     for (const [from, to] of tray(l, bay).sheets) add(`Socle, place ${['du centre', 'de droite', 'de gauche'][i]}`, to[0] - from[0], to[2] - from[2])
   })
+  // plaques des caissons, tablettes et languettes
+  for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
 /** Plaques de 1600 × 800 : par bandes, chaque pièce dans la première où elle tient. Un compte un peu large. */
@@ -99,6 +144,8 @@ export const bending = (l: Layout) => {
 const table = (heads: string[], rows: (string | number)[][]) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
 export const barTable = (l: Layout) => `**${bars(l).length} chevrons de ${BAR.length / 1000} m** :\n\n${table(['Chevron', 'Pièces à y prendre (mm)'], bars(l).map((b, i) => [i + 1, b.join(' + ')]))}`
 export const cutTable = (l: Layout) => table(['Pièce', 'Repères', 'Longueur finie (mm)', 'Nombre'], cutList(l).map((r) => [r.name, `**${r.marks.join(' ')}**`, `**${r.length}**`, r.marks.length]))
+export const stripTable = () => `**${strips().length} tasseaux de ${BATTEN.thin} × ${BATTEN.tall}, en ${STRIP.length / 1000} m** :\n\n${table(['Tasseau', 'Pièces à y prendre (mm)'], strips().map((q, i) => [i + 1, q.join(' + ')]))}`
+export const battenTable = () => `${table(['Pièce', 'Longueur (mm)', 'Nombre'], battenList().map((r) => [r.name, `**${r.length}**`, r.count]))}\n\nPoids, plaque comprise : ${['de la scie', 'de la raboteuse', 'de la perceuse'].map((of) => `caisson ${of} ${nb(crateWeight(`Caisson ${of}`), 1)} kg`).join(', ')}.`
 export const plateTable = (l: Layout) => `**${plates(l).length} plaques de ${SHEET.length} × ${SHEET.width}, en ${PANEL} mm** :\n\n${table(['Plaque', 'Pièces à y prendre (mm)'], plates(l).map((p, i) => [i + 1, p.join(' + ')]))}\n\n${table(['Pièce', 'Taille (mm)', 'Nombre'], boards(l).map((r) => [r.name, `**${r.long} × ${r.wide}**`, r.count]))}`
 export const hardwareTable = (l: Layout) => {
   const h = hardware(l)
@@ -112,6 +159,8 @@ export const hardwareTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et dessus des coulisses'],
     ['Molette M8, tige de 50 mm', `**${h.knobs}**`, 'Bloquent les socles'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
+    [`Vis à bois 4 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : tasseaux à plat l’un contre l’autre, avec de la colle'],
+    [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'En haut du fond, corps derrière : 6 cm de profondeur au plus'],
     ['Pied réglable M10, avec son insert', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm`],

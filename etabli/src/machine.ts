@@ -21,7 +21,7 @@ export const PARTS: Part[] = [
   { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
-  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Rien ne dépasse devant : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
+  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. Les poutres de liaison relient les tables en bas, sous les socles : devant et derrière chaque machine, rien ne gêne.' },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
@@ -134,7 +134,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
     put('pieds', `pied-${i}`, 'Pied réglable M10', o)
   })
 
-  // ---- prises : devant au ras du fond, corps derrière ----
+  // ---- prises : un peu rentrées, corps derrière le fond ----
   l.sockets.forEach((x, i) => {
     const o = new THREE.Group()
     const add = (g: THREE.BufferGeometry, m: THREE.Material, dx: number, z: number) => {
@@ -149,7 +149,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
       add(disc(21, 0.8), LOOKS.alu, at, -0.7)
       for (const k of [-9.5, 9.5]) add(disc(2.6, 0.5), LOOKS.noir, at + k, -0.25)
     }
-    o.position.set(x, SOCKETS.y + SOCKETS.high / 2, -l.settings.depth)
+    o.position.set(x, SOCKETS.y + SOCKETS.high / 2, -l.settings.depth - SOCKETS.inset)
     put('prises', `prises-${i}`, `Bloc de ${SOCKETS.count} prises`, o)
   })
 

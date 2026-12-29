@@ -5,7 +5,7 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BACK, BITE, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, WASHER } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
-const { BAR, bars, bending, boards, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -71,7 +71,7 @@ for (const s of cases) {
   if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
   for (const x of l.sockets) {
     // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux
-    const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth - SOCKETS.deep], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth] }
+    const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth - SOCKETS.inset - SOCKETS.deep], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth] }
     if (!boardsBack.some((p) => box.from[0] - p.from[0] >= 20 && p.to[0] - box.to[0] >= 20 && p.to[1] - box.to[1] >= 20)) say('fond', `prises trop près d’un bord (${at})`)
     if (box.from[2] < l.posts.find((p) => p.name === 'Poteau du fond').from[2]) say('fond', `prises plus profondes que les poteaux (${at})`)
     for (const w of l.pieces) if (w.name !== 'Fond' && overlap(box, w)) say('fond', `prises dans ${w.mark} ${w.name} (${at})`)
@@ -124,6 +124,19 @@ verify('longueur de la pièce, course et flexion', [
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
   ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 8 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
 ])
+// ---- caissons en tasseaux : rien ne se traverse, chaque tasseau en touche au moins deux autres ----
+{
+  const wrong = []
+  for (const m of machines()) {
+    const wood = m.blocks.filter((k) => k.look === 'bois')
+    wood.forEach((a, i) => {
+      for (const c of wood.slice(i + 1)) if (overlap(a, c)) wrong.push(`${a.what} dans ${c.what}`)
+      if (a.batten && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
+    })
+  }
+  if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length > STRIP.length)) wrong.push('liste')
+  verify('caissons en tasseaux', wrong)
+}
 // ---- les machines dessinées en détail : la boîte de chaque morceau, en place et pendant la sortie ----
 {
   const hits = new Set()
@@ -164,7 +177,7 @@ for (const m of machines()) {
 verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.label} jamais dessiné`)])
 // ---- textes ----
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')]))
-const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'jamais un bloc branché dans un autre'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques'], 'decoupe.md': ['pieces'], 'calculs.md': ['mesures'] }
+const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'jamais un bloc branché dans un autre'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques', 'tasseaux'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'] }
 verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) => !docs[f]?.includes(w)).map((w) => `${f} : « ${w} » absent`)))
 console.log(`      ${bars(l).length} chevrons, ${plates(l).length} plaques, plis : ${Object.entries(flex).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`)
 if (bad) process.exit(1)

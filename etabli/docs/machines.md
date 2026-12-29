@@ -51,7 +51,7 @@ Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, 
 
 ## Les prises
 
-- Quatre blocs de 3 prises, en haut du fond : aux deux bouts, et de chaque côté du centre. Rien ne dépasse devant.
+- Quatre blocs de 3 prises, en haut du fond : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
 - Des blocs à encastrer **tout faits**, avec terre, câble et fiche moulée. Aucun 230 V à câbler.
 - Chacun sur sa prise murale : **jamais un bloc branché dans un autre**, ni sur un enrouleur enroulé. Quatre blocs demandent quatre prises au mur : si tu ne les as pas, fais passer un électricien.
 - **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur une prise de 16 A. La scie en prend déjà 2000, la raboteuse 1800.
