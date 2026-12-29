@@ -9,7 +9,7 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { frameScrews, holdScrews, holesIn, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
+import { frameScrews, holdScrews, holesIn, rackScrews, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
@@ -273,7 +273,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     mill.push(object)
   }
   for (const { what, from, to } of [l.laser.shelf, l.mill.shelf, ...l.rack.shelves]) put('butée', what, `${what}, en MDF : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to, true))
-  ;[...l.mill.cleats, ...l.rack.cleats].forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(k.to[2] - k.from[2])} mm`, block(k.from, k.to, pine)))
+  ;[...l.mill.cleats, ...l.rack.cleats, l.rack.rear].forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(Math.max(k.to[2] - k.from[2], k.to[0] - k.from[0]))} mm`, block(k.from, k.to, pine)))
+  put('vis', 'vis-étage', `Vis à bois de l’appui de derrière, sous la perceuse : ${rackScrews(l).length}`, createScrews(rackScrews(l)))
   for (const { what, object } of createVacuum()) {
     object.position.set(l.vacuum, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2)
     object.rotation.z = Math.atan(l.ground(1) - l.ground(0))

@@ -37,6 +37,11 @@ export const skidScrews = (): Screw[] => skids().flatMap((p) => SKID.at.map((d):
 export const storeScrews = (l: Layout): Screw[] => l.store.guides.flatMap((p) => STORE.screws.map((d): Screw => ({ at: [(p.from[0] + p.to[0]) / 2, p.to[1], -d], axis: 1, dir: -1, long: BATTEN.long })))
 /** Celles de ses butées : deux chacune, à plat, jusque dans le poteau du fond. */
 export const stopScrews = (l: Layout): Screw[] => l.store.stops.flatMap((p, i) => [15, 43].map((up): Screw => ({ at: [i ? p.from[0] : p.to[0], p.from[1] + up, (p.from[2] + p.to[2]) / 2], axis: 0, dir: i ? 1 : -1, long: BATTEN.long })))
+/** Celles de l'appui de derrière, sous la perceuse : une à chaque bout, à travers l'appui de côté, avec de la colle. */
+export const rackScrews = (l: Layout): Screw[] => {
+  const { from, to } = l.rack.rear
+  return ([1, -1] as const).map((dir): Screw => ({ at: [dir > 0 ? from[0] - BATTEN.thin : to[0] + BATTEN.thin, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2], axis: 0, dir, long: BATTEN.long }))
+}
 /** Façons de placer les vis dans un contact : deux en diagonale quand il y a la place, pour ne pas fendre le bois ; sinon deux sur une ligne ; sinon une seule. */
 const layouts = (wide: number, high: number): [number, number][][] => {
   const steps = (size: number) => (size > 40 ? [14, 18, 21, 10, 7] : [6, 8])

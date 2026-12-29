@@ -436,6 +436,8 @@ export const layout = (s: Settings) => {
   const rack = {
     shelves: [deck('Étage du bas, sous la perceuse', low + TALL), deck('Étage du haut, sous la perceuse', upper)],
     cleats: [leftPost, away - flat].map((x) => ({ what: 'Appui de l’étage, sous la perceuse', from: [x, upper - tall, Z.derrière] as P3, to: [x + flat, upper, Z.devant + TALL] as P3 })),
+    // sous son bord de derrière, à la demande de l'utilisateur : entre les deux appuis, devant les poteaux et le tuyau de la prise
+    rear: { what: 'Appui de derrière, sous la perceuse', from: [leftPost + flat, upper - tall, Z.derrière + TALL] as P3, to: [away - flat, upper, Z.derrière + TALL + flat] as P3 },
   }
   const rails = racks.flatMap((r) => r.rails)
   const bins = racks.flatMap((r) => r.bins)
