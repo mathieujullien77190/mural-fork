@@ -26,29 +26,11 @@ export const SAW_BASE = 95
 const { thin: T, tall: H } = BATTEN
 const batten = (what: string, from: P3, to: P3): Block => ({ ...b(what, 'bois', from, to), batten: true })
 /**
- * Caisson sous une machine : quatre montants, un cadre en haut et un en bas, les traverses contre le dedans des montants comme sur l'établi, et une plaque où boulonner la machine.
- * `mids` : milieu des traverses en plus sous la plaque ; elles posent sur les longerons.
- */
-const crate = (name: string, top: number, half: number, back: number, front: number, mids: number[], lid: [half: number, back: number, front: number] = [half, back, front]): Block[] => {
-  const y = top - PANEL
-  const across = (what: string, up: number, z: number) => batten(`${name}, ${what}`, [-half, up - H, z], [half, up, z + T])
-  return [
-    b(`${name}, plaque`, 'bois', [-lid[0], y, lid[1]], [lid[0], top, lid[2]]),
-    ...[back, front - H].flatMap((z) => both([batten(`${name}, montant`, [half - T, floor, z], [half, y, z + H])])),
-    ...[y - H, floor + H].flatMap((up) => both([batten(`${name}, longeron`, [half - 2 * T, up - H, back], [half - T, up, front])])),
-    ...[y, floor + 2 * H].flatMap((up) => [back + H, front - H - T].map((z) => across('traverse', up, z))),
-    ...mids.map((z) => across('traverse', y, z - T / 2)),
-  ]
-}
-/**
  * Deux lambourdes à plat en travers d'une place, d'une glissière à l'autre, sous les pieds d'une machine qui n'en bouge plus : à la demande de l'utilisateur, pas de socle en contreplaqué sous
- * l'affleureuse. Rabotées à l'épaisseur du socle : les glissières restent partout à la même hauteur. `at` : leur arrière.
+ * l'affleureuse. Rabotées à `TRAY.thick` : les glissières restent partout à la même hauteur. `at` : leur arrière.
  */
 export const SLEEPER = { half: SECOND.bay / 2 - TRAY.play, screw: 290 }
 const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traverse sous les pieds', [-SLEEPER.half, floor - TRAY.thick, z], [SLEEPER.half, floor, z + H]))
-/** Support d'une tablette de côté : deux montants, un longeron par-dessus, un autre entre eux en bas, vissé au socle. */
-const stand = (name: string, x: number, back: number, front: number, posts: [number, number]): Block[] =>
-  both([batten(`${name}, longeron`, [x, -PANEL - H, back], [x + T, -PANEL, front]), batten(`${name}, longeron du bas`, [x, floor, posts[0] + H], [x + T, floor + H, posts[1]]), ...posts.map((z) => batten(`${name}, montant`, [x, floor, z], [x + T, -PANEL - H, z + H]))])
 /**
  * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `fence` : la face de son guide ; il lui faut 34 cm
  * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
@@ -58,7 +40,7 @@ export const SAW = { width: 700, depth: 800, front: 121, fence: -329, blade: 305
  * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, à la demande de l'utilisateur. De chaque côté, un patin dehors, qui glisse sur la glissière ; les montants
  * contre lui ; le longeron du haut contre leur dedans, pour laisser la visseuse descendre jusqu'aux vis du patin (`screw`, `at` : depuis le bord des tables). La scie se boulonne sur les deux traverses du milieu.
  */
-export const SAW_FRAME = { screw: 350 - T / 2, at: TRAY.screws }
+export const SKID = { screw: 350 - T / 2, at: TRAY.screws }
 const saw = (): Block[] => {
   const name = 'Caisson de la scie'
   const [post, bed, top, back, front] = [350 - 2 * T, floor - TRAY.thick, -SAW_BASE, -565, -20]
@@ -126,30 +108,34 @@ const drill = (): Block[] => {
  * `bed` : longueur de sa table, `length` : sans les rallonges, sortie des copeaux comprise ; ces trois-là sont estimés sur photo. `center` : milieu de sa largeur, qui prend toute la profondeur de
  * l'établi. Dessin : `src/planer.ts`.
  */
-export const PLANER = { width: 579, length: 390, height: 574, pass: [330, 152], table: 95, bed: 300, center: -300 }
+export const PLANER = { width: 579, length: 390, height: 574, pass: [330, 152], table: 95, bed: 300, center: -300, feet: 244, gap: 2 }
+/**
+ * Son cadre, tout en lambourdes sur chant, sans plaque ni socle en contreplaqué, à la demande de l'utilisateur : les patins de celui de la scie, des montants qui montent jusqu'aux tablettes,
+ * et une traverse sous chaque paire de pieds, où la machine se boulonne (`feet` : leur milieu, estimé sur photo).
+ */
+const planerFrame = (): Block[] => {
+  const name = 'Caisson de la raboteuse'
+  const [post, bed, top, back, front] = [350 - 2 * T, floor - TRAY.thick, -PLANER.table, -565, -20]
+  const feet = [-1, 1].map((k) => PLANER.center + k * PLANER.feet)
+  return [
+    ...both([batten(`${name}, patin`, [post + T, bed, back], [350, bed + H, front])]),
+    ...both([back, front - H].map((z) => batten(`${name}, montant`, [post, bed, z], [post + T, -PANEL, z + H]))),
+    ...both([top - H, -PANEL].map((up) => batten(`${name}, longeron`, [post - T, up - H, back], [post, up, front]))),
+    ...feet.map((z) => batten(`${name}, traverse sous les pieds`, [-post, top - H, z - T / 2], [post, top, z + T / 2])),
+    ...[back + H, front - H - T].map((z) => batten(`${name}, traverse du bas`, [-post - T, bed, z], [post + T, bed + H, z + T])),
+  ]
+}
 const planer = (): Block[] => [
-  ...crate('Caisson de la raboteuse', -PLANER.table, 200, -565, -20, [PLANER.center]),
-  // de sa table aux plateaux, au même niveau : elles remplacent ses rallonges
-  ...both([b('Tablette de la raboteuse', 'bois', [PLANER.bed / 2 + 4, -PANEL, -590], [350, 0, -10])]),
-  ...stand('Tablette de la raboteuse', 204, -550, -30, [-550, -300]),
-  ...stand('Tablette de la raboteuse', 350 - T, -550, -30, [-550, -300]),
+  ...planerFrame(),
+  // de sa table aux plateaux, au même niveau : elles remplacent ses rallonges. À 2 mm de chacun, et de la profondeur des tables, à la demande de l'utilisateur
+  ...both([b('Tablette de la raboteuse', 'bois', [PLANER.bed / 2 + PLANER.gap, -PANEL, -START.depth], [START.bay / 2 - PLANER.gap, 0, 0])]),
 ]
 export const machines = (): Machine[] => [
-  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’au dos des poteaux, l’établi à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
+  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’au dos des poteaux, l’établi à 1 cm du mur, et sa poignée d’onglet dépasse devant de 12 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', bay: 1, wide: 2 * (ROUTER.arms + SECOND.play), blocks: router(), info: `La vraie, celle de son projet : tout ce qui change là-bas change ici. Ses pieds posent sur deux lambourdes en travers, et règlent le niveau. Butée dessinée reculée à fond : il reste ${Math.floor(ROUTER_FREE / 10)} cm libres devant, jusqu’au bord des tables. Reculée jusqu’à 1 cm du mur, dans une encoche du fond.` },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: 2 * DRILL_TABLE.half, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué d’une seule pièce, en U, la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
-  { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
+  { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: START.bay - 2 * PLANER.gap, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Boulonnée sur un cadre de lambourdes, sans contreplaqué dessous. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
-/** Le socle de la raboteuse, seule machine à en avoir un, avec ses vis. */
-export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; screws: P3[] } => {
-  const half = bay.wide / 2
-  const back = l.rows.derrière + TRAY.back
-  const under = l.slide
-  return {
-    sheets: [0, 1].map((i) => [[-half + TRAY.play, under + i * PANEL, back], [half - TRAY.play, under + (i + 1) * PANEL, -TRAY.front]]),
-    screws: [-1, 1].flatMap((k) => TRAY.screws.map((z): P3 => [k * (half - 25), under + TRAY.thick, -z])),
-  }
-}
 /** Chariot de transfert : ses coulisses sont à la hauteur des glissières. Pas encore dans les listes de bois. */
 export const cart = (l: Layout, wide: number): Block[] => {
   const [x, near, far] = [wide / 2 - THIN, 30, 610]

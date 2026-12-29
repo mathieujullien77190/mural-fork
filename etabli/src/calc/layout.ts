@@ -139,11 +139,10 @@ export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
 export const SOCKETS = { count: 1, long: 60, high: 60, deep: 60, y: 200, side: 25, inset: 10 }
 
 /**
- * Socle d'une machine : deux couches de contreplaqué collées, qui glissent sur les deux glissières. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,
- * qui se pose dessus sans rien d'autre. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `back` : du derrière des poteaux à lui. `level` : réglages de la glissière, du bord de devant et de celui de derrière des tables. `screws` : ses vis à bois, à tête noyée, deux par côté, du bord de devant ; pas de
- * grosse vis ni de molette, à la demande de l'utilisateur. Elles seules le retiennent.
+ * Dessous d'une machine : rien en contreplaqué, à la demande de l'utilisateur. `thick` : épaisseur des traverses sous l'affleureuse, posées sur les glissières. `drop` : du dessus des tables au dessus de ces traverses, la hauteur de la table d'affleureuse. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `level` : réglages de la glissière, du bord de devant et de celui de derrière des tables. `screws` : ses vis à bois, à tête noyée, deux par côté, du bord de devant ; pas de
+ * grosse vis ni de molette, à la demande de l'utilisateur. Elles seules retiennent le cadre.
  */
-export const TRAY = { thick: 2 * PANEL, drop: -BENCH, play: 10, front: 10, back: 112, screws: [120, 215], level: { front: 175, back: 100 } }
+export const TRAY = { thick: 2 * PANEL, drop: -BENCH, play: 10, screws: [120, 215], level: { front: 175, back: 100 } }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []
@@ -223,7 +222,7 @@ export const layout = (s: Settings) => {
       beamZ('poutres', 'Poutre basse de côté', low, c, w.cols === middle ? -c.side : c.side)
     }
   }
-  // en bas, sous les socles : un seul chevron d'un bout à l'autre à gauche, un autre à droite, à la demande de l'utilisateur ; ils tiennent dans une barre de 3 m. Celui de droite et celui du centre passent plus haut
+  // en bas, sous les cadres : un seul chevron d'un bout à l'autre à gauche, un autre à droite, à la demande de l'utilisateur ; ils tiennent dans une barre de 3 m. Celui de droite et celui du centre passent plus haut
   for (const row of ['devant', 'derrière'] as const) {
     beamX('Poutre basse de gauche', low + TALL, row, [...far, ...close])
     beamX('Poutre de liaison du centre', low + 2 * TALL, row, [close[1], middle[0]])
@@ -231,7 +230,7 @@ export const layout = (s: Settings) => {
   }
   // rien devant l'aspirateur : il roule dessous
   beamX('Poutre basse du milieu', low + TALL, 'derrière', middle)
-  const slide = -TRAY.drop - TRAY.thick // dessus des glissières, dessous des socles
+  const slide = -TRAY.drop - TRAY.thick // dessus des glissières, dessous des cadres
   const rest = slide - TALL - PLAY // dessus des coulisses
   for (const w of wings) for (const c of w.cols) if (c.bay) beamZ('coulisses', 'Coulisse', rest, c, c.bay)
 

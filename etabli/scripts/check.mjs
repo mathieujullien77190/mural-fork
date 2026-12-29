@@ -6,7 +6,7 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
-const { APRON, DRILL, DRILL_TABLE, PLANER, ROUTER, ROUTER_FOOT, SAW, SAW_FRAME, SLEEPER, cart, machines, tray } = await import('../src/calc/machines.ts')
+const { APRON, DRILL, DRILL_TABLE, PLANER, ROUTER, ROUTER_FOOT, SAW, SKID, SLEEPER, cart, machines } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
@@ -114,7 +114,7 @@ for (const s of cases) {
     const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + high + 60, 700] }
     for (const p of l.pieces) if (overlap(way, p)) say('bacs', `bac ${i} touche ${p.mark} ${p.name} (${at})`)
     if (z + BIN.long / 2 > 0) say('bacs', 'dépasse devant')
-    if (l.bays.some((b) => Math.abs(b.x - x) < b.wide / 2) && y + high > l.slide - 30) say('bacs', `bac ${i} trop près du socle`)
+    if (l.bays.some((b) => Math.abs(b.x - x) < b.wide / 2) && y + high > l.slide - 30) say('bacs', `bac ${i} trop près des glissières`)
   })
   // chacun pose sur ses deux rails, eux sur les deux poutres, et la butée touche son dos ; tiré, son milieu reste derrière le bout des rails
   for (const { rails, bins } of l.racks) {
@@ -176,27 +176,21 @@ for (const s of cases) {
     for (const p of l.pieces) if (overlap(way, p)) say('aspirateur', `touche ${p.mark} ${p.name} (${at})`)
   }
 
-  // ---- places : le socle glisse vers soi sans rien toucher ----
+  // ---- places : les cadres glissent vers soi sans rien toucher ----
   l.bays.forEach((bay, i) => {
-    const { sheets, screws } = tray(l, bay)
-    const move = ([from, to]) => ({ from: [from[0] + bay.x, from[1], from[2]], to: [to[0] + bay.x, to[1], to[2] + 700] })
-    for (const w of l.pieces) for (const q of sheets) if (overlap(move(q), w)) say('places', `socle ${i} touche ${w.mark} ${w.name} (${at})`)
     const rails = l.pieces.filter((p) => p.name === 'Glissière' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
     if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.slide))) say('places', `place ${i} sans ses deux glissières (${at})`)
-    if (!near(l.slide + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
-    // sans taquet, quatre vis à bois retiennent le socle : chacune dans une glissière
-    if (screws.length !== 4 || screws.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `vis ${i} hors des glissières (${at})`)
+    if (!near(l.slide + TRAY.thick, -TRAY.drop)) say('places', `glissières à la mauvaise hauteur (${at})`)
     for (const m of machines()) {
       if (m.bay !== i) continue
-      // sans socle, sauf la raboteuse : chaque pied et chaque montant pose sur une traverse, ou droit sur une glissière
-      const bare = m.id !== 'raboteuse'
-      if (bare) {
+      // chaque pied et chaque montant pose sur une traverse, ou droit sur une glissière
+      {
         const on = (k, q, shift) => Math.min(q.to[0], k.to[0] + shift) - Math.max(q.from[0], k.from[0] + shift) > Math.min(23, k.to[0] - k.from[0] - 1) && Math.min(q.to[2], k.to[2]) - Math.max(q.from[2], k.from[2]) > k.to[2] - k.from[2] - 1
         const under = m.blocks.filter((k) => k.what === 'Traverse sous les pieds')
         if (under.some((k) => !near(k.from[1], l.slide) || rails.some((r) => Math.min(k.to[0] + bay.x, r.to[0]) - Math.max(k.from[0] + bay.x, r.from[0]) < 50))) say('places', `${m.label} : traverses mal posées`)
         for (const k of under) for (const x of [-SLEEPER.screw, SLEEPER.screw]) if (!rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0]) || m.blocks.some((q) => near(q.from[1], k.to[1]) && x + 7 > q.from[0] && x - 7 < q.to[0] && q.to[2] > k.from[2] && q.from[2] < k.to[2])) say('places', `${m.label} : vis de traverse hors de la glissière, ou couverte`)
-        // vis des patins de la scie : dans la glissière, et la visseuse descend dessus
-        if (m.id === 'scie') for (const x of [-SAW_FRAME.screw, SAW_FRAME.screw]) for (const d of SAW_FRAME.at) {
+        // vis des patins de la scie et de la raboteuse : dans la glissière, et la visseuse descend dessus
+        if (['scie', 'raboteuse'].includes(m.id)) for (const x of [-SKID.screw, SKID.screw]) for (const d of SKID.at) {
           if (!rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0])) say('places', 'vis de patin hors de la glissière')
           for (const k of m.blocks) if (overlap(k, { from: [x - 16, l.slide + BATTEN.tall, -d - 25], to: [x + 16, l.slide + BATTEN.tall + 270, -d + 25] })) say('places', `${k.what} au-dessus d'une vis de patin`)
         }
@@ -209,8 +203,7 @@ for (const s of cases) {
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
         for (const w of l.pieces.filter((p) => p.part !== 'cales').flatMap(solidsOf)) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
-        if (!bare) for (const [x, y, z] of screws) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
-        if (k.from[1] < -TRAY.drop - 1e-6 && k.from[1] < (bare ? l.slide : 0) - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
+        if (k.from[1] < -TRAY.drop - 1e-6 && k.from[1] < l.slide - 1e-6) say('machines', `${k.what} dans la glissière (${at})`)
       }
       // rien de dur au-dessus du niveau des tables hors de la place, sur le passage d'une planche
       for (const k of m.blocks) if (k.to[1] > 0.01 && k.from[1] < 40 && Math.max(-k.from[0], k.to[0]) > bay.wide / 2) say('machines', `${k.what} barre le passage (${at})`)
@@ -269,7 +262,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
         const box = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld)
         const [from, to] = [box.min.toArray(), box.max.toArray()]
         if ([...from, ...to].some((v) => !Number.isFinite(v))) hits.add(`${q.userData.unit.label} : forme ratée`)
-        if (from[1] < -TRAY.drop - 0.5 && !(from[1] > plan.slide - 0.5 && id !== 'raboteuse')) hits.add(`${q.userData.unit.label} dans le socle`)
+        if (from[1] < -TRAY.drop - 0.5 && from[1] < plan.slide - 0.5) hits.add(`${q.userData.unit.label} dans la glissière`)
         // la raboteuse se mesure sans ses tablettes ni son caisson
         if (id !== 'raboteuse' || q.userData.unit.label.startsWith('Raboteuse')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
         for (const w of plan.pieces.filter((p) => p.part !== 'cales').flatMap(solidsOf)) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)

@@ -25,20 +25,20 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 
 ## Changer de machine, au centre
 
-> **Débranche la machine avant de toucher aux vis de son cadre ou de son socle**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
+> **Débranche la machine avant de toucher aux vis de son cadre**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
 
 1. Débranche. Sur la scie, tête verrouillée en bas.
 2. Approche le chariot contre l'établi. **Roulettes freinées.**
-3. Enlève les quatre vis à bois : dans les deux patins du cadre de la scie, ou dans le socle de la raboteuse.
-4. Tire le cadre ou le socle, jamais la machine : il glisse des chevrons de l'établi sur ceux du chariot. **À deux si la machine est lourde.**
-5. Glisse l'autre machine jusqu'à ce que son cadre ou son socle arrive au bord des tables, 1 cm en retrait pour le socle, 2 cm pour le cadre. **Rien ne l'arrête au fond** : pousse doucement.
-6. **Remets les quatre vis**, 5 × 100 pour la scie, 5 × 50 pour la raboteuse, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
+3. Enlève les quatre vis à bois : deux dans chaque patin du cadre.
+4. Tire le cadre, jamais la machine : il glisse des chevrons de l'établi sur ceux du chariot. **À deux si la machine est lourde.**
+5. Glisse l'autre machine jusqu'à ce que son cadre arrive 2 cm en retrait du bord des tables. Les tablettes de la raboteuse, elles, arrivent au ras du bord, avec 2 mm de jeu de chaque côté : va droit. **Rien ne l'arrête au fond** : pousse doucement.
+6. **Remets les quatre vis**, 5 × 100, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
-La perceuse et l'affleureuse n'ont pas de socle. L'affleureuse pose sur **deux lambourdes en travers**, juste sous ses pieds, vissées à chaque bout dans les glissières. Le cadre de la perceuse pose droit sur les glissières, vissé par ses deux longerons du bas. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée** à son cadre, jamais seulement posée.
+L'affleureuse pose sur **deux lambourdes en travers**, juste sous ses pieds, vissées à chaque bout dans les glissières. Le cadre de la perceuse pose droit sur les glissières, vissé par ses deux longerons du bas. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée** à son cadre, jamais seulement posée.
 
 ## Régler une place
 
-Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où posent les cadres, le socle ou les deux traverses, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de la machine posée dessus.
+Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où posent les cadres ou les deux traverses, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de la machine posée dessus.
 
 1. **Débranche la machine.** Desserre les contre-écrous.
 2. Pose une grande règle à cheval sur la table et la machine.
@@ -54,7 +54,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 - **Scie** : **boulonnée** sur un cadre tout en lambourdes sur chant, sans contreplaqué, qui la met au ras des tables et glisse droit sur les glissières. Sa table doit être mesurée avant de le couper.
 - **Affleureuse** : 388 mm de haut, pieds à mi-course, posée sur deux traverses, réglée par ses pieds. Sa place fait 64 cm : 63 cm avec les vis de sa butée, et 5 mm de chaque côté, au plus juste. Elle recule jusqu'à **1 cm du mur**, son plateau dans une encoche du bas du fond : il reste 43 cm entre sa butée, reculée à fond, et le bord des tables. Son plateau s'arrête donc à 9 cm de ce bord : une planche de contreplaqué, à 2 mm de lui, ferme le vide. Son **arrêt d'urgence** est 9 cm en retrait, 16 cm sous cette planche : vérifie que tu l'attrapes d'un geste, sans te pencher au-dessus de la fraise. **Déroule toute la rallonge de son enrouleur avant de la pousser** : derrière, il n'est plus accessible. Pour la ressortir, déboulonne d'abord la planche et ses cales. Pousse-la tout droit, et contrôle à la main que la butée passe sur toute sa course. **Il reste un vide de 2,2 cm de chaque côté**, entre son plateau et les tables : une planche peut y plonger ou s'y accrocher. Solution à trouver, voir **À faire**.
-- **Raboteuse** : sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
+- **Raboteuse** : **boulonnée** sur un cadre tout en lambourdes, comme la scie, sans contreplaqué dessous. Sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite, à 2 mm d'elle et des tables, de la même profondeur que les tables. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 
 ## Le fond
