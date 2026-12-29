@@ -24,6 +24,7 @@ Machines débranchées.
 
 ## 2. À mesurer dans le garage
 
+- **La pente du sol** : le garage descend, on ne sait pas de combien. Les pieds ne rattrapent que **18 mm** en tout, du point le plus haut au plus bas. Pose une règle droite ou une barre de 3 m au sol, un niveau dessus, et cale le bout bas jusqu'à ce que la bulle soit au milieu : la cale donne la pente. Fais-le dans la longueur, en deux fois, et dans la profondeur sur 68 cm. **Ne coupe aucun poteau avant** : au-delà de 18 mm, les poteaux du côté bas seront plus longs.
 - La longueur libre : 5,50 m dans le modèle.
 - **La largeur du pied d'un bac** : 376 mm, supposés. Au bout de gauche, il y a 85,8 cm entre les pieds de l'établi, juste pour deux bacs et leurs trois guides.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
@@ -38,13 +39,14 @@ Machines débranchées.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **Comment tenir les câbles des outils** sous les tables : à voir une fois tout monté. Ils doivent pouvoir s'enlever.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
-- **Les quatre prises du fond** : choisir le modèle, puis mesurer son ouverture (60 × 60 mm supposés) et sa profondeur, 6 cm au plus.
+- **Les quatre prises du fond** : modèle proposé dans la page Pièces, avec une façade de 85 mm qui dépasse d'environ 1 cm. Mesurer la boîte reçue avant de percer.
 - **Le rangement dans le tiroir de droite** : à voir une fois l'établi en service.
 - **L'équerre** : mesurer son talon, longueur et épaisseur ; dessiné à 150 × 14 mm d'après la photo.
-- **Les multiprises et le groupe technique** : tailles supposées, 252 × 52 × 38 mm et 240 × 60 × 45 mm. Il faut 25 cm de haut entre la table et l'étagère.
+- **Les multiprises et le groupe technique** : 230 × 74 × 37 mm d'après les photos du vendeur, et 198 × 64 × 40, cette épaisseur étant supposée. À mesurer à la réception. Il faut 25 cm de haut entre la table et l'étagère.
 
 ## 4. Pas encore dessiné
 
 - Les vis des plateaux et du fond, et les trous des réglages.
 - Le bois du chariot, absent des listes, et les boulons des machines : leurs trous sont à mesurer.
 - Les colliers et les manchons des tuyaux des copeaux.
+- Les vraies façades des prises du fond.

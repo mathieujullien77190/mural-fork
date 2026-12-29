@@ -1,17 +1,17 @@
-/** Multiprises, groupe de prises technique et câbles, à la demande de l'utilisateur. Tailles supposées, mêmes axes que `layout.ts`. */
+/** Multiprises, groupe de prises technique et câbles, à la demande de l'utilisateur. Tailles des fiches et photos des modèles de la page Achats, mêmes axes que `layout.ts`. */
 import { lengthOf, rounded } from '#lib/hardware'
 import { BACK, layout, PANEL, SOCKETS, START, TALL, VACUUM, type Layout, type P3 } from './layout.ts'
 
 /** Multiprise de quatre, debout, collée sur le côté d'un poteau. `y` : son bas ; `pitch` : entre deux prises ; `shift` : elles sont plus bas que le milieu, pour laisser la place de l'interrupteur, en haut, à la demande de l'utilisateur ; `plug` : une fiche, rayon et longueur. */
-export const POWER_STRIP = { count: 4, long: 252, wide: 52, deep: 38, y: 10, pitch: 48, shift: -12, plug: { radius: 18, long: 45 } }
+export const POWER_STRIP = { count: 4, long: 230, wide: 74, deep: 37, y: 10, pitch: 41, shift: -21, plug: { radius: 18, long: 45 } }
 /** Groupe de prises technique, en bas du même poteau : tout part de lui. */
-export const HUB = { ...POWER_STRIP, long: 240, wide: 60, deep: 45, y: -850, pitch: 50, shift: 0 }
+export const HUB = { ...POWER_STRIP, long: 198, wide: 64, deep: 40, y: -850, pitch: 39, shift: 0 }
 /** Rayon des câbles : gaine noire de 3G2,5, et cordons. `off` : du bois à leur milieu ; `tie` : entre deux serflex, à peu près. */
 export const CABLE = { main: 5.5, lead: 4, lamp: 3, bend: 25, off: 7, tie: 300 }
 /** Trous d'un serflex dans la plaque arrière : du câble à leur milieu, et leur diamètre. */
 export const TIE_HOLES = { up: 7, wide: 5 }
 /** Boîte de dérivation, contre la poutre, où le câble se partage : largeur, épaisseur. Taille supposée. */
-export const JUNCTION = { size: 56, deep: 32 }
+export const JUNCTION = { size: 80, deep: 46 }
 
 /** Haut du rond où s'enroule la rallonge de l'affleureuse, au dos de sa table, lu sur sa 3D : x depuis le milieu de sa place, hauteur, profondeur. */
 export const ROUTER_REEL = { x: -180, y: -156, z: -649 }

@@ -494,7 +494,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     }) }
     body.push({ name: 'bois raboté', from: [-3000, 0, PLANER.center - PLANER.pass[0] / 2], to: [1000, PLANER.pass[1], PLANER.center + PLANER.pass[0] / 2] })
     const { POWER_STRIP } = await import('../src/calc/power.ts')
-    const strip = { name: 'multiprise', from: [-START.bay / 2, POWER_STRIP.y, -675], to: [-START.bay / 2 + POWER_STRIP.deep + POWER_STRIP.plug.long, POWER_STRIP.y + POWER_STRIP.long, -623] }
+    const strip = { name: 'multiprise', from: [-START.bay / 2, POWER_STRIP.y, -649 - POWER_STRIP.wide / 2], to: [-START.bay / 2 + POWER_STRIP.deep + POWER_STRIP.plug.long, POWER_STRIP.y + POWER_STRIP.long, -649 + POWER_STRIP.wide / 2] }
     const all = hoses(l, 0, true)
     for (const p of all.saw.way) {
       const b = around(p, HOSE.radius * 0.95)

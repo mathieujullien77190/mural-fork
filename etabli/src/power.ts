@@ -12,7 +12,7 @@ export const createOutlets = (o: typeof POWER_STRIP, dir: number, hub: boolean):
   g.add(box(hub ? M.grey : M.white, [Math.min(0, face), o.y, -o.wide / 2], [Math.max(0, face), o.y + o.long, o.wide / 2]))
   for (let n = 0; n < o.count; n++) {
     const y = outletY(o, n)
-    g.add(rod(hub ? M.white : M.grey, 21, [face, y, 0], [face + dir * 0.8, y, 0]))
+    g.add(rod(hub ? M.white : M.grey, o.pitch / 2 - 1, [face, y, 0], [face + dir * 0.8, y, 0]))
     for (const k of [-9.5, 9.5]) g.add(rod(M.hole, 2.6, [face, y, k], [face + dir * 1.2, y, k]))
     g.add(rod(M.steel, 2.4, [face, y + 10, 0], [face + dir * 5, y + 10, 0]))
   }

@@ -23,6 +23,10 @@ Le dessin de chaque barre et de chaque panneau est dans la page **Calcul des cou
 
 <!-- quincaillerie -->
 
+### Vis à bois proposées
+
+Tête fraisée, cruciforme (Pozidriv), Leroy Merlin, en stock à Melun Cesson : 4 × 60 (100), 5 × 50 (80), 5 × 60 (70) de Standers, et 5 × 100 (80) de Spax. Il faut deux boîtes de 5 × 60 et deux de 5 × 100 ; le stock des 5 × 100 n'est pas vérifié.
+
 ### Visserie métallique proposée
 
 Prix relevés le 29 décembre 2026, rien n'est acheté ni essayé. Lun Fix ajoute son port, de 12 à 14 € affichés par article : mets tout dans le même panier pour voir s'il le regroupe.
@@ -67,13 +71,39 @@ Fiches lues chez Leroy Merlin et Kärcher le 29 décembre 2026. Les deux mesuren
 
 ## Tuyaux des copeaux
 
-Cinq morceaux de tuyau souple de 35 mm, et 2,50 m de plus, très souple, pour le tuyau à main : une longueur que l'aspirateur accepte **sans doute** : mesure d'abord la sortie de la scie, celle du carter de l'affleureuse (36 mm sur son plan) et le bout du flexible du Kärcher. Prends un tuyau **lisse dedans**, antistatique si tu en trouves, et un manchon à chaque bout : l'aspirateur se branche sur un seul à la fois. Pas cherché ni essayé.
+Les fiches sont lues, rien n'est essayé. **Mesure d'abord** la sortie de la scie, le carter de l'affleureuse (36 mm sur son plan) et le bout du flexible du Kärcher.
+
+| Pièce | Produit | Remarque |
+|---|---|---|
+| Tuyau | [Wessper, 20 m](https://www.amazon.fr/dp/B08H2CL45Q), 65,99 € | 35 mm dedans, 42 dehors : la taille du dessin. Souple, mais **annelé dedans aussi** : il freine un peu l'air. Il sert aussi au tuyau à main |
+| Adaptateurs muraux | [Bride de 35 mm](https://www.amazon.fr/dp/B0HW7YVLRY), 15 € pièce | Plaque de 65 × 65, tube de 35 vers l'arrière, où s'enfile le tuyau. Trou de 31 mm devant : le tuyau à main y entre par un embout à étages. **Sans bouchon** : à faire toi-même |
+| Embouts à étages | [Lot de 6](https://www.amazon.fr/dp/B0CKSJLMLG), 9,99 € | 25, 30, 34 et 42 mm dehors, à couper à la bonne taille |
+| Sortie de la dégauchisseuse | [Kit de 4 manchons](https://www.amazon.fr/dp/B0B1CBSRZ8), 12,99 € | Celui de 63 mm dehors va dans la sortie de 64 ; son autre bout fait 41 dedans, juste pour le tuyau de 42 : **à essayer** |
+| Raccord en Y | [Culotte PVC de 50](https://www.leroymerlin.fr/produits/culotte-de-branchement-45-en-pvc-a-coller-femelle-femelle-d-50-56178885.html), 3,29 € | Faute d'un vrai Y pour ce tuyau. Il y entre avec 4 mm de jeu de chaque côté : enroule du ruban dessus jusqu'à ce que ça serre |
+
+- Coupe le rouleau en commençant par les plus longs. Il en faut 18,5 m, marges comprises.
+- À éviter : les tuyaux pour pompe, lisses dedans, mais qui ne plient pas sous 17 cm de rayon. Ici il faut 5 cm.
+- Pour aspirer à la main, prends d'abord le suceur plat livré avec l'aspirateur, si la fiche du tien en montre un.
+
+## Électricité
+
+| Pièce | Produit | Remarque |
+|---|---|---|
+| Multiprises | [Electraline 35480](https://www.amazon.fr/dp/B0FPR4ZCQX), 15,99 € pièce | 230 × 74 × 37 mm, un interrupteur général et un par prise, 3500 W au plus. Se visse : mieux que la colle. **Fil de 1 mm²** et 1,5 m de long : celle de droite en demande 1,48, c'est tout juste. Les autres modèles à interrupteur lus font 33 cm et plus : trop hauts |
+| Prises du fond | [Debflex Caly, lot de 4](https://www.amazon.fr/dp/B0GDWR2XGD), 23,40 € | Façade de 85 × 85, 41 mm de profondeur |
+| Leurs boîtes | [Lot de 2](https://www.leroymerlin.fr/produits/lot-de-2-boites-encastrement-simple-pour-cloison-seche-placo-68-mm-profondeur-40-mm-abs-ref-fwsacp12-1-goodies-domobip-67755360.html), 7,99 € | Trou rond de 68 mm dans le fond. Vérifie qu'elles serrent un panneau de 15 mm |
+| Groupe technique | [Miratic, 4 prises](https://www.amazon.fr/dp/B0CYHW1HDF), 12,29 € | 198 × 64 mm, à visser |
+| Boîte de dérivation | [Legrand Plexo](https://www.amazon.fr/dp/B00BBI02XU), 5,60 € | 80 × 80 mm |
+| Câble | [Offgridtec 3G2,5, 15 m](https://www.amazon.fr/dp/B0GGTKC1Z9), 49,10 € | Avant de payer, mesure le vrai trajet depuis le trou du plafond |
+
+- **Montre cette liste à l'électricien avant d'acheter** : c'est lui qui raccorde les prises, les boîtes et l'arrivée.
+- La façade des prises dépasse du fond de 1 cm environ, à partir de 19 cm au-dessus des tables. Le dessin les montre encore rentrées.
 
 ## Bacs
 
-Cinq [bacs Euronorm de 60 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-60-l-60-x-40-x-h-32-cm-parois-pleines-289716.html), 60 × 40 × 32 cm, à parois pleines : **15,90 € pièce**, 79,50 € les cinq. Fiche lue le 29 décembre 2026, en stock à Bonneuil sur Marne. **20 kg au plus dans chacun**, dit la fiche.
+Tu les as déjà : ils ne sont pas dans la liste. Le dessin compte cinq bacs de 60 × 40 × 32 cm et trois de 60 × 40 × 20, 20 kg au plus dans chacun. **Mesure les tiens** : largeur du bord, largeur du pied, hauteur.
 
-Trois [bacs Euronorm de 40 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-40-l-60-x-40-x-h-20-cm-parois-pleines-274505.html), 60 × 40 × 20 cm, pour dessous la scie, l'affleureuse et le tiroir de droite : **13,10 € pièce**, 39,30 € les trois, 20 kg au plus aussi. Même jour, 49 en stock à Bonneuil. Les huit bacs : **118,80 €**.
+Une caisse de 64 × 44 × 37 cm entre sous la perceuse, petit côté devant, **si elle est posée à même les deux poutres basses**, sans les deux lambourdes à plat : il reste alors 2,4 cm au-dessus. Avec elles, il manque 1 cm. Ses guides seraient à écarter, et la butée de derrière à reculer de 4 cm : pas dessiné.
 
 ## Coulisses des tiroirs
 
