@@ -25,20 +25,20 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 
 ## Changer de machine, au centre
 
-> **Débranche la machine avant de toucher aux vis de son socle**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
+> **Débranche la machine avant de toucher aux vis de son cadre ou de son socle**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
 
 1. Débranche. Sur la scie, tête verrouillée en bas.
 2. Approche le chariot contre l'établi. **Roulettes freinées.**
-3. Enlève les quatre vis à bois du socle.
-4. Tire le socle : il glisse des chevrons de l'établi sur ceux du chariot. **À deux si la machine est lourde.**
-5. Glisse l'autre machine jusqu'à ce que son socle arrive à 1 cm du bord des tables. **Rien ne l'arrête au fond** : pousse doucement.
-6. **Remets les quatre vis** de 5 × 50, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
+3. Enlève les quatre vis à bois : dans les deux patins du cadre de la scie, ou dans le socle de la raboteuse.
+4. Tire le cadre ou le socle, jamais la machine : il glisse des chevrons de l'établi sur ceux du chariot. **À deux si la machine est lourde.**
+5. Glisse l'autre machine jusqu'à ce que son cadre ou son socle arrive au bord des tables, 1 cm en retrait pour le socle, 2 cm pour le cadre. **Rien ne l'arrête au fond** : pousse doucement.
+6. **Remets les quatre vis**, 5 × 100 pour la scie, 5 × 50 pour la raboteuse, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
 La perceuse et l'affleureuse n'ont pas de socle. L'affleureuse pose sur **deux lambourdes en travers**, juste sous ses pieds, vissées à chaque bout dans les glissières. Le cadre de la perceuse pose droit sur les glissières, vissé par ses deux longerons du bas. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée** à son cadre, jamais seulement posée.
 
 ## Régler une place
 
-Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où posent le socle ou les deux traverses, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de la machine posée dessus.
+Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où posent les cadres, le socle ou les deux traverses, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de la machine posée dessus.
 
 1. **Débranche la machine.** Desserre les contre-écrous.
 2. Pose une grande règle à cheval sur la table et la machine.
@@ -52,7 +52,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 ## Niveau
 
-- **Scie** : son caisson la met au ras des tables. Sa table doit être mesurée avant de le couper.
+- **Scie** : **boulonnée** sur un cadre tout en lambourdes sur chant, sans contreplaqué, qui la met au ras des tables et glisse droit sur les glissières. Sa table doit être mesurée avant de le couper.
 - **Affleureuse** : 398 mm de haut, posée sur deux traverses, réglée par ses pieds. Sa place fait 65 cm : 63 cm avec les vis de sa butée, et 1 cm de chaque côté. **Il reste un vide de 2,7 cm de chaque côté**, entre son plateau et les tables : une planche peut y plonger ou s'y accrocher. Solution à trouver, voir **À faire**.
 - **Raboteuse** : sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
