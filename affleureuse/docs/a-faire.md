@@ -13,7 +13,7 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 | Trou des deux clés | 6 mm | Lu sur ta photo |
 | Épaisseur du contreplaqué | 10,0 mm | Souvent 9,5 à 10,3 en vrai ; à donner à l'export |
 | Du devant de la butée au bord avant de la plaque de zéro, protecteur monté | 63 mm | Sert au calibrage de la butée |
-| Trous des rails | 12, tous les 25 mm, à 12,5 mm des bouts | Cotes courantes, pas lues sur l'annonce : à mesurer avant de couper les montants et les côtés |
+| Trous des rails | 12, tous les 25 mm, à 12,5 mm des bouts | Calculé sur la photo de l'annonce, perspective corrigée, à 1 mm près : à mesurer avant de couper les montants et les côtés |
 | Taille des planches | 800 × 600 mm | Dimension du commerce |
 | Trait de ta scie | 3 mm au plus | Tu as dit 2 |
 | Ton téléphone, avec sa coque s'il en a une | 172,8 × 81,5 mm | Cotes des revendeurs ; son cadre est à cette taille exacte |
