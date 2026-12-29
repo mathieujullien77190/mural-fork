@@ -35,7 +35,7 @@ export const PARTS: Part[] = [
   { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Quatre vis à bois, tête à fleur et pas dessinées, le retiennent : toujours mises avant de brancher. Le socle glisse sur les deux glissières, entre les poteaux . Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Tasseaux de 27 × 40 collés sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celui du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, le même tasseau debout, en travers, collé sur les bouts des rails : il arrête les bacs.' },
-  { id: 'bacs', label: 'Bacs de 60 L', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, petit côté devant, sur des rails en tasseau. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
+  { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, et un de 20 cm de haut sous la perceuse, petit côté devant, sur des rails en tasseau. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, en contreplaqué de 15 mm. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
@@ -184,10 +184,10 @@ export const createMachine = (l: Layout, choice: Choice) => {
   })
 
   l.rails.forEach((r, i) => put('butée', `rail-${i}`, `${r.what} : tasseau de ${Math.round(Math.max(r.to[0] - r.from[0], r.to[2] - r.from[2]))} mm`, block(r.from, r.to, pine)))
-  const bins = l.bins.map((at, i) => {
-    const o = createBin()
+  const bins = l.bins.map(({ at, high }, i) => {
+    const o = createBin(high)
     o.position.set(...at)
-    put('bacs', `bac-${i}`, 'Bac Euronorm 60 L : 600 × 400 × 320 mm', o)
+    put('bacs', `bac-${i}`, `Bac Euronorm ${high === BIN.high ? 60 : 40} L : ${BIN.long} × ${BIN.wide} × ${high} mm`, o)
     return { o, z: at[2] }
   })
 

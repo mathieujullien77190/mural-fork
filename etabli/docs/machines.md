@@ -87,7 +87,8 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 - Quatre bacs de 60 L en bas, deux côte à côte sous chaque table de gauche, petit côté devant : ils se tirent comme des tiroirs.
 - **Ils glissent sur des tasseaux** collés d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celui du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 5 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 372 mm, les rebords se toucheraient, et il faudrait épaissir le tasseau du milieu. La colle suffit, ils ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **le même tasseau debout**, en travers, collé sur les bouts des rails, qui dépassent de 27 mm derrière la poutre : il arrête les bacs 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
-- Le tiroir passe 3 cm au-dessus : un bac ne se remplit pas plus haut que son bord.
+- Un cinquième, plus bas (40 L, 20 cm de haut), sous la perceuse : même montage, avec deux guides. Il passe entre les coulisses, avec 10 cm libres sous le socle, et reste là quand tu changes de machine.
+- Le tiroir passe 3 cm au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 
 ## Les tiroirs
 
