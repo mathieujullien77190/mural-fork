@@ -24,6 +24,8 @@ npm run app          # refait l'application du téléphone (affleureuse/app/inde
 
 Il faut Node 24. À chaque push sur `main`, GitHub contrôle, construit et met le site en ligne (`.github/workflows/pages.yml`). Si un contrôle échoue, l'ancien site reste.
 
+Le site s'installe sur le téléphone ou l'ordinateur, par le menu du navigateur. Une page déjà ouverte marche ensuite sans réseau.
+
 Aucun projet n'utilise les fichiers de l'autre. Ce qui sert à plusieurs est dans `lib/`, et s'utilise par des entrées déclarées : `#lib/cut`, `#lib/drawing`, `#lib/path`, `#lib/hardware`, `#lib/three`, `#lib/cad`, `#lib/ui`. `npm run check` le contrôle.
 
 ## V1 : dans l'app

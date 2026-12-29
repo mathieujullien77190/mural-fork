@@ -36,6 +36,8 @@ Six projets séparés, une page chacun, et un accueil (`index.html`). Chacun a s
 
 Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`).
 
+Le site s'installe comme une application, à sa demande : `public/` (manifeste, icônes), `scripts/installable.mjs` (extension de Vite, qui l'ajoute à toutes les pages construites sauf l'application du téléphone de l'affleureuse) et `scripts/sw.js` (garde hors réseau les pages déjà ouvertes, seulement elles). Rien de tout ça en `npm run dev`.
+
 ## `lib/`
 
 | Entrée | Contenu |
