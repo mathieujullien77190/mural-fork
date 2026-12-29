@@ -1,9 +1,19 @@
 # Machines
 
-## Les deux places
+## Les trois places
 
 - **Centre** : 3,20 m jusqu'au mur à gauche, 2,30 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet, dégauchisseuse, perceuse, ou affleureuse.
-- **Deuxième place, à droite** : l'affleureuse y reste montée. La scie n'y va pas : son bras toucherait le fond.
+- **À gauche** : la perceuse y reste montée, au milieu de la table : environ 1 m d'appui de chaque côté, sans compter la sienne.
+- **À droite** : l'affleureuse y reste montée. La scie ne va qu'au centre : ailleurs, son bras toucherait le fond.
+
+## La perceuse et les longues planches
+
+Une planche qui part vers la gauche, à la scie ou à la dégauchisseuse, **passe devant la perceuse**. Avant de couper :
+
+- **Débranche la perceuse, retire la mèche, remonte le mandrin** ;
+- mets sa plaque au ras des tables, jamais plus haut, sinon la planche bute dessus.
+
+Dans le modèle, il reste 12 cm sous le mandrin et la colonne est derrière la planche, à 2 cm de celle qui sort de la dégauchisseuse. **Forme estimée** : à vérifier sur la tienne. Une pièce plus haute ne passe pas : sors alors la perceuse sur le chariot.
 
 ## Changer de machine
 

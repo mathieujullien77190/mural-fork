@@ -4,7 +4,7 @@ import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
 import swapping from '../docs/machines.md?raw'
-import { layout, LIMITS, SECOND, START, type Settings } from './calc/layout.ts'
+import { layout, LIMITS, SECOND, START, THIRD, type Settings } from './calc/layout.ts'
 import { machines, missing, type MachineId } from './calc/machines.ts'
 import { barTable, cutTable, hardwareTable, plateTable, summary } from './calc/summary.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
@@ -13,14 +13,14 @@ import { createScene, type View } from './scene.ts'
 watchTrouble($('#view'))
 const settings: Settings = { ...START }
 const ALL = machines(START.depth)
-const picked: { centre: MachineId | null; droite: MachineId | null } = { centre: 'scie', droite: 'affleureuse' }
-const width = { centre: () => settings.bay, droite: () => SECOND.bay }
+const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: 'affleureuse', gauche: 'perceuse' }
+const width = { centre: () => settings.bay, droite: () => SECOND.bay, gauche: () => THIRD.bay }
 /** Une machine trop large n'est pas posée : elle traverserait les poteaux. */
 const placed = (where: keyof typeof picked) => {
   const m = ALL.find((q) => q.id === picked[where])
   return m && !missing(m, width[where]()) ? m.id : null
 }
-const choice = (): Choice => [placed('centre'), placed('droite')]
+const choice = (): Choice => [placed('centre'), placed('droite'), placed('gauche')]
 const scene = createScene($('#view'), settings, choice())
 $('#status').hidden = true
 
@@ -82,14 +82,21 @@ for (const key of Object.keys(LIMITS) as (keyof Settings)[]) {
   input.addEventListener('input', () => setters[key](Number(input.value)))
   write(settings[key])
 }
-for (const where of ['centre', 'droite'] as const) {
+const PLACES = ['gauche', 'centre', 'droite'] as const
+for (const where of PLACES) {
   const select = $<HTMLSelectElement>(`#${where}`)
-  // seulement ce qui tient dans la place de droite, dont la largeur est fixe
-  const list = where === 'centre' ? ALL : ALL.filter((m) => !m.centre && !missing(m, SECOND.bay))
+  // seulement ce qui tient dans les places de côté, dont la largeur est fixe
+  const list = where === 'centre' ? ALL : ALL.filter((m) => !m.centre && !missing(m, width[where]()))
   select.append(...list.map((m) => new Option(m.label, m.id)), new Option('Vide', ''))
   select.value = picked[where] ?? ''
   select.addEventListener('change', () => {
     picked[where] = (select.value || null) as MachineId | null
+    // une seule machine de chaque : prise ailleurs, elle laisse sa place vide
+    for (const other of PLACES)
+      if (other !== where && picked[where] && picked[other] === picked[where]) {
+        picked[other] = null
+        $<HTMLSelectElement>(`#${other}`).value = ''
+      }
     fit()
     refresh()
   })

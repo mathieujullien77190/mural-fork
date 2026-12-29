@@ -11,7 +11,7 @@ Six projets séparés : deux robots qui dessinent au feutre sur un mur, une tabl
 | [`affleureuse/`](affleureuse/) | Table pour une affleureuse Metabo FM 500-6 : hauteur de fraise et butée réglées par moteur, depuis le téléphone, en contreplaqué de 10 mm | À l'étude |
 | [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau à la visseuse, et un guide parallèle, à la main puis motorisé si on veut | À l'étude, en pause |
 | [`laser/`](laser/) | Découpeuse laser fermée, diode de 60 W, pour des plaques de 1600 × 800 mm | À l'étude |
-| [`etabli/`](etabli/) | Établi de 5,50 m : machines sur socles interchangeables au centre, place pour l'affleureuse à droite, fond plat avec prises | À l'étude |
+| [`etabli/`](etabli/) | Établi de 5,50 m : machines sur socles interchangeables au centre, perceuse à gauche, affleureuse à droite, fond plat avec prises | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh

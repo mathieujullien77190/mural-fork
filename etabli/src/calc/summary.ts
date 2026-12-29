@@ -45,7 +45,7 @@ export const boards = (l: Layout) => {
     add(p.name, long, wide)
   }
   l.bays.forEach((bay, i) => {
-    for (const [from, to] of tray(l, bay).sheets) add(i ? 'Socle, place de droite' : 'Socle, place du centre', to[0] - from[0], to[2] - from[2])
+    for (const [from, to] of tray(l, bay).sheets) add(`Socle, place ${['du centre', 'de droite', 'de gauche'][i]}`, to[0] - from[0], to[2] - from[2])
   })
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
@@ -83,8 +83,7 @@ export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce(
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
 const sag = (force: number, span: number, width: number, height: number, stiffness: number) => (force * span ** 3) / (48 * stiffness * ((width * height ** 3) / 12))
 export const bending = (l: Layout) => {
-  const posts = [...new Set(l.posts.map((p) => p.from[0]))].sort((a, b) => a - b)
-  const beam = posts[1] - posts[0]
+  const beam = Math.max(...l.pieces.filter((p) => p.name === 'Poutre de niveau').map((p) => p.to[0] - p.from[0] - THIN))
   const ribs = l.pieces.filter((p) => p.part === 'traverses').map((p) => p.from[0]).sort((a, b) => a - b)
   const back = Math.max(...l.spans.map(([a, b]) => b - a))
   const wide = Math.max(...l.bays.map((b) => b.wide))
@@ -123,9 +122,10 @@ export const summary = (l: Layout) => {
   const b = bending(l)
   return table(['Mesure', 'Valeur'], [
     ['Longueur, vide contre le mur compris', `${nb((ROOM.wall + ROOM.right) / 10)} cm`],
-    ['Table de gauche', `${nb((-l.bays[0].wide / 2 - l.left) / 10)} cm`],
+    ['Chacune des deux tables de gauche', `${nb((l.bays[2].x - l.bays[2].wide / 2 - l.left) / 10)} cm`],
+    ['Du milieu de la place de gauche au milieu du centre', `${nb(-l.bays[2].x / 10)} cm`],
     ['Du bout de la place du centre au mur', `${nb((ROOM.wall - l.bays[0].wide / 2) / 10)} cm`],
-    ['Du milieu du centre au milieu de la deuxième place', `${nb(l.bays[1].x / 10)} cm`],
+    ['Du milieu du centre au milieu de la place de droite', `${nb(l.bays[1].x / 10)} cm`],
     ['Profondeur au sol, fond et montants compris', `${nb((l.settings.depth + PANEL + THIN) / 10, 1)} cm, plus le bras de la scie`],
     ['Fond, au-dessus des tables', `${nb((BACK.height - BACK.below) / 10, 1)} cm`],
     ['Hauteur des tables', `${nb(l.settings.height / 10)} cm`],

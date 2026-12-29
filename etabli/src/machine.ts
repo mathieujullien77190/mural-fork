@@ -12,7 +12,7 @@ export interface Part {
 const M_INFO = machines(600)
 export const PARTS: Part[] = [
   { id: 'plateaux', label: 'Plateaux', group: 'Tables', info: `Contreplaqué de ${PANEL} mm, posé sur ses traverses et vissé par-dessous. Au ras des machines, jamais plus haut : la planche buterait dessus.` },
-  { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux. Là où deux plateaux se touchent, il y en a une de chaque côté du joint : chacun se règle seul.' },
+  { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Deux raidisseurs derrière chaque panneau. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre : le bras de la scie y passe. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'montants', label: 'Montants du fond', group: 'Fond', info: 'Un derrière chaque poteau du fond, tenu par deux tiges M8. Les panneaux se rejoignent toujours sur un montant.' },
@@ -22,7 +22,7 @@ export const PARTS: Part[] = [
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Un par poteau : le châssis pose partout, même si le sol n’est pas plat.' },
   { id: 'coulisses', label: 'Coulisses', group: 'Places', info: 'Deux chevrons boulonnés aux poteaux, de chaque côté d’une place. Ce sont eux qui donnent la hauteur de la machine, pas le sol.' },
-  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur les coulisses, entre les poteaux, jusqu’aux taquets du fond. Tant que la place du centre fait la même largeur que celle de droite, un socle va dans les deux.' },
+  { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur les coulisses, entre les poteaux, jusqu’aux taquets du fond. Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
   { id: 'molettes', label: 'Molettes des socles', group: 'Places', info: 'Deux par socle, dans un insert de la coulisse. Toujours serrées avant de brancher la machine.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
@@ -45,7 +45,7 @@ const pocketsOf = (l: Layout, p: Piece) =>
   })
 
 /** Machine choisie dans chaque place ; `null` : vide. */
-export type Choice = [centre: MachineId | null, droite: MachineId | null]
+export type Choice = [centre: MachineId | null, droite: MachineId | null, gauche: MachineId | null]
 /** Tout l'établi, pour des tailles et des machines données. */
 export const createMachine = (l: Layout, choice: Choice) => {
   const pine = underInk(woodMaterials().face)
@@ -156,7 +156,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
     const [fixed, moving] = [new THREE.Group(), i ? new THREE.Group() : drawer]
     fixed.position.x = moving.position.x = bay.x
     group.add(fixed, moving)
-    const where = i ? 'place de droite' : 'place du centre'
+    const where = ['place du centre', 'place de droite', 'place de gauche'][i]
     const { sheets, stops, knobs } = tray(l, bay)
     stops.forEach(([a, b], n) => put('socles', `taquet-${i}-${n}`, `Taquet, ${where}`, board(a, b), fixed))
     const m = all.find((q) => q.id === choice[i])

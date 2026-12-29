@@ -72,6 +72,8 @@ for (const s of cases) {
     if (!boardsBack.some((p) => p.from[0] <= box.from[0] && p.to[0] >= box.to[0] && p.to[1] >= box.to[1])) say('fond', `prises hors d’un panneau (${at})`)
     l.bays.forEach((bay) => { for (const m of machines(s.depth)) if (!missing(m, bay.wide)) for (const k of m.blocks) if (overlap(box, { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2]] })) say('fond', `prises dans ${k.what} (${at})`) })
   }
+  // une longue planche, contre le guide de la scie ou sortant de la dégauchisseuse, passe devant la colonne de la perceuse et sous son mandrin
+  for (const k of machines(s.depth).find((m) => m.id === 'perceuse').blocks) if (!/mèche/.test(k.what) && overlap(k, { from: [-400, 0, -430], to: [400, 120, 0] })) say('machines', `${k.what} barre la longue planche (${at})`)
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- places : le socle glisse vers soi sans rien toucher ----
@@ -121,7 +123,7 @@ verify('longueur de la pièce, course et flexion', [
 const lost = []
 const seen = new Set()
 for (const m of machines(START.depth)) {
-  const made = createMachine(layout({ ...START, bay: Math.max(START.bay, m.wide) }), [m.id, null])
+  const made = createMachine(layout({ ...START, bay: Math.max(START.bay, m.wide) }), [m.id, null, null])
   made.pull(1)
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
   made.dispose()

@@ -14,7 +14,7 @@ Machines débranchées.
 | Scie à onglet | **De combien le bras part sur le côté, derrière, à 45° à gauche et à droite** | Dessiné droit | Il doit passer dans l'ouverture du fond |
 | Dégauchisseuse | **Longueur totale**, largeur, hauteur de la table de sortie | 1000 × 260 mm | **Estimé** |
 | Dégauchisseuse | Le côté par où sort le bois | À gauche, vers le mur | À vérifier : sinon, la retourner |
-| Perceuse | Socle, colonne, hauteur totale, course de la plaque | | **Estimé** |
+| Perceuse | Socle, colonne, hauteur totale, course de la plaque, **vide sous le mandrin remonté** quand la plaque est au ras des tables | 12 cm sous le mandrin | **Estimé** |
 | Toutes | Le poids | | Inconnu |
 
 ## 2. À mesurer dans le garage
@@ -25,7 +25,7 @@ Machines débranchées.
 
 ## 3. À décider
 
-- **La largeur de la place du centre.** 72 cm suffisent à la scie, à l'affleureuse et à la perceuse, et les socles vont alors dans les deux places. Une dégauchisseuse de 1 m n'y rentre pas : il faudrait 102 cm, et des socles différents pour la place de droite.
+- **La largeur de la place du centre.** 72 cm suffisent à la scie, à l'affleureuse et à la perceuse, et les socles vont alors dans les trois places. Une dégauchisseuse de 1 m n'y rentre pas : il faudrait 102 cm, et des socles différents pour les places de côté.
 - **La hauteur du fond** : 33,5 cm au-dessus des tables.
 - **Le nombre de prises** : trois réglettes, place supposée.
 

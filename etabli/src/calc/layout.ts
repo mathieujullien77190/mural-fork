@@ -40,6 +40,8 @@ export const LIMITS: Record<keyof Settings, [min: number, max: number]> = { heig
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : sa largeur, et la table au bout, à droite. */
 export const SECOND = { bay: 720, table: 630 }
+/** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. Même largeur que la deuxième : leurs socles s'échangent. */
+export const THIRD = { bay: 720 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -90,6 +92,8 @@ export const layout = (s: Settings) => {
   const half = s.bay / 2
   const [left, right] = [-ROOM.wall + ROOM.gap, ROOM.right]
   const second: [number, number] = [right - SECOND.table - SECOND.bay, right - SECOND.table]
+  const mid = (left - half) / 2
+  const third: [number, number] = [mid - THIRD.bay / 2, mid + THIRD.bay / 2]
   const Z = { devant: -INSET.front - TALL, derrière: -s.depth + INSET.back }
   type Row = keyof typeof Z
 
@@ -99,12 +103,13 @@ export const layout = (s: Settings) => {
     const post = (z: number) => add('poteaux', 'Poteau', [x, floor + FOOT, z], [x + THIN, top, z + TALL])
     return { x, posts: { devant: post(Z.devant), derrière: post(Z.derrière) }, side, bay }
   }
-  const stretch = (-half - THIN - left) / 3
-  const long = [0, 1, 2, 3].map((i) => (i < 3 ? column(left + i * stretch, 1) : column(-half - THIN, -1, 1)))
+  const far = [column(left, 1), column(third[0] - THIN, -1, 1)]
+  const close = [column(third[1], 1, -1), column(-half - THIN, -1, 1)]
   const middle = [column(half, 1, -1), column(second[0] - THIN, -1, 1)]
   const end = [column(second[1], 1, -1), column(right - THIN, -1)]
   const wings = [
-    { name: 'gauche', cols: long, from: left, to: -half },
+    { name: 'gauche', cols: far, from: left, to: third[0] },
+    { name: 'gauche', cols: close, from: third[1], to: -half },
     { name: 'milieu', cols: middle, from: half, to: second[0] },
     { name: 'droite', cols: end, from: second[1], to: right },
   ]
@@ -148,8 +153,8 @@ export const layout = (s: Settings) => {
     }
     for (const row of ['devant', 'derrière'] as const) beamX('Poutre basse', low + TALL, row, w.cols)
   }
-  // les deux places : reliées en bas seulement, sous le socle ; rien devant ni derrière la machine
-  for (const cols of [[long[3], middle[0]], [middle[1], end[0]]]) for (const row of ['devant', 'derrière'] as const) beamX('Poutre de liaison', low + 2 * TALL, row, cols)
+  // les places : reliées en bas seulement, sous le socle ; rien devant ni derrière la machine
+  for (const cols of [[far[1], close[0]], [close[1], middle[0]], [middle[1], end[0]]]) for (const row of ['devant', 'derrière'] as const) beamX('Poutre de liaison', low + 2 * TALL, row, cols)
   const rest = -TRAY.drop - TRAY.thick // dessus des coulisses
   for (const w of wings) for (const c of w.cols) if (c.bay) beamZ('coulisses', 'Coulisse', rest, c, c.bay)
 
@@ -157,26 +162,22 @@ export const layout = (s: Settings) => {
   const head = WASHER + 2 * NUT + 0.8
   wings.forEach((w, i) => {
     const mids = w.cols.map((c) => c.x + THIN / 2)
-    // une traverse sur chaque file de poteaux, une entre deux ; là où deux plateaux se touchent, une de chaque côté du joint
-    const joint = i === 0 ? (w.from + w.to) / 2 : null
+    // une traverse sur chaque file de poteaux, une entre deux
     const at = mids.flatMap((x, k) => {
       const next = mids[k + 1]
       if (next === undefined) return [x]
-      const between = (x + next) / 2
-      if (joint !== null && x < joint && next > joint) return [x, joint - THIN / 2 - 1, joint + THIN / 2 + 1]
-      return next - x > 380 ? [x, between] : [x]
+      return next - x > 380 ? [x, (x + next) / 2] : [x]
     })
     for (const x of at) {
       const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + 10], [x + THIN / 2, -PANEL, -10])
       for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2], dir: [0, 1, 0], through: [t, b] })
     }
-    const cuts = joint === null ? [w.from, w.to] : [w.from, joint, w.to]
-    cuts.slice(1).forEach((to, k) => add('plateaux', `Plateau ${w.name}`, [cuts[k], -PANEL, -s.depth], [to, 0, 0]))
+    add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth], [w.to, 0, 0])
   })
   // ---- fond : un montant derrière chaque poteau du fond, un panneau d'un montant à l'autre ----
   const face = -s.depth // son devant, au bord des plateaux
   const spans: [number, number][] = []
-  for (const [cols, from, to] of [[long, left, -half], [[...middle, ...end], half, right]] as const) {
+  for (const [cols, from, to] of [[[...far, ...close], left, -half], [[...middle, ...end], half, right]] as const) {
     const mids = cols.map((c) => {
       const x = Math.min(Math.max(c.x + (THIN - TALL) / 2, from), to - TALL)
       const post = c.posts.derrière
@@ -195,8 +196,8 @@ export const layout = (s: Settings) => {
   }
   /** Une réglette de prises de chaque côté du centre, une au bout de droite : milieu, en largeur. */
   const sockets = [spans[2], spans[3], spans[5]].map(([a, b]) => (a + b) / 2)
-  /** Les deux places : leur milieu et leur largeur. */
-  const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }]
+  /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
+  const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
   return { settings: s, pieces, bolts, crossings, floor, left, right, bays, sockets, spans, rest, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

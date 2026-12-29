@@ -4,20 +4,22 @@ import { nb } from '#lib/ui'
 import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/layout.ts'
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
 
-export type View = 'tout' | 'centre' | 'droite' | 'dessous' | 'arriere'
+export type View = 'tout' | 'gauche' | 'centre' | 'droite' | 'dessous' | 'arriere'
 const cm = (mm: number) => `${nb(mm / 10, Number.isInteger(mm / 10) ? 0 : 1)} cm`
 
 const dimensionsOf = (l: Layout): Dimension[] => {
   const one = (name: string, from: P3, to: P3, off: P3): Dimension => ({ label: `${name} : ${cm(Math.hypot(...to.map((v, i) => v - from[i])))}`, from, to, off })
-  const [half, second] = [l.bays[0].wide / 2, l.bays[1]]
+  const [half, second, third] = [l.bays[0].wide / 2, l.bays[1], l.bays[2]]
   const back = -l.settings.depth
   return [
     one('Du mur au milieu', [-ROOM.wall, 0, back], [0, 0, back], [0, 0, -260]),
     one('Du milieu au bout', [0, 0, back], [l.right, 0, back], [0, 0, -260]),
-    one('Table de gauche', [l.left, 0, 0], [-half, 0, 0], [0, 0, 160]),
+    one('Table', [l.left, 0, 0], [third.x - third.wide / 2, 0, 0], [0, 0, 160]),
+    one('Perceuse', [third.x - third.wide / 2, 0, 0], [third.x + third.wide / 2, 0, 0], [0, 0, 160]),
+    one('Table', [third.x + third.wide / 2, 0, 0], [-half, 0, 0], [0, 0, 160]),
     one('Centre', [-half, 0, 0], [half, 0, 0], [0, 0, 160]),
     one('Table', [half, 0, 0], [second.x - second.wide / 2, 0, 0], [0, 0, 160]),
-    one('Deuxième place', [second.x - second.wide / 2, 0, 0], [second.x + second.wide / 2, 0, 0], [0, 0, 160]),
+    one('Affleureuse', [second.x - second.wide / 2, 0, 0], [second.x + second.wide / 2, 0, 0], [0, 0, 160]),
     one('Table', [second.x + second.wide / 2, 0, 0], [l.right, 0, 0], [0, 0, 160]),
     one('Profondeur', [l.right, 0, 0], [l.right, 0, back], [140, 0, 0]),
     one('Fond', [l.right, 0, back], [l.right, BACK.height - BACK.below, back], [140, 0, 0]),
@@ -97,6 +99,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     const spot = (x: number) => new THREE.Vector3(x, -150, -plan.settings.depth / 2)
     const views: Record<View, [THREE.Vector3, number, THREE.Vector3]> = {
       tout: [middle, 3700, new THREE.Vector3(0.35, 0.5, 1)],
+      gauche: [spot(plan.bays[2].x), 2000, new THREE.Vector3(0.35, 0.45, 1)],
       centre: [spot(plan.bays[0].x), 1700, new THREE.Vector3(-0.35, 0.45, 1)],
       droite: [spot(plan.bays[1].x), 1700, new THREE.Vector3(-0.35, 0.45, 1)],
       dessous: [middle, 3400, new THREE.Vector3(0.45, -0.1, 1)],

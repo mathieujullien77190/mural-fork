@@ -17,6 +17,7 @@
       <aside>
         <div class="row" role="group" aria-label="Point de vue">
           <button type="button" data-view="tout">Tout</button>
+          <button type="button" data-view="gauche">Gauche</button>
           <button type="button" data-view="centre">Centre</button>
           <button type="button" data-view="droite">Droite</button>
           <button type="button" data-view="dessous">Dessous</button>
@@ -28,8 +29,9 @@
           <button type="button" id="pull" aria-pressed="false" title="La machine du centre glisse sur le chariot">Sortir la machine du centre</button>
         </div>
         <section aria-label="Machines">
+          <label>À gauche <select id="gauche"></select></label>
           <label>Au centre <select id="centre"></select></label>
-          <label>Deuxième place, à droite <select id="droite"></select></label>
+          <label>À droite <select id="droite"></select></label>
           <p id="fit" class="verdict" role="status" hidden></p>
         </section>
         <section id="tailles" aria-label="Tailles">
