@@ -35,6 +35,7 @@ Machines débranchées.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
 - **Les blocs de prises** : choisir le modèle, puis mesurer son ouverture (170 × 56 mm supposés) et sa profondeur, 6 cm au plus.
+- **Les deux boîtes à accrocher** : les essayer, puis dire quelles autres tailles il te faut.
 - **Les multiprises et le groupe technique** : tailles supposées, 240 × 52 × 38 mm et 240 × 60 × 45 mm. Il faut 24 cm de haut entre la table et l'étagère.
 
 ## 4. Pas encore dessiné

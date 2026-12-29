@@ -1,10 +1,11 @@
 import { loadModules, takeFrom } from '#lib/cad'
-import { createHidden, createPartsList, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
+import { createHidden, createPartsList, download, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
 import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
 import swapping from '../docs/machines.md?raw'
+import { boxesSvg } from './calc/boxes.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
 import { barTable, battenTable, cutTable, hardwareTable, mdfTable, plateTable, stripTable, summary } from './calc/summary.ts'
@@ -119,7 +120,7 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 // ---- pages ----
 const fill = (text: string) => {
   const l = layout(START)
-  const tables: Record<string, () => string> = { barres: () => barTable(l), pieces: () => cutTable(l), plaques: () => plateTable(l), mdf: () => mdfTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), tasseaux: stripTable, caissons: battenTable }
+  const tables: Record<string, () => string> = { barres: () => barTable(l), pieces: () => cutTable(l), plaques: () => plateTable(l), mdf: () => mdfTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => `<div class="laser-plan"><button type="button" id="boxes-plan">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg()}</div>`, tasseaux: stripTable, caissons: battenTable }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
 const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, decoupe: cutting, calculs: theory }
@@ -144,5 +145,8 @@ const open = () => {
   $('#doc-text').innerHTML = fill(doc)
   $('#doc').scrollTop = 0
 }
+$('#doc-text').addEventListener('click', (e) => {
+  if (e.target instanceof HTMLElement && e.target.id === 'boxes-plan') download('etabli-boites.svg', boxesSvg(), 'image/svg+xml')
+})
 addEventListener('hashchange', open)
 open()

@@ -82,3 +82,17 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 4. L'étagère : 1026, 778 et 1026 à gauche de la scie, 561 et 1379 à droite, **joints au milieu des poteaux**. Mesure tes poteaux en place avant de couper. Sa bande : 1230 et 1600 à gauche, 340 et 1600 à droite. Ses joints tombent ailleurs que ceux de l'étagère. Les morceaux de 1600 prennent toute la longueur du panneau : vérifie qu'il fait bien 1600.
 5. Pose l'étagère sur les poteaux, contre le fond : colle son chant, deux vis de 4 × 60 dans chaque poteau, et une de 4 × 40 tous les 20 cm à travers le fond, dans son chant.
 6. Colle la bande debout sur l'étagère, **1 cm en avant** de son bord arrière, pour laisser passer les câbles des lampes. Avant, perce-y les trous des serflex : deux de 5 mm l'un au-dessus de l'autre, à 14 mm, tous les 30 cm environ, à la hauteur du câble. Puis visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 3 mm au milieu du chant : c'est du MDF, il se fend vite.
+
+## Les deux boîtes à accrocher
+
+Pour essayer : une boîte à crayons de 90 × 60 × 90 mm, et une à téléphone de 96 × 28 × 90, assez large pour ton Crosscall debout **sans coque**, avec un trou dessous pour son câble. **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayées.
+
+1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord un coin d'essai.
+2. Mesure aussi l'épaisseur du fond : le crochet est prévu pour 15 mm, avec 1 mm de jeu.
+3. Le noir se coupe, le bleu donne le nom des planches. C : crayons, T : téléphone.
+4. Colle le dessous et les quatre côtés, puis le crochet : le dessus sur le dos, la petite planche derrière. Contrôle l'équerre et laisse sécher.
+5. Pose-la à cheval sur le bord du fond. Charge légère seulement : seule la colle tient le crochet.
+
+Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais couper seul**.
+
+<!-- boites -->

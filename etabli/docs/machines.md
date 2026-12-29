@@ -104,6 +104,11 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 - **Règle le col machine arrêtée.** La lampe reste hors du passage de la planche, et loin de la lame, de la mèche et de la fraise.
 - Une lampe ne remplace pas un bon éclairage du garage : il ne faut pas d'ombre sur la coupe.
 
+## Les boîtes à accrocher
+
+- Deux boîtes d'essai, crayons et téléphone, posées à cheval sur le bord du fond, entre la perceuse et la scie. Elles descendent jusqu'à 21 cm au-dessus des tables et glissent où tu veux.
+- **Rien ne les bloque vers le haut** : ça vibre, surveille qu'elles restent en place, et tiens-les loin de la lame, de la mèche et de la fraise. Prends ton crayon ou ton téléphone machine arrêtée.
+
 ## Les prises
 
 - Quatre blocs de 3 prises, dans le fond, juste sous l'étagère, à 20 cm des tables : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.

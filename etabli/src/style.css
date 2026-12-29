@@ -27,3 +27,4 @@ aside .hint { margin: 0; }
 .sheet-part { fill: #ecd9b0; stroke: #7a5a22; stroke-width: 3; }
 .sheet text { text-anchor: middle; fill: #2b2620; }
 .sheet .soft { fill: #6b6256; }
+.laser-plan svg { display: block; width: 100%; max-width: 640px; height: auto; margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }

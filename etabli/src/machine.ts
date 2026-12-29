@@ -8,6 +8,8 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
+import { createTray } from './boxes.ts'
+import { cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
 import { createSaw } from './saw.ts'
@@ -29,6 +31,7 @@ export const PARTS: Part[] = [
   { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
   { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur l’étagère, 1 cm en avant du dos des poteaux : les câbles des lampes passent dans ce creux ; rien derrière la scie, qui va jusqu’au mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
+  { id: 'boîtes', label: 'Boîtes à accrocher', group: 'Fond', info: 'Deux boîtes d’essai, une pour les crayons, une pour le téléphone, en contreplaqué de 3 mm à crans, collées. Leur crochet coiffe le bord du fond, avec 1 mm de jeu : elles se posent et s’enlèvent sans outil, et glissent où tu veux. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
   { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie et deux lampes ; à droite, la troisième lampe. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
   { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. La ligne vient du trou au plafond, en haut à gauche, passe par le premier bloc et arrive ici, puis repart vers les trois autres blocs : du câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière, puis au dos des poteaux, tenu par des serflex ; les deux multiprises s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se desserre par-devant pour la déplacer. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
@@ -192,6 +195,12 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     o.position.set(q.x, BACK.height - BACK.below, -l.settings.depth)
     put('lampes', `lampe-${i}`, 'Lampe à col de cygne', o)
   })
+
+  for (const t of TRAYS) {
+    const o = createTray(t)
+    o.position.set(...cornerOf(t, l.settings.depth))
+    put('boîtes', `boîte-${t.id}`, `${t.label} : ${t.wide} × ${t.deep} × ${t.high} mm`, o)
+  }
 
   // ---- multiprises, groupe technique et câbles ; le câble de la scie est avec elle ----
   {

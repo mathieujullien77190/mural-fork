@@ -351,6 +351,40 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   verify('multiprises et câbles', [...wrong])
   console.log(`      ${ties.length} serflex, ${cords.map((c) => `${c.label} ${Math.round(c.long)}`).join(', ')}`)
 }
+// ---- boîtes à accrocher : les crans s'emboîtent, le crochet coiffe le fond, le plan tient sur la feuille ----
+{
+  const { BOX, boxesSvg, cornerOf, layOut, PLAN, platesOf, TRAYS } = await import('../src/calc/boxes.ts')
+  const wrong = new Set()
+  const inside = ([x, y], ring) => ring.reduce((odd, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd }, false)
+  const fond = l.pieces.filter((p) => p.name === 'Fond')
+  for (const t of TRAYS) {
+    const plates = platesOf(t)
+    const corner = cornerOf(t, START.depth)
+    const n = (p) => [p.u[1] * p.v[2] - p.u[2] * p.v[1], p.u[2] * p.v[0] - p.u[0] * p.v[2], p.u[0] * p.v[1] - p.u[1] * p.v[0]]
+    const has = (p, q) => {
+      const d = q.map((v, i) => v - p.at[i])
+      const [a, b, c] = [p.u, p.v, n(p)].map((w) => w.reduce((s, v, i) => s + v * d[i], 0))
+      return c > 0 && c < BOX.wall && inside([a, b], p.outline) && !p.holes.some((h) => inside([a, b], h))
+    }
+    // point par point : jamais deux planches au même endroit, et aucun trou dans l'enveloppe des joints
+    const [tall, T, over] = [Math.max(...plates.map((p) => p.high)), BOX.wall, 2 * BOX.wall + PANEL + BOX.play]
+    for (let x = 0.5; x < t.wide; x += 1) for (let y = 0.5; y < tall; y += 1) for (let z = T - over + 0.5; z < t.deep; z += 1) {
+      const count = plates.filter((p) => has(p, [x, y, z])).length
+      const shell = z > 0 ? y < t.high && (x < T || x > t.wide - T || y < T || z < T || z > t.deep - T) || (z < T && y < tall) : y > tall - T || (z < T - over + T && y > tall - BOX.lip)
+      const hole = t.slot && y < T && Math.abs(x - t.wide / 2) < t.slot[0] / 2 && Math.abs(z - t.deep / 2) < t.slot[1] / 2
+      if (count !== (shell && !hole ? 1 : 0)) wrong.add(`${t.label} : ${count} planche(s) en ${[x, y, z]}`)
+    }
+    const whole = { from: [corner[0], corner[1], corner[2]], to: [corner[0] + t.wide, corner[1] + tall, corner[2] + t.deep] }
+    if (!fond.some((p) => near(corner[1] + tall - T, p.to[1]) && near(corner[2], p.to[2]) && whole.from[0] > p.from[0] + 10 && whole.to[0] < p.to[0] - 10)) wrong.add(`${t.label} ne coiffe pas le fond`)
+    const back = { from: [corner[0], corner[1] + tall - BOX.lip, corner[2] + T - over], to: [corner[0] + t.wide, corner[1] + tall, corner[2] + 2 * T - over] }
+    for (const p of l.pieces) if (overlap(back, p) || overlap(whole, p)) wrong.add(`${t.label} dans ${p.name}`)
+    if (l.lamps.some((q) => Math.abs(q.x - t.x) < t.wide / 2 + 30) || l.sockets.some((x) => Math.abs(x - t.x) < t.wide / 2 + SOCKETS.long / 2 + 20) || TRAYS.some((o) => o !== t && Math.abs(o.x - t.x) < (o.wide + t.wide) / 2 + 10)) wrong.add(`${t.label} contre une lampe, des prises ou l'autre boîte`)
+  }
+  const spots = layOut().map(({ plate: p, x, y }) => ({ from: [x, y], to: [x + p.wide, y + p.high] }))
+  if (spots.some((a, i) => a.to[0] > PLAN.width - 4 || a.to[1] > PLAN.height - 4 || spots.some((b, j) => j > i && [0, 1].every((k) => Math.min(a.to[k], b.to[k]) > Math.max(a.from[k], b.from[k]))))) wrong.add('plan qui déborde')
+  if ((boxesSvg().match(/<path/g) ?? []).length !== 7 * TRAYS.length || /NaN/.test(boxesSvg())) wrong.add('plan incomplet')
+  verify('boîtes à accrocher', [...wrong].slice(0, 6))
+}
 // ---- la table de la perceuse : une pièce, entaillée juste autour de la semelle ----
 {
   const { bite, from, to } = machines().find((m) => m.id === 'perceuse').blocks.find((k) => k.bite)
