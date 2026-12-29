@@ -65,6 +65,12 @@ export const THIRD = { bay: 720 }
 /** Lampes à col de cygne, demande de l'utilisateur : une par machine, pincées en haut du fond. `rise` : du haut du fond à la barre, sur le dessin ; `reach` : leur portée ; `front` : ce que la vis de la pince dépasse devant le fond, de ce côté à sa demande. Tailles de la fiche, à peu près. */
 export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
 
+/**
+ * Son laser, Sculpfun E1 Pro 21 W, fermé : rangé sous la table du bout, à gauche, à la place de deux bacs, ou posé dessus, au milieu, à sa demande. Tailles estimées d'après les photos et sa zone de travail.
+ * `front` : du bord des tables à lui ; `kg` : poids de la fiche, carton compris.
+ */
+export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
+
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
@@ -349,8 +355,6 @@ export const layout = (s: Settings) => {
   const { thin: flat, tall } = BATTEN
   const racks = [
     { a: close[0].x + THIN + 5, b: close[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
-    // au bout, au plus étroit : les guides du bord touchent les pieds
-    { a: far[0].x + THIN, b: far[1].x, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
     // sous la perceuse, un grand, à la demande de l'utilisateur : la poutre y est basse, et son cadre n'a rien au milieu en bas
     under(mid, low + TALL, BIN.high),
     // au centre et à droite, la poutre basse passe plus haut
@@ -374,6 +378,9 @@ export const layout = (s: Settings) => {
       bins: sides.map((k) => ({ at: [x0 + (k * pitch) / 2, shelf + flat, stop + BIN.long / 2] as P3, high })),
     }
   })
+  // ---- sous la table du bout : le laser, sur une planche collée sur les deux poutres basses ----
+  const [inside, outside] = [far[0].x + THIN + 2, far[1].x - 2]
+  const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, Z.derrière + TALL] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
   const rails = racks.flatMap((r) => r.rails)
   const bins = racks.flatMap((r) => r.bins)
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
@@ -411,6 +418,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, stays, vacuum, chests, racks, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, stays, vacuum, chests, racks, laser, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

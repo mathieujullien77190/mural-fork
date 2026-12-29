@@ -63,7 +63,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, duct: 'saw' as Duct, hand: false }
+  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, duct: 'saw' as Duct, hand: false, stowed: true }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
@@ -76,6 +76,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   }
   const show = () => {
     machine.hide(parts, units)
+    machine.stow(state.stowed)
     slide()
     sizes.visible = state.sizes
     // le sol descend, comme dans son garage
@@ -296,6 +297,10 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     showHand: (on: boolean) => {
       state.hand = on
       slide()
+    },
+    stowLaser: (on: boolean) => {
+      state.stowed = on
+      show()
     },
     slideBins: (out: boolean) => {
       state.binGoal = out ? 1 : 0

@@ -20,6 +20,7 @@ Machines débranchées.
 | Raboteuse | **Comment ses rallonges se démontent** | Retirées | À lire dans sa notice : elle dit si la machine peut marcher sans |
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
 | Perceuse | Du bord de derrière de la semelle à la colonne, et de la colonne à la mèche | 43 et 130 mm | **Estimé**. Semelle de 330 × 350 × 30 : sa fiche |
+| Laser (Sculpfun E1 Pro) | Largeur, profondeur, hauteur capot fermé **et ouvert**, place du tuyau derrière | 590 × 500 × 215 mm | **Estimé** sur photo. Le site donne 675 × 585 × 285, sans doute le carton |
 | Bac de 60 L | Largeur de son pied, tout en bas | 376 mm | **Estimé** : les guides se collent contre lui |
 
 ## 2. À mesurer dans le garage
@@ -27,7 +28,7 @@ Machines débranchées.
 - **La pente du sol** : environ 9 cm sur 5 m, constante, mesurée au laser et au niveau de 2 m. Le sol descend **vers la droite, du côté de la porte**. Les tables restent de niveau, et chaque poteau a sa longueur : la page Calcul des coupes les donne, **du plus court au plus long, sur presque 10 cm**.
 - **Avant de couper les poteaux** : laser au mur, mesure du trait au sol à 12, 104, 181, 281, 359, 412, 482 et 547 cm du mur de gauche, contre le mur puis 65 cm devant. Les pieds ne rattrapent que **9 mm de chaque côté** : corrige la longueur de tout poteau qui s'écarte de plus de 5 mm. Rien n'est prévu pour une pente du mur vers toi.
 - La longueur libre : 5,50 m dans le modèle.
-- **La largeur du pied d'un bac** : 376 mm, supposés. Au bout de gauche, il y a 85,8 cm entre les pieds de l'établi, juste pour deux bacs et leurs trois guides.
+- **La largeur du pied d'un bac** : 376 mm, supposés.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 12 cm.
 - **Derrière l'établi : 1 cm jusqu'au mur**. La scie arrive au ras du dos des poteaux ; l'affleureuse s'arrête 1 cm avant. À vérifier tête levée et reculée à fond.

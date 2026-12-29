@@ -57,6 +57,7 @@ press('#measure', (on) => {
   scene.measure(on, tell)
 })
 press('#pull', scene.pull)
+press('#laser', scene.stowLaser)
 press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)
 press('#guide', scene.alignGuide)

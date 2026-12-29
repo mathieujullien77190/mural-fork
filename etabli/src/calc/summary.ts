@@ -1,6 +1,6 @@
 import { mainLength, power } from './power.ts'
 import { nb } from '#lib/ui'
-import { BACK, BOLT, KEY, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BOLT, KEY, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, LASER, MDF, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { screwCount } from './screws.ts'
 import { holder, HOLDER } from './hoses.ts'
@@ -69,6 +69,7 @@ export const boards = (l: Layout) => {
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
   add(holder(l).what, HOLDER.long, HOLDER.high)
+  add(l.laser.shelf.what, l.laser.shelf.to[0] - l.laser.shelf.from[0], l.laser.shelf.to[2] - l.laser.shelf.from[2])
   // tablettes, table de la perceuse et ses cales
   for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
@@ -130,7 +131,7 @@ export const feetLoad = (l: Layout) => {
   const chests = l.chests.reduce((n, c) => n + chestWeight(c.cheeks) + chestWeight(c.box) + DRAWER.load, 0)
   const shelf = l.spans.reduce((n, [a, b]) => n + ((b - a) / 1000) * SHELF.load, 0)
   const [saw, drill, router, things] = [32, 11, 20, 100]
-  const still = weight(l) + crates + drill + router + things + chests + shelf + l.bins.length * (BIN.load + 3)
+  const still = weight(l) + crates + drill + router + things + chests + shelf + l.bins.length * (BIN.load + 3) + LASER.kg
   return { total: Math.round(still + saw), mean: Math.round((still + saw) / l.posts.length), worst: Math.round(still / l.posts.length + saw / 4 + 100) }
 }
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
@@ -177,7 +178,7 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant, avec de la colle. Avant-trou de 3 mm'],
     ['Vis à bois 4 × 60, tête fraisée', `**${2 * l.posts.length / 2}**`, 'Étagère : deux dans le haut de chaque poteau du fond'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
-    ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas, deux sous chaque table de gauche, et un sous la perceuse : voir plus bas'],
+    ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas, deux sous la deuxième table de gauche, et un sous la perceuse : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas : sous la scie, sous l’affleureuse et sous le tiroir de droite'],
     ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroirs : deux à gauche et un à droite, au-dessus des bacs. Voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, dont sept par-devant dans la façade, avec de la colle. Dans le chant du MDF : avant-trou de 3 mm'],

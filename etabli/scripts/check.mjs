@@ -113,7 +113,7 @@ for (const s of cases) {
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- bacs : posés sur leur tablette, ils se tirent sans rien toucher et se soulèvent un peu ----
-  if (l.bins.length !== 8) say('bacs', 'il en faut huit')
+  if (l.bins.length !== 6) say('bacs', 'il en faut six')
   l.bins.forEach(({ at: [x, y, z], high }, i) => {
     if (l.bins.some(({ at: [o] }, j) => j !== i && Math.abs(x - o) < BIN.wide + 3)) say('bacs', 'les deux rebords se touchent')
     const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + high + 60, 700] }
@@ -391,6 +391,34 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const size = box.max.clone().sub(box.min).toArray()
   verify('aspirateur en détail', [VACUUM.width, VACUUM.height, VACUUM.depth].some((v, k) => Math.abs(v - size[k]) > 4) ? [size.map(Math.round).join(' × ')] : [])
   made.dispose()
+}
+// ---- le laser : rangé sous la table du bout, ou posé dessus, sans toucher au reste ----
+{
+  const { LASER } = await import('../src/calc/layout.ts')
+  const { HOSE, hoses } = await import('../src/calc/hoses.ts')
+  const { power } = await import('../src/calc/power.ts')
+  const made = createMachine(l, chosen('scie'), router)
+  const top = l.pieces.find((p) => p.name === 'Plateau gauche')
+  const { shelf } = l.laser
+  const wrong = new Set()
+  const solid = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: `${p.mark} ${p.name}` }))), ...l.stays.map((k) => ({ ...k, name: k.what })), ...l.rails.map((k) => ({ ...k, name: k.what })), ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()]).map((k) => ({ ...k, name: k.what }))]
+  for (const p of l.pieces) if (overlap(shelf, p)) wrong.add(`planche dans ${p.mark} ${p.name}`)
+  if (l.pieces.filter((p) => /^Poutre basse/.test(p.name) && near(p.to[1], shelf.from[1]) && Math.min(p.to[2], shelf.to[2]) - Math.max(p.from[2], shelf.from[2]) > 50 && p.from[0] < shelf.from[0] && p.to[0] > shelf.to[0]).length !== 2) wrong.add('planche pas posée sur les deux poutres')
+  for (const stowed of [true, false]) {
+    made.stow(stowed)
+    const box = made.locate('laser').reduce((a, q) => a.union(q), new THREE.Box3())
+    const body = { from: box.min.toArray(), to: box.max.toArray() }
+    const where = stowed ? 'rangé' : 'sur la table'
+    // rangé, il sort droit devant, avec 1 cm partout
+    const way = stowed ? { from: [body.from[0] - 10, body.from[1] + 0.1, body.from[2] - 10], to: [body.to[0] + 10, body.to[1] + 10, 700] } : body
+    for (const q of [...solid, ...(stowed ? [] : [shelf])]) if (overlap(way, q)) wrong.add(`${where}, touche ${q.name ?? q.what}`)
+    for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(way, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`${where}, touche ${h.label}`)
+    for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`${where}, touche ${c.label}`)
+    if (Math.abs(body.from[1] - (stowed ? shelf.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > 0 || Math.abs((body.from[0] + body.to[0] - 16) / 2 - (top.from[0] + top.to[0]) / 2) > 2) wrong.add(`${where}, mal posé`)
+    if ([LASER.width, LASER.height, LASER.depth].some((v, k) => Math.abs(v - (body.to[k] - body.from[k])) > 18)) wrong.add('pas à sa taille')
+  }
+  made.dispose()
+  verify('laser', [...wrong])
 }
 // ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----
 {

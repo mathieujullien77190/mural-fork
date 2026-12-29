@@ -101,7 +101,7 @@ Les fiches sont lues, rien n'est essayé. **Mesure d'abord** la sortie de la sci
 
 ## Bacs
 
-Tu les as déjà : ils ne sont pas dans la liste. Le dessin compte cinq bacs de 60 × 40 × 32 cm et trois de 60 × 40 × 20, 20 kg au plus dans chacun. **Mesure les tiens** : largeur du bord, largeur du pied, hauteur.
+Tu les as déjà : ils ne sont pas dans la liste. Le dessin compte trois bacs de 60 × 40 × 32 cm et trois de 60 × 40 × 20, 20 kg au plus dans chacun. **Mesure les tiens** : largeur du bord, largeur du pied, hauteur.
 
 Une caisse de 64 × 44 × 37 cm entre sous la perceuse, petit côté devant, **si elle est posée à même les deux poutres basses**, sans les deux lambourdes à plat : il reste alors 2,4 cm au-dessus. Avec elles, il manque 1 cm. Ses guides seraient à écarter, et la butée de derrière à reculer de 4 cm : pas dessiné.
 
