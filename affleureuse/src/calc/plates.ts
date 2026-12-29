@@ -514,16 +514,16 @@ const hooks: Plate[] = [
  * Il les coupe à part : ils ne sont ni dans `PLATES`, ni dans les plans de découpe. `wide` et `deep` : le creux ; `mid` : du mur au milieu du câble.
  */
 export const CLIP = { t: 3, long: 44, high: 11, wide: 24, deep: 6.5, mid: 3.2 } as const
-/** Parois, puis de quel côté est le vide : côté gauche et niche (x), fond et bandeau (z). */
-export const WALLS = { side: [-wall, 1], niche: [NICHE.left - T, -1], back: [-345 + D, 1], front: [CASE.front - D, -1] } as const
+/** Parois, puis de quel côté est le vide : niche (x), fond (z), dessous du plateau (y). */
+export const WALLS = { niche: [NICHE.left - T, -1], back: [-345 + D, 1], top: [-D, -1] } as const
 type Wall = keyof typeof WALLS
 const near = (w: Wall) => WALLS[w][0] + WALLS[w][1] * CLIP.mid
 /**
- * Chemins le long des parois. Zéro : `low`, sa hauteur sur le côté et le fond ; `up`, sa montée dans l'angle de devant (z). Butée, à gauche : hauteurs sur le fond. Butée, à droite : posés sur le dessus de la niche (y, z), à la demande de l'utilisateur,
+ * Chemins le long des parois. Zéro : `low`, sa hauteur sur le fond ; `blue`, où le bleu monte, à côté du noir (x), puis avance sous le plateau (`top`), à la demande de l'utilisateur. Butée, à gauche : hauteurs sur le fond. Butée, à droite : posés sur le dessus de la niche (y, z), à la demande de l'utilisateur,
  * sans U, qu'il ne pourrait pas y coller, puis dans la descente commune. `down` : place de chacun dans cette descente (x) ; `gate` : sa hauteur en entrant dans la niche. Le plus à droite entre le plus haut : rien ne se croise.
  */
 export const RUNS = {
-  side: near('side'), niche: near('niche'), back: near('back'), front: near('front'), low: -204, up: 138, blue: -43,
+  niche: near('niche'), back: near('back'), low: -204, blue: -176, top: near('top'),
   left: { motor: -57, contact: -84 }, over: { y: NICHE.high + T + 3.6, motor: -316, contact: -309 },
   down: { 'moteur 1': -95, 'contact 1': -99.4, 'moteur -1': -103.8, 'contact -1': -108.2, 'zéro': -111.4 },
   gate: { 'moteur 1': -217, 'contact 1': -221.4, 'moteur -1': -225.8, 'contact -1': -230.2, 'zéro': -233.5, 'contact 0': -236.8, 'moteur 0': -241.2 },
@@ -535,7 +535,7 @@ const clipOn = (onto: Wall, run: Clip['run'], at: readonly [number, number], hol
   const [face, k] = WALLS[onto]
   const staple = [[0, -half], [CLIP.high, -half], [CLIP.high, half], [0, half], [0, gap], [CLIP.deep, gap], [CLIP.deep, -gap], [0, -gap]]
   // la paroi d'abord, sauf là où le plan de la planche commence par l'autre axe
-  const swap = onto === 'back' && run === 'y'
+  const swap = onto === 'top' || (onto === 'back' && run === 'y')
   const outline = staple.map(([d, v]): Point => swap ? [at[1] + v, face + k * d] : [face + k * d, at[1] + v])
   const plane = run === 'x' ? 'zy' : run === 'y' ? 'xz' : 'xy'
   return { wall: onto, run, at, holds, plate: { label: 'Petit U', part: 'crochets', group: 'fixe', plane, from: at[0] - CLIP.t / 2, t: CLIP.t, round: [], slots: [], outline } }
@@ -543,11 +543,9 @@ const clipOn = (onto: Wall, run: Clip['run'], at: readonly [number, number], hol
 const RIGHT: Wire[] = ['moteur 1', 'contact 1']
 /** Toujours un juste avant et un juste après un angle, à sa demande : les fils suivent les bords sans couper. */
 export const HELD: Clip[] = [
-  ...[-244, -185].map((x) => clipOn('front', 'x', [x, RUNS.blue], ['bleu'])),
-  ...[-155, -70].map((y) => clipOn('back', 'y', [y, -168], ['noir'])),
-  ...[-143, -189].map((y) => clipOn('side', 'y', [y, RUNS.up], ['bleu'])),
-  ...[113, 20, -75, -165, -240, -311].map((z) => clipOn('side', 'z', [z, RUNS.low], ['bleu'])),
-  ...[-243, -194].map((x) => clipOn('back', 'x', [x, RUNS.low], ['bleu'])), clipOn('back', 'x', [-130, RUNS.low], ['bleu', 'noir']),
+  ...[-155, -70].map((y) => clipOn('back', 'y', [y, -168], ['bleu', 'noir'])), clipOn('back', 'y', [-38, RUNS.blue], ['bleu']),
+  ...[-303, -205, -110, -15, 70].map((z) => clipOn('top', 'z', [z, RUNS.blue], ['bleu'])), clipOn('top', 'x', [-156, REST.hole[0]], ['bleu']),
+  clipOn('back', 'x', [-130, RUNS.low], ['bleu', 'noir']),
   clipOn('back', 'y', [-78.5, -243], ['moteur -1']), ...[-205, -135].map((x) => clipOn('back', 'x', [x, RUNS.left.motor], ['moteur -1'])),
   ...[-194, -142].map((x) => clipOn('back', 'x', [x, RUNS.left.contact], ['contact -1'])),
   clipOn('back', 'y', [-68, 243], ['moteur 1']),

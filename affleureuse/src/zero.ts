@@ -39,9 +39,9 @@ const crocodile = (M: Matters, open: number, sleeve: (typeof PAIR)[number] = PAI
   return g
 }
 const [sx, sy, sz] = SPLIT
-/** De la séparation, par le côté gauche, au trou du support, sous le plateau, puis de l'autre côté. */
+/** De la séparation, contre le fond à côté du noir, par-dessus les deux câbles de la butée, puis sous le plateau jusqu'au trou du support. */
 const [hz, hy] = REST.hole
-const toRest: Vec[] = [[sx - 14, sy, sz], [RUNS.side, sy, sz], [RUNS.side, sy, RUNS.up], [RUNS.side, RUNS.blue, RUNS.up], [RUNS.side, RUNS.blue, RUNS.front], [-150, RUNS.blue, RUNS.front], [-138, hy, hz], [-98, hy, hz]]
+const toRest: Vec[] = [[RUNS.blue, sy, sz], ...([[-100, 0], [-92, 2.4], [-67, 2.4], [-63, 4.4], [-51, 4.4], [-46, 0], [RUNS.top, 0]] as const).map(([y, out]): Vec => [RUNS.blue, y, sz + out]), [RUNS.blue, RUNS.top, hz], [-150, RUNS.top, hz], [-138, hy, hz], [-98, hy, hz]]
 /** Pince rangée : son milieu ; elle monte sur la languette. */
 const HOME: Vec = [REST.x + 5, REST.finger[1] - 5, REST.finger[0]]
 const [gx, gz] = GROUND

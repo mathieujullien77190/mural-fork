@@ -20,6 +20,7 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 ## 2. Acheter
 
 - La liste est dans la page **Achats**. À la réception, **avant de couper le caisson** : les vis de l'arrêt d'urgence doivent tomber en face des trous. Je les ai placés d'après la photo de l'annonce.
+- **Les pinces crocodile** : l'annonce ne dit pas de combien elles s'ouvrent. À la réception, essaie-en une sur la queue d'une fraise (6 mm) : elle doit la prendre franchement et ne pas glisser. Sinon, une pince de 45 à 50 mm de long.
 - Dis les numéros que tu as déjà. Tes serflex doivent faire au moins 250 mm de long.
 
 ## 3. Couper

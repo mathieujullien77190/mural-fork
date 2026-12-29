@@ -505,9 +505,10 @@ console.log(`      ${sizes.join(' ; ')}`)
   const names = { 'moteur -1': 'Moteur de la butée, gauche', 'moteur 1': 'Moteur de la butée, droite', 'moteur 0': 'Moteur de la hauteur', 'contact -1': 'Contact de la butée, gauche', 'contact 1': 'Contact de la butée, droite', 'contact 0': 'Contact de la hauteur' }
   const all = [STORED, usedWays()].map((w) => ({ ...Object.fromEntries(Object.entries(names).map(([id, n]) => [id, [wayOf(n), /moteur/.test(id) ? 2.5 : 1.4]])), bleu: [walk(wholeWire(0, w.blue, 5)), 0.8], noir: [walk(wholeWire(1, w.black, 5)), 0.8] }))
   const inHollow = ({ wall, run, at }, pts, r) => pts.some(([x, y, z]) => {
-    const [along, across] = run === 'x' ? [x, y] : run === 'y' ? [y, wall === 'back' ? x : z] : [z, y]
+    const [along, across] = run === 'x' ? [x, y] : run === 'y' ? [y, wall === 'back' ? x : z] : [z, wall === 'top' ? x : y]
     const [face, k] = WALLS[wall]
-    const depth = k * ((/side|niche/.test(wall) ? x : z) - face)
+    if (wall === 'top') return Math.abs((run === 'x' ? x : z) - at[0]) < 1.5 && Math.abs((run === 'x' ? z : x) - at[1]) + r < CLIP.wide / 2 && k * (y - face) - r > 0 && k * (y - face) + r < CLIP.deep
+    const depth = k * ((wall === 'niche' ? x : z) - face)
     return Math.abs(along - at[0]) < 1.5 && Math.abs(across - at[1]) + r < CLIP.wide / 2 && depth - r > 0 && depth + r < CLIP.deep
   })
   const astray = HELD.filter((c) => !all.every((set) => Object.entries(set).every(([n, [pts, r]]) => inHollow(c, pts, r) === c.holds.includes(n))))
@@ -516,7 +517,7 @@ console.log(`      ${sizes.join(' ; ')}`)
     const [along, across] = [at[0], at[1] + d]
     const [face, k] = WALLS[wall]
     const [f, z] = [face - k, run === 'z']
-    const p = /side|niche/.test(wall) ? [f, z ? across : along, z ? along : across] : [run === 'x' ? along : across, run === 'x' ? across : along, f]
+    const p = wall === 'top' ? [run === 'x' ? along : across, f, run === 'x' ? across : along] : wall === 'niche' ? [f, z ? across : along, z ? along : across] : [run === 'x' ? along : across, run === 'x' ? across : along, f]
     return PLATES.some((w) => inPlate(w, ...p))
   })
   const loose = HELD.filter((c) => !glued(c))

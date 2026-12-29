@@ -123,7 +123,7 @@ Il faut : **M3 × 16 (4)**, **M3 × 20 (30)**, **M3 × 30 (29)**, 63 écrous et 
 <details>
 <summary class="buy"><b>16. Pinces crocodile (2)</b><span><a href="https://www.amazon.fr/dp/B0GYLV367N">Cobee, 35 mm, lot de 40</a></span><span>6,78 €<small>utilisé : 0,34 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur la vis de la plaque de zéro. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
+**Pourquoi :** une pour le fil bleu, sur la fraise ; une pour le fil noir, sur la vis de la plaque de zéro. **À vérifier :** elle doit s'ouvrir à plus de 6 mm, pour la queue des fraises ; l'annonce ne le dit pas. Métal nu : passe le fil dans le trou, puis serre les pattes dessus à la pince. Un bout de ruban isolant bleu ou noir, et c'est fini.
 
 </details>
 
