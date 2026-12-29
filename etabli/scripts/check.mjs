@@ -6,7 +6,7 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
-const { APRON, DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SAW_FRAME, SLEEPER, cart, machines, tray } = await import('../src/calc/machines.ts')
+const { APRON, DRILL, DRILL_TABLE, PLANER, ROUTER, ROUTER_FOOT, SAW, SAW_FRAME, SLEEPER, cart, machines, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
@@ -275,7 +275,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
         for (const w of plan.pieces.filter((p) => p.part !== 'cales').flatMap(solidsOf)) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
-const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [700, 580, DRILL.height - DRILL.base] }[id]
+const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [2 * DRILL_TABLE.half, 590, DRILL.height - DRILL.base] }[id]
       if (id === 'scie' && Math.abs(all.min[2] - plan.posts.find((p) => p.name === 'Poteau du fond').from[2] - 10) > 2) hits.add('la scie pas à 1 cm du mur')
       if (size && [w - size[0], d - size[1], all.max[1] - size[2]].some((v) => Math.abs(v) > 5)) hits.add(`${id} de ${w.toFixed(0)} × ${d.toFixed(0)}, haut à ${all.max[1].toFixed(0)}`)
       made.dispose()
