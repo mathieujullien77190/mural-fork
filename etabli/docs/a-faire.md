@@ -28,7 +28,7 @@ Machines débranchées.
 
 - **La pente du sol** : environ 9 cm sur 5 m, constante, mesurée au laser et au niveau de 2 m. Le sol descend **vers la droite, du côté de la porte**. Les tables restent de niveau, et chaque poteau a sa longueur : la page Calcul des coupes les donne, **du plus court au plus long, sur presque 10 cm**.
 - **Avant de couper les poteaux** : laser au mur, mesure du trait au sol à 12, 104, 181, 281, 359, 412, 482 et 547 cm du mur de gauche, contre le mur puis 65 cm devant. Les pieds ne rattrapent que **9 mm de chaque côté** : corrige la longueur de tout poteau qui s'écarte de plus de 5 mm. Rien n'est prévu pour une pente du mur vers toi.
-- La longueur libre : 5,50 m dans le modèle.
+- La longueur libre : 5,63 m dans le modèle.
 - **La largeur du pied d'un bac** : 376 mm, supposés.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 12 cm.
@@ -43,7 +43,6 @@ Machines débranchées.
 - **Comment tenir les câbles des outils** sous les tables : à voir une fois tout monté. Ils doivent pouvoir s'enlever.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
 - **Les quatre prises du fond** : modèle proposé dans la page Pièces, avec une façade de 85 mm qui dépasse d'environ 1 cm. Mesurer la boîte reçue avant de percer.
-- **Le rangement dans le tiroir de droite** : à voir une fois l'établi en service.
 - **L'équerre** : mesurer son talon, longueur et épaisseur ; dessiné à 150 × 14 mm d'après la photo.
 - **Les multiprises et le groupe technique** : 230 × 74 × 37 mm d'après les photos du vendeur, et 198 × 64 × 40, cette épaisseur étant supposée. À mesurer à la réception. Il faut 25 cm de haut entre la table et l'étagère.
 

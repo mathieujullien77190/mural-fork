@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { block, board, canvasTexture, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
-import { BACK, BIN, BOLT, CRATE, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
-import { GUIDE_LINE, PLANER, PLANER_STORE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
+import { BACK, BIN, BOLT, CRATE, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, STORE, TALL, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { GUIDE_LINE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
 import { DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
@@ -52,7 +52,7 @@ export const PARTS: Part[] = [
   { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie, de la raboteuse et de la perceuse, et renforts sous les plateaux. Sans colle : dessus en contreplaqué, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
   { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Deux bacs Euronorm de 60 × 40 × 32 cm, en bas, sous la deuxième table, ta caisse de 64 × 44 × 37 sous la perceuse, sur une planche, et deux bacs de 20 cm de haut sous la scie et l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
-  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de la paire de bacs, et un à droite, au-dessus de la raboteuse : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
+  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches et cache l’adaptateur mural. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
@@ -272,17 +272,6 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   }
   for (const { what, from, to } of [l.laser.shelf, l.mill.shelf, l.crate.shelf]) put('butée', what, `${what}, en MDF : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to, true))
   l.mill.cleats.forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(k.to[2] - k.from[2])} mm`, block(k.from, k.to, pine)))
-  // la raboteuse, au sol sous le tiroir de droite, tant qu'elle n'est pas au centre
-  if (choice[0] !== 'raboteuse') {
-    for (const { what, object } of createPlaner()) {
-      if (/(câble|trous des tablettes)$/.test(what)) continue
-      const o = new THREE.Group()
-      o.add(object)
-      o.position.set(l.store, l.ground(l.store) + PLANER.table, PLANER_STORE.back + PLANER.width / 2 - PLANER.center)
-      o.rotation.z = Math.atan(l.ground(1) - l.ground(0))
-      put('raboteuse', `rangée-${what}`, `${what}, rangée`, o)
-    }
-  }
   for (const { what, object } of createVacuum()) {
     object.position.set(l.vacuum, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2)
     object.rotation.z = Math.atan(l.ground(1) - l.ground(0))
@@ -460,6 +449,16 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     return { half, whole }
   })
   const all = machines()
+  // ---- raboteuse rangée tout à droite, sur son cadre, tournée d'un quart de tour, tant qu'elle n'est pas au centre ----
+  if (choice[0] !== 'raboteuse') {
+    const spot = new THREE.Group()
+    group.add(spot)
+    spot.rotation.y = -Math.PI / 2
+    spot.position.set(l.store.x - 300, l.store.y + TRAY.centre, STORE.z)
+    for (const { what, object } of createPlaner()) if (!what.endsWith('câble')) put('raboteuse', `rangée-${what}`, `${what}, rangée`, object, spot)
+    const screws = [...frameScrews('raboteuse').screws, ...topScrews('raboteuse')]
+    all.find((q) => q.id === 'raboteuse')!.blocks.forEach((k, i) => put('raboteuse', `rangée-bois-${i}`, `${k.what}, rangé`, solid(k, screws), spot))
+  }
   l.bays.forEach((bay, i) => {
     const moving = drawers[i]
     moving.position.x = bay.x

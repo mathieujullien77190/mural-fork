@@ -187,7 +187,7 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas, sous la deuxième table de gauche : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas : sous la scie et sous l’affleureuse'],
-    ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroirs : un à gauche, au-dessus des bacs, et un à droite, au-dessus de la raboteuse. Voir plus bas. Vis fournies'],
+    ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroir, au-dessus des bacs de gauche. Voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, dont sept par-devant dans la façade, avec de la colle. Dans le chant du MDF : avant-trou de 3 mm'],
     ['Prise simple 16 A à encastrer, avec terre', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus. Raccordées par un électricien'],
     ['Contreplaqué de 3 mm, feuille de 400 × 320 mm', '**1**', 'La boîte à crayons'],

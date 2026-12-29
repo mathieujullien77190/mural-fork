@@ -1,6 +1,6 @@
 /** Multiprises, groupe de prises technique et câbles, à la demande de l'utilisateur. Tailles des fiches et photos des modèles de la page Achats, mêmes axes que `layout.ts`. */
 import { lengthOf, rounded } from '#lib/hardware'
-import { BACK, layout, PANEL, ROOM, SOCKETS, START, TALL, VACUUM, type Layout, type P3 } from './layout.ts'
+import { BACK, layout, PANEL, ROOM, SOCKETS, START, TALL, THIN, VACUUM, type Layout, type P3 } from './layout.ts'
 
 /** Multiprise de quatre, debout, collée sur le côté d'un poteau. `y` : son bas ; `pitch` : entre deux prises ; `shift` : elles sont plus bas que le milieu, pour laisser la place de l'interrupteur, en haut, à la demande de l'utilisateur ; `plug` : une fiche, rayon et longueur. */
 export const POWER_STRIP = { count: 4, long: 230, wide: 74, deep: 37, y: 10, pitch: 41, shift: -21, plug: { radius: 18, long: 45 } }
@@ -92,7 +92,11 @@ export const power = (l: Layout) => {
   {
     const x = l.bays[2].x + 40
     const [y, end] = [outletY(POWER_STRIP, 1), tip(POWER_STRIP, strips[0])]
-    add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, over, -581], [x + 60, over, way], [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
+    // il passe sous les joues du tiroir, puis remonte devant V8, au-dessus de la coulisse du centre
+    const [first, last] = l.chests[0].cheeks
+    const below = last.from[1] - 8
+    const dip: P3[] = [[first.from[0] - THIN / 2, over, way], [first.from[0] - THIN / 2, below, way], [last.to[0] + THIN / 2, below, way], [last.to[0] + THIN / 2, over, way]]
+    add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, over, -581], [x + 60, over, way], ...dip, [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
   }
   // l'affleureuse sur la multiprise de droite, à la demande de l'utilisateur ; elle en a déjà une dans son caisson : garder l'avertissement
   {
@@ -120,14 +124,17 @@ export const power = (l: Layout) => {
   const [near2, near16] = [side2.to[0] + 32, side16.from[0] - 32]
   add('Câble 3G2,5, bout de gauche', 'main', [...out(left + 8, low), [left + 8, mid(bl), lane], [near2, mid(bl), lane], ...rise(bl, near2, middle(v2), l1)])
   add('Câble 3G2,5, milieu gauche', 'main', [[left + 22, HUB.y, z - 16], [left + 22, HUB.y - 12, z - 16], [left + 22, HUB.y - 12, cord], ...climb(v8.from[0] + 10, HUB.y - 12, l2)])
+  /** Tout à droite, il monte contre la poutre du fond, au-dessus de la raboteuse rangée. */
+  const be = l.pieces.find((p) => p.name === 'Poutre du fond, à droite')!
+  const turn = be.from[0] - 30
   const [step, next] = [(bv.from[0] + bc.to[0]) / 2, (br.from[0] + bv.to[0]) / 2]
-  add('Câble 3G2,5, bout de droite', 'main', [...out(left + 36, low), [left + 36, mid(bc), lane], [step, mid(bc), lane], [step, mid(bv), lane], [next, mid(bv), lane], [next, mid(br), lane], [near16, mid(br), lane], ...rise(br, near16, middle(v16), r2)])
+  add('Câble 3G2,5, bout de droite', 'main', [...out(left + 36, low), [left + 36, mid(bc), lane], [step, mid(bc), lane], [step, mid(bv), lane], [next, mid(bv), lane], [next, mid(br), lane], [turn, mid(br), lane], [turn, mid(be), lane], [near16, mid(be), lane], ...rise(be, near16, middle(v16), r2)])
   /** Boîte de dérivation près de V10 : là, le câble de droite se partage. */
   const split = v10.to[0] + 52
   add('Câble 3G2,5, milieu droite', 'main', [[split, mid(bv) - JUNCTION.size / 2, lane], ...rise(bv, split, v10.to[0] - 10, r1)])
   const junctions = [{ from: [split - JUNCTION.size / 2, mid(bv) - JUNCTION.size / 2, bv.to[2]] as P3, to: [split + JUNCTION.size / 2, mid(bv) + JUNCTION.size / 2, bv.to[2] + JUNCTION.deep] as P3 }]
   // serflex autour des poutres, là où rien n'est posé dessus ni ne passe dessous ; sous une planche, sur une embase vissée devant
-  const runs: [typeof bl, number, number][] = [[bl, near2 + 40, left - 90], [bc, left + 80, step - 40], [bv, step + 40, next - 30], [br, next + 40, near16 - 40]]
+  const runs: [typeof bl, number, number][] = [[bl, near2 + 40, left - 90], [bc, left + 80, step - 40], [bv, step + 40, next - 30], [br, next + 40, turn - 40], [be, be.from[0] + 110, near16 - 40]]
   for (const [p, a, b] of runs) {
     const n = Math.round((b - a) / CABLE.tie)
     for (let k = 0; k <= n; k++) {

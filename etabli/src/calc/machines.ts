@@ -37,7 +37,7 @@ const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traver
  */
 export const SAW = { width: 700, depth: 800, front: 119, fence: -331, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
 /**
- * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, le plus bas possible, à la demande de l'utilisateur : 165 mm. De chaque côté, un patin dehors, qui glisse sur la glissière ; les montants
+ * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, le plus bas possible, à la demande de l'utilisateur : deux lambourdes l'une sur l'autre, 116 mm. De chaque côté, un patin dehors, qui glisse sur la glissière ; les montants
  * contre lui ; le longeron du haut contre leur dedans, pour laisser la visseuse descendre jusqu'aux vis du patin (`screw`, `at` : depuis le bord des tables). La scie se boulonne sur les deux traverses du milieu.
  */
 /** `hole` : rayon des trous dans les tablettes de la raboteuse, au-dessus de ces vis : l'embout long y passe, le cadre est trop bas pour la visseuse. */
@@ -112,8 +112,6 @@ const drill = (): Block[] => {
  * l'établi. Dessin : `src/planer.ts`.
  */
 export const PLANER = { width: 579, length: 390, height: 574, pass: [330, 152], table: 95, bed: 300, center: -300, feet: 244, gap: 2 }
-/** Rangée au sol sous le tiroir de droite, sans son cadre, quand la scie est au centre, à la demande de l'utilisateur. `back` : son dos, 5 mm devant le câble de la poutre basse. */
-export const PLANER_STORE = { back: -541 }
 /**
  * Son cadre, tout en lambourdes sur chant, sans plaque ni socle en contreplaqué, à la demande de l'utilisateur : les patins de celui de la scie, des montants qui montent jusqu'aux tablettes,
  * et une traverse sous chaque paire de pieds, où la machine se boulonne (`feet` : leur milieu, estimé sur photo).

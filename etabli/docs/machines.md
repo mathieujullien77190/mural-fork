@@ -3,7 +3,7 @@
 ## Les trois places
 
 - **À gauche** : la table du bout fait 97,4 cm, et s'arrête à **9 cm du mur**.
-- **Centre** : 3,20 m jusqu'au mur à gauche, 2,30 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, **une seule à la fois**. Ce sont les seules machines que tu échanges.
+- **Centre** : 3,20 m jusqu'au mur à gauche, 2,43 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, **une seule à la fois**. Ce sont les seules machines que tu échanges.
 - **À gauche** : la perceuse, et rien d'autre. Elle y reste montée, au milieu de la table : environ 1 m d'appui de chaque côté, sans compter la sienne.
 - **À droite** : l'affleureuse, et rien d'autre. Elle y reste montée. La scie reste au centre, pour la longueur libre de chaque côté.
 
@@ -26,12 +26,13 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 
 ## Ranger la raboteuse
 
-- Quand la scie est au centre, elle va **au sol, sous le tiroir de droite**, posée sur ses pieds, manivelle au fond. Quand la raboteuse est au centre, la scie se pose à côté de l'établi.
-- **Sans son cadre** : il est plus large que le passage, 48 cm entre les poutres basses de côté. À chaque échange, il faut la déboulonner de son cadre, et poser le cadre ailleurs.
-- Elle dépasse devant d'environ **4 cm**, au ras du sol : derrière, la poutre basse et son câble l'arrêtent. **Ne force pas** : le câble 3G2,5 passe là.
-- Il reste **environ 1 cm** sous le tiroir : mesure sa hauteur, manivelle comprise, et l'écart au sol une fois l'établi monté. Au plus juste, la manivelle se démonte.
-- 35 kg : **à deux** pour la lever du sol jusqu'au centre.
-- La poutre basse de devant s'arrête au poteau V13, pour la laisser entrer : le coin de devant à droite est un peu moins tenu. S'il bouge, visse une équerre en haut.
+- Quand la scie est au centre, elle va **tout à droite, sous la table, sur son cadre**, tournée d'un quart de tour. Rien à déboulonner. Quand la raboteuse est au centre, la scie se pose à côté de l'établi.
+- Elle glisse sur **deux chevrons posés au sol**, d'avant en arrière : 706 mm de long, dessus de niveau. Cale celui de droite, le sol y est plus bas.
+- Il y a **61 cm** entre les deux poutres basses de côté : 1,5 cm libre de chaque côté d'elle. Devant, le cadre et ses tablettes dépassent d'environ **8 cm** : attention aux tibias.
+- **Rien ne l'arrête au fond** : le câble 3G2,5 passe derrière, au-dessus de ses tablettes. Pousse doucement.
+- Il reste **environ 4 cm** entre sa manivelle et les poutres de côté. Mesure sa hauteur avant de monter ce bout.
+- 35 kg, plus le cadre : **à deux** pour la lever jusqu'au centre.
+- Pas de poutre basse devant, au poteau V15 : ce coin est un peu moins tenu. S'il bouge, visse une équerre en haut.
 
 ## Changer de machine, au centre
 
@@ -132,12 +133,12 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - Deux plus bas (40 L, 20 cm de haut), un sous la scie, un sous l'affleureuse : même montage, avec deux guides. Là, un grand n'entre pas : les poutres basses y passent plus haut. Sous la scie et l'affleureuse, il reste **3 cm** au-dessus d'eux. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
 - La façade du tiroir passe à **1 cm** au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 
-## Les tiroirs
+## Le tiroir
 
-- Deux : un au-dessus de la paire de bacs, et un à droite, au-dessus de la raboteuse. **Ils s'ouvrent en entier.** Aucune poignée : ils se tirent par le haut de leur façade.
+- Un seul, au-dessus de la paire de bacs. **Il s'ouvre en entier.** Aucune poignée : il se tire par le haut de sa façade.
 - Dedans, à gauche : 85 cm de large, 52 de profond, 10 de haut. À droite : 51 de large, même profondeur, **15 de haut**.
 - Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Celui du grand peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
-- **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
+- **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). Tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
 
 ## L'étagère
@@ -169,9 +170,9 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il sort du trou au plafond, en haut à gauche, descend dans le coin, fixé au mur de gauche par des embases, passe derrière V2 jusqu'à la prise de gauche, puis le long de V2, et va au groupe. Il court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et remonte au dos des poteaux V8, V10 et V16 jusqu'aux trois autres prises.
 - **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, la boîte de dérivation et les prises du fond se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
 - Sinon, **jamais une multiprise dans une autre, jamais un bloc branché dans un autre**, ni rien sur un enrouleur enroulé.
-- Serflex : serre sans écraser la gaine, et laisse un peu de mou avant chaque boîte. Rien ne doit pendre là où passent les bacs, les tiroirs ou l'aspirateur.
+- Serflex : serre sans écraser la gaine, et laisse un peu de mou avant chaque boîte. Rien ne doit pendre là où passent les bacs, le tiroir ou l'aspirateur.
 - Les câbles passent au dos des poteaux, à ta demande : le 3G2,5 et les cordons des multiprises. Le 3G2,5 fait environ 11 mm : **à 1 cm du mur, il serait écrasé contre les poteaux**. Mets l'établi à **1,5 cm**, ou creuse une gorge de quelques millimètres au dos de V2, V8, V10 et V16 avant de les monter. Les autres câbles tiennent dans 1 cm.
-- **Les câbles de la perceuse et de l'affleureuse** passent sous les tables, sans serflex : tu débranches, tu les sors à la main, et la machine s'en va. Comment les tenir se verra une fois tout monté. Celui de la scie descend sous elle, puis remonte à sa prise. Rien ne doit pendre dans les tiroirs, ni passer sous la lame.
+- **Les câbles de la perceuse et de l'affleureuse** passent sous les tables, sans serflex : tu débranches, tu les sors à la main, et la machine s'en va. Comment les tenir se verra une fois tout monté. Celui de la scie descend sous elle, puis remonte à sa prise. Rien ne doit pendre dans le tiroir, ni passer sous la lame.
 - **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur toute la ligne, comptée à 16 A. La scie en prend déjà 2000, la raboteuse 1800.
 - Le dos des prises reste protégé de la sciure, et les câbles restent loin du bras de la scie : promène la tête à la main dans toutes ses positions, à 45° des deux côtés, avant de brancher.
 - L'arrêt d'urgence de l'affleureuse, devant à droite, reste libre.

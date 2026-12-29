@@ -44,7 +44,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 1. Monte à plat les deux côtés : deux montants et deux longerons, colle et deux vis de 5 × 60 à chaque croisement, en avant-trou de 3,5 mm. **Pas plus longues que 60** à ces endroits : elles sortiraient de l'autre côté. Là où une lambourde pose sur une autre ou contre son bout : 5 × 100, avant-trou de 3,5 mm sur toute la longueur.
 2. Relie-les avec les traverses, contre le dedans des montants, d'équerre avant de serrer.
-3. **Cadre de la scie** : toutes les lambourdes **sur chant, 58 mm en hauteur**. De chaque côté, un patin dehors, puis les deux montants contre lui, puis le longeron du haut contre leur dedans. Quatre traverses en haut. Il fait **165 mm de haut**, au lieu de deux fois plus : ses glissières sont plus hautes que celles des autres places.
+3. **Cadre de la scie** : toutes les lambourdes **sur chant, 58 mm en hauteur**. De chaque côté, un patin dehors, puis les deux montants contre lui, puis le longeron contre leur dedans. Quatre traverses en haut. Sous la machine, il fait **116 mm de haut** : deux lambourdes l'une sur l'autre, les traverses sur les patins et les longerons. Ses glissières sont plus hautes que celles des autres places.
    - Pose la scie dessus avant de visser les deux traverses du milieu, pour que **ses trous tombent au milieu de leurs 34 mm**. Puis boulonne-la à travers, avec de grandes rondelles.
    - Sans plaque, rien ne l'empêche de se mettre de travers : **ajoute trois lambourdes en diagonale**, une de chaque côté, couchée presque à plat contre les montants, et une à plat sous les traverses, d'un coin à l'autre, prises dans la lambourde en plus. Elles ne sont pas dessinées. Laisse libre le dessus des vis du patin.
    - Deux vis de 5 × 100 par patin, tête noyée, au milieu de son épaisseur, à 4,5 et 13,5 cm du bord des tables. Avant-trou de 5 mm dans le patin, de 3,5 mm dans la glissière. Si une vis ne mord plus après plusieurs échanges, perce à côté.
@@ -67,15 +67,15 @@ Trois lambourdes debout entre deux traverses, en travers, sauf sous la petite ta
 2. Colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde.
 3. Laisse sécher avant de retourner. Le plateau est devenu raide : pour le niveau, règle d'abord les quatre coins, puis amène les réglages du milieu au contact, **sans forcer**.
 
-## Tiroirs
+## Tiroir
 
 Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure. Côtés, dos et dessous en **MDF**, façade et joues en contreplaqué.
 
 **Le chant du MDF se fend facilement** : avant-trou de 3 mm sur toute la longueur de la vis, bien au milieu, jamais à moins de 3 cm d'un bout, et serre sans forcer. La colle fait la tenue. Fais un essai sur une chute. Pareil pour l'étagère et sa bande.
 
-1. Visse une joue de 644 × 80 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 313 mm sous le dessus des tables à gauche, et à 338 mm à droite : pas depuis le sol, il est en pente. Quatre vis de 4 × 40.
+1. Visse une joue de 646 × 47 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 256 mm sous le dessus des tables, juste sous les poutres de côté : pas depuis le sol, il est en pente. Deux vis de 4 × 40 par poteau. **Serre d'abord à fond les boulons des coulisses du centre** : la joue passe tout près de leurs écrous.
 2. **Mesure entre les deux joues, devant et derrière.** La largeur de la caisse est cette mesure moins 25,4 mm. Si devant et derrière diffèrent, glisse du carton derrière une joue.
-3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. **Le dessous est remonté de 1 cm.** Sous lui, colle les tasseaux de MDF de 10 × 40 : cinq par tiroir, un d'un bout à l'autre de chaque côté, puis trois en travers entre eux : devant, au milieu, derrière. De la colle contre le dessous **et** contre les côtés, serre-joints, pas de vis : elles traverseraient. Contrôle les deux diagonales avant que ça sèche.
+3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. **Le dessous est remonté de 1 cm.** Sous lui, colle les tasseaux de MDF de 10 × 40 : cinq, un d'un bout à l'autre de chaque côté, puis trois en travers entre eux : devant, au milieu, derrière. De la colle contre le dessous **et** contre les côtés, serre-joints, pas de vis : elles traverseraient. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
 5. Emboîte la caisse et essaie. Puis pose la façade contre elle, centrée entre les poteaux, 2 mm de jour de chaque côté, à fleur de leur devant. Trace, sors le tiroir, colle et visse **par-devant** : deux vis de 4 × 40 dans le chant de chaque côté, trois dans celui du dessous, avant-trous de 3 mm bien au milieu du chant, têtes noyées. La colle est indispensable : c'est là que tu tires.
 

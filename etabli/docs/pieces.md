@@ -11,8 +11,8 @@ Le dessin de chaque barre et de chaque panneau est dans la page **Calcul des cou
 | [Chevron sapin traité 63 × 75, 3 m](https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html) | 8,29 € | 345 à Melun Cesson. Pas de 63 × 70 dans leur liste |
 | [Lambourde sapin traité 38 × 63, 3 m](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html) | 4,79 € | 25 à Melun Cesson, **pas assez** : il en faut plus. 402 à Bonneuil-sur-Marne |
 | [Contreplaqué peuplier 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html) | 63,99 € | Aucun à Melun Cesson, 4 à Brie-Comte-Robert |
-| [MDF 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html), pour le fond, l'étagère, les tiroirs et les planches du laser, de la CNC et de la caisse | 23,99 € | **1 seul à Brie-Comte-Robert** : il en faut six : fais-les venir, ou cherche dans un autre magasin |
-| [Tasseau MDF raboté 10 × 40, 2,44 m](https://www.leroymerlin.fr/produits/tasseau-medium-mdf-rabote-10-x-40-mm-l-2-44-m-69017886.html), renforts des tiroirs | 3,49 € | 78 à Melun Cesson |
+| [MDF 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html), pour le fond, l'étagère, le tiroir et les planches du laser, de la CNC et de la caisse | 23,99 € | **1 seul à Brie-Comte-Robert** : il en faut six : fais-les venir, ou cherche dans un autre magasin |
+| [Tasseau MDF raboté 10 × 40, 2,44 m](https://www.leroymerlin.fr/produits/tasseau-medium-mdf-rabote-10-x-40-mm-l-2-44-m-69017886.html), renforts du tiroir | 3,49 € | 78 à Melun Cesson |
 
 - Choix 2 : trie les barres une par une, prends les plus droites et les moins fendues.
 - Bois traité : **masque FFP2** pour le dégauchir et le couper, et ne brûle pas les copeaux.
@@ -45,7 +45,7 @@ Prix relevés le 29 décembre 2026, rien n'est acheté ni essayé. Lun Fix ajout
 
 ## Pieds
 
-Il en faut 16. Chacun porte environ 45 kg, tiroirs, bacs et étagère pleins, et environ 150 kg si quelqu'un monte sur un coin : prends **200 kg au moins par pied**, en M10.
+Il en faut 16. Chacun porte environ 45 kg, tiroir, bacs et étagère pleins, et environ 150 kg si quelqu'un monte sur un coin : prends **200 kg au moins par pied**, en M10.
 
 | Modèle | Prix | Charge annoncée | Remarque |
 |---|---|---|---|
@@ -105,9 +105,9 @@ Tu les as déjà : ils ne sont pas dans la liste. Le dessin compte deux bacs de 
 
 Ta caisse de 64 × 44 × 37 cm est sous la perceuse, sur une planche. Remesure sa hauteur avec ses poignées : 37,5 cm au plus.
 
-## Coulisses des tiroirs
+## Coulisses du tiroir
 
-Deux paires, une par tiroir : 47,42 € avec la première. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
+Une paire : 23,71 € avec la première. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
 
 | Modèle | Prix, la paire | Remarque |
 |---|---|---|
