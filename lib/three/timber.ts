@@ -117,7 +117,7 @@ export const board = (from: P3, to: P3) => {
   inkEdges(mesh, shape, t, 1)
   return mesh
 }
-/** Le repère d'un chevron ; `others` : les bois posés contre lui. Il est écrit au milieu de sa plus grande partie libre, sur ses côtés. */
+/** Le repère d'un chevron ; `others` : les bois posés contre lui. Il est écrit au milieu de sa plus grande partie libre, sur ses côtés ; couvert d'un bout à l'autre, sur ses deux bouts. */
 const inks = new Map<string, THREE.Material>()
 export const letters = (p: { mark: string; from: P3; to: P3 }, others: { from: P3; to: P3 }[]): THREE.Mesh[] => {
   let ink = inks.get(p.mark)
@@ -141,8 +141,9 @@ export const letters = (p: { mark: string; from: P3; to: P3 }, others: { from: P
     end = Math.max(end, b)
   }
   const at = p.from.map((v, i) => (v + p.to[i]) / 2)
-  at[long] = (best[0] + best[1]) / 2
-  return ([0, 2] as const).filter((k) => k !== long).flatMap((k) =>
+  const covered = best[1] - best[0] < 1
+  if (!covered) at[long] = (best[0] + best[1]) / 2
+  return ([0, 2] as const).filter((k) => (k === long) === covered).flatMap((k) =>
     [-1, 1].map((dir) => {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), ink)
       mesh.position.set(at[0], at[1], at[2])
