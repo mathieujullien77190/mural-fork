@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, canvasTexture, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
-import { BACK, BIN, BOLT, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, STORE, TALL, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, BIN, BOLT, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, OUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, STORE, TALL, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { GUIDE_LINE, SAW, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
@@ -13,7 +13,7 @@ import { cleatScrews, frameScrews, holdScrews, holesIn, rackScrews, SCREW, skidS
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
-import { power, POWER_STRIP } from './calc/power.ts'
+import { power, POWER_STRIP, tableLeads } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
 import { createSquare } from './square.ts'
 import { createSaw } from './saw.ts'
@@ -36,7 +36,7 @@ export const PARTS: Part[] = [
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'MDF de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. Aux deux bouts de l’établi, un petit morceau collé ferme la fente. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
   { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, au ras du dos des poteaux ; rien derrière la scie. Les câbles des lampes sont tenus contre son dos : l’établi reste à 1 cm du mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
-  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre prises simples : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
+  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Cinq prises simples : deux au bout de gauche, pour la CNC ou le laser, une à l’autre bout, et une de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
   { id: 'boîtes', label: 'Boîte à crayons', group: 'Fond', info: 'En contreplaqué de 3 mm à crans, collée. Son crochet coiffe le bord du fond, avec 1 mm de jeu : elle se pose et s’enlève sans outil, et glisse où tu veux. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
   { id: 'équerre', label: 'Équerre', group: 'Fond', info: 'Équerre Dexter de 40 cm, Leroy Merlin. Posée sur l’étagère, entre le fond et la plaque arrière : lame sur le chant, talon vers le haut pour l’attraper. La fiche ne donne que les 40 cm : largeur, talon et épaisseur sont estimés sur sa photo.' },
   { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, avec interrupteur, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie, la perceuse et deux lampes ; à droite, la troisième lampe, l’affleureuse et l’aspirateur. Les câbles des outils passent par-dessous, sans serflex : ils s’enlèvent. Leur maintien reste à voir une fois tout monté. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
@@ -52,7 +52,7 @@ export const PARTS: Part[] = [
   { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Trois bacs Euronorm de 60 × 40 × 32 cm, deux en bas sous la deuxième table et un sous la scie, et un bac de 20 cm de haut sous l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
-  { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches et cache l’adaptateur mural. Ne la laisse jamais couper seule.' },
+  { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
   { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois prises rondes dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec un embout fin. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
@@ -272,6 +272,21 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('cnc', `cnc-${what}`, what, object)
     mill.push(object)
   }
+  // leurs cordons, montrés quand la machine est sur la table
+  const leads = ([['Laser', LASER.width, 1], ['CNC', MILL.width, 2]] as const).map(([name, wide, count]) => {
+    const all = new THREE.Group()
+    group.add(all)
+    tableLeads(l, l.laser.x + OUT - wide / 2, count).forEach((way, i) => {
+      const o = new THREE.Group()
+      const end = new THREE.Group()
+      end.add(...plug(0, 0, 0, 1))
+      end.rotation.y = -Math.PI / 2
+      end.position.set(way[0][0], way[0][1], way[0][2] - POWER_STRIP.plug.long)
+      o.add(cable(way, 'lead'), end)
+      put('prises', `cordon-${name}-${i}`, `${name} : cordon${count > 1 ? ` ${i + 1} sur ${count}` : ''}, dans une prise du bout de gauche`, o, all)
+    })
+    return all
+  })
   for (const { what, from, to } of [l.laser.shelf, l.mill.shelf, ...l.rack.shelves]) put('butée', what, `${what}, en MDF : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to, true))
   l.rack.lips.forEach((k, i) => put('butée', `baguette-${i}`, `${k.what} : ${k.to[1] - k.from[1]} mm de haut, collée`, sheet(k.from, k.to, true)))
   for (const { what, object } of createVacuum()) {
@@ -510,8 +525,10 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     },
     /** Le laser et la CNC : rangés sous la table du bout, ou posés dessus. */
     stow: (on: { laser: boolean; mill: boolean }) => {
-      for (const o of laser) o.position.y = on.laser ? l.laser.shelf.to[1] : 0
+      for (const o of laser) o.position.set(l.laser.x + (on.laser ? 0 : OUT), on.laser ? l.laser.shelf.to[1] : 0, o.position.z)
+      leads.forEach((g, i) => (g.visible = i ? !on.mill : !on.laser))
       for (const o of mill) {
+        o.position.x = l.mill.x + (on.mill ? 0 : OUT)
         o.position.y = on.mill ? l.mill.shelf.to[1] : 0
         o.position.z = (on.mill ? -MILL.front : 0) - MILL.depth / 2
       }

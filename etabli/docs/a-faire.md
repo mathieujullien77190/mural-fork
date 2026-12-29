@@ -41,7 +41,7 @@ Machines débranchées.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **Comment tenir les câbles des outils** sous les tables : à voir une fois tout monté. Ils doivent pouvoir s'enlever.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
-- **Les quatre prises du fond** : modèle proposé dans la page Pièces, avec une façade de 85 mm qui dépasse d'environ 1 cm. Mesurer la boîte reçue avant de percer.
+- **Les cinq prises du fond** : modèle proposé dans la page Pièces, avec une façade de 85 mm qui dépasse d'environ 1 cm. Mesurer la boîte reçue avant de percer.
 - **L'équerre** : mesurer son talon, longueur et épaisseur ; dessiné à 150 × 14 mm d'après la photo.
 - **Les multiprises et le groupe technique** : 230 × 74 × 37 mm d'après les photos du vendeur, et 198 × 64 × 40, cette épaisseur étant supposée. À mesurer à la réception. Il faut 25 cm de haut entre la table et l'étagère.
 

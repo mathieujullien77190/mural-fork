@@ -173,7 +173,9 @@ export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
  * Prises simples, une par endroit, demande de l'utilisateur : dans le fond, sous l'étagère, rentrés de 1 cm (`inset`), le corps derrière, dans l'épaisseur des poteaux. `y` : dessous de l'ouverture ;
  * `side` : du poteau voisin au bloc, le bois qui reste. Tailles supposées.
  */
-export const SOCKETS = { count: 1, long: 60, high: 60, deep: 60, y: 200, side: 25, inset: 10 }
+export const SOCKETS = { count: 1, long: 60, high: 60, deep: 60, y: 200, side: 25, inset: 10, twin: 90 }
+/** Le laser ou la CNC, posé sur la table : décalé vers la droite, pour laisser la place des fiches. */
+export const OUT = 110
 
 /**
  * Dessous d'une machine : rien en contreplaqué, à la demande de l'utilisateur. `thick` : épaisseur des traverses sous l'affleureuse, posées sur les glissières. `drop` : du dessus des tables au dessus de ces traverses, la hauteur de la table d'affleureuse. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `level` : réglages de la glissière, du bord de devant et de celui de derrière des tables. `screws` : ses vis à bois, à tête noyée, deux par côté, du bord de devant ; pas de
@@ -388,7 +390,8 @@ export const layout = (s: Settings) => {
   for (const x of [left, right - PANEL]) add('fond', 'Bout de l’étagère', [x, BACK_POST + PANEL, Z.derrière + PANEL], [x + PANEL, BACK.height - BACK.below, face - PANEL])
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
-  const sockets = [left + near, -half - near, half + near, right - near]
+  // la dernière double celle de gauche, à la demande de l'utilisateur : la CNC en prend deux
+  const sockets = [left + near, -half - near, half + near, right - near, left + near + SOCKETS.twin]
   /** Lampes : où elles sont pincées, et vers où leur col part. */
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */

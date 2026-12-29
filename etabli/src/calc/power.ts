@@ -115,10 +115,11 @@ export const power = (l: Layout) => {
   const [v2, v16, side2, side16] = ['V2', 'V16', 'H8', 'H22'].map(beam)
   const middle = (p: { from: P3; to: P3 }) => (p.from[0] + p.to[0]) / 2
   const out = (x: number, y: number): P3[] => [[x, HUB.y, z], [x, y, z], [x, y, lane]]
-  const [l1, l2, r1, r2] = l.sockets
+  const [l1, l2, r1, r2, twin] = l.sockets
   const low = HUB.y - 20
   const [drop, hole] = [CABLE.off - ROOM.wall, l.ground(v2.from[0]) + SUPPLY.ceiling - SUPPLY.down]
   add('Câble 3G2,5, arrivée du plafond', 'main', [[drop, hole, cord - 70], [drop, hole, cord], [drop, high + 16, cord], [l1 + 20, high + 16, cord], [l1 + 20, high + 16, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]])
+  add('Câble 3G2,5, entre les deux prises de gauche', 'main', [[l1 + 10, high - 14, -l.settings.depth - SOCKETS.inset - SOCKETS.deep], [l1 + 10, high - 14, cord], [twin, high - 14, cord], [twin, high - 14, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]])
   // dans le coin, fixé au mur de gauche, à la demande de l'utilisateur ; à hauteur des prises, il passe derrière V2
   for (let y = high + 70; y < hole - 60; y += CABLE.tie) ties.push({ at: [drop, y, cord], axis: 1, r: CABLE.main, face: [1, 0, 0] })
   const [near2, near16] = [side2.to[0] + 32, side16.from[0] - 32]
@@ -152,7 +153,16 @@ export const power = (l: Layout) => {
   for (const x of [middle(v2), v8.from[0] + 10, v10.to[0] - 10, middle(v16)]) for (const y of [-700, -480, -260, -40, 180]) ties.push({ at: [x, y, cord], axis: 1, r: CABLE.main, face: rear })
   return { strips, hub, z, plugs, cords, junctions, ties }
 }
-/** Mètres à acheter : les trois longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder. */
-export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main').reduce((n, c) => n + c.long, 0) + 10 * 200) / 1000)
+/** Cordons du laser et de la CNC, sur la table du bout : dans les deux prises de gauche, à la demande de l'utilisateur ; la CNC en prend deux. Leur entrée dans la machine, à gauche, est supposée. `edge` : son côté gauche. */
+export const tableLeads = (l: Layout, edge: number, count: 1 | 2): P3[][] => {
+  const [a, , , , b] = l.sockets
+  const [y, tip] = [SOCKETS.y + SOCKETS.high / 2, -l.settings.depth - SOCKETS.inset + POWER_STRIP.plug.long]
+  const flat = CABLE.lead + 1
+  const one: P3[] = [[a, y, tip], [a, y, tip + 32], [a, flat, tip + 32], [a, flat, -300], [edge + 20, flat, -300]]
+  const two: P3[] = [[b, y, tip], [b, y, tip + 32], [b + 26, y, tip + 32], [b + 26, flat, tip + 32], [b + 26, flat, -420], [edge + 20, flat, -420]]
+  return [one, two].slice(0, count).map((way) => rounded(way, CABLE.bend, 6) as P3[])
+}
+/** Mètres à acheter : les longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder. */
+export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main').reduce((n, c) => n + c.long, 0) + 12 * 200) / 1000)
 /** Bout de la fiche de la machine du centre, scie ou dégauchisseuse : la prise du bas de la multiprise de V8. */
 export const CENTRE_PLUG: P3 = [POWER_STRIP.deep + POWER_STRIP.plug.long - START.bay / 2, outletY(POWER_STRIP, 0), layout(START).rows.derrière + TALL / 2]

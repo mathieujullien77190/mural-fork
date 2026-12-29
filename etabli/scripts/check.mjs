@@ -94,7 +94,7 @@ for (const s of cases) {
   if (ends.length !== 2 || !near(ends[0].from[0], l.left) || !near(ends[1].to[0], l.right) || ends.some((p) => !near(p.from[1], shelves[0].to[1]) || !near(p.from[2], plate[0].to[2]) || !near(p.to[2], boardsBack[0].from[2]) || !near(p.to[1], boardsBack[0].to[1]) || l.pieces.some((q) => q !== p && overlap(p, q)))) say('fond', 'bouts de l’étagère mal posés')
   if (shelves.some((p) => plate.some((q) => ![l.left, s.bay / 2].some((x) => near(p.from[0], x) || near(q.from[0], x)) && Math.abs(p.from[0] - q.from[0]) < 150))) say('fond', 'joints de l’étagère et de sa bande trop proches')
   if (SOCKETS.y + SOCKETS.high > BACK_POST - 5) say('fond', 'prises contre l’étagère')
-  if (l.sockets.length !== 4) say('fond', 'il faut quatre prises')
+  if (l.sockets.length !== 5) say('fond', 'il faut cinq prises')
   for (const x of l.sockets) {
     // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux
     const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth - SOCKETS.inset - SOCKETS.deep], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth] }
@@ -426,6 +426,17 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   for (const k of boards) for (const q of [...solid, ...boards]) if (q !== k && overlap(k, q)) wrong.add(`${k.name} dans ${q.name}`)
   for (const k of l.mill.cleats) if (l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 60).length !== 2 || !near(k.to[1], l.mill.shelf.from[1])) wrong.add('appui sans ses deux poteaux')
   const { shelf } = l.laser
+  // leurs cordons, sur la table : hors de la machine jusqu'à son côté gauche, au-dessus du bois, et les fiches à côté d'elle
+  {
+    const { OUT } = await import('../src/calc/layout.ts')
+    const { POWER_STRIP, tableLeads } = await import('../src/calc/power.ts')
+    for (const [size, count] of [[LASER, 1], [MILL, 2]]) {
+      const edge = l.laser.x + OUT - size.width / 2
+      const ways = tableLeads(l, edge, count)
+      if (ways.length !== count || ways.some((way) => way[0][0] + POWER_STRIP.plug.radius > edge - 5 || way.some((p) => p[1] < 4 || p[0] > edge + 21))) wrong.add('cordon du laser ou de la CNC mal placé')
+      if (count > 1 && ways[0].some((p) => ways[1].some((q) => Math.hypot(...p.map((v, k) => v - q[k])) < 9))) wrong.add('cordons de la CNC l’un dans l’autre')
+    }
+  }
   if (l.pieces.filter((p) => /^Poutre basse/.test(p.name) && near(p.to[1], shelf.from[1]) && Math.min(p.to[2], shelf.to[2]) - Math.max(p.from[2], shelf.from[2]) > 50 && p.from[0] < shelf.from[0] && p.to[0] > shelf.to[0]).length !== 2) wrong.add('planche pas posée sur les deux poutres')
   for (const [id, size, board] of [['laser', LASER, l.laser.shelf], ['cnc', MILL, l.mill.shelf]]) for (const stowed of [true, false]) {
     made.stow({ laser: stowed || id !== 'laser', mill: stowed || id !== 'cnc' })
@@ -441,7 +452,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const ahead = (z) => (stowed ? z + HOSE.radius : Math.min(z + HOSE.radius, -START.depth))
     for (const h of Object.values(hoses(l))) if (h.way.some((p) => shapes.some((q) => overlap(q, { from: p.map((v) => v - (HOSE.radius + 12)), to: [p[0] + (HOSE.radius + 12), p[1] + (HOSE.radius + 12), ahead(p[2])] })))) wrong.add(`${where}, touche ${h.label}`)
     for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`${where}, touche ${c.label}`)
-    if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > 0.5 || Math.abs((body.from[0] + body.to[0]) / 2 - l.laser.x) > 9) wrong.add(`${where}, mal posé`)
+    if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > 0.5 || Math.abs((body.from[0] + body.to[0]) / 2 - l.laser.x - (stowed ? 0 : 110)) > 9) wrong.add(`${where}, mal posé`)
     if ([size.width, size.height, size.depth].some((v, k) => Math.abs(v - (body.to[k] - body.from[k])) > 18)) wrong.add(`${id} pas à sa taille`)
   }
   // les deux étages sous la perceuse : posés sur leurs poutres ou leurs appuis, 25 cm libres au-dessus de chacun, rien ne les traverse
