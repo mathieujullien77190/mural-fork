@@ -94,10 +94,10 @@ const planer = (): Block[] => [
   ...stand('Tablette de la raboteuse', 204, -550, -30, [-550, -300]),
   ...stand('Tablette de la raboteuse', 323, -550, -30, [-550, -300]),
 ]
-/** Planche pleine d'une place vide, demande de l'utilisateur : 1 cm de jour de chaque côté, au ras des tables, sur son caisson. */
-const plank = (): Block[] => crate('Planche', 0, 300, -565, -20, [-200, -380], [350, -590, -10])
+/** Planche pleine d'une place vide, demande de l'utilisateur : pile la taille du trou entre les tables, 1 mm de chaque côté pour glisser. Son caisson a la taille du socle, à 1 cm des poteaux. */
+const plank = (): Block[] => crate('Planche', 0, 350, -567, -10, [-200, -380], [359, -600, 0])
 export const machines = (): Machine[] => [
-  { id: 'planche', label: 'Planche pleine', count: 2, wide: 700, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, sur un caisson en tasseaux, pour une place sans machine. Elle est vissée à un socle comme les machines : son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
+  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux aussi large que son socle, pour une place sans machine. Elle est vissée à un socle comme les machines : son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle s’arrête juste avant le fond, et sa poignée d’onglet dépasse devant de 20 cm.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
@@ -110,7 +110,7 @@ export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; cl
   const under = l.rest + TRAY.gap
   return {
     sheets: [0, 1].map((i) => [[-half + TRAY.play, under + i * PANEL, back], [half - TRAY.play, under + (i + 1) * PANEL, -TRAY.front]]),
-    clamps: [-1, 1].map((k) => [k * (half - THIN / 2), under + TRAY.thick, -TRAY.clamp]),
+    clamps: [-1, 1].map((k) => [k * (half - 25), under + TRAY.thick, -TRAY.clamp]),
   }
 }
 /** Chariot de transfert : ses coulisses sont à la hauteur du dessous des socles. Pas encore dans les listes de bois. */

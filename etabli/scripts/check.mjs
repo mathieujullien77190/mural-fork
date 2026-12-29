@@ -113,6 +113,9 @@ for (const s of cases) {
     const rails = l.pieces.filter((p) => p.part === 'coulisses' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
     if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.rest))) say('places', `place ${i} sans ses deux coulisses (${at})`)
     if (!near(l.rest + TRAY.gap + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
+    // la planche pleine remplit le trou
+    const lid = machines().find((m) => m.id === 'planche').blocks.find((k) => k.what === 'Planche, plaque')
+    if (i && (Math.abs(lid.to[0] - lid.from[0] - bay.wide + 2) > 0.1 || !near(lid.to[2], 0) || !near(lid.from[2], -START.depth) || !near(lid.to[1], 0))) say('places', `planche pas à la taille (${at})`)
     // sans taquet, les deux vis placent le socle : chacune dans une coulisse
     if (clamps.length !== 2 || clamps.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `vis ${i} hors des coulisses (${at})`)
     for (const m of machines()) {
@@ -123,7 +126,7 @@ for (const s of cases) {
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
         for (const w of l.pieces) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
-        for (const [x, y, z] of clamps) if (overlap(k, { from: [x - 16, y, z - 16], to: [x + 16, y + 40, z + 16] })) say('machines', `${k.what} sur une vis (${at})`)
+        for (const [x, y, z] of clamps) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
         if (k.from[1] < -TRAY.drop - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
       // rien de dur au-dessus du niveau des tables hors de la place, sur le passage d'une planche

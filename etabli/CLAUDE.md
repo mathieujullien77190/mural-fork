@@ -22,7 +22,7 @@
 - Scie : 70 × 80 cm mesurés par lui, hauteur de table de la fiche américaine, formes d'après photos ; son serre-joint n'est pas dessiné, à sa demande. Perceuse Bosch PBD 40 et raboteuse Metabo DH 330 : encombrement de leurs fiches, le reste estimé sur photo ; le dire dans les textes tant qu'il n'a pas mesuré.
 - La vue 3D s'ouvre avec la scie et deux planches pleines (`planche`), à gauche et à droite, à sa demande.
 - Quatre réglages par place (`JACK`), scie comprise, pour le niveau et l'inclinaison, à sa demande : tournés par-dessous, vis entre eux.
-- 1 cm de jour entre poteaux et planches, tablettes ou socles (`TRAY.play`), à sa demande.
+- 1 cm de jour entre poteaux et socles ou caisses (`TRAY.play`), à sa demande. La planche pleine, elle, fait pile la taille du trou entre les tables, à sa demande.
 - Poutres basses d'un seul chevron, à sa demande : une pour toute la gauche, une pour toute la droite, devant et derrière.
 - Aucun taquet au fond des places, à sa demande : deux vis M8 par socle le placent et le bloquent, sans molette, à sa demande ; ne jamais les retirer, il glisserait ; garder « rien ne l'arrête au fond » dans les textes.
 - La scie ne dépasse jamais du fond, à sa demande : elle est avancée, et son bras d'onglet dépasse devant de 20 cm. Le fond est encore ouvert derrière le centre, mais plus rien ne l'exige.
