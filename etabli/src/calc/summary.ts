@@ -4,7 +4,7 @@ import { BACK, BOLT, KEY, BATTEN, BIN, BITE, CRATE, DRAWER, FOOT, KERF, LASER, M
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { screwCount } from './screws.ts'
 import { holder, HOLDER, rearHolder } from './hoses.ts'
-import { machines, type Block, SKID } from './machines.ts'
+import { machines, skids, type Block, SKID } from './machines.ts'
 
 /** Pièces du châssis en MDF : tout ce qui est derrière, à la demande de l'utilisateur. Le reste est en contreplaqué. */
 const isMdf = (p: Piece) => p.part === 'fond' && !p.mark
@@ -36,7 +36,7 @@ export const bars = (l: Layout): number[][] => packSticks(barSticks(l), BAR.leng
 /** Lambourdes du commerce, même marge. */
 export const STRIP = { length: 3000, extra: 50 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
-const battens = () => [...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).mill.cleats, rearHolder(layout(START)).beam, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
+const battens = () => [...skids(), ...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).mill.cleats, rearHolder(layout(START)).beam, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -83,8 +83,8 @@ export const mdfParts = (l: Layout): Part[] => l.pieces.filter((p) => p.name ===
 /** Tasseaux de MDF des renforts de tiroir, tout faits. */
 export const RIB = { length: 2440, price: 3.49 }
 export const ribSticks = (l: Layout): Stick[] => l.chests.flatMap((c) => c.box.filter((k) => k.batten)).map((k) => ({ name: k.what, length: Math.floor(Math.max(k.to[0] - k.from[0], k.to[2] - k.from[2])) }))
-/** Planches du laser, de la CNC et de la caisse, en MDF, moins cher, à la demande de l'utilisateur. */
-export const boardParts = (l: Layout): Part[] => [l.laser.shelf, l.mill.shelf, l.crate.shelf].map(({ what, from, to }) => {
+/** Planches du laser et de la CNC, en MDF, moins cher, à la demande de l'utilisateur. */
+export const boardParts = (l: Layout): Part[] => [l.laser.shelf, l.mill.shelf].map(({ what, from, to }) => {
   const [wide, long] = [Math.round(to[0] - from[0]), Math.round(to[2] - from[2])].sort((a, b) => a - b)
   return { name: what, long, wide }
 })
@@ -172,7 +172,8 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque tête et chaque écrou'],
     ['Insert à visser M8 × 20, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Traverses sous l’affleureuse : une à chaque bout, dans la glissière'],
-    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${4 * SKID.at.length}**`, 'Cadres de la scie et de la raboteuse : deux par patin, dans la glissière, à enlever pour l’échange'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${4 * SKID.hold.length}**`, 'Cadres de la scie et de la raboteuse : quatre chacun, de dedans, dans les patins, à enlever pour l’échange'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${2 * SKID.at.length}**`, 'Patins de la place du centre, dans les glissières : à demeure'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${screwCount().short}**`, 'Cadres des machines, tête cruciforme : lambourdes à plat l’une contre l’autre, avec de la colle'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().long}**`, 'Cadres des machines, tête cruciforme : lambourde posée sur une autre, ou contre son bout, avec de la colle'],

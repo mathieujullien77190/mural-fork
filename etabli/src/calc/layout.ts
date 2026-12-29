@@ -58,9 +58,9 @@ export const SLOPE = { per: 90 / 5000, low: 1, lower: 35 }
 export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 720 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur, dont `trim`, ce que la table du bout a perdu, à sa demande : il n'y reste que la place des bacs et de leurs guides. */
-export const ROOM = { wall: 3200, right: 2432, gap: 91, trim: 81 }
+export const ROOM = { wall: 3200, right: 2316, gap: 91, trim: 81 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 5 mm de chaque côté (`play`), à sa demande ; et la table au bout, à droite, celle du tiroir de droite, élargie d'autant à sa demande. */
-export const SECOND = { bay: 640, play: 5, table: 842 }
+export const SECOND = { bay: 640, play: 5, table: 610 + 2 * 58 }
 /** Machines poussées contre le mur, à la demande de l'utilisateur : ce qui reste derrière elles. */
 export const WALL_GAP = 10
 /** Encoche dans le bas du fond, derrière l'affleureuse, pour la reculer jusqu'au mur, à la demande de l'utilisateur : d'un poteau à l'autre, jusqu'à tant au-dessus des tables. */
@@ -81,8 +81,8 @@ export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
 /** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; posée dessus, elle est au ras du bord et à 2 mm du fond, sans dépasser, à sa demande ; `gap` : du laser à la planche qui la porte. */
 export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, kg: 11.3 }
 
-/** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, tablettes comprises ; elle dépasse donc un peu devant, accepté ; `rail` : du milieu à ceux des deux chevrons au sol. */
-export const STORE = { z: -282, half: 358, rail: 186 }
+/** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, tablettes comprises ; elle dépasse donc un peu devant, accepté ; `top` : dessus de ses glissières, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande ; `bolts` : leurs boulons. */
+export const STORE = { z: -282, half: 358, top: -856, bolts: [-500, -160] }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
@@ -92,7 +92,7 @@ export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
-/** Sa caisse, seule sous la perceuse, à sa demande, tailles données par lui, petit côté devant, sur une planche collée sur les deux poutres basses : sans elle, tirée de 8 cm, elle quitterait celle de derrière. `foot` et `load` : supposés. */
+/** Sa caisse, seule sous la perceuse, à sa demande, tailles données par lui, petit côté devant, sur les mêmes rails que les bacs, à sa demande. `foot` et `load` : supposés. */
 export const CRATE = { long: 640, wide: 440, foot: 416, high: 370, front: 0, out: 270, load: 20 }
 
 /**
@@ -113,7 +113,7 @@ export const BATTEN = { thin: 34, tall: 58, raw: [38, 63], screw: 60, long: 100 
  * Renforts sous les plateaux, demande de l'utilisateur : trois lambourdes debout entre deux traverses, en travers, collées sous le contreplaqué. `rows` : leur milieu, depuis le devant ;
  * `shift` : une rangée sur deux décalée, pour pouvoir visser à travers la traverse dans leur bout.
  */
-/** Les deux renforts qui portent la perceuse : les mêmes que sous les plateaux, à sa demande, 15 mm plus bas pour que sa semelle arrive au ras. */
+/** Les deux renforts qui portent la perceuse : les mêmes que sous les plateaux, mais couchés, à sa demande, pour ne pas dépasser sous les traverses ; 15 mm plus bas, pour que sa semelle arrive au ras. */
 export const DRILL_BED = 'Renfort sous la perceuse'
 export const STAY = { rows: [70, 280, 490], shift: 45 }
 
@@ -178,7 +178,7 @@ export const SOCKETS = { count: 1, long: 60, high: 60, deep: 60, y: 200, side: 2
  * grosse vis ni de molette, à la demande de l'utilisateur. Elles seules retiennent le cadre.
  * `centre` : du dessus des tables à celui des glissières du centre, plus hautes, à sa demande : sous la scie et la raboteuse, deux lambourdes l'une sur l'autre, pas plus.
  */
-export const TRAY = { thick: 2 * PANEL, centre: 211, drop: -BENCH, play: 10, screws: [45, 135], level: { front: 175, back: 100 } }
+export const TRAY = { thick: 2 * PANEL, centre: 211, drop: -BENCH, play: 10, screws: [100, 300, 440], level: { front: 175, back: 100 } }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []
@@ -256,7 +256,7 @@ export const layout = (s: Settings) => {
     for (const c of w.cols) {
       beamZ('poutres', 'Poutre haute de côté', top - TALL, c, c.side)
       // de chaque côté de l'aspirateur, elles passent du côté de la place : il lui faut toute la largeur entre les poteaux
-      beamZ('poutres', LOW_SIDE, low, c, w.cols === middle ? -c.side : c.side)
+      beamZ('poutres', LOW_SIDE, w.cols === end ? STORE.top : low, c, w.cols === middle ? -c.side : c.side)
     }
   }
   // en bas, sous les cadres : un seul chevron d'un bout à l'autre à gauche, un autre à droite, à la demande de l'utilisateur ; ils tiennent dans une barre de 3 m. Celui de droite et celui du centre passent plus haut
@@ -268,7 +268,7 @@ export const layout = (s: Settings) => {
   // rien devant l'aspirateur : il roule dessous
   beamX('Poutre basse du milieu', low + TALL, 'derrière', middle)
   // tout à droite, la raboteuse rangée sur son cadre : rien devant, et derrière une poutre au-dessus de ses tablettes
-  beamX('Poutre du fond, à droite', -596, 'derrière', end)
+  beamX('Poutre du fond, à droite', -551, 'derrière', end)
   /** Dessus des glissières, dessous des cadres : celui de l'affleureuse, et celui du centre. */
   const slide = -TRAY.drop - TRAY.thick
   const slideOf = (c: Column) => (c === close[1] || c === middle[0] ? -TRAY.centre : slide)
@@ -309,7 +309,7 @@ export const layout = (s: Settings) => {
       if (x - at[k] - THIN < 150) return
       const drill = at[k] < drillX && x > drillX
       // elle se boulonne sur deux renforts, d'une traverse à l'autre
-      if (drill) for (const z of [DRILL_CUT.back + 45, DRILL_CUT.back + DRILL_CUT.depth - 35]) stays.push({ what: DRILL_BED, from: [at[k] + THIN / 2, -DRILL_CUT.base - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -DRILL_CUT.base, z + BATTEN.thin / 2] })
+      if (drill) for (const z of [DRILL_CUT.back + 38, DRILL_CUT.back + DRILL_CUT.depth - 28]) stays.push({ what: DRILL_BED, from: [at[k] + THIN / 2, -DRILL_CUT.base - BATTEN.thin, z - BATTEN.tall / 2], to: [x - THIN / 2, -DRILL_CUT.base, z + BATTEN.tall / 2] })
       for (const row of drill ? STAY.rows.slice(0, 1) : STAY.rows) {
         // à droite, c'est l'autre travée qui est décalée : les boulons de la cale passent devant la première
         const z = -row - ((k + (w.cols === end ? 1 : 0)) % 2) * STAY.shift
@@ -368,8 +368,7 @@ export const layout = (s: Settings) => {
   // sa bande : des morceaux de 160 cm, le court à gauche
   const strips = [[left, -half], [half, right]].flatMap(([a, b]) => {
     const cuts = [a]
-    // à droite, 25 cm plus loin : son joint reste à l'écart de celui de l'étagère
-    for (let x = a + ((b - a) % SHELF.piece) + (a > 0 ? 250 : 0); x < b - 1; x += SHELF.piece) cuts.push(x)
+    for (let x = a + ((b - a) % SHELF.piece); x < b - 1; x += SHELF.piece) cuts.push(x)
     return [...cuts, b].slice(1).map((to, i) => [cuts[i], to])
   })
   for (const [a, b] of strips) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
@@ -412,8 +411,17 @@ export const layout = (s: Settings) => {
   // ---- sous la table du bout : le laser, sur une planche collée sur les deux poutres basses ----
   const [inside, outside] = [far[0].x + THIN + 2, far[1].x - 2]
   const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, Z.derrière + TALL] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
-  // sous la perceuse, celle de sa caisse : la poutre y est basse
-  const crate = { x: mid, shelf: { what: 'Planche de la caisse', from: [mid - CRATE.wide / 2, low + TALL, Z.derrière + TALL] as P3, to: [mid + CRATE.wide / 2, low + TALL + PANEL, -20] as P3 } }
+  // sa caisse, sous la perceuse : le même montage que les bacs, à sa demande, sur les deux poutres basses
+  const [end0, bed] = [-CRATE.front - CRATE.long, low + TALL]
+  const strip = (what: string, x: number, wide: number, high: number, back: number) => ({ what, from: [mid + x - wide / 2, bed, back] as P3, to: [mid + x + wide / 2, bed + high, -20] as P3 })
+  const crate = {
+    x: mid, y: bed + flat,
+    rails: [
+      ...[-1, 1].map((k) => strip('Rail de la caisse', k * (CRATE.foot / 2 - tall / 2 - 2), tall, flat, end0 - flat)),
+      ...[-1, 1].map((k) => strip('Guide de la caisse', k * (CRATE.foot / 2 + 1 + flat / 2), flat, tall, end0)),
+      { what: 'Butée de la caisse', from: [mid - CRATE.foot / 2 - 1 - flat, bed + flat, end0 - flat] as P3, to: [mid + CRATE.foot / 2 + 1 + flat, bed + flat + tall, end0] as P3 },
+    ],
+  }
   // au-dessus du laser, celle de la CNC, sur deux lambourdes debout vissées aux poteaux
   const shelf = laser.shelf.to[1] + LASER.height + MILL.gap
   const cleat = (x: number) => ({ what: 'Appui de la planche de la CNC', from: [x, shelf - tall, Z.derrière] as P3, to: [x + flat, shelf, Z.devant + TALL] as P3 })
@@ -422,12 +430,18 @@ export const layout = (s: Settings) => {
     shelf: { what: 'Planche de la CNC', from: [inside, shelf, Z.derrière + TALL] as P3, to: [outside, shelf + PANEL, -20] as P3 },
     cleats: [cleat(far[0].x + THIN), cleat(far[1].x - flat)],
   }
-  const rails = racks.flatMap((r) => r.rails)
+  const rails = [...racks.flatMap((r) => r.rails), ...crate.rails]
   const bins = racks.flatMap((r) => r.bins)
-  // ---- raboteuse rangée : deux chevrons au sol, d'avant en arrière, où glisse son cadre, tourné d'un quart de tour. Celui de droite se cale : le sol y est plus bas ----
-  const store = { x: (end[0].x + THIN + end[1].x) / 2, y: 0 }
-  store.y = Math.ceil(ground(store.x - STORE.rail)) + TALL
-  for (const k of [-1, 1]) add('poutres', 'Rail de la raboteuse', [store.x + k * STORE.rail - THIN / 2, store.y - TALL, STORE.z - STORE.half + 4], [store.x + k * STORE.rail + THIN / 2, store.y, STORE.z + STORE.half - 6])
+  // ---- raboteuse rangée : une glissière de chaque côté, boulonnée contre la poutre basse, où pose son cadre tourné d'un quart de tour ----
+  const store = { x: (end[0].x + THIN + end[1].x) / 2, y: STORE.top }
+  // elles s'arrêtent avant le tuyau de la prise de droite
+  for (const k of [-1, 1]) {
+    const beam = pieces.filter((p) => p.name === LOW_SIDE).at(k < 0 ? -2 : -1)!
+    const face = k < 0 ? beam.to[0] : beam.from[0]
+    const rail = add('coulisses', 'Glissière de la raboteuse rangée', [Math.min(face, face - k * THIN), STORE.top - TALL, Z.derrière + 85], [Math.max(face, face - k * THIN), STORE.top, 0])
+    crossings.push({ beam: rail, post: beam })
+    for (const z of STORE.bolts) bolts.push({ use: 'Châssis', length: BOLT.length, grip: 2 * THIN - 2 * POCKET.depth, over: WASHER, sunk: POCKET.depth, at: [face - k * (THIN - POCKET.depth), STORE.top - TALL / 2, z], dir: [k, 0, 0], through: [rail, beam] })
+  }
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
   type Slab = { what: string; from: P3; to: P3; mdf?: boolean; batten?: boolean }
   const chests = [close].map((cols) => {

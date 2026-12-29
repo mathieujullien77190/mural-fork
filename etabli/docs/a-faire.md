@@ -28,7 +28,7 @@ Machines débranchées.
 
 - **La pente du sol** : environ 9 cm sur 5 m, constante, mesurée au laser et au niveau de 2 m. Le sol descend **vers la droite, du côté de la porte**. Les tables restent de niveau, et chaque poteau a sa longueur : la page Calcul des coupes les donne, **du plus court au plus long, sur presque 10 cm**.
 - **Avant de couper les poteaux** : laser au mur, mesure du trait au sol à 12, 104, 181, 281, 359, 412, 482 et 547 cm du mur de gauche, contre le mur puis 65 cm devant. Les pieds ne rattrapent que **9 mm de chaque côté** : corrige la longueur de tout poteau qui s'écarte de plus de 5 mm. Rien n'est prévu pour une pente du mur vers toi.
-- La longueur libre : 5,63 m dans le modèle.
+- La longueur libre : 5,52 m dans le modèle.
 - **La largeur du pied d'un bac** : 376 mm, supposés.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 12 cm.

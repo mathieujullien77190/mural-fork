@@ -1,5 +1,5 @@
 import { BATTEN, layout, PANEL, START, THIN, type Layout, type P3 } from './layout.ts'
-import { machines, SKID, SLEEPER, type Block, type MachineId } from './machines.ts'
+import { machines, SKID, skids, SLEEPER, type Block, type MachineId } from './machines.ts'
 
 /**
  * Vis à bois des structures en lambourde, tête cruciforme, avec de la colle : choix de l'utilisateur. `radius` : du corps ; `head` : de la tête ; `sunk` : elle est enfoncée d'autant sous le bois, dans un creux de rayon `hole`, à la demande de l'utilisateur ;
@@ -21,15 +21,18 @@ export const room = ({ at, axis, dir, long }: Screw, half = SCREW.clear): Box =>
 export const access = ({ at, axis, dir }: Screw): Box => room({ at, axis, dir: -dir as 1 | -1, long: 60 }, 8)
 
 const woodOf = (id: MachineId) => machines().find((m) => m.id === id)!.blocks.filter((k) => k.look === 'bois')
-/** Vis qui tiennent une machine sur ses glissières, sans colle : à enlever pour la sortir. */
+/** Vis qui tiennent une machine, dans ses glissières ou dans les patins, sans colle : à enlever pour la sortir. */
 export const holdScrews = (id: MachineId): Screw[] => {
   const wood = woodOf(id).filter((k) => k.batten)
   if (id === 'affleureuse') return wood.flatMap((k) => [-SLEEPER.screw, SLEEPER.screw].map((x): Screw => ({ at: [x, k.to[1], (k.from[2] + k.to[2]) / 2], axis: 1, dir: -1, long: BATTEN.screw })))
   const low = Math.min(...wood.map((k) => k.from[1])) + BATTEN.tall
-  if (id === 'scie' || id === 'raboteuse') return [-SKID.screw, SKID.screw].flatMap((x) => SKID.at.map((d): Screw => ({ at: [x, low, -d], axis: 1, dir: -1, long: BATTEN.long })))
+  const inner = Math.min(...wood.filter((k) => k.what.endsWith('longeron') && k.from[0] > 0).map((k) => k.from[0]))
+  if (id === 'scie' || id === 'raboteuse') return ([-1, 1] as const).flatMap((k) => SKID.hold.map(([d, up]): Screw => ({ at: [k * inner, low - BATTEN.tall / 2 + up, -d], axis: 0, dir: k, long: BATTEN.long })))
   return []
 }
 
+/** Vis des patins du centre dans leurs glissières, à demeure. */
+export const skidScrews = (): Screw[] => skids().flatMap((p) => SKID.at.map((d): Screw => ({ at: [(p.from[0] + p.to[0]) / 2, p.to[1], -d], axis: 1, dir: -1, long: BATTEN.long })))
 /** Façons de placer les vis dans un contact : deux en diagonale quand il y a la place, pour ne pas fendre le bois ; sinon deux sur une ligne ; sinon une seule. */
 const layouts = (wide: number, high: number): [number, number][][] => {
   const steps = (size: number) => (size > 40 ? [14, 18, 21, 10, 7] : [6, 8])

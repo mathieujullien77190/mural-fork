@@ -96,7 +96,7 @@ export const power = (l: Layout) => {
     const [first, last] = l.chests[0].cheeks
     const below = last.from[1] - 8
     const dip: P3[] = [[first.from[0] - THIN / 2, over, way], [first.from[0] - THIN / 2, below, way], [last.to[0] + THIN / 2, below, way], [last.to[0] + THIN / 2, over, way]]
-    add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, -68, -581], [x, -68, -546], [x, over, -546], [x + 60, over, way], ...dip, [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
+    add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, -80, -581], [x, -80, -546], [x, over, -546], [x + 60, over, way], ...dip, [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
   }
   // l'affleureuse sur la multiprise de droite, à la demande de l'utilisateur ; elle en a déjà une dans son caisson : garder l'avertissement
   {
@@ -140,7 +140,7 @@ export const power = (l: Layout) => {
     for (let k = 0; k <= n; k++) {
       const free = (x: number) => x > a - 1 && x < b + 1 && ![...l.rails, ...l.pieces.filter((q) => q !== p), ...junctions].some((q) => x + 5 > q.from[0] && x - 5 < q.to[0] && q.to[1] > p.from[1] - 3 && q.from[1] < p.to[1] + 3 && q.to[2] > p.from[2] - 3 && q.from[2] < p.to[2] + 15)
       const wish = a + ((b - a) * k) / n
-      if ([l.laser.shelf, l.crate.shelf].some((q) => wish > q.from[0] - 10 && wish < q.to[0] + 10)) {
+      if ([l.laser.shelf].some((q) => wish > q.from[0] - 10 && wish < q.to[0] + 10)) {
         ties.push({ at: [wish, mid(p), lane], axis: 0, r: CABLE.main, face: [0, 0, 1] })
         continue
       }

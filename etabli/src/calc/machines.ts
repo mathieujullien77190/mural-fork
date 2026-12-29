@@ -37,18 +37,21 @@ const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traver
  */
 export const SAW = { width: 700, depth: 800, front: 119, fence: -331, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
 /**
- * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, le plus bas possible, à la demande de l'utilisateur : deux lambourdes l'une sur l'autre, 116 mm. De chaque côté, un patin dehors, qui glisse sur la glissière ; les montants
- * contre lui ; le longeron du haut contre leur dedans, pour laisser la visseuse descendre jusqu'aux vis du patin (`screw`, `at` : depuis le bord des tables). La scie se boulonne sur les deux traverses du milieu.
+ * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, le plus bas possible, à la demande de l'utilisateur : deux lambourdes l'une sur l'autre, 116 mm. De chaque côté, les montants, qui glissent sur la glissière, puis
+ * le longeron contre leur dedans. La scie se boulonne sur les deux traverses du milieu.
  */
-/** `hole` : rayon des trous dans les tablettes de la raboteuse, au-dessus de ces vis : l'embout long y passe, le cadre est trop bas pour la visseuse. */
-export const SKID = { screw: 350 - T / 2, at: TRAY.screws, hole: 7 }
+/**
+ * Les deux patins de la place du centre, vissés à demeure sur les glissières, à la demande de l'utilisateur : le cadre de la scie et celui de la raboteuse glissent entre eux, `play` de chaque côté.
+ * `at` : leurs vis, depuis le bord des tables ; `hold` : celles qui retiennent un cadre, de dedans, à travers longeron et montant : depuis le bord des tables, et depuis le milieu de la hauteur.
+ */
+export const SKID = { play: 2, at: TRAY.screws, hold: [[35, 10], [63, -10]] }
+export const skids = (): Block[] => both([batten('Patin de la place du centre', [350 - T + SKID.play, -TRAY.centre, -565], [350 + SKID.play, -TRAY.centre + H, -20])])
 const saw = (): Block[] => {
   const name = 'Caisson de la scie'
   const [post, bed, top, back, front] = [350 - 2 * T, -TRAY.centre, -SAW_BASE, -565, -20]
   const across = (what: string, up: number, z: number) => batten(`${name}, ${what}`, [-post - T, up - H, z], [post + T, up, z + T])
   const ends = [back + H, front - H - T]
   return [
-    ...both([batten(`${name}, patin`, [post + T, bed, back], [350, bed + H, front])]),
     ...both([back, front - H].map((z) => batten(`${name}, montant`, [post, bed, z], [post + T, top, z + H]))),
     ...both([batten(`${name}, longeron`, [post - T, top - 2 * H, back], [post, top - H, front])]),
     ...ends.map((z) => across('traverse', top, z)),
@@ -87,7 +90,7 @@ export const DRILL = { width: DRILL_CUT.width, depth: DRILL_CUT.depth, base: DRI
  */
 export const PLANER = { width: 579, length: 390, height: 574, pass: [330, 152], table: 95, bed: 300, center: -300, feet: 244, gap: 2 }
 /**
- * Son cadre, tout en lambourdes sur chant, sans plaque ni socle en contreplaqué, à la demande de l'utilisateur : les patins de celui de la scie, des montants qui montent jusqu'aux tablettes,
+ * Son cadre, tout en lambourdes sur chant, sans plaque ni socle en contreplaqué, à la demande de l'utilisateur : comme celui de la scie, des montants qui montent jusqu'aux tablettes,
  * et une traverse sous chaque paire de pieds, où la machine se boulonne (`feet` : leur milieu, estimé sur photo).
  */
 const planerFrame = (): Block[] => {
@@ -95,7 +98,6 @@ const planerFrame = (): Block[] => {
   const [post, bed, top, back, front] = [350 - 2 * T, -TRAY.centre, -PLANER.table, -565, -20]
   const feet = [-1, 1].map((k) => PLANER.center + k * PLANER.feet)
   return [
-    ...both([batten(`${name}, patin`, [post + T, bed, back], [350, bed + H, front])]),
     ...both([back, front - H].map((z) => batten(`${name}, montant`, [post, bed, z], [post + T, -PANEL, z + H]))),
     ...both([top - H, -PANEL].map((up) => batten(`${name}, longeron`, [post - T, up - H, back], [post, up, front]))),
     ...feet.map((z) => batten(`${name}, traverse sous les pieds`, [-post, top - H, z - T / 2], [post, top, z + T / 2])),

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { block, board, canvasTexture, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
 import { BACK, BIN, BOLT, CRATE, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, STORE, TALL, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
-import { GUIDE_LINE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
+import { GUIDE_LINE, SAW, cart, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
 import { DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
@@ -9,7 +9,7 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { frameScrews, holdScrews, holesIn, SCREW, stayScrews, topScrews, type Screw } from './calc/screws.ts'
+import { frameScrews, holdScrews, holesIn, SCREW, skidScrews, stayScrews, topScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
@@ -49,9 +49,9 @@ export const PARTS: Part[] = [
   { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes boulons que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
-  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie et de la raboteuse, et renforts sous les plateaux. Sans colle : tablettes de la raboteuse, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
+  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie et de la raboteuse, et renforts sous les plateaux. Sans colle : tablettes de la raboteuse, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir : celles de la scie et de la raboteuse ne sont pas dessinées, seulement leurs trous. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
   { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
-  { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Deux bacs Euronorm de 60 × 40 × 32 cm, en bas, sous la deuxième table, ta caisse de 64 × 44 × 37 sous la perceuse, sur une planche, et deux bacs de 20 cm de haut sous la scie et l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
+  { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Deux bacs Euronorm de 60 × 40 × 32 cm, en bas, sous la deuxième table, ta caisse de 64 × 44 × 37 sous la perceuse, et deux bacs de 20 cm de haut sous la scie et l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches et cache l’adaptateur mural. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
@@ -264,7 +264,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     return { o, z: at[2] }
   })
   const crate = createBin(CRATE.high, CRATE)
-  crate.position.set(l.crate.x, l.crate.shelf.to[1], -CRATE.front - CRATE.long / 2)
+  crate.position.set(l.crate.x, l.crate.y, -CRATE.front - CRATE.long / 2)
   put('bacs', 'caisse', `Caisse : ${CRATE.long} × ${CRATE.wide} × ${CRATE.high} mm`, crate)
   bins.push({ o: crate, z: crate.position.z })
 
@@ -279,7 +279,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('cnc', `cnc-${what}`, what, object)
     mill.push(object)
   }
-  for (const { what, from, to } of [l.laser.shelf, l.mill.shelf, l.crate.shelf]) put('butée', what, `${what}, en MDF : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to, true))
+  for (const { what, from, to } of [l.laser.shelf, l.mill.shelf]) put('butée', what, `${what}, en MDF : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to, true))
   l.mill.cleats.forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(k.to[2] - k.from[2])} mm`, block(k.from, k.to, pine)))
   for (const { what, object } of createVacuum()) {
     object.position.set(l.vacuum, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2)
@@ -449,13 +449,15 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     return { half, whole }
   })
   const all = machines()
+  skids().forEach((k, i) => put('coulisses', `patin-${i}`, `${k.what}, à demeure`, solid(k, skidScrews())))
+  put('vis', 'vis-patins', `Vis à bois des patins du centre : ${skidScrews().length}`, createScrews(skidScrews()))
   // ---- raboteuse rangée tout à droite, sur son cadre, tournée d'un quart de tour, tant qu'elle n'est pas au centre ----
   if (choice[0] !== 'raboteuse') {
     const spot = new THREE.Group()
     group.add(spot)
     spot.rotation.y = -Math.PI / 2
     spot.position.set(l.store.x - 300, l.store.y + TRAY.centre, STORE.z)
-    for (const { what, object } of createPlaner()) if (!what.endsWith('câble')) put('raboteuse', `rangée-${what}`, `${what}, rangée`, object, spot)
+    for (const { what, object } of createPlaner()) if (!/(câble|manivelle)$/.test(what)) put('raboteuse', `rangée-${what}`, `${what}, rangée`, object, spot)
     const screws = [...frameScrews('raboteuse').screws, ...topScrews('raboteuse')]
     all.find((q) => q.id === 'raboteuse')!.blocks.forEach((k, i) => put('raboteuse', `rangée-bois-${i}`, `${k.what}, rangé`, solid(k, screws), spot))
   }
@@ -482,7 +484,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       o.add(...m.blocks.filter((k) => k.what === what).map((k) => solid(k, screws)))
       put(m.id, `${m.id}-${i}-${what}`, what, o, moving)
     }
-    for (const [key, label, list] of [['cadre', 'Vis à bois du cadre, avec de la colle', glued], ['dessus', 'Vis à bois du dessus en contreplaqué', tops], ['tenue', 'Vis qui tiennent la machine sur l’établi, à enlever pour la sortir', keep]] as const)
+    // celles qui retiennent la scie et la raboteuse ne sont pas dessinées, à la demande de l'utilisateur : elles partaient avec le cadre
+    for (const [key, label, list] of [['cadre', 'Vis à bois du cadre, avec de la colle', glued], ['dessus', 'Vis à bois du dessus en contreplaqué', tops], ['tenue', 'Vis qui tiennent la machine sur l’établi, à enlever pour la sortir', m.id === 'affleureuse' ? keep : []]] as const)
       if (list.length) put('vis', `vis-${key}-${m.id}`, `${label} : ${list.length}`, createScrews([...list]), moving)
   })
   const parts = cart(l, l.bays[0].wide)

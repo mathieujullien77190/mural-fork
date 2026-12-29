@@ -6,7 +6,7 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BATTEN, DRILL_BED, KERF, MDF, PANEL, BACK, BACK_POST, BACK_GAP, BOLT, KEY, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
-const { APRON, DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SKID, SLEEPER, cart, machines } = await import('../src/calc/machines.ts')
+const { APRON, DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SKID, SLEEPER, cart, machines, skids } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, boardParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
@@ -40,7 +40,7 @@ for (const s of cases) {
   l.pieces.forEach((a, i) => {
     if (a.to.some((v, k) => v - a.from[k] < 1)) say('bois', `${a.mark} ${a.name} vide (${at})`)
     for (const b of l.pieces.slice(i + 1)) if (overlap(a, b)) say('bois', `${a.mark} ${a.name} dans ${b.mark} ${b.name} (${at})`)
-    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || (a.to[2] > 1e-6 && a.name !== 'Rail de la raboteuse') || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
+    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
   })
   const parts = l.bolts.map(solids)
   l.bolts.forEach((b, i) => {
@@ -69,7 +69,7 @@ for (const s of cases) {
     for (const p of l.pieces) if (overlap(k, p)) say('niveau', `renfort de plateau dans ${p.mark} ${p.name}`)
     for (const c of l.chests) for (const q of [...c.cheeks, ...c.box]) if (overlap(k, q, -5)) say('niveau', `renfort de plateau contre ${q.what}`)
     for (const b of l.bolts) for (const q of solids(b)) if (overlap(k, q, -1)) say('niveau', 'renfort de plateau contre une tige')
-    for (const o of l.stays) if (o !== k && Math.abs(o.from[0] - k.to[0] - THIN) < 1 && Math.abs(o.from[2] - k.from[2]) < BATTEN.thin / 2 + 8) say('niveau', 'pas la place de visser un renfort')
+    for (const o of l.stays) if (o !== k && Math.abs(o.from[0] - k.to[0] - THIN) < 1 && Math.abs(o.from[2] + o.to[2] - k.from[2] - k.to[2]) / 2 < Math.max(o.to[2] - o.from[2], k.to[2] - k.from[2]) / 2 + 8 - 1e-6) say('niveau', 'pas la place de visser un renfort')
   }
   // chaque file de poteaux tient par une poutre haute et une basse dans les deux sens, sauf le coin de devant à droite : rien en bas devant la raboteuse rangée
   for (const p of l.posts) if (l.crossings.filter((c) => c.post === p).length < (p.from[0] === l.right - THIN && p.name === 'Poteau de devant' ? 3 : 4)) say('châssis', `${p.mark} mal tenu (${at})`)
@@ -195,10 +195,11 @@ for (const s of cases) {
         const under = m.blocks.filter((k) => k.what === 'Traverse sous les pieds')
         if (under.some((k) => !near(k.from[1], slide) || rails.some((r) => Math.min(k.to[0] + bay.x, r.to[0]) - Math.max(k.from[0] + bay.x, r.from[0]) < 50))) say('places', `${m.label} : traverses mal posées`)
         for (const k of under) for (const x of [-SLEEPER.screw, SLEEPER.screw]) if (!rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0]) || m.blocks.some((q) => near(q.from[1], k.to[1]) && x + 7 > q.from[0] && x - 7 < q.to[0] && q.to[2] > k.from[2] && q.from[2] < k.to[2])) say('places', `${m.label} : vis de traverse hors de la glissière, ou couverte`)
-        // vis des patins de la scie et de la raboteuse : dans la glissière, et la visseuse descend dessus
-        if (['scie', 'raboteuse'].includes(m.id)) for (const x of [-SKID.screw, SKID.screw]) for (const d of SKID.at) {
-          if (!rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0])) say('places', 'vis de patin hors de la glissière')
-          for (const k of m.blocks) if (!k.what.startsWith('Tablette') && overlap(k, { from: [x - 16, slide + BATTEN.tall, -d - 25], to: [x + 16, slide + BATTEN.tall + 270, -d + 25] })) say('places', `${k.what} au-dessus d'une vis de patin`)
+        // les patins du centre, à demeure : sur les glissières, et le cadre glisse entre eux
+        if (i === 0) for (const p of skids()) {
+          if (!near(p.from[1], slide) || !rails.some((r) => Math.min(p.to[0], r.to[0]) - Math.max(p.from[0], r.from[0]) > 30)) say('places', 'patin hors de sa glissière')
+          for (const k of m.blocks) if (overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, { from: [p.from[0] - 1.9, p.from[1], p.from[2]], to: [p.to[0] + 1.9, p.to[1], p.to[2]] })) say('places', `${k.what} frotte sur un patin`)
+          for (const w of l.pieces) if (overlap(p, w)) say('places', `patin dans ${w.mark}`)
         }
         const feet = m.blocks.filter((k) => /pied$|montant/.test(k.what))
         if (feet.length !== 4 || feet.some((k) => !under.some((q) => near(q.to[1], k.from[1]) && on(k, q, 0)) && !rails.some((r) => near(r.to[1], k.from[1]) && on(k, r, bay.x)))) say('places', `${m.label} : un pied dans le vide`)
@@ -233,7 +234,7 @@ const verify = (name, problems) => {
 const l = layout(START)
 const flex = bending(l)
 verify('longueur de la pièce, course et flexion', [
-  ...(ROOM.wall + ROOM.right === 5632 ? [] : ['longueur']),
+  ...(ROOM.wall + ROOM.right === 5516 ? [] : ['longueur']),
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
   ...(feetLoad(l).worst <= 200 ? [] : [`pied le plus chargé : ${feetLoad(l).worst} kg`]),
   ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 12 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
@@ -253,7 +254,7 @@ verify('longueur de la pièce, course et flexion', [
 }
 // ---- vis des cadres et des renforts : chacune dans du bois d'un bout à l'autre, sans en toucher une autre, et la visseuse passe ----
 {
-  const { access, frameScrews, holdScrews, holesIn, LATE, room, SCREW, stayScrews, topScrews } = await import('../src/calc/screws.ts')
+  const { access, frameScrews, holdScrews, holesIn, LATE, room, SCREW, skidScrews, stayScrews, topScrews } = await import('../src/calc/screws.ts')
   const wrong = []
   // tous les 2 mm, le tour du corps de la vis est dans du bois
   const within = (s, wood) => {
@@ -280,6 +281,8 @@ verify('longueur de la pièce, course et flexion', [
     const all = m.blocks.filter((k) => k.look === 'bois')
     const { x } = l.bays[m.bay]
     const rails = l.pieces.filter((p) => p.name === 'Glissière').map((p) => ({ from: [p.from[0] - x, p.from[1], p.from[2]], to: [p.to[0] - x, p.to[1], p.to[2]] }))
+    // 2 mm de jeu entre le cadre et eux
+    if (m.bay === 0) rails.push(...skids().map((k) => ({ ...k, from: [k.from[0] - (k.from[0] > 0 ? 2.1 : 0), k.from[1], k.from[2]], to: [k.to[0] + (k.from[0] > 0 ? 0 : 2.1), k.to[1], k.to[2]] })))
     const [tops, keep, glued] = [topScrews(m.id), holdScrews(m.id), frameScrews(m.id).screws]
     if (m.id === 'perceuse') continue
     if (keep.length !== 4) wrong.push(`${m.id} : pas quatre vis sur l'établi`)
@@ -289,6 +292,15 @@ verify('longueur de la pièce, course et flexion', [
       if (!within(s, [...all, ...rails])) wrong.push(`${m.id} : vis de dessus ou de glissière ${i} hors du bois, en ${s.at.map(Math.round)}`)
       if (all.some((k) => overlap(access(s), k, 0.1))) wrong.push(`${m.id} : vis de dessus ou de glissière ${i} couverte`)
       if (list.some((o, n) => n !== i && overlap(room(s, SCREW.radius + 1), room(o, SCREW.radius + 1)))) wrong.push(`${m.id} : vis de dessus ou de glissière ${i} dans une autre`)
+    }
+  }
+  // celles des patins : dans la glissière, loin des tiges des réglages et de celles qui retiennent les cadres
+  {
+    const wood = [...skids(), ...l.pieces.filter((p) => p.name === 'Glissière')]
+    for (const s of skidScrews()) {
+      if (!within(s, wood)) wrong.push('vis de patin hors du bois')
+      if ([...holdScrews('scie'), ...holdScrews('raboteuse')].some((o) => overlap(room(s), room(o)))) wrong.push('vis de patin dans une autre')
+      if (l.bolts.some((b) => overlap(room(s), { from: [b.at[0] - 7, b.at[1], b.at[2] - 7], to: [b.at[0] + 7, b.at[1] + b.length, b.at[2] + 7] }) && b.use === 'Niveau')) wrong.push('vis de patin contre un réglage')
     }
   }
   const wood = [...l.stays, ...l.pieces.filter((p) => p.name === 'Traverse')]
@@ -315,7 +327,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
         if ([...from, ...to].some((v) => !Number.isFinite(v))) hits.add(`${q.userData.unit.label} : forme ratée`)
         if (!q.userData.unit.label.endsWith('câble') && from[1] < (['scie', 'raboteuse'].includes(id) ? -TRAY.centre : plan.slide) - 0.5) hits.add(`${q.userData.unit.label} dans la glissière`)
         // la raboteuse se mesure sans ses tablettes ni son caisson
-        if (id !== 'raboteuse' || (q.userData.unit.label.startsWith('Raboteuse') && !/(câble|trous des tablettes)$/.test(q.userData.unit.label))) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
+        if (id !== 'raboteuse' || (q.userData.unit.label.startsWith('Raboteuse') && !/câble$/.test(q.userData.unit.label))) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
         for (const w of plan.pieces.filter((p) => p.part !== 'cales').flatMap(solidsOf)) if (overlap({ from, to: id === 'perceuse' ? [to[0], to[1] + 700, to[2]] : [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
@@ -404,7 +416,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const top = l.pieces.find((p) => p.name === 'Plateau gauche')
   const wrong = new Set()
   const solid = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: `${p.mark} ${p.name}` }))), ...l.stays.map((k) => ({ ...k, name: k.what })), ...l.rails.map((k) => ({ ...k, name: k.what })), ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()]).map((k) => ({ ...k, name: k.what }))]
-  const boards = [l.laser.shelf, l.mill.shelf, l.crate.shelf, ...l.mill.cleats].map((k) => ({ ...k, name: k.what }))
+  const boards = [l.laser.shelf, l.mill.shelf, ...l.mill.cleats].map((k) => ({ ...k, name: k.what }))
   for (const k of boards) for (const q of [...solid, ...boards]) if (q !== k && overlap(k, q)) wrong.add(`${k.name} dans ${q.name}`)
   for (const k of l.mill.cleats) if (l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 60).length !== 2 || !near(k.to[1], l.mill.shelf.from[1])) wrong.add('appui sans ses deux poteaux')
   const { shelf } = l.laser
@@ -428,21 +440,26 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   }
   // sa caisse : sur sa planche, elle sort droit devant, sous le cadre de la perceuse, sans toucher ce qui passe derrière
   {
-    const { x, shelf } = l.crate
-    const at = { from: [x - CRATE.wide / 2, shelf.to[1] + 0.1, -CRATE.front - CRATE.long], to: [x + CRATE.wide / 2, shelf.to[1] + CRATE.high, -CRATE.front] }
+    const { x, y, rails } = l.crate
+    const at = { from: [x - CRATE.wide / 2, y + 0.1, -CRATE.front - CRATE.long], to: [x + CRATE.wide / 2, y + CRATE.high, -CRATE.front] }
     const way = { from: [at.from[0] - 5, at.from[1], at.from[2]], to: [at.to[0] + 5, at.to[1] + 5, 700] }
     const drill = machines().filter((m) => l.bays[m.bay].x === x).flatMap((m) => m.blocks.map((k) => ({ name: k.what, from: [k.from[0] + x, k.from[1], k.from[2]], to: [k.to[0] + x, k.to[1], k.to[2]] })))
-    for (const q of [...solid, ...boards, ...drill]) if (overlap(way, q)) wrong.add(`caisse, touche ${q.name}`)
+    for (const q of [...solid.filter((k) => !/de la caisse$/.test(k.name)), ...boards, ...drill]) if (overlap(way, q)) wrong.add(`caisse, touche ${q.name}`)
     for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(at, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`caisse, touche ${h.label}`)
     for (const c of power(l).cords) if (c.way.some((p) => overlap(at, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`caisse, touche ${c.label}`)
-    if (l.pieces.filter((p) => /^Poutre basse/.test(p.name) && near(p.to[1], shelf.from[1]) && p.from[0] < shelf.from[0] && p.to[0] > shelf.to[0]).length !== 2) wrong.add('planche de la caisse pas posée')
-    if (at.from[2] + CRATE.long / 2 + CRATE.out > shelf.to[2] - 20) wrong.add('caisse tirée bascule')
+    // son pied pose sur les deux rails, 1 mm entre lui et chaque guide ; les rails, sur les deux poutres basses
+    const foot = { from: [x - CRATE.foot / 2, y - 0.1, at.from[2]], to: [x + CRATE.foot / 2, y + 100, at.to[2]] }
+    if (rails.filter((q) => q.what.startsWith('Rail') && overlap(foot, q)).length !== 2 || rails.some((q) => !q.what.startsWith('Rail') && overlap(foot, q))) wrong.add('caisse mal posée sur ses rails')
+    for (const q of rails) for (const w of solid) if (w.from !== q.from && overlap(q, w)) wrong.add(`${q.what} dans ${w.name}`)
+    for (const q of rails) for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`${q.what} dans ${h.label}`)
+    if (rails.slice(0, 2).some((q) => l.pieces.filter((p) => /^Poutre basse/.test(p.name) && near(p.to[1], q.from[1]) && p.from[0] < q.from[0] && p.to[0] > q.to[0]).length !== 2)) wrong.add('rails de la caisse pas posés')
+    if (at.from[2] + CRATE.long / 2 + CRATE.out > rails[0].to[2] - 20) wrong.add('caisse tirée bascule')
   }
-  // la raboteuse, rangée sur son cadre : chaque morceau sort droit devant, avec 4 mm partout ; ses patins posent sur les deux chevrons
+  // la raboteuse, rangée sur son cadre : chaque morceau sort droit devant, avec 4 mm partout ; son cadre pose sur les deux glissières
   {
     const { createPlaner } = await import('../src/planer.ts')
     const { STORE } = await import('../src/calc/layout.ts')
-    const bodies = createPlaner().filter((q) => !/(câble|trous des tablettes)$/.test(q.what)).map(({ object }) => { object.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(object, true); return { from: b.min.toArray(), to: b.max.toArray() } })
+    const bodies = createPlaner().filter((q) => !/(câble|manivelle)$/.test(q.what)).map(({ object }) => { object.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(object, true); return { from: b.min.toArray(), to: b.max.toArray() } })
     // tournée d'un quart de tour, comme dans `machine.ts`
     const parts = [...bodies, ...machines().find((m) => m.id === 'raboteuse').blocks].map(({ from, to }) => ({
       from: [l.store.x - 300 - to[2], l.store.y + TRAY.centre + from[1], STORE.z + from[0]], to: [l.store.x - 300 - from[2], l.store.y + TRAY.centre + to[1], STORE.z + to[0]],
@@ -456,14 +473,14 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
       for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`raboteuse rangée, touche ${h.label}`)
       for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`raboteuse rangée, touche ${c.label}`)
     }
-    const rails = l.pieces.filter((p) => p.name === 'Rail de la raboteuse')
+    const rails = l.pieces.filter((p) => p.name === 'Glissière de la raboteuse rangée')
     // le même encombrement que le dessin
     const drawn = made.locate('raboteuse').reduce((a, q) => a.union(q), new THREE.Box3())
     if ([0, 1, 2].some((k) => Math.abs(drawn.min.toArray()[k] - lo[k]) > 4 || Math.abs(drawn.max.toArray()[k] - hi[k]) > 4)) wrong.add('raboteuse rangée, pas dessinée là où elle est contrôlée')
-    // 61 cm libres entre les poutres de côté, à la demande de l'utilisateur
-    const beams = l.pieces.filter((p) => p.name === 'Poutre basse de côté' && p.from[0] > l.store.x - 400)
-    if (beams.length !== 2 || beams[1].from[0] - beams[0].to[0] < 610) wrong.add('moins de 61 cm pour la raboteuse')
-    if (Math.abs(lo[1] - l.store.y) > 0.5 || rails.length !== 2 || rails.some((p) => p.from[2] > lo[2] + 40 || p.to[2] < hi[2] - 40 || l.ground(p.from[0]) > p.from[1] + 2)) wrong.add('raboteuse rangée, mal posée')
+    // 61 cm libres entre les poteaux, à la demande de l'utilisateur
+    const beams = l.posts.filter((p) => p.name === 'Poteau de devant').slice(-2)
+    if (beams[1].from[0] - beams[0].to[0] < 610) wrong.add('moins de 61 cm pour la raboteuse')
+    if (Math.abs(lo[1] - l.store.y) > 0.5 || rails.length !== 2 || rails.some((p) => !near(p.to[1], l.store.y) || machines().find((m) => m.id === 'raboteuse').blocks.filter((k) => /longeron/.test(k.what) && near(k.from[1], -TRAY.centre)).filter((k) => Math.min(p.to[2], STORE.z + k.to[0]) - Math.max(p.from[2], STORE.z + k.from[0]) > 30 && Math.min(p.to[0], l.store.x - 300 - k.from[2]) - Math.max(p.from[0], l.store.x - 300 - k.to[2]) > 20).length < 2)) wrong.add('raboteuse rangée, mal posée')
     for (const h of Object.values(hoses(l))) for (const p of h.way) if (rails.some((q) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`rail de la raboteuse dans ${h.label}`)
   }
   made.dispose()
@@ -517,7 +534,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const boxOf = (o, name) => { const b = new THREE.Box3().setFromObject(o, true); return { name, from: b.min.toArray(), to: b.max.toArray() } }
   const vacuum = { name: 'aspirateur', from: [l.vacuum - VACUUM.width / 2, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth], to: [l.vacuum + VACUUM.width / 2, l.ground(l.vacuum) + VACUUM.height + 10, 700] }
   const wood = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.stays.map((k) => ({ ...k, name: k.what })), ...l.rails.map((k) => ({ ...k, name: k.what })), vacuum]
-  const frame = machines().find((m) => m.id === 'scie').blocks.map((k) => ({ name: k.what, from: k.from, to: k.to }))
+  const frame = [...skids(), ...machines().find((m) => m.id === 'scie').blocks].map((k) => ({ name: k.what, from: k.from, to: k.to }))
   // la perceuse, à sa place, et les tiroirs, les bacs et les câbles partout
   const shift = (k, x) => ({ name: k.what ?? k.name, from: [k.from[0] + x, k.from[1], k.from[2]], to: [k.to[0] + x, k.to[1], k.to[2]] })
   const drill = [...machines().find((m) => m.id === 'perceuse').blocks.map((k) => shift(k, l.bays[2].x)), ...machines().find((m) => m.id === 'affleureuse').blocks.map((k) => shift(k, l.bays[1].x)),
@@ -681,7 +698,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     ...(tops.length === 2 && near(tops[0].to[0] - tops[0].from[0], 1600) && near(tops[0].to[0], tops[1].from[0]) ? [] : ['pas deux planches, dont une entière']),
     ...(near(to - from, DRILL.width + 2) && near(front, DRILL.back + DRILL.depth + 1) && near((from + to) / 2, l.bays[2].x) ? [] : ['découpe ratée']),
     ...([[from, 'to'], [to, 'from']].every(([x, k]) => rest.some((t) => near(t[k][0], x))) && rest.some((t) => t.from[0] + 25 < l.joint && t.to[0] - 25 > l.joint) ? [] : ['bord sans traverse']),
-    ...(beds.length === 2 && beds.every((k) => near(k.to[1], -DRILL.base) && k.from[2] > DRILL.back && k.to[2] < DRILL.back + DRILL.depth) ? [] : ['semelle mal posée']),
+    ...(beds.length === 2 && beds.every((k) => near(k.to[1], -DRILL.base) && k.from[2] > DRILL.back && k.to[2] <= front) ? [] : ['semelle mal posée']),
   ])
 }
 // ---- la 3D se construit, et chaque pièce a sa fiche ----
