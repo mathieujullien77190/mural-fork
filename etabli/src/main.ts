@@ -56,7 +56,6 @@ press('#measure', (on) => {
   measured.hidden = !on
   scene.measure(on, tell)
 })
-press('#stored', scene.pullStored)
 // ---- laser et CNC : rangés sous la table du bout ; elle n'a la place que pour un des deux ----
 const stores = ['#laser', '#cnc'].map((id) => $(id))
 const stowed = (b: HTMLElement) => b.getAttribute('aria-pressed') === 'true'

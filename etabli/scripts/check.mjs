@@ -736,6 +736,22 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     ...(beds.length === 2 && beds.every((k) => near(k.to[1], -DRILL.base) && k.from[2] > DRILL.back && k.to[2] <= front) ? [] : ['semelle mal posée']),
   ])
 }
+// ---- échange au centre : la raboteuse rangée glisse droit devant avec tout ce qu'elle porte ; la scie sort de même ----
+{
+  const wrong = []
+  const { STORE } = await import('../src/calc/layout.ts')
+  const made = createMachine(layout(START), ['scie', 'affleureuse', 'perceuse'], router)
+  const at = (id) => { made.group.updateMatrixWorld(true); return made.meshes.filter((q) => q.userData.part?.id === id).map((q) => new THREE.Box3().setFromObject(q, true).min.z) }
+  for (const [id, args, by] of [['raboteuse', [[0, 0, 0], 0, 0, 1], STORE.pull], ['scie', [[1, 0, 0]], 900]]) {
+    made.slide()
+    const before = at(id)
+    made.slide(...args)
+    const after = at(id)
+    if (!before.length || after.some((z, i) => !near(z - before[i], by))) wrong.push(`${id} ne glisse pas en entier`)
+  }
+  made.dispose()
+  verify('échange au centre', wrong)
+}
 // ---- la 3D se construit, et chaque pièce a sa fiche ----
 const lost = []
 const seen = new Set()

@@ -62,7 +62,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, store: 0, storeOut: false, duct: 'saw' as Duct, hand: false, stowed: { laser: true, mill: true } }
+  const state = { sizes: false, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, store: 0, duct: 'saw' as Duct, hand: false, stowed: { laser: true, mill: true } }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
@@ -213,7 +213,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     const change = [0, 1, 2].filter((i) => current[i] !== next[i])
     const goals = [0, 1, 2].map((i) => (change.includes(i) && current[i] ? 1 : 0))
     // la raboteuse sort de son rangement avant d'aller au centre, et y rentre en glissant quand elle le quitte
-    const storeGoal = current[0] === 'raboteuse' || next[0] === 'raboteuse' || state.storeOut ? 1 : 0
+    const storeGoal = current[0] === 'raboteuse' || next[0] === 'raboteuse' ? 1 : 0
     if (change.length && change.every((i) => swap[i] === goals[i]) && (next[0] !== 'raboteuse' || state.store === 1)) {
       const entering = next
       swap = swap.map((v, i) => (change.includes(i) ? (entering[i] ? 1 : 0) : v))
@@ -274,11 +274,6 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     showSizes: (on: boolean) => {
       state.sizes = on
       show()
-    },
-    /** La raboteuse rangée à droite sort de sa place, ou y rentre ; sans effet quand elle est au centre. */
-    pullStored: (out: boolean) => {
-      state.storeOut = out
-      redraw()
     },
     openDrawers: (open: boolean) => {
       state.drawerGoal = open ? 1 : 0
