@@ -92,6 +92,8 @@ export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
+/** Profondeur des planches de MDF sous les tables, ronde à la demande de l'utilisateur : une coupe de moins. */
+export const DECK = 600
 /** Deux étages en MDF sous la perceuse, à la demande de l'utilisateur, vides pour l'instant : il y mettra des boîtes diverses. `head` : place gardée en haut pour les réglages ; `load` : sur chacun, supposé. */
 export const RACK = { head: 200, load: 20 }
 
@@ -420,18 +422,18 @@ export const layout = (s: Settings) => {
   })
   // ---- sous la table du bout : le laser, sur une planche collée sur les deux poutres basses ----
   const [inside, outside] = [far[0].x + THIN + 2, far[1].x - 2]
-  const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, Z.derrière + TALL] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
+  const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, -20 - DECK] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
   // au-dessus du laser, celle de la CNC, sur deux lambourdes debout vissées aux poteaux
   const shelf = laser.shelf.to[1] + LASER.height + MILL.gap
   const cleat = (x: number) => ({ what: 'Appui de la planche de la CNC', from: [x, shelf - tall, Z.derrière] as P3, to: [x + flat, shelf, Z.devant + TALL] as P3 })
   const mill = {
     x: laser.x,
-    shelf: { what: 'Planche de la CNC', from: [inside, shelf, Z.derrière + TALL] as P3, to: [outside, shelf + PANEL, -20] as P3 },
+    shelf: { what: 'Planche de la CNC', from: [inside, shelf, -20 - DECK] as P3, to: [outside, shelf + PANEL, -20] as P3 },
     cleats: [cleat(far[0].x + THIN), cleat(far[1].x - flat)],
   }
   // ---- sous la perceuse : deux étages en MDF, l'un collé sur les deux poutres basses, l'autre à mi-hauteur sur deux lambourdes debout vissées aux poteaux ----
   const [leftPost, away] = [far[1].x + THIN, close[0].x]
-  const deck = (what: string, y: number) => ({ what, from: [leftPost + 2, y, Z.derrière + TALL] as P3, to: [away - 2, y + PANEL, -20] as P3 })
+  const deck = (what: string, y: number) => ({ what, from: [leftPost + 2, y, -20 - DECK] as P3, to: [away - 2, y + PANEL, -20] as P3 })
   const upper = Math.round((low + TALL - RACK.head) / 2)
   const rack = {
     shelves: [deck('Étage du bas, sous la perceuse', low + TALL), deck('Étage du haut, sous la perceuse', upper)],

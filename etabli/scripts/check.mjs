@@ -452,7 +452,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     for (const k of l.rack.cleats) if (l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 60).length !== 2 || !near(k.to[1], upper.from[1])) wrong.add('appui d’étage sans ses deux poteaux')
     const { rackScrews } = await import('../src/calc/screws.ts')
     const { rear, cleats } = l.rack
-    if (!near(rear.to[1], upper.from[1]) || !near(rear.from[0], cleats[0].to[0]) || !near(rear.to[0], cleats[1].from[0]) || !near(rear.from[2], upper.from[2])) wrong.add('appui de derrière mal posé')
+    if (!near(rear.to[1], upper.from[1]) || !near(rear.from[0], cleats[0].to[0]) || !near(rear.to[0], cleats[1].from[0]) || rear.from[2] < upper.from[2] || rear.from[2] > upper.from[2] + 5) wrong.add('appui de derrière mal posé')
     // leurs têtes : devant les poteaux, dehors
     if (rackScrews(l).some((v) => l.posts.some((p) => v.at[0] >= p.from[0] - 0.1 && v.at[0] <= p.to[0] + 0.1 && v.at[2] + 6 > p.from[2] && v.at[2] - 6 < p.to[2]))) wrong.add('vis d’appui cachée par un poteau')
     const rooms = [[bottom.to[1], upper.from[1]], [upper.to[1], -RACK.head]].map(([a, b]) => ({ from: [bottom.from[0] + 40, a + 0.1, bottom.from[2]], to: [bottom.to[0] - 40, b, 700] }))
