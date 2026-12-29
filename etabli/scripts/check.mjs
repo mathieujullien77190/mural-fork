@@ -94,7 +94,7 @@ for (const s of cases) {
   // chacun pose sur ses deux rails, eux sur les deux poutres, et la butée touche son dos ; tiré, son milieu reste au-dessus de la poutre de devant ou derrière elle
   const [, y0, z0] = l.bins[0]
   const guides = l.rails.filter((r) => r.what.startsWith('Guide')).sort((a, b) => a.from[0] - b.from[0])
-  if (guides.length !== 3 || [0, 1].some((i) => !near(guides[i + 1].from[0] - guides[i].to[0], BIN.wide + 2))) say('bacs', 'pas 2 mm de jeu entre les guides')
+  if (guides.length !== 4 || [0, 2].some((i) => !near(guides[i + 1].from[0] - guides[i].to[0], BIN.foot + 2)) || guides[1].to[0] > guides[2].from[0] + 1e-6) say('bacs', 'pas 2 mm de jeu entre les guides')
   const under = l.pieces.filter((p) => p.name === 'Poutre basse de gauche' && near(p.to[1], l.rails[0].from[1]))
   if (under.length !== 2 || under.some((p) => l.rails.some((r) => Math.min(p.to[2], r.to[2]) - Math.max(p.from[2], r.from[2]) < 50))) say('bacs', 'rails pas posés sur les deux poutres')
   for (const [x] of l.bins) if (l.rails.filter((r) => r.what.startsWith('Rail') && near(r.to[1], y0) && Math.abs((r.from[0] + r.to[0]) / 2 - x) < BIN.wide / 2).length !== 2) say('bacs', 'bac sans ses deux rails')
