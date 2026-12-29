@@ -1,6 +1,6 @@
 /** Multiprises, groupe de prises technique et câbles, à la demande de l'utilisateur. Tailles des fiches et photos des modèles de la page Achats, mêmes axes que `layout.ts`. */
 import { lengthOf, rounded } from '#lib/hardware'
-import { BACK, layout, PANEL, SOCKETS, START, TALL, VACUUM, type Layout, type P3 } from './layout.ts'
+import { BACK, layout, PANEL, ROOM, SOCKETS, START, TALL, VACUUM, type Layout, type P3 } from './layout.ts'
 
 /** Multiprise de quatre, debout, collée sur le côté d'un poteau. `y` : son bas ; `pitch` : entre deux prises ; `shift` : elles sont plus bas que le milieu, pour laisser la place de l'interrupteur, en haut, à la demande de l'utilisateur ; `plug` : une fiche, rayon et longueur. */
 export const POWER_STRIP = { count: 4, long: 230, wide: 74, deep: 37, y: 10, pitch: 41, shift: -21, plug: { radius: 18, long: 45 } }
@@ -113,10 +113,10 @@ export const power = (l: Layout) => {
   const out = (x: number, y: number): P3[] => [[x, HUB.y, z], [x, y, z], [x, y, lane]]
   const [l1, l2, r1, r2] = l.sockets
   const low = HUB.y - 20
-  const [drop, hole] = [(v2.from[0] + v2.to[0]) / 2 + 16, l.ground(v2.from[0]) + SUPPLY.ceiling - SUPPLY.down]
+  const [drop, hole] = [CABLE.off - ROOM.wall, l.ground(v2.from[0]) + SUPPLY.ceiling - SUPPLY.down]
   add('Câble 3G2,5, arrivée du plafond', 'main', [[drop, hole, cord - 70], [drop, hole, cord], [drop, high + 16, cord], [l1 + 20, high + 16, cord], [l1 + 20, high + 16, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]])
-  // au mur, au-dessus de l'établi
-  for (let y = top + 150; y < hole - 60; y += CABLE.tie) ties.push({ at: [drop, y, cord], axis: 1, r: CABLE.main, face: [0, 0, 1] })
+  // dans le coin, fixé au mur de gauche, à la demande de l'utilisateur ; à hauteur des prises, il passe derrière V2
+  for (let y = high + 70; y < hole - 60; y += CABLE.tie) ties.push({ at: [drop, y, cord], axis: 1, r: CABLE.main, face: [1, 0, 0] })
   const [near2, near16] = [side2.to[0] + 32, side16.from[0] - 32]
   add('Câble 3G2,5, bout de gauche', 'main', [...out(left + 8, low), [left + 8, mid(bl), lane], [near2, mid(bl), lane], ...rise(bl, near2, middle(v2), l1)])
   add('Câble 3G2,5, milieu gauche', 'main', [[left + 22, HUB.y, z - 16], [left + 22, HUB.y - 12, z - 16], [left + 22, HUB.y - 12, cord], ...climb(v8.from[0] + 10, HUB.y - 12, l2)])

@@ -59,7 +59,10 @@ export const createTie = ({ at, axis, r, plate, face, beam }: Tie): THREE.Mesh[]
   if (axis === 0) ring.rotation.y = Math.PI / 2
   if (axis === 1) ring.rotation.x = Math.PI / 2
   ring.position.set(...at)
-  const k = face[2]
-  const [wood, top] = [at[2] - k * CABLE.off, at[2] - k * (r + 0.2)]
-  return [ring, box(M.tie, [at[0] - 9, at[1] - 9, Math.min(wood, top)], [at[0] + 9, at[1] + 9, Math.max(wood, top)])]
+  // l'embase, contre le bois ou le mur
+  const n = face[0] ? 0 : 2
+  const [wood, top] = [at[n] - face[n] * CABLE.off, at[n] - face[n] * (r + 0.2)]
+  const [from, to]: P3[] = [[at[0] - 9, at[1] - 9, at[2] - 9], [at[0] + 9, at[1] + 9, at[2] + 9]]
+  ;[from[n], to[n]] = [Math.min(wood, top), Math.max(wood, top)]
+  return [ring, box(M.tie, from, to)]
 }

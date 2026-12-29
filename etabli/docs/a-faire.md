@@ -21,7 +21,7 @@ Machines débranchées.
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
 | Perceuse | Du bord de derrière de la semelle à la colonne, et de la colonne à la mèche | 43 et 130 mm | **Estimé**. Semelle de 330 × 350 × 30 : sa fiche |
 | Laser (Sculpfun E1 Pro) | Largeur, profondeur, hauteur capot fermé **et ouvert**, place du tuyau derrière | 590 × 500 × 215 mm | **Estimé** sur photo. Le site donne 675 × 585 × 285, sans doute le carton |
-| CNC à fraise | Modèle, largeur, profondeur, hauteur, poids | 400 × 330 × 270 mm | **Au hasard** : modèle inconnu. 29 cm de haut au plus pour la ranger |
+| CNC à fraise et laser | Hauteur de chacun, tout compris | 300 et 215 mm | La CNC sur sa fiche, **le laser estimé**. 52 cm au plus à eux deux pour les ranger |
 | Bac de 60 L | Largeur de son pied, tout en bas | 376 mm | **Estimé** : les guides se collent contre lui |
 
 ## 2. À mesurer dans le garage
@@ -33,7 +33,7 @@ Machines débranchées.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 12 cm.
 - **Derrière l'établi : 1 cm jusqu'au mur**. La scie arrive au ras du dos des poteaux ; l'affleureuse s'arrête 1 cm avant. À vérifier tête levée et reculée à fond.
-- **Le trou du plafond d'où vient le 3G2,5** : placé au-dessus de V2, à 2,44 m du sol, plafond supposé à 2,50 m. Mesure sa place, et regarde ce que protège son disjoncteur au tableau.
+- **Le trou du plafond d'où vient le 3G2,5** : placé dans le coin, contre le mur de gauche, à 2,44 m du sol, plafond supposé à 2,50 m. Mesure sa place, et regarde ce que protège son disjoncteur au tableau.
 - **Le jour derrière les poteaux** : 1 cm décidé, mais le 3G2,5 en fait environ 11 mm. Mesure le vrai câble, puis choisis : 1,5 cm, ou une gorge au dos de quatre poteaux.
 
 ## 3. À décider

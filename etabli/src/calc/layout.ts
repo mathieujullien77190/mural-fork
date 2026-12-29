@@ -70,8 +70,8 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
  * `front` : du bord des tables à lui ; `kg` : poids de la fiche, carton compris.
  */
 export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
-/** Sa CNC à fraise, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. **Modèle inconnu, taille au hasard**, comme une petite « 3018 ». `gap` : du laser à la planche qui la porte. */
-export const MILL = { width: 400, depth: 330, height: 270, front: 20, gap: 25, kg: 12 }
+/** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; `out` : ce qu'elle dépasse devant, posée dessus, plus profonde que la place devant le fond ; ses pieds restent sur la table ; `gap` : du laser à la planche qui la porte. */
+export const MILL = { width: 670, depth: 600, height: 300, front: 20, out: 20, gap: 12, kg: 11.3 }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }

@@ -417,7 +417,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (overlap(way, { from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add(`${where}, touche un réglage`)
     for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(way, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`${where}, touche ${h.label}`)
     for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`${where}, touche ${c.label}`)
-    if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > 0 || Math.abs((body.from[0] + body.to[0]) / 2 - (top.from[0] + top.to[0]) / 2) > 9) wrong.add(`${where}, mal posé`)
+    if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > (id === 'cnc' && !stowed ? MILL.out : 0) + 0.5 || Math.abs((body.from[0] + body.to[0]) / 2 - (top.from[0] + top.to[0]) / 2) > 9) wrong.add(`${where}, mal posé`)
     if ([size.width, size.height, size.depth].some((v, k) => Math.abs(v - (body.to[k] - body.from[k])) > 18)) wrong.add(`${id} pas à sa taille`)
   }
   made.dispose()
@@ -447,6 +447,8 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   if (cords.filter((c) => c.kind === 'lamp').length !== l.lamps.length || new Set(plugs.map((p) => `${p.into} ${p.dir} ${p.y}`)).size !== plugs.length || plugs.some((p) => p.into === 'strip' && p.dir > 0 && p.y === outletY(POWER_STRIP, 0))) wrong.add('deux fiches dans la même prise')
   // ceux des outils : sans serflex, et jamais derrière les poteaux
   for (const c of cords.filter((q) => /perceuse|affleureuse|aspirateur/.test(q.label))) if (c.way.some((p) => p[2] < l.rows.derrière) || ties.some((t) => c.way.some((p) => Math.hypot(...p.map((v, k) => v - t.at[k])) < 8))) wrong.add(`${c.label} attaché, ou contre le mur`)
+  // l'arrivée descend contre le mur de gauche
+  if (!cords.some((c) => c.label.includes('plafond') && c.way.slice(0, 2).every((p) => near(p[0] + ROOM.wall, CABLE.off)))) wrong.add('arrivée loin du mur de gauche')
   // les câbles des lampes tiennent dans le centimètre laissé au mur
   if (cords.some((c) => c.kind === 'lamp' && c.way.some((p) => p[2] - CABLE[c.kind] < l.rows.derrière - WALL_GAP))) wrong.add('câble de lampe contre le mur')
   // deux câbles ne passent jamais au même endroit
