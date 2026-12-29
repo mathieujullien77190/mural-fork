@@ -1,8 +1,10 @@
 import { nb } from '#lib/ui'
 import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
-import { packSheets, packSticks, type Part, type Placed, type Stick } from './cuts.ts'
+import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { machines, tray, type Block } from './machines.ts'
 
+/** Pièces du châssis en MDF : tout ce qui est derrière, à la demande de l'utilisateur. Le reste est en contreplaqué. */
+const isMdf = (p: Piece) => p.part === 'fond' && !p.mark
 export const lengthOf = (p: Piece): number => Math.max(...p.to.map((v, i) => v - p.from[i]))
 /** Chevron du commerce, comme pour la table de la scie ; `extra` : 5 cm de marge par morceau, à la demande de l'utilisateur, trait de scie compris. */
 export const BAR = { length: 3000, extra: 50 }
@@ -73,13 +75,13 @@ export const boards = (l: Layout) => {
     if (same) same.count++
     else rows.push({ name, long, wide, count: 1 })
   }
-  for (const p of l.pieces.filter((q) => !q.mark && q.name !== 'Fond')) {
+  for (const p of l.pieces.filter((q) => !q.mark && !isMdf(q))) {
     const [, wide, long] = p.to.map((v, i) => v - p.from[i]).sort((a, b) => a - b)
     add(p.name, long, wide)
   }
   // un socle par machine et par planche : la scie et la raboteuse au centre, les autres à la largeur des côtés
   for (const m of built()) for (const [from, to] of tray(l, l.bays[m.centre ? 0 : 1]).sheets) add(m.centre ? 'Socle du centre' : 'Socle de côté', to[0] - from[0], to[2] - from[2])
-  for (const k of l.chests.flatMap((c) => [...c.cheeks, ...c.box])) {
+  for (const k of l.chests.flatMap((c) => [...c.cheeks, ...c.box.filter((q) => !q.mdf)])) {
     const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
@@ -87,23 +89,35 @@ export const boards = (l: Layout) => {
   for (const k of built().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
+/** Caisses des tiroirs, en MDF, sauf les façades. */
+export const drawerParts = (l: Layout): Part[] => l.chests.flatMap((c) => c.box.filter((k) => k.mdf)).map((k) => {
+  const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
+  return { name: k.what, long: Math.floor(long), wide: Math.floor(wide + 1e-6) }
+})
 /** Le fond, en MDF, un morceau par pièce. */
 export const mdfParts = (l: Layout): Part[] => l.pieces.filter((p) => p.name === 'Fond').map((p) => ({ name: p.name, long: Math.round(p.to[0] - p.from[0]), wide: p.to[1] - p.from[1] }))
-/** Panneaux de MDF, chacun refendu en deux bandes dans sa longueur, à la demande de l'utilisateur. */
+/** L'étagère et sa plaque arrière. */
+export const shelfParts = (l: Layout): Part[] => l.pieces.filter((p) => isMdf(p) && p.name !== 'Fond').map((p) => {
+  const [, wide, long] = p.to.map((v, i) => Math.round(v - p.from[i])).sort((a, b) => a - b)
+  return { name: p.name, long, wide }
+})
+/** Panneaux de MDF. Ceux du fond d'abord, refendus en deux bandes dans leur longueur, à la demande de l'utilisateur ; les tiroirs et l'étagère prennent leurs chutes, puis d'autres panneaux. */
 export const mdfSheets = (l: Layout): Placed[][] => {
   const parts = mdfParts(l)
   const bands = packSticks(parts.map((p, i) => ({ name: String(i), length: p.long })), MDF.length + KERF, KERF)
-  const out: Placed[][] = []
+  const out: Begun[] = []
   bands.forEach((band, i) => {
-    if (i % 2 === 0) out.push([])
+    if (i % 2 === 0) out.push({ parts: [], free: [] })
+    const y = (i % 2) * (parts[0].wide + KERF)
     let x = 0
     for (const c of band.cuts) {
       const p = parts[Number(c.name)]
-      out.at(-1)!.push({ ...p, x, y: (i % 2) * (p.wide + KERF), w: p.long, h: p.wide })
+      out.at(-1)!.parts.push({ ...p, x, y, w: p.long, h: p.wide })
       x += p.long + KERF
     }
+    out.at(-1)!.free.push({ x, y, w: MDF.length + KERF - x, h: parts[0].wide + KERF })
   })
-  return out
+  return packSheets([...drawerParts(l), ...shelfParts(l)], MDF, KERF, 3000, out)
 }
 /** Pièces de contreplaqué, une par une. */
 export const sheetParts = (l: Layout): Part[] => boards(l).flatMap(({ name, long, wide, count }) => Array.from({ length: count }, () => ({ name, long, wide })))
@@ -118,9 +132,9 @@ export const hardware = (l: Layout) => {
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
 const DENSITY = { pine: 480, panel: 600, mdf: 750 } // kg/m³
-export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : p.name === 'Fond' ? DENSITY.mdf : DENSITY.panel), 0)
+export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : isMdf(p) ? DENSITY.mdf : DENSITY.panel), 0)
 /** Bois d'un tiroir (kg). */
-export const chestWeight = (list: { from: number[]; to: number[] }[]) => list.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * DENSITY.panel, 0)
+export const chestWeight = (list: { from: number[]; to: number[]; mdf?: boolean }[]) => list.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * (k.mdf ? DENSITY.mdf : DENSITY.panel), 0)
 /**
  * Charge des pieds (kg) : bois, socles, caissons, machines à demeure, 100 kg de bois et d'outils sur les tables, les bacs, les tiroirs et l'étagère pleins. Affleureuse : poids supposé.
  * Le plus chargé : sa part de tout ça, un quart de la scie, et une personne de 100 kg montée juste au-dessus de lui.
@@ -174,13 +188,13 @@ export const hardwareTable = (l: Layout) => {
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière : par-dessous, à travers l’étagère, dans son chant, avec de la colle'],
     ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant, avec de la colle. Avant-trou de 2,5 mm'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant, avec de la colle. Avant-trou de 3 mm'],
     ['Vis à bois 4 × 60, tête fraisée', `**${2 * l.posts.length / 2}**`, 'Étagère : deux dans le haut de chaque poteau du fond'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas, deux sous chaque table de gauche : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas, un sous chaque machine : perceuse, scie, affleureuse'],
     ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroirs : deux à gauche, au-dessus des bacs, et trois à droite. Voir plus bas. Vis fournies'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, dont sept par-devant dans la façade, avec de la colle'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, dont sept par-devant dans la façade, avec de la colle. Dans le chant du MDF : avant-trou de 3 mm'],
     ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm, à mi-course : 9 mm de chaque côté. **200 kg chacun au moins** : voir plus bas`],
     ['Rondelle large M10 de 30 mm', `**${h.feet}**`, 'Entre l’écrou à griffes et le contre-écrou, à plat contre le bois : elle répartit la charge du pied'],

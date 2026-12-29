@@ -39,13 +39,15 @@ Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en d
 
 ## Tiroirs
 
-Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure.
+Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure. Côtés, dos et dessous en **MDF**, façade et joues en contreplaqué.
+
+**Le chant du MDF se fend facilement** : avant-trou de 3 mm sur toute la longueur de la vis, bien au milieu, jamais à moins de 3 cm d'un bout, et serre sans forcer. La colle fait la tenue. Fais un essai sur une chute. Pareil pour l'étagère et sa bande.
 
 1. Visse une joue de 644 × 80 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 657 mm du sol à gauche, et à 350, 505 et 660 mm à droite. Quatre vis de 4 × 40.
 2. **Mesure entre les deux joues, devant et derrière.** La largeur de la caisse est cette mesure moins 25,4 mm. Si devant et derrière diffèrent, glisse du carton derrière une joue.
 3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
-5. Emboîte la caisse et essaie. Puis pose la façade contre elle, centrée entre les poteaux, 2 mm de jour de chaque côté, à fleur de leur devant. Trace, sors le tiroir, colle et visse **par-devant** : deux vis de 4 × 40 dans le chant de chaque côté, trois dans celui du dessous, avant-trous de 2,5 mm bien au milieu du chant, têtes noyées. La colle est indispensable : c'est là que tu tires.
+5. Emboîte la caisse et essaie. Puis pose la façade contre elle, centrée entre les poteaux, 2 mm de jour de chaque côté, à fleur de leur devant. Trace, sors le tiroir, colle et visse **par-devant** : deux vis de 4 × 40 dans le chant de chaque côté, trois dans celui du dessous, avant-trous de 3 mm bien au milieu du chant, têtes noyées. La colle est indispensable : c'est là que tu tires.
 6. **À droite seulement**, découpe la poignée **avant** de poser la façade, au milieu du haut : 110 mm de large, 35 de profond, coins du bas arrondis à 15. Ponce les bords.
 
 ## Pieds
@@ -56,11 +58,11 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 ## Fond
 
-**Masque FFP2** pour couper et poncer le MDF : sa poussière est très fine. Refends chaque panneau de 160 × 80 en deux bandes de **398 mm**, lame de 3 mm, puis coupe à la longueur.
+**Masque FFP2 et aspirateur** pour couper et poncer le MDF : sa poussière est très fine. Refends chaque panneau de 160 × 80 en deux bandes de **398 mm**, lame de 3 mm, puis coupe à la longueur. L'étagère et sa bande sont en MDF aussi, prises dans les chutes : voir la page **Calcul des coupes**.
 
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
 3. Fixe les blocs de prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des blocs achetés. Pose les blocs en dernier.
 4. L'étagère : un morceau par travée, 120 cm au plus, **joints au milieu des poteaux**. Mesure tes poteaux en place avant de couper. Sa bande : des morceaux de 1200, le court à gauche ; à gauche de la scie deux et un de 430, à droite un et un de 740. Leurs joints tombent ailleurs que ceux de l'étagère.
 5. Pose l'étagère sur les poteaux, contre le fond : colle son chant, deux vis de 4 × 60 dans chaque poteau, et une de 4 × 40 tous les 20 cm à travers le fond, dans son chant.
-6. Colle la bande debout sur le bord arrière, à fleur du dos des poteaux, et visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 2,5 mm au milieu du chant.
+6. Colle la bande debout sur le bord arrière, à fleur du dos des poteaux, et visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 3 mm au milieu du chant : c'est du MDF, il se fend vite.

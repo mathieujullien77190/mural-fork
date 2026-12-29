@@ -6,7 +6,7 @@ globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { KERF, MDF, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
-const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, mdfParts, mdfSheets, sheetParts, SHEETS, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, drawerParts, mdfParts, mdfSheets, sheetParts, SHEETS, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -148,6 +148,7 @@ for (const s of cases) {
     if (c.box.length !== 5 || c.box.filter((k) => near(k.to[2], door.from[2])).length !== 3) say('tiroirs', 'devant pas d’une seule épaisseur')
     const cut = c.box.filter((k) => k.notch)
     if (cut.length !== (i < 2 ? 0 : 1) || cut.some((k) => k.to[1] - k.notch < c.box[0].from[1] + 60 || k.notch < DRAWER.notch.radius)) say('tiroirs', 'encoche mal placée')
+    if (c.box.some((k) => Boolean(k.mdf) === k.what.includes('façade'))) say('tiroirs', 'façade en contreplaqué, le reste en MDF')
     if (!near(Math.max(...c.box.map((k) => k.to[2])), l.posts[0].to[2])) say('tiroirs', 'façade pas à fleur des poteaux')
     if (c.box[0].to[2] - c.box[0].from[2] < DRAWER.slide.long) say('tiroirs', 'plus court que ses coulisses')
   })
@@ -193,7 +194,7 @@ for (const s of cases) {
   for (const k of cart(l, s.bay)) for (const w of l.pieces) if (overlap(k, w)) say('places', `${k.what} touche ${w.mark} (${at})`)
   // ---- listes ----
   if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
-  if (mdfSheets(l).flat().length !== mdfParts(l).length || mdfSheets(l).flat().some((p) => p.x + p.w > MDF.length + 1e-6 || p.y + p.h > MDF.width + 1e-6)) say('listes', `MDF du fond (${at})`)
+  if (mdfSheets(l).flat().length !== mdfParts(l).length + drawerParts(l).length + shelfParts(l).length || mdfSheets(l).some((s) => s.some((p, i) => s.slice(i + 1).some((q) => p.x < q.x + q.w + KERF - 1e-6 && q.x < p.x + p.w + KERF - 1e-6 && p.y < q.y + q.h + KERF - 1e-6 && q.y < p.y + p.h + KERF - 1e-6))) || mdfSheets(l).flat().some((p) => p.x + p.w > MDF.length + 1e-6 || p.y + p.h > MDF.width + 1e-6)) say('listes', `MDF (${at})`)
   if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || SHEETS.some((sheet) => packSheets(sheetParts(l), sheet, SHEET.cut).some((s) => s.some((p, i) => p.x + p.w > sheet.length + 1e-6 || p.y + p.h > sheet.width + 1e-6 || s.slice(i + 1).some((q) => p.x < q.x + q.w + SHEET.cut - 1e-6 && q.x < p.x + p.w + SHEET.cut - 1e-6 && p.y < q.y + q.h + SHEET.cut - 1e-6 && q.y < p.y + p.h + SHEET.cut - 1e-6))))) say('listes', `plaques (${at})`)
 }
 for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'bacs', 'tiroirs', 'places', 'machines', 'listes']) {

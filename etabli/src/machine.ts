@@ -24,8 +24,8 @@ export const PARTS: Part[] = [
   { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'MDF de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
-  { id: 'étagère', label: 'Étagère', group: 'Fond', info: `Contreplaqué de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
-  { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de contreplaqué debout sur le bord arrière de l’étagère, à fleur du dos des poteaux ; rien derrière la scie, qui va jusqu’au mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
+  { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
+  { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, à fleur du dos des poteaux ; rien derrière la scie, qui va jusqu’au mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se déplace. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
@@ -37,7 +37,7 @@ export const PARTS: Part[] = [
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, et un de 20 cm de haut sous chaque machine, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
-  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et trois l’un sur l’autre sous la table de droite, en contreplaqué de 15 mm. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. À gauche, il se tire par le haut de sa façade ; à droite, par une encoche. ${DRAWER.load} kg au plus dedans.` },
+  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et trois l’un sur l’autre sous la table de droite : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. À gauche, il se tire par le haut de sa façade ; à droite, par une encoche. ${DRAWER.load} kg au plus dedans.` },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
@@ -66,10 +66,18 @@ const routerPlate = (p: RouterPlate) => {
 }
 
 /** Planche de contreplaqué, à plat ou debout ; `notch` : encoche au milieu du haut, coins du bas arrondis : ses couches ne se voient que sur son chant. */
-const sheet = (from: P3, to: P3, notch = 0) => {
+const sheet = (from: P3, to: P3, notch = 0, mdf = false) => {
   const [w, h, d] = to.map((v, i) => v - from[i])
   const thin = Math.min(w, h, d)
-  if (h === thin) return board(from, to)
+  if (h === thin && !mdf) return board(from, to)
+  if (h === thin) {
+    const flat = new THREE.Shape([[0, 0], [w, 0], [w, d], [0, d]].map(([x, y]) => new THREE.Vector2(x, y)))
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(flat, { depth: thin, bevelEnabled: false }), fibre)
+    mesh.rotation.x = -Math.PI / 2
+    mesh.position.set(from[0], from[1], to[2])
+    inkEdges(mesh, flat, thin, 1)
+    return mesh
+  }
   const wide = w === thin ? d : w
   const shape = new THREE.Shape()
   shape.moveTo(0, 0).lineTo(wide, 0).lineTo(wide, h)
@@ -78,7 +86,7 @@ const sheet = (from: P3, to: P3, notch = 0) => {
     shape.lineTo(m, h).lineTo(m, low + r).absarc(m - r, low + r, r, 0, -Math.PI / 2, true).lineTo(l + r, low).absarc(l + r, low + r, r, -Math.PI / 2, -Math.PI, true).lineTo(l, h)
   }
   shape.lineTo(0, h).closePath()
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false }), plywood(Math.round(thin)))
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false }), mdf ? fibre : plywood(Math.round(thin)))
   if (w === thin) mesh.rotation.y = Math.PI / 2
   mesh.position.set(from[0], from[1], w === thin ? to[2] : from[2])
   inkEdges(mesh, shape, thin, 1)
@@ -119,8 +127,8 @@ export const createMachine = (l: Layout, choice: Choice) => {
   }
   // ---- bois ----
   l.pieces.forEach((p, i) => {
-    if (p.name === 'Plaque arrière') return put('plaque', `plaque-${i}`, `Plaque arrière : ${Math.round(p.to[0] - p.from[0])} × ${p.to[1] - p.from[1]} mm`, sheet(p.from, p.to))
-    if (p.name === 'Étagère') return put('étagère', `étagère-${i}`, `Étagère : ${Math.round(p.to[0] - p.from[0])} × ${SHELF.depth} mm`, board(p.from, p.to))
+    if (p.name === 'Plaque arrière') return put('plaque', `plaque-${i}`, `Plaque arrière : ${Math.round(p.to[0] - p.from[0])} × ${p.to[1] - p.from[1]} mm`, sheet(p.from, p.to, 0, true))
+    if (p.name === 'Étagère') return put('étagère', `étagère-${i}`, `Étagère : ${Math.round(p.to[0] - p.from[0])} × ${SHELF.depth} mm`, sheet(p.from, p.to, 0, true))
     const size = p.to.map((v, a) => v - p.from[a])
     const o = new THREE.Group()
     if (p.name === 'Fond') {
@@ -230,7 +238,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
     group.add(half, whole)
     c.cheeks.forEach((k, n) => put('tiroirs', `tiroir-${i}-joue-${n}`, k.what, sheet(k.from, k.to)))
     c.slides.forEach((pair, n) => pair.forEach((k, side) => put('tiroirs', `tiroir-${i}-coulisse-${side}`, k.what, solid({ ...k, look: n % 2 ? 'alu' : 'noir' }), [group, half, whole][n])))
-    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to, k.notch), whole))
+    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to, k.notch, k.mdf), whole))
     return { half, whole }
   })
   const all = machines()

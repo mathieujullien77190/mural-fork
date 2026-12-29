@@ -19,11 +19,13 @@ export const packSticks = (list: Stick[], stock: number, margin: number): Bar[] 
 export interface Part { name: string; long: number; wide: number }
 export interface Placed { name: string; long: number; wide: number; x: number; y: number; w: number; h: number }
 export interface Sheet { length: number; width: number }
-interface Free { x: number; y: number; w: number; h: number }
+/** Vide d'un panneau, trait de scie du bord compris. */
+export interface Free { x: number; y: number; w: number; h: number }
+export interface Begun { parts: Placed[]; free: Free[] }
 /** Un essai : chaque pièce dans le vide où elle est la plus juste, puis ce vide est coupé d'un bord à l'autre. */
-const attempt = (list: Part[], sheet: Sheet, kerf: number, wideFirst: boolean): Placed[][] => {
+const attempt = (list: Part[], sheet: Sheet, kerf: number, wideFirst: boolean, begun: Begun[]): Placed[][] => {
   // un trait de plus au bord : la dernière pièce n'en a pas besoin
-  const out: { parts: Placed[]; free: Free[] }[] = []
+  const out: Begun[] = begun.map((s) => ({ parts: [...s.parts], free: [...s.free] }))
   const open = () => ({ parts: [] as Placed[], free: [{ x: 0, y: 0, w: sheet.length + kerf, h: sheet.width + kerf }] })
   for (const p of list) {
     let best: { score: number; s: (typeof out)[number]; i: number; w: number; h: number } | undefined
@@ -56,9 +58,9 @@ const attempt = (list: Part[], sheet: Sheet, kerf: number, wideFirst: boolean): 
   return out.map((s) => s.parts)
 }
 const known = new Map<string, Placed[][]>()
-/** Panneaux : beaucoup d'ordres essayés, toujours les mêmes, et le meilleur gardé. Toutes les coupes vont d'un bord à l'autre du morceau. */
-export const packSheets = (list: Part[], sheet: Sheet, kerf: number, tries = 400): Placed[][] => {
-  const key = JSON.stringify([list, sheet, kerf, tries])
+/** Panneaux : beaucoup d'ordres essayés, toujours les mêmes, et le meilleur gardé. `begun` : panneaux déjà entamés. Toutes les coupes vont d'un bord à l'autre du morceau. */
+export const packSheets = (list: Part[], sheet: Sheet, kerf: number, tries = 400, begun: Begun[] = []): Placed[][] => {
+  const key = JSON.stringify([list, sheet, kerf, tries, begun])
   const seen = known.get(key)
   if (seen) return seen
   let seed = 7
@@ -71,7 +73,7 @@ export const packSheets = (list: Part[], sheet: Sheet, kerf: number, tries = 400
     const size = sizes[t % 3]
     const noise = t < 6 ? 0 : 0.35
     const order = list.map((p) => ({ p, v: size(p) * (1 - noise * random()) })).sort((a, b) => b.v - a.v).map(({ p }) => p)
-    const got = attempt(order, sheet, kerf, t % 2 === 0)
+    const got = attempt(order, sheet, kerf, t % 2 === 0, begun)
     if (!best || cost(got) < cost(best)) best = got
   }
   known.set(key, best!)

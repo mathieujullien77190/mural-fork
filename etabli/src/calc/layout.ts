@@ -321,11 +321,14 @@ export const layout = (s: Settings) => {
       cheeks: pair('Tiroir, joue de coulisse', (k) => (k ? [b - PANEL, b] : [a, a + PANEL]), DRAWER.cheek, [Z.derrière, front]),
       /** Les trois parties d'une coulisse : fixe, du milieu, et celle du tiroir. */
       slides: ([0, 1, 2] as const).map((n) => pair('Coulisse à billes', (k) => (k ? [b - PANEL - (n + 1) * third, b - PANEL - n * third] : [a + PANEL + n * third, a + PANEL + (n + 1) * third]), high - 8 * n, [back, front])),
+      /** Caisse en MDF, façade en contreplaqué : choix de l'utilisateur. */
       box: [
+        ...[
         ...pair('Tiroir, côté', (k) => (k ? [outer - PANEL, outer] : [inner, inner + PANEL]), DRAWER.side, [back, front]),
         slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + DRAWER.side, back + PANEL]),
-        slab('Tiroir, dessous', [inner + PANEL, bottom, back + PANEL], [outer - PANEL, bottom + PANEL, front]),
-        { ...slab(notch ? 'Tiroir, façade à encoche' : 'Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL]), notch },
+        slab('Tiroir, dessous', [inner + PANEL, bottom, back + PANEL], [outer - PANEL, bottom + PANEL, front])
+        ].map((k) => ({ ...k, mdf: true })),
+        { ...slab(notch ? 'Tiroir, façade à encoche' : 'Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL]), notch, mdf: false },
       ],
     }
   })

@@ -98,7 +98,7 @@ export const cutsPage = (): HTMLElement => {
         ['Chevron sapin 63 × 75, 3 m', LINKS.bar, bars.length, picked.bar],
         [`Lambourde sapin ${BATTEN.raw.join(' × ')}, 3 m`, LINKS.strip, strips.length, picked.strip],
         [`Contreplaqué peuplier 15 mm, ${sizeName(picked.size)}`, LINKS.sheets[picked.size], sheets[picked.size].length, picked.sheets[picked.size]],
-        [`MDF 15 mm, ${MDF.length / 10} × ${MDF.width / 10} cm, pour le fond`, LINKS.mdf, mdf.length, picked.mdf],
+        [`MDF 15 mm, ${MDF.length / 10} × ${MDF.width / 10} cm`, LINKS.mdf, mdf.length, picked.mdf],
       ]
       const body = el('tbody')
       for (const [name, link, count, price] of rows) {
@@ -120,10 +120,10 @@ export const cutsPage = (): HTMLElement => {
         el('p', `Pareil, ${nb(picked.stripMargin, 1)} cm de marge, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}.`),
         drawBars(strips, STRIP.length, stripMargin),
         el('h2', `Contreplaqué : ${sheets[picked.size].length} panneaux de ${sizeName(picked.size)}`),
-        el('p', `Cotes finies, ${SHEET.cut} mm laissés pour chaque trait de scie. Les pièces sont tournées sans tenir compte du sens du bois. Mesure sur l’établi avant de couper les tiroirs et l’étagère.`),
+        el('p', `Cotes finies, ${SHEET.cut} mm laissés pour chaque trait de scie. Les pièces sont tournées sans tenir compte du sens du bois. Mesure sur l’établi avant de couper les façades des tiroirs.`),
         el('div', '', 'sheets', ...sheets[picked.size].map((s, i) => drawSheet(s, SHEETS[picked.size], i))),
-        el('h2', `MDF du fond : ${mdf.length} panneaux de ${MDF.length / 10} × ${MDF.width / 10} cm`),
-        el('p', `Refends d’abord chaque panneau en deux bandes de 398 mm, ${KERF} mm pour la lame, puis coupe à la longueur. Les joints tombent au milieu des poteaux.`),
+        el('h2', `MDF : fond, étagère et tiroirs, ${mdf.length} panneaux de ${MDF.length / 10} × ${MDF.width / 10} cm`),
+        el('p', `Les deux premiers panneaux, pour le fond : refends-les d’abord en deux bandes de 398 mm, ${KERF} mm pour la lame, puis coupe à la longueur ; tiroirs et étagère prennent les chutes. Coupe les tiroirs en dernier, sur mesure.`),
         el('div', '', 'sheets', ...mdf.map((s, i) => drawSheet(s, MDF, i))),
       )
     } catch (error) {
