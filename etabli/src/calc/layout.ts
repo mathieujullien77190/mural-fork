@@ -91,9 +91,9 @@ const LEVEL_SHIFT = 8
 export const BACK = { height: 395, below: 60 }
 /**
  * Étagère derrière le haut du fond, demande de l'utilisateur : posée sur les poteaux, raccourcis pour elle. `lip` : ce que le fond dépasse au-dessus d'elle, le bord où se pincent les lampes ;
- * `depth` : sa profondeur ; `load` : charge conseillée (kg par mètre).
+ * `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
  */
-export const SHELF = { lip: 55, depth: 150, load: 20 }
+export const SHELF = { lip: 55, depth: TALL, load: 10 }
 /** Haut des poteaux du fond, dessous de l'étagère. */
 export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
 /**
@@ -226,8 +226,6 @@ export const layout = (s: Settings) => {
   // ---- fond : un panneau d'un poteau à l'autre ----
   const face = -s.depth // son devant, au bord des plateaux
   const spans: [number, number][] = []
-  /** Tasseaux sous l'étagère, derrière les poteaux : ils la portent entre eux. */
-  const bearers: { what: string; from: P3; to: P3 }[] = []
   for (const [cols, from, to] of [[[...far, ...close], left, -half], [[...middle, ...end], half, right]] as const) {
     const mids = cols.map((c) => c.x + THIN / 2)
     mids.slice(1).forEach((x, i) => {
@@ -235,7 +233,6 @@ export const layout = (s: Settings) => {
       spans.push([a, b])
       add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
       add('fond', 'Étagère', [a, BACK_POST, face - PANEL - SHELF.depth], [b, BACK_POST + PANEL, face - PANEL])
-      bearers.push({ what: 'Tasseau sous l’étagère', from: [a, BACK_POST - 40, Z.derrière - 27], to: [b, BACK_POST, Z.derrière] })
     })
   }
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
@@ -305,6 +302,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, vacuum, bearers, chests, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, vacuum, chests, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

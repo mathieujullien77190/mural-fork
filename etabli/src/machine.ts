@@ -24,7 +24,7 @@ export const PARTS: Part[] = [
   { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
-  { id: 'étagère', label: 'Étagère', group: 'Fond', info: `Contreplaqué de 15 mm, profond de ${SHELF.depth / 10} cm, posé sur les poteaux du fond et porté derrière eux par un tasseau. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
+  { id: 'étagère', label: 'Étagère', group: 'Fond', info: `Contreplaqué de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Quatre blocs de trois prises : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Blocs à encastrer tout faits, avec leur câble et leur fiche : aucun 230 V à câbler. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se déplace. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
@@ -182,7 +182,6 @@ export const createMachine = (l: Layout, choice: Choice) => {
     put('prises', `prises-${i}`, `Bloc de ${SOCKETS.count} prises`, o)
   })
 
-  l.bearers.forEach((r, i) => put('étagère', `étagère-tasseau-${i}`, `${r.what} : ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine)))
   l.lamps.forEach((q, i) => {
     const o = createLamp(q.to)
     o.position.set(q.x, BACK.height - BACK.below, -l.settings.depth)

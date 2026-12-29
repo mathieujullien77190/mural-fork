@@ -100,10 +100,9 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 
 ## L'étagère
 
-- Derrière le haut du fond, de chaque côté du centre : 15 cm de profondeur, posée sur les poteaux.
+- Derrière le haut du fond, de chaque côté du centre : 6,4 cm de profondeur, pile l'épaisseur des poteaux. Rien ne dépasse derrière eux.
 - Le fond la dépasse de 5,5 cm. Ce bord retient ce qui est posé, et c'est là que se pincent les lampes.
-- **20 kg par mètre au plus**, le lourd contre le fond. Rien qui puisse rouler ou tomber sur une machine : ça vibre.
-- Il lui faut **76,5 cm** du bord des tables au mur, contre 68 au sol.
+- **10 kg par mètre au plus** : de petites choses, comme des boîtes de vis, des crayons, des mèches. Rien qui puisse rouler ou tomber sur une machine : ça vibre.
 
 ## Les lampes
 

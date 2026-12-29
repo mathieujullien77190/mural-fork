@@ -35,7 +35,7 @@ export const bars = (l: Layout): number[][] => {
 export const STRIP = { length: 2400, cut: 4 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
 const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
-const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).bearers].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
+const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...layout(START).rails.map((r): Block => ({ ...r, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -183,8 +183,8 @@ export const hardwareTable = (l: Layout) => {
     [`Vis à bois 4 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : tasseau posé sur un autre, ou contre son bout'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant. Avant-trou de 2,5 mm'],
-    ['Vis à bois 4 × 60, tête fraisée', `**${8 * l.spans.length}**`, 'Étagère : dans le haut des poteaux, et ses tasseaux contre leur dos'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant, avec de la colle. Avant-trou de 2,5 mm'],
+    ['Vis à bois 4 × 60, tête fraisée', `**${4 * l.spans.length}**`, 'Étagère : dans le haut des poteaux'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas, deux sous chaque table de gauche : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas, un sous chaque machine : perceuse, scie, affleureuse'],
@@ -205,7 +205,6 @@ export const summary = (l: Layout) => {
     ['Du bout de la place du centre au mur', `${nb((ROOM.wall - l.bays[0].wide / 2) / 10)} cm`],
     ['Du milieu du centre au milieu de la place de droite', `${nb(l.bays[1].x / 10)} cm`],
     ['Profondeur au sol, fond et poteaux compris', `${nb((l.settings.depth + PANEL + TALL) / 10, 1)} cm, plus 20 cm devant pour la poignée de la scie`],
-    ['Profondeur en haut, étagère comprise', `${nb((l.settings.depth + PANEL + SHELF.depth) / 10, 1)} cm`],
     ['Fond, au-dessus des tables', `${nb((BACK.height - BACK.below) / 10, 1)} cm`],
     ['Hauteur des tables', `${nb(l.settings.height / 10)} cm`],
     ['Poids du bois, sans les machines ni les socles', `${nb(weight(l))} kg`],

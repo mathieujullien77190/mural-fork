@@ -34,7 +34,7 @@ for (const s of cases) {
   l.pieces.forEach((a, i) => {
     if (a.to.some((v, k) => v - a.from[k] < 1)) say('bois', `${a.mark} ${a.name} vide (${at})`)
     for (const b of l.pieces.slice(i + 1)) if (overlap(a, b)) say('bois', `${a.mark} ${a.name} dans ${b.mark} ${b.name} (${at})`)
-    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : a.name === 'Étagère' ? 15 + SHELF.depth : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
+    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
   })
   const parts = l.bolts.map(solids)
   l.bolts.forEach((b, i) => {
@@ -66,15 +66,13 @@ for (const s of cases) {
     if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux poteaux (${at})`)
     if (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) say('fond', `ferme la place du centre (${at})`)
   }
-  // l'étagère : une planche par panneau, posée sur les deux mêmes poteaux, son tasseau contre leur dos ; le bord au-dessus laisse la place de la pince des lampes
+  // l'étagère : une planche par panneau, posée sur les deux mêmes poteaux, sans dépasser derrière eux ; le bord au-dessus laisse la place de la pince des lampes
   const shelves = l.pieces.filter((p) => p.name === 'Étagère')
   if (shelves.length !== boardsBack.length || SHELF.lip < LAMP.clamp + 10) say('fond', 'étagère incomplète, ou bord trop petit pour les lampes')
   shelves.forEach((p, i) => {
     const on = ups.filter((u) => near(u.to[1], p.from[1]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25)
     if (on.length !== 2 || !near(p.to[2], boardsBack[i].from[2])) say('fond', 'étagère mal posée')
-    const b = l.bearers[i]
-    if (!near(b.to[1], p.from[1]) || on.some((u) => !near(u.from[2], b.to[2])) || b.from[2] < p.from[2]) say('fond', 'tasseau de l’étagère mal placé')
-    for (const w of l.pieces) if (overlap(b, w)) say('fond', `tasseau de l’étagère dans ${w.mark} ${w.name}`)
+    if (on.some((u) => p.from[2] < u.from[2] - 1e-6)) say('fond', 'étagère qui dépasse derrière les poteaux')
   })
   if (SOCKETS.y + SOCKETS.high > BACK_POST - 5) say('fond', 'prises contre l’étagère')
   if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
