@@ -23,7 +23,7 @@ npm run app          # refait l'application du téléphone (affleureuse/app/inde
 
 Il faut Node 24. À chaque push sur `main`, GitHub contrôle, construit et met le site en ligne (`.github/workflows/pages.yml`). Si un contrôle échoue, l'ancien site reste.
 
-Aucun projet n'utilise les fichiers de l'autre. Ce qui sert à plusieurs est dans `lib/`, et s'utilise par des entrées déclarées : `#lib/drawing`, `#lib/path`, `#lib/hardware`, `#lib/three`, `#lib/cad`, `#lib/ui`. `npm run check` le contrôle.
+Aucun projet n'utilise les fichiers de l'autre. Ce qui sert à plusieurs est dans `lib/`, et s'utilise par des entrées déclarées : `#lib/cut`, `#lib/drawing`, `#lib/path`, `#lib/hardware`, `#lib/three`, `#lib/cad`, `#lib/ui`. `npm run check` le contrôle.
 
 ## V1 : dans l'app
 
@@ -69,6 +69,10 @@ Vue 3D à déplacer à la main, simulation du dessin avec sa durée, fichier G-c
 | Calculs, À faire | Efforts, précision, ce qui est estimé ; ce qui reste à mesurer et à essayer |
 
 Les grandes planches sont en deux couches collées, en morceaux aux joints décalés.
+
+```sh
+npm run export-cnc:affleureuse -- 9.7   # le bois, et lui seul, dans ../cnc/models/affleureuse.model.json ; 9.7 : épaisseur mesurée, 10 sans rien
+```
 
 **Rien n'a été construit ni essayé.** Le corps de l'affleureuse est mesuré, le reste de ses cotes est estimé sur photo : mesure la tienne avant de découper.
 

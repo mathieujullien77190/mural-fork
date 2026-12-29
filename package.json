@@ -7,6 +7,7 @@
   "imports": {
     "#lib/path": "./lib/path/index.ts",
     "#lib/hardware": "./lib/hardware/index.ts",
+    "#lib/cut": "./lib/cut/index.ts",
     "#lib/drawing": "./lib/drawing/index.ts",
     "#lib/ui": "./lib/ui/index.ts",
     "#lib/three": "./lib/three/index.ts",
@@ -21,6 +22,7 @@
     "check": "node scripts/check-separation.mjs && npm run check:courroies && npm run check:portique && npm run check:affleureuse && npm run check:scie && npm run check:laser",
     "wood": "node courroies/scripts/wood.mjs",
     "export-cnc": "node courroies/scripts/export-cnc.mjs",
+    "export-cnc:affleureuse": "node affleureuse/scripts/export-cnc.mjs",
     "app": "node affleureuse/app/build.mjs",
     "check:courroies": "node courroies/scripts/check.mjs",
     "check:portique": "node portique/scripts/check.mjs",

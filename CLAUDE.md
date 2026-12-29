@@ -30,6 +30,7 @@ Cinq projets séparés, une page chacun, et un accueil (`index.html`). Chacun a 
 | `npm run dev` | Site local, port 5174 |
 | `npm run typecheck`, `npm run check`, `npm run build` | **Après tout changement.** `check` : séparation, puis `check:courroies`, `check:portique`, `check:affleureuse`, `check:scie` et `check:laser` |
 | `npm run wood`, puis `npm run export-cnc` | Après un changement du bois de la V1 |
+| `npm run export-cnc:affleureuse -- <épaisseur>` | Après un changement du bois de l'affleureuse |
 | `npm run app` | Après un changement de l'application ou des cotes de l'affleureuse |
 
 Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`).
@@ -39,6 +40,7 @@ Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`).
 | Entrée | Contenu |
 |---|---|
 | `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
+| `#lib/cut` | Noms gravés des pièces, numérotés comme le projet CNC. Sans dépendance |
 | `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte et ses prises, `SOCKETS`), bouts de câbles (`motorEnd`, `contactEnd`), tracé des fils (`rounded`, `bundle`). Sans dépendance |
 | `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
 | `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), contact (`limitSwitch`), fiches (`wireEnd`, `plugBody`), fil d'un seul tenant (`strand`), `createStudio`, `quality` (ombres et finesse, réduites sur téléphone : sinon Chrome y coupe la 3D), `fuse` (un objet par matière), `createDimensions` (lignes de cote), `threadedRod` et `hexagon` (tiges filetées, écrous à arêtes vives, matière mate `visserie`, à sa demande), `createHighlight` (pièce en orange par « Voir ») |

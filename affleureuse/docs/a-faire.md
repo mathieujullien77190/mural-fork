@@ -11,7 +11,7 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 | Partie noire et pince, du bout au corps | 31 mm, dont 20 de noir | Tu as compté 30 et 16 ; tes photos donnent de 28 à 34 |
 | Queue des fraises, sous la tête | 32 mm | Estimée |
 | Trou des deux clés | 6 mm | Lu sur ta photo |
-| Épaisseur du contreplaqué | 10,0 mm | Souvent 9,5 à 10,3 en vrai |
+| Épaisseur du contreplaqué | 10,0 mm | Souvent 9,5 à 10,3 en vrai ; à donner à l'export |
 | Du devant de la butée au bord avant de la plaque de zéro, protecteur monté | 63 mm | Sert au calibrage de la butée |
 | Taille des planches | 800 × 600 mm | Dimension du commerce |
 | Trait de ta scie | 3 mm au plus | Tu as dit 2 |
@@ -25,7 +25,9 @@ Rien n'est acheté, ni construit, ni essayé. Dans l'ordre :
 
 ## 3. Couper
 
-- L'outil de ta machine : à voir ensemble plus tard. Un essai dans du 10 mm d'abord.
+- Mesure l'épaisseur du bois, puis fais le fichier avec elle (page **Planches**).
+- Un essai de crantage dans une chute de 10 mm d'abord : la vitesse, le nombre de passes et le serrage des tenons ne sont pas connus.
+- Bois de moins de 9,9 mm : **deux rondelles** au lieu d'une sous les vis des patins, sinon elles touchent le fond du trou ; et une sous chaque contact du blocage.
 - **Une seule couche du collier** en premier, essayée sur l'affleureuse. Tout le reste après.
 
 ## 4. Essayer

@@ -9,6 +9,7 @@ Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étu
 | `src/calc/layout.ts` | **Source des cotes** : affleureuse, pièces du commerce, courses |
 | `src/calc/plates.ts` | **Source des planches** : contours et trous ; la 3D, les plans de découpe et les contrôles en sortent |
 | `src/calc/bolts.ts` | Vis, une par une |
+| `src/calc/cut.ts` | Parties (`GROUPS`), noms gravés et planches au format du projet CNC |
 | `src/calc/sheets.ts` | Plans de découpe (page Planches) |
 | `src/calc/rack.ts` | Râtelier : les 12 fraises de l'utilisateur (coffret Tivoly), cotes du dos du coffret, queue estimée |
 | `src/calc/cables.ts` | Câbles : broches, fiches et trajets ; doit suivre `docs/cablage.md` (`npm run check`) |
@@ -23,6 +24,7 @@ Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étu
 | `src/app/`, `app/` | Application du téléphone (voir plus bas) |
 | `src/board.ts`, `src/phone.ts` | Carte simulée, et l'application posée sur le téléphone en 3D |
 | `firmware/config.yaml` | FluidNC : X la butée (deux moteurs), Z la hauteur ; doit suivre les cotes (`npm run check`) |
+| `scripts/export-cnc.mjs` | Écrit le fichier pour le projet CNC |
 | `scripts/check.mjs` | Cotes, vis, câbles, textes, et bois traversé, vis comprises, dans toute la course |
 | `scripts/check-app.mjs`, `check-zeros.mjs` | L'application ; toute la chaîne des zéros, de l'application à la 3D : les deux guides en entier, les boutons, les arrêts |
 
@@ -44,7 +46,8 @@ Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étu
 - Repère (mm) : x droite, y haut, z vers soi. Origine : axe de la fraise, au ras du plateau. Planches écrites à hauteur 0 et butée 0.
 - Contreplaqué de 10 mm partout (`PLY` dans `layout.ts`), son choix. Rien ne dépasse 390 × 310 mm : la zone de sa machine, 400 × 320, moins 5 mm de chaque côté (`SHEET` dans `sheets.ts`).
 - Les grandes planches sont en deux couches collées et goujonnées, en morceaux aux joints décalés (`doubled` dans `plates.ts`), deux dehors et trois dedans quand c'est possible. Plateau sans goujon, son choix ; dessus en 5 morceaux, dont une plaque de 390 × 310 autour de la fraise.
-- Plans de découpe, à sa demande : planches de 800 × 600 (`BOARD`), coupées à la scie en quatre morceaux qui entrent dans sa machine, pièces groupées par partie (`GROUPS`). Pas de fichier par morceau : il lui faut un autre format, à voir.
+- Plans de découpe, à sa demande : planches de 800 × 600 (`BOARD`), coupées à la scie en quatre morceaux qui entrent dans sa machine, pièces groupées par partie (`GROUPS`). Nom de chaque pièce écrit dessus, le même que celui que grave le projet CNC (`nameOf`).
+- Fichier pour son projet CNC, à sa demande : `npm run export-cnc:affleureuse -- <épaisseur>` écrit `../cnc/models/affleureuse.model.json`, le bois seul, sans quincaillerie. L'épaisseur mesurée remplace `PLY` pour l'export seulement, de 9,5 à 10,3 ; aucune cote de bois ne doit supposer 10 : `node affleureuse/scripts/check.mjs 9.7` (les vis et la prise USB-C y restent en échec, c'est connu). Ne rien d'autre toucher dans `cnc`.
 - Vis : jamais dans le bois, toutes serrées, une rondelle sous chaque écrou, à sa demande (`npm run check`).
 - Réglages à la main : tous en M6, la même molette partout, tête à six pans coulissant dans une rainure de la couche de derrière (`GROOVE`), sans vis spéciale, et le bout qui dépasse le moins possible, à sa demande.
 - Les pièces achetées sont dessinées aux cotes et à l'aspect de leur fiche. Changer de produit : reprendre les siens.

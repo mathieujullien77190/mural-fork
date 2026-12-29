@@ -1,10 +1,13 @@
 // Contrôle la table d'affleureuse : planches, vis, collisions dans toute la course, réglages, fichier FluidNC et textes.
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 globalThis.self ??= globalThis
+// épaisseur mesurée, en option : node affleureuse/scripts/check.mjs 9.7
+if (process.argv[2]) globalThis.plywood = Number(process.argv[2])
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { lengthOf, rounded } = await import('#lib/hardware')
 const { extension, EXTENSION } = await import('../src/calc/mains.ts')
@@ -19,6 +22,7 @@ const { BLOCKS, CHANGE, GUARD: RULE, clampPose, refusal, REST, route, step } = a
 const { CUTTERS, RACK } = await import('../src/calc/rack.ts')
 const { command, solve } = await import('../src/calc/setup.ts')
 const { BOARD, boardSvg, layOut, PIECES, SHEET } = await import('../src/calc/sheets.ts')
+const { cncPanels, nameOf, RING_EXTRA } = await import('../src/calc/cut.ts')
 const { forces, SPEED, STEPS_PER_MM } = await import('../src/calc/forces.ts')
 
 let bad = 0
@@ -718,6 +722,43 @@ check('commande', command(2, 3) === 'G21 G90 G0 X2 Z3')
   check('découpe : aucune pièce en miroir', pieces.every((p) => turned(p.outline) === -turned(p.plate.outline)))
   check('planches : le plan a toutes les pièces', Array.from({ length: count }, (_, b) => boardSvg(b).split('<title>').length - 1).reduce((a, b) => a + b, 0) === PLATES.length)
   check('découpe : la page Achats donne le bon nombre de planches', readFileSync(new URL('../docs/achats.md', import.meta.url), 'utf8').includes(`plan en remplit **${count}**`))
+}
+// ---- fichier pour le projet CNC ----
+{
+  const panels = cncPanels()
+  // chaque planche, tournée comme le fait le projet CNC, retombe dans la boîte de la même sur la table
+  const off = panels.filter((p, i) => {
+    const want = boxes.get(PLATES[i])
+    const [us, vs] = [0, 1].map((k) => p.outer.map((q) => q[k]))
+    const size = new THREE.Vector3(Math.max(...us) - Math.min(...us), Math.max(...vs) - Math.min(...vs), p.thickness)
+    const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...(p.rotation ?? [0, 0, 0]).map((a) => (a * Math.PI) / 180), 'XYZ'))
+    const box = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(), size).applyMatrix4(turn).translate(new THREE.Vector3(...p.position))
+    return box.min.distanceTo(want.min) > 0.01 + 2 * RING_EXTRA * (PLATES[i].part === 'anneau') || box.max.distanceTo(want.max) > 0.01 + 2 * RING_EXTRA * (PLATES[i].part === 'anneau')
+  })
+  check(`fichier CNC : ${panels.length} pièces de bois, chacune à sa place`, panels.length === PLATES.length && !off.length, off.length)
+  // un coin repéré de chaque planche, remis dans la table par la même rotation : ni miroir, ni quart de tour en trop
+  const wrong = panels.filter((p, i) => {
+    const mid = [0, 1].map((k) => { const l = p.outer.map((q) => q[k]); return (Math.min(...l) + Math.max(...l)) / 2 })
+    const turn = new THREE.Euler(...(p.rotation ?? [0, 0, 0]).map((a) => (a * Math.PI) / 180), 'XYZ')
+    return p.outer.some(([a, b]) => {
+      const q = new THREE.Vector3(a - mid[0], mid[1] - b, 0).applyEuler(turn).add(new THREE.Vector3(...p.position))
+      const [u, v] = toPlate(PLATES[i].plane, q.x, q.y, q.z)
+      return !PLATES[i].outline.some(([c, d]) => Math.hypot(u - c, v - d) < 0.01) && PLATES[i].part !== 'anneau'
+    })
+  })
+  check('fichier CNC : aucune pièce en miroir', !wrong.length, wrong.length)
+  const size = (p) => [0, 1].map((k) => Math.max(...p.outer.map((q) => q[k])) - Math.min(...p.outer.map((q) => q[k]))).sort((a, b) => b - a)
+  check('fichier CNC : chaque pièce tient sur la machine, marge de 5', panels.every((p) => size(p)[0] <= 390.001 && size(p)[1] <= 310.001))
+  check('fichier CNC : chaque pièce a un nom à graver, écrit sur le plan', PLATES.every((p) => /^[PBCHG]-\d\d$/.test(nameOf(p))) && Array.from({ length: layOut().count }, (_, b) => boardSvg(b)).join('').includes('P-01 Plateau'))
+}
+{
+  // les noms gravés sont ceux du plan, dessiné pour du 10 mm, quelle que soit l'épaisseur donnée à l'export
+  const at = (t) => execFileSync(process.execPath, ['--input-type=module', '-e', `globalThis.plywood = ${t}
+const { nameOf } = await import('${new URL('../src/calc/cut.ts', import.meta.url)}')
+const { PLATES } = await import('${new URL('../src/calc/plates.ts', import.meta.url)}')
+console.log(PLATES.map(nameOf).join())`], { encoding: 'utf8' }).trim()
+  const [thin, real, thick] = [9.5, 10, 10.3].map(at)
+  check('fichier CNC : mêmes noms de 9,5 à 10,3 mm', real.length > 500 && thin === real && thick === real)
 }
 // ---- grandes planches : deux couches goujonnées ----
 {

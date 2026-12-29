@@ -1,3 +1,4 @@
+import { GROUPS, groupOf, nameOf } from './cut.ts'
 import { PLATES, type Plate, type Point } from './plates.ts'
 
 /** Zone de la machine de l'utilisateur, un laser Sculpfun E1 Pro (projet cnc) : un morceau par passage. `margin` : au bord ; `gap` : entre deux pièces (mm). */
@@ -12,13 +13,6 @@ export const PIECES = [
   { letter: 'B', x: HALF + BOARD.kerf, y: 0, width: HALF, height: BOARD.tall },
   { letter: 'C', x: 0, y: BOARD.tall + BOARD.kerf, width: HALF, height: SHORT },
   { letter: 'D', x: HALF + BOARD.kerf, y: BOARD.tall + BOARD.kerf, width: HALF, height: SHORT },
-] as const
-/** Parties de la table, rangées ensemble autant que possible ; leur ordre et la couleur sur les plans. */
-export const GROUPS = [
-  { name: 'Plateau', color: '#cfe3f5', parts: ['table', 'anneau'] },
-  { name: 'Butée', color: '#fbdcc0', parts: ['butee', 'aspiration', 'telephone', 'protecteur', 'presseurs', 'bras'] },
-  { name: 'Caisson', color: '#d5ebcf', parts: ['caisson', 'zero', 'arret', 'pieds', 'crochets', 'ratelier', 'module-butee', 'boite', 'enrouleur'] },
-  { name: 'Hauteur de la fraise', color: '#e6d6f0', parts: ['module-hauteur', 'chariot', 'collier'] },
 ] as const
 export interface Placed {
   plate: Plate
@@ -89,8 +83,7 @@ const permutations = (list: number[]): number[][] => (list.length < 2 ? [list] :
 const arrange = (): { pieces: Placed[]; count: number } => {
   const todo = PLATES.map((plate): Todo => {
     const { width, height } = bounds(plate.outline)
-    const group = GROUPS.findIndex((g) => (g.parts as readonly string[]).includes(plate.part))
-    if (group < 0) throw new Error(`${plate.label} : dans aucune partie de GROUPS`)
+    const group = groupOf(plate)
     const [long, short] = [Math.max(width, height), Math.min(width, height)]
     if (long > HALF - 2 * SHEET.margin || short > BOARD.tall - 2 * SHEET.margin) throw new Error(`${plate.label} : trop grande pour un morceau`)
     return { plate, group, long, short }
@@ -129,15 +122,16 @@ const nb = (v: number) => String(Math.round(v * 100) / 100)
 const path = (line: Point[]) => `M${line.map(([x, y]) => `${nb(x)} ${nb(y)}`).join('L')}Z`
 const shape = (p: Placed) => `<path fill-rule="evenodd" d="${path(p.outline)}${p.slots.map(path).join('')}"/>${p.round.map(([x, y, r]) => `<circle cx="${nb(x)}" cy="${nb(y)}" r="${nb(r)}"/>`).join('')}${p.sunk ? `<path fill="none" stroke-dasharray="3 2" d="M${nb(p.sunk[0] - p.sunk[2])} ${nb(p.sunk[1])}a${p.sunk[2]} ${p.sunk[2]} 0 1 0 ${2 * p.sunk[2]} 0a${p.sunk[2]} ${p.sunk[2]} 0 1 0 ${-2 * p.sunk[2]} 0"/>` : ''}`
 const label = (p: Placed) => {
-  const size = Math.min(14, Math.max(4, (p.width - 6) / (p.plate.label.length * 0.55)))
-  return `<text x="${nb(p.x + 4)}" y="${nb(p.y + p.height - 5)}" font-size="${nb(size)}">${p.plate.label}</text>`
+  const text = `${nameOf(p.plate)} ${p.plate.label}`
+  const size = Math.min(14, Math.max(4, (p.width - 6) / (text.length * 0.55)))
+  return `<text x="${nb(p.x + 4)}" y="${nb(p.y + p.height - 5)}" font-size="${nb(size)}">${text}</text>`
 }
 const on = (board: number, piece: number) => layOut().pieces.filter((p) => p.board === board && p.piece === piece)
 /** Vue d'une planche entière : les traits de scie en rouge, les pièces de chaque morceau, une couleur par partie. */
 export const boardSvg = (board: number): string => {
   const { width: W, height: H, kerf, tall } = BOARD
   const parts = PIECES.map(({ x, y, height }, i) => `<g transform="translate(${x} ${y})">
-<g stroke="#25211c" stroke-width="0.8">${on(board, i).map((p) => `<g fill="${GROUPS[p.group].color}"><title>${p.plate.label}</title>${shape(p).replaceAll('<circle', '<circle fill="#fff"')}</g>`).join('')}</g>
+<g stroke="#25211c" stroke-width="0.8">${on(board, i).map((p) => `<g fill="${GROUPS[p.group].color}"><title>${nameOf(p.plate)} ${p.plate.label}</title>${shape(p).replaceAll('<circle', '<circle fill="#fff"')}</g>`).join('')}</g>
 <g fill="#1f5f99" font-family="sans-serif" pointer-events="none">${on(board, i).map(label).join('')}</g>
 <text x="${HALF - 8}" y="${height - 8}" text-anchor="end" font-size="24" font-weight="700" font-family="sans-serif" fill="#a3241b" pointer-events="none">${pieceName(board, i)}</text>
 </g>`)

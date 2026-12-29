@@ -232,7 +232,7 @@ export const STOP_AT = { x: 222, top: -88, bottom: -212, z: 117, cheek: 166, not
  * Cotes de l'annonce : filetage de 21, collerette de 29, 31 de haut, écrou de 26 sur 6, qui serre 8 mm de bois au plus. D'où le creux `sink` sous la collerette,
  * et un trou `under` dans la couche du dessous et le dessus de la niche, pour l'écrou.
  */
-export const PHONE_HOLE = { x: 114, z: -288, radius: 11, sink: { radius: 14.7, depth: 2 }, under: 17 } as const
+export const PHONE_HOLE = { x: 114, z: -288, radius: 11, sink: { radius: 14.7, depth: Math.max(2, PLY - 8) }, under: 17 } as const
 /** Couvercle de la niche : coins ronds, et un trou pour le tirer avec un doigt (x, y, rayon). Il tient en force, sans vis. */
 const LID_CORNER = 15
 export const LID_PULL = [0, -82, 12] as const
@@ -299,7 +299,7 @@ const fixed: Plate[] = [
     // la couche de dehors porte les tenons du plateau
     name: k ? 'dedans' : 'dehors', from: -345 + k, outline: comb(-INNER, floor, INNER, under, { top: k ? [] : LONG_TABS, left: BACK_TABS, right: BACK_TABS, bottom: [[EXIT - 12, EXIT + 12, -25]] }), cuts: joints(k, 20),
     // la fenêtre de la niche : plus petite dedans, le couvercle s'y appuie
-    round: [], slots: [opening(k ? NICHE.lip : 0), ...(k ? [...DOS_TABS.map(([x, y]) => box(x, y, x + T, y + T)), footSlot(FEET.x), footSlot(-FEET.x)] : [])],
+    round: [], slots: [opening(k ? NICHE.lip : 0), ...(k ? [...DOS_TABS.map(([x, y]) => box(x, y, x + T, y + 10)), footSlot(FEET.x), footSlot(-FEET.x)] : [])],
   }))),
   ...doubled({ label: 'Bandeau avant', part: 'caisson', group: 'fixe', plane: 'xy' }, [...mirrored([[250, -40], [72, -45], [72, -105], [20, -45], [20, -105]]), [150, -40], [150, -105], [-250, -105], [250, -66]], [0, T].map((k) => ({
     name: k ? 'dedans' : 'dehors', from: CASE.front - T - k, outline: comb(-INNER, -128, INNER, under, { top: k ? [] : LONG_TABS, left: [[-70, -30, D]], right: [[-70, -30, D]], bottom: [[STOP_AT.cheek + T, INNER, -128 - STOP_AT.notch]] }),
@@ -343,7 +343,7 @@ const fixed: Plate[] = [
 /** Cales des pieds, deux couches dans chaque coin du bas, un tenon dans le côté, un dans le dos ou la traverse : le pied les traverse, un écrou dessous, un dessus. */
 const footBlocks: Plate[] = FEET.z.flatMap((z, back) => [0, T].map((up): Plate => ({
   label: `Cale de pied ${back ? 'arrière' : 'avant'} droite, ${up ? 'dessus' : 'dessous'}`, part: 'pieds', group: 'fixe', plane: 'xz', from: floor + FEET.up + up, t: PLY,
-  outline: comb(FEET.x - FEET.block / 2, z - FEET.block / 2, FEET.x + FEET.block / 2, z + FEET.block / 2, { right: [footTab(z)], [back ? 'bottom' : 'top']: [footTab(FEET.x)] }), round: [[FEET.x, z, 4.1]], slots: [],
+  outline: comb(FEET.x - FEET.block / 2, back ? -345 + D : z - FEET.block / 2, INNER, back ? z + FEET.block / 2 : lip, { right: [footTab(z)], [back ? 'bottom' : 'top']: [footTab(FEET.x)] }), round: [[FEET.x, z, 4.1]], slots: [],
 })))
 
 /** Fenêtre en escalier autour de l'axe des vis de la butée. */
@@ -499,14 +499,16 @@ const reel: Plate[] = [0, 1, 2].map((i) => ({
 }))
 // un seul goujon, au centre des trois disques ; il s'arrête au dos, sans le percer
 DOWELS.push({ part: 'enrouleur', group: 'fixe', plane: 'xy', from: -345 - 3 * T, u: REEL.x, v: REEL.y, length: 3 * T })
+/** Bout de leurs tenons : contre la couche de dehors du dos. */
+const HOOK = -345 + T
 const hooks: Plate[] = [
   ...SIDE_HOOKS.map((z, i) => sideHook(z, i === 2)),
   // sur le dos : le câble du mur, celui de la multiprise, et son rouleau
-  { label: 'Crochet ouvert, dos, haut', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[-335, -292], [-304, -292], [-304, -272], [-311, -272], [-311, -282], [-335, -282]], round: [], slots: [] },
-  { label: 'Crochet ouvert, dos, bas', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[-335, -323], [-298, -323], [-298, -304], [-305, -304], [-305, -313], [-335, -313]], round: [], slots: [] },
+  { label: 'Crochet ouvert, dos, haut', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[HOOK, -292], [-304, -292], [-304, -272], [-311, -272], [-311, -282], [HOOK, -282]], round: [], slots: [] },
+  { label: 'Crochet ouvert, dos, bas', part: 'crochets', group: 'fixe', plane: 'zy', from: 190, t: PLY, outline: [[HOOK, -323], [-298, -323], [-298, -304], [-305, -304], [-305, -313], [HOOK, -313]], round: [], slots: [] },
   // dans le caisson : la prise de la rallonge est posée dessus
-  ...[-108, -160].map((x, i): Plate => ({ label: `Crochet ouvert, prise de la rallonge, ${i ? 'droite' : 'gauche'}`, part: 'crochets', group: 'fixe', plane: 'zy', from: x, t: PLY, outline: [[-335, -340], [-255, -340], [-255, -308], [-265, -308], [-265, -330], [-335, -330]], round: [], slots: [] })),
-  { label: 'Crochet ouvert, rouleau', part: 'crochets', group: 'fixe', plane: 'zy', from: -5, t: PLY, outline: [[-335, -307], [-291, -307], [-291, -289], [-298, -289], [-298, -297], [-335, -297]], round: [], slots: [] },
+  ...[-108, -160].map((x, i): Plate => ({ label: `Crochet ouvert, prise de la rallonge, ${i ? 'droite' : 'gauche'}`, part: 'crochets', group: 'fixe', plane: 'zy', from: x, t: PLY, outline: [[HOOK, -340], [-255, -340], [-255, -308], [-265, -308], [-265, -330], [HOOK, -330]], round: [], slots: [] })),
+  { label: 'Crochet ouvert, rouleau', part: 'crochets', group: 'fixe', plane: 'zy', from: -5, t: PLY, outline: [[HOOK, -307], [-291, -307], [-291, -289], [-298, -289], [-298, -297], [HOOK, -297]], round: [], slots: [] },
 ]
 
 /**
