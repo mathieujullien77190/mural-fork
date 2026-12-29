@@ -8,11 +8,11 @@
 <div class="buy head"><span>Pièce</span><span>Produit</span><span>Prix</span><span>Livraison</span></div>
 
 <details>
-<summary class="buy"><b>1. Rails MGN12 de 300 mm (4, avec 8 patins)</b><span><a href="https://www.amazon.fr/dp/B0H8QG5CN3">Garosa, 300 mm avec 2 patins : <b>en prendre 4</b>, à 25,24 € pièce</a> <mark>À vérifier</mark></span><span>100,96 €<small>utilisé : 100,96 €</small></span><span>12 janv.</span></summary>
+<summary class="buy"><b>1. Rails MGN12 de 300 mm (4, avec 8 patins)</b><span><a href="https://www.amazon.fr/dp/B0H8QG5CN3">Garosa, 300 mm avec 2 patins : <b>en prendre 4</b>, à 25,24 € pièce</a> <mark>À vérifier</mark></span><span>100,96 €<small>utilisé : 100,96 €</small></span><span>13 janv.</span></summary>
 
 **Pourquoi :** deux pour la butée, un par côté, et deux pour la hauteur. Tous pareils, avec leurs deux patins : rien à recouper.
 
-**À la réception :** deux patins **longs** (MGN12H, 45 mm) par rail, trous de fixation au pas de 20 × 20 mm. Sur le rail : **12 trous, tous les 25 mm, le premier à 12,5 mm du bout**, des deux côtés. Trois photos de l'annonce le confirment, à 1,5 mm près. **Mesure-le quand même avant de couper les montants et les côtés** : du premier au dernier trou, 275 mm. **Ne sors jamais un patin de son rail** sans le faux rail en plastique : les billes tombent. Il existe un modèle à 12,46 €, mais noté 3,1/5.
+**À la réception :** deux patins **longs** (MGN12H, 45 mm) par rail, trous de fixation au pas de 20 × 20 mm. Sur le rail : **12 trous, tous les 25 mm, le premier à 12,5 mm du bout**, des deux côtés. Trois photos de l'annonce le confirment, à 1,5 mm près. Le bois est coupé sans les attendre : seul le pas de 25 mm doit être juste, il est écrit sur l'annonce. Si le premier trou n'est pas à 12,5 mm, le rail se pose un peu plus haut ou plus bas, et tout tombe en face. Trous à un autre pas : pose le rail à l'équerre et reperce à travers lui. **Ne sors jamais un patin de son rail** sans le faux rail en plastique : les billes tombent. Il existe un modèle à 12,46 €, mais noté 3,1/5.
 
 </details>
 
