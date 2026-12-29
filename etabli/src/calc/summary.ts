@@ -1,7 +1,7 @@
 import { nb } from '#lib/ui'
 import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
-import { machines, tray, type Block, SAW_FRAME } from './machines.ts'
+import { machines, tray, type Block, SAW_FRAME, APRON } from './machines.ts'
 
 /** Pièces du châssis en MDF : tout ce qui est derrière, à la demande de l'utilisateur. Le reste est en contreplaqué. */
 const isMdf = (p: Piece) => p.part === 'fond' && !p.mark
@@ -85,7 +85,7 @@ export const boards = (l: Layout) => {
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
   // plaques des caissons, tablettes, table de la perceuse et ses cales
-  for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
+  for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten && k.round === undefined) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
 /** Caisses des tiroirs, en MDF, sauf les façades. */
@@ -185,6 +185,8 @@ export const hardwareTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     ['Vis à bois 5 × 50, tête fraisée', `**${h.clamps}**`, 'Retiennent le socle de la raboteuse, tête à fleur. Pas dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Traverses sous l’affleureuse : une à chaque bout, dans la glissière. Pas dessinées'],
+    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Cales de la planche de devant : deux chacune, dans la traverse voisine, sans colle. Pas dessinées'],
+    [`Tourillon de ${2 * APRON.peg.radius} mm, coupé à ${APRON.peg.long}`, '**2**', 'Planche de devant : un collé dans chaque cale'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, '**4**', 'Cadre de la perceuse : deux par longeron du bas, dans la glissière. Pas dessinées'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${2 * SAW_FRAME.at.length}**`, 'Cadre de la scie : deux par patin, dans la glissière, à enlever pour l’échange. Pas dessinées'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],

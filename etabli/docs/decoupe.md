@@ -39,6 +39,10 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 6. **Affleureuse**, pas de socle : deux lambourdes de 620 mm à plat, **rabotées à 30 mm** d'épaisseur, en travers sous ses pieds. Une vis de 5 × 60 à chaque bout dans la glissière, tête noyée, à 20 mm du bout.
 7. **Cadre de la perceuse**, pas de socle : quatre montants, et de chaque côté deux longerons contre leur dedans. Dessus, trois traverses à plat ; en bas, deux debout. Pose-le sur les glissières, deux vis de 5 × 100 par longeron du bas. **Boulonne la semelle dans les deux traverses de derrière** : présente la perceuse avant de les visser, pour que ses trous tombent au milieu.
 8. **Table de la perceuse** : une seule pièce de 700 × 580, entaillée par-derrière au milieu, 334 de large et 378 de profond, juste autour de la semelle. Elle pose sur les montants et sur des cales de contreplaqué de 15 mm. **Mesure ta semelle avant de découper.** Perce un trou de 10 mm dans chaque coin de l'entaille avant de scier : le contreplaqué ne se fendra pas.
+9. **Planche de devant l'affleureuse** : 638 × 92 mm, au ras des tables, à **2 mm** du plateau de l'affleureuse. Une cale à chaque bout : lambourde de 80 mm, debout, vissée contre la traverse de la table voisine, deux vis de 5 × 60, **sans colle** : il faut les enlever pour sortir l'affleureuse.
+   - Dans chaque cale, au milieu, un trou de 8 mm, profond de 25. Colle un tourillon de 8 × 30 : il dépasse de 5 mm.
+   - Marque leur place sous la planche, et perce **5 mm de profond, pas plus** : mets une butée sur le foret, sa pointe comprise, le contreplaqué n'a que 15 mm. Ne colle pas la planche : elle se pose sur les tourillons et s'enlève en la levant.
+   - Jamais plus haute que les tables : le bois buterait dessus. Contrôle qu'elle ne bouge pas à la main avant de brancher.
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en diagonale derrière.
 

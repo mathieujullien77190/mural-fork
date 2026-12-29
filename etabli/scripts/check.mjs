@@ -6,7 +6,7 @@ const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ wid
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
-const { DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SAW_FRAME, SLEEPER, cart, machines, tray } = await import('../src/calc/machines.ts')
+const { APRON, DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SAW_FRAME, SLEEPER, cart, machines, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
@@ -243,10 +243,10 @@ verify('longueur de la pièce, course et flexion', [
 {
   const wrong = []
   for (const m of machines()) {
-    const wood = m.blocks.filter((k) => k.look === 'bois')
+    const wood = m.blocks.filter((k) => k.look === 'bois' && k.round === undefined)
     wood.forEach((a, i) => {
       for (const c of wood.slice(i + 1)) if (overlap(a, c)) wrong.push(`${a.what} dans ${c.what}`)
-      if (a.batten && a.what !== 'Traverse sous les pieds' && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
+      if (a.batten && !['Traverse sous les pieds', APRON.wedge].includes(a.what) && wood.filter((c) => c !== a && overlap(a, c, -0.01)).length < 2) wrong.push(`${a.what} mal tenu`)
     })
   }
   if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length + STRIP.extra > STRIP.length)) wrong.push('liste')
@@ -295,6 +295,12 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     ...(Math.abs(Math.max(-all.min.x, all.max.x) - ROUTER.arms) < 0.2 ? [] : [`dépasse de ${Math.max(-all.min.x, all.max.x).toFixed(1)} de chaque côté : reprendre ROUTER.arms, et la largeur de sa place`]),
     ...(Math.abs(all.min.y + TRAY.drop) < 0.2 ? [] : [`bas à ${all.min.y.toFixed(1)}`]),
     ...(Math.abs(all.min.z - l.rows.derrière - WALL_GAP) < 0.5 ? [] : [`dos à ${(all.min.z - l.rows.derrière).toFixed(1)} du mur : reprendre ROUTER_BACK`]),
+    ...machines().find((m) => m.id === 'affleureuse').blocks.filter((k) => [APRON.board, APRON.wedge].includes(k.what)).flatMap((k) => {
+      const [bay, from, to] = [l.bays[1].x, k.from, k.to]
+      const touch = router.meshes.filter((q) => { const b = new THREE.Box3().setFromObject(q.mesh, true); return overlap({ from, to }, { from: b.min.toArray(), to: b.max.toArray() }) })
+      const held = k.what === APRON.board || l.pieces.some((p) => p.part === 'traverses' && (near(p.from[0], to[0] + bay) || near(p.to[0], from[0] + bay)) && p.from[2] < from[2] && p.to[2] >= to[2] && p.from[1] < to[1] - 50 && p.to[1] >= to[1])
+      return [...(touch.length ? [`${k.what} touche ${touch[0].label}`] : []), ...(held ? [] : [`${k.what} sans traverse`])]
+    }),
     ...(l.pieces.filter((p) => p.bite).length === 1 ? [] : ['fond sans son encoche']),
     ...(real.length === 4 && real.every((b) => feet.some((k) => [0, 2].every((a) => Math.abs(b.min.getComponent(a) - k.from[a]) < 1 && Math.abs(b.max.getComponent(a) - k.to[a]) < 1))) ? [] : ['pieds ailleurs que prévu']),
     ...(router.meshes.length > 300 && router.meshes.some((q) => q.key === 'affleureuse-vis') ? [] : ['pièces perdues']),

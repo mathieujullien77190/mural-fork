@@ -77,11 +77,22 @@ const ROUTER_BACK = 375
 export const ROUTER = { arms: 314.7, shift: layout(START).rows.derrière + WALL_GAP + ROUTER_BACK, fence: FENCE.max }
 /** De la face de sa butée, reculée à fond, au bord des tables. */
 export const ROUTER_FREE = -(ROUTER.shift - ROUTER.fence)
+/**
+ * Planche de contreplaqué devant l'affleureuse, au ras des tables, posée sur deux cales, à la demande de l'utilisateur : elle bouche le vide laissé quand on l'a reculée. `gap` : jusqu'à son plateau, à sa demande.
+ * `peg` : un tourillon par cale, collé dedans, qui entre de `deep` sous la planche et la bloque, à sa demande : elle s'enlève en la levant.
+ * Les cales sont vissées, pas collées, contre les traverses des tables voisines : sans ça, l'affleureuse ne sortirait plus.
+ */
+export const APRON = { gap: 2, side: 1, board: 'Planche de devant', wedge: 'Cale de la planche de devant', dowel: 'Tourillon de la planche de devant', peg: { radius: 4, long: 30, deep: 5 } }
 export const ROUTER_FOOT = 'Affleureuse, pied'
 const router = (): Block[] => {
   const r = FEET.radius
+  const peg = APRON.peg.radius
+  const [side, back] = [SECOND.bay / 2, ROUTER.shift + TABLE.front + APRON.gap]
   return [
     ...both(FEET.z.map((z) => b(ROUTER_FOOT, 'noir', [FEET.x - r, floor, z + ROUTER.shift - r], [FEET.x + r, floor + 58, z + ROUTER.shift + r], 1))),
+    b(APRON.board, 'bois', [-side + APRON.side, -PANEL, back], [side - APRON.side, 0, 0]),
+    ...both([batten(APRON.wedge, [side - T, -PANEL - H, back + 2], [side, -PANEL, -10])]),
+    ...both([b(APRON.dowel, 'bois', [side - T / 2 - peg, -PANEL + APRON.peg.deep - APRON.peg.long, back / 2 - peg], [side - T / 2 + peg, -PANEL + APRON.peg.deep, back / 2 + peg], 1)]),
     ...sleepers([FEET.z[1] + ROUTER.shift - H / 2, FEET.z[0] + ROUTER.shift - H / 2]),
   ]
 }
