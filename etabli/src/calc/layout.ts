@@ -74,10 +74,10 @@ export const DRILL_CUT = { board: 1600, width: 330, depth: 350, base: 30, back: 
 export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
 
 /**
- * Son laser, Sculpfun E1 Pro 21 W, fermé : rangé sous la table du bout, à gauche, à la place de deux bacs, ou posé dessus, au milieu, à sa demande. Tailles estimées d'après les photos et sa zone de travail.
+ * Son laser, Sculpfun E1 Pro 21 W, fermé : rangé sous la table du bout, à gauche, à la place de deux bacs, ou posé dessus, au milieu, à sa demande. Tailles mesurées par l'utilisateur, sans le bouton du côté ni les prises de derrière.
  * `front` : du bord des tables à lui ; `kg` : poids de la fiche, carton compris.
  */
-export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
+export const LASER = { width: 590, depth: 500, height: 210, front: 20, kg: 18 }
 /** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; posée dessus, elle est au ras du bord et à 2 mm du fond, sans dépasser, à sa demande ; `gap` : du laser à la planche qui la porte. */
 export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, kg: 11.3 }
 

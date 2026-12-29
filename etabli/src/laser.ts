@@ -23,7 +23,7 @@ const tray = (m: THREE.Material, w: number, d: number, r: number, y0: number, y1
   return mesh
 }
 
-/** Son laser, Sculpfun E1 Pro 21 W, d'après les photos de la fiche. Origine : sur la table, au milieu ; devant vers soi. Tailles estimées ; sans son tuyau de fumée, à la demande de l'utilisateur. */
+/** Son laser, Sculpfun E1 Pro 21 W, d'après les photos de la fiche. Origine : sur la table, au milieu ; devant vers soi. Largeur, profondeur et hauteur mesurées, le reste estimé ; sans son tuyau de fumée, à la demande de l'utilisateur. */
 export const createLaser = (): Chunk[] => {
   const { out, add } = collect('Laser')
   const { width: w, depth: d, height: h } = LASER
