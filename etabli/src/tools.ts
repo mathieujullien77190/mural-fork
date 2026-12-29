@@ -51,6 +51,13 @@ const PICTURES: Record<Tool['picture'], (c: Pen) => void> = {
     curve(c, '#c0392b', 'M52 47 Q48 58 56 66 L62 64 L61 47 Z')
     fill(c, '#26282b', [30, 24], [66, 21], [66, 30], [30, 33])
   },
+  manuelle: (c) => {
+    // le levier, au-dessus, puis le corps et son nez
+    curve(c, '#26282b', 'M30 34 L84 12 Q94 10 95 18 Q95 24 88 26 L40 46 Z')
+    curve(c, '#b4b9bd', 'M8 40 Q8 32 18 32 L38 34 L46 52 L90 56 Q96 58 95 66 L93 74 L30 74 L28 84 L8 84 Z')
+    fill(c, '#26282b', [52, 60], [86, 62], [85, 68], [52, 67])
+    fill(c, '#1f55a5', [12, 42], [30, 42], [34, 56], [12, 56])
+  },
 }
 
 /** Une boîte d'outil toute simple, son nom et son dessin devant, à la demande de l'utilisateur. Origine : son coin, à gauche, en bas, derrière. */

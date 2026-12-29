@@ -2,11 +2,12 @@
 import type { Layout, P3 } from './layout.ts'
 
 /** `size` : largeur, hauteur, profondeur ; `picture` : son dessin ; `floor` : étage, 0 en bas ; `source` : d'où vient sa taille. */
-export interface Tool { id: string; name: string; text: string; color: number; picture: 'delta' | 'ronde' | 'agrafeuse'; size: P3; floor: 0 | 1; source: string }
+export interface Tool { id: string; name: string; text: string; color: number; picture: 'delta' | 'ronde' | 'agrafeuse' | 'manuelle'; size: P3; floor: 0 | 1; source: string }
 export const TOOLS: Tool[] = [
   { id: 'delta', name: 'Ponceuse delta', text: 'Metabo DSE 280', color: 0x1f5a43, picture: 'delta', size: [300, 200, 300], floor: 1, source: 'Taille annoncée par Amazon, à vérifier' },
   { id: 'excentrique', name: 'Ponceuse ronde', text: 'DeWalt DWE6423', color: 0xe0a800, picture: 'ronde', size: [260, 160, 190], floor: 1, source: 'Emballage, sur la fiche Leroy Merlin : 25,9 × 18,8 × 16 cm' },
   { id: 'agrafeuse', name: 'Agrafeuse électrique', text: 'Dexter Power', color: 0x1f55a5, picture: 'agrafeuse', size: [200, 75, 280], floor: 0, source: 'Emballage, sur la fiche Leroy Merlin : 27,5 × 19,5 × 7 cm' },
+  { id: 'manuelle', name: 'Agrafeuse manuelle', text: 'Dexter', color: 0x6b7278, picture: 'manuelle', size: [200, 75, 200], floor: 0, source: 'Estimée, sans fiche' },
 ]
 /** `gap` : entre deux boîtes ; `front` : du bord des tables à elles. */
 export const ROW = { gap: 60, front: 30 }

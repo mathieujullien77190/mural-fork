@@ -41,9 +41,11 @@ Trouvés dans les vieux tickets, pas encore de place :
 
 ## Outils à main
 
-Pas encore de place : le tiroir ou les bacs iraient bien.
+- ✅ Agrafeuse manuelle Dexter : dans sa boîte, étage du bas, sous la perceuse à colonne.
 
-- Agrafeuse manuelle Dexter, pince coupe-tôle, pince à dénuder.
+Les autres n'ont pas encore de place : le tiroir ou les bacs iraient bien.
+
+- Pince coupe-tôle, pince à dénuder.
 - Cutter Stanley FatMax de 25 mm, ciseaux, scie à plaque de plâtre, scie à dos de 35 cm, grattoir de 60 mm.
 - Kit de pose et cale de frappe Wolfcraft pour parquet.
 - Peigne à colle, spatules, couteau de peintre, lisseur de joints.
