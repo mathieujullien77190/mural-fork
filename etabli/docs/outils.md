@@ -1,29 +1,29 @@
 # Mes outils
 
-Liste faite à partir de tes messages et de tes 195 tickets Leroy Merlin. **Elle n'est pas complète** : ni les commandes en ligne, ni les autres magasins n'y sont. Un ticket ne dit pas non plus si tu l'as encore. Dis-moi ce qui manque.
+Liste faite à partir de tes messages et de tes 195 tickets Leroy Merlin. **Elle n'est pas complète** : ni les commandes en ligne, ni les autres magasins n'y sont. Un ticket ne dit pas non plus si tu l'as encore. Dis-moi ce qui manque. **✅ : il a déjà sa place dessinée dans l'établi.**
 
 ## Machines d'atelier
 
 | Outil | Où |
 |---|---|
-| Scie à onglet Bosch GCM 12 GDL | Au centre de l'établi, avec son pied Bosch GTA 2600 à part |
+| ✅ Scie à onglet Bosch GCM 12 GDL | Au centre de l'établi, avec son pied Bosch GTA 2600 à part |
 | Scie sur table Bosch GTS 10 J | À part, projet « Scie » |
-| Perceuse à colonne Bosch PBD 40 | Fixe, à gauche |
-| Dégauchisseuse-raboteuse Metabo DH 330 | Rangée à droite, ou au centre |
-| Découpeuse laser Sculpfun E1 Pro | Sous la table du bout, à gauche |
-| CNC FoxAlien Masuter 4040 | Au-dessus du laser |
+| ✅ Perceuse à colonne Bosch PBD 40 | Fixe, à gauche |
+| ✅ Dégauchisseuse-raboteuse Metabo DH 330 | Rangée à droite, ou au centre |
+| ✅ Découpeuse laser Sculpfun E1 Pro | Sous la table du bout, à gauche |
+| ✅ CNC FoxAlien Masuter 4040 | Au-dessus du laser |
 
 ## Électroportatif
 
 | Outil | Où |
 |---|---|
-| Perceuse à percussion DeWalt DCD778D2T, 18 V | Accrochée au fond, debout sur sa batterie, toujours sous la main |
-| Visseuse à chocs DeWalt DCF840D2T, 18 V | À côté |
-| Quatre batteries 18 V de 2 Ah | Deux sur les machines, deux clipsées dans les chargeurs |
-| Deux chargeurs DeWalt | Accrochés au fond, à droite de la scie |
-| Ponceuse excentrique DeWalt DWE6423, 125 mm | Étage du haut, sous la perceuse à colonne |
-| Ponceuse delta Metabo DSE 280 Intec | Étage du haut |
-| Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas |
+| ✅ Perceuse à percussion DeWalt DCD778D2T, 18 V | Accrochée au fond, debout sur sa batterie, toujours sous la main |
+| ✅ Visseuse à chocs DeWalt DCF840D2T, 18 V | À côté |
+| ✅ Quatre batteries 18 V de 2 Ah | Deux sur les machines, deux clipsées dans les chargeurs |
+| ✅ Deux chargeurs DeWalt | Accrochés au fond, à droite de la scie |
+| ✅ Ponceuse excentrique DeWalt DWE6423, 125 mm | Étage du haut, sous la perceuse à colonne |
+| ✅ Ponceuse delta Metabo DSE 280 Intec | Étage du haut |
+| ✅ Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas |
 
 Trouvés dans les vieux tickets, pas encore de place :
 
@@ -33,9 +33,9 @@ Trouvés dans les vieux tickets, pas encore de place :
 
 ## Mesure et traçage
 
-- Niveau laser à croix verte Dexter : accroché au fond, entre l'étui à mèches et le mètre.
-- Télémètre laser Dexter de 20 m et mètre ruban Dexter de 5 m : sur l'étagère du fond.
-- Équerre Dexter de 40 cm et règle Dexter de 1 m : sur l'étagère du fond, à droite de la scie.
+- ✅ Niveau laser à croix verte Dexter : accroché au fond, entre l'étui à mèches et le mètre.
+- ✅ Télémètre laser Dexter de 20 m et mètre ruban Dexter de 5 m : sur l'étagère du fond.
+- ✅ Équerre Dexter de 40 cm et règle Dexter de 1 m : sur l'étagère du fond, à droite de la scie.
 - Niveau Dexter de 60 cm à deux fioles, gabarit de traçage de 34 cm : pas encore de place.
 - Pied à coulisse digital Dexter de 15 cm, mètres ruban de 2 et 3 m, testeur de câble réseau : pas encore de place.
 
@@ -54,7 +54,7 @@ Pas encore de place : le tiroir ou les bacs iraient bien.
 
 ## Mèches, embouts et lames
 
-- Étui à mèches : accroché au fond.
+- ✅ Étui à mèches : accroché au fond.
 - Forets à bois Dexter, lot de 8, et à l'unité en 2, 3, 4, 10 et 11 mm ; mèches plates de 20, 25 et 30 mm. Fraise à rainer Tivoly de 8 mm.
 - Trépan diamant de 68 mm pour carrelage.
 - Embouts de vissage et deux porte-embouts.

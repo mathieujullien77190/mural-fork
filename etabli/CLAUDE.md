@@ -12,7 +12,7 @@
 | `src/drill.ts`, `planer.ts`, `lamp.ts`, `vacuum.ts`, `laser.ts`, `mill.ts`, `bin.ts`, `shapes.ts` | Sa perceuse, sa raboteuse, les lampes, l'aspirateur, les bacs ; les formes communes |
 | `src/router.ts` | La vraie table d'affleureuse, construite une fois par le code de son projet, posée à sa place, fiches comprises |
 | `src/machine.ts`, `scene.ts`, `main.ts` | 3D et fiches ; vue ; page |
-| `src/calc/tools.ts`, `src/tools.ts`, `docs/outils.md` | Boîtes des outils rangés sous la perceuse ; page « Mes outils », tout ce qu'il possède : la tenir à jour |
+| `src/calc/tools.ts`, `src/tools.ts`, `docs/outils.md` | Boîtes des outils rangés sous la perceuse ; page « Mes outils », tout ce qu'il possède : la tenir à jour, ✅ devant ceux qui ont leur place dans le modèle, à sa demande |
 | `src/measure.ts` | Outil « Mesurer » : entre deux coins visibles, à sa demande. Ce sont les cotes du dessin |
 | `src/calc/templates.ts`, `docs/gabarits.md` | Gabarits laser de tous les trous du châssis et des réglages, déduits des boulons de `layout.ts` : modèles (`JIGS`), poses, traits ; pièces et plans par `#lib/jigs` |
 | `scripts/check.mjs` | Ce qui se traverse, machine en place et pendant sa sortie |
