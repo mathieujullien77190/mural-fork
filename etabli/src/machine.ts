@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { block, board, canvasTexture, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
+import { block, board, canvasTexture, createJig, fuse, inkEdges, letters, material, plywood, quality, redLine, underInk, woodMaterials, strand } from '#lib/three'
 import { BACK, BIN, BOLT, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, OUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, STORE, TALL, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { GUIDE_LINE, SAW, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
@@ -15,17 +15,19 @@ import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP, tableLeads } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
+import { FROM, JIGS, poses, traits, wordsOf } from './calc/templates.ts'
 import { createSquare } from './square.ts'
 import { createSaw } from './saw.ts'
 import { createLaser } from './laser.ts'
 import { createMill } from './mill.ts'
 import { createVacuum } from './vacuum.ts'
-import type { Chunk } from './shapes.ts'
+import { nb } from '#lib/ui'
+import { box, type Chunk } from './shapes.ts'
 
 export interface Part {
   id: string
   label: string
-  group: 'Tables' | 'Fond' | 'Châssis' | 'Places' | 'Machines'
+  group: 'Tables' | 'Fond' | 'Châssis' | 'Places' | 'Machines' | 'Gabarits'
   info: string
 }
 const M_INFO = machines()
@@ -57,6 +59,8 @@ export const PARTS: Part[] = [
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
   { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois prises rondes dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec un embout fin. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
+  { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: 'Contreplaqué de 3 mm, au laser. Le critérium passe dans les croix et marque les trous des boulons et des réglages, des deux côtés. Avec un fond, il bute au bout du chevron ; fermé sur quatre côtés, il coulisse jusqu’à un trait. Les repères gravés dessus disent sur quels chevrons il sert. Plans et cotes : page Gabarits. Pas encore essayés.' },
+  { id: 'traits', label: 'Traits de pose', group: 'Gabarits', info: 'Trait à tracer sur le chevron, à l’équerre, là où le gabarit ne bute pas. Il se pose après le trait, du côté opposé au bout mesuré.' },
 ]
 export interface Unit {
   key: string
@@ -294,6 +298,27 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     object.rotation.z = Math.atan(l.ground(1) - l.ground(0))
     put('aspirateur', `aspirateur-${what}`, what, object)
   }
+
+  // ---- gabarits de perçage, posés sur la table de droite, et leurs traits sur les chevrons, à la demande de l'utilisateur ; cachés au départ ----
+  const spot2 = { x: 0, z: 0 }
+  const count = new Map<string, number>()
+  for (const p of poses(l)) count.set(p.jig.name, (count.get(p.jig.name) ?? 0) + 1)
+  JIGS.forEach((j) => {
+    const { object, rise } = createJig(j, wordsOf(j))
+    if (spot2.x + j.length > 660) Object.assign(spot2, { x: 0, z: spot2.z - 105 })
+    object.position.set(l.right - 690 + spot2.x, rise, -30 + spot2.z)
+    spot2.x += j.length + 26
+    put('gabarits', `gabarit-${j.name}`, `Gabarit ${j.name}, ${j.middle ? 'contre un trait' : 'en butée'} : ${count.get(j.name)} poses`, object)
+  })
+  // la boîte ne se voit pas : elle sert au clic et à « Voir »
+  const clear = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  traits(l).forEach(({ piece, axis, edge, at, jigs }, i) => {
+    const [a, b] = [piece.from.map((v) => v - 0.6) as P3, piece.to.map((v) => v + 0.6) as P3]
+    ;[a[axis], b[axis]] = [at - 1, at + 1]
+    const o = box(clear, a, b)
+    o.add(redLine(a, b, axis))
+    put('traits', `pose-${i}`, `${piece.mark} · Trait à ${nb(edge, Number.isInteger(edge) ? 0 : 1)} mm ${FROM[axis]}, pour ${jigs.join(' et ')}`, o)
+  })
 
   // ---- trait d'alignement : son bord de derrière est pile dans le prolongement du guide de la scie, à la demande de l'utilisateur ----
   const pencil = paint(0xb3261e, 0.8)

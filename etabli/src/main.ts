@@ -4,11 +4,14 @@ import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
+import templates from '../docs/gabarits.md?raw'
 import swapping from '../docs/machines.md?raw'
 import { boxesSvg } from './calc/boxes.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
 import { battenTable, cutTable, hardwareTable, summary } from './calc/summary.ts'
+import { jigTable, poseTable, sheets, templateSvg } from './calc/templates.ts'
+import { SLOT, SLOTS } from '#lib/jigs'
 import { isPort, type Duct } from './calc/hoses.ts'
 import { shoppingTable } from './calc/shopping.ts'
 import parts from '../docs/pieces.md?raw'
@@ -132,13 +135,17 @@ const showPart = (id: string, unit?: Unit) => {
   off.addEventListener('click', () => unit && hide(unit))
   $('#card').replaceChildren(title, paragraph(unit?.info ?? p.info), ...(unit ? [off] : []))
 }
-const GROUPS: Part['group'][] = ['Tables', 'Fond', 'Châssis', 'Places', 'Machines']
+const GROUPS: Part['group'][] = ['Tables', 'Fond', 'Châssis', 'Places', 'Machines', 'Gabarits']
+/** Gabarits et traits : un seul bouton, à la demande de l'utilisateur. */
+const JIG_PARTS = ['gabarits', 'traits']
+const jigBoxes = () => JIG_PARTS.map((id) => $<HTMLInputElement>(`#list input[value="${id}"]`))
 createPartsList({
   host: $('#list'),
   groups: GROUPS.map((title) => ({ title, items: PARTS.filter((p) => p.group === title) })),
   show: (id, on) => {
     scene.showPart(id, on)
     if (id === 'plateaux') $('#tops').setAttribute('aria-pressed', String(on))
+    if (JIG_PARTS.includes(id)) $('#jigs').setAttribute('aria-pressed', String(jigBoxes().some((b) => b.checked)))
   },
   onView: (id) => {
     const spot = scene.visit(id)
@@ -148,16 +155,22 @@ createPartsList({
   },
 })
 $('#tops').addEventListener('click', () => $<HTMLInputElement>('#list input[value="plateaux"]').click())
+const showJigs = (on: boolean) => jigBoxes().forEach((b) => b.checked !== on && b.click())
+$('#jigs').addEventListener('click', () => showJigs($('#jigs').getAttribute('aria-pressed') !== 'true'))
+showJigs(false)
 onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
 
 // ---- pages ----
+let slot = SLOT
+const slotPicker = () => `<p><label>Largeur des fentes <select id="slot">${SLOTS.map((s) => `<option value="${s}"${s === slot ? ' selected' : ''}>${nb(s, 1)} mm</option>`).join('')}</select></label></p>`
+const plans = () => sheets(slot).map((_, i, { length }) => `<div class="laser-plan"><h3>Planche ${i + 1} sur ${length}</h3><button type="button" data-sheet="${i}">Télécharger (SVG, échelle 1)</button>${templateSvg(i, slot).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>`).join('')
 const fill = (text: string) => {
   const l = layout(START)
-  const tables: Record<string, () => string> = { achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => `<div class="laser-plan"><button type="button" id="boxes-plan">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg()}</div>`, caissons: battenTable }
+  const tables: Record<string, () => string> = { achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => `<div class="laser-plan"><button type="button" id="boxes-plan">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg()}</div>`, caissons: battenTable, fente: slotPicker, plan: () => `<div id="plans">${plans()}</div>`, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')
@@ -180,6 +193,13 @@ const open = () => {
 }
 $('#doc-text').addEventListener('click', (e) => {
   if (e.target instanceof HTMLElement && e.target.id === 'boxes-plan') download('etabli-boites.svg', boxesSvg(), 'image/svg+xml')
+  const sheet = e.target instanceof HTMLElement ? e.target.dataset.sheet : undefined
+  if (sheet) download(`etabli-gabarits-${Number(sheet) + 1}.svg`, templateSvg(Number(sheet), slot), 'image/svg+xml')
+})
+$('#doc-text').addEventListener('change', (e) => {
+  if (!(e.target instanceof HTMLSelectElement) || e.target.id !== 'slot') return
+  slot = Number(e.target.value)
+  $('#plans').innerHTML = plans()
 })
 addEventListener('hashchange', open)
 open()

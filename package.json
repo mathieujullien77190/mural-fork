@@ -8,6 +8,7 @@
     "#lib/path": "./lib/path/index.ts",
     "#lib/hardware": "./lib/hardware/index.ts",
     "#lib/cut": "./lib/cut/index.ts",
+    "#lib/jigs": "./lib/jigs/index.ts",
     "#lib/drawing": "./lib/drawing/index.ts",
     "#lib/ui": "./lib/ui/index.ts",
     "#lib/three": "./lib/three/index.ts",

@@ -832,6 +832,68 @@ verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) =
   }
   verify('mesure accrochée aux coins', wrong)
 }
+// ---- gabarits : posés comme le disent les tableaux, leurs croix tombent sur chaque boulon, sur chaque chevron ; rien n'est oublié ----
+{
+  const { crossesOf, FOOT_JIG, JIGS, poses, sheets, templateSvg, traits, wordsOf } = await import('../src/calc/templates.ts')
+  const { EASE, partsOf, PLY, SHEET, TAIL, TEXT } = await import('#lib/jigs')
+  const wrong = new Set()
+  const [all, lines] = [poses(l), traits(l)]
+  const done = new Map()
+  for (const p of all) {
+    const { jig, piece, along, across } = p
+    const where = `${jig.name} sur ${piece.mark}`
+    const third = 3 - along - across
+    if (!near(piece.to[third] - piece.from[third], jig.between) || !near(piece.to[across] - piece.from[across], jig.cover)) wrong.add(`${where} : pas à la taille du chevron`)
+    // la profondeur ne compte pas : le trou traverse
+    const hits = crossesOf(p).map((c) => p.bolts.findIndex((b) => Math.abs(b.at[along] - c[along]) < 0.02 && Math.abs(b.at[across] - c[across]) < 0.02))
+    if (hits.includes(-1) || new Set(hits).size !== p.bolts.length) wrong.add(`${where} : croix à côté`)
+    for (const b of p.bolts) done.set(b, [...(done.get(b) ?? []), piece])
+    if (p.where === 'slide') {
+      if (p.edge < -0.01 || p.edge + jig.length > p.long + 0.01) wrong.add(`${where} : dépasse du chevron`)
+      if (p.edge > 0.01 && !lines.some((t) => t.piece === piece && near(t.edge, p.edge) && t.jigs.includes(jig.name))) wrong.add(`${where} : trait absent`)
+    } else if (jig.middle) wrong.add(`${where} : étui sans trait`)
+    if (jig.off && (across === 2 ? p.off <= 0 : p.off * (piece.from[0] - l.bays.toSorted((a, b) => Math.abs(a.x - piece.from[0]) - Math.abs(b.x - piece.from[0]))[0].x) >= 0)) wrong.add(`${where} : dos du mauvais côté`)
+    if (!wordsOf(jig).back.join(' ').split(' ').includes(piece.mark)) wrong.add(`${where} : repère pas gravé`)
+  }
+  for (const b of l.bolts) if ((done.get(b) ?? []).length !== 2 || b.through.some((p) => !done.get(b).includes(p))) wrong.add('trou sans gabarit')
+  for (const t of lines) if (t.at <= t.piece.from[t.axis] || t.at >= t.piece.to[t.axis]) wrong.add(`${t.piece.mark} : trait hors du chevron`)
+  if (JIGS.filter((j) => j.tip).length !== 1 || FOOT_JIG.middle || partsOf(FOOT_JIG).stop.holes.length !== 1) wrong.add('gabarit du pied')
+  const span = (pts) => [0, 1].map((k) => [Math.min(...pts.map((p) => p[k])), Math.max(...pts.map((p) => p[k]))])
+  const close = (a, b, d) => [0, 1].every((k) => a[k][0] < b[k][1] + d && b[k][0] < a[k][1] + d)
+  for (const j of JIGS) {
+    const { front, back } = wordsOf(j)
+    const half = (Math.max(...front.lines.map((t) => t.length)) * TEXT * 0.68) / 2
+    const holes = [...partsOf(j).front.holes.map(span), [[front.at[0] - half, front.at[0] + half], [front.at[1] - TEXT - 1, front.at[1] + TEXT + 1]]]
+    holes.forEach((a, i) => {
+      if (a[0][0] < 3 - (j.middle ? 0 : TAIL) || a[1][0] < 3 || a[0][1] > j.length - 1 || a[1][1] > j.cover - 3) wrong.add(`${j.name} : trou ou texte au bord`)
+      for (const b of holes.slice(i + 1)) if (close(a, b, 0)) wrong.add(`${j.name} : trous ou texte qui se touchent`)
+    })
+    const text = ['DOS', j.name, ...back]
+    if (Math.max(...text.map((t) => t.length)) * TEXT * 0.68 > j.length + (j.middle ? 0 : TAIL) - 2 || text.length * (TEXT + 1.5) > j.between + EASE - 8) wrong.add(`${j.name} : trop de texte sur le dos`)
+  }
+  let parts = 0
+  sheets().forEach((_, k) => {
+    const boxes = [...templateSvg(k).matchAll(/<path d="M([^Z]*)Z/g)].map(([, d]) => span(d.split('L').map((p) => p.split(' ').map(Number))))
+    parts += boxes.length
+    boxes.forEach((a, i) => {
+      if (a[0][0] < 5 || a[1][0] < 5 || a[0][1] > SHEET.width - 5 || a[1][1] > SHEET.height - 5) wrong.add('pièce hors de la planche')
+      for (const b of boxes.slice(i + 1)) if (close(a, b, PLY)) wrong.add('pièces du plan trop proches')
+    })
+  })
+  if (parts !== 4 * JIGS.length + 1) wrong.add('pièces du plan')
+  // posés sur la table de droite, sans dépasser ni se toucher
+  const machine = createMachine(l, [null, null, null], null)
+  machine.group.updateMatrixWorld(true)
+  const spots = machine.locate('gabarits')
+  const table = l.pieces.filter((p) => p.part === 'plateaux').at(-1)
+  spots.forEach((b, i) => {
+    if (b.min.x < table.from[0] || b.max.x > table.to[0] || b.min.z < table.from[2] || b.max.z > table.to[2] || b.min.y < 0) wrong.add('gabarit hors de la table')
+    if (spots.some((o, n) => n > i && o.intersectsBox(b))) wrong.add('gabarits l’un dans l’autre')
+  })
+  if (spots.length !== JIGS.length || machine.locate('traits').length !== lines.length) wrong.add('gabarits ou traits pas dessinés')
+  machine.dispose()
+  verify(`gabarits : ${JIGS.length} modèles, ${sheets().length} planches, ${all.length} poses, ${lines.length} traits`, [...wrong])
+}
 console.log(`      ${bars(l).length} chevrons, ${plates(l).length} plaques, plis : ${Object.entries(flex).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`)
 if (bad) process.exit(1)
 console.log('Tout est bon')

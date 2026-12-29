@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
 import { PULLEY } from '#lib/hardware'
 import { nb } from '#lib/ui'
-import { beltStrip, block, board, boardPrint, canvasTexture, driver, fuse, inkEdges, letters, limitSwitch, material, outward, plywood, type Pocket, pulley, pulleyTurn, quality, RUBBER, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
+import { beltStrip, block, board, boardPrint, createJig, driver, fuse, inkEdges, letters, limitSwitch, material, outward, plywood, type Pocket, pulley, pulleyTurn, quality, redLine, RUBBER, tube, underInk, wireEnd, woodMaterials } from '#lib/three'
 import { PANEL_SCREW, panelScrews, WELL_DEPTH } from './calc/panels.ts'
 import { BAR_ROD, FOOT, LOCKNUT, NUT, PANEL, POCKET, RAIL, SAW, SAW_BOXES, SAW_ROD, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cables, jackAt } from './calc/cables.ts'
@@ -11,7 +11,7 @@ import { HOLES, SECTION } from './calc/rail.ts'
 import { PRESS, SLED, sledParts } from './calc/sled.ts'
 import type { Heights } from './calc/levels.ts'
 import { PITCH } from './calc/summary.ts'
-import { EASE, JIGS, lettersOf, partsOf, PLY, TAIL, TEXT, textOf, traits, type Point, type Shape } from './calc/templates.ts'
+import { JIGS, PLY, traits, wordsOf } from './calc/templates.ts'
 
 export interface Part {
   id: string
@@ -70,19 +70,7 @@ const M = {
   foam: new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 1 }),
 }
 let pine: THREE.Material | undefined
-const RED_LINE = new THREE.LineBasicMaterial({ color: 0xc02a1d })
-/** Trait de crayon tout autour d'un chevron, à plat sur ses faces ; dessiné autour du milieu de la boîte. */
-const redLine = (a: P3, b: P3, axis: 0 | 1 | 2) => {
-  const [u, v] = [0, 1, 2].filter((k) => k !== axis)
-  const half = b.map((e, k) => Math.abs(e - a[k]) / 2)
-  const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => {
-    const c = new THREE.Vector3()
-    c.setComponent(u, p * half[u])
-    c.setComponent(v, q * half[v])
-    return c
-  })
-  return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), RED_LINE)
-}
+const flat = (line: [number, number][]) => line.map(([x, y]) => new THREE.Vector2(x, y))
 
 /** Les logements creusés dans une pièce : dans la première qu'une tige traverse, puis dans la dernière. */
 const pocketsOf = (l: Layout, p: Piece): Pocket[] =>
@@ -253,66 +241,13 @@ export const createMachine = (l: Layout, take: TakeModule) => {
   })
 
   // ---- gabarits, posés sur la table de sortie ----
-  const flat = (line: Point[]) => line.map(([x, y]) => new THREE.Vector2(x, y))
-  const sheet = (s: Shape) => {
-    const shape = new THREE.Shape(flat(s.outline))
-    shape.holes = s.holes.map((h) => new THREE.Path(flat(h)))
-    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false, curveSegments: 8 }), plywood(PLY))
-    inkEdges(mesh, shape, PLY, 8)
-    return mesh
-  }
-  /** Le texte gravé d'un flanc ou du dos. */
-  const engraved = (lines: string[], w = 46) => {
-    const h = lines.length * (TEXT + 1) + 1
-    const map = canvasTexture(w * 8, h * 8, (c) => {
-      c.fillStyle = '#4a2408'
-      c.font = `600 ${TEXT * 8}px system-ui, sans-serif`
-      c.textAlign = 'center'
-      lines.forEach((line, i) => c.fillText(line, w * 4, (TEXT + i * (TEXT + 1)) * 8))
-    })
-    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, depthWrite: false }))
-  }
   // rangés par lignes sur la table
   const spot = { x: 0, z: 0 }
   JIGS.forEach((j, i) => {
-    const s = partsOf(j)
-    const o = new THREE.Group()
-    // x le long du chevron, y vers le bas depuis le dos, z en travers
-    const [front, rear, back] = [s.front, s.rear, s.back].map(sheet)
-    front.position.z = -PLY
-    rear.position.z = j.between + EASE
-    back.rotation.x = Math.PI / 2 // le travers du dos passe sur z
-    o.add(front, rear, back)
-    if (s.base) {
-      const base = sheet(s.base)
-      base.rotation.x = Math.PI / 2
-      base.position.y = j.cover + EASE + PLY
-      o.add(base)
-    }
-    if (s.stop) {
-      const stop = sheet(s.stop)
-      stop.rotation.y = -Math.PI / 2 // le travers du fond aussi
-      o.add(stop)
-    }
-    for (const k of ['front', 'rear'] as const) {
-      const { lines, at } = textOf(j, k)
-      const label = engraved(lines)
-      label.position.set(at[0], at[1], k === 'front' ? -PLY - 0.15 : j.between + EASE + PLY + 0.15)
-      // l'objet est retourné ensuite : le texte se lit de dehors, à l'endroit
-      label.rotation.x = Math.PI
-      if (k === 'rear') label.rotation.y = Math.PI
-      o.add(label)
-    }
-    // sur le dos : les repères des chevrons, comme sur le plan de découpe
-    const tail = j.middle ? 0 : TAIL
-    const marks = engraved([j.name.toUpperCase(), ...lettersOf(j)], j.length + tail - 2)
-    marks.position.set((j.length - tail) / 2, -PLY - 0.15, (j.between + EASE) / 2)
-    marks.rotation.x = Math.PI / 2
-    o.add(marks)
+    const { object: o, rise } = createJig(j, wordsOf(j))
     // debout sur ses flancs, le dos dessus, le texte AVANT ou DROITE devant
-    o.rotation.x = Math.PI
     if (spot.x + j.length > 660) Object.assign(spot, { x: 0, z: spot.z - 105 })
-    o.position.set(l.right - 680 + spot.x, j.cover + (j.middle ? EASE + PLY : 0) + 0.1, l.back - 40 + spot.z)
+    o.position.set(l.right - 680 + spot.x, rise, l.back - 40 + spot.z)
     spot.x += j.length + 30
     put('gabarits', `gabarit-${i}`, `Gabarit ${j.name} : ${j.model === 1 ? 'poutres en largeur' : 'poutres en profondeur'}`, o, outTable)
   })

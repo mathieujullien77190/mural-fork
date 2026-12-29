@@ -11,6 +11,8 @@
 
 ## Perçage du châssis
 
+Tous ces trous se tracent avec la page **Gabarits**.
+
 | Trou | Diamètre |
 |---|---|
 | Logements des têtes et des écrous, sur le dehors des deux pièces, **d'abord** | 20 mm, profond de **17 mm** |
