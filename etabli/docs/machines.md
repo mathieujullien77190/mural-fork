@@ -77,10 +77,11 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 ## Les bacs
 
-- Quatre bacs de 60 L en bas, deux côte à côte sous chaque table de gauche, petit côté devant : ils se tirent comme des tiroirs.
+- Cinq bacs de 60 L en bas, deux côte à côte sous chaque table de gauche et un sous la perceuse, petit côté devant : ils se tirent comme des tiroirs.
 - **Ils glissent sur des lambourdes** de 34 × 58 collées d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 12 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 364 mm, les rebords se toucheraient, et il faudrait épaissir la lambourde du milieu. La colle suffit, elles ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **la même debout**, en travers, collée sur les bouts des rails, qui dépassent de 34 mm derrière la poutre : elle arrête les bacs 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
-- Quatre plus bas (40 L, 20 cm de haut), un sous la perceuse, un sous la scie, un sous l'affleureuse, un sous le tiroir de droite : même montage, avec deux guides. À droite, un grand n'entre pas : les poutres basses y passent plus haut. Il reste **1,8 cm** entre ce bac et la façade du tiroir. Sous les machines, ils passent entre les coulisses, avec 9 cm libres au-dessus d'eux à gauche et **3 cm au centre et à droite**. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
+- Celui de la perceuse est seul, avec deux guides. Il reste **4 cm** entre lui et le cadre de la perceuse : ne le remplis pas plus haut que son bord.
+- Trois plus bas (40 L, 20 cm de haut), un sous la scie, un sous l'affleureuse, un sous le tiroir de droite : même montage, avec deux guides. Là, un grand n'entre pas : les poutres basses y passent plus haut. Il reste **1,8 cm** entre ce bac et la façade du tiroir. Sous la scie et l'affleureuse, il reste **3 cm** au-dessus d'eux. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
 - La façade du tiroir passe à **1 cm** au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 
 ## Les tiroirs

@@ -114,7 +114,8 @@ for (const s of cases) {
     const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + high + 60, 700] }
     for (const p of l.pieces) if (overlap(way, p)) say('bacs', `bac ${i} touche ${p.mark} ${p.name} (${at})`)
     if (z + BIN.long / 2 > 0) say('bacs', 'dépasse devant')
-    if (l.bays.some((b) => Math.abs(b.x - x) < b.wide / 2) && y + high > l.slide - 30) say('bacs', `bac ${i} trop près des glissières`)
+    // sous une machine : 25 mm libres sous son cadre, et la place de le sortir
+    for (const m of machines()) for (const k of m.blocks) if (overlap({ from: [k.from[0] + l.bays[m.bay].x, k.from[1] - 25, k.from[2]], to: [k.to[0] + l.bays[m.bay].x, k.to[1], k.to[2] + 700] }, { from: [x - BIN.wide / 2 - 5, y, z - BIN.long / 2], to: [x + BIN.wide / 2 + 5, y + high, z + BIN.long / 2] })) say('bacs', `bac ${i} trop près de ${k.what}`)
   })
   // chacun pose sur ses deux rails, eux sur les deux poutres, et la butée touche son dos ; tiré, son milieu reste derrière le bout des rails
   for (const { rails, bins } of l.racks) {

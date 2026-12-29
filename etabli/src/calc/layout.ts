@@ -62,7 +62,7 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Quatre bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche, et un plus bas (`low`, 40 L) sous chaque machine, entre les coulisses, et sous le tiroir de droite, où les poutres basses passent trop haut pour un grand : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
+ * Cinq bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche et un sous la perceuse, et un plus bas (`low`, 40 L) sous la scie et l'affleureuse, entre les coulisses, et sous le tiroir de droite, où les poutres basses passent trop haut pour un grand : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
@@ -328,13 +328,14 @@ export const layout = (s: Settings) => {
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
   // ---- bacs : deux sous chaque table de gauche. Ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des lambourdes posées sur les deux poutres basses, sans planche dessous ----
   const stop = -BIN.front - BIN.long
-  const under = (x: number, beam: number) => ({ a: x - BIN.foot / 2 - 1 - flat, b: x + BIN.foot / 2 + 1 + flat, sides: [0], high: BIN.low, shelf: beam })
+  const under = (x: number, beam: number, high = BIN.low) => ({ a: x - BIN.foot / 2 - 1 - flat, b: x + BIN.foot / 2 + 1 + flat, sides: [0], high, shelf: beam })
   const pitch = BIN.wide + BIN.gap
   const { thin: flat, tall } = BATTEN
   const racks = [
     { a: close[0].x + THIN + 5, b: close[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
     { a: far[0].x + THIN + 5, b: far[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
-    under(mid, low + TALL),
+    // sous la perceuse, un grand, à la demande de l'utilisateur : la poutre y est basse, et son cadre n'a rien au milieu en bas
+    under(mid, low + TALL, BIN.high),
     // au centre et à droite, la poutre basse passe plus haut
     under(0, low + 2 * TALL),
     under((second[0] + second[1]) / 2, low + 2 * TALL),
