@@ -56,10 +56,10 @@ export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front
 
 /**
  * Un tiroir au-dessus de chaque paire de bacs, et trois l'un sur l'autre sous la table de droite (`stack` : le bas de chaque façade, `low` leur hauteur), à la demande de l'utilisateur, qui s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
- * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
+ * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `notch` : la poignée des trois de droite seulement, une encoche en haut de la façade et du bout de caisse derrière elle, à sa demande ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
  * `gap` : jour entre la façade et chaque poteau : elle est entre eux, à fleur de leur devant, à sa demande ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
  */
-export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 575, face: 160, stack: [273, 428, 583], low: 152, cheek: 80, side: 125, lift: 15, gap: 2, load: 30 }
+export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 575, face: 160, stack: [273, 428, 583], low: 152, cheek: 80, notch: { wide: 110, deep: 35, radius: 15 }, side: 125, lift: 15, gap: 2, load: 30 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -276,11 +276,12 @@ export const layout = (s: Settings) => {
   const rails = racks.flatMap((r) => r.rails)
   const bins = racks.flatMap((r) => r.bins)
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
-  type Slab = { what: string; from: P3; to: P3 }
+  /** `notch` : profondeur de l'encoche en haut de la planche. */
+  type Slab = { what: string; from: P3; to: P3; notch?: number }
   const chests = [
-    ...[close, far].map((cols) => ({ cols, y0: DRAWER.y, face: DRAWER.face })),
-    ...DRAWER.stack.map((y0) => ({ cols: end, y0, face: DRAWER.low })),
-  ].map(({ cols, y0, face }) => {
+    ...[close, far].map((cols) => ({ cols, y0: DRAWER.y, face: DRAWER.face, notch: 0 })),
+    ...DRAWER.stack.map((y0) => ({ cols: end, y0, face: DRAWER.low, notch: DRAWER.notch.deep })),
+  ].map(({ cols, y0, face, notch }) => {
     const [a, b] = [cols[0].x + THIN, cols[1].x] // faces des poteaux
     const [front, bottom] = [Z.devant + TALL - PANEL, floor + y0 + DRAWER.lift]
     const y = bottom + DRAWER.side / 2 // milieu des coulisses
@@ -296,10 +297,10 @@ export const layout = (s: Settings) => {
       slides: ([0, 1, 2] as const).map((n) => pair('Coulisse à billes', (k) => (k ? [b - PANEL - (n + 1) * third, b - PANEL - n * third] : [a + PANEL + n * third, a + PANEL + (n + 1) * third]), high - 8 * n, [back, front])),
       box: [
         ...pair('Tiroir, côté', (k) => (k ? [outer - PANEL, outer] : [inner, inner + PANEL]), DRAWER.side, [back, front]),
-        slab('Tiroir, bout', [inner + PANEL, bottom, front - PANEL], [outer - PANEL, bottom + DRAWER.side, front]),
+        { ...slab(notch ? 'Tiroir, bout à encoche' : 'Tiroir, bout', [inner + PANEL, bottom, front - PANEL], [outer - PANEL, bottom + DRAWER.side, front]), notch: notch && notch - (face - DRAWER.lift - DRAWER.side) },
         slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + DRAWER.side, back + PANEL]),
         slab('Tiroir, dessous', [inner + PANEL, bottom, back + PANEL], [outer - PANEL, bottom + PANEL, front - PANEL]),
-        slab('Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL]),
+        { ...slab(notch ? 'Tiroir, façade à encoche' : 'Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL]), notch },
       ],
     }
   })

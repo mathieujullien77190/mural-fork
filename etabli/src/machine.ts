@@ -36,7 +36,7 @@ export const PARTS: Part[] = [
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Tasseaux de 27 × 40 collés sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celui du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, le même tasseau debout, en travers, collé sur les bouts des rails : il arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Quatre bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche, et un de 20 cm de haut sous chaque machine, petit côté devant, sur des rails en tasseau. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
-  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et trois l’un sur l’autre sous la table de droite, en contreplaqué de 15 mm. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
+  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et trois l’un sur l’autre sous la table de droite, en contreplaqué de 15 mm. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. À gauche, il se tire par le haut de sa façade ; à droite, par une encoche. ${DRAWER.load} kg au plus dedans.` },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
@@ -62,13 +62,19 @@ const routerPlate = (p: RouterPlate) => {
   return mesh
 }
 
-/** Planche de contreplaqué, à plat ou debout : ses couches ne se voient que sur son chant. */
-const sheet = (from: P3, to: P3) => {
+/** Planche de contreplaqué, à plat ou debout ; `notch` : encoche au milieu du haut, coins du bas arrondis : ses couches ne se voient que sur son chant. */
+const sheet = (from: P3, to: P3, notch = 0) => {
   const [w, h, d] = to.map((v, i) => v - from[i])
   const thin = Math.min(w, h, d)
   if (h === thin) return board(from, to)
   const wide = w === thin ? d : w
-  const shape = new THREE.Shape([[0, 0], [wide, 0], [wide, h], [0, h]].map(([x, y]) => new THREE.Vector2(x, y)))
+  const shape = new THREE.Shape()
+  shape.moveTo(0, 0).lineTo(wide, 0).lineTo(wide, h)
+  if (notch) {
+    const [r, l, m, low] = [DRAWER.notch.radius, (wide - DRAWER.notch.wide) / 2, (wide + DRAWER.notch.wide) / 2, h - notch]
+    shape.lineTo(m, h).lineTo(m, low + r).absarc(m - r, low + r, r, 0, -Math.PI / 2, true).lineTo(l + r, low).absarc(l + r, low + r, r, -Math.PI / 2, -Math.PI, true).lineTo(l, h)
+  }
+  shape.lineTo(0, h).closePath()
   const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false }), plywood(Math.round(thin)))
   if (w === thin) mesh.rotation.y = Math.PI / 2
   mesh.position.set(from[0], from[1], w === thin ? to[2] : from[2])
@@ -221,7 +227,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
     group.add(half, whole)
     c.cheeks.forEach((k, n) => put('tiroirs', `tiroir-${i}-joue-${n}`, k.what, sheet(k.from, k.to)))
     c.slides.forEach((pair, n) => pair.forEach((k, side) => put('tiroirs', `tiroir-${i}-coulisse-${side}`, k.what, solid({ ...k, look: n % 2 ? 'alu' : 'noir' }), [group, half, whole][n])))
-    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to), whole))
+    c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to, k.notch), whole))
     return { half, whole }
   })
   const all = machines()

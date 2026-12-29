@@ -46,6 +46,7 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : les deux bouts et le dessous entre les deux côtés. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
 5. Emboîte la caisse, essaie, puis centre la façade entre les poteaux, 2 mm de jour de chaque côté, à fleur de leur devant, et visse-la par le dedans avec des vis de 4 × 25 : **pas plus longues**, elles sortiraient devant.
+6. **À droite seulement**, découpe la poignée au milieu du haut de la façade : 110 mm de large, 35 de profond, coins du bas arrondis à 15. Découpe aussi le bout de caisse juste derrière, au même niveau : 23 mm de profond depuis son bord. Façade vissée, fais les deux d'un coup à la scie sauteuse, **vis loin du trait**, puis arrondis et ponce.
 
 ## Pieds
 

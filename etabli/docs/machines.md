@@ -92,7 +92,7 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 
 ## Les tiroirs
 
-- Cinq : un au-dessus de chaque paire de bacs, et trois l'un sur l'autre sous la table de droite. **Ils s'ouvrent en entier.** Ceux de gauche et le plus haut de droite se tirent par le haut de leur façade ; **les deux du bas à droite n'ont que 3 mm de jour** : découpe une encoche pour les doigts en haut de leur façade, ou visse une poignée. Pas dessinée.
+- Cinq : un au-dessus de chaque paire de bacs, et trois l'un sur l'autre sous la table de droite. **Ils s'ouvrent en entier.** Ceux de gauche se tirent par le haut de leur façade, les trois de droite par une encoche découpée dedans.
 - Dedans, à gauche : 85 cm de large, 52 de profond, 11 de haut. À droite : 43 de large, même profondeur, même hauteur.
 - À droite, le lourd en bas, et un seul tiroir plein ouvert à la fois.
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (9 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
