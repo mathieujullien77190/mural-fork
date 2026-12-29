@@ -12,7 +12,7 @@
 
 **Pourquoi :** deux pour la butée, un par côté, et deux pour la hauteur. Tous pareils, avec leurs deux patins : rien à recouper.
 
-**À la réception :** deux patins **longs** (MGN12H, 45 mm) par rail, trous de fixation au pas de 20 × 20 mm. **Ne sors jamais un patin de son rail** sans le faux rail en plastique : les billes tombent. Il existe un modèle à 12,46 €, mais noté 3,1/5.
+**À la réception :** deux patins **longs** (MGN12H, 45 mm) par rail, trous de fixation au pas de 20 × 20 mm. Sur le rail : **12 trous, tous les 25 mm, le premier à 12,5 mm du bout**, des deux côtés. **Mesure-le avant de couper les montants et les côtés** : certains rails commencent à 10 mm. **Ne sors jamais un patin de son rail** sans le faux rail en plastique : les billes tombent. Il existe un modèle à 12,46 €, mais noté 3,1/5.
 
 </details>
 
