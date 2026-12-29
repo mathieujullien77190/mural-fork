@@ -24,10 +24,10 @@ Liste faite à partir de tes messages et de tes 195 tickets Leroy Merlin. **Elle
 | ✅ Ponceuse excentrique DeWalt DWE6423, 125 mm | Étage du haut, sous la perceuse à colonne |
 | ✅ Ponceuse delta Metabo DSE 280 Intec | Étage du haut |
 | ✅ Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas |
+| ✅ Scie sabre Evolution R230RCP, 850 W | Étage du bas, dans la profondeur, sans sa lame |
 
 Trouvés dans les vieux tickets, pas encore de place :
 
-- Scie sabre Evolution R230RCP, 850 W : 52 cm de long, sans fiche Leroy Merlin.
 - Affleureuse Metabo FM 500-6, 500 W.
 - Établi pliant Wolfcraft Master Cut 2500, avec butée de fraisage, servante à rouleau et mors de serrage.
 
@@ -72,4 +72,4 @@ Sur les deux étages sous la perceuse à colonne, leur nom et leur dessin devant
 
 <!-- rangement -->
 
-**Mesure tes vraies boîtes.** Il y a 71 cm de large, 58 de profondeur, 26 de haut par étage, et 20 kg au plus. Il reste de la place sur les deux.
+**Mesure tes vraies boîtes.** Il y a 71 cm de large, 58 de profondeur, 26 de haut par étage, et 20 kg au plus. L'étage du bas est plein en largeur ; en haut, il reste 9 cm à côté des ponceuses, et de la hauteur sur les agrafeuses.

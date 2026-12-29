@@ -51,6 +51,16 @@ const PICTURES: Record<Tool['picture'], (c: Pen) => void> = {
     curve(c, '#c0392b', 'M52 47 Q48 58 56 66 L62 64 L61 47 Z')
     fill(c, '#26282b', [30, 24], [66, 21], [66, 30], [30, 33])
   },
+  sabre: (c) => {
+    cord(c, 'M92 60 C98 64 95 74 99 80')
+    // la lame, le nez, le corps, puis la poignée fermée
+    fill(c, '#b4b9bd', [1, 47], [28, 44], [28, 51], [4, 52])
+    fill(c, '#3a3d41', [22, 36], [27, 36], [27, 60], [22, 60])
+    curve(c, '#26282b', 'M27 41 L48 36 L48 58 L27 54 Z')
+    curve(c, '#e8641b', 'M46 34 L72 31 Q92 32 95 46 L94 62 Q90 72 78 70 L70 60 L46 60 Z')
+    curve(c, '#f7f6f2', 'M74 42 Q86 40 88 48 L87 58 Q82 64 77 58 Z')
+    fill(c, '#26282b', [50, 42], [68, 40], [68, 48], [50, 49])
+  },
   manuelle: (c) => {
     // le levier, au-dessus, puis le corps et son nez
     curve(c, '#26282b', 'M30 34 L84 12 Q94 10 95 18 Q95 24 88 26 L40 46 Z')
