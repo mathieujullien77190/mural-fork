@@ -356,7 +356,7 @@ export const layout = (s: Settings) => {
       rails: [
         ...sides.flatMap((k) => [-1, 1].map((n) => bar('Rail d’un bac', x0 + (k * pitch) / 2 + n * (BIN.foot / 2 - tall / 2 - 2), tall, flat, stop - flat))),
         ...guides.map((x) => bar('Guide des bacs', x0 + x, flat, tall, stop)),
-        { what: 'Butée des bacs', from: [Math.abs(x0 - bays[1].x) < 1 ? a + flat + 3 : a, shelf + flat, stop - flat] as P3, to: [b, shelf + flat + tall, stop] as P3 },
+        { what: 'Butée des bacs', from: [a + (Math.abs(x0 - bays[1].x) < 1 ? flat + 3 : 0), shelf + flat, stop - flat] as P3, to: [b, shelf + flat + tall, stop] as P3 },
       ],
       /** Dessous de chaque bac, au milieu. */
       bins: sides.map((k) => ({ at: [x0 + (k * pitch) / 2, shelf + flat, stop + BIN.long / 2] as P3, high })),

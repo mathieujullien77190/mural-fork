@@ -28,6 +28,7 @@ aside .hint { margin: 0; }
 .sheet text { text-anchor: middle; fill: #2b2620; }
 .sheet .soft { fill: #6b6256; }
 .laser-plan svg { display: block; width: 100%; max-width: 640px; height: auto; margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+#suck { align-items: center; }
 /* Achats : une ligne par produit, rien à ouvrir */
 div.buy:not(.head) { border-bottom: 1px solid var(--line); }
 .buy { padding-left: 10px; }

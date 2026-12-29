@@ -25,7 +25,9 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 **Trou du tuyau de l'affleureuse** : 60 mm, dans le fond, **droit derrière sa butée**, son milieu à environ 5 cm au-dessus des tables. Perce-le une fois l'affleureuse en place, pour tomber pile en face de son carter. Il ne reste que 11 mm de MDF entre lui et l'encoche du bas : va doucement, une planche serrée derrière.
 
-**Trait d'alignement** : une fois tout réglé, pose une grande règle contre le guide de la scie, et trace un trait fin sur la petite table, celle de l'affleureuse et la table de droite. La butée s'aligne **1 mm derrière** ce trait, jamais devant. Dans le modèle, il est à 33,1 cm du bord devant, une place **estimée** : ne le mesure pas au mètre, trace-le sur la vraie scie.
+**Trous des deux prises d'aspiration** : 60 mm aussi, dans le fond, à 11 cm au-dessus des tables, un à gauche entre la perceuse et la table d'à côté, un à droite de l'affleureuse. Serre le bout du tuyau dans le trou avec un manchon.
+
+**Trait d'alignement** : une fois tout réglé, pose une grande règle contre le guide de la scie, et trace un trait fin sur les tables, **des deux côtés de la scie**. Pas sur celle de l'affleureuse. La butée s'aligne **1 mm derrière** ce trait, jamais devant. Dans le modèle, il est à 33,1 cm du bord devant, une place **estimée** : ne le mesure pas au mètre, trace-le sur la vraie scie.
 
 **Plateaux** : 600 mm de profondeur, avec **2 mm de jour** entre eux et le fond. Sans ce jour, un plateau qu'on incline appuie sur le fond.
 

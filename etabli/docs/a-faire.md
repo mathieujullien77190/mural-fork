@@ -45,4 +45,4 @@ Machines débranchées.
 
 - Les vis des plateaux et du fond, et les trous des réglages.
 - Le bois du chariot, absent des listes, et les boulons des machines : leurs trous sont à mesurer.
-- Les colliers et les manchons des deux tuyaux des copeaux.
+- Les colliers et les manchons des tuyaux des copeaux.

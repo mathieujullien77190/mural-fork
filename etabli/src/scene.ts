@@ -5,6 +5,7 @@ import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
 import { createMeasure, type Measure } from './measure.ts'
 import type { RouterTable } from './router.ts'
+import type { Duct } from './calc/hoses.ts'
 
 const cm = (mm: number) => `${nb(mm / 10, Number.isInteger(mm / 10) ? 0 : 1)} cm`
 
@@ -60,14 +61,14 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, onRouter: false }
+  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, duct: 'saw' as Duct }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
   const ease = (t: number) => THREE.MathUtils.smoothstep(t, 0, 1)
   const slide = () => {
     router.align(ease(state.guide))
-    machine.suck(ease(state.guide), state.onRouter)
+    machine.suck(ease(state.guide), state.duct)
     machine.slide(ease(state.out), swap.map(ease), ease(state.bin), ease(state.drawer))
     redraw()
   }
@@ -282,9 +283,9 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       state.guideGoal = on ? 1 : 0
       redraw()
     },
-    /** Flexible de l'aspirateur sur l'affleureuse, sinon sur la scie. */
-    suckRouter: (on: boolean) => {
-      state.onRouter = on
+    /** Le tuyau où l'aspirateur est branché. */
+    suck: (on: Duct) => {
+      state.duct = on
       slide()
     },
     slideBins: (out: boolean) => {

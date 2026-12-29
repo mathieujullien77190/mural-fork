@@ -348,7 +348,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const drawn = createMachine(l, ['scie', 'affleureuse', null], router)
   drawn.group.updateMatrixWorld(true)
   const lines = drawn.meshes.filter((m) => m.userData.unit.key.startsWith('trait')).map((m) => new THREE.Box3().setFromObject(m, true))
-  if (lines.length !== 4 || lines.some((b) => !near(Math.round(b.min.z * 100) / 100, SAW.fence) || b.max.y > 0.5)) wrong.push('trait mal placé')
+  if (lines.length !== l.pieces.filter((p) => p.part === 'plateaux').length || lines.some((b) => !near(Math.round(b.min.z * 100) / 100, SAW.fence) || b.max.y > 0.5)) wrong.push('trait mal placé')
   drawn.dispose()
   router.align(0)
   if (Math.abs(spot(face).max.z - far) > 0.01) wrong.push('ne revient pas')
@@ -428,7 +428,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
 }
 // ---- tuyaux des copeaux : rien ne les coince, butée reculée ou alignée, et l'aspirateur sort toujours ----
 {
-  const { HOLE, HOSE, hookUp, hoses } = await import('../src/calc/hoses.ts')
+  const { handOf, HOLE, holesOf, HOSE, hookUp, hoses } = await import('../src/calc/hoses.ts')
   const { CABLE, power } = await import('../src/calc/power.ts')
   const { createSaw } = await import('../src/saw.ts')
   const wrong = new Set()
@@ -437,6 +437,11 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const vacuum = { name: 'aspirateur', from: [l.vacuum - VACUUM.width / 2, l.floor, -VACUUM.front - VACUUM.depth], to: [l.vacuum + VACUUM.width / 2, l.floor + VACUUM.height + 10, 700] }
   const wood = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.stays.map((k) => ({ ...k, name: k.what })), ...l.rails.map((k) => ({ ...k, name: k.what })), vacuum]
   const frame = machines().find((m) => m.id === 'scie').blocks.map((k) => ({ name: k.what, from: k.from, to: k.to }))
+  // la perceuse, à sa place, et les tiroirs, les bacs et les câbles partout
+  const shift = (k, x) => ({ name: k.what ?? k.name, from: [k.from[0] + x, k.from[1], k.from[2]], to: [k.to[0] + x, k.to[1], k.to[2]] })
+  const drill = [...machines().find((m) => m.id === 'perceuse').blocks.filter((k) => !k.bite).map((k) => shift(k, l.bays[2].x)), ...machines().find((m) => m.id === 'affleureuse').blocks.map((k) => shift(k, l.bays[1].x)),
+    ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()]),
+    ...l.bins.map(({ at, high }) => ({ name: 'bac', from: [at[0] - BIN.wide / 2, at[1], at[2] - BIN.long / 2], to: [at[0] + BIN.wide / 2, at[1] + high, at[2] + BIN.long / 2] }))].map((k) => ({ ...k, name: k.name ?? k.what }))
   const [saw, wire] = [[], []]
   for (const { what, object } of createSaw()) { object.updateMatrixWorld(true); object.traverse((o) => {
     if (!o.isMesh || what.endsWith('sortie de sciure')) return
@@ -456,16 +461,20 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     if (Math.abs(back.from[2] - both.router.way[0][2]) > 0.6 || Math.abs((back.from[0] + back.to[0]) / 2 - both.router.way[0][0]) > 1) wrong.add('tuyau à côté du carter')
     for (const [id, hose] of Object.entries(both)) for (const p of hose.way) {
       const b = around(p, HOSE.radius * 0.95)
-      const inHole = Math.hypot(p[0] - l.bays[1].x, p[1] - HOLE.y) + HOSE.radius <= HOLE.radius
+      const inHole = holesOf(l).some((h) => Math.hypot(p[0] - h.x, p[1] - h.y) + HOSE.radius <= HOLE.radius)
       for (const q of wood) if (overlap(b, q) && !(inHole && q.name === 'Fond')) wrong.add(`${hose.label} dans ${q.name} en ${p.map(Math.round)}`)
-      if (far(p, hose.way[0]) > 45) for (const q of id === 'saw' ? [...saw, ...frame] : table) if (overlap(b, q)) wrong.add(`${hose.label} dans ${q.name} en ${p.map(Math.round)}`)
+      if (far(p, hose.way[0]) > 45) for (const q of [...saw, ...frame, ...drill, ...table]) if (overlap(b, q)) wrong.add(`${hose.label} dans ${q.name} en ${p.map(Math.round)}`)
       for (const c of cords) if (c.way.some((q) => far(p, q) < HOSE.radius + CABLE[c.kind])) wrong.add(`${hose.label} dans ${c.label} en ${p.map(Math.round)}`)
-      if (id === 'saw' && wire.some((q) => far(p, q) < HOSE.radius)) wrong.add(`${hose.label} dans le câble de la scie en ${p.map(Math.round)}`)
+      if (wire.some((q) => far(p, q) < HOSE.radius)) wrong.add(`${hose.label} dans le câble de la scie en ${p.map(Math.round)}`)
     }
-    if ([both.saw, both.router].some((h) => h.way.some((p) => p[2] - HOSE.radius < l.rows.derrière - WALL_GAP))) wrong.add('tuyau dans le mur')
-    if (both.saw.way.some((p) => both.router.way.some((q) => far(p, q) < 2 * HOSE.radius))) wrong.add('les deux tuyaux se touchent')
+    if (Object.values(both).some((h) => h.way.some((p) => p[2] - HOSE.radius < l.rows.derrière - WALL_GAP))) wrong.add('tuyau dans le mur')
+    const all = Object.values(both)
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => { const hit = a.way.find((p) => b.way.some((q) => far(p, q) < 2 * HOSE.radius)); if (hit) wrong.add(`${a.label} contre ${b.label} en ${hit.map(Math.round)}`) }))
   }
   router.align(0)
+  const { createDrill } = await import('../src/drill.ts')
+  const tool = createDrill().flatMap(({ what, object }) => { object.updateMatrixWorld(true); const list = []; object.traverse((o) => o.isMesh && list.push(shift(boxOf(o, what), l.bays[2].x))); return list })
+  for (const side of ['left', 'right']) for (const p of handOf(l, side)) for (const q of [...wood, ...tool]) if (overlap(around(p, HOSE.pipe * 0.9), q) && !(q.name === 'Fond' && p[2] < -START.depth + 20)) wrong.add(`tuyau à main dans ${q.name} en ${p.map(Math.round)}`)
   for (const hose of Object.values(hoses(l))) for (const p of hookUp(l, hose)) for (const q of wood) if (q !== vacuum && overlap(around(p, HOSE.pipe * 0.9), q)) wrong.add(`flexible dans ${q.name}`)
   verify('tuyaux des copeaux', [...wrong])
   console.log(`      ${Object.values(hoses(l)).map((h) => `${h.label} ${Math.round(h.long)}`).join(', ')}`)

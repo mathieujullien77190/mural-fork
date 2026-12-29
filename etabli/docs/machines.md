@@ -85,11 +85,13 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - La raboteuse fait beaucoup de copeaux : les 30 L se remplissent vite.
 - Débranche la scie avant de la sortir.
 
-### Les deux tuyaux
+### Les tuyaux
 
-- Un tuyau souple reste sur la scie, un autre sur l'affleureuse. Leurs bouts arrivent devant, sous la petite table, juste au-dessus de l'aspirateur : **branche son flexible sur l'un ou sur l'autre**. Le bouton **Aspirer l'affleureuse** montre les deux.
+- Quatre tuyaux souples restent en place : la scie, l'affleureuse, et **deux prises dans le fond**, près de la perceuse et à droite de l'affleureuse. Leurs bouts arrivent devant, sous la petite table, juste au-dessus de l'aspirateur : **branche son flexible sur un seul à la fois**. Les boutons **Aspirer** montrent les quatre.
 - **Celui de la scie** passe derrière son cadre, puis sous les tables. **Laisse-lui une grande boucle** : la tête bouge, et tourne à 45°. Machine débranchée, promène-la dans toutes ses positions : le tuyau ne doit ni tirer sur elle, ni approcher de la lame.
 - **Celui de l'affleureuse** part tout droit derrière sa butée, traverse le fond par un trou de 60 mm, descend entre elle et le mur, passe sous les coulisses et remonte derrière l'aspirateur. Rien ne traîne sur les tables. **Il ne reste que 1 mm entre lui et le mur, dans le modèle**, établi à 1 cm : pose-le avant de pousser l'établi, et vérifie que rien ne l'écrase. La butée avance de 10 cm : laisse-lui ce mou.
+- **Tuyau à main** : un seul, de 2,50 m, avec un embout de l'aspirateur au bout. Mets-le sur la prise de gauche ou de droite pour nettoyer l'établi, et range-le après. **Jamais près d'une lame, d'une fraise ou d'un foret qui tourne** : arrête la machine d'abord.
+- **Les tuyaux des deux prises** descendent derrière le fond, puis longent le sol devant les pieds du fond. Celui de gauche fait plus de 4 m : il aspirera moins fort que les autres.
 - **Débranche le tuyau avant de sortir une machine.**
 - Tuyau de 35 mm dedans, supposé. La place de la sortie de la scie est estimée. Rien n'est essayé.
 - Leurs bouts, devant, tiennent par un collier sous la poutre de devant, pas dessiné.
