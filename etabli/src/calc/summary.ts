@@ -93,7 +93,7 @@ export const boards = (l: Layout) => {
   for (const m of built()) for (const [from, to] of tray(l, l.bays[m.centre ? 0 : 1]).sheets) add(m.centre ? 'Socle du centre' : 'Socle de côté', to[0] - from[0], to[2] - from[2])
   for (const k of l.chests.flatMap((c) => [...c.cheeks, ...c.box])) {
     const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
-    add(k.what, Math.floor(long), wide)
+    add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
   // plaques des caissons, tablettes et languettes
   for (const k of built().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
@@ -188,11 +188,12 @@ export const hardwareTable = (l: Layout) => {
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas, deux sous chaque table de gauche : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas, un sous chaque machine : perceuse, scie, affleureuse'],
-    ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Un tiroir au-dessus de chaque paire de bacs : voir plus bas. Vis fournies'],
+    ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroirs : deux à gauche, au-dessus des bacs, et trois à droite. Voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, avec de la colle'],
     ['Vis à bois 4 × 25', `**${6 * l.chests.length}**`, 'Façades des tiroirs, par le dedans'],
     ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus'],
-    ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm, à mi-course : 9 mm de chaque côté. **150 kg chacun au moins** : voir plus bas`],
+    ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm, à mi-course : 9 mm de chaque côté. **200 kg chacun au moins** : voir plus bas`],
+    ['Rondelle large M10 de 30 mm', `**${h.feet}**`, 'Entre l’écrou à griffes et le contre-écrou, à plat contre le bois : elle répartit la charge du pied'],
   ])
 }
 const mm = (v: number) => `${nb(v, 1)} mm`

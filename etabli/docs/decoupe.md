@@ -41,7 +41,7 @@ Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diag
 
 Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure.
 
-1. Visse une joue de 644 × 100 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, son milieu à 652 mm du sol, de niveau. Quatre vis de 4 × 40.
+1. Visse une joue de 644 × 80 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 652 mm du sol à gauche, et à 350, 505 et 660 mm à droite. Quatre vis de 4 × 40.
 2. **Mesure entre les deux joues, devant et derrière.** La largeur de la caisse est cette mesure moins 25,4 mm. Si devant et derrière diffèrent, glisse du carton derrière une joue.
 3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : les deux bouts et le dessous entre les deux côtés. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
@@ -51,7 +51,7 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 1. Perce le bout de chaque poteau, bien au milieu et bien droit : 12 mm, profond de 50 mm. Vérifie le diamètre sur l'écrou à griffes reçu.
 2. Colle l'écrou à griffes et enfonce-le au serre-joint, sans taper fort : dans le bout du bois, il peut le fendre.
-3. Visse les seize pieds à mi-course, **51 mm du sol au bois** : les tables tombent à 97 cm, et il reste 9 mm de chaque côté. Mets l'établi à niveau, puis **serre le contre-écrou contre l'écrou à griffes** : c'est lui qui bloque le réglage.
+3. Visse les seize pieds à mi-course, **51 mm du sol au bois** : les tables tombent à 97 cm, et il reste 9 mm de chaque côté. Enfile une rondelle large de 30 mm entre le contre-écrou et le bois. Mets l'établi à niveau, puis **serre le contre-écrou contre l'écrou à griffes** : c'est lui qui bloque le réglage.
 
 ## Fond
 

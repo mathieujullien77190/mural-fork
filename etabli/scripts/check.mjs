@@ -123,7 +123,12 @@ for (const s of cases) {
     }
   }
   // ---- tiroirs : ils s'ouvrent en entier sans rien toucher, bacs dessous compris ; rien ne se croise dans la caisse ----
-  if (l.chests.length !== 2) say('tiroirs', 'il en faut deux')
+  if (l.chests.length !== 5) say('tiroirs', 'il en faut cinq')
+  l.chests.forEach((c, i) => {
+    // deux tiroirs voisins ne se touchent pas, et une joue ne cache aucun écrou noyé
+    for (const o of l.chests.slice(i + 1)) for (const a of [...c.cheeks, ...c.box]) for (const b of [...o.cheeks, ...o.box]) if (overlap(a, b, -1)) say('tiroirs', `${a.what} touche ${b.what} d’un autre tiroir`)
+    for (const k of c.cheeks) for (const b of l.bolts.filter((q) => q.sunk && q.dir[0])) for (const x of [b.at[0] - b.dir[0] * b.sunk, b.at[0] + b.dir[0] * (b.grip + b.sunk)]) if (Math.abs(x - k.from[0]) < 1 || Math.abs(x - k.to[0]) < 1) if (b.at[1] + POCKET.radius > k.from[1] && b.at[1] - POCKET.radius < k.to[1] && b.at[2] + POCKET.radius > k.from[2] && b.at[2] - POCKET.radius < k.to[2]) say('tiroirs', `joue du tiroir ${i} sur un écrou`)
+  })
   l.chests.forEach((c, i) => {
     const fixed = [...c.cheeks, ...c.slides[0]]
     const moving = [...c.box, ...c.slides[2]]
@@ -201,7 +206,7 @@ const flex = bending(l)
 verify('longueur de la pièce, course et flexion', [
   ...(ROOM.wall + ROOM.right === 5500 ? [] : ['longueur']),
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
-  ...(feetLoad(l).worst <= 150 ? [] : [`pied le plus chargé : ${feetLoad(l).worst} kg`]),
+  ...(feetLoad(l).worst <= 200 ? [] : [`pied le plus chargé : ${feetLoad(l).worst} kg`]),
   ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 8 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
 ])
 // ---- caissons en tasseaux : rien ne se traverse, chaque tasseau en touche au moins deux autres ----

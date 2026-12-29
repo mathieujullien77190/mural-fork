@@ -24,7 +24,7 @@ Compte un peu large : les pièces sont rangées par bandes.
 
 ## Pieds
 
-Il en faut 16. Chacun porte environ 25 kg, machines et bois compris, et environ 130 kg si quelqu'un monte sur un coin : prends **150 kg au moins par pied**, en M10. Fiches lues le 29 décembre 2026.
+Il en faut 16. Chacun porte environ 50 kg, tiroirs, bacs et étagère pleins, et environ 155 kg si quelqu'un monte sur un coin : prends **200 kg au moins par pied**, en M10. Fiches lues le 29 décembre 2026.
 
 | Modèle | Prix | Charge annoncée | Remarque |
 |---|---|---|---|
@@ -33,6 +33,7 @@ Il en faut 16. Chacun porte environ 25 kg, machines et bois compris, et environ 
 | [Kora KEP80, M10 × 100](https://www.amazon.fr/dp/B076TRMD58) | 10,23 € pièce | 600 kg par pied | Le plus solide, mais 163,68 € les 16, et sans écrou à griffes |
 
 - Les 450 kg sont ceux du vendeur, sans dire si c'est par pied ou pour le lot : même pour quatre pieds, ça ferait 112 kg chacun. **Ne monte pas sur l'établi** tant que ce n'est pas clair.
+- Ajoute une rondelle large M10 de 30 mm par pied : sans elle, tout appuie sur la petite collerette de l'écrou, et c'est le bois qui s'écraserait en premier.
 - À éviter : les lots « M8 M10 » où le filetage arrive au hasard.
 
 ## Aspirateur
@@ -55,7 +56,7 @@ Trois [bacs Euronorm de 40 L](https://www.tecnomat.fr/produits/bac-de-manutentio
 
 ## Coulisses des tiroirs
 
-Deux paires. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
+Cinq paires, une par tiroir : 118,55 € avec la première. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
 
 | Modèle | Prix, la paire | Remarque |
 |---|---|---|
