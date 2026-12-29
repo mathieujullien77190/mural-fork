@@ -100,13 +100,18 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - Tuyau de 35 mm dedans, supposé. La place de la sortie de la scie est estimée. Rien n'est essayé.
 - **Leurs bouts tiennent dans une planche percée** de 350 × 148 mm, en contreplaqué de 15, vissée contre la poutre de devant, juste au-dessus de l'aspirateur. De gauche à droite : **scie et dégau, gauche et perceuse, droite, affleureuse**. Écris-le dessus au marqueur, comme sur la vue. Un collier de chaque côté de la planche les empêche d'avancer ou de reculer quand tu branches : pas dessinés.
 
-## Le laser
+## Le laser et la CNC à fraise
 
 - Il se range **sous la table du bout, à gauche**, au milieu, sur une planche de contreplaqué de 15 collée sur les deux poutres basses. Le bouton **Ranger le laser** le montre dessous ou dessus.
 - **Pour t'en servir, pose-le sur la table** : dessous, son capot ne s'ouvre pas, et la fumée resterait sous l'établi. Il pèse moins de 18 kg : sors-le à deux mains, ou à deux.
 - **Fumée jusque dehors, jamais dans l'aspirateur** : une braise mettrait le feu à la sciure. Pas de copeaux autour, un extincteur à portée, et ne le laisse jamais couper seul.
 - Sur la table, il cache l'adaptateur de gauche et barre le passage des longues planches. Range-le ou couvre-le quand tu scies : la poussière salit sa lentille.
 - Taille estimée d'après les photos : **mesure le tien**. Tuyau de fumée pas dessiné.
+- **La CNC se range juste au-dessus de lui**, à la place du tiroir : une planche de contreplaqué de 15, posée sur deux lambourdes debout de 661 mm, collées et vissées aux poteaux, deux vis de 5 × 60 par poteau. Il y a **29 cm de haut** entre la planche et les réglages des tables, et 85 cm de large.
+- **Son modèle est inconnu : elle est dessinée au hasard**, 40 × 33 × 27 cm. Mesure-la et pèse-la avant de poser la planche : au-delà de 20 kg, il faut une lambourde de plus sous le milieu.
+- La table n'a la place que pour une des deux : quand tu en sors une, l'autre reste rangée. **Jamais les deux en marche ensemble** : ses copeaux prendraient feu près du laser.
+- CNC : débranche-la avant de changer la fraise, serre bien la pièce, lunettes, pas de gants ni de manches larges.
+- Pour tourner un réglage de table caché au-dessus, sors la CNC.
 
 ## Les bacs
 
@@ -119,9 +124,9 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ## Les tiroirs
 
-- Trois : un au-dessus du laser, un au-dessus de la paire de bacs, et un à droite, au-dessus de son bac. **Ils s'ouvrent en entier.** Aucune poignée : ils se tirent par le haut de leur façade.
-- Dedans, au bout de gauche : 77 cm de large, 52 de profond, 10 de haut ; l'autre à gauche : 85 de large, pareil. À droite : 51 de large, même profondeur, **15 de haut**.
-- Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Celui des grands peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
+- Deux : un au-dessus de la paire de bacs, et un à droite, au-dessus de son bac. **Ils s'ouvrent en entier.** Aucune poignée : ils se tirent par le haut de leur façade.
+- Dedans, à gauche : 85 cm de large, 52 de profond, 10 de haut. À droite : 51 de large, même profondeur, **15 de haut**.
+- Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Celui du grand peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). À gauche, tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
 

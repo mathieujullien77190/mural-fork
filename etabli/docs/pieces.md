@@ -107,7 +107,7 @@ Une caisse de 64 × 44 × 37 cm entre sous la perceuse, petit côté devant, **s
 
 ## Coulisses des tiroirs
 
-Trois paires, une par tiroir : 71,13 € avec la première. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
+Deux paires, une par tiroir : 47,42 € avec la première. Ce qu'il faut : **550 mm**, **sortie totale** (trois parties), à billes, épaisseur **12,7 mm**, 45 kg la paire. Fiches lues le 29 décembre 2026, aucune essayée.
 
 | Modèle | Prix, la paire | Remarque |
 |---|---|---|

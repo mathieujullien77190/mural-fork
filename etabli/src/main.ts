@@ -57,7 +57,14 @@ press('#measure', (on) => {
   scene.measure(on, tell)
 })
 press('#pull', scene.pull)
-press('#laser', scene.stowLaser)
+// ---- laser et CNC : rangés sous la table du bout ; elle n'a la place que pour un des deux ----
+const stores = ['#laser', '#cnc'].map((id) => $(id))
+const stowed = (b: HTMLElement) => b.getAttribute('aria-pressed') === 'true'
+stores.forEach((b, i) => b.addEventListener('click', () => {
+  b.setAttribute('aria-pressed', String(!stowed(b)))
+  if (!stowed(b)) stores[1 - i].setAttribute('aria-pressed', 'true')
+  scene.stow({ laser: stowed(stores[0]), mill: stowed(stores[1]) })
+}))
 press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)
 press('#guide', scene.alignGuide)

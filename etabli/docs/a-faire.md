@@ -21,6 +21,7 @@ Machines débranchées.
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
 | Perceuse | Du bord de derrière de la semelle à la colonne, et de la colonne à la mèche | 43 et 130 mm | **Estimé**. Semelle de 330 × 350 × 30 : sa fiche |
 | Laser (Sculpfun E1 Pro) | Largeur, profondeur, hauteur capot fermé **et ouvert**, place du tuyau derrière | 590 × 500 × 215 mm | **Estimé** sur photo. Le site donne 675 × 585 × 285, sans doute le carton |
+| CNC à fraise | Modèle, largeur, profondeur, hauteur, poids | 400 × 330 × 270 mm | **Au hasard** : modèle inconnu. 29 cm de haut au plus pour la ranger |
 | Bac de 60 L | Largeur de son pied, tout en bas | 376 mm | **Estimé** : les guides se collent contre lui |
 
 ## 2. À mesurer dans le garage

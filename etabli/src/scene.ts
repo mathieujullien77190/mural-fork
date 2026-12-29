@@ -63,7 +63,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, duct: 'saw' as Duct, hand: false, stowed: true }
+  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, duct: 'saw' as Duct, hand: false, stowed: { laser: true, mill: true } }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
@@ -298,7 +298,8 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       state.hand = on
       slide()
     },
-    stowLaser: (on: boolean) => {
+    /** Rangés, ou posés sur la table. */
+    stow: (on: { laser: boolean; mill: boolean }) => {
       state.stowed = on
       show()
     },

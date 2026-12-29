@@ -70,6 +70,8 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
  * `front` : du bord des tables à lui ; `kg` : poids de la fiche, carton compris.
  */
 export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
+/** Sa CNC à fraise, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. **Modèle inconnu, taille au hasard**, comme une petite « 3018 ». `gap` : du laser à la planche qui la porte. */
+export const MILL = { width: 400, depth: 330, height: 270, front: 20, gap: 25, kg: 12 }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
@@ -381,11 +383,19 @@ export const layout = (s: Settings) => {
   // ---- sous la table du bout : le laser, sur une planche collée sur les deux poutres basses ----
   const [inside, outside] = [far[0].x + THIN + 2, far[1].x - 2]
   const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, Z.derrière + TALL] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
+  // au-dessus de lui, celle de la CNC, sur deux lambourdes debout vissées aux poteaux
+  const shelf = laser.shelf.to[1] + LASER.height + MILL.gap
+  const cleat = (x: number) => ({ what: 'Appui de la planche de la CNC', from: [x, shelf - tall, Z.derrière] as P3, to: [x + flat, shelf, Z.devant + TALL] as P3 })
+  const mill = {
+    x: laser.x,
+    shelf: { what: 'Planche de la CNC', from: [inside, shelf, Z.derrière + TALL] as P3, to: [outside, shelf + PANEL, -20] as P3 },
+    cleats: [cleat(far[0].x + THIN), cleat(far[1].x - flat)],
+  }
   const rails = racks.flatMap((r) => r.rails)
   const bins = racks.flatMap((r) => r.bins)
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
   type Slab = { what: string; from: P3; to: P3; mdf?: boolean; batten?: boolean }
-  const chests = [close, far, end].map((cols) => {
+  const chests = [close, end].map((cols) => {
     const more = cols === end ? DRAWER.deeper : 0
     const [y0, face, side] = [DRAWER.y - more, DRAWER.face + more, DRAWER.side + more]
     const [a, b] = [cols[0].x + THIN, cols[1].x] // faces des poteaux
@@ -418,6 +428,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, stays, vacuum, chests, racks, laser, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, stays, vacuum, chests, racks, laser, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

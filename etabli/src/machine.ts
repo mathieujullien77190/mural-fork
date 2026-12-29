@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, canvasTexture, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials, strand } from '#lib/three'
-import { BACK, BIN, BOLT, DRAWER, FOOT, LASER, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, BIN, BOLT, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { GUIDE_LINE, SAW, cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
@@ -18,6 +18,7 @@ import { cable, createHub, createJunction, createOutlets, createTie, plug } from
 import { createSquare } from './square.ts'
 import { createSaw } from './saw.ts'
 import { createLaser } from './laser.ts'
+import { createMill } from './mill.ts'
 import { createVacuum } from './vacuum.ts'
 import type { Chunk } from './shapes.ts'
 
@@ -49,10 +50,11 @@ export const PARTS: Part[] = [
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes boulons que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie, de la raboteuse et de la perceuse, et renforts sous les plateaux. Sans colle : dessus en contreplaqué, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
-  { id: 'butée', label: 'Rails des bacs, planche du laser', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
+  { id: 'butée', label: 'Rails des bacs, planches du laser et de la CNC', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Trois bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous la deuxième table et un sous la perceuse, et trois de 20 cm de haut sous la scie, l’affleureuse et le tiroir de droite, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
-  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus du laser, un au-dessus de la paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
+  { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de la paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches et cache l’adaptateur mural. Ne la laisse jamais couper seule.' },
+  { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'La tienne, mais modèle et taille inconnus : dessinée au hasard, 40 × 33 × 27 cm. Rangée au-dessus du laser, à la place du tiroir. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
   { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois adaptateurs dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec un embout fin. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
@@ -253,13 +255,19 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     return { o, z: at[2] }
   })
 
-  const laser: THREE.Object3D[] = []
+  const [laser, mill]: THREE.Object3D[][] = [[], []]
   for (const { what, object } of createLaser()) {
     object.position.set(l.laser.x, l.laser.shelf.to[1], -LASER.front - LASER.depth / 2)
     put('laser', `laser-${what}`, what, object)
     laser.push(object)
   }
-  put('butée', 'planche-laser', `${l.laser.shelf.what} : ${l.laser.shelf.to.map((v, k) => Math.round(v - l.laser.shelf.from[k])).filter((_, k) => k !== 1).join(' × ')} mm`, sheet(l.laser.shelf.from, l.laser.shelf.to))
+  for (const { what, object } of createMill()) {
+    object.position.set(l.mill.x, l.mill.shelf.to[1], -MILL.front - MILL.depth / 2)
+    put('cnc', `cnc-${what}`, what, object)
+    mill.push(object)
+  }
+  for (const { what, from, to } of [l.laser.shelf, l.mill.shelf]) put('butée', what, `${what} : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to))
+  l.mill.cleats.forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(k.to[2] - k.from[2])} mm`, block(k.from, k.to, pine)))
   for (const { what, object } of createVacuum()) {
     object.position.set(l.vacuum, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2)
     object.rotation.z = Math.atan(l.ground(1) - l.ground(0))
@@ -484,8 +492,11 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       }
       return id === 'chariot' || M_INFO.some((m) => m.id === id) ? (boxes.size ? [[...boxes.values()].reduce((a, b) => a.union(b))] : []).flat() : [...boxes.values()]
     },
-    /** Le laser : rangé sous la table du bout, ou posé dessus. */
-    stow: (on: boolean) => laser.forEach((o) => (o.position.y = on ? l.laser.shelf.to[1] : 0)),
+    /** Le laser et la CNC : rangés sous la table du bout, ou posés dessus. */
+    stow: (on: { laser: boolean; mill: boolean }) => {
+      for (const o of laser) o.position.y = on.laser ? l.laser.shelf.to[1] : 0
+      for (const o of mill) o.position.y = on.mill ? l.mill.shelf.to[1] : 0
+    },
     hide: (parts: Set<string>, units: Set<string>) => {
       for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key)
     },
