@@ -302,6 +302,27 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   }
   verify('machines en détail', [...hits])
 }
+// ---- butée alignée avec le guide de la scie : 1 mm en retrait, dans sa course, rien devant, et ses vis la suivent ----
+{
+  const { FENCE } = await import('#affleureuse/sizes')
+  const { NO_CLAMP } = await import('../src/router.ts')
+  router.group.removeFromParent()
+  const spot = (test) => { router.group.updateMatrixWorld(true); return router.meshes.filter(test).reduce((a, q) => a.union(new THREE.Box3().setFromObject(q.mesh, true)), new THREE.Box3()) }
+  const face = (q) => q.label.includes('Face de la butée, devant')
+  const wrong = []
+  const far = spot(face).max.z
+  const loose = router.meshes.filter((q) => q.key === 'affleureuse-vis').map((q) => [q, new THREE.Box3().setFromObject(q.mesh, true).min.z])
+  router.align(1)
+  if (!near(Math.round((spot(face).max.z - SAW.fence) * 100) / 100, -1)) wrong.push(`face à ${spot(face).max.z}, guide à ${SAW.fence}`)
+  if (ROUTER.aligned < FENCE.min || ROUTER.aligned > FENCE.max) wrong.push('hors de sa course')
+  const above = router.meshes.filter((q) => q.key !== 'affleureuse-vis').filter((q) => { const b = new THREE.Box3().setFromObject(q.mesh, true); return b.max.y > 2 && b.max.z > SAW.fence - 0.9 })
+  if (above.length) wrong.push(`${above[0].label} devant la butée`)
+  if (!loose.some(([q, z]) => Math.abs(new THREE.Box3().setFromObject(q.mesh, true).min.z - z - (spot(face).max.z - far)) < 0.1)) wrong.push('vis restées derrière')
+  if (router.meshes.some((q) => NO_CLAMP.parts.includes(q.mesh.userData.part?.id) || /Protecteur|Cale de côté|Plaque de zéro/.test(q.label))) wrong.push('cale ou protecteur encore là')
+  router.align(0)
+  if (Math.abs(spot(face).max.z - far) > 0.01) wrong.push('ne revient pas')
+  verify('butée alignée avec la scie', wrong)
+}
 // ---- la vraie table d'affleureuse : elle a pu changer dans son projet ----
 {
   router.group.removeFromParent()

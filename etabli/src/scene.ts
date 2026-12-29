@@ -60,12 +60,13 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0 }
+  const state = { sizes: false, out: 0, goal: 0, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0 }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
   const ease = (t: number) => THREE.MathUtils.smoothstep(t, 0, 1)
   const slide = () => {
+    router.align(ease(state.guide))
     machine.slide(ease(state.out), swap.map(ease), ease(state.bin), ease(state.drawer))
     redraw()
   }
@@ -211,10 +212,11 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       rebuild(entering)
       return
     }
-    if (state.out === state.goal && state.bin === state.binGoal && state.drawer === state.drawerGoal && swap.every((v, i) => v === goals[i])) return
+    if (state.out === state.goal && state.bin === state.binGoal && state.drawer === state.drawerGoal && state.guide === state.guideGoal && swap.every((v, i) => v === goals[i])) return
     state.out = toward(state.out, state.goal, step)
     state.bin = toward(state.bin, state.binGoal, step)
     state.drawer = toward(state.drawer, state.drawerGoal, step)
+    state.guide = toward(state.guide, state.guideGoal, step)
     swap = swap.map((v, i) => toward(v, goals[i], step))
     // la pièce mesurée a pu bouger
     if (measure.busy()) measure.clear()
@@ -272,6 +274,11 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     },
     openDrawers: (open: boolean) => {
       state.drawerGoal = open ? 1 : 0
+      redraw()
+    },
+    /** Butée de l'affleureuse dans l'alignement du guide de la scie, ou reculée à fond. */
+    alignGuide: (on: boolean) => {
+      state.guideGoal = on ? 1 : 0
       redraw()
     },
     slideBins: (out: boolean) => {

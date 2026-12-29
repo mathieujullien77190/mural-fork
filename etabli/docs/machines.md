@@ -57,6 +57,15 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 - **Raboteuse** : **boulonnée** sur un cadre tout en lambourdes, comme la scie, sans contreplaqué dessous. Sa table est pile au ras de l'établi. Ses rallonges sont **démontées**, pas seulement relevées : relevées, elles bouchent le passage du bois. Deux tablettes de contreplaqué font la suite, à 2 mm d'elle et des tables, de la même profondeur que les tables. Contrôle à la règle, machine débranchée : si une tablette est plus haute ou plus basse que sa table, le bois est creusé aux bouts, ou bute.
 - **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 
+## Aligner la butée de l'affleureuse
+
+Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide de la scie : un appui de plus à droite pour les longues planches. Le bouton **Aligner le guide de l'affleureuse** le montre. Pas essayé, et la place du guide de la scie est estimée.
+
+1. **Débranche l'affleureuse après avoir placé sa butée, et enlève la fraise** : elle est devant la butée, sur le passage de la planche.
+2. Enlève le protecteur et les cales de côté, ou ils tiennent la planche à 1 cm de la butée. Ils ne sont pas dessinés ici.
+3. Pose une grande règle contre les deux. La butée reste **1 mm en retrait** du guide de la scie, **jamais en avant** : la planche décollerait du guide, et la lame pourrait coincer.
+4. **Remets le protecteur avant de fraiser.** La butée bouge avec le travail : aligne-la de nouveau après.
+
 ## Le fond
 
 - Plat et vertical, au bord des tables : une planche s'y cale sur toute la longueur de chaque côté.

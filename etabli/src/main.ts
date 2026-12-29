@@ -56,6 +56,7 @@ press('#measure', (on) => {
 press('#pull', scene.pull)
 press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)
+press('#guide', scene.alignGuide)
 
 // ---- machines ----
 /** Le centre seulement : la perceuse et l'affleureuse restent toujours en place, à la demande de l'utilisateur. */
