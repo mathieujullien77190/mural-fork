@@ -31,7 +31,7 @@ export const PARTS: Part[] = [
   { id: 'pieds', label: 'Pieds réglables', group: 'Table', info: 'Quatre pieds M8 en acier et caoutchouc, dans les coins. Ils rattrapent un établi qui n’est pas plat : la table ne boite plus. L’air et les copeaux passent dessous. L’écrou du dessous règle, celui du dessus bloque.' },
   { id: 'ratelier', label: 'Râtelier des fraises', group: 'Table', info: 'Devant, posé sur la traverse du bas, six fraises de chaque côté. Le milieu reste libre pour passer l’affleureuse. Trous de 6,5 mm.' },
   { id: 'fraises', label: 'Fraises rangées', group: 'Table', info: 'Les 12 fraises du coffret Tivoly, tranchant en haut : prends-les par la queue, avec des gants. Diamètres relevés au dos du coffret, formes simplifiées.' },
-  { id: 'cles', label: 'Clés de la pince', group: 'Table', info: 'Pendues sur le côté gauche, vers l’avant, sur deux tourillons de 6 mm collés dans le bois. Remets-les là avant de rebrancher : jamais sur la pince ni sur la table.' },
+  { id: 'cles', label: 'Clés de la pince', group: 'Table', info: 'Pendues dans le caisson, contre le côté gauche, vers l’avant, sur deux tourillons de 6 mm collés dans le bois. Remets-les là avant de rebrancher : jamais sur la pince ni sur la table.' },
   { id: 'module-hauteur', label: 'Cadre du module', group: 'Hauteur de la fraise', info: 'Porte les deux rails, la vis et son moteur. Deux grandes joues vont des rails jusqu’au dos du caisson, où elles sont aussi les parois de la niche : le module est tenu par le haut et par l’arrière, pas seulement par le plateau. En bas du dos, une languette percée de deux trous tient les câbles du moteur et du contact.' },
   { id: 'rails-hauteur', label: 'Rails et patins', group: 'Hauteur de la fraise', info: 'Deux rails MGN12 de 300 mm, deux patins longs chacun. Ce sont eux qui guident, pas la vis.' },
   { id: 'vis-hauteur', label: 'Vis, écrou et palier', group: 'Hauteur de la fraise', info: 'Vis T8 au pas de 2 mm : elle retient le poids sans courant, avec peu de marge ; le moteur, alimenté pendant la coupe, tient le reste. L’écrou à ressort supprime le jeu.' },
@@ -183,10 +183,10 @@ export const createMachine = (take: TakeModule) => {
   }
   for (const z of HANGERS.z) {
     const long = 2 * PLY + HANGERS.out
-    put(group, 'cles', 'Tourillon de 6 mm', cyl(0, HANGERS.radius, long, M.birch, ROUND), 2 * PLY - CASE.side - long / 2, HANGERS.y, z)
+    put(group, 'cles', 'Tourillon de 6 mm', cyl(0, HANGERS.radius, long, M.birch, ROUND), long / 2 - CASE.side, HANGERS.y, z)
     const key = wrench()
-    key.rotation.y = -Math.PI / 2
-    put(group, 'cles', 'Clé plate', key, -CASE.side - 1, HANGERS.y, z)
+    key.rotation.y = Math.PI / 2
+    put(group, 'cles', 'Clé plate', key, 2 * PLY - CASE.side + 1, HANGERS.y, z)
   }
 
 

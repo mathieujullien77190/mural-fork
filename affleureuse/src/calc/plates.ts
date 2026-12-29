@@ -261,10 +261,10 @@ export const ZERO = { x: 0, deep: 50 } as const
 /** Trou du plateau pour le fil noir (x, z, rayon), derrière la butée même reculée à fond, à la demande de l'utilisateur : le fil pend sous la table, on le tire pour le pincer sur la plaque, puis il redescend tout seul. La pince, elle, ne passe pas. */
 export const GROUND = [-150, -288, 1.6] as const
 /**
- * Les deux clés de la pince, pendues dehors, sur le côté gauche, vers l'avant, à sa demande, sur deux tourillons de 6 mm. Milieux (z), hauteur, rayon ; `out` : ce qui dépasse du côté, moins que les bras de la butée.
+ * Les deux clés de la pince, pendues dedans, contre le côté gauche, vers l'avant, à sa demande, sur deux tourillons de 6 mm. Milieux (z), hauteur, sous le bandeau pour les attraper, rayon ; `out` : ce qui dépasse dedans.
  * `wrench` : lu sur sa photo avec une règle ; du trou au bout, du trou au haut, demi-largeur de la tête, épaisseur estimée.
  */
-export const HANGERS = { z: [95, 130], y: -38, radius: 3, out: 15, wrench: { down: 111, up: 7, half: 14, thick: 3 } } as const
+export const HANGERS = { z: [75, 125], y: -160, radius: 3, out: 15, wrench: { down: 111, up: 7, half: 14, thick: 3 } } as const
 /** Support de la pince de zéro, sous le plateau, à gauche de la fraise, à sa demande : le fil bleu sort par son trou, la pince se range sur sa languette. `finger` : milieu (z), bout (y), épaisseur. */
 export const REST = { x: -118, z: [70, 104], hole: [95, -32, 2.5], finger: [87, -124, 4] } as const
 /** Passage des deux câbles 230 V sous la niche (x, z) : juste assez pour la fiche de la multiprise, 46 mm, à la demande de l'utilisateur. */

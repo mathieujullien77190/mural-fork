@@ -54,7 +54,7 @@ Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étu
 - Les pièces achetées sont dessinées aux cotes et à l'aspect de leur fiche. Changer de produit : reprendre les siens.
 - Rien ne dépasse du plateau, ni derrière ni devant (arrêt d'urgence en retrait), à sa demande. Seul l'enrouleur rond de la rallonge (`REEL`) dépasse derrière, collé sans percer le dos, à sa demande.
 - Quatre pieds réglables (`FEET`), leurs cales 1 cm plus haut que le bas du cadre et encastrées dans sa couche de dedans, à sa demande ; `BENCH` est l'établi, `TABLE.floor` le bas du caisson. Pas d'établi dessiné : il veut regarder par-dessous.
-- Clés de la pince pendues sur le côté gauche, pas devant, sur deux tourillons de 6 mm (`HANGERS`), à sa demande ; cotes lues sur sa photo.
+- Clés de la pince pendues dans le caisson, contre le côté gauche, pas devant ni dehors, sur deux tourillons de 6 mm (`HANGERS`), à sa demande ; cotes lues sur sa photo.
 
 ## Affleureuse, collier, hauteur
 

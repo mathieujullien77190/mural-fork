@@ -508,7 +508,7 @@ console.log(`      ${sizes.join(' ; ')}`)
 }
 {
   const hung = [...units.values()].filter((u) => u.id === 'cles').flatMap((u) => u.list)
-  check('clés : pendues à gauche, sous le plateau, sans se toucher ni dépasser des bras de la butée', hung.length === 4 && hung.every((b) => b.max.x < 0 && b.min.x > -311 && b.max.y < -2 * PLY) && HANGERS.z[1] - HANGERS.z[0] > 2 * HANGERS.wrench.half + 5)
+  check('clés : pendues dedans à gauche, sans se toucher, ni rien d’autre, ni dépasser dehors', hung.length === 4 && hung.every((b) => b.max.x < -CASE.side + 2 * PLY + HANGERS.out + 0.1 && b.min.x > -CASE.side - 0.1 && b.max.y < -2 * PLY) && [...units.values()].every((u) => ['cles', 'caisson'].includes(u.id) || u.list.every((q) => !hung.some((b) => b.intersectsBox(q)))) && HANGERS.z[1] - HANGERS.z[0] > 2 * HANGERS.wrench.half + 5)
 }
 // ---- serflex : leur boîte contient les câbles qu'ils serrent, donc mesurés sur leurs vrais triangles ----
 {
