@@ -3,13 +3,13 @@ export type P3 = [x: number, y: number, z: number]
 export interface Piece {
   /** Repère écrit sur le chevron, comme sur la table pour la scie : V debout, H couché, P sous un plateau, C coulisse. Vide pour du contreplaqué. */
   mark: string
-  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'fond' | 'butée'
+  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'fond'
   /** Même nom : même pièce. */
   name: string
   from: P3
   to: P3
 }
-const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '', butée: '' }
+const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '' }
 export interface Bolt {
   use: 'Châssis' | 'Niveau'
   length: number
@@ -49,7 +49,7 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas sous la table à gauche de la scie : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 27, à sa demande ;
+ * Quatre bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 27, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, front: 15, gap: 5, out: 270, load: 20 }
@@ -226,21 +226,29 @@ export const layout = (s: Settings) => {
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
-  // ---- bacs : ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des tasseaux posés sur les deux poutres basses, sans planche dessous ; une bande vissée derrière celle du fond les arrête ----
-  const [a, b] = [close[0].x + THIN + 5, close[1].x - 5]
+  // ---- bacs : deux sous chaque table de gauche. Ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des tasseaux posés sur les deux poutres basses, sans planche dessous ----
   const [shelf, stop] = [low + TALL, -BIN.front - BIN.long]
-  add('butée', 'Butée des bacs', [a, shelf - 50, stop - PANEL], [b, shelf + 45, stop])
-  /** Sous chaque bac, deux tasseaux à plat, un par bord ; de chaque côté de son pied, un tasseau debout qui le guide, 1 mm de jeu : 2 en tout, à la demande de l'utilisateur. Celui du milieu sert aux deux. */
-  const mid2 = (a + b) / 2
-  const bar = (what: string, x: number, wide: number, high: number) => ({ what, from: [x - wide / 2, shelf, stop] as P3, to: [x + wide / 2, shelf + high, -20] as P3 })
   const pitch = BIN.wide + BIN.gap
-  const rails = [
-    ...[-1, 1].flatMap((k) => [-1, 1].map((n) => bar('Rail d’un bac', mid2 + (k * pitch) / 2 + n * (BIN.wide / 2 - 35), 40, 27))),
-    ...[-1, 0, 1].map((k) => bar('Guide des bacs', mid2 + k * (pitch / 2 + BIN.foot / 2 + 1 + 13.5), 27, 40)),
-  ]
-  /** Dessous de chaque bac, au milieu. */
-  const bins = [-1, 1].map((k): P3 => [mid2 + (k * pitch) / 2, shelf + 27, stop + BIN.long / 2])
+  const [flat, tall] = [27, 40] // tasseau
+  const racks = [close, far].map((cols) => {
+    const [a, b] = [cols[0].x + THIN + 5, cols[1].x - 5]
+    const x0 = (a + b) / 2
+    const bar = (what: string, x: number, wide: number, high: number, back: number) => ({ what, from: [x - wide / 2, shelf, back] as P3, to: [x + wide / 2, shelf + high, -20] as P3 })
+    return {
+      /** Sous chaque bac, deux tasseaux à plat, un par bord ; de chaque côté de son pied, un tasseau debout qui le guide, 1 mm de jeu : 2 en tout, à la demande de l'utilisateur. Celui du milieu sert aux deux.
+       * Derrière, le même tasseau debout, en travers, collé sur les bouts des rails, qui dépassent pour lui : il arrête les bacs. */
+      rails: [
+        ...[-1, 1].flatMap((k) => [-1, 1].map((n) => bar('Rail d’un bac', x0 + (k * pitch) / 2 + n * (BIN.wide / 2 - 35), tall, flat, stop - flat))),
+        ...[-1, 0, 1].map((k) => bar('Guide des bacs', x0 + k * (pitch / 2 + BIN.foot / 2 + 1 + flat / 2), flat, tall, stop)),
+        { what: 'Butée des bacs', from: [a, shelf + flat, stop - flat] as P3, to: [b, shelf + flat + tall, stop] as P3 },
+      ],
+      /** Dessous de chaque bac, au milieu. */
+      bins: [-1, 1].map((k): P3 => [x0 + (k * pitch) / 2, shelf + flat, stop + BIN.long / 2]),
+    }
+  })
+  const rails = racks.flatMap((r) => r.rails)
+  const bins = racks.flatMap((r) => r.bins)
   const vacuum = (half + second[0]) / 2
-  return { settings: s, vacuum, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, vacuum, racks, bins, rails, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

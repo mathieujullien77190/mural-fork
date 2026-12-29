@@ -49,7 +49,7 @@ Fiches lues chez Leroy Merlin et Kärcher le 29 décembre 2026. Les deux mesuren
 
 ## Bacs
 
-Deux [bacs Euronorm de 60 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-60-l-60-x-40-x-h-32-cm-parois-pleines-289716.html), 60 × 40 × 32 cm, à parois pleines : **15,90 € pièce**, 31,80 € les deux. Fiche lue le 29 décembre 2026, en stock à Bonneuil sur Marne. **20 kg au plus dans chacun**, dit la fiche.
+Quatre [bacs Euronorm de 60 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-60-l-60-x-40-x-h-32-cm-parois-pleines-289716.html), 60 × 40 × 32 cm, à parois pleines : **15,90 € pièce**, 63,60 € les quatre. Fiche lue le 29 décembre 2026, en stock à Bonneuil sur Marne. **20 kg au plus dans chacun**, dit la fiche.
 
 ## Lampes
 

@@ -85,23 +85,31 @@ for (const s of cases) {
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- bacs : posés sur leur tablette, ils se tirent sans rien toucher et se soulèvent un peu ----
-  if (l.bins.length !== 2) say('bacs', 'il en faut deux')
+  if (l.bins.length !== 4) say('bacs', 'il en faut quatre')
   l.bins.forEach(([x, y, z], i) => {
-    if (i && x - l.bins[0][0] < BIN.wide + 3) say('bacs', 'les deux rebords se touchent')
+    if (l.bins.some(([o], j) => j !== i && Math.abs(x - o) < BIN.wide + 3)) say('bacs', 'les deux rebords se touchent')
     const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + BIN.high + 60, 700] }
     for (const p of l.pieces) if (overlap(way, p)) say('bacs', `bac ${i} touche ${p.mark} ${p.name} (${at})`)
     if (z + BIN.long / 2 > 0) say('bacs', 'dépasse devant')
   })
-  // chacun pose sur ses deux rails, eux sur les deux poutres, et la butée touche son dos ; tiré, son milieu reste au-dessus de la poutre de devant ou derrière elle
-  const [, y0, z0] = l.bins[0]
-  const guides = l.rails.filter((r) => r.what.startsWith('Guide')).sort((a, b) => a.from[0] - b.from[0])
-  if (guides.length !== 3 || [0, 1].some((i) => !near(guides[i + 1].from[0] - guides[i].to[0], BIN.foot + 2))) say('bacs', 'pas 2 mm de jeu entre les guides')
-  const under = l.pieces.filter((p) => p.name === 'Poutre basse de gauche' && near(p.to[1], l.rails[0].from[1]))
-  if (under.length !== 2 || under.some((p) => l.rails.some((r) => Math.min(p.to[2], r.to[2]) - Math.max(p.from[2], r.from[2]) < 50))) say('bacs', 'rails pas posés sur les deux poutres')
-  for (const [x] of l.bins) if (l.rails.filter((r) => r.what.startsWith('Rail') && near(r.to[1], y0) && Math.abs((r.from[0] + r.to[0]) / 2 - x) < BIN.wide / 2).length !== 2) say('bacs', 'bac sans ses deux rails')
-  if (z0 + BIN.out > l.rails[0].to[2] - 20) say('bacs', 'un bac tiré bascule')
-  for (const r of l.rails) for (const p of l.pieces) if (overlap(r, p)) say('bacs', `${r.what} dans ${p.mark} ${p.name}`)
-  if (!near(l.pieces.find((p) => p.name === 'Butée des bacs').to[2], z0 - BIN.long / 2)) say('bacs', 'butée mal placée')
+  // chacun pose sur ses deux rails, eux sur les deux poutres, et la butée touche son dos ; tiré, son milieu reste derrière le bout des rails
+  for (const { rails, bins } of l.racks) {
+    const [, y0, z0] = bins[0]
+    const named = (what) => rails.filter((r) => r.what.startsWith(what)).sort((a, b) => a.from[0] - b.from[0])
+    const [flats, guides, stops] = [named('Rail'), named('Guide'), named('Butée')]
+    if (guides.length !== 3 || [0, 1].some((i) => !near(guides[i + 1].from[0] - guides[i].to[0], BIN.foot + 2))) say('bacs', 'pas 2 mm de jeu entre les guides')
+    const lying = [...flats, ...guides]
+    const under = l.pieces.filter((p) => p.name === 'Poutre basse de gauche' && near(p.to[1], flats[0].from[1]))
+    if (under.length !== 2 || under.some((p) => lying.some((r) => r.from[0] < p.from[0] || r.to[0] > p.to[0] || Math.min(p.to[2], r.to[2]) - Math.max(p.from[2], r.from[2]) < 50))) say('bacs', 'rails pas posés sur les deux poutres')
+    for (const [x] of bins) if (flats.filter((r) => near(r.to[1], y0) && Math.abs((r.from[0] + r.to[0]) / 2 - x) < BIN.wide / 2).length !== 2) say('bacs', 'bac sans ses deux rails')
+    if (z0 + BIN.out > flats[0].to[2] - 20) say('bacs', 'un bac tiré bascule')
+    if (stops.length !== 1 || !near(stops[0].to[2], z0 - BIN.long / 2) || stops[0].to[1] < y0 + 30) say('bacs', 'butée mal placée')
+    if (flats.some((r) => !near(r.to[1], stops[0].from[1]) || !near(r.from[2], stops[0].from[2]))) say('bacs', 'butée pas posée sur les rails')
+    for (const r of rails) {
+      for (const p of l.pieces) if (overlap(r, p)) say('bacs', `${r.what} dans ${p.mark} ${p.name}`)
+      for (const o of rails) if (o !== r && overlap(r, o)) say('bacs', `${r.what} dans ${o.what}`)
+    }
+  }
   // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----
   {
     const [x, w, y] = [l.vacuum, VACUUM.width / 2 + 5, l.floor]
