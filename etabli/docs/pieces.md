@@ -102,7 +102,6 @@ Les fiches sont lues, rien n'est essayé. **Mesure d'abord** la sortie de la sci
 
 Tu les as déjà : ils ne sont pas dans la liste. Le dessin compte trois bacs de 60 × 40 × 32 cm et un de 60 × 40 × 20, 20 kg au plus dans chacun. **Mesure les tiens** : largeur du bord, largeur du pied, hauteur.
 
-Ta caisse de 64 × 44 × 37 cm est sous la perceuse, sur des rails. Remesure sa hauteur avec ses poignées.
 
 ## Coulisses du tiroir
 

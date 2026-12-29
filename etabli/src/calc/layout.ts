@@ -92,8 +92,8 @@ export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
-/** Sa caisse, seule sous la perceuse, à sa demande, tailles données par lui, petit côté devant, sur les mêmes rails que les bacs, à sa demande. `foot` et `load` : supposés. */
-export const CRATE = { long: 640, wide: 440, foot: 416, high: 370, front: 0, out: 270, load: 20 }
+/** Deux étages en MDF sous la perceuse, à la demande de l'utilisateur, vides pour l'instant : il y mettra des boîtes diverses. `head` : place gardée en haut pour les réglages ; `load` : sur chacun, supposé. */
+export const RACK = { head: 200, load: 20 }
 
 /**
  * Un tiroir au-dessus de chaque paire de bacs, et un sous la table de droite, au-dessus de son bac, sans poignée comme les autres, à la demande de l'utilisateur ; chacun s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
@@ -421,17 +421,6 @@ export const layout = (s: Settings) => {
   // ---- sous la table du bout : le laser, sur une planche collée sur les deux poutres basses ----
   const [inside, outside] = [far[0].x + THIN + 2, far[1].x - 2]
   const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, Z.derrière + TALL] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
-  // sa caisse, sous la perceuse : le même montage que les bacs, à sa demande, sur les deux poutres basses
-  const [end0, bed] = [-CRATE.front - CRATE.long, low + TALL]
-  const strip = (what: string, x: number, wide: number, high: number, back: number) => ({ what, from: [mid + x - wide / 2, bed, back] as P3, to: [mid + x + wide / 2, bed + high, -20] as P3 })
-  const crate = {
-    x: mid, y: bed + flat,
-    rails: [
-      ...[-1, 1].map((k) => strip('Rail de la caisse', k * (CRATE.foot / 2 - tall / 2 - 2), tall, flat, end0 - flat)),
-      ...[-1, 1].map((k) => strip('Guide de la caisse', k * (CRATE.foot / 2 + 1 + flat / 2), flat, tall, end0)),
-      { what: 'Butée de la caisse', from: [mid - CRATE.foot / 2 - 1 - flat, bed + flat, end0 - flat] as P3, to: [mid + CRATE.foot / 2 + 1 + flat, bed + flat + tall, end0] as P3 },
-    ],
-  }
   // au-dessus du laser, celle de la CNC, sur deux lambourdes debout vissées aux poteaux
   const shelf = laser.shelf.to[1] + LASER.height + MILL.gap
   const cleat = (x: number) => ({ what: 'Appui de la planche de la CNC', from: [x, shelf - tall, Z.derrière] as P3, to: [x + flat, shelf, Z.devant + TALL] as P3 })
@@ -440,7 +429,15 @@ export const layout = (s: Settings) => {
     shelf: { what: 'Planche de la CNC', from: [inside, shelf, Z.derrière + TALL] as P3, to: [outside, shelf + PANEL, -20] as P3 },
     cleats: [cleat(far[0].x + THIN), cleat(far[1].x - flat)],
   }
-  const rails = [...racks.flatMap((r) => r.rails), ...crate.rails]
+  // ---- sous la perceuse : deux étages en MDF, l'un collé sur les deux poutres basses, l'autre à mi-hauteur sur deux lambourdes debout vissées aux poteaux ----
+  const [leftPost, away] = [far[1].x + THIN, close[0].x]
+  const deck = (what: string, y: number) => ({ what, from: [leftPost + 2, y, Z.derrière + TALL] as P3, to: [away - 2, y + PANEL, -20] as P3 })
+  const upper = Math.round((low + TALL - RACK.head) / 2)
+  const rack = {
+    shelves: [deck('Étage du bas, sous la perceuse', low + TALL), deck('Étage du haut, sous la perceuse', upper)],
+    cleats: [leftPost, away - flat].map((x) => ({ what: 'Appui de l’étage, sous la perceuse', from: [x, upper - tall, Z.derrière] as P3, to: [x + flat, upper, Z.devant + TALL] as P3 })),
+  }
+  const rails = racks.flatMap((r) => r.rails)
   const bins = racks.flatMap((r) => r.bins)
   // ---- raboteuse rangée : son cadre, tourné d'un quart de tour, pose droit sur les deux poutres basses de côté ; dessus, contre les poteaux, une lambourde de chaque côté le guide, à la demande de l'utilisateur ----
   const lows = pieces.filter((p) => p.name === LOW_SIDE).slice(-2)
@@ -491,6 +488,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, joint, stays, vacuum, chests, racks, laser, crate, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, joint, stays, vacuum, chests, racks, laser, rack, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

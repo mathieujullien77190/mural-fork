@@ -9,7 +9,7 @@ export const HOSE = { radius: 21, bend: 50, tight: 38, pipe: 19 }
 /** Trous dans le fond, pile au diamètre du tuyau, à la demande de l'utilisateur. Celui de l'affleureuse passe tout droit derrière son carter, au-dessus de l'encoche du bas. */
 export const HOLE = { y: 43, radius: 21.5 }
 /** Prises dans le fond où se branche un tuyau à main, à sa demande : tout à gauche, derrière la perceuse, et à droite de l'affleureuse. */
-export const PORTS = { left: { x: -2925, y: 110 }, drill: { x: -1500, y: 110 }, right: { x: 1798, y: 110 } }
+export const PORTS = { left: { x: -2925, y: 110 }, drill: { x: -1506, y: 110 }, right: { x: 1798, y: 110 } }
 /** Sorties sans pièce à acheter, à la demande de l'utilisateur : un trou rond à la scie cloche, à travers le fond et la planchette, et le tuyau dedans. `sunk` : son bout, en retrait du devant du fond. */
 export const OUTLET = { sunk: 5 }
 /** Planchette derrière chaque sortie : `half`, moitié de sa largeur et de sa hauteur, étroite à cause de V6 ; ses vis, par-derrière dans le fond, au-dessus et en dessous du trou. */

@@ -1,6 +1,6 @@
 import { mainLength, power } from './power.ts'
 import { nb } from '#lib/ui'
-import { BACK, BOLT, KEY, BATTEN, BIN, BITE, CRATE, DRAWER, FOOT, KERF, LASER, MDF, MILL, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BOLT, KEY, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, LASER, MDF, MILL, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, RACK, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { screwCount, stopScrews, storeScrews } from './screws.ts'
 import { BACKER, backers, holder, HOLDER, rearHolder } from './hoses.ts'
@@ -36,7 +36,7 @@ export const bars = (l: Layout): number[][] => packSticks(barSticks(l), BAR.leng
 /** Lambourdes du commerce, même marge. */
 export const STRIP = { length: 3000, extra: 50 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
-const battens = () => [...skids(), ...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).mill.cleats, ...layout(START).store.guides, ...layout(START).store.stops, rearHolder(layout(START)).beam, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
+const battens = () => [...skids(), ...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).mill.cleats, ...layout(START).rack.cleats, ...layout(START).store.guides, ...layout(START).store.stops, rearHolder(layout(START)).beam, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -84,7 +84,7 @@ export const mdfParts = (l: Layout): Part[] => l.pieces.filter((p) => p.name ===
 export const RIB = { length: 2440, price: 3.49 }
 export const ribSticks = (l: Layout): Stick[] => l.chests.flatMap((c) => c.box.filter((k) => k.batten)).map((k) => ({ name: k.what, length: Math.floor(Math.max(k.to[0] - k.from[0], k.to[2] - k.from[2])) }))
 /** Planches du laser et de la CNC, en MDF, moins cher, à la demande de l'utilisateur. */
-export const boardParts = (l: Layout): Part[] => [l.laser.shelf, l.mill.shelf].map(({ what, from, to }) => {
+export const boardParts = (l: Layout): Part[] => [l.laser.shelf, l.mill.shelf, ...l.rack.shelves].map(({ what, from, to }) => {
   const [wide, long] = [Math.round(to[0] - from[0]), Math.round(to[2] - from[2])].sort((a, b) => a - b)
   return { name: what, long, wide }
 })
@@ -135,7 +135,7 @@ export const feetLoad = (l: Layout) => {
   const chests = l.chests.reduce((n, c) => n + chestWeight(c.cheeks) + chestWeight(c.box) + DRAWER.load, 0)
   const shelf = l.spans.reduce((n, [a, b]) => n + ((b - a) / 1000) * SHELF.load, 0)
   const [saw, drill, router, things] = [32, 11, 20, 100]
-  const still = weight(l) + crates + drill + router + things + chests + shelf + l.bins.length * (BIN.load + 3) + CRATE.load + 3 + LASER.kg + MILL.kg
+  const still = weight(l) + crates + drill + router + things + chests + shelf + l.bins.length * (BIN.load + 3) + RACK.load * l.rack.shelves.length + LASER.kg + MILL.kg
   return { total: Math.round(still + saw), mean: Math.round((still + saw) / l.posts.length), worst: Math.round(still / l.posts.length + saw / 4 + 100) }
 }
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
@@ -181,6 +181,7 @@ const hardwareRows = (l: Layout): string[][] => {
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().long}**`, 'Cadres des machines, tête cruciforme : lambourde posée sur une autre, ou contre son bout, avec de la colle'],
     [`Vis à bois 5 × ${HOLDER.screw}, tête fraisée`, `**${holder(l).screws.length}**`, 'Planche percée des tuyaux, par-derrière, dans la poutre de devant, au-dessus de l’aspirateur'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${4 * l.mill.cleats.length}**`, 'Appuis de la planche de la CNC : deux dans chaque poteau, avec de la colle'],
+    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${4 * l.rack.cleats.length}**`, 'Appuis de l’étage du haut, sous la perceuse : deux dans chaque poteau, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${rearHolder(l).screws.length}**`, 'Planche percée de derrière, dans sa traverse'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rearHolder(l).pins.length}**`, 'Traverse de la planche percée de derrière, dans les deux poutres hautes de côté'],
     [`Vis à bois 4 × ${BACKER.long}, tête fraisée`, `**${BACKER.screws.length * backers().length}**`, 'Planchettes des sorties de tuyau, par-derrière, dans le fond'],

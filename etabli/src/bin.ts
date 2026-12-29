@@ -4,7 +4,7 @@ import { box, paint, sides } from './shapes.ts'
 
 const M = { grey: paint(0x8d9297, 0.6) }
 
-/** Bac Euronorm à parois pleines, poignées percées, à la demande de l'utilisateur, d'après sa photo ; sa caisse de la perceuse a la même forme, supposée. Origine : dessous, au milieu ; petit côté devant. */
+/** Bac Euronorm à parois pleines, poignées percées, à la demande de l'utilisateur, d'après sa photo. Origine : dessous, au milieu ; petit côté devant. */
 export const createBin = (h: number, size: { wide: number; foot: number; long: number } = BIN): THREE.Group => {
   const o = new THREE.Group()
   const [w, f, d, t] = [size.wide / 2, size.foot / 2, size.long / 2, 4]
