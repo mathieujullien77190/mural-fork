@@ -28,26 +28,27 @@ export const createPhone = (host: HTMLElement, canvas: HTMLCanvasElement, screen
     if (typeof e.data?.order === 'string') listener?.onOrder(e.data.order)
     else if (e.data?.news) listener?.onNews(e.data.news as News)
   })
-  /** La souris sur l'écran : la page reçoit tout, comme n'importe quelle page ; ailleurs, la vue 3D. */
-  const lend = (on: boolean) => {
-    canvas.style.pointerEvents = on ? 'none' : ''
-  }
-  host.addEventListener('pointermove', (e) => page && !e.buttons && lend(Boolean(over(e))))
-  // au doigt, rien ne survole : l'appui est passé à la page
-  canvas.addEventListener('click', (e) => {
+  /** Bouton, case ou champ de l'application, sous la souris ou le doigt. La vue 3D garde la souris : les navigateurs perdent les clics d'une page inclinée derrière une image. */
+  const under = (e: MouseEvent): HTMLElement | null => {
     const at = page && over(e)
-    const under = at && page?.frame.contentDocument?.elementFromPoint(at.x * wide, (1 - at.y) * HIGH)?.closest<HTMLElement>('button, input, label')
-    if (!under) return
-    under.focus()
-    under.click()
-  })
-  /** La molette au-dessus du téléphone : zoome la vue, sauf dans une fiche, qui défile. */
-  const wheel = (e: WheelEvent) => {
-    if (!page || page.frame.contentDocument?.querySelector('dialog[open]:not(.full)')) return
-    e.preventDefault()
-    const r = page.frame.getBoundingClientRect()
-    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: e.deltaY, deltaMode: e.deltaMode, ctrlKey: e.ctrlKey, clientX: r.left + (e.clientX / wide) * r.width, clientY: r.top + (e.clientY / HIGH) * r.height, bubbles: true, cancelable: true }))
+    const spot = at && page?.frame.contentDocument?.elementFromPoint(at.x * wide, (1 - at.y) * HIGH)
+    return spot?.closest<HTMLElement>('button, input, label') ?? null
   }
+  let press = [0, 0]
+  canvas.addEventListener('pointerdown', (e) => {
+    press = [e.clientX, e.clientY]
+  })
+  canvas.addEventListener('pointermove', (e) => {
+    if (page && !e.buttons) canvas.style.cursor = under(e)?.matches(':enabled, label') ? 'pointer' : ''
+  })
+  canvas.addEventListener('click', (e) => {
+    // la vue a tourné : ce n'était pas un appui
+    if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 4) return
+    const target = under(e)
+    // le champ touché reçoit aussi le clavier
+    target?.focus()
+    target?.click()
+  })
 
   return {
     /** Allume l'écran, avec l'application au début ; ou l'éteint. */
@@ -56,14 +57,13 @@ export const createPhone = (host: HTMLElement, canvas: HTMLCanvasElement, screen
       if (page) stage.remove(page.object)
       page?.frame.remove()
       page = null
-      lend(false)
+      canvas.style.cursor = ''
       screen.material = next ? hole : off
       if (!next) return layer.domElement.remove()
       const frame = document.createElement('iframe')
       frame.title = 'Application du téléphone'
       frame.src = 'app/index.html'
       frame.style.cssText = `width:${wide}px;height:${HIGH}px;border:0;background:#10161d`
-      frame.addEventListener('load', () => frame.contentWindow?.addEventListener('wheel', wheel, { passive: false }))
       const object = new CSS3DObject(frame)
       page = { frame, object }
       stage.add(object)
