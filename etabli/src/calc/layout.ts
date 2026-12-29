@@ -49,7 +49,7 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Quatre bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche, et un plus bas (`low`, 40 L) sous la perceuse et un sous l'affleureuse, entre les coulisses : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 27, à sa demande ;
+ * Quatre bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche, et un plus bas (`low`, 40 L) sous chaque machine, entre les coulisses : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 27, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 5, out: 270, load: 20 }
@@ -253,7 +253,8 @@ export const layout = (s: Settings) => {
     { a: close[0].x + THIN + 5, b: close[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
     { a: far[0].x + THIN + 5, b: far[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
     under(mid, low + TALL),
-    // à droite, la poutre basse passe plus haut
+    // au centre et à droite, la poutre basse passe plus haut
+    under(0, low + 2 * TALL),
     under((second[0] + second[1]) / 2, low + 2 * TALL),
   ].map(({ a, b, sides, high, shelf }) => {
     const x0 = (a + b) / 2

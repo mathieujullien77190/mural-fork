@@ -96,7 +96,7 @@ for (const s of cases) {
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- bacs : posés sur leur tablette, ils se tirent sans rien toucher et se soulèvent un peu ----
-  if (l.bins.length !== 6) say('bacs', 'il en faut six')
+  if (l.bins.length !== 7) say('bacs', 'il en faut sept')
   l.bins.forEach(({ at: [x, y, z], high }, i) => {
     if (l.bins.some(({ at: [o] }, j) => j !== i && Math.abs(x - o) < BIN.wide + 3)) say('bacs', 'les deux rebords se touchent')
     const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + high + 60, 700] }
@@ -111,7 +111,7 @@ for (const s of cases) {
     const [flats, guides, stops] = [named('Rail'), named('Guide'), named('Butée')]
     if (guides.length !== bins.length + 1 || bins.map((_, i) => i).some((i) => !near(guides[i + 1].from[0] - guides[i].to[0], BIN.foot + 2))) say('bacs', 'pas 2 mm de jeu entre les guides')
     const lying = [...flats, ...guides]
-    const under = l.pieces.filter((p) => p.name.startsWith('Poutre basse') && near(p.to[1], flats[0].from[1]) && p.from[0] < flats[0].from[0] && p.to[0] > flats[0].to[0])
+    const under = l.pieces.filter((p) => /^Poutre (basse|de liaison)/.test(p.name) && near(p.to[1], flats[0].from[1]) && p.from[0] < flats[0].from[0] && p.to[0] > flats[0].to[0])
     if (under.length !== 2 || under.some((p) => lying.some((r) => r.from[0] < p.from[0] || r.to[0] > p.to[0] || Math.min(p.to[2], r.to[2]) - Math.max(p.from[2], r.from[2]) < 50))) say('bacs', 'rails pas posés sur les deux poutres')
     for (const { at: [x] } of bins) if (flats.filter((r) => near(r.to[1], y0) && Math.abs((r.from[0] + r.to[0]) / 2 - x) < BIN.wide / 2).length !== 2) say('bacs', 'bac sans ses deux rails')
     if (z0 + BIN.out > flats[0].to[2] - 20) say('bacs', 'un bac tiré bascule')

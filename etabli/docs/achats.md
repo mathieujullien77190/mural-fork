@@ -51,7 +51,7 @@ Fiches lues chez Leroy Merlin et Kärcher le 29 décembre 2026. Les deux mesuren
 
 Quatre [bacs Euronorm de 60 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-60-l-60-x-40-x-h-32-cm-parois-pleines-289716.html), 60 × 40 × 32 cm, à parois pleines : **15,90 € pièce**, 63,60 € les quatre. Fiche lue le 29 décembre 2026, en stock à Bonneuil sur Marne. **20 kg au plus dans chacun**, dit la fiche.
 
-Deux [bacs Euronorm de 40 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-40-l-60-x-40-x-h-20-cm-parois-pleines-274505.html), 60 × 40 × 20 cm, pour dessous la perceuse et l'affleureuse : **13,10 € pièce**, 26,20 € les deux, 20 kg au plus aussi. Même jour, 49 en stock à Bonneuil. Les six bacs : **89,80 €**.
+Trois [bacs Euronorm de 40 L](https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-40-l-60-x-40-x-h-20-cm-parois-pleines-274505.html), 60 × 40 × 20 cm, pour dessous la perceuse, la scie et l'affleureuse : **13,10 € pièce**, 39,30 € les trois, 20 kg au plus aussi. Même jour, 49 en stock à Bonneuil. Les sept bacs : **102,90 €**.
 
 ## Coulisses des tiroirs
 
