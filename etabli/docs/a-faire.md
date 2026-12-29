@@ -23,7 +23,7 @@ Machines débranchées.
 | CNC à fraise | Hauteur, des pieds au haut du moteur, chariot monté à fond | 300 mm | Sur sa fiche. **30,5 cm au plus** pour la ranger au-dessus du laser |
 | Bac de 60 L | Largeur de son pied, tout en bas | 376 mm | **Estimé** : les guides se collent contre lui |
 | Perceuse et visseuse DeWalt | Largeur et longueur de la batterie montée | 80 × 110 mm | Fiches DeWalt, à vérifier avant de couper leurs boîtes |
-| Interrupteurs Miluz bipolaires | Calibre écrit derrière | 16 A | **Supposé**, à montrer à l'électricien |
+| Câble noir rigide 3G2,5 | Ce qui reste de tes 100 m | 15 m à acheter, souple | Les prises choisies veulent du **rigide**. Avec 15 m, rien à acheter |
 | Chargeurs DeWalt, niveau laser | Largeur et profondeur, du chargeur avec sa batterie | 118 × 165 et 66 × 86 mm | **Estimé**, avant de couper leurs boîtes |
 | Boîtes des outils | Largeur, profondeur, hauteur de chacune | Page Machines | **Plusieurs estimées** |
 | Tes trois cutters | Longueur, largeur, épaisseur | 210 × 48 × 30 mm le plus grand | **Estimé**, avant de couper la boîte à crayons |
@@ -47,6 +47,7 @@ Machines débranchées.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
 - **Comment tenir les câbles des outils** sous les tables : à voir une fois tout monté. Ils doivent pouvoir s'enlever.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
+- **L'interrupteur général** : un vrai bipolaire de 16 A au moins, à choisir avec l'électricien. Pas de Miluz, ni de va-et-vient.
 - **Les cinq prises du fond** : modèle proposé dans la page Pièces, avec une façade de 85 mm qui dépasse d'environ 1 cm. Mesurer la boîte reçue avant de percer.
 - **L'équerre** : mesurer son talon, longueur et épaisseur ; dessiné à 150 × 14 mm d'après la photo.
 - **Les multiprises et le groupe technique** : 230 × 74 × 37 mm d'après les photos du vendeur, et 198 × 64 × 40, cette épaisseur étant supposée. À mesurer à la réception. Il faut 25 cm de haut entre la table et l'étagère.

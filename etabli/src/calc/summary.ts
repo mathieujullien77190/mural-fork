@@ -199,7 +199,7 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas, sous l’affleureuse'],
     ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroir, au-dessus des bacs de gauche. Voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, dont sept par-devant dans la façade, avec de la colle. Dans le chant du MDF : avant-trou de 3 mm'],
-    ['Interrupteur bipolaire 16 A à encastrer', '**1**', 'Interrupteur général, tout à gauche : tu en as un lot de 5, Schneider Miluz. Calibre à faire valider par l’électricien'],
+    ['Interrupteur bipolaire 16 A à encastrer', '**1**', 'Interrupteur général, tout à gauche. Modèle à choisir avec l’électricien : un vrai bipolaire, pas un va-et-vient'],
     ['Prise simple 16 A à encastrer, avec terre', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus. Raccordées par un électricien'],
     ['Contreplaqué de 3 mm, feuille de 400 × 320 mm', `**${boxSheets() + rackSheets().length + jigSheets().length}**`, `Boîtes accrochées au fond : étui à mèches, perceuse, visseuse, niveau laser et chargeurs : ${boxSheets()} ; boîtes du tiroir, essai compris : ${rackSheets().length} ; gabarits de perçage : ${jigSheets().length}`],
     ['[Équerre Dexter de 40 cm](https://www.leroymerlin.fr/produits/equerre-dexter-40-cm-89124084.html)', '**1**', '12,99 € le 29 décembre 2026. Rangée derrière le fond'],

@@ -208,7 +208,7 @@ Des boîtes en contreplaqué de 3 mm à crans, le nom gravé dans le dos, sur **
 
 ## Les prises
 
-- **Un interrupteur général, tout à gauche**, à 11 cm du bout, à côté des deux prises et rentré comme elles. Il coupe **tout l'établi** : prises, multiprises, lampes, aspirateur, chargeurs. La ligne du plafond y arrive en premier. Tu as déjà ce qu'il faut : un lot de 5 interrupteurs **bipolaires** Schneider Miluz. **Lis leur calibre** : 16 A au moins, et un disjoncteur de 16 A au plus sur la ligne. L'électricien valide et raccorde.
+- **Un interrupteur général, tout à gauche**, à 11 cm du bout, à côté des deux prises et rentré comme elles. Il coupe **tout l'établi** : prises, multiprises, lampes, aspirateur, chargeurs. La ligne du plafond y arrive en premier. Modèle pas encore choisi : un vrai **bipolaire**, de 16 A au moins, jamais un va-et-vient, et un disjoncteur de 16 A au plus sur la ligne. L'électricien valide et raccorde.
   - **Arrête d'abord les machines une par une**, puis coupe : jamais une lame en route, et les lampes s'éteignent avec.
   - **Avant de le rallumer, vérifie que chaque machine est sur arrêt** : celles à bouton à bascule repartiraient seules. Va voir la perceuse, l'affleureuse et l'aspirateur.
   - Il ne remplace **ni la fiche** à débrancher avant de toucher une lame, une mèche ou une fraise, **ni un arrêt d'urgence** : il est loin de la scie. L'arrivée, elle, reste sous tension : pour y toucher, coupe au tableau.

@@ -16,7 +16,7 @@ const RULES: [part: RegExp, unit: RegExp, buys: string[]][] = [
   [/^étagère$/, /./, [mdf]],
   [/^plaque$/, /./, [mdf, screw('4 × 40')]],
   [/^prises$/, /^Prise simple/, ['Prises simples', 'Boîtes d’encastrement']],
-  [/^prises$/, /^Interrupteur/, ['Boîtes d’encastrement']],
+  [/^prises$/, /^Interrupteur/, ['Interrupteur général', 'Boîtes d’encastrement']],
   [/^boîtes$/, /^(Boîte|Support)/, [thin]],
   [/^casiers$/, /./, [thin]],
   [/^gabarits$/, /./, [thin]],
