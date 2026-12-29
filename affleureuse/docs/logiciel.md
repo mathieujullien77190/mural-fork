@@ -169,10 +169,6 @@ L'application refuse de sortir des courses, et de faire toucher la fraise ou la 
 | Carte perdue | Plus de réponse depuis 1,5 s : les mesures s'effacent. Un pas déjà parti se termine tout seul |
 | Alarme | Position perdue, après un arrêt d'urgence par exemple : refais `$H` |
 
-## Une molette à écran, plus tard
-
-Il existe une molette à écran pour FluidNC, **FluidDial**, sur un M5Stack Dial. Je n'ai vérifié ni son branchement sur cette carte, ni son prix : commence avec le téléphone.
-
 ## Le fichier `config.yaml`
 
 Il est aussi dans `affleureuse/firmware/config.yaml`.

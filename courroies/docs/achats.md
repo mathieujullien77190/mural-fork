@@ -70,7 +70,7 @@ Rien ne bloque la commande. Les repères orange signalent ce qui peut poser prob
 **Pourquoi :** format MG90S, engrenages en métal, 180°, 4,5/5 sur 651 avis.
 
 **À la réception :**
-- **Avant de découper le pignon**, mesure l'axe cannelé. La fiche dit 4,6 mm, le trou du moyeu en bois fait 4,8 mm : s'il patine, le trou est à réduire dans `scripts/wood.mjs`.
+- **Avant de découper le pignon**, mesure l'axe cannelé. La fiche dit 4,6 mm, le trou du moyeu en bois fait 4,8 mm : s'il patine, le trou est à réduire dans `courroies/scripts/wood.mjs`.
 - Du dessus des pattes au bout de l'axe : environ 11 mm.
 - Essaie-le branché, puis dans son support, **avant de coller ses pattes**.
 - Fil rouge sur `5V` de la prise **Probe**, **jamais sur `V` de la prise TTL** : elle sort du 12/24 V et grille le servo.

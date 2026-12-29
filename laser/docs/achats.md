@@ -14,7 +14,7 @@ Compte **environ 2 300 à 2 800 €**, dont plus de 1 000 € pour le module. C'
 | **Bloc 24 V, 15 A**, fermé, avec prise de terre : pour le laser seul | À chercher : la page annonce 10 A pour le module, garde de la marge | à chercher |
 | **Bloc 24 V, 5 A**, fermé : moteurs et carte | À chercher | à chercher |
 | **Deux relais** 24 V, 40 A, avec **diode intégrée** et support câblé | Gebildet JD2914, lot de 2 | 10,99 € |
-| **Six contacts** de fin de course | Comme la V1 | à chercher |
+| **Six contacts** de fin de course | Comme la V2 et la table d'affleureuse | à chercher |
 | **Arrêt d'urgence**, bouton coup de poing, contact fermé au repos | À chercher | à chercher |
 | **Interrupteur à clé** | [Amazon](https://www.amazon.fr/dp/B0G62LRHV1) | 7,99 € |
 | **Fusible** 15 A et porte-fusible, bornes à levier, câbles | Fil de 2,5 mm² pour le 24 V du laser | à chercher |

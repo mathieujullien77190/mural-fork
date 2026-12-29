@@ -1,6 +1,6 @@
 # Robots dessinateurs
 
-Quatre projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse et une grande table pour la scie. Chacun a sa page : vue 3D, achats, montage, et selon le projet simulation, câblage, logiciel.
+Cinq projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse, une grande table pour la scie et une découpeuse laser. Chacun a sa page : vue 3D, simulation, achats, montage, calculs, et selon le projet câblage, logiciel, plans.
 
 **En ligne : <https://mathieujullien77190.github.io/mural-fork/>**
 
@@ -8,15 +8,17 @@ Quatre projets séparés : deux robots qui dessinent au feutre sur un mur, une t
 |---|---|---|
 | [`courroies/`](courroies/) | **V1**, robot en bois pendu à deux courroies. C'est [Mural](https://github.com/nikivanov/mural) de Nik Ivanov, avec les pièces imprimées en 3D refaites en contreplaqué de 3 mm découpé au laser | Pièces commandées |
 | [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 176 × 177 cm dessinés avec des barres de 2 m, jusqu'à 266 × 244 cm sur un mur de 300 × 280 cm | À l'étude |
-| [`affleureuse/`](affleureuse/) | Table pour une affleureuse Metabo FM 500-6 : hauteur de fraise et butée réglées par moteur, en contreplaqué de 10 mm | À l'étude |
-| [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau à la visseuse, et un guide parallèle, à la main puis motorisé si on veut | À l'étude |
+| [`affleureuse/`](affleureuse/) | Table pour une affleureuse Metabo FM 500-6 : hauteur de fraise et butée réglées par moteur, depuis le téléphone, en contreplaqué de 10 mm | À l'étude |
+| [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau à la visseuse, et un guide parallèle, à la main puis motorisé si on veut | À l'étude, en pause |
+| [`laser/`](laser/) | Découpeuse laser fermée, diode de 60 W, pour des plaques de 1600 × 800 mm | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh
 npm install
 npm run dev          # http://localhost:5174
-npm run check        # les quatre projets, et leur séparation
+npm run check        # les cinq projets, et leur séparation
 npm run build        # types, puis le site dans dist/
+npm run app          # refait l'application du téléphone (affleureuse/app/index.html.gz)
 ```
 
 Il faut Node 24. À chaque push sur `main`, GitHub contrôle, construit et met le site en ligne (`.github/workflows/pages.yml`). Si un contrôle échoue, l'ancien site reste.
@@ -60,25 +62,33 @@ Vue 3D à déplacer à la main, simulation du dessin avec sa durée, fichier G-c
 | Page | Contenu |
 |---|---|
 | Vue 3D | La machine, pièce par pièce ; bouton « Dimensions » |
-| Simulation | Un bouton par mouvement ; le téléphone affiche l'application |
-| Achats | Électronique, mécanique, visserie et goujons comptés |
-| Découpe | Un plan SVG à l'échelle 1 par planche de 400 × 320 mm, et la liste des pièces |
-| Montage, Câblage, Logiciel | Pas à pas ; réglages FluidNC ; page web donnée par la carte, qui montre les deux mesures et règle la machine |
-| Calculs | Efforts, précision, et ce qui est estimé |
+| Simulation | L'application du téléphone commande la machine en 3D ; un bouton par geste à la main |
+| Achats | Une liste numérotée, avec les quantités |
+| Planches | Le plan de chaque planche de 800 × 600 mm, à scier en quatre morceaux pour une petite machine |
+| Montage, Câblage, Logiciel | Pas à pas ; toutes les vis ; réglages FluidNC ; page web donnée par la carte, qui montre les deux mesures et règle la machine |
+| Calculs, À faire | Efforts, précision, ce qui est estimé ; ce qui reste à mesurer et à essayer |
 
-Les grandes planches sont en deux couches collées, en morceaux aux joints décalés, pour tenir sur un petit laser.
+Les grandes planches sont en deux couches collées, en morceaux aux joints décalés.
 
-**Rien n'a été construit ni essayé**, et les cotes de l'affleureuse sont estimées sur photo : mesure la tienne avant de découper.
+**Rien n'a été construit ni essayé.** Le corps de l'affleureuse est mesuré, le reste de ses cotes est estimé sur photo : mesure la tienne avant de découper.
 
-> **Sécurité.** Une fraise à 32 000 tours par minute blesse gravement. La carte ne commande jamais l'affleureuse (230 V) : il faut un arrêt d'urgence sur son alimentation **avant la première coupe**, et il n'est pas dans le modèle. Débranche avant de toucher à la fraise.
+> **Sécurité.** Une fraise à 32 000 tours par minute blesse gravement. La carte ne commande jamais l'affleureuse (230 V), et l'application non plus : c'est l'arrêt d'urgence, devant à droite, qui coupe tout. Essaie-le **avant la première coupe**. Débranche avant de toucher à la fraise.
 
 ## Table pour la scie : dans l'app
 
-Vue 3D avec quatre curseurs (hauteur, rallonge de droite, table de sortie, largeur de coupe), achats, découpe, gabarits de perçage au laser, montage, mise à niveau, guide motorisé et calculs. Les listes de bois et de boulons suivent les tailles choisies.
+Vue 3D avec quatre curseurs (hauteur, rallonge de droite, table de sortie, largeur de coupe), simulation des réglages et des coupes, achats, découpe, gabarits de perçage au laser, montage, mise à niveau, guide, traîneau de coupe, calculs et liste de ce qui reste à faire. Les listes de bois et de boulons suivent les tailles choisies.
 
 **Rien n'a été construit ni essayé**, et les cotes de la scie viennent de la fiche d'une version plus récente : mesure la tienne avant de couper.
 
 > **Sécurité.** Débranche la scie avant de travailler dessus. Le couteau diviseur et le protecteur restent en place, et le guide ne se referme jamais vers l'arrière de la lame.
+
+## Découpeuse laser : dans l'app
+
+Vue 3D, simulation de quelques travaux avec leur durée, sécurité, achats, montage, câblage, réglages FluidNC et calculs.
+
+**Rien n'a été construit ni essayé**, et le module laser est estimé sur photo : mesure le tien avant d'acheter le reste.
+
+> **Sécurité.** Laser de classe 4 : un reflet peut rendre aveugle en un instant, et la machine peut mettre le feu. Caisson toujours fermé, coupure par relais et jamais par la carte, et **ne jamais laisser couper seul**. Lis la page **Sécurité** avant tout le reste.
 
 ## Licence
 

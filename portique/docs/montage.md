@@ -10,7 +10,7 @@
 
 À la perceuse à colonne, **avant** l'assemblage. Les places sont dans **Mesures et calculs** : elles évitent les raccords.
 
-1. Bride la barre à plat, rainures de face vers le haut, contre une **butée** : tous les rails sont alors percées sur la même ligne.
+1. Bride la barre à plat, rainures de face vers le haut, contre une **butée** : tous les rails sont alors percés sur la même ligne.
 2. Perce de part en part à **3,2 mm**, au milieu de la rainure, lentement, avec une goutte d'huile.
 3. Pose une vis 3 × 50 : sa tête descend dans la rainure et touche le bord du trou. Elle ne doit **pas coincer sur les pentes** ni dépasser de la face.
 4. Ébavure tout, surtout **dans les rainures du dessus et du dessous** : un copeau y abîme les roues.

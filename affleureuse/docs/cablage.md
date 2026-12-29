@@ -61,34 +61,56 @@ Moteurs, contacts et zéro : des **fils fins sans gaine**, torsadés ensemble. C
 > **Contacts du blocage : jamais de fil rouge, et `SDA` reste vide.** La broche `SCL` va directement au processeur, sans protection : du 5 V la grillerait. Sur la prise I2C, l'ordre est `3V3`, `G`, `SDA`, `SCL` : `SDA` est **entre** tes deux fils, elle sert au démarrage de la carte. Un fil dessus par erreur, et la carte ne démarre plus. **Lis les noms sur la carte**, et branche courant coupé.
 
 - La broche `gpio.22` de la prise Probe est à **vérifier** sur le [plan officiel de la carte](https://github.com/makerbase-mks/MKS-DLC32/tree/main/MKS-DLC32-main/hardware). **N'utilise jamais sa broche 5V** pour la plaque.
-- **Retire la pince crocodile avant** de rebrancher l'affleureuse.
+- **Retire les deux pinces crocodile avant** de rebrancher l'affleureuse.
 
 ## Le trajet des câbles
 
+### La niche
+
 - La carte est **dans une niche**, rentrée dans le dos du caisson. Son couvercle, au ras, tient **en force** : tire-le par son trou, un doigt suffit. Une cloison la sépare du 230 V. La niche est ouverte seulement par-dessous, par le côté et par des fentes : peu de sciure y entre.
-- Les trois moteurs et les trois contacts du zéro sont **fixes** : aucun de ces câbles ne plie.
-- **Contacts du blocage** : ils suivent la butée. Leurs câbles restent **dessus**, à travers un trou de 5 mm dans chaque équerre. Celui de gauche traverse aussi le carter d'aspiration, tout au fond : **bien tendu et collé contre la semelle**, sur toute la traversée, pour que rien ne pende du côté de la fraise. **Deux connecteurs à levier**, collés contre le dos de la butée, à droite du carter, entrées vers l'arrière, **à côté de la rainure du protecteur, jamais dessus** : sa vis y coulisse : les trois blancs dans l'un, les trois noirs dans l'autre. Leviers dehors, pour pouvoir les ouvrir. Enfile les fils par leur bout coupé, la fiche ne passe pas.
-- **Deux fils seulement** en repartent : prends-les dans ce qui reste du câble de droite. Colle-les au bord de la semelle, derrière. Ils vont **tout droit** à un trou de 4 mm du plateau, et y **coulissent** : quand la butée recule, le fil en trop redescend dans la niche et y pend en U. De là, ils vont à la prise **I2C** par deux fils Dupont. Longueur : butée tout devant, il doit rester un petit U dans la niche ; colle les fils juste après lui, pour que rien ne tire sur la prise. Ponce bien les bords du trou. Si le fil ne redescend pas tout seul, enfile un petit écrou sur le U : son poids le tire.
-- **Les crochets sont en bois**, collés dans l'armature. **Ouverts** pour le 230 V : ses fiches sont trop grosses, donc tu poses le câble dedans. Il n'y en a plus que pour ces câbles-là.
-- **Les petits U** tiennent tous les autres câbles contre les parois : bois de 3 mm, **une seule taille**, 44 × 11 mm, avec au milieu un creux de 24 mm de large et 6,5 mm de profondeur. Il en faut **20**. Coupe-les dans une chute : ils ne sont pas dans la découpe. Pose les câbles, puis colle les deux pattes par-dessus.
-- **Un U juste avant et un juste après chaque angle**, sinon les fils coupent le coin.
-- **Fils du zéro** : contre le fond, puis ils se séparent. Les deux **montent contre le fond**, à gauche, dans les mêmes U ; le bleu passe par-dessus les deux câbles de la butée. En haut, le **bleu** suit le **dessous du plateau**, tout droit vers l'avant, jusqu'au support de sa pince. Le **noir** s'arrête avant, et pend.
-- **Câbles de la butée, à gauche** : contre le fond, jusqu'à la descente.
-- **Câbles de la butée, à droite** : ils montent, se posent **sur le dessus de la niche**, sans U, et rejoignent les autres dans la descente. Pose-les avant le plateau.
+- **Tous les câbles y entrent au même endroit**, par une fente en bas de son côté gauche. Ils montent le long de ce mur, devant la tablette : rien ne passe devant la carte.
+- **Le fil en trop** va sur la tablette au-dessus de la carte : les câbles des moteurs et des contacts font 1 m, il en reste presque toujours. Enroule-le là, puis fais redescendre chaque câble par **son encoche**, au bord de la tablette, jusqu'à sa prise : il y en a sept, une par câble. **Ne coupe rien.**
+
+### Ce qui tient les câbles
+
+- **Les petits U** tiennent les câbles de la carte contre les parois : bois de 3 mm, **une seule taille**, 44 × 11 mm, avec au milieu un creux de 24 mm de large et 6,5 mm de profondeur. Il en faut **20**. Coupe-les dans une chute : ils ne sont pas dans la découpe. Pose les câbles, puis colle les deux pattes par-dessus. **Un U juste avant et un juste après chaque angle**, sinon les fils coupent le coin.
+- **Les crochets en bois**, ouverts, collés dans l'armature, sont pour le 230 V seulement : ses fiches sont trop grosses pour un passage fermé, tu poses le câble dedans.
+- **Les serflex** passent tous par des trous de 5 mm. Deux dans le mur, autour des câbles qui montent, en bas et sous la tablette ; deux pour le rouleau du câble 20 V ; deux pour celui de l'affleureuse. Ne serre pas fort. Les six trous du fond, au-dessus de la tablette, restent libres, si tu en veux d'autres.
+
+### Moteurs et contacts
+
+Les trois moteurs et les trois contacts du zéro sont **fixes** : aucun de ces câbles ne plie.
+
+- **Butée, à gauche** : contre le fond, jusqu'à la descente.
+- **Butée, à droite** : ils montent, se posent **sur le dessus de la niche**, sans U, et rejoignent les autres dans la descente. Pose-les avant le plateau.
 - **La descente**, contre le fond, juste à gauche de la niche : les cinq câbles y sont côte à côte, dans les mêmes U.
-- **Comment marche le zéro :** la plaque et la fraise sont les deux bouts d'un interrupteur.
+- **Hauteur** : ses deux câbles passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
 
-  | Fil | Un bout | L'autre bout |
-  |---|---|---|
-  | Noir | Serré dans une **pince crocodile**, à mettre sur le bout de la vis de la **plaque**, sous le protecteur | Broche `G` de la prise **Probe** |
-  | Bleu | Serré dans une **pince crocodile**, à mettre sur la queue de la **fraise** | Broche `S` de la prise **Probe** |
+### Blocage de la butée
 
-  Les deux pinces ne servent que pendant le réglage. Le reste du temps, la bleue est pincée sur une languette de bois, **sous la table, à gauche de la fraise** : tu l'attrapes par l'ouverture de devant et tu pinces la queue de la fraise. **Remets-la sur sa languette avant de rebrancher l'affleureuse** : son fil ne doit jamais pendre près de la fraise. Quand la fraise monte et touche la plaque, le courant passe : la carte sait que la pointe est au ras de la table, et s'arrête.
-- Les câbles du moteur et du contact de la **hauteur** passent dans les deux trous de la languette, en bas du dos du module, avant d'aller à la niche.
-- **Tous les câbles entrent dans la niche au même endroit**, par une fente en bas de son côté gauche. Ils montent le long de ce mur, devant la tablette : rien ne passe devant la carte.
-- **Le fil en trop** va sur la tablette au-dessus de la carte : les câbles des moteurs et des contacts font 1 m, il en reste presque toujours. Enroule-le là, puis fais redescendre chaque câble par **son encoche**, au bord de la tablette, jusqu'à sa prise : il y en a sept, une par câble. **Ne coupe rien.** Le couvercle ferme le tout.
-- **Les serflex des câbles** : tous passent par des trous de 5 mm. Deux dans le mur, autour des câbles qui montent, en bas et sous la tablette ; deux pour le rouleau du câble 20 V ; deux pour celui de l'affleureuse. Ne serre pas fort. Les six trous du fond, au-dessus de la tablette, restent libres, si tu en veux d'autres.
-- **Fils du zéro :** le **noir** quitte le fond après son dernier petit U, **pend sous la table** et ressort par un trou de 3 mm du plateau, derrière à gauche, derrière la butée. Sa pince reste couchée au bord : elle ne passe pas dans le trou. Pour t'en servir, **tire dessus** et pince la vis de la plaque ; après, lâche-le, il redescend tout seul. Rien à enrouler. Laisse environ 50 cm de mou. Le **bleu** passe sous le plateau, sort par le trou du support de la pince et fait une courte boucle : juste de quoi atteindre la fraise, pas plus. Un point de colle dans le trou l'empêche de glisser.
+- Ces câbles suivent la butée. Ils restent **dessus**, à travers un trou de 5 mm dans chaque équerre. Celui de gauche traverse aussi le carter d'aspiration, tout au fond : **bien tendu et collé contre la semelle**, sur toute la traversée, pour que rien ne pende du côté de la fraise. Enfile les fils par leur bout coupé, la fiche ne passe pas.
+- **Deux connecteurs à levier** les réunissent : les trois blancs dans l'un, les trois noirs dans l'autre. Colle-les contre le dos de la butée, à droite du carter, entrées vers l'arrière, leviers dehors pour pouvoir les ouvrir. **À côté de la rainure du protecteur, jamais dessus** : sa vis y coulisse.
+- **Deux fils seulement** en repartent : prends-les dans ce qui reste du câble de droite. Colle-les au bord de la semelle, derrière. Ils vont **tout droit** à un trou de 4 mm du plateau, et y **coulissent** : quand la butée recule, le fil en trop redescend dans la niche et y pend en U. De là, ils vont à la prise **I2C** par deux fils Dupont.
+- Longueur : butée tout devant, il doit rester un petit U dans la niche ; colle les fils juste après lui, pour que rien ne tire sur la prise. Ponce bien les bords du trou. Si le fil ne redescend pas tout seul, enfile un petit écrou sur le U : son poids le tire.
+
+### Fils du zéro
+
+La plaque et la fraise sont les deux bouts d'un interrupteur. Quand la fraise monte et touche la plaque, le courant passe : la carte sait que la pointe est au ras de la table, et s'arrête.
+
+| Fil | Un bout | L'autre bout |
+|---|---|---|
+| Noir | Serré dans une **pince crocodile**, à mettre sur le bout de la vis de la **plaque**, sous le protecteur | Broche `G` de la prise **Probe** |
+| Bleu | Serré dans une **pince crocodile**, à mettre sur la queue de la **fraise** | Broche `S` de la prise **Probe** |
+
+Les deux **montent contre le fond**, à gauche, dans les mêmes U ; le bleu passe par-dessus les deux câbles de la butée. Puis ils se séparent :
+
+- **Le noir** quitte le fond après son dernier U, **pend sous la table** et ressort par un trou de 3 mm du plateau, derrière à gauche, derrière la butée. Sa pince reste couchée au bord : elle ne passe pas dans le trou. Pour t'en servir, **tire dessus** et pince la vis de la plaque ; après, lâche-le, il redescend tout seul. Laisse environ 50 cm de mou.
+- **Le bleu** suit le **dessous du plateau**, tout droit vers l'avant, sort par le trou du support de la pince et fait une courte boucle : juste de quoi atteindre la fraise, pas plus. Un point de colle dans le trou l'empêche de glisser.
+
+Les pinces ne servent que pendant le réglage. Le reste du temps, la bleue est pincée sur une languette de bois, **sous la table, à gauche de la fraise** : tu l'attrapes par l'ouverture de devant. **Remets-la sur sa languette avant de rebrancher l'affleureuse** : son fil ne doit jamais pendre près de la fraise.
+
+### Téléphone, affleureuse, 20 V
+
 - **Câble du téléphone** : une **prise USB-C** est encastrée dans le plateau, en face du téléphone, derrière la butée : même reculée à fond, elle ne passe jamais dessus. Son petit câble descend dans la niche, jusqu'au chargeur. Dessus, un câble de 50 cm va au téléphone et suit la butée. **Laisse-le branché dans la prise**, ou couvre-la : elle regarde vers le haut, et la sciure y entrerait.
 - **Le câble de l'affleureuse** fait 1,80 m, il en faut environ 60 cm. Roule le reste **devant la niche**, à droite du module, en deux couches, sans serrer les tours, et tiens-le par **deux serflex** dans ses quatre trous. Passe ces serflex avant de rouler le câble 20 V, derrière. Entre l'affleureuse et le rouleau, laisse une boucle d'environ 40 cm : l'affleureuse monte et descend. Elle ne traîne pas sur l'établi et reste loin des vis. Le bout repart sous la niche, puis monte dedans, jusqu'à la prise du bas.
 - **Le câble 20 V** passe par le trou de la cloison. Il fait 2 m et il en faut moins de 30 cm : roule le reste contre le fond, côté chargeur, et tiens-le par **deux serflex**, un de chaque côté, dans ses quatre trous.

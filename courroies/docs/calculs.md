@@ -47,4 +47,4 @@ Donc **ne change rien d'avance**. Une fois monté, trace un grand rectangle. S'i
 
 ## Pour aller plus loin
 
-Les formules complètes sont dans [KinematicModel.md](https://github.com/nikivanov/mural/blob/main/KinematicModel.md). Ici, elles sont dans `src/calc/kinematics.ts`.
+Les formules complètes sont dans [KinematicModel.md](https://github.com/nikivanov/mural/blob/main/KinematicModel.md). Ici, elles sont dans `courroies/src/calc/kinematics.ts`.

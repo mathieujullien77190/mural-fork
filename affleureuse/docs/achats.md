@@ -107,7 +107,7 @@ Il faut : **M3 × 16 (4)**, **M3 × 20 (30)**, **M3 × 30 (29)**, 63 écrous et 
 <details>
 <summary class="buy"><b>14. Multiprise de 3, câble de 1,5 m</b><span><a href="https://www.amazon.fr/dp/B09BJVZCF1">Legrand extra-plate, avec terre</a></span><span>7,24 €<small>utilisé : 7,24 €</small></span><span>31 déc.</span></summary>
 
-**Pourquoi :** l'arrêt d'urgence n'a qu'une prise, il en faut deux : l'affleureuse, le chargeur de la carte et celui du téléphone. Modèle sans interrupteur, exprès.
+**Pourquoi :** l'arrêt d'urgence n'a qu'une prise, il en faut trois : l'affleureuse, le chargeur de la carte et celui du téléphone. Modèle sans interrupteur, exprès.
 
 **À la réception :** elle doit faire **166,5 × 54 × 37,5 mm**, comme sur le plan de l'annonce. La niche accepte 183 × 58.
 

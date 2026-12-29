@@ -22,7 +22,7 @@ Deux rails sont vissés au mur, un en haut et un en bas. Un montant roule dessus
 
 ## Pourquoi pas tout le mur
 
-- **À gauche**, il faut loger le moteur, la plaque et le bout du rail : le côté du cadre aussi : 24 cm perdus, car le feutre est à droite du montant. À droite, 9 cm.
+- **À gauche**, il faut loger le moteur, la plaque, le bout du rail et le côté du cadre : 24 cm perdus, car le feutre est à droite du montant. À droite, 9 cm.
 - **En haut et en bas**, le chariot du feutre s'arrête contre les moteurs des rails.
 - Les bandes qui restent se finissent à la main, ou en retournant le chariot du feutre pour l'autre côté.
 
