@@ -25,7 +25,7 @@
 - Les caisses vides glissent sur leur socle, guidées par le dedans de leurs deux longerons du bas (il l'a montré sur une image) : deux bandes de contreplaqué de 15 mm collées à plat en dernier, une troisième au fond qui les arrête, à sa demande ; pas de tasseau sous le socle, il l'a refusé.
 - 1 cm de jour entre poteaux et socles ou caisses (`TRAY.play`), à sa demande. La planche pleine, elle, fait pile la taille du trou entre les tables, à sa demande.
 - Poutres basses d'un seul chevron, à sa demande : une pour toute la gauche, une pour toute la droite, devant et derrière.
-- Vue 3D, à sa demande : un bouton sort et rentre les blocs vides (la caisse seule, son socle reste) ; une machine ajoutée ou enlevée glisse (`slide`, `change`).
+- Vue 3D, à sa demande : un mur derrière (`ROOM.behind`) et un à gauche ; un bouton sort et rentre les blocs vides (la caisse seule, son socle reste) ; une machine ajoutée ou enlevée glisse (`slide`, `change`).
 - Aucun taquet au fond des places, à sa demande : quatre vis à bois à tête noyée par socle le retiennent ; ne jamais les retirer des textes, il glisserait ; garder « rien ne l'arrête au fond » dans les textes.
 - La scie ne dépasse jamais du fond, à sa demande : elle est avancée, et son bras d'onglet dépasse devant de 20 cm. Le fond est encore ouvert derrière le centre, mais plus rien ne l'exige.
 - L'aspirateur (`VACUUM`) entre et sort en roulant : pas de poutre basse devant lui, et les poutres basses de ses côtés passent du côté des places. Il ne rentre plus sous 93 cm de haut, ou avec une place du centre de plus de 80 cm.

@@ -35,8 +35,8 @@ export interface Settings {
 /** Tout est fixe, sans curseur, à la demande de l'utilisateur : hauteur de 97 (pieds à mi-course), profondeur de 60, place du centre de 72. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
 export const START: Settings = { height: 970, depth: 600, bay: 720 }
 
-/** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
-export const ROOM = { wall: 3200, right: 2300, gap: 10 }
+/** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. `behind` : des poteaux du fond au mur de derrière, pour les câbles, supposé. */
+export const ROOM = { wall: 3200, right: 2300, gap: 10, behind: 20 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : sa largeur, et la table au bout, à droite. */
 export const SECOND = { bay: 720, table: 630 }
 /** Troisième place, au milieu de la table de gauche : la perceuse à colonne y reste montée, à sa demande. Même largeur que la deuxième : leurs socles s'échangent. */

@@ -23,7 +23,7 @@ Machines débranchées.
 ## 2. À mesurer dans le garage
 
 - La longueur libre : 5,50 m dans le modèle.
-- La place derrière : 68 cm du bord des tables à l'arrière des poteaux. Laisse de quoi passer les câbles des prises.
+- La place derrière : 68 cm du bord des tables à l'arrière des poteaux. Compte 2 cm de plus jusqu'au mur, comme dans la vue 3D, pour passer les câbles des prises : soit **70 cm**.
 - La place devant la scie : sa poignée d'onglet dépasse les tables de 20 cm.
 - Les prises murales, et ce que protège leur disjoncteur.
 
