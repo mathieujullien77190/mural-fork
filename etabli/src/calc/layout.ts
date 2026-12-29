@@ -49,10 +49,10 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas sous la table à gauche de la scie : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords, la place de deux guides ;
+ * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas sous la table à gauche de la scie : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 27, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
-export const BIN = { long: 600, wide: 400, foot: 376, high: 320, front: 15, gap: 32, out: 270, load: 20 }
+export const BIN = { long: 600, wide: 400, foot: 376, high: 320, front: 15, gap: 5, out: 270, load: 20 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -230,13 +230,13 @@ export const layout = (s: Settings) => {
   const [a, b] = [close[0].x + THIN + 5, close[1].x - 5]
   const [shelf, stop] = [low + TALL, -BIN.front - BIN.long]
   add('butée', 'Butée des bacs', [a, shelf - 50, stop - PANEL], [b, shelf + 45, stop])
-  /** Sous chaque bac, deux tasseaux à plat, un par bord ; de chaque côté de son pied, un tasseau debout qui le guide, 1 mm de jeu : 2 en tout, à la demande de l'utilisateur. */
+  /** Sous chaque bac, deux tasseaux à plat, un par bord ; de chaque côté de son pied, un tasseau debout qui le guide, 1 mm de jeu : 2 en tout, à la demande de l'utilisateur. Celui du milieu sert aux deux. */
   const mid2 = (a + b) / 2
   const bar = (what: string, x: number, wide: number, high: number) => ({ what, from: [x - wide / 2, shelf, stop] as P3, to: [x + wide / 2, shelf + high, -20] as P3 })
   const pitch = BIN.wide + BIN.gap
   const rails = [
     ...[-1, 1].flatMap((k) => [-1, 1].map((n) => bar('Rail d’un bac', mid2 + (k * pitch) / 2 + n * (BIN.wide / 2 - 35), 40, 27))),
-    ...[-1, 1].flatMap((k) => [-1, 1].map((n) => bar('Guide d’un bac', mid2 + (k * pitch) / 2 + n * (BIN.foot / 2 + 1 + 13.5), 27, 40))),
+    ...[-1, 0, 1].map((k) => bar('Guide des bacs', mid2 + k * (pitch / 2 + BIN.foot / 2 + 1 + 13.5), 27, 40)),
   ]
   /** Dessous de chaque bac, au milieu. */
   const bins = [-1, 1].map((k): P3 => [mid2 + (k * pitch) / 2, shelf + 27, stop + BIN.long / 2])
