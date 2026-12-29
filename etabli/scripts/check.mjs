@@ -4,7 +4,7 @@ import * as THREE from 'three'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
+const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BACK_GAP, BOLT, KEY, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
 const { APRON, DRILL, DRILL_TABLE, PLANER, ROUTER, ROUTER_FOOT, SAW, SKID, SLEEPER, cart, machines } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
@@ -51,8 +51,10 @@ for (const s of cases) {
     }
     for (let j = i + 1; j < parts.length; j++) for (const p of parts[i]) for (const q of parts[j]) if (overlap(p, q)) say('tiges', `deux se croisent : ${b.through.map((w) => w.mark)} et ${l.bolts[j].through.map((w) => w.mark)} (${at})`)
     const past = b.length - b.over - b.grip
-    if (b.sunk ? past < WASHER + NUT + 1 || past > b.sunk : past < BITE) say('tiges', `mauvaise longueur, ${past} mm (${at})`)
+    if (b.sunk ? past < WASHER + NUT + 1 || past > b.sunk : past < KEY + BITE) say('tiges', `mauvaise longueur, ${past} mm (${at})`)
     // la visseuse passe droit sous chaque réglage
+    // tête noyée, et l'écrou tombe sur le bout fileté
+    if (b.sunk && (WASHER + BOLT.head > b.sunk || b.over + b.grip + WASHER < b.length - BOLT.thread)) say('tiges', `tête ou filetage (${at})`)
     if (!b.sunk) {
       const [x, y, z] = b.at
       for (const [r, a, e] of [[10, y - 100, y - 16], [28, y - (b.through[0].name === 'Glissière' ? 230 : 300), y - 100]]) for (const w of l.pieces) if (overlap({ from: [x - r, a, z - r], to: [x + r, e, z + r] }, w)) say('visseuse', `${w.mark} ${w.name} gêne sous ${b.through[0].mark} (${at})`)
@@ -76,6 +78,7 @@ for (const s of cases) {
   const boardsBack = l.pieces.filter((p) => p.name === 'Fond')
   const ups = l.posts.filter((p) => p.name === 'Poteau du fond')
   if (ups.length !== l.posts.length / 2 || ups.some((p) => !near(p.from[1], l.floor + FOOT) || !near(p.to[1], BACK_POST))) say('fond', `poteaux pas d’un seul tenant (${at})`)
+  for (const p of l.pieces.filter((q) => q.part === 'plateaux')) if (!near(p.to[2] - p.from[2], 600) || !near(p.from[2], -s.depth + BACK_GAP)) say('fond', `plateau sans son jour (${at})`)
   if (boardsBack.some((p) => !near(p.to[2], -s.depth))) say('fond', `pas plat (${at})`)
   for (const p of boardsBack) {
     if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length < 2 || p.to[0] - p.from[0] > MDF.length || ![p.from[0], p.to[0]].every((x) => ups.some((u) => x >= u.from[0] - 1e-6 && x <= u.to[0] + 1e-6)) || 2 * (p.to[1] - p.from[1]) + KERF > MDF.width) say('fond', `panneau sans ses poteaux, ou trop grand pour le MDF (${at})`)
@@ -365,7 +368,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     // ses deux cales, enlevées avant qu'elle sorte : en place, elles ne la touchent pas, et la planche pose dessus
     ...(l.pieces.filter((p) => p.part === 'cales').length === 2 ? [] : ['pas ses deux cales']),
     ...l.pieces.filter((p) => p.part === 'cales').flatMap((p) => router.meshes.filter((q) => { const b = new THREE.Box3().setFromObject(q.mesh, true); return overlap(p, { from: [b.min.x + l.bays[1].x, b.min.y, b.min.z], to: [b.max.x + l.bays[1].x, b.max.y, b.max.z] }) }).map((q) => `cale dans ${q.label}`)),
-    ...(l.pieces.filter((p) => p.part === 'cales').every((p) => l.bolts.filter((b) => b.through[0] === p).length === 2) ? [] : ['cale sans ses deux tiges']),
+    ...(l.pieces.filter((p) => p.part === 'cales').every((p) => l.bolts.filter((b) => b.through[0] === p).length === 2) ? [] : ['cale sans ses deux boulons']),
     ...(l.pieces.filter((p) => p.bite).length === 1 ? [] : ['fond sans son encoche']),
     ...(real.length === 4 && real.every((b) => feet.some((k) => [0, 2].every((a) => Math.abs(b.min.getComponent(a) - k.from[a]) < 1 && Math.abs(b.max.getComponent(a) - k.to[a]) < 1))) ? [] : ['pieds ailleurs que prévu']),
     ...(router.meshes.length > 300 && router.meshes.some((q) => q.key === 'affleureuse-vis') ? [] : ['pièces perdues']),

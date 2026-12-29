@@ -46,6 +46,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 4. Les quatre doivent porter : aucune tige ne doit tourner dans le vide.
 5. Bloque les contre-écrous, contrôle encore à la règle.
 
+- Garde au moins **8 mm de filet dans l'insert** : le début, là où entre la clé, n'en a souvent pas. Mesure ce creux sur les inserts reçus ; le calcul compte 10 mm, estimé.
 - La course est petite, la même que sous les tables. C'est pour mettre à niveau, **pas pour couper en biais**.
 - Au centre, le réglage reste quand tu changes de machine, mais chacune a son épaisseur : contrôle à chaque échange.
 - **Ne penche jamais la scie exprès** : son bras pourrait descendre ou remonter tout seul.

@@ -1,5 +1,5 @@
 import { FEET, FENCE, TABLE } from '#affleureuse/sizes'
-import { BATTEN, layout, PANEL, SECOND, START, THIN, THIRD, TRAY, WALL_GAP, type Layout, type P3 } from './layout.ts'
+import { BACK_GAP, BATTEN, layout, PANEL, SECOND, START, THIN, THIRD, TRAY, WALL_GAP, type Layout, type P3 } from './layout.ts'
 
 /** Ce qu'on peut poser dans une place. */
 export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
@@ -35,7 +35,7 @@ const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traver
  * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `fence` : la face de son guide ; il lui faut 34 cm
  * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
  */
-export const SAW = { width: 700, depth: 800, front: 121, fence: -329, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
+export const SAW = { width: 700, depth: 800, front: 119, fence: -331, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
 /**
  * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, à la demande de l'utilisateur. De chaque côté, un patin dehors, qui glisse sur la glissière ; les montants
  * contre lui ; le longeron du haut contre leur dedans, pour laisser la visseuse descendre jusqu'aux vis du patin (`screw`, `at` : depuis le bord des tables). La scie se boulonne sur les deux traverses du milieu.
@@ -131,7 +131,7 @@ const planerFrame = (): Block[] => {
 const planer = (): Block[] => [
   ...planerFrame(),
   // de sa table aux plateaux, au même niveau : elles remplacent ses rallonges. À 2 mm de chacun, et de la profondeur des tables, à la demande de l'utilisateur
-  ...both([b('Tablette de la raboteuse', 'bois', [PLANER.bed / 2 + PLANER.gap, -PANEL, -START.depth], [START.bay / 2 - PLANER.gap, 0, 0])]),
+  ...both([b('Tablette de la raboteuse', 'bois', [PLANER.bed / 2 + PLANER.gap, -PANEL, -START.depth + BACK_GAP], [START.bay / 2 - PLANER.gap, 0, 0])]),
 ]
 export const machines = (): Machine[] => [
   { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’au dos des poteaux, l’établi à 1 cm du mur, et sa poignée d’onglet dépasse devant de 12 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },

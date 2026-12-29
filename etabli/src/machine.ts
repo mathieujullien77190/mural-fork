@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
-import { BACK, BIN, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, BIN, BOLT, DRAWER, FOOT, LOCKNUT, NUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cart, machines, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
@@ -41,10 +41,10 @@ export const PARTS: Part[] = [
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se desserre par-devant pour la déplacer. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi la machine qu’on glisse. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. En bas, un seul chevron tient toute la gauche, un autre toute la droite, et ceux du centre les relient sous la machine : devant et derrière chaque machine, rien ne gêne.' },
-  { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
+  { id: 'boulons', label: 'Boulons du châssis', group: 'Châssis', info: 'Boulon M8 × 100 à tête hexagonale, tout fait. Tête, écrou et rondelles noyés de 17 mm dans le bois. Deux par croisement.' },
   { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Seize pieds M10 à rotule, un par poteau : le châssis pose partout, même si le sol est en pente. Le contre-écrou, serré contre le bois, porte la charge.' },
   { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie, de la perceuse et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
-  { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes tiges que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
+  { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes boulons que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
   { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie, de la raboteuse et de la perceuse, et renforts sous les plateaux. Sans colle : dessus en contreplaqué, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
@@ -145,23 +145,23 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     }
     put(p.part, `bois-${i}`, p.mark ? `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm` : `${p.name} : ${[...size].sort((a, b) => b - a).slice(0, 2).map(Math.round).join(' × ')} mm`, o)
   })
-  // ---- tiges : une forme pour toutes celles du châssis, une pour les réglages ----
+  // ---- boulons du châssis, une forme par épaisseur serrée ; tiges des réglages ----
   const shapes = new Map<string, THREE.BufferGeometry>()
   l.bolts.forEach((b, i) => {
-    let g = shapes.get(b.use)
+    let g = shapes.get(b.use + b.grip)
     if (!g) {
-      const list = [rod(4, b.length, -b.over), rod(8.4, WASHER, -WASHER), rod(HEX, NUT, -WASHER - NUT, 6)]
+      const list = [rod(4, b.length, -b.over), rod(8.4, WASHER, -WASHER), b.sunk ? rod(HEX, BOLT.head, -WASHER - BOLT.head, 6) : rod(HEX, NUT, -WASHER - NUT, 6)]
       if (b.sunk) list.push(rod(8.4, WASHER, b.grip), rod(HEX, NUT, b.grip + WASHER, 6))
       else list.push(rod(HEX, NUT, -WASHER - 2 * NUT, 6), rod(8.4, WASHER, TALL), rod(HEX, LOCKNUT, TALL + WASHER, 6), rod(8.4, WASHER, b.grip - WASHER), rod(HEX, NUT, b.grip - WASHER - NUT, 6))
       const merged = new THREE.Group()
       merged.add(...list.map((q) => new THREE.Mesh(q, steel)))
       fuse(merged)
-      shapes.set(b.use, (g = (merged.children[0] as THREE.Mesh).geometry))
+      shapes.set(b.use + b.grip, (g = (merged.children[0] as THREE.Mesh).geometry))
     }
     const mesh = new THREE.Mesh(g, steel)
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...b.dir))
     mesh.position.set(...b.at)
-    put(b.sunk ? 'boulons' : 'niveau', `tige-${i}`, `${b.sunk ? 'Châssis' : 'Réglage de niveau'} : tige filetée M8, ${b.length} mm`, mesh)
+    put(b.sunk ? 'boulons' : 'niveau', `tige-${i}`, b.sunk ? `Châssis : boulon M8 × ${b.length}, tête hexagonale` : `Réglage de niveau : tige filetée M8, ${b.length} mm`, mesh)
   })
   const foot = new THREE.Group()
   foot.add(...[rod(5, 60, 23), new THREE.CylinderGeometry(9, 19, 19, 20).translate(0, 9.5, 0), rod(9.5, 8, 24, 6), rod(9.5, 8, FOOT - 8, 6)].map((g) => new THREE.Mesh(g, steel)))

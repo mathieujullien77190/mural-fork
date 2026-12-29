@@ -1,6 +1,6 @@
 import { mainLength, power } from './power.ts'
 import { nb } from '#lib/ui'
-import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { BACK, BOLT, KEY, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { screwCount } from './screws.ts'
 import { machines, type Block, SKID } from './machines.ts'
@@ -110,11 +110,11 @@ export const sheetParts = (l: Layout): Part[] => boards(l).flatMap(({ name, long
 export const plates = (l: Layout): string[][] => packSheets(sheetParts(l), SHEET, SHEET.cut).map((s) => s.map((p) => `${p.long} × ${p.wide}`))
 export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
-  const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level][i] / Math.floor(ROD.length / (length + ROD.cut))))
-  return { frame, level, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 4 * (l.spans.length + mdfParts(l).length), sockets: l.sockets.length }
+  const rods = Math.ceil(level / Math.floor(ROD.length / (LEVEL_ROD + ROD.cut)))
+  return { frame, level, rods, nuts: frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 4 * (l.spans.length + mdfParts(l).length), sockets: l.sockets.length }
 }
 const head = WASHER + 2 * NUT + 0.8
-export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
+export const travel = { up: LEVEL_ROD - head - TALL - PLAY - KEY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
 const DENSITY = { pine: 480, panel: 600, mdf: 750 } // kg/m³
 export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : isMdf(p) ? DENSITY.mdf : DENSITY.panel), 0) + l.stays.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * DENSITY.pine, 0)
 /** Bois d'un tiroir (kg). */
@@ -156,13 +156,13 @@ export const plateTable = (l: Layout) => `**${plates(l).length} plaques de ${SHE
 export const hardwareTable = (l: Layout) => {
   const h = hardware(l)
   return table(['Quincaillerie', 'Nombre', 'Où'], [
-    ['Tige filetée M8, 115 mm', `**${h.frame}**`, 'Châssis : deux par croisement, et deux par cale de la planche de devant'],
+    [`Boulon M8 × ${BOLT.length}, tête hexagonale, zingué, classe 8.8 (DIN 931)`, `**${h.frame}**`, 'Châssis, tout fait, rien à couper : deux par croisement, et deux par cale de la planche de devant'],
     [`Tige filetée M8, ${LEVEL_ROD} mm`, `**${h.level}**`, 'Réglages de niveau : deux par traverse des tables, et quatre par place'],
-    ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper toutes ces tiges'],
-    ['Écrou M8', `**${h.nuts}**`, 'Deux par tige du châssis, trois par réglage'],
+    ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper les tiges des réglages seulement'],
+    ['Écrou M8', `**${h.nuts}**`, 'Un par boulon du châssis, trois par réglage'],
     ['Écrou frein M8', `**${h.locknuts}**`, 'Un par réglage'],
-    ['Rondelle M8', `**${h.washers}**`, 'Sous chaque écrou'],
-    ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
+    ['Rondelle M8', `**${h.washers}**`, 'Sous chaque tête et chaque écrou'],
+    ['Insert à visser M8 × 20, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Traverses sous l’affleureuse : une à chaque bout, dans la glissière'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, '**4**', 'Cadre de la perceuse : deux par longeron du bas, dans la glissière'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${4 * SKID.at.length}**`, 'Cadres de la scie et de la raboteuse : deux par patin, dans la glissière, à enlever pour l’échange'],

@@ -42,7 +42,9 @@ export interface Settings {
   bay: number
 }
 /** Tout est fixe, sans curseur, à la demande de l'utilisateur : hauteur de 97 (pieds à mi-course), profondeur de 60, place du centre de 72. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
-export const START: Settings = { height: 970, depth: 600, bay: 720 }
+/** Jour entre les plateaux, profonds de 600, et le fond, à la demande de l'utilisateur : sans lui, un plateau incliné appuie sur le fond. `depth` va du bord devant à la face du fond, jour compris. */
+export const BACK_GAP = 2
+export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 720 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
@@ -96,11 +98,14 @@ export const FOOT = (FOOT_RANGE[0] + FOOT_RANGE[1]) / 2
 /** Entre poutre et traverse : la place de l'écrou frein et du contre-écrou, et la course du réglage. */
 export const PLAY = 25
 export const LOCKNUT = 8
-export const FRAME_ROD = 115
-export const POCKET = { radius: 10, depth: 13 }
-/** Cales de la planche devant l'affleureuse : un bout de chevron, tenu contre la traverse voisine par deux tiges, les mêmes que celles du châssis, à la demande de l'utilisateur. `long` : longueur de la cale ; `at` : les tiges, du bord des tables. */
+/** Boulons du châssis tout faits, à la demande de l'utilisateur, au lieu de tiges à couper : M8 × 100, tête hexagonale (DIN 931), dont le bout seul est fileté. `head` : hauteur de tête. Le logement, plus profond, permet une seule longueur pour les deux épaisseurs de croisement. */
+export const BOLT = { length: 100, head: 5.3, thread: 22 }
+export const POCKET = { radius: 10, depth: 17 }
+/** Cales de la planche devant l'affleureuse : un bout de chevron, tenu contre la traverse voisine par deux boulons, les mêmes que ceux du châssis, à la demande de l'utilisateur. `long` : longueur de la cale ; `at` : les boulons, du bord des tables. */
 export const WEDGE = { long: 80, at: [-30, -70] }
-export const LEVEL_ROD = 120
+/** Creux de la clé au début d'un insert, sans filet : estimé, à mesurer sur ceux reçus. */
+export const KEY = 10
+export const LEVEL_ROD = 130
 export const NUT = 6.8
 export const WASHER = 1.6
 /** Prise mini dans un filet. */
@@ -196,7 +201,7 @@ export const layout = (s: Settings) => {
       const dir: P3 = [0, 0, 0]
       dir[axis] = -outer
       const grip = THIN + post.to[axis] - post.from[axis] - 2 * POCKET.depth
-      bolts.push({ use: 'Châssis', length: FRAME_ROD, grip, over: (FRAME_ROD - grip) / 2, sunk: POCKET.depth, at, dir, through: [beam, post] })
+      bolts.push({ use: 'Châssis', length: BOLT.length, grip, over: WASHER, sunk: POCKET.depth, at, dir, through: [beam, post] })
     }
   }
   /** Poutre de gauche à droite, en dedans d'un rang de poteaux. */
@@ -242,9 +247,9 @@ export const layout = (s: Settings) => {
     const beam = pieces.find((p) => p.name === 'Coulisse' && Math.abs((p.from[0] + p.to[0] - 2 * c.x - THIN) / 2 - c.bay * THIN) < 1)!
     const edge = (c.bay > 0 ? c.x + THIN : c.x) + c.bay * TRAY.play
     // sous l'affleureuse, reculée jusqu'au mur, elles vont plus loin que les tables
-    const behind = c === middle[1] || c === end[0] ? Z.derrière + 15 : -s.depth + 2
+    const behind = c === middle[1] || c === end[0] ? Z.derrière + 15 : -s.depth + BACK_GAP + 2
     const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slide - TALL, behind], [Math.max(edge, edge + c.bay * THIN), slide, -10])
-    for (const z of [-TRAY.level.front, -s.depth + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
+    for (const z of [-TRAY.level.front, -s.depth + BACK_GAP + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
   }
   const stays: { what: string; from: P3; to: P3 }[] = []
   wings.forEach((w, i) => {
@@ -256,18 +261,18 @@ export const layout = (s: Settings) => {
       return next - x > 380 ? [x, (x + next) / 2] : [x]
     })
     for (const x of at) {
-      const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + 2], [x + THIN / 2, -PANEL, -10])
+      const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + BACK_GAP + 2], [x + THIN / 2, -PANEL, -10])
       for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2 + (b === level[i][1] ? LEVEL_SHIFT : 0)], dir: [0, 1, 0], through: [t, b] })
     }
     // la petite table du milieu (H5, H6) s'en passe, à la demande de l'utilisateur : ses traverses sont à 21 cm
     if (w.cols !== middle) at.slice(1).forEach((x, k) => {
       for (const row of STAY.rows) {
-        // à droite, c'est l'autre travée qui est décalée : les tiges de la cale passent devant la première
+        // à droite, c'est l'autre travée qui est décalée : les boulons de la cale passent devant la première
         const z = -row - ((k + (w.cols === end ? 1 : 0)) % 2) * STAY.shift
         stays.push({ what: 'Plateau, renfort', from: [at[k] + THIN / 2, -PANEL - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -PANEL, z + BATTEN.thin / 2] })
       }
     })
-    add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth], [w.to, 0, 0])
+    add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth + BACK_GAP], [w.to, 0, 0])
   })
   // ---- cales de la planche devant l'affleureuse, contre les traverses de chaque côté ----
   for (const k of [-1, 1]) {
@@ -276,10 +281,10 @@ export const layout = (s: Settings) => {
     const beam = pieces.find((p) => p.name === 'Traverse' && Math.abs((k < 0 ? p.to[0] : p.from[0]) - face) < 0.01)!
     const grip = 2 * THIN - 2 * POCKET.depth
     crossings.push({ beam: cale, post: beam })
-    for (const z of WEDGE.at) bolts.push({ use: 'Châssis', length: FRAME_ROD, grip, over: (FRAME_ROD - grip) / 2, sunk: POCKET.depth, at: [face - k * (THIN - POCKET.depth), -PANEL - TALL / 2, z], dir: [k, 0, 0], through: [cale, beam] })
+    for (const z of WEDGE.at) bolts.push({ use: 'Châssis', length: BOLT.length, grip, over: WASHER, sunk: POCKET.depth, at: [face - k * (THIN - POCKET.depth), -PANEL - TALL / 2, z], dir: [k, 0, 0], through: [cale, beam] })
   }
   // ---- fond : des morceaux les plus longs possible dans un panneau de 1600, joints au milieu d'un poteau ----
-  const face = -s.depth // son devant, au bord des plateaux
+  const face = -s.depth // son devant, `BACK_GAP` derrière les plateaux
   const spans: [number, number][] = []
   for (const [cols, from, to] of [[[...far, ...close], left, -half], [[...middle, ...end], half, right]] as const) {
     const mids = cols.map((c) => c.x + THIN / 2)

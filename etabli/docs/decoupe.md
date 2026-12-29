@@ -13,13 +13,17 @@
 
 | Trou | Diamètre |
 |---|---|
-| Logements des écrous, sur le dehors des deux pièces, **d'abord** | 20 mm, profond de 13 mm |
-| Tiges du châssis, deux par croisement | 9 mm |
+| Logements des têtes et des écrous, sur le dehors des deux pièces, **d'abord** | 20 mm, profond de **17 mm** |
+| Boulons M8 × 100 du châssis, deux par croisement | 9 mm |
 | Réglages, dans les poutres de niveau, **décalés de 8 mm vers toi dans celles du fond** | 8,5 mm |
 | Réglages des places, à travers les coulisses, **juste sous l'axe de la glissière** : à 175 mm du bord de devant des tables, et à 100 mm de celui de derrière | 8,5 mm |
-| Inserts M8, dessous des traverses et des glissières | Selon la notice de l'insert |
+| Inserts M8, dessous des traverses et des glissières | Selon la notice de l'insert, **35 mm de profondeur** pour le bout de la tige |
 
 Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un au-dessus de l'autre, à 36 mm, dans celles d'avant en arrière et les coulisses.
+
+**Boulons du châssis** : tête d'un côté, écrou de l'autre, une rondelle sous chacun, au fond des logements. Il faut deux douilles de 13, qui entrent dans un trou de 20 mm : essaie-les dans une chute avant de tout percer, et vérifie sur le premier croisement que l'écrou se bloque sur le bois, pas au bout du filetage. Resserre tout après quelques semaines : le bois sèche et rétrécit.
+
+**Plateaux** : 600 mm de profondeur, avec **2 mm de jour** entre eux et le fond. Sans ce jour, un plateau qu'on incline appuie sur le fond.
 
 ## Caissons des machines
 
@@ -42,7 +46,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 6. **Affleureuse**, pas de socle : deux lambourdes de 620 mm à plat, **rabotées à 30 mm** d'épaisseur, en travers sous ses pieds. Une vis de 5 × 60 à chaque bout dans la glissière, tête 2 mm sous le bois, à 20 mm du bout.
 7. **Cadre de la perceuse**, pas de socle : quatre montants, et de chaque côté deux longerons contre leur dedans. Dessus, trois traverses à plat ; en bas, deux debout. Pose-le sur les glissières, deux vis de 5 × 100 par longeron du bas. **Boulonne la semelle dans les deux traverses de derrière** : présente la perceuse avant de les visser, pour que ses trous tombent au milieu.
 8. **Table de la perceuse** : une seule pièce de 716 × 590, à 2 mm des tables de chaque côté et au ras de leur bord devant, entaillée par-derrière au milieu, 334 de large et 378 de profond, juste autour de la semelle. Elle pose sur les montants et sur des cales de contreplaqué de 15 mm. **Mesure ta semelle avant de découper.** Perce un trou de 10 mm dans chaque coin de l'entaille avant de scier : le contreplaqué ne se fendra pas.
-9. **Planche de devant l'affleureuse** : 638 × 92 mm, au ras des tables, à **2 mm** du plateau de l'affleureuse. Dessous, à chaque bout, une cale : un bout de **chevron** de 80 mm. Boulonne-la contre la traverse de la table voisine, **sans colle**, pour pouvoir sortir l'affleureuse : deux tiges filetées de 115 mm, les mêmes que celles du châssis, mêmes trous, mêmes écrous noyés, à 3 et 7 cm du bord des tables, au milieu de la hauteur. Puis colle la planche sur les deux cales. Jamais plus haute que les tables : le bois buterait dessus.
+9. **Planche de devant l'affleureuse** : 638 × 92 mm, au ras des tables, à **2 mm** du plateau de l'affleureuse. Dessous, à chaque bout, une cale : un bout de **chevron** de 80 mm. Boulonne-la contre la traverse de la table voisine, **sans colle**, pour pouvoir sortir l'affleureuse : deux boulons M8 × 100, les mêmes que ceux du châssis, mêmes trous, mêmes logements, à 3 et 7 cm du bord des tables, au milieu de la hauteur. Puis colle la planche sur les deux cales. Jamais plus haute que les tables : le bois buterait dessus.
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en diagonale derrière.
 
