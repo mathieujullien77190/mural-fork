@@ -12,11 +12,13 @@ interface Options {
   far: number
   closest: number
   farthest: number
+  /** Une matière peut percer l'image, et laisser voir la page derrière. */
+  holes?: boolean
 }
 
 /** Rendu, lumière ambiante, caméra et commandes de souris, réglés pareil pour tous les projets. */
 export const createStudio = (host: HTMLElement, o: Options) => {
-  const renderer = new THREE.WebGLRenderer({ antialias: true })
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: o.holes ?? false })
   renderer.shadowMap.enabled = !quality.small
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.toneMapping = THREE.ACESFilmicToneMapping

@@ -27,7 +27,6 @@ export const App = ({ controller }: AppProps) => {
         <Sheet label="Réglages" onClose={close}>
           <Settings
             zeroed={zeroed}
-            trial={controller.trial}
             limits={live.limits}
             onSave={(done, limits) => {
               controller.bound(limits)

@@ -1,7 +1,8 @@
+import { type Door, OPEN, type Wire } from './door.ts'
 import { ADVANCE, RISE } from './guide.ts'
 import { NOTHING, read, type Reading } from './state.ts'
 
-// Lien Wi-Fi avec FluidNC. Quatre choses seulement partent d'ici : « ? », qui demande la position ; un petit déplacement vers une position
+// Lien avec FluidNC, par la porte `door` : le Wi-Fi, ou la carte simulée. Quatre choses seulement partent d'ici : « ? », qui demande la position ; un petit déplacement vers une position
 // fixe (`JOG`), qui se termine tout seul même si le Wi-Fi tombe ; l'arrêt de ce déplacement ;
 // et les deux recherches de zéro (`TOUCH`), courtes, qui s'arrêtent au contact de la plaque.
 
@@ -19,13 +20,9 @@ const HOLD = '!'
 /** Demande la position toutes les 200 ms ; sans réponse depuis 1,5 s, les mesures ne valent plus rien. */
 const [EVERY, SILENCE] = [200, 1500]
 
-/** Adresses à essayer : la même que la page, donnée par la carte (FluidNC 4), puis le port 81 (versions d'avant). */
-export const doors = (host: string): string[] => [`ws://${host}/?independent_session`, ...(/:\d+$/.test(host) ? [] : [`ws://${host}:81/`])]
-
-export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolean) => void, refuse: (line: string) => void, touched: (ok: boolean) => void) => {
-  let socket: WebSocket | null = null
+export const createLink = (door: Door, hear: (reading: Reading) => void, lose: (ever: boolean) => void, refuse: (line: string) => void, touched: (ok: boolean) => void) => {
+  let socket: Wire | null = null
   let timer: ReturnType<typeof setInterval> | undefined
-  let list: string[] = []
   let turn = 0
   let heard = 0
   let ever = false
@@ -33,7 +30,7 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
     const s = socket
     socket = null
     if (!s) return
-    s.onopen = s.onmessage = s.onclose = s.onerror = null
+    s.onmessage = null
     s.close()
   }
   const open = () => {
@@ -42,14 +39,13 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
     let text = ''
     const decoder = new TextDecoder()
     heard = Date.now()
-    let s: WebSocket
+    let s: Wire
     try {
-      s = new WebSocket(list[turn++ % list.length])
+      s = door.open(door.urls[turn++ % door.urls.length])
     } catch {
       return
     }
     socket = s
-    s.binaryType = 'arraybuffer'
     s.onmessage = ({ data }) => {
       // la carte coupe ses lignes n'importe où : on attend la fin de chacune
       text += typeof data === 'string' ? data : decoder.decode(data as ArrayBuffer, { stream: true })
@@ -71,7 +67,7 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
     }
   }
   const beat = () => {
-    if (socket?.readyState === WebSocket.OPEN) socket.send(ASK)
+    if (socket?.readyState === OPEN) socket.send(ASK)
     const quiet = Date.now() - heard
     if (quiet > SILENCE) lose(ever)
     // laisse 4 s à une adresse avant d'essayer la suivante
@@ -90,26 +86,25 @@ export const createLink = (hear: (reading: Reading) => void, lose: (ever: boolea
     /** Faux : pas envoyé, la carte ne répond plus assez vite. */
     jog: (command: string): boolean => {
       if (!JOG.test(command)) throw new Error(`refusé : ${command}`)
-      if (socket?.readyState !== WebSocket.OPEN || Date.now() - heard > 700) return false
+      if (socket?.readyState !== OPEN || Date.now() - heard > 700) return false
       socket.send(`${command}\n`)
       return true
     },
     /** Faux : pas envoyé. */
     touch: (command: string): boolean => {
       if (!TOUCH.includes(command)) throw new Error(`refusé : ${command}`)
-      if (socket?.readyState !== WebSocket.OPEN || Date.now() - heard > 700) return false
+      if (socket?.readyState !== OPEN || Date.now() - heard > 700) return false
       socket.send(`${command}\n${BACK}\n`)
       return true
     },
     hold: () => {
-      if (socket?.readyState === WebSocket.OPEN) socket.send(HOLD)
+      if (socket?.readyState === OPEN) socket.send(HOLD)
     },
     halt: () => {
-      if (socket?.readyState === WebSocket.OPEN) socket.send(HALT)
+      if (socket?.readyState === OPEN) socket.send(HALT)
     },
-    start: (host: string) => {
+    start: () => {
       stop()
-      list = doors(host)
       turn = 0
       ever = false
       open()

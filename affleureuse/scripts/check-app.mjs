@@ -2,7 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { advice, bounds, FEED, free, limit, measures, NOTHING, nudge, read, START, status, STEPS, toLive, trip, wrong } from '../src/app/helpers/state.ts'
-import { doors, JOG, TOUCH } from '../src/app/helpers/link.ts'
+import { doors } from '../src/app/helpers/door.ts'
+import { JOG, TOUCH } from '../src/app/helpers/link.ts'
 import { ADVANCE, blocked, FIND, FITS, leave, lower, place, RISE, rise, STEPS as GUIDE, there } from '../src/app/helpers/guide.ts'
 import { FENCE, GAUGE, LIFT, STICK, STICKS } from '../src/calc/layout.ts'
 import { refusal } from '../src/calc/moves.ts'
@@ -27,7 +28,7 @@ check('application : lignes abîmées ignorées', ['', 'ok', '<Idle|MPos:1,2', '
 const values = (l) => measures(l).map((m) => m.value).join(' ')
 const groove = live(say('<Idle|MPos:31,0,8|WCO:0,0,0>'))
 check('application : deux mesures, à deux décimales', values(live(first)) === '6,50 2,00' && values(groove) === '8,00 31,00')
-check('application : ni diamètre ni bord de la fraise, seulement la sortie et la distance au centre', !/bord de la fraise|Fraise montée<|diameter|\bbit\b/.test(readdirSync(new URL('../src/app/', import.meta.url), { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/phone/.test(f)).map((f) => readFileSync(new URL(`../src/app/${f.replaceAll('\\', '/')}`, import.meta.url), 'utf8')).join()))
+check('application : ni diamètre ni bord de la fraise, seulement la sortie et la distance au centre', !/bord de la fraise|Fraise montée<|diameter|\bbit\b/.test(readdirSync(new URL('../src/app/', import.meta.url), { recursive: true }).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(new URL(`../src/app/${f.replaceAll('\\', '/')}`, import.meta.url), 'utf8')).join()))
 const low = live(say('<Idle|MPos:40,0,-6|WCO:0,0,0>'))
 check('application : dit quand la fraise est sous la table', measures(low)[0].value === '6,00' && measures(low)[0].note === 'sous la table' && measures({ ...low, tip: 6 }).every((m) => !m.note))
 

@@ -90,12 +90,13 @@ Coffret Tivoly de 12, queue de 6 mm, diamètres lus au dos.
 
 ## L'application du téléphone
 
-Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte). Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1 ou 1 mm, et 10 mm pour la butée seulement. En haut, **Trouver les zéros** ouvre le guide. Le téléphone de la **Simulation** affiche la même, et ses boutons marchent : vue **Téléphone**. **Trouver les zéros** y marche aussi : la machine en 3D suit chaque étape.
+Une page web que **la carte donne elle-même** : tu ouvres son adresse dans le navigateur du téléphone, rien à installer. Un seul écran : la **hauteur de sortie de la fraise**, la **distance de la butée** à l'axe de la fraise (le `X` de la carte). Quatre boutons : **Descendre**, **Monter**, **Avancer**, **Reculer**, par pas de 0,1 ou 1 mm, et 10 mm pour la butée seulement. En haut, **Trouver les zéros** ouvre le guide. 
+
+**Pour la voir marcher :** page **Simulation**, vue **Téléphone**. C'est la même application, avec tous ses boutons. Elle y commande la machine en 3D, cinq fois plus vite qu'en vrai ; au garage, elle commandera la carte. Seul le destinataire change.
 
 - <a href="PAGE" download="index.html.gz">Télécharger la page pour la carte (index.html.gz)</a>
-- [L'essayer ici, sans machine](app/index.html)
 
-**Jamais essayée avec la vraie carte.** Essayée seulement avec une fausse carte, qui répond comme FluidNC. L'envoi du fichier sur la carte suit le code de FluidNC 4.1.1, sans essai non plus. Premier essai : **affleureuse débranchée**, main sur l'arrêt d'urgence.
+**Jamais essayée avec la vraie carte.** Essayée seulement avec une carte simulée, qui répond comme FluidNC. L'envoi du fichier sur la carte suit le code de FluidNC 4.1.1, sans essai non plus. Premier essai : **affleureuse débranchée**, main sur l'arrêt d'urgence.
 
 > **Elle ne sait pas si la fraise tourne.** **Elle ne la lance pas et ne l'arrête pas non plus** : ça se fait à l'interrupteur de l'affleureuse. Le grand bouton du bas sert à le lui dire : **J'ai arrêté la fraise** débloque les réglages, **Je lance la fraise** les bloque tous. **Regarde** que la fraise est arrêtée avant de débloquer. Ils se rebloquent aussi après une minute sans appui. **Rien sur l'écran n'est un arrêt d'urgence.** Pendant un réglage, **Je lance la fraise** arrête aussi le moteur du réglage, par le Wi-Fi, jamais la fraise. Pour un danger : l'arrêt d'urgence, devant à droite.
 

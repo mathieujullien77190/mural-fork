@@ -1,25 +1,23 @@
-import { AWAKE, FRAME, LONG, WARN } from '../constants.ts'
+import { AWAKE, LONG, WARN } from '../constants.ts'
 import type { Act, State } from '../types.ts'
+import type { Door } from './door.ts'
 import { createLink } from './link.ts'
 import * as memory from './memory.ts'
 import { LIFT } from '../../calc/layout.ts'
-import { ADVANCE, blocked, current, FIND, type Guide, type Kind, leave, lower, type Move, place, RISE, rise, STEPS, there } from './guide.ts'
+import { ADVANCE, blocked, current, type Guide, type Kind, leave, lower, type Move, place, RISE, rise, STEPS, there } from './guide.ts'
 import { arrived, FEED, free, HELD, type Leg, limit, type Limits, type Live, moving, NOTHING, nudge, type Reading, START, toLive, trip, type Way, wrong } from './state.ts'
 
 // L'état de l'application et ce que font ses boutons, sans rien dessiner. React l'écoute par `subscribe` et `read`.
 
-/** `host` : adresse de la carte ; null : essai, une fausse machine suit les boutons. `from` : essai qui part de là, et n'écrit rien dans la mémoire du navigateur. */
-export const createController = (host: string | null, from?: { height: number; fence: number }) => {
-  const trial = host === null
-  const save = from ? () => {} : memory.save
-  const saved = from ? () => '' : memory.saved
+/** `door` : par où on parle à la carte, vraie ou simulée. */
+export const createController = (door: Door) => {
+  const save = door.forget ? () => {} : memory.save
+  const saved = door.forget ? () => '' : memory.saved
   let reading: Reading = NOTHING
   /** Décalage de hauteur au moment où la fraise a changé (NaN : pas encore reçu) : tant qu'il n'a pas bougé, le zéro n'est pas refait. */
   let zeroAt: number | null = saved('zero') === '' ? null : Number(saved('zero'))
   const kept: Limits = { high: limit(saved('sortie')), low: limit(saved('rentree')) }
-  let state: State = { live: { ...START, ...(from && { tip: from.height, carriage: from.height, fence: from.fence }), limits: wrong(kept) ? START.limits : kept }, zeroed: zeroAt === null, guide: null }
-  /** Essai : où va la fausse machine. */
-  let goal = from ? { ...from } : { height: START.carriage, fence: START.fence }
+  let state: State = { live: { ...START, limits: wrong(kept) ? START.limits : kept }, zeroed: zeroAt === null, guide: null }
   const listeners = new Set<() => void>()
   const set = (next: Partial<State>) => {
     state = { ...state, ...next }
@@ -49,8 +47,7 @@ export const createController = (host: string | null, from?: { height: number; f
   let way: Way = 'bas'
   const depart = () => {
     unlock(true)
-    if (trial) goal = { ...goal, [legs[0].axis]: legs[0].to }
-    else if (!link.jog(legs[0].command)) {
+    if (!link.jog(legs[0].command)) {
       legs = []
       warn('Pas envoyé : la carte répond mal. Réessaie.')
     }
@@ -101,8 +98,7 @@ export const createController = (host: string | null, from?: { height: number; f
   }
   const send = () => {
     const [m] = moves
-    if (trial) goal = { ...goal, [m.axis]: m.axis === 'fence' ? m.to - state.live.shift : m.to }
-    else if (!link.jog(m.command)) fail('Pas envoyé : la carte répond mal. Réessaie.')
+    if (!link.jog(m.command)) fail('Pas envoyé : la carte répond mal. Réessaie.')
   }
   const travel = (list: Move[], then: () => void) => {
     ;[moves, after] = [list, then]
@@ -113,10 +109,7 @@ export const createController = (host: string | null, from?: { height: number; f
     // la pince a pu toucher la plaque en route : la carte se mettrait en alarme
     if (state.live.probe) return fail('La pince touche déjà la plaque : écarte-la, puis recommence.')
     ;[touch, after] = [{ ok: null }, then]
-    if (trial) {
-      goal = command === RISE ? { ...goal, height: 0 } : { ...goal, fence: FIND.at }
-      touch = { ok: true }
-    } else if (!link.touch(command)) fail('Pas envoyé : la carte répond mal. Réessaie.')
+    if (!link.touch(command)) fail('Pas envoyé : la carte répond mal. Réessaie.')
   }
   const forward = () => state.guide && lead({ step: state.guide.step + 1, busy: false })
   /** À chaque message de la carte : le bout suivant ne part que si le précédent est arrivé. */
@@ -176,6 +169,7 @@ export const createController = (host: string | null, from?: { height: number; f
   }
 
   const link = createLink(
+    door,
     (r) => {
       const before = state.live.fence + state.live.shift
       reading = r
@@ -205,29 +199,7 @@ export const createController = (host: string | null, from?: { height: number; f
     },
   )
 
-  let wait = 0
-  /** Essai : la fausse machine va où on l'envoie, à la vitesse de la vraie, ou `pace` fois plus vite. */
-  const play = (seconds: number, pace = 1) => {
-    const { live } = state
-    const go = (a: number, b: number, feed: number) => a + Math.min(Math.abs(b - a), (feed / 60) * seconds * pace) * Math.sign(b - a)
-    const [height, fence] = [go(live.carriage, goal.height, FEED.Z), go(live.fence, goal.fence, FEED.X)]
-    const mode = height !== goal.height || fence !== goal.fence ? 'Jog' : 'Idle'
-    // rien de vrai à toucher : l'essai voit le contact tout seul
-    if (state.guide && !state.guide.busy && current(state.guide)?.task === 'contact') wait += seconds
-    else wait = 0
-    if (wait > 2) forward()
-    if (live.link === 'essai' && !state.guide?.busy && height === live.carriage && fence === live.fence && mode === live.mode) return
-    show({ link: 'essai', known: true, mode, tip: height, carriage: height, fence })
-    follow()
-    proceed()
-  }
-  const stay = () => {
-    goal = { height: state.live.carriage, fence: state.live.fence }
-  }
-
   return {
-    trial,
-    play,
     read: (): State => state,
     subscribe: (f: () => void) => {
       listeners.add(f)
@@ -237,10 +209,8 @@ export const createController = (host: string | null, from?: { height: number; f
     },
     /** Ouvre le lien ; rend de quoi le fermer. */
     start: (): (() => void) => {
-      const timer = trial ? setInterval(() => play(FRAME / 1000), FRAME) : undefined
-      if (host !== null) link.start(host)
+      link.start()
       return () => {
-        clearInterval(timer)
         clearTimeout(quiet)
         clearTimeout(shut)
         link.stop()
@@ -251,7 +221,6 @@ export const createController = (host: string | null, from?: { height: number; f
       unlock(false)
       if (!state.guide?.busy || touch) return
       link.halt()
-      stay()
       fail('Arrêté : le téléphone a été mis en veille.')
     },
     act: (a: Act) => {
@@ -260,7 +229,6 @@ export const createController = (host: string | null, from?: { height: number; f
       if (a.do === 'serrure') {
         // bloquer arrête aussi le réglage en cours
         if (live.ready && moving(live)) {
-          stay()
           link.halt()
         }
         legs = []
@@ -284,8 +252,7 @@ export const createController = (host: string | null, from?: { height: number; f
       if (a.do !== 'bouge') return
       const move = nudge(live, a.axis, a.by)
       if ('why' in move) return warn(move.why)
-      if (trial) goal = { ...goal, [a.axis]: move.to }
-      else if (!link.jog(move.command)) warn('Pas envoyé : la carte répond mal. Réessaie.')
+      if (!link.jog(move.command)) warn('Pas envoyé : la carte répond mal. Réessaie.')
     },
     /** Une autre fraise n'a pas la même longueur : la hauteur affichée est fausse jusqu'au prochain zéro. */
     trust: (zeroed: boolean) => {
@@ -322,10 +289,9 @@ export const createController = (host: string | null, from?: { height: number; f
     },
     stopGuide: () => {
       if (!state.guide?.busy) return
-      stay()
       if (touch) {
         link.hold()
-        return quit(trial ? 'Arrêté.' : 'Arrêté. Éteins et rallume la carte, puis refais $H.')
+        return quit('Arrêté. Éteins et rallume la carte, puis refais $H.')
       }
       link.halt()
       fail('Arrêté. Touche le bouton pour reprendre cette étape.')

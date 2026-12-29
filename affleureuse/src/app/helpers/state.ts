@@ -35,7 +35,7 @@ export const read = (line: string, last: Reading): Reading | null => {
   return next.mpos || next.wpos ? next : null
 }
 
-export type Link = 'essai' | 'recherche' | 'perdu' | 'direct'
+export type Link = 'recherche' | 'perdu' | 'direct'
 /** Sortie la plus haute et rentrée la plus basse de la pointe, depuis le dessus de la table (négatif : dessous). */
 export type Limits = { high: number | null; low: number | null }
 export const NO_LIMITS: Limits = { high: null, low: null }
@@ -54,8 +54,6 @@ export interface Live {
   probe: boolean
   /** Fraise changée, zéro pas refait. */
   stale: boolean
-  /** Protecteur remonté d'autant ; dans la vraie application, toujours 0 : elle ne peut pas le voir. */
-  raise: number
   /** Boutons déverrouillés : quelqu'un vient de dire que la fraise est arrêtée. La carte, elle, ne le sait pas. */
   ready: boolean
   /** Au moins une molette de la butée serrée, vu par son contact (`macro0_pin` de `firmware/config.yaml`). Elle ne bouge plus tant que c'est le cas. */
@@ -69,7 +67,7 @@ export interface Live {
 }
 /** Pas proposés ; pas de 10 pour la fraise, à la demande de l'utilisateur. */
 export const STEPS: Record<keyof Pose, readonly number[]> = { height: [0.1, 1], fence: [0.1, 1, 10] }
-export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, stale: false, raise: 0, ready: false, held: false, steps: { height: 1, fence: 1 }, limits: NO_LIMITS, say: '' }
+export const START: Live = { link: 'recherche', mode: '', known: false, tip: 0, carriage: 0, fence: 40, shift: 0, probe: false, stale: false, ready: false, held: false, steps: { height: 1, fence: 1 }, limits: NO_LIMITS, say: '' }
 
 /** Sans décalage reçu, ou après une alarme, la carte ne sait pas où est la fraise : rien n'est affiché comme sûr. */
 export const toLive = (r: Reading, link: Link, stale: boolean, last: Live): Live => {
@@ -103,7 +101,7 @@ export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; comm
     if (!l.stale && by < 0 && low !== null && l.tip + by < low - 0.005) return { why: `Rentrée min : ${mm(low)} mm. Elle se change dans les réglages.` }
     if (by > 0 && l.probe) return { why: 'La fraise touche la plaque : retire-la d’abord.' }
     // la pince suit le chariot, la fraise suit sa pointe : la plus haute des deux compte
-    const why = by > 0 ? clash(l, { height: Math.max(to, l.tip + by), fence: Math.min(l.fence, l.fence + l.shift) }) : ''
+    const why = by > 0 ? clash({ height: Math.max(to, l.tip + by), fence: Math.min(l.fence, l.fence + l.shift) }) : ''
     return why ? { why } : { to, command: `$J=G53 G21 G90 Z${to.toFixed(3)} F${FEED.Z}` }
   }
   if (l.held) return { why: HELD }
@@ -111,14 +109,14 @@ export const nudge = (l: Live, axis: keyof Pose, by: number): { to: number; comm
   // la course se compte depuis la prise d'origine : poser le zéro ailleurs ne la change pas
   const real = to + l.shift
   if (real > FENCE.max + PLAY || real < FENCE.min - PLAY) return { why: by > 0 ? 'Butée au fond de sa course.' : 'Butée au bout de sa course.' }
-  const why = by < 0 ? clash(l, { height: Math.max(l.carriage, l.tip), fence: Math.min(to, real) }) : ''
+  const why = by < 0 ? clash({ height: Math.max(l.carriage, l.tip), fence: Math.min(to, real) }) : ''
   return why ? { why } : { to, command: `$J=G53 G21 G90 X${real.toFixed(3)} F${FEED.X}` }
 }
 /** Les règles de la page Simulation valent pour une fraise de 12. L'application ne connaît pas la fraise montée : elle compte toujours la plus grosse permise. */
 const more = ROUTER.maxBit / 2 - 6
-const clash = (l: Live, p: Pose): string => {
-  if (p.height > GUARD.low + l.raise && p.fence - more < GUARD.fence) return refusal({ height: Math.min(p.height, LIFT.work), fence: Math.min(p.fence - more, GUARD.fence - 1) }, l.raise).replace(String(GUARD.fence), String(Math.ceil(GUARD.fence + more)))
-  return refusal(p, l.raise)
+const clash = (p: Pose): string => {
+  if (p.height > GUARD.low && p.fence - more < GUARD.fence) return refusal({ height: Math.min(p.height, LIFT.work), fence: Math.min(p.fence - more, GUARD.fence - 1) }).replace(String(GUARD.fence), String(Math.ceil(GUARD.fence + more)))
+  return refusal(p)
 }
 
 /** Tout en haut, pour changer la fraise ; tout en bas, pour ranger. */
@@ -168,7 +166,7 @@ export const status = (l: Live): { text: string; tone: Tone } => {
   if (l.link === 'perdu') return { text: 'Carte perdue', tone: 'bad' }
   const text = MODES[l.mode] ?? (l.mode || 'Attend')
   const tone: Tone = l.mode === 'Idle' ? 'ok' : ['Run', 'Jog', 'Home'].includes(l.mode) ? 'move' : 'bad'
-  return { text: l.link === 'essai' ? `Essai : ${text.toLowerCase()}` : text, tone }
+  return { text, tone }
 }
 /** Une seule consigne à la fois, la plus grave. */
 export const advice = (l: Live): string => {

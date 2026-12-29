@@ -2,15 +2,12 @@ import { SHOWN_AT } from './zero.ts'
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
-import { type Live, START } from './app/helpers/state.ts'
-import type { Guide } from './app/helpers/guide.ts'
-import { createPhone, type Steer } from './app/phone.tsx'
-import type { Act } from './app/types.ts'
 import { SCREEN } from './calc/layout.ts'
 import { REST } from './calc/moves.ts'
 import { PHONE_AT } from './calc/plates.ts'
 import { dimensionsOf } from './dimensions.ts'
 import { createMachine, type Part, type Stage, type Unit } from './machine.ts'
+import { createPhone } from './phone.ts'
 
 export type View = 'tout' | 'fraise' | 'dessous' | 'cote' | 'arriere' | 'telephone'
 const VIEWS: Record<View, { target: [number, number, number]; size: number; from: [number, number, number] }> = {
@@ -24,7 +21,7 @@ const VIEWS: Record<View, { target: [number, number, number]; size: number; from
 
 /** Vue 3D de la table. */
 export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
-  const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 20, far: 9000, closest: 60, farthest: 3500 })
+  const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 20, far: 9000, closest: 60, farthest: 3500, holes: true })
   const sun = new THREE.DirectionalLight(0xfff1de, 2.2)
   sun.position.set(500, 900, 700)
   sun.castShadow = true
@@ -37,36 +34,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   // pas d'établi dessiné : on regarde aussi par-dessous
   scene.add(machine.group)
 
-  // ---- application du téléphone : la vraie, copiée en image sur son écran. Allumée dans la page Simulation seulement ----
-  let onPhone: (act: Act, live: Live) => void = () => {}
-  let steer: Steer | null = null
-  let guide: Guide | null = null
-  const phone = createPhone(SCREEN.width / SCREEN.height, quality.small ? 0.8 : 1.3, (act) => onPhone(act, live), {
-    onChoose: (kind) => steer?.onChoose(kind),
-    onNext: () => steer?.onNext(),
-    onStop: () => steer?.onStop(),
-    onClose: () => steer?.onClose(),
-  }, () => {
-    glass.needsUpdate = true
-    redraw()
-  })
-  const glass = new THREE.CanvasTexture(phone.paper)
-  glass.colorSpace = THREE.SRGBColorSpace
-  glass.anisotropy = renderer.capabilities.getMaxAnisotropy()
-  let live: Live = { ...START, link: 'direct', mode: 'Idle', known: true }
-  const tell = (next: Partial<Live>) => {
-    live = { ...live, ...next }
-    if (lit) phone.set(live, guide)
-  }
-  const [off, app] = [machine.screen.material, new THREE.MeshBasicMaterial({ map: glass, toneMapped: false })]
-  let lit = false
-  const power = (on: boolean) => {
-    lit = on
-    machine.screen.material = on ? app : off
-    if (on) phone.set(live, guide)
-    redraw()
-  }
-
+  /** Butée : le téléphone la suit. */
+  let fence: number = REST.fence
   let dirty = true
   const redraw = () => {
     dirty = true
@@ -105,7 +74,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const { target, size, from } = VIEWS[v]
     const middle = new THREE.Vector3(...target)
     // le téléphone suit la butée
-    if (v === 'telephone') middle.z = PHONE_AT.z - live.fence - live.shift
+    if (v === 'telephone') middle.z = PHONE_AT.z - fence
     look(middle, size, new THREE.Vector3(...from), smooth)
   }
   /** Met une pièce en orange et va la voir ; encore une fois : l'endroit suivant. */
@@ -128,13 +97,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   renderer.domElement.addEventListener('click', (e) => {
     if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 4) return
     unlight()
-    if (!lit) return
-    // les boutons de l'application marchent aussi sur le téléphone dessiné
-    const r = renderer.domElement.getBoundingClientRect()
-    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
-    const hit = ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
-    if (hit?.object !== machine.screen || !hit.uv) return
-    phone.press(hit.uv.x, 1 - hit.uv.y)
   })
 
   const [hiddenParts, hiddenUnits] = [new Set<string>(), new Set<string>()]
@@ -146,18 +108,25 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   }
   const ray = new THREE.Raycaster()
   const shown = (o: THREE.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
-  const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
+  const hitAt = (e: MouseEvent) => {
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
-    const hit = ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
+    return ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
+  }
+  const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
+    const hit = hitAt(e)
     return hit ? { part: hit.object.userData.part as Part, unit: hit.object.userData.unit as Unit } : null
   }
 
-  const pose = (height: number, fence: number) => {
-    machine.move(height, fence)
-    tell({ tip: height, carriage: height, fence: fence - live.shift })
+  const pose = (height: number, distance: number) => {
+    fence = distance
+    machine.move(height, distance)
     redraw()
   }
+  const phone = createPhone(host, renderer.domElement, machine.screen, SCREEN, (e) => {
+    const hit = hitAt(e)
+    return hit?.object === machine.screen ? (hit.uv ?? null) : null
+  })
   const ticks: ((seconds: number) => void)[] = []
 
   const resize = () => {
@@ -165,6 +134,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     if (!w || !h) return
     renderer.setPixelRatio(quality.ratio())
     renderer.setSize(w, h)
+    phone.resize(w, h)
     const first = camera.aspect === 1
     camera.aspect = w / h
     camera.updateProjectionMatrix()
@@ -191,6 +161,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     dirty = false
     highlight.sync()
     renderer.render(scene, camera)
+    phone.render(camera)
   })
   pose(REST.height, REST.fence)
   const sizes = createDimensions(dimensionsOf(machine.bounds()))
@@ -206,13 +177,11 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     adjust: (id: 'protecteur' | 'presseurs' | 'pieds', mm: number) => {
       if (id === 'pieds') machine.stand(mm)
       else machine.slide(id, mm)
-      if (id === 'protecteur') tell({ raise: mm })
       redraw()
     },
     /** Butée bloquée par ses molettes, ou libre. */
     lock: (held: boolean) => {
       machine.lock(held)
-      tell({ held })
       redraw()
     },
     /** Fraise en route ou arrêtée. */
@@ -233,25 +202,16 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
       if (on) look(new THREE.Vector3(0, -130, -60), 1150, new THREE.Vector3(0.7, 0.55, 1))
       redraw()
     },
-    /** État montré par l'application : la carte bouge ou non. */
-    tell,
-    /** Allume ou éteint l'écran du téléphone. */
-    power,
-    onPhone: (act: typeof onPhone) => {
-      onPhone = act
+    /** Téléphone : allumé avec l'application, ou écran noir. */
+    power: (on: Parameters<typeof phone.power>[0]) => {
+      phone.power(on)
+      redraw()
     },
-    /** Mise à zéro : ce que montrent la machine et le téléphone ; null : finie. */
-    zeroing: (next: { live: Live; guide: Guide; stage: Stage; steer: Steer } | null) => {
-      steer = next?.steer ?? null
-      guide = next?.guide ?? null
-      machine.show(next?.stage ?? null)
-      if (!next) {
-        // la fin du guide n'a rien décalé ici : la machine dessinée connaît déjà ses zéros
-        tell({ say: '', mode: 'Idle' })
-        return redraw()
-      }
-      machine.move(next.live.carriage, next.live.fence)
-      tell({ mode: next.live.mode, tip: next.live.tip, carriage: next.live.carriage, fence: next.live.fence, say: next.live.say })
+    /** Ce que la carte simulée répond à l'application. */
+    say: phone.say,
+    /** Mise à zéro : tige, pinces et fils de l'étape ; null : tout est rangé. */
+    zeroing: (stage: Stage | null) => {
+      machine.show(stage)
       redraw()
     },
     /** Protecteur baissé, plaque sur la table, et pince sur la fraise ; plateau et bandeau cachés, pour voir les deux. */
