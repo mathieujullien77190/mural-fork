@@ -68,9 +68,9 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 ## Le fond
 
 - Plat et vertical, au bord des tables : une planche s'y cale sur toute la longueur de chaque côté.
-- **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 35 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
-- Derrière le haut des poteaux, une bande de 15 cm court d'un bout à l'autre et dépasse le fond de 4 cm : ton mur peut être de travers, rien ne tombe derrière. Dessous, c'est ouvert : les câbles des prises passent.
-- Derrière le centre, il n'y a que cette bande, pas de fond. La scie ne va pas jusque-là : elle est avancée, et s'arrête juste avant le fond. **Sa poignée d'onglet dépasse devant de 20 cm** : attention en passant.
+- **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 28 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
+- Rien ne dépasse derrière les poteaux. Sous l'étagère, c'est ouvert : les câbles des prises passent.
+- Derrière le centre, il n'y a rien : ni fond, ni étagère. La scie recule jusqu'à **1 cm du mur**, l'établi poussé contre lui. **Sa poignée d'onglet dépasse devant de 13 cm** : attention en passant. Avant de la brancher, promène la tête à la main dans toutes ses positions : rien ne doit toucher le mur.
 
 ## L'aspirateur
 
@@ -101,7 +101,7 @@ Une place sans machine se ferme avec une planche au ras des tables, sur son cais
 
 ## L'étagère
 
-- Derrière le haut du fond, de chaque côté du centre : 6,4 cm de profondeur, pile l'épaisseur des poteaux. Derrière, la plaque arrière sert de rebord.
+- Derrière le haut du fond, de chaque côté du centre, rien derrière la scie : 6,4 cm de profondeur, pile l'épaisseur des poteaux. Au bord arrière, une bande debout dépasse le fond de 4 cm : ton mur peut être de travers, rien ne tombe derrière. Il reste 4,9 cm de large entre les deux.
 - Le fond la dépasse de 5,5 cm. Ce bord retient ce qui est posé, et c'est là que se pincent les lampes.
 - **10 kg par mètre au plus** : de petites choses, comme des boîtes de vis, des crayons, des mèches. Rien qui puisse rouler ou tomber sur une machine : ça vibre.
 

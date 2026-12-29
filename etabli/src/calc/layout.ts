@@ -43,7 +43,7 @@ export const SECOND = { bay: 720, table: 630 }
 export const THIRD = { bay: 720 }
 
 /** Lampes à col de cygne, demande de l'utilisateur : une par machine, pincées en haut du fond. `rise` : du haut du fond à la barre, sur le dessin ; `reach` : leur portée. Tailles de la fiche, à peu près. */
-export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
+export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, behind: 46 }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
@@ -86,14 +86,14 @@ const INSET = { front: 20, back: -PANEL - TALL }
 const LEVEL_SHIFT = 8
 /**
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
- * elles se règlent. Derrière les poteaux, une bande en haut seulement, haute de `strip`, d'un bout à l'autre, centre compris, qui dépasse le fond de `over` : son mur n'est pas droit, à sa demande. Ouvert derrière la place du centre.
+ * elles se règlent. Rien ne dépasse derrière les poteaux, à sa demande : l'étagère est dessus, et une bande debout sur son bord arrière, de chaque côté du centre, dépasse le fond de `over`, parce que son mur n'est pas droit. Ouvert derrière la place du centre.
  */
-export const BACK = { height: 395, below: 60, over: 40, strip: 150 }
+export const BACK = { height: 395, below: 60, over: 40 }
 /**
  * Étagère derrière le haut du fond, demande de l'utilisateur : posée sur les poteaux, raccourcis pour elle. `lip` : ce que le fond dépasse au-dessus d'elle, le bord où se pincent les lampes ;
- * `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
+ * `piece` : longueur de ses morceaux, à sa demande ; ses joints et ceux de sa bande arrière sont décalés, l'une tient l'autre. `depth` : sa profondeur, celle des poteaux, jamais plus, à sa demande ; `load` : charge conseillée (kg par mètre).
  */
-export const SHELF = { lip: 55, depth: TALL, load: 10 }
+export const SHELF = { lip: 55, depth: TALL, load: 10, piece: 1200 }
 /** Haut des poteaux du fond, dessous de l'étagère. */
 export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
 /**
@@ -232,11 +232,17 @@ export const layout = (s: Settings) => {
       const [a, b] = [i ? mids[i] : from, i === mids.length - 2 ? to : x]
       spans.push([a, b])
       add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
-      add('fond', 'Étagère', [a, BACK_POST, face - PANEL - SHELF.depth], [b, BACK_POST + PANEL, face - PANEL])
     })
   }
-  const files = wings.flatMap((w) => w.cols).map((c) => c.x + THIN / 2)
-  files.slice(1).forEach((x, i) => add('fond', 'Plaque arrière', [i ? files[i] : left, BACK.height - BACK.below + BACK.over - BACK.strip, Z.derrière - PANEL], [i === files.length - 2 ? right : x, BACK.height - BACK.below + BACK.over, Z.derrière]))
+  /** Morceaux de chaque côté du centre, rien derrière la scie, à sa demande ; le court à droite pour l'étagère, à gauche pour la bande. */
+  const runs = (shortFirst: boolean) =>
+    [[left, -half], [half, right]].flatMap(([a, b]) => {
+      const cuts = [a]
+      for (let x = a + (shortFirst ? (b - a) % SHELF.piece : SHELF.piece); x < b - 1; x += SHELF.piece) cuts.push(x)
+      return [...cuts, b].slice(1).map((to, i) => [cuts[i], to])
+    })
+  for (const [a, b] of runs(false)) add('fond', 'Étagère', [a, BACK_POST, Z.derrière], [b, BACK_POST + PANEL, face - PANEL])
+  for (const [a, b] of runs(true)) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   const sockets = [left + near, -half - near, half + near, right - near]

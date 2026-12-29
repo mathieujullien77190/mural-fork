@@ -50,8 +50,8 @@ const stand = (name: string, x: number, back: number, front: number, posts: [num
  * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `fence` : la face de son guide ; il lui faut 34 cm
  * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
  */
-export const SAW = { width: 700, depth: 800, front: 205, fence: -245, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
-const saw = (): Block[] => crate('Caisson de la scie', -SAW_BASE, 300, -565, -20, [-330, -130])
+export const SAW = { width: 700, depth: 800, front: 131, fence: -319, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
+const saw = (): Block[] => crate('Caisson de la scie', -SAW_BASE, 300, -565, -20, [-404, -204])
 /** Table d'affleureuse : encombrement du projet `affleureuse/`. Ses planches sont copiées dans `src/router-plates.ts`. `shift` : devant de sa table au bord des plateaux ; `fence` : butée reculée à fond. */
 export const ROUTER = { half: 298, arms: 311.5, shift: -200, fence: -140, height: 398 }
 const router = (): Block[] => {
@@ -110,7 +110,7 @@ const plank = (): Block[] => {
 }
 export const machines = (): Machine[] => [
   { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en tasseaux, pour une place sans machine. La caisse glisse sur le socle : deux bandes de contreplaqué de 15 la guident par le dedans, jusqu’à une troisième au fond, collées tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
-  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle s’arrête juste avant le fond, et sa poignée d’onglet dépasse devant de 20 cm.' },
+  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
   { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },

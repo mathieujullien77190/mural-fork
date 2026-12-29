@@ -34,7 +34,7 @@ for (const s of cases) {
   l.pieces.forEach((a, i) => {
     if (a.to.some((v, k) => v - a.from[k] < 1)) say('bois', `${a.mark} ${a.name} vide (${at})`)
     for (const b of l.pieces.slice(i + 1)) if (overlap(a, b)) say('bois', `${a.mark} ${a.name} dans ${b.mark} ${b.name} (${at})`)
-    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : a.name === 'Plaque arrière' ? 94 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
+    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
   })
   const parts = l.bolts.map(solids)
   l.bolts.forEach((b, i) => {
@@ -66,19 +66,14 @@ for (const s of cases) {
     if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux poteaux (${at})`)
     if (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) say('fond', `ferme la place du centre (${at})`)
   }
-  // l'étagère : une planche par panneau, posée sur les deux mêmes poteaux, sans dépasser derrière eux ; le bord au-dessus laisse la place de la pince des lampes
-  const shelves = l.pieces.filter((p) => p.name === 'Étagère')
-  if (shelves.length !== boardsBack.length || SHELF.lip < LAMP.clamp + 10) say('fond', 'étagère incomplète, ou bord trop petit pour les lampes')
-  shelves.forEach((p, i) => {
-    const on = ups.filter((u) => near(u.to[1], p.from[1]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25)
-    if (on.length !== 2 || !near(p.to[2], boardsBack[i].from[2])) say('fond', 'étagère mal posée')
-    if (on.some((u) => p.from[2] < u.from[2] - 1e-6)) say('fond', 'étagère qui dépasse derrière les poteaux')
-  })
+  // l'étagère : continue de chaque côté du centre, rien derrière la scie, posée sur les poteaux sans dépasser derrière eux, sa bande debout dessus, joints décalés ; le bord du fond laisse la place de la pince des lampes
+  const [shelves, plate] = ['Étagère', 'Plaque arrière'].map((n) => l.pieces.filter((p) => p.name === n))
+  if (LAMP.behind > SHELF.depth - 15 || SHELF.lip < LAMP.clamp + 10) say('fond', 'pas la place de la pince des lampes')
+  for (const run of [shelves, plate]) if (!near(run[0].from[0], l.left) || !near(run.at(-1).to[0], l.right) || run.filter((p, i) => i && !near(p.from[0], run[i - 1].to[0])).length !== 1 || run.some((p) => (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) || p.to[0] - p.from[0] > SHELF.piece + 1e-6)) say('fond', 'étagère avec un trou, ou morceau trop long')
+  for (const p of shelves) if (!ups.some((u) => near(u.to[1], p.from[1]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25) || !near(p.to[2], boardsBack[0].from[2]) || p.from[2] < ups[0].from[2] - 1e-6) say('fond', 'étagère mal posée')
+  for (const p of plate) if (p.to[1] < boardsBack[0].to[1] + 20 || !near(p.from[1], shelves[0].to[1]) || !near(p.from[2], ups[0].from[2])) say('fond', 'plaque arrière mal posée')
+  if (shelves.some((p) => plate.some((q) => ![l.left, s.bay / 2].some((x) => near(p.from[0], x) || near(q.from[0], x)) && Math.abs(p.from[0] - q.from[0]) < 300))) say('fond', 'joints de l’étagère et de sa bande trop proches')
   if (SOCKETS.y + SOCKETS.high > BACK_POST - 5) say('fond', 'prises contre l’étagère')
-  // plaque arrière : sans trou d'un bout à l'autre, contre le dos des poteaux, plus haute que le fond
-  const plate = l.pieces.filter((p) => p.name === 'Plaque arrière')
-  if (!near(plate[0].from[0], l.left) || !near(plate.at(-1).to[0], l.right) || plate.some((p, i) => i && !near(p.from[0], plate[i - 1].to[0]))) say('fond', 'plaque arrière avec un trou')
-  for (const p of plate) if (p.to[1] < boardsBack[0].to[1] + 20 || BACK_POST - p.from[1] < 35 || ups.filter((u) => near(u.from[2], p.to[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', 'plaque arrière mal posée')
   if (l.sockets.length !== 4) say('fond', 'il faut quatre blocs de prises')
   for (const x of l.sockets) {
     // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux
@@ -251,7 +246,7 @@ verify('longueur de la pièce, course et flexion', [
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
 const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [700, 580, DRILL.height - DRILL.base] }[id]
-      if (id === 'scie' && all.min[2] < -START.depth + 1) hits.add('la scie dépasse du fond')
+      if (id === 'scie' && Math.abs(all.min[2] - plan.posts.find((p) => p.name === 'Poteau du fond').from[2] - 10) > 2) hits.add('la scie pas à 1 cm du mur')
       if (size && [w - size[0], d - size[1], all.max[1] - size[2]].some((v) => Math.abs(v) > 5)) hits.add(`${id} de ${w.toFixed(0)} × ${d.toFixed(0)}, haut à ${all.max[1].toFixed(0)}`)
       made.dispose()
     }

@@ -23,8 +23,9 @@ Machines débranchées.
 ## 2. À mesurer dans le garage
 
 - La longueur libre : 5,50 m dans le modèle.
-- La place derrière : **69,4 cm** du bord des tables au dos de la plaque arrière. Le mur n'est pas droit : mesure là où il avance le plus.
-- La place devant la scie : sa poignée d'onglet dépasse les tables de 20 cm.
+- La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
+- La place devant la scie : sa poignée d'onglet dépasse les tables de 13 cm.
+- **Derrière la scie : 1 cm jusqu'au mur**, si le mur touche les poteaux. À vérifier tête levée et reculée à fond.
 - Les prises murales, et ce que protège leur disjoncteur.
 
 ## 3. À décider
