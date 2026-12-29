@@ -42,7 +42,6 @@ const range = (id: string, apply: (v: number) => void) => {
 }
 const setSpread = range('spread', scene.setSpread)
 range('opacity', scene.setOpacity)
-document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => scene.setView(b.dataset.view as View)))
 const setPose = (pose: string) => {
   scene.setPose(pose === 'wall')
   document.querySelectorAll<HTMLButtonElement>('[data-pose]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pose === pose)))
@@ -160,7 +159,7 @@ const open = () => {
   $('#steps').hidden = id !== 'montage'
   $('#free').hidden = id !== '3d'
   $('#sim').hidden = id !== 'simulation'
-  $('#views').hidden = $('#spread-row').hidden = id === 'simulation'
+  $('#spread-row').hidden = id === 'simulation'
   $('#spread-label').textContent = id === 'montage' ? 'Écarter les pièces' : 'Éclaté'
   if (id === 'montage') {
     setPose('flat')

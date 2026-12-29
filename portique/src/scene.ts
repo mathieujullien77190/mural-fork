@@ -11,7 +11,6 @@ import type { GantryPath } from './calc/motion.ts'
 import { BUMP, type Relief } from './calc/relief.ts'
 import { createMachine, type Machine, type Part, type Unit } from './machine.ts'
 
-export type View = 'wall' | 'pen' | 'top' | 'bottom' | 'weight'
 /** Largeur du trait de feutre (mm). */
 const INK = 3
 /** Un trait long suit les bosses par morceaux de cette longueur (mm). */
@@ -93,8 +92,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   let ink: LineSegments2 | null = null
   let count: number[] = []
   let path: GantryPath | null = null
-  let view: View = 'wall'
-  let followed: THREE.Vector3 | null = null
   let dirty = true
   const redraw = () => {
     dirty = true
@@ -166,7 +163,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     sun.shadow.camera.updateProjectionMatrix()
     machine.move(l.travel.x, l.travel.y, PEN.lift)
     if (same) redraw() // la caméra reste où elle est
-    else aim(view)
+    else home()
   }
 
   /** Point du trait, posé sur le mur. */
@@ -241,15 +238,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     redraw()
   }
 
-  const anchor = (): THREE.Vector3 | null => {
-    if (!machine || !layout || view === 'wall') return null
-    const v = new THREE.Vector3()
-    if (view === 'pen') return machine.pen.localToWorld(v.set(HOLDER.x, 0, 70))
-    if (view === 'weight') return machine.weight.getWorldPosition(v)
-    machine.carriage.getWorldPosition(v)
-    v.y -= view === 'top' ? layout.rail.top : layout.rail.bottom
-    return v
-  }
   /** Déplacement de la caméra en cours, vers une pièce. */
   let flight: { from: THREE.Vector3[]; to: THREE.Vector3[]; done: number } | null = null
   const land = () => {
@@ -274,12 +262,9 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     controls.update()
     redraw()
   }
-  const aim = (v: View) => {
+  /** Vue de départ : tout le mur. */
+  const home = () => {
     unlight()
-    view = v
-    scene.updateMatrixWorld(true)
-    followed = anchor()
-    if (followed) return look(followed, 420, new THREE.Vector3(0.75, 0.35, 1))
     if (!layout) return
     const { width: w, height: h } = layout.wall
     const wide = Math.max(h + 420, (w + 4 * OUTLET.x + 160) / Math.max(1, camera.aspect))
@@ -293,8 +278,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const index = seen?.id === id ? (seen.index + 1) % spots.length : 0
     seen = { id, index }
     highlight.set(machine.meshesOf(id))
-    view = 'wall'
-    followed = null
     const from = [controls.target.clone(), camera.position.clone()]
     const b = spots[index]
     look(b.getCenter(new THREE.Vector3()), THREE.MathUtils.clamp(b.getSize(new THREE.Vector3()).length() * 1.4, 160, 3200), new THREE.Vector3(0.6, 0.3, 1))
@@ -332,7 +315,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const first = camera.aspect === 1
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    if (first) aim(view)
+    if (first) home()
     redraw()
   }
   new ResizeObserver(resize).observe(host)
@@ -352,14 +335,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     dirty = false
     highlight.sync()
     scene.updateMatrixWorld(true)
-    const at = anchor()
-    if (at && followed) {
-      const d = at.clone().sub(followed)
-      controls.target.add(d)
-      camera.position.add(d)
-      camera.updateMatrixWorld()
-    }
-    followed = at
     // trait à sa vraie largeur de près, toujours visible de loin
     const pixels = host.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.distanceTo(controls.target))
     inkLine.linewidth = Math.max(1.1, INK * pixels)
@@ -371,7 +346,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     setWall,
     setPath,
     move,
-    aim,
     visit,
     pick,
     showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),

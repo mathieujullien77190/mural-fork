@@ -5,7 +5,6 @@ import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
 import { createMeasure, type Measure } from './measure.ts'
 
-export type View = 'tout' | 'gauche' | 'centre' | 'droite' | 'dessous' | 'arriere'
 const cm = (mm: number) => `${nb(mm / 10, Number.isInteger(mm / 10) ? 0 : 1)} cm`
 
 const dimensionsOf = (l: Layout): Dimension[] => {
@@ -146,20 +145,8 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     }
     redraw()
   }
-  const aim = (v: View, smooth = true) => {
-    unlight()
-    const middle = new THREE.Vector3((plan.left + plan.right) / 2, plan.floor / 2, -plan.settings.depth / 2)
-    const spot = (x: number) => new THREE.Vector3(x, -150, -plan.settings.depth / 2)
-    const views: Record<View, [THREE.Vector3, number, THREE.Vector3]> = {
-      tout: [middle, 3700, new THREE.Vector3(0.35, 0.5, 1)],
-      gauche: [spot(plan.bays[2].x), 2000, new THREE.Vector3(0.35, 0.45, 1)],
-      centre: [spot(plan.bays[0].x), 1700, new THREE.Vector3(-0.35, 0.45, 1)],
-      droite: [spot(plan.bays[1].x), 1700, new THREE.Vector3(-0.35, 0.45, 1)],
-      dessous: [middle, 3400, new THREE.Vector3(0.45, -0.1, 1)],
-      arriere: [middle, 3700, new THREE.Vector3(-0.35, 0.45, -1)],
-    }
-    look(...views[v], smooth)
-  }
+  /** Vue de départ : tout l'établi. */
+  const home = () => look(new THREE.Vector3((plan.left + plan.right) / 2, plan.floor / 2, -plan.settings.depth / 2), 3700, new THREE.Vector3(0.35, 0.5, 1), false)
   /** Met une pièce en orange et va la voir ; encore une fois : la suivante. */
   const visit = (id: string): { index: number; total: number } | null => {
     const spots = machine.locate(id)
@@ -198,7 +185,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
     camera.userData.sized = true
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    if (fresh) aim('tout', false)
+    if (fresh) home()
     redraw()
   }).observe(host)
   const rebuild = (choice: Choice) => {
@@ -259,7 +246,6 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice) =
   }
   return {
     canvas: renderer.domElement,
-    aim,
     visit,
     pick,
     /** Change les machines, en glissant. */

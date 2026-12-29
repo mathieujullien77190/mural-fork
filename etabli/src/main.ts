@@ -10,7 +10,7 @@ import { barTable, battenTable, cutTable, hardwareTable, mdfTable, plateTable, s
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { cutsPage } from './cuts-page.ts'
 import type { Measure } from './measure.ts'
-import { createScene, type View } from './scene.ts'
+import { createScene } from './scene.ts'
 
 watchTrouble($('#view'))
 const ALL = machines()
@@ -26,7 +26,6 @@ const paragraph = (text: string, className = '') => {
   p.className = className
   return p
 }
-document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => scene.aim(b.dataset.view as View)))
 const press = (id: string, apply: (on: boolean) => void) => {
   const b = $(id)
   b.addEventListener('click', () => {

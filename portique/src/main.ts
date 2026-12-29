@@ -11,7 +11,7 @@ import { summary } from './calc/summary.ts'
 import { BAR, BARS, cutPlan, HOLDER, joinerCount, layout, MIN_WALL, orderOf, START, type Layout } from './calc/layout.ts'
 import { partsOf, type Part, type Unit } from './machine.ts'
 import { BUMP, createRelief } from './calc/relief.ts'
-import { createScene, type View } from './scene.ts'
+import { createScene } from './scene.ts'
 import { createSim } from './sim.ts'
 
 watchTrouble($('#view'))
@@ -90,7 +90,6 @@ $('#reshuffle').addEventListener('click', () => {
 const solid = $<HTMLInputElement>('#solid')
 solid.addEventListener('change', () => scene.showWall(solid.checked))
 zone.addEventListener('change', () => scene.showZone(zone.checked))
-document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => scene.aim(b.dataset.view as View)))
 
 // ---- pièces : survol, clic, liste ----
 const showPart = (id: string, unit?: Unit) => {

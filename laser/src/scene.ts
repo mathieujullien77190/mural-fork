@@ -7,7 +7,6 @@ import { dimensionsOf } from './dimensions.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
 type P = [number, number, number]
-export type View = 'tout' | 'tete' | 'moteur' | 'boite' | 'arriere'
 /** Vue 3D de la découpeuse. */
 export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const { renderer, scene, camera, controls } = createStudio(host, { background: 0xd9d6d0, light: 0.75, near: 20, far: 16000, closest: 60, farthest: 7000 })
@@ -73,19 +72,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     }
     redraw()
   }
-  const aim = (v: View, smooth = true) => {
-    unlight()
-    const { beam, head } = machine.now
-    const views: Record<View, { target: P; size: number; from: P }> = {
-      tout: { target: [0, -230, 0], size: 2050, from: [0.62, 0.55, 1] },
-      tete: { target: [beam + 40, 110, head], size: 420, from: [1, 0.45, 0.8] },
-      moteur: { target: [beam - 40, 60, 500], size: 380, from: [-0.8, 0.6, 1] },
-      boite: { target: [780, -510, 420], size: 460, from: [-0.15, 0.2, 1] },
-      arriere: { target: [0, -150, -400], size: 1900, from: [-0.5, 0.35, -1] },
-    }
-    const { target, size, from } = views[v]
-    look(new THREE.Vector3(...target), size, new THREE.Vector3(...from), smooth)
-  }
+  /** Vue de départ : toute la machine. */
+  const home = () => look(new THREE.Vector3(0, -230, 0), 2050, new THREE.Vector3(0.62, 0.55, 1), false)
   /** Met une pièce en orange et va la voir ; encore une fois : l'endroit suivant. */
   const visit = (id: string): { index: number; total: number } | null => {
     const spots = machine.locate(id)
@@ -179,7 +167,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const first = camera.aspect === 1
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    if (first) aim('tout', false)
+    if (first) home()
     redraw()
   }
   pose(-LASER_X, 0, WOOD.thick, false)
@@ -225,7 +213,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   })
   return {
     canvas: renderer.domElement,
-    aim, visit, pick, pose, setPath, burn,
+    visit, pick, pose, setPath, burn,
     lid: (a: number) => {
       ask = 0
       lid(a)

@@ -14,7 +14,7 @@ import { GROUPS as KINDS } from './calc/cut.ts'
 import { BOARD, boardSvg, layOut } from './calc/sheets.ts'
 import { screwTable, summary } from './calc/summary.ts'
 import { PARTS, type Part, type Unit } from './machine.ts'
-import { createScene, type View } from './scene.ts'
+import { createScene } from './scene.ts'
 import { createSim } from './sim.ts'
 
 watchTrouble($('#view'))
@@ -34,7 +34,6 @@ const paragraph = (text: string, className = '') => {
   p.className = className
   return p
 }
-document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => scene.aim(b.dataset.view as View)))
 
 const sizes = $('#sizes')
 sizes.addEventListener('click', () => {
@@ -117,8 +116,6 @@ const open = () => {
   $('#sim').hidden = id !== 'simulation'
   if (id === 'simulation' && zero.getAttribute('aria-pressed') === 'true') showZero(false)
   zero.hidden = id === 'simulation'
-  // ailleurs, son écran est noir
-  $('[data-view="telephone"]').hidden = id !== 'simulation'
   $('#list').hidden = id === 'simulation'
   if (id === 'simulation') sim.open()
   else sim.close()

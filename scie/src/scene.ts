@@ -11,7 +11,6 @@ import { bladeUp, poseAt, pressAt, type Job } from './calc/work.ts'
 import { createWork, type Work } from './work.ts'
 import { createMachine, type Part, type Unit } from './machine.ts'
 
-export type View = 'tout' | 'dessous' | 'scie' | 'niveau' | 'arriere'
 const cm = (mm: number) => `${nb(mm / 10, Number.isInteger(mm / 10) ? 0 : 1)} cm`
 
 const dimensionsOf = (l: Layout): Dimension[] => {
@@ -106,19 +105,10 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
     }
     redraw()
   }
-  const aim = (v: View, smooth = true) => {
-    unlight()
+  /** Vue de départ : toute la table. */
+  const home = () => {
     const middle = new THREE.Vector3((plan.left + plan.right) / 2, plan.floor / 2, (plan.end + SAW.depth / 2) / 2)
-    const wide = Math.hypot(plan.right - plan.left, SAW.depth / 2 - plan.end)
-    const post = plan.bolts.find((b) => b.use === 'Niveau')!
-    const views: Record<View, [THREE.Vector3, number, THREE.Vector3]> = {
-      tout: [middle, wide * 0.95, new THREE.Vector3(0.6, 0.55, 1)],
-      dessous: [middle.clone().setY(plan.floor * 0.4), wide * 0.75, new THREE.Vector3(0.7, -0.12, 1)],
-      scie: [new THREE.Vector3(0, -120, 0), 900, new THREE.Vector3(-0.35, 0.6, 1)],
-      niveau: [new THREE.Vector3(post.at[0], -115, post.at[2]), 330, new THREE.Vector3(0.55, 0.02, 1)],
-      arriere: [middle, wide * 0.95, new THREE.Vector3(-0.6, 0.45, -1)],
-    }
-    look(...views[v], smooth)
+    look(middle, Math.hypot(plan.right - plan.left, SAW.depth / 2 - plan.end) * 0.95, new THREE.Vector3(0.6, 0.55, 1), false)
   }
   /** Met une pièce en orange et va la voir ; encore une fois : la suivante. */
   const visit = (id: string): { index: number; total: number } | null => {
@@ -157,7 +147,7 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
     camera.userData.sized = true
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    if (first) aim('tout', false)
+    if (first) home()
     redraw()
   }).observe(host)
   let last = performance.now()
@@ -187,7 +177,6 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
   }
   return {
     canvas: renderer.domElement,
-    aim,
     visit,
     pick,
     rebuild: (s: Settings) => {

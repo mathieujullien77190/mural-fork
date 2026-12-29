@@ -4,20 +4,10 @@ import { takeFrom, type CadMesh } from '#lib/cad'
 import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
 import { SCREEN } from './calc/layout.ts'
 import { REST } from './calc/moves.ts'
-import { PHONE_AT } from './calc/plates.ts'
 import { dimensionsOf } from './dimensions.ts'
 import { createMachine, type Part, type Stage, type Unit } from './machine.ts'
 import { createPhone } from './phone.ts'
 
-export type View = 'tout' | 'fraise' | 'dessous' | 'cote' | 'arriere' | 'telephone'
-const VIEWS: Record<View, { target: [number, number, number]; size: number; from: [number, number, number] }> = {
-  tout: { target: [0, -130, -60], size: 860, from: [0.7, 0.55, 1] },
-  fraise: { target: [0, 15, -20], size: 260, from: [0.5, 0.6, 1] },
-  dessous: { target: [0, -170, -60], size: 420, from: [0.35, 0.05, 1] },
-  cote: { target: [295, -90, -120], size: 420, from: [1, 0.25, 0.35] },
-  arriere: { target: [0, -180, -350], size: 760, from: [-0.5, 0.2, -1] },
-  telephone: { target: [0, PHONE_AT.y + 16, PHONE_AT.z - REST.fence], size: 175, from: [0, 1, 0.45] },
-}
 
 /** Vue 3D de la table. */
 export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
@@ -35,7 +25,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   scene.add(machine.group)
 
   /** Butée : le téléphone la suit. */
-  let fence: number = REST.fence
   let dirty = true
   const redraw = () => {
     dirty = true
@@ -69,14 +58,8 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     }
     redraw()
   }
-  const aim = (v: View, smooth = true) => {
-    unlight()
-    const { target, size, from } = VIEWS[v]
-    const middle = new THREE.Vector3(...target)
-    // le téléphone suit la butée
-    if (v === 'telephone') middle.z = PHONE_AT.z - fence
-    look(middle, size, new THREE.Vector3(...from), smooth)
-  }
+  /** Vue de départ : toute la table. */
+  const home = () => look(new THREE.Vector3(0, -130, -60), 860, new THREE.Vector3(0.7, 0.55, 1), false)
   /** Met une pièce en orange et va la voir ; encore une fois : l'endroit suivant. */
   const visit = (id: string): { index: number; total: number } | null => {
     const spots = machine.locate(id)
@@ -119,7 +102,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   }
 
   const pose = (height: number, distance: number) => {
-    fence = distance
     machine.move(height, distance)
     redraw()
   }
@@ -138,7 +120,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const first = camera.aspect === 1
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    if (first) aim('tout', false)
+    if (first) home()
     redraw()
   }
   new ResizeObserver(resize).observe(host)
@@ -169,7 +151,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   scene.add(sizes)
   return {
     canvas: renderer.domElement,
-    aim,
     visit,
     pick,
     pose,

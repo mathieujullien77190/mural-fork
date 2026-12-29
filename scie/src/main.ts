@@ -16,7 +16,7 @@ import { jigTable, markTable, sheets, SLOT, SLOTS, templateSvg } from './calc/te
 import { PARTS, type Part, type Unit } from './machine.ts'
 import config from '../firmware/config.yaml?raw'
 import { cuts, cutSvg, fenceList, fenceTable, KIT, kitList, LIFTED, START_CUT } from './calc/fence.ts'
-import { createScene, type View } from './scene.ts'
+import { createScene } from './scene.ts'
 import { sledCuts, sledList } from './calc/sled.ts'
 import { createSim } from './sim.ts'
 
@@ -35,7 +35,6 @@ const paragraph = (text: string, className = '') => {
   p.className = className
   return p
 }
-document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => scene.aim(b.dataset.view as View)))
 const press = (id: string, apply: (on: boolean) => void) => {
   const b = $(id)
   b.addEventListener('click', () => {
