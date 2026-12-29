@@ -36,7 +36,7 @@ for (const s of cases) {
   l.pieces.forEach((a, i) => {
     if (a.to.some((v, k) => v - a.from[k] < 1)) say('bois', `${a.mark} ${a.name} vide (${at})`)
     for (const b of l.pieces.slice(i + 1)) if (overlap(a, b)) say('bois', `${a.mark} ${a.name} dans ${b.mark} ${b.name} (${at})`)
-    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (['montants', 'fond'].includes(a.part) ? 75 : a.part === 'plateaux' || a.part === 'traverses' ? 0 : 15) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
+    if (a.from[0] < l.left - 1e-6 || a.to[0] > l.right + 1e-6 || a.to[2] > 1e-6 || a.from[2] < -s.depth - (a.part === 'plateaux' || a.part === 'traverses' ? 0 : 79) - 1e-6) say('bois', `${a.mark} dépasse des tables (${at})`)
   })
   const parts = l.bolts.map(solids)
   l.bolts.forEach((b, i) => {
@@ -61,10 +61,11 @@ for (const s of cases) {
 
   // ---- fond : plat, continu de chaque côté du centre, ouvert derrière la scie, prises au-dessus des planches ----
   const boardsBack = l.pieces.filter((p) => p.name === 'Fond')
-  const ups = l.pieces.filter((p) => p.part === 'montants')
+  const ups = l.posts.filter((p) => p.name === 'Poteau du fond')
+  if (ups.length !== l.posts.length / 2 || ups.some((p) => !near(p.from[1], l.floor + 40) || !near(p.to[1], BACK.height - BACK.below))) say('fond', `poteaux pas d’un seul tenant (${at})`)
   if (boardsBack.some((p) => !near(p.to[2], -s.depth))) say('fond', `pas plat (${at})`)
   for (const p of boardsBack) {
-    if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux montants (${at})`)
+    if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux poteaux (${at})`)
     if (p.from[0] < s.bay / 2 - 1e-6 && p.to[0] > -s.bay / 2 + 1e-6) say('fond', `ferme la place du centre (${at})`)
   }
   for (const x of l.sockets) {

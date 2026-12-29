@@ -20,7 +20,7 @@ Machines débranchées.
 ## 2. À mesurer dans le garage
 
 - La longueur libre : 5,50 m dans le modèle.
-- Ce que le bras de la scie demande derrière : il dépasse les tables d'environ 19 cm, et le fond avec ses montants de 7,5 cm. **L'établi ne se colle donc pas au mur** derrière la scie.
+- Ce que le bras de la scie demande derrière : il dépasse les tables d'environ 19 cm, et le fond avec ses poteaux de 8 cm. **L'établi ne se colle donc pas au mur** derrière la scie.
 - Les prises murales, et ce que protège leur disjoncteur.
 
 ## 3. À décider

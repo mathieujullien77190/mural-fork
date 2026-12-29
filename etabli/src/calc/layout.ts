@@ -1,15 +1,15 @@
 /** Source des cotes. Repère (mm) : x droite, y haut, z vers soi. Origine : milieu de la place du centre, au ras des tables, au bord de devant. */
 export type P3 = [x: number, y: number, z: number]
 export interface Piece {
-  /** Repère écrit sur le chevron, comme sur la table pour la scie : V debout, H couché, P sous un plateau, C coulisse, M montant du fond. Vide pour du contreplaqué. */
+  /** Repère écrit sur le chevron, comme sur la table pour la scie : V debout, H couché, P sous un plateau, C coulisse. Vide pour du contreplaqué. */
   mark: string
-  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'montants' | 'fond'
+  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'fond'
   /** Même nom : même pièce. */
   name: string
   from: P3
   to: P3
 }
-const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', montants: 'M', fond: '' }
+const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '' }
 export interface Bolt {
   use: 'Châssis' | 'Niveau'
   length: number
@@ -59,13 +59,15 @@ export const WASHER = 1.6
 export const BITE = 8
 /** Les deux trous d'un croisement, depuis son centre : de côté, puis vers le haut. */
 export const PAIR: Record<'largeur' | 'profondeur', [side: number, up: number][]> = { largeur: [[-15, 0], [15, 0]], profondeur: [[0, -18], [0, 18]] }
-/** Retrait des poteaux devant, pour les pieds et les serre-joints. Derrière, ils dépassent des plateaux de l'épaisseur du fond, qui se pose contre leurs montants. */
-const INSET = { front: 20, back: -PANEL }
+/** Retrait des poteaux devant, pour les pieds et les serre-joints. Derrière, ils sont hors des tables et montent d'un seul tenant jusqu'en haut du fond, à la demande de l'utilisateur : le fond se pose contre eux. */
+const INSET = { front: 20, back: -PANEL - TALL }
+/** Réglages de derrière : décalés vers soi dans leur poutre, pour rester loin du bout de la traverse sans toucher le logement d'un écrou. */
+const LEVEL_SHIFT = 8
 /**
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
- * elles se règlent. `rib` : raidisseurs collés et vissés derrière, sur chant ; celui du bas là où les planches poussent. `rods` : tiges des montants. Ouvert derrière la place du centre : le bras de la scie y passe.
+ * elles se règlent. `rib` : raidisseurs collés et vissés derrière, sur chant ; celui du bas là où les planches poussent. Ouvert derrière la place du centre : le bras de la scie y passe.
  */
-export const BACK = { height: 395, below: 60, rib: 58, ribs: [30, 300], foot: -360, rods: [-265, -330] }
+export const BACK = { height: 395, below: 60, rib: 58, ribs: [30, 300] }
 /** Réglettes de prises du commerce, posées sur le fond : `y` leur dessous, au-dessus des planches. Taille supposée. */
 export const SOCKETS = { long: 400, high: 60, deep: 45, y: 240 }
 
@@ -73,7 +75,7 @@ export const SOCKETS = { long: 400, high: 60, deep: 45, y: 240 }
  * Socle d'une machine : deux couches de contreplaqué collées, posées sur les deux coulisses. `drop` : du dessus des tables au dessus du socle, la hauteur de la table d'affleureuse,
  * qui se pose dessus sans rien d'autre. `play` : de chaque côté. `stop` : le taquet du fond, qui l'arrête. `knob` : ses deux molettes, du bord de devant.
  */
-export const TRAY = { thick: 2 * PANEL, drop: 398, play: 2, front: 10, stop: 48, knob: 110 }
+export const TRAY = { thick: 2 * PANEL, drop: 398, play: 2, front: 10, stop: 112, knob: 110 }
 
 export const layout = (s: Settings) => {
   const pieces: Piece[] = []
@@ -100,8 +102,8 @@ export const layout = (s: Settings) => {
   /** Poteaux, deux par deux. `side` : le côté où se posent les poutres en profondeur ; `bay` : le côté d'une place, où se pose une coulisse. */
   interface Column { x: number; posts: Record<Row, Piece>; side: 1 | -1; bay: 1 | -1 | 0 }
   const column = (x: number, side: 1 | -1, bay: Column['bay'] = 0): Column => {
-    const post = (z: number) => add('poteaux', 'Poteau', [x, floor + FOOT, z], [x + THIN, top, z + TALL])
-    return { x, posts: { devant: post(Z.devant), derrière: post(Z.derrière) }, side, bay }
+    const post = (name: string, z: number, up: number) => add('poteaux', name, [x, floor + FOOT, z], [x + THIN, up, z + TALL])
+    return { x, posts: { devant: post('Poteau de devant', Z.devant, top), derrière: post('Poteau du fond', Z.derrière, BACK.height - BACK.below) }, side, bay }
   }
   const far = [column(left, 1), column(third[0] - THIN, -1, 1)]
   const close = [column(third[1], 1, -1), column(-half - THIN, -1, 1)]
@@ -169,29 +171,21 @@ export const layout = (s: Settings) => {
       return next - x > 380 ? [x, (x + next) / 2] : [x]
     })
     for (const x of at) {
-      const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + 10], [x + THIN / 2, -PANEL, -10])
-      for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2], dir: [0, 1, 0], through: [t, b] })
+      const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + 2], [x + THIN / 2, -PANEL, -10])
+      for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2 + (b === level[i][1] ? LEVEL_SHIFT : 0)], dir: [0, 1, 0], through: [t, b] })
     }
     add('plateaux', `Plateau ${w.name}`, [w.from, -PANEL, -s.depth], [w.to, 0, 0])
   })
-  // ---- fond : un montant derrière chaque poteau du fond, un panneau d'un montant à l'autre ----
+  // ---- fond : un panneau d'un poteau à l'autre ----
   const face = -s.depth // son devant, au bord des plateaux
   const spans: [number, number][] = []
   for (const [cols, from, to] of [[[...far, ...close], left, -half], [[...middle, ...end], half, right]] as const) {
-    const mids = cols.map((c) => {
-      const x = Math.min(Math.max(c.x + (THIN - TALL) / 2, from), to - TALL)
-      const post = c.posts.derrière
-      const m = add('montants', 'Montant du fond', [x, BACK.foot, face - PANEL - THIN], [x + TALL, BACK.height - BACK.below, face - PANEL])
-      crossings.push({ beam: m, post })
-      const grip = THIN + TALL - 2 * POCKET.depth
-      for (const y of BACK.rods) bolts.push({ use: 'Châssis', length: FRAME_ROD, grip, over: (FRAME_ROD - grip) / 2, sunk: POCKET.depth, at: [c.x + THIN / 2, y, m.from[2] + POCKET.depth], dir: [0, 0, 1], through: [m, post] })
-      return x + TALL / 2
-    })
+    const mids = cols.map((c) => c.x + THIN / 2)
     mids.slice(1).forEach((x, i) => {
       const [a, b] = [i ? mids[i] : from, i === mids.length - 2 ? to : x]
       spans.push([a, b])
       add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
-      for (const y of BACK.ribs) add('fond', 'Raidisseur du fond', [mids[i] + TALL / 2 + 1, y, face - PANEL - BACK.rib], [x - TALL / 2 - 1, y + PANEL, face - PANEL])
+      for (const y of BACK.ribs) add('fond', 'Raidisseur du fond', [mids[i] + THIN / 2 + 1, y, face - PANEL - BACK.rib], [x - THIN / 2 - 1, y + PANEL, face - PANEL])
     })
   }
   /** Une réglette de prises de chaque côté du centre, une au bout de droite : milieu, en largeur. */

@@ -112,7 +112,7 @@ export const hardwareTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et dessus des coulisses'],
     ['Molette M8, tige de 50 mm', `**${h.knobs}**`, 'Bloquent les socles'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les montants et les raidisseurs. Têtes sous la surface : la planche glisse dessus'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux et les raidisseurs. Têtes sous la surface : la planche glisse dessus'],
     ['Réglette de prises toute faite, avec terre et interrupteur', `**${h.sockets}**`, 'Sur le fond, à 24 cm au-dessus des tables'],
     ['Pied réglable M10, avec son insert', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm`],
   ])
@@ -126,7 +126,7 @@ export const summary = (l: Layout) => {
     ['Du milieu de la place de gauche au milieu du centre', `${nb(-l.bays[2].x / 10)} cm`],
     ['Du bout de la place du centre au mur', `${nb((ROOM.wall - l.bays[0].wide / 2) / 10)} cm`],
     ['Du milieu du centre au milieu de la place de droite', `${nb(l.bays[1].x / 10)} cm`],
-    ['Profondeur au sol, fond et montants compris', `${nb((l.settings.depth + PANEL + THIN) / 10, 1)} cm, plus le bras de la scie`],
+    ['Profondeur au sol, fond et poteaux compris', `${nb((l.settings.depth + PANEL + TALL) / 10, 1)} cm, plus le bras de la scie`],
     ['Fond, au-dessus des tables', `${nb((BACK.height - BACK.below) / 10, 1)} cm`],
     ['Hauteur des tables', `${nb(l.settings.height / 10)} cm`],
     ['Poids du bois, sans les machines ni les socles', `${nb(weight(l))} kg`],
