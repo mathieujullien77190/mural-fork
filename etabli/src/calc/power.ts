@@ -126,13 +126,17 @@ export const power = (l: Layout) => {
   const split = v10.to[0] + 52
   add('Câble 3G2,5, milieu droite', 'main', [[split, mid(bv) - JUNCTION.size / 2, lane], ...rise(bv, split, v10.to[0] - 10, r1)])
   const junctions = [{ from: [split - JUNCTION.size / 2, mid(bv) - JUNCTION.size / 2, bv.to[2]] as P3, to: [split + JUNCTION.size / 2, mid(bv) + JUNCTION.size / 2, bv.to[2] + JUNCTION.deep] as P3 }]
-  // serflex autour des poutres, là où rien n'est posé dessus ni ne passe dessous
+  // serflex autour des poutres, là où rien n'est posé dessus ni ne passe dessous ; sous une planche, sur une embase vissée devant
   const runs: [typeof bl, number, number][] = [[bl, near2 + 40, left - 90], [bc, left + 80, step - 40], [bv, step + 40, next - 30], [br, next + 40, near16 - 40]]
   for (const [p, a, b] of runs) {
     const n = Math.round((b - a) / CABLE.tie)
     for (let k = 0; k <= n; k++) {
       const free = (x: number) => x > a - 1 && x < b + 1 && ![...l.rails, ...l.pieces.filter((q) => q !== p), ...junctions].some((q) => x + 5 > q.from[0] && x - 5 < q.to[0] && q.to[1] > p.from[1] - 3 && q.from[1] < p.to[1] + 3 && q.to[2] > p.from[2] - 3 && q.from[2] < p.to[2] + 15)
       const wish = a + ((b - a) * k) / n
+      if ([l.laser.shelf, l.crate.shelf].some((q) => wish > q.from[0] - 10 && wish < q.to[0] + 10)) {
+        ties.push({ at: [wish, mid(p), lane], axis: 0, r: CABLE.main, face: [0, 0, 1] })
+        continue
+      }
       const x = [0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80].map((d) => wish + d).find(free)
       if (x !== undefined) ties.push({ at: [x, mid(p), lane], axis: 0, r: CABLE.main, face: [0, 0, 1], beam: { from: [x, p.from[1], p.from[2]], to: [x, p.to[1], p.to[2]] } })
     }

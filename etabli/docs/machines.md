@@ -102,24 +102,24 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ## Le laser et la CNC à fraise
 
-- Il se range **sous la table du bout, à gauche**, au milieu, sur une planche de contreplaqué de 15 collée sur les deux poutres basses. Le bouton **Ranger le laser** le montre dessous ou dessus.
+- Il se range **sous la table du bout, à gauche**, au milieu, sur une planche de MDF de 15 collée sur les deux poutres basses. Le bouton **Ranger le laser** le montre dessous ou dessus.
 - **Pour t'en servir, pose-le sur la table** : dessous, son capot ne s'ouvre pas, et la fumée resterait sous l'établi. Il pèse moins de 18 kg : sors-le à deux mains, ou à deux.
 - **Fumée jusque dehors, jamais dans l'aspirateur** : une braise mettrait le feu à la sciure. Pas de copeaux autour, un extincteur à portée, et ne le laisse jamais couper seul.
 - Sur la table, il cache l'adaptateur de gauche et barre le passage des longues planches. Range-le ou couvre-le quand tu scies : la poussière salit sa lentille.
 - Taille estimée d'après les photos : **mesure le tien**. Tuyau de fumée pas dessiné.
-- **La CNC, une FoxAlien Masuter 4040, se range juste au-dessus de lui**, à la place du tiroir : une planche de contreplaqué de 15, posée sur deux lambourdes debout de 661 mm, collées et vissées aux poteaux, deux vis de 5 × 60 par poteau.
+- **La CNC, une FoxAlien Masuter 4040, se range juste au-dessus de lui**, à la place du tiroir : une planche de MDF de 15, posée sur deux lambourdes debout de 661 mm, collées et vissées aux poteaux, deux vis de 5 × 60 par poteau.
 - **C'est au plus juste** : 67 × 60 × 30 cm et 11,3 kg sur sa fiche. Il reste **1,2 cm** entre le laser et la planche, et **1,5 cm** entre la CNC et les tiges des réglages. **Mesure les deux avant de poser la planche** : à elles deux, 52 cm de haut au plus. Mesure la CNC des pieds au haut du moteur, chariot monté à fond.
-- Sur la table, elle dépasse devant de **2 cm** : elle est aussi profonde que la place devant le fond. Ses pieds portent, eux.
+- Sur la table, elle prend **toute la profondeur** : au ras du bord devant, à 2 mm du fond. Rien ne dépasse.
 - La table n'a la place que pour une des deux : quand tu en sors une, l'autre reste rangée. **Jamais les deux en marche ensemble** : ses copeaux prendraient feu près du laser.
 - CNC : débranche-la avant de changer la fraise, serre bien la pièce, lunettes, pas de gants ni de manches larges.
 - Pour tourner un réglage de table caché au-dessus, sors la CNC.
 
 ## Les bacs
 
-- Trois bacs de 60 L en bas, deux côte à côte entre la perceuse et la scie et un sous la perceuse, petit côté devant : ils se tirent comme des tiroirs.
+- Deux bacs de 60 L en bas, côte à côte entre la perceuse et la scie, petit côté devant : ils se tirent comme des tiroirs.
 - **Ils glissent sur des lambourdes** de 34 × 58 collées d'avant en arrière sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec **2 mm de jeu en tout**. Il reste 12 mm entre les deux rebords. Le pied est plus étroit que le rebord de 400 : 376 mm dans le modèle, **estimé**, la fiche ne le dit pas. **Mesure-le sur le bac** : sous 364 mm, les rebords se toucheraient, et il faudrait épaissir la lambourde du milieu. La colle suffit, elles ne portent que vers le bas. Colle les guides en dernier, un vrai bac en place, avec une carte de 1 mm de chaque côté. Serre-joints, laisse sécher, puis bougie sur les rails, **jamais avant la colle**. Pas de planche. Derrière, **la même debout**, en travers, collée sur les bouts des rails, qui dépassent de 34 mm derrière la poutre : elle arrête les bacs 1,5 cm en retrait du bord des tables.
 - 20 kg au plus par bac. **Tire un bac de 27 cm au plus** sans le tenir : au-delà de la moitié, il bascule. Pour le sortir, prends-le à deux mains.
-- Celui de la perceuse est seul, avec deux guides. Il reste **4 cm** entre lui et le cadre de la perceuse : ne le remplis pas plus haut que son bord.
+- **Ta caisse de 64 × 44 × 37 est sous la perceuse**, seule, sur une planche de MDF de 15 collée sur les deux poutres basses. Il reste **9 mm** entre elle et le cadre de la perceuse : ne la remplis pas plus haut que son bord. Sa planche ne la guide pas et **rien ne l'arrête au fond** : pousse-la au ras du bord des tables, pas plus, sinon elle appuie sur le tuyau d'aspiration de derrière. Tire-la de 27 cm au plus sans la tenir.
 - Trois plus bas (40 L, 20 cm de haut), un sous la scie, un sous l'affleureuse, un sous le tiroir de droite : même montage, avec deux guides. Là, un grand n'entre pas : les poutres basses y passent plus haut. Il reste **1,8 cm** entre ce bac et la façade du tiroir. Sous la scie et l'affleureuse, il reste **3 cm** au-dessus d'eux. Ils restent là quand tu changes de machine. Celui du centre se tire quand le chariot n'est pas devant.
 - La façade du tiroir passe à **1 cm** au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 

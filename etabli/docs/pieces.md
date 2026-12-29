@@ -11,7 +11,7 @@ Le dessin de chaque barre et de chaque panneau est dans la page **Calcul des cou
 | [Chevron sapin traité 63 × 75, 3 m](https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html) | 8,29 € | 345 à Melun Cesson. Pas de 63 × 70 dans leur liste |
 | [Lambourde sapin traité 38 × 63, 3 m](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html) | 4,79 € | 25 à Melun Cesson, **pas assez** : il en faut plus. 402 à Bonneuil-sur-Marne |
 | [Contreplaqué peuplier 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-contreplaque-naturel-l-160-x-l-80-cm-ep-15-mm-70754215.html) | 63,99 € | Aucun à Melun Cesson, 4 à Brie-Comte-Robert |
-| [MDF 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html), pour le fond, l'étagère et les tiroirs | 23,99 € | **1 seul à Brie-Comte-Robert** : il en faut cinq : fais-les venir, ou cherche dans un autre magasin |
+| [MDF 15 mm, 160 × 80](https://www.leroymerlin.fr/produits/panneau-de-construction-mdf-naturel-l-160-x-l-80-cm-ep-15-mm-70781830.html), pour le fond, l'étagère, les tiroirs et les planches du laser, de la CNC et de la caisse | 23,99 € | **1 seul à Brie-Comte-Robert** : il en faut six : fais-les venir, ou cherche dans un autre magasin |
 | [Tasseau MDF raboté 10 × 40, 2,44 m](https://www.leroymerlin.fr/produits/tasseau-medium-mdf-rabote-10-x-40-mm-l-2-44-m-69017886.html), renforts des tiroirs | 3,49 € | 78 à Melun Cesson |
 
 - Choix 2 : trie les barres une par une, prends les plus droites et les moins fendues.
@@ -101,9 +101,9 @@ Les fiches sont lues, rien n'est essayé. **Mesure d'abord** la sortie de la sci
 
 ## Bacs
 
-Tu les as déjà : ils ne sont pas dans la liste. Le dessin compte trois bacs de 60 × 40 × 32 cm et trois de 60 × 40 × 20, 20 kg au plus dans chacun. **Mesure les tiens** : largeur du bord, largeur du pied, hauteur.
+Tu les as déjà : ils ne sont pas dans la liste. Le dessin compte deux bacs de 60 × 40 × 32 cm et trois de 60 × 40 × 20, 20 kg au plus dans chacun. **Mesure les tiens** : largeur du bord, largeur du pied, hauteur.
 
-Une caisse de 64 × 44 × 37 cm entre sous la perceuse, petit côté devant, **si elle est posée à même les deux poutres basses**, sans les deux lambourdes à plat : il reste alors 2,4 cm au-dessus. Avec elles, il manque 1 cm. Ses guides seraient à écarter, et la butée de derrière à reculer de 4 cm : pas dessiné.
+Ta caisse de 64 × 44 × 37 cm est sous la perceuse, sur une planche. Remesure sa hauteur avec ses poignées : 37,5 cm au plus.
 
 ## Coulisses des tiroirs
 

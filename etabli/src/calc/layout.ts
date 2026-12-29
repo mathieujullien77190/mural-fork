@@ -70,17 +70,19 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40, front: 46 }
  * `front` : du bord des tables à lui ; `kg` : poids de la fiche, carton compris.
  */
 export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
-/** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; `out` : ce qu'elle dépasse devant, posée dessus, plus profonde que la place devant le fond ; ses pieds restent sur la table ; `gap` : du laser à la planche qui la porte. */
-export const MILL = { width: 670, depth: 600, height: 300, front: 20, out: 20, gap: 12, kg: 11.3 }
+/** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; posée dessus, elle est au ras du bord et à 2 mm du fond, sans dépasser, à sa demande ; `gap` : du laser à la planche qui la porte. */
+export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, kg: 11.3 }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /**
- * Cinq bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous chaque table de gauche et un sous la perceuse, et un plus bas (`low`, 40 L) sous la scie et l'affleureuse, entre les coulisses, et sous le tiroir de droite, où les poutres basses passent trop haut pour un grand : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
+ * Deux bacs Euronorm de 60 L, choisis par l'utilisateur, en bas, deux sous la deuxième table de gauche, et un plus bas (`low`, 40 L) sous la scie et l'affleureuse, entre les coulisses, et sous le tiroir de droite, où les poutres basses passent trop haut pour un grand : côte à côte, petit côté devant. `front` : du bord des tables à eux ; `foot` : largeur du bas, là où il touche ses guides, plus étroit que le rebord : **estimée**, absente de la fiche. `gap` : entre les deux rebords ; entre les pieds, il reste la place d'un seul guide de 34, à sa demande ;
  * `out` : ce qu'il sort en restant posé, un peu moins de la moitié ; `load` : ce que chacun porte au plus, sur sa fiche (kg).
  */
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
+/** Sa caisse, seule sous la perceuse, à sa demande, tailles données par lui, petit côté devant, sur une planche collée sur les deux poutres basses : sans elle, tirée de 8 cm, elle quitterait celle de derrière. `foot` et `load` : supposés. */
+export const CRATE = { long: 640, wide: 440, foot: 416, high: 370, front: 0, out: 270, load: 20 }
 
 /**
  * Un tiroir au-dessus de chaque paire de bacs, et un sous la table de droite, au-dessus de son bac, sans poignée comme les autres, à la demande de l'utilisateur ; chacun s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
@@ -350,15 +352,13 @@ export const layout = (s: Settings) => {
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
-  // ---- bacs : deux sous chaque table de gauche. Ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des lambourdes posées sur les deux poutres basses, sans planche dessous ----
+  // ---- bacs : deux sous la deuxième table de gauche. Ils glissent comme des tiroirs, à la demande de l'utilisateur, sur des lambourdes posées sur les deux poutres basses, sans planche dessous ----
   const stop = -BIN.front - BIN.long
   const under = (x: number, beam: number, high = BIN.low) => ({ a: x - BIN.foot / 2 - 1 - flat, b: x + BIN.foot / 2 + 1 + flat, sides: [0], high, shelf: beam })
   const pitch = BIN.wide + BIN.gap
   const { thin: flat, tall } = BATTEN
   const racks = [
     { a: close[0].x + THIN + 5, b: close[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
-    // sous la perceuse, un grand, à la demande de l'utilisateur : la poutre y est basse, et son cadre n'a rien au milieu en bas
-    under(mid, low + TALL, BIN.high),
     // au centre et à droite, la poutre basse passe plus haut
     under(0, low + 2 * TALL),
     under((second[0] + second[1]) / 2, low + 2 * TALL),
@@ -383,7 +383,9 @@ export const layout = (s: Settings) => {
   // ---- sous la table du bout : le laser, sur une planche collée sur les deux poutres basses ----
   const [inside, outside] = [far[0].x + THIN + 2, far[1].x - 2]
   const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, Z.derrière + TALL] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
-  // au-dessus de lui, celle de la CNC, sur deux lambourdes debout vissées aux poteaux
+  // sous la perceuse, celle de sa caisse : la poutre y est basse, et son cadre n'a rien au milieu en bas
+  const crate = { x: mid, shelf: { what: 'Planche de la caisse', from: [mid - CRATE.wide / 2, low + TALL, Z.derrière + TALL] as P3, to: [mid + CRATE.wide / 2, low + TALL + PANEL, -20] as P3 } }
+  // au-dessus du laser, celle de la CNC, sur deux lambourdes debout vissées aux poteaux
   const shelf = laser.shelf.to[1] + LASER.height + MILL.gap
   const cleat = (x: number) => ({ what: 'Appui de la planche de la CNC', from: [x, shelf - tall, Z.derrière] as P3, to: [x + flat, shelf, Z.devant + TALL] as P3 })
   const mill = {
@@ -428,6 +430,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, stays, vacuum, chests, racks, laser, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, stays, vacuum, chests, racks, laser, crate, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, rest, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

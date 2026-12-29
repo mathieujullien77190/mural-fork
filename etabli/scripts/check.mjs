@@ -7,7 +7,7 @@ globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BATTEN, KERF, MDF, PANEL, BACK, BACK_POST, BACK_GAP, BOLT, KEY, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
 const { APRON, DRILL, DRILL_TABLE, PLANER, ROUTER, ROUTER_FOOT, SAW, SKID, SLEEPER, cart, machines } = await import('../src/calc/machines.ts')
-const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, shelfParts, boardParts, drawerParts, mdfParts, mdfSheets, sheetParts, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { createRouterTable } = await import('../src/router.ts')
@@ -113,7 +113,7 @@ for (const s of cases) {
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- bacs : posés sur leur tablette, ils se tirent sans rien toucher et se soulèvent un peu ----
-  if (l.bins.length !== 6) say('bacs', 'il en faut six')
+  if (l.bins.length !== 5) say('bacs', 'il en faut cinq')
   l.bins.forEach(({ at: [x, y, z], high }, i) => {
     if (l.bins.some(({ at: [o] }, j) => j !== i && Math.abs(x - o) < BIN.wide + 3)) say('bacs', 'les deux rebords se touchent')
     const way = { from: [x - BIN.wide / 2 - 5, y + 0.1, z - BIN.long / 2 + 0.1], to: [x + BIN.wide / 2 + 5, y + high + 60, 700] }
@@ -216,7 +216,7 @@ for (const s of cases) {
   for (const k of cart(l, s.bay)) for (const w of l.pieces) if (overlap(k, w)) say('places', `${k.what} touche ${w.mark} (${at})`)
   // ---- listes ----
   if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
-  if (mdfSheets(l).flat().length !== mdfParts(l).length + drawerParts(l).length + shelfParts(l).length || mdfSheets(l).some((s) => s.some((p, i) => s.slice(i + 1).some((q) => p.x < q.x + q.w + KERF - 1e-6 && q.x < p.x + p.w + KERF - 1e-6 && p.y < q.y + q.h + KERF - 1e-6 && q.y < p.y + p.h + KERF - 1e-6))) || mdfSheets(l).flat().some((p) => p.x + p.w > MDF.length + 1e-6 || p.y + p.h > MDF.width + 1e-6)) say('listes', `MDF (${at})`)
+  if (mdfSheets(l).flat().length !== mdfParts(l).length + drawerParts(l).length + shelfParts(l).length + boardParts(l).length || mdfSheets(l).some((s) => s.some((p, i) => s.slice(i + 1).some((q) => p.x < q.x + q.w + KERF - 1e-6 && q.x < p.x + p.w + KERF - 1e-6 && p.y < q.y + q.h + KERF - 1e-6 && q.y < p.y + p.h + KERF - 1e-6))) || mdfSheets(l).flat().some((p) => p.x + p.w > MDF.length + 1e-6 || p.y + p.h > MDF.width + 1e-6)) say('listes', `MDF (${at})`)
   if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || [SHEET].some((sheet) => packSheets(sheetParts(l), sheet, SHEET.cut).some((s) => s.some((p, i) => p.x + p.w > sheet.length + 1e-6 || p.y + p.h > sheet.width + 1e-6 || s.slice(i + 1).some((q) => p.x < q.x + q.w + SHEET.cut - 1e-6 && q.x < p.x + p.w + SHEET.cut - 1e-6 && p.y < q.y + q.h + SHEET.cut - 1e-6 && q.y < p.y + p.h + SHEET.cut - 1e-6))))) say('listes', `plaques (${at})`)
 }
 for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'bacs', 'tiroirs', 'places', 'machines', 'listes']) {
@@ -394,14 +394,14 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
 }
 // ---- le laser et la CNC : rangés sous la table du bout, ou posés dessus, sans toucher au reste ----
 {
-  const { LASER, MILL } = await import('../src/calc/layout.ts')
-  const { HOSE, hoses } = await import('../src/calc/hoses.ts')
+  const { CRATE, LASER, MILL } = await import('../src/calc/layout.ts')
+  const { FLANGE, HOSE, hoses } = await import('../src/calc/hoses.ts')
   const { power } = await import('../src/calc/power.ts')
   const made = createMachine(l, chosen('scie'), router)
   const top = l.pieces.find((p) => p.name === 'Plateau gauche')
   const wrong = new Set()
   const solid = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: `${p.mark} ${p.name}` }))), ...l.stays.map((k) => ({ ...k, name: k.what })), ...l.rails.map((k) => ({ ...k, name: k.what })), ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()]).map((k) => ({ ...k, name: k.what }))]
-  const boards = [l.laser.shelf, l.mill.shelf, ...l.mill.cleats].map((k) => ({ ...k, name: k.what }))
+  const boards = [l.laser.shelf, l.mill.shelf, l.crate.shelf, ...l.mill.cleats].map((k) => ({ ...k, name: k.what }))
   for (const k of boards) for (const q of [...solid, ...boards]) if (q !== k && overlap(k, q)) wrong.add(`${k.name} dans ${q.name}`)
   for (const k of l.mill.cleats) if (l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 60).length !== 2 || !near(k.to[1], l.mill.shelf.from[1])) wrong.add('appui sans ses deux poteaux')
   const { shelf } = l.laser
@@ -415,13 +415,29 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
     const way = stowed ? { from: [body.from[0] - 10, body.from[1] + 0.1, body.from[2] - 10], to: [body.to[0] + 10, body.to[1] + 10, 700] } : body
     for (const q of [...solid, ...boards]) if (overlap(way, q)) wrong.add(`${where}, touche ${q.name}`)
     for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (overlap(way, { from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add(`${where}, touche un réglage`)
-    for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(way, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`${where}, touche ${h.label}`)
+    // sur la table, les tuyaux restent derrière le fond, sauf la collerette de l'adaptateur : pièce par pièce
+    const shapes = stowed ? [way] : made.locate(id).map((q) => ({ from: q.min.toArray(), to: q.max.toArray() }))
+    const ahead = (z) => (stowed ? z + HOSE.radius : Math.min(z + HOSE.radius, FLANGE.thick - START.depth - 2))
+    for (const h of Object.values(hoses(l))) if (h.way.some((p) => shapes.some((q) => overlap(q, { from: p.map((v) => v - FLANGE.radius), to: [p[0] + FLANGE.radius, p[1] + FLANGE.radius, ahead(p[2])] })))) wrong.add(`${where}, touche ${h.label}`)
     for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`${where}, touche ${c.label}`)
-    if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > (id === 'cnc' && !stowed ? MILL.out : 0) + 0.5 || Math.abs((body.from[0] + body.to[0]) / 2 - (top.from[0] + top.to[0]) / 2) > 9) wrong.add(`${where}, mal posé`)
+    if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > 0.5 || Math.abs((body.from[0] + body.to[0]) / 2 - (top.from[0] + top.to[0]) / 2) > 9) wrong.add(`${where}, mal posé`)
     if ([size.width, size.height, size.depth].some((v, k) => Math.abs(v - (body.to[k] - body.from[k])) > 18)) wrong.add(`${id} pas à sa taille`)
   }
+  // sa caisse : sur sa planche, elle sort droit devant, sous le cadre de la perceuse, sans toucher ce qui passe derrière
+  {
+    const { x, shelf } = l.crate
+    const at = { from: [x - CRATE.wide / 2, shelf.to[1] + 0.1, -CRATE.front - CRATE.long], to: [x + CRATE.wide / 2, shelf.to[1] + CRATE.high, -CRATE.front] }
+    const way = { from: [at.from[0] - 5, at.from[1], at.from[2]], to: [at.to[0] + 5, at.to[1] + 5, 700] }
+    const drill = machines().filter((m) => l.bays[m.bay].x === x).flatMap((m) => m.blocks.map((k) => ({ name: k.what, from: [k.from[0] + x, k.from[1], k.from[2]], to: [k.to[0] + x, k.to[1], k.to[2]] })))
+    if (!drill.length) wrong.add('caisse : perceuse introuvable')
+    for (const q of [...solid, ...boards, ...drill]) if (overlap(way, q)) wrong.add(`caisse, touche ${q.name}`)
+    for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(at, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`caisse, touche ${h.label}`)
+    for (const c of power(l).cords) if (c.way.some((p) => overlap(at, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`caisse, touche ${c.label}`)
+    if (l.pieces.filter((p) => /^Poutre basse/.test(p.name) && near(p.to[1], shelf.from[1]) && p.from[0] < shelf.from[0] && p.to[0] > shelf.to[0]).length !== 2) wrong.add('planche de la caisse pas posée')
+    if (at.from[2] + CRATE.long / 2 + CRATE.out > shelf.to[2] - 20) wrong.add('caisse tirée bascule')
+  }
   made.dispose()
-  verify('laser et CNC', [...wrong])
+  verify('laser, CNC et caisse', [...wrong])
 }
 // ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----
 {
@@ -456,7 +472,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   // les trous des serflex restent dans la plaque arrière, loin de ses bouts et les uns des autres
   const holed = ties.filter((t) => t.plate)
   if (!holed.length || holed.some((t, i) => !l.pieces.some((p) => p.name === 'Plaque arrière' && t.at[0] - p.from[0] > 20 && p.to[0] - t.at[0] > 20 && t.at[1] - 12 > p.from[1] && t.at[1] + 12 < p.to[1]) || holed.some((u, j) => j > i && Math.abs(u.at[0] - t.at[0]) < 30))) wrong.add('trous de serflex mal placés')
-  const loops = ties.filter((t) => t.beam).map((t) => t.at[0]).sort((a, b) => a - b)
+  const loops = ties.filter((t) => t.beam || (t.axis === 0 && t.face[2] > 0)).map((t) => t.at[0]).sort((a, b) => a - b)
   if (loops.some((x, i) => i && x - loops[i - 1] > 2 * CABLE.tie)) wrong.add('câble mal tenu')
   verify('multiprises et câbles', [...wrong])
   console.log(`      ${ties.length} serflex, ${cords.map((c) => `${c.label} ${Math.round(c.long)}`).join(', ')}`)
