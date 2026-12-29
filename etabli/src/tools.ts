@@ -115,6 +115,21 @@ const createLabel = ({ name, text, picture }: Tool, wide: number, high: number):
   })
   return new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }))
 }
+/** Étiquette d'un bac : son nom seul. */
+export const createSign = (name: string, wide: number, high: number): THREE.Mesh => {
+  const [W, H] = [512, Math.round((512 * high) / wide)]
+  const map = canvasTexture(W, H, (c) => {
+    c.fillStyle = '#f7f6f2'
+    c.fillRect(0, 0, W, H)
+    c.fillStyle = INK
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.font = `700 ${H * 0.6}px system-ui, sans-serif`
+    c.font = `700 ${Math.floor(H * 0.6 * Math.min(1, (W - 30) / c.measureText(name).width))}px system-ui, sans-serif`
+    c.fillText(name, W / 2, H / 2)
+  })
+  return new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }))
+}
 /** Une boîte d'outil toute simple, son nom et son dessin devant, à la demande de l'utilisateur ; ou sa mallette en aluminium, d'après la photo de sa fiche. Origine : son coin, à gauche, en bas, derrière. */
 export const createToolBox = (tool: Tool): THREE.Group => {
   const { color, metal, size: [w, h, d] } = tool

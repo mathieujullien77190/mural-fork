@@ -135,13 +135,41 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - Un grand sous la scie, et un plus bas (40 L, 20 cm de haut) sous l'affleureuse : même montage, avec deux guides. Sous l'affleureuse, un grand n'entre pas : il ne reste que **3 cm** au-dessus du petit. Ils restent là quand tu changes de machine. Celui du centre se tire comme les autres, et **le tuyau de la scie passe juste derrière lui**.
 - La façade du tiroir passe à **1 cm** au-dessus des grands : un bac ne se remplit pas plus haut que son bord.
 
+### Ce qui va dans les bacs
+
+Leur nom est écrit devant.
+
+| Bac | Dedans |
+|---|---|
+| **Outils à main**, à gauche | Pinces, tournevis, clés plates Kenston et à molette, ciseaux à bois, spatules, brosse, pieds-de-biche |
+| **Colles et mastics**, à côté | Cartouches debout, pistolet, colles, huiles |
+| **Serre-joints**, sous la scie | Tes serre-joints et la lime |
+| **AEG 12 V**, sous l'affleureuse | Perceuse-visseuse AEG, son chargeur, ses deux batteries |
+
+- **Bac AEG** : rien de métallique avec les batteries, une vis peut les mettre en court-circuit. Pour charger, sors le chargeur du bac, et ne le laisse pas seul.
+- **Colles et huiles** : bouchons fermés, loin des copeaux et de la chaleur. **Un chiffon plein d'huile à bois peut prendre feu tout seul** : fais-le sécher à plat dehors, ou mets-le dans l'eau, jamais en boule dans le bac.
+- Les ciseaux à bois avec un capuchon.
+- Je n'ai pas mesuré tes outils : un serre-joint de plus de 55 cm n'entre pas.
+
 ## Le tiroir
 
 - Un seul, au-dessus de la paire de bacs. **Il s'ouvre en entier.** Aucune poignée : il se tire par le haut de sa façade.
-- Dedans, à gauche : 85 cm de large, 52 de profond, 10 de haut. À droite : 51 de large, même profondeur, **15 de haut**.
-- Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Celui du grand peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
+- Dedans : 82 cm de large, 53 de profond, 11,5 de haut.
+- Caisse en MDF, façade en contreplaqué. Le dessous est posé sur des tasseaux de 1 cm, collés dessous. Il peut quand même se creuser un peu avec le temps : charge les bords plutôt que le milieu, et garde-les au sec.
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). Tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
+
+## La visserie, dans le tiroir
+
+Des boîtes en contreplaqué de 3 mm à crans, le nom gravé dans le dos, sur **deux couches**. Celles du dessous sont posées sur un quadrillage de 10 × 6 cases : chaque pied arrondi tombe dans un creux arrondi et se centre tout seul, elles ne glissent pas quand tu ouvres. Celles du dessus s'emboîtent pareil sur elles.
+
+- **Dessous** : le long et le lourd, vis de 50 et plus, chevilles, pattes. **Dessus** : ce qui sert souvent. Pour aller dessous, enlève la boîte du dessus.
+- Il reste **20 cases libres** sur la couche du dessus, au fond.
+
+<!-- tiroir -->
+
+- **Le poids** : environ 23 kg de visserie et 2 kg de boîtes, **estimés**, pour 30 au plus. Deux couches pleines à ras bord passeraient au-dessus : ne les bourre pas, et laisse les boîtes de réserve ailleurs.
+- **Rien n'est essayé.** La liste vient de tes photos et de tes tickets Leroy Merlin : dis-moi ce qui n'existe plus ou ce qui manque avant de couper.
 
 ## Les outils dans leur boîte
 
@@ -166,6 +194,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 - **Perceuse et visseuse DeWalt**, entre la perceuse à colonne et la scie : chacune debout sur sa batterie, le nez vers toi, à 21 cm au-dessus des tables. Tu la prends par la poignée et tu tires vers le haut. **Enlève la mèche ou l'embout avant de la poser** : il pointerait vers toi, à 38 cm au-dessus des tables. Mets le sélecteur au milieu, bloqué.
 - **Les deux chargeurs**, à droite de la scie, chacun dans sa boîte avec une batterie clipsée dessus ; les deux autres sont sur les machines. Branche l'un dans la prise du fond à droite de la scie, l'autre dans la place libre de la multiprise de droite. **Charge sous tes yeux, et débranche avant de partir** : une batterie abîmée peut prendre feu, ici dans du bois et près de la sciure. Vide leur boîte de sa poussière, rien de métallique dedans, et rien sur les fentes d'aération. Pas de charge pendant une grosse coupe : tout est sur la même ligne.
+- **Les crayons et les trois cutters**, à droite des chargeurs, dans la même boîte : les cutters derrière, debout. **Toujours lame rentrée**, tu les prends sans regarder.
 - **Le niveau laser**, entre l'étui à mèches et le mètre. Éteins-le avant de le ranger, et ne regarde jamais dans son rayon.
 
 - **Ton étui à mèches** se pose dans un support accroché pareil, à droite de la perceuse, les grosses mèches derrière. Son dessous est à 21 cm au-dessus des tables, et il s'arrête 6 cm derrière le guide de la scie : les planches passent. Le support est ouvert devant, pour son petit tiroir : pousse l'étui au fond, et referme le tiroir avant de travailler.

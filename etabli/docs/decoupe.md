@@ -105,7 +105,7 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 ## Les boîtes accrochées au fond
 
-Support de 217 × 202 mm pour ton étui à mèches, ouvert devant pour son petit tiroir, à cheval sur le bord du fond. Cinq boîtes : pour ta perceuse et ta visseuse, debout sur leur batterie (88 × 122 × 45 chacune), ton niveau laser (78 × 100 × 40) et tes deux chargeurs, une batterie clipsée dessus (126 × 174 × 40 chacune). **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayés. Le plan ne donne que le support : l'étui, lui, est dans ton projet de découpe, « Étui à mèches ».
+Support de 217 × 202 mm pour ton étui à mèches, ouvert devant pour son petit tiroir, à cheval sur le bord du fond. Six boîtes : une pour tes crayons et tes cutters (140 × 84 × 90), et pour ta perceuse et ta visseuse, debout sur leur batterie (88 × 122 × 45 chacune), ton niveau laser (78 × 100 × 40) et tes deux chargeurs, une batterie clipsée dessus (126 × 174 × 40 chacune). **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayés. Le plan ne donne que le support : l'étui, lui, est dans ton projet de découpe, « Étui à mèches ».
 
 1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord deux bouts à crans dans une chute, ils doivent s'emboîter sans forcer.
 2. Mesure aussi l'épaisseur du fond : le crochet est prévu pour 15 mm, avec 1 mm de jeu.
@@ -120,3 +120,18 @@ Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais c
 
 <!-- boites -->
 
+## Les boîtes de la visserie
+
+Un quadrillage de 10 × 6 cases de 81 mm au fond, et des boîtes basses, sur deux couches, qui s'y emboîtent. Même contreplaqué de 3 mm. **Rien n'est essayé.** La liste et les tailles de dedans sont dans la page Machines. Commence par la couche du dessous : celle du dessus peut attendre.
+
+1. **Coupe d'abord la feuille d'essai** : deux petites boîtes. Elles doivent s'emboîter l'une sur l'autre sans forcer. Trop serré ou trop lâche : dis-le-moi avec l'épaisseur mesurée, je refais le plan.
+2. **Mesure le dedans du tiroir une fois monté** : il faut 815 mm de large au moins et 490 de profond. Le quadrillage fait 813 × 489.
+3. **Le noir se coupe, le bleu se grave.** Les grands noms vont dans le dos des boîtes, face gravée vers l'intérieur. Les petits disent où va chaque planche.
+4. **Le quadrillage** : les lattes sont en deux ou trois morceaux, plus longues que la feuille. Assemble chaque latte par ses queues d'aronde, avec une goutte de colle, à plat. Retourne-en une sur deux, pour que les raccords ne soient pas en face.
+5. Les lattes A vont de gauche à droite, entailles en haut. Les B vont d'avant en arrière, entailles en bas : elles descendent dans les A. Les petits creux sont toujours en haut.
+6. Pose-le au fond du tiroir, contre la façade. Il reste 4,5 cm vides derrière. Pas de colle dessous : il se retire pour nettoyer.
+7. **Les boîtes** : le dessous d'abord dans le dos et le devant, puis les deux côtés. Colle, élastiques, équerre. Aucune colle sur les pieds ni dans les creux du haut.
+
+Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais couper seul**.
+
+<!-- plan-tiroir -->

@@ -1,6 +1,7 @@
 /** Page « Achats » : une ligne par produit, comme pour la table d'affleureuse, à la demande de l'utilisateur. Le détail est dans la page « Pièces ». Prix lus le 29 décembre 2026. */
 import { BAR, barSticks, hardware, mdfSheets, PRICES, RIB, ribSticks, SHEET, sheetParts, SPARE, STRIP, stripSticks, woodScrews } from './summary.ts'
 import { boxSheets } from './boxes.ts'
+import { rackSheets } from './organizer.ts'
 import { packSheets, packSticks } from './cuts.ts'
 import { sheets as jigSheets } from './templates.ts'
 import { BATTEN, KERF, MDF, type Layout } from './layout.ts'
@@ -36,7 +37,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: wood, name: 'Contreplaqué 15 mm, 160 × 80', need: packSheets(sheetParts(l), SHEET, SHEET.cut).length, product: 'Peuplier', shop: leroy, url: LINKS.sheet, pack: 1, price: SHEET.price },
     { group: wood, name: 'MDF 15 mm, 160 × 80', need: mdfSheets(l).length, product: 'MDF', shop: leroy, url: LINKS.mdf, pack: 1, price: MDF.price },
     { group: wood, name: 'Tasseaux MDF 10 × 40, 2,44 m', need: packSticks(ribSticks(l), RIB.length + KERF, KERF).length, product: 'MDF raboté', shop: leroy, url: LINKS.rib, pack: 1, price: RIB.price },
-    { group: wood, name: 'Contreplaqué 3 mm, 400 × 320', need: boxSheets() + jigSheets().length, product: 'Peuplier, 100 × 90 cm : six feuilles par panneau, pour les boîtes et les gabarits', shop: leroy, url: LINKS.thin, pack: 6, price: 23.82 },
+    { group: wood, name: 'Contreplaqué 3 mm, 400 × 320', need: boxSheets() + rackSheets().length + jigSheets().length, product: 'Peuplier, 100 × 90 cm : six feuilles par panneau, pour les boîtes, le tiroir et les gabarits', shop: leroy, url: LINKS.thin, pack: 6, price: 23.82 },
     { group: metal, name: 'Boulons M8 × 100', need: h.frame, product: 'Lun Fix, 1 kg, environ 22', shop: 'Amazon', url: amazon('B0CKNTXQ6B'), pack: 22, price: 4.56 },
     { group: metal, name: 'Écrous M8', need: h.nuts, product: 'Lun Fix, 1 kg, environ 220', shop: 'Amazon', url: amazon('B0C9JXLPY8'), pack: 220, price: 4.05 },
     { group: metal, name: 'Rondelles M8', need: h.washers, product: 'Noldar inox, lot de 500', shop: 'Amazon', url: amazon('B0C8CWZR9X'), pack: 500, price: 18.9 },

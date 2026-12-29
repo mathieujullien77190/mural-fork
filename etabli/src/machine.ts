@@ -11,9 +11,10 @@ import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
 import { cleatScrews, frameScrews, holdScrews, holesIn, rackScrews, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
-import { createCase, createCharger, createGun, createLevel, createTray } from './boxes.ts'
-import { createToolBox } from './tools.ts'
-import { toolBoxes } from './calc/tools.ts'
+import { createBox, createCase, createCharger, createCut, createCutters, createGun, createLevel, createPencils, createTray, createWrenches } from './boxes.ts'
+import { binAt, BINS, rackPlace, slats } from './calc/organizer.ts'
+import { createSign, createToolBox } from './tools.ts'
+import { BIN_USES, toolBoxes } from './calc/tools.ts'
 import { BOX, CASE, GUN, cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP, tableLeads } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
@@ -56,6 +57,7 @@ export const PARTS: Part[] = [
   { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Trois bacs Euronorm de 60 × 40 × 32 cm, deux en bas sous la deuxième table et un sous la scie, et un bac de 20 cm de haut sous l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
+  { id: 'casiers', label: 'Visserie du tiroir', group: 'Machines', info: 'Ouvre le tiroir pour la voir. Des boîtes en contreplaqué de 3 mm à crans, sur deux couches, leur nom gravé dans le dos. Celles du dessous sont posées sur un quadrillage de 10 × 6 cases, celles du dessus s’emboîtent sur elles. Dessous, le long et le lourd ; dessus, ce qui sert souvent. Plan laser dans la page Découpe. Pas encore essayé.' },
   { id: 'outils', label: 'Outils dans leur boîte', group: 'Machines', info: 'Sur les deux étages sous la perceuse à colonne, leur nom écrit devant. En bas, la deuxième affleureuse dans sa mallette en aluminium, les deux agrafeuses posées dessus, et la scie sabre, sans sa lame. En haut, les deux ponceuses. Tailles à vérifier : plusieurs sont estimées, voir la page Mes outils. 20 kg au plus par étage.' },
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
@@ -253,6 +255,15 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     o.position.set(x + t.wide / 2, y + BOX.wall, z + BOX.wall + 1)
     put('boîtes', id, label, o)
   }
+  {
+    const t = TRAYS.find((q) => q.id === 'crayons')!
+    const [x, y, z] = cornerOf(t, l.settings.depth)
+    const [knives, pencils] = [createCutters(), createPencils(t.high)]
+    knives.position.set(x + BOX.wall, y + BOX.wall, z + BOX.wall)
+    pencils.position.set(x, y, z)
+    put('boîtes', 'cutters', 'Trois cutters, lame rentrée', knives)
+    put('boîtes', 'crayons', 'Crayons', pencils)
+  }
   for (const { tool, from } of toolBoxes(l)) {
     const o = createToolBox(tool)
     o.position.set(...from)
@@ -302,7 +313,16 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   const bins = l.bins.map(({ at, high }, i) => {
     const o = createBin(high)
     o.position.set(...at)
-    put('bacs', `bac-${i}`, `Bac Euronorm ${high === BIN.high ? 60 : 40} L : ${BIN.long} × ${BIN.wide} × ${high} mm`, o)
+    const { name, what } = BIN_USES[i]
+    const sign = createSign(name, 200, 44)
+    sign.position.set(0, (10 + high * 0.44) / 2, BIN.long / 2 - 9.5)
+    o.add(sign)
+    put('bacs', `bac-${i}`, `${name} : ${what}. Bac Euronorm ${high === BIN.high ? 60 : 40} L : ${BIN.long} × ${BIN.wide} × ${high} mm`, o)
+    if (!i) {
+      const keys = createWrenches()
+      keys.position.set(0, 10, 0)
+      put('bacs', 'clés-plates', 'Clés plates Kenston, 6 à 22 mm', keys, o)
+    }
     return { o, z: at[2] }
   })
 
@@ -525,6 +545,18 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     c.box.forEach((k, n) => put('tiroirs', `tiroir-${i}-${n}`, `${k.what} : ${k.to.map((v, a) => Math.floor(v - k.from[a] + 1e-6)).sort((a, b) => b - a).slice(0, 2).join(' × ')} mm`, sheet(k.from, k.to, k.mdf), whole))
     return { half, whole }
   })
+  // ---- boîtes du tiroir : elles s'ouvrent avec lui ----
+  {
+    const { drawer, at } = rackPlace(l)
+    const net = createCut(slats())
+    net.position.set(...at)
+    put('casiers', 'quadrillage', 'Quadrillage du tiroir', net, pulls[drawer].whole)
+    for (const b of BINS) {
+      const o = createBox(b)
+      o.position.set(...(binAt(b).map((v, k) => v + at[k]) as P3))
+      put('casiers', `casier-${b.id}`, `${b.name} : ${b.what}`, o, pulls[drawer].whole)
+    }
+  }
   const all = machines()
   ;[...l.mill.cleats, ...l.rack.cleats, l.rack.rear, l.mill.rear].forEach((k, i) => put('butée', `appui-${i}`, `${k.what} : lambourde de ${Math.round(Math.max(k.to[2] - k.from[2], k.to[0] - k.from[0]))} mm`, solid({ ...k, look: 'bois', batten: true }, [...cleatScrews(l), ...rackScrews(l)])))
   put('vis', 'vis-appuis', `Vis à bois des appuis de côté, dans les poteaux : ${cleatScrews(l).length}`, createScrews(cleatScrews(l)))

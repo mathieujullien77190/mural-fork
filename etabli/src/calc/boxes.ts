@@ -13,6 +13,8 @@ export const TRAYS: Tray[] = [
   { id: 'visseuse', label: 'Boîte de la visseuse', x: -1485, wide: 88, deep: 122, high: 45, bottom: 210 },
   { id: 'perceuse', label: 'Boîte de la perceuse', x: -1345, wide: 88, deep: 122, high: 45, bottom: 210 },
   { id: 'niveau', label: 'Boîte du niveau laser', x: -935, wide: 78, deep: 100, high: 40, bottom: 210 },
+  // cutters derrière, crayons devant, à sa demande
+  { id: 'crayons', label: 'Boîte à crayons et cutters', x: 1040, wide: 140, deep: 84, high: 90, bottom: 210 },
   // à droite de la scie, près de la prise et de la multiprise ; dedans, un chargeur et sa batterie clipsée, à sa demande
   { id: 'chargeur-1', label: 'Boîte d’un chargeur', x: 680, wide: 126, deep: 174, high: 40, bottom: 210 },
   { id: 'chargeur-2', label: 'Boîte d’un chargeur', x: 860, wide: 126, deep: 174, high: 40, bottom: 210 },
@@ -31,6 +33,15 @@ export const GUN = { axis: 33, body: 62, back: 22, play: 2, drill: { long: 228, 
 export const CHARGER = { wide: 118, deep: 165, high: 48, hump: 75, battery: { wide: 80, long: 110, high: 48 } }
 /** Son niveau laser Dexter à croix verte : emballé, il fait 102 × 96 × 88 mm sur sa fiche ; nu, estimé. */
 export const LEVEL = { wide: 66, deep: 86, high: 94 }
+/** Ses trois cutters, debout, de gauche à droite : le plus grand d'après une fiche de vendeur, 210 × 50 × 30 ; les deux autres estimés sur sa photo. `at` : leur milieu dans la boîte. */
+export const CUTTERS = { fatmax: { long: 210, wide: 48, high: 30, at: 28 }, stanley: { long: 175, wide: 38, high: 26, at: 75 }, orange: { long: 195, wide: 34, high: 24, at: 115 } }
+/** Crayons devant eux, pour montrer : posés au fond en `foot`, appuyés au ras du haut en `rim` (x, z depuis le coin de la boîte). */
+export const PENCIL = { long: 175, radius: 3.6 }
+export const PENCILS: { foot: Point; rim: Point; color: number }[] = [
+  { foot: [40, 50], rim: [22, 74], color: 0xe3b21c },
+  { foot: [62, 46], rim: [70, 74], color: 0xc0392b },
+  { foot: [98, 48], rim: [118, 74], color: 0x2f6fb0 },
+]
 /** Haut du fond. */
 const RIM = BACK.height - BACK.below
 
