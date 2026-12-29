@@ -74,7 +74,7 @@ export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
   const rods = [115, LEVEL_ROD].map((length, i) => Math.ceil([frame, level][i] / Math.floor(ROD.length / (length + ROD.cut))))
   const knobs = 2 * l.bays.length
-  return { frame, level, knobs, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level + knobs, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 18 * l.spans.length, sockets: l.sockets.length }
+  return { frame, level, knobs, rods: rods[0] + rods[1], nuts: 2 * frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level + knobs, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 8 * l.spans.length, sockets: l.sockets.length }
 }
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
@@ -88,8 +88,8 @@ export const bending = (l: Layout) => {
   const back = Math.max(...l.spans.map(([a, b]) => b - a))
   const wide = Math.max(...l.bays.map((b) => b.wide))
   return {
-    /** 10 kg poussés au milieu du plus long panneau du fond, au bas : le panneau et son raidisseur, comptés l'un à côté de l'autre. */
-    back: 1 / (1 / sag(100, back, 300, PANEL, 4000) + 1 / sag(100, back, PANEL, BACK.rib, 4000)),
+    /** 10 kg poussés au milieu du plus long panneau du fond. */
+    back: sag(100, back, 300, PANEL, 4000),
     /** 20 kg entre deux traverses ; 50 kg au milieu d'une poutre ; 50 kg au milieu d'un socle. */
     panel: sag(200, ribs[1] - ribs[0], 300, PANEL, 4000),
     beam: sag(500, beam, THIN, TALL, 9000),
@@ -112,7 +112,7 @@ export const hardwareTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et dessus des coulisses'],
     ['Molette M8, tige de 50 mm', `**${h.knobs}**`, 'Bloquent les socles'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux et les raidisseurs. Têtes sous la surface : la planche glisse dessus'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Réglette de prises toute faite, avec terre et interrupteur', `**${h.sockets}**`, 'Sur le fond, à 24 cm au-dessus des tables'],
     ['Pied réglable M10, avec son insert', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm`],
   ])

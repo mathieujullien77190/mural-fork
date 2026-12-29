@@ -2,18 +2,26 @@
 
 ## Les trois places
 
-- **Centre** : 3,20 m jusqu'au mur à gauche, 2,30 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet, dégauchisseuse, perceuse, ou affleureuse.
+- **Centre** : 3,20 m jusqu'au mur à gauche, 2,30 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, et au besoin perceuse ou affleureuse.
 - **À gauche** : la perceuse y reste montée, au milieu de la table : environ 1 m d'appui de chaque côté, sans compter la sienne.
 - **À droite** : l'affleureuse y reste montée. La scie ne va qu'au centre : ailleurs, son bras toucherait le fond.
 
 ## La perceuse et les longues planches
 
-Une planche qui part vers la gauche, à la scie ou à la dégauchisseuse, **passe devant la perceuse**. Avant de couper :
+Une planche qui part vers la gauche, à la scie ou à la raboteuse, **passe devant la perceuse**. Avant de couper :
 
-- **Débranche la perceuse, retire la mèche, remonte le mandrin** ;
-- mets sa plaque au ras des tables, jamais plus haut, sinon la planche bute dessus.
+- **Débranche la perceuse, retire la mèche, remonte la tête en haut** ;
+- enlève de sa semelle la butée, la pince et l'étau.
 
-Dans le modèle, il reste 12 cm sous le mandrin et la colonne est derrière la planche, à 2 cm de celle qui sort de la dégauchisseuse. **Forme estimée** : à vérifier sur la tienne. Une pièce plus haute ne passe pas : sors alors la perceuse sur le chariot.
+Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la planche. **Estimé sur photo** : à vérifier sur la tienne.
+
+## La raboteuse
+
+- Le bois entre à droite et sort à gauche, 3 m jusqu'au mur.
+- **Elle met à l'épaisseur, elle ne redresse pas** un bois tordu : voir la page Découpe.
+- 3 mm par passe au plus. **Jamais une pièce trop courte** : la longueur la plus petite est dans sa notice.
+- Personne derrière le bois à l'entrée : il peut être rejeté. Mains loin de l'ouverture, lunettes, casque et aspiration.
+- 35 kg : à deux pour la passer sur le chariot.
 
 ## Changer de machine
 
@@ -32,19 +40,19 @@ Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, 
 
 - **Scie** : son caisson la met au ras des tables. Sa table doit être mesurée avant de le couper.
 - **Affleureuse** : 398 mm de haut, posée sur le socle, réglée par ses pieds. À droite, des languettes bouchent le vide de chaque côté, 2 mm plus bas pour ne rien accrocher.
-- **Dégauchisseuse** : les tables de l'établi, **jamais au-dessus de la table de sortie**. Plus hautes, elles soulèveraient la planche et la coupe serait fausse. 3 mm plus bas dans le modèle. L'établi soutient seulement une longue planche.
-- **Perceuse** : règle sa plaque au ras des tables. Pour percer plus haut ou plus bas, la pièce n'est plus soutenue : serre-la.
+- **Raboteuse** : sa table est 3 cm au-dessus de l'établi, pour que ses rallonges s'ouvrent par-dessus les plateaux. Pose un appui de deux couches de contreplaqué de 15 mm sur chaque table : une longue planche y reste à niveau.
+- **Perceuse** : sa semelle est sa table, au ras de l'établi. C'est la tête qui monte et descend, donc un chevron reste soutenu à toutes les hauteurs. Serre toujours la pièce.
 
 ## Le fond
 
 - Plat et vertical, au bord des tables : une planche s'y cale sur toute la longueur de chaque côté.
-- **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 30 cm plus en avant. Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
+- **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 16 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
 - Il est ouvert derrière le centre : le bras de la scie y passe.
 
 ## Les prises
 
 - Des réglettes **toutes faites**, avec terre et interrupteur. Aucun 230 V à câbler.
 - Chacune sur sa prise murale : **jamais une réglette branchée dans une autre**, ni sur un enrouleur enroulé.
-- **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur une prise de 16 A.
+- **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur une prise de 16 A. La scie en prend déjà 2000.
 - Elles sont 24 cm au-dessus des tables, au-dessus du passage des planches. Le câble passe au-dessus du fond, jamais sur la table.
 - L'arrêt d'urgence de l'affleureuse, devant à droite, reste libre.

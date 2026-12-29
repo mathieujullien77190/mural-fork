@@ -19,6 +19,7 @@ Ces valeurs sont dans `SAW` et `SAW_BOXES` (`scie/src/calc/layout.ts`) : tout le
 
 - **Écris son repère** (V1, H1, P1…) sur chaque chevron dès qu'il est coupé.
 - **Dans l'ordre :** coupe chaque pièce 20 mm trop longue, dégauchis-la, puis coupe-la à sa longueur finie. Une pièce courte se redresse mieux, et en perdant moins de bois, qu'un chevron de 3 m.
+- **Ta machine, une Metabo DH 330, est une raboteuse : elle ne redresse pas un chevron tordu**, elle copie la face posée sur sa table. Pour la première face, cale le chevron sans le forcer sur une planche bien plate qui passe avec lui. L'équerre entre deux faces se contrôle, elle ne la donne pas toute seule.
 - Dégauchis deux faces d'équerre, puis mets les deux autres à l'épaisseur. **Toutes les pièces à la même cote** : c'est plus important que 58 × 64 pile.
 - **Les poteaux de même longueur se coupent ensemble**, avec une butée : ils seront pareils, même si la longueur n'est pas parfaite. Les réglages rattrapent le reste.
 - Les poutres et les traverses n'ont pas besoin d'être au millimètre.

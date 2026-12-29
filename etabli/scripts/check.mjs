@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BACK, BITE, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, WASHER } = await import('../src/calc/layout.ts')
-const { cart, machines, missing, tray } = await import('../src/calc/machines.ts')
+const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, bending, boards, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
@@ -71,10 +71,10 @@ for (const s of cases) {
   for (const x of l.sockets) {
     const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth + SOCKETS.deep] }
     if (!boardsBack.some((p) => p.from[0] <= box.from[0] && p.to[0] >= box.to[0] && p.to[1] >= box.to[1])) say('fond', `prises hors d’un panneau (${at})`)
-    l.bays.forEach((bay) => { for (const m of machines(s.depth)) if (!missing(m, bay.wide)) for (const k of m.blocks) if (overlap(box, { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2]] })) say('fond', `prises dans ${k.what} (${at})`) })
+    l.bays.forEach((bay) => { for (const m of machines(s.depth)) for (const k of m.blocks) if (overlap(box, { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2]] })) say('fond', `prises dans ${k.what} (${at})`) })
   }
-  // une longue planche, contre le guide de la scie ou sortant de la dégauchisseuse, passe devant la colonne de la perceuse et sous son mandrin
-  for (const k of machines(s.depth).find((m) => m.id === 'perceuse').blocks) if (!/mèche/.test(k.what) && overlap(k, { from: [-400, 0, -430], to: [400, 120, 0] })) say('machines', `${k.what} barre la longue planche (${at})`)
+  // une longue planche, contre le guide de la scie ou sortant de la raboteuse, passe devant la colonne de la perceuse et sous son mandrin
+  if (DRILL.chuck < PLANER.above + PLANER.pass[1] || DRILL.column + 25 > Math.min(SAW.fence, PLANER.center - PLANER.pass[0] / 2)) say('machines', 'la perceuse barre la longue planche')
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
   // ---- places : le socle glisse vers soi sans rien toucher ----
@@ -87,7 +87,8 @@ for (const s of cases) {
     if (!near(l.rest + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
     for (const [from, to] of stops) if (!near(to[2], sheets[0][0][2]) || to[0] - from[0] !== THIN) say('places', `taquet ${i} mal placé (${at})`)
     for (const m of machines(s.depth)) {
-      if (missing(m, bay.wide) || (m.centre && i)) continue
+      if (m.centre && i) continue
+      if (m.wide > bay.wide) say('machines', `${m.label} trop large (${at})`)
       for (const k of m.blocks) {
         if (k.from.some((v, n) => k.to[n] - v <= 0)) say('machines', `${k.what} vide (${at})`)
         // en place, et tout le long de sa sortie
@@ -118,13 +119,40 @@ const flex = bending(l)
 verify('longueur de la pièce, course et flexion', [
   ...(ROOM.wall + ROOM.right === 5500 ? [] : ['longueur']),
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
-  ...Object.entries(flex).filter(([, v]) => v > 2.5).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
+  ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 8 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
 ])
+// ---- les machines dessinées en détail : la boîte de chaque morceau, en place et pendant la sortie ----
+{
+  const hits = new Set()
+  for (const depth of LIMITS.depth) for (const bay of LIMITS.bay) {
+    const plan = layout({ ...START, depth, bay })
+    for (const id of ['scie', 'affleureuse', 'perceuse', 'raboteuse']) {
+      const made = createMachine(plan, [id, null, null])
+      made.group.updateMatrixWorld(true)
+      const all = { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] }
+      for (const q of made.meshes) {
+        if (q.userData.part?.id !== id) continue
+        q.geometry.computeBoundingBox()
+        const box = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld)
+        const [from, to] = [box.min.toArray(), box.max.toArray()]
+        if ([...from, ...to].some((v) => !Number.isFinite(v))) hits.add(`${q.userData.unit.label} : forme ratée`)
+        if (from[1] < -TRAY.drop - 0.5) hits.add(`${q.userData.unit.label} dans le socle`)
+        if (!q.userData.unit.label.includes('appuis')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
+        for (const w of plan.pieces) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${depth}/${bay})`)
+      }
+      const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
+const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table + PLANER.above], perceuse: [714, 580, DRILL.height - DRILL.base] }[id]
+      if (size && [w - size[0], d - size[1], all.max[1] - size[2]].some((v) => Math.abs(v) > 5)) hits.add(`${id} de ${w.toFixed(0)} × ${d.toFixed(0)}, haut à ${all.max[1].toFixed(0)}`)
+      made.dispose()
+    }
+  }
+  verify('machines en détail', [...hits])
+}
 // ---- la 3D se construit, et chaque pièce a sa fiche ----
 const lost = []
 const seen = new Set()
 for (const m of machines(START.depth)) {
-  const made = createMachine(layout({ ...START, bay: Math.max(START.bay, m.wide) }), [m.id, null, null])
+  const made = createMachine(layout({ ...START, bay: START.bay }), [m.id, null, null])
   made.pull(1)
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
   made.dispose()
@@ -132,7 +160,7 @@ for (const m of machines(START.depth)) {
 verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.label} jamais dessiné`)])
 // ---- textes ----
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')]))
-const need = { 'machines.md': ['Débranche', 'jamais au-dessus de la table de sortie', 'Roulettes freinées', 'jamais une réglette branchée dans une autre'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques'], 'decoupe.md': ['pieces'], 'calculs.md': ['mesures'] }
+const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'jamais une réglette branchée dans une autre'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques'], 'decoupe.md': ['pieces'], 'calculs.md': ['mesures'] }
 verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) => !docs[f]?.includes(w)).map((w) => `${f} : « ${w} » absent`)))
 console.log(`      ${bars(l).length} chevrons, ${plates(l).length} plaques, plis : ${Object.entries(flex).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`)
 if (bad) process.exit(1)

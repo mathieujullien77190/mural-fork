@@ -32,6 +32,7 @@ Six projets séparés, une page chacun, et un accueil (`index.html`). Chacun a s
 | `npm run typecheck`, `npm run check`, `npm run build` | **Après tout changement.** `check` : séparation, puis `check:courroies`, `check:portique`, `check:affleureuse`, `check:scie`, `check:laser` et `check:etabli` |
 | `npm run wood`, puis `npm run export-cnc` | Après un changement du bois de la V1 |
 | `npm run export-cnc:affleureuse -- <épaisseur>` | Après un changement du bois de l'affleureuse |
+| `npm run router-plates` | Après un changement du bois de l'affleureuse : sa copie simplifiée dans l'établi |
 | `npm run app` | Après un changement de l'application ou des cotes de l'affleureuse |
 
 Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`).

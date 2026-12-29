@@ -4,8 +4,8 @@ import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
 import swapping from '../docs/machines.md?raw'
-import { layout, LIMITS, SECOND, START, THIRD, type Settings } from './calc/layout.ts'
-import { machines, missing, type MachineId } from './calc/machines.ts'
+import { layout, LIMITS, START, type Settings } from './calc/layout.ts'
+import { machines, type MachineId } from './calc/machines.ts'
 import { barTable, cutTable, hardwareTable, plateTable, summary } from './calc/summary.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { createScene, type View } from './scene.ts'
@@ -14,13 +14,7 @@ watchTrouble($('#view'))
 const settings: Settings = { ...START }
 const ALL = machines(START.depth)
 const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: 'affleureuse', gauche: 'perceuse' }
-const width = { centre: () => settings.bay, droite: () => SECOND.bay, gauche: () => THIRD.bay }
-/** Une machine trop large n'est pas posée : elle traverserait les poteaux. */
-const placed = (where: keyof typeof picked) => {
-  const m = ALL.find((q) => q.id === picked[where])
-  return m && !missing(m, width[where]()) ? m.id : null
-}
-const choice = (): Choice => [placed('centre'), placed('droite'), placed('gauche')]
+const choice = (): Choice => [picked.centre, picked.droite, picked.gauche]
 const scene = createScene($('#view'), settings, choice())
 $('#status').hidden = true
 
@@ -52,19 +46,6 @@ const refresh = () => {
     scene.rebuild(settings, choice())
   })
 }
-const setters = {} as Record<keyof Settings, (v: number) => void>
-const fit = () => {
-  const box = $('#fit')
-  const m = ALL.find((q) => q.id === picked.centre)
-  const short = m ? missing(m, settings.bay) : 0
-  box.hidden = !short
-  if (!m || !short) return
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.textContent = `Élargir la place à ${nb(m.wide / 10)} cm`
-  b.addEventListener('click', () => setters.bay(m.wide))
-  box.replaceChildren(`${m.label} : trop large de ${nb(short / 10)} cm pour cette place, elle n’est pas dessinée. Sa longueur est estimée. `, b)
-}
 for (const key of Object.keys(LIMITS) as (keyof Settings)[]) {
   const input = $<HTMLInputElement>(`#${key}`)
   ;[input.min, input.max] = LIMITS[key].map(String)
@@ -73,20 +54,17 @@ for (const key of Object.keys(LIMITS) as (keyof Settings)[]) {
     settings[key] = v
     input.value = String(v)
     $(`#${key}-out`).textContent = `${nb(v / 10)} cm`
-    fit()
   }
-  setters[key] = (v) => {
-    write(v)
+  input.addEventListener('input', () => {
+    write(Number(input.value))
     refresh()
-  }
-  input.addEventListener('input', () => setters[key](Number(input.value)))
+  })
   write(settings[key])
 }
 const PLACES = ['gauche', 'centre', 'droite'] as const
 for (const where of PLACES) {
   const select = $<HTMLSelectElement>(`#${where}`)
-  // seulement ce qui tient dans les places de côté, dont la largeur est fixe
-  const list = where === 'centre' ? ALL : ALL.filter((m) => !m.centre && !missing(m, width[where]()))
+  const list = where === 'centre' ? ALL : ALL.filter((m) => !m.centre)
   select.append(...list.map((m) => new Option(m.label, m.id)), new Option('Vide', ''))
   select.value = picked[where] ?? ''
   select.addEventListener('change', () => {
@@ -97,7 +75,6 @@ for (const where of PLACES) {
         picked[other] = null
         $<HTMLSelectElement>(`#${other}`).value = ''
       }
-    fit()
     refresh()
   })
 }

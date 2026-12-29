@@ -1,7 +1,13 @@
 import * as THREE from 'three'
-import { block, board, fuse, letters, material, quality, underInk, woodMaterials } from '#lib/three'
+import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
 import { FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
-import { cart, machines, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
+import { cart, machines, ROUTER, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
+
+import { ROUTER_PLATES, type RouterPlate } from './router-plates.ts'
+import { createDrill } from './drill.ts'
+import { createPlaner } from './planer.ts'
+import { createSaw } from './saw.ts'
+import type { Chunk } from './shapes.ts'
 
 export interface Part {
   id: string
@@ -14,7 +20,7 @@ export const PARTS: Part[] = [
   { id: 'plateaux', label: 'Plateaux', group: 'Tables', info: `Contreplaqué de ${PANEL} mm, posé sur ses traverses et vissé par-dessous. Au ras des machines, jamais plus haut : la planche buterait dessus.` },
   { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse.' },
-  { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière, avec deux raidisseurs par panneau. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre : le bras de la scie y passe. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
+  { id: 'fond', label: 'Fond', group: 'Fond', info: 'Contreplaqué de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre : le bras de la scie y passe. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Réglettes toutes faites, avec terre et interrupteur, vissées sur le fond au-dessus du passage des planches. Aucun 230 V à câbler. Jamais une réglette branchée dans une autre, et une seule grosse machine à la fois. Taille et place supposées.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. Les poutres de liaison relient les tables en bas, sous les socles : devant et derrière chaque machine, rien ne gêne.' },
@@ -32,6 +38,21 @@ export interface Unit {
 }
 const paint = (color: number, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
 const LOOKS: Record<Exclude<Look, 'bois'>, THREE.Material> = { alu: paint(0xc9cdd1, 0.45, 0.5), fonte: paint(0x8b9197, 0.5, 0.5), noir: paint(0x26282b), vert: paint(0x1f5f43), bleu: paint(0x2f5d8a), rouge: paint(0xc02a1d), acier: paint(0xb4b9be, 0.35, 0.8), jaune: paint(0xe0a81c) }
+
+/** Une planche de la table d'affleureuse, à sa place. */
+const routerPlate = (p: RouterPlate) => {
+  const flat = (line: [number, number][]) => line.map(([u, v]) => new THREE.Vector2(u, v))
+  const shape = new THREE.Shape(flat(p.outline))
+  shape.holes = [...p.slots.map((s) => new THREE.Path(flat(s))), ...p.round.map(([u, v, r]) => new THREE.Path().absarc(u, v, r, 0, 2 * Math.PI, false))]
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: p.t, bevelEnabled: false, curveSegments: 20 }), plywood(p.t))
+  if (p.plane === 'xz') mesh.rotation.x = Math.PI / 2
+  if (p.plane === 'zy') mesh.rotation.y = -Math.PI / 2
+  const z = ROUTER.shift + (p.moves ? ROUTER.fence : 0)
+  if (p.plane === 'xy') mesh.position.set(0, 0, p.from + z)
+  else mesh.position.set(p.plane === 'zy' ? p.from + p.t : 0, p.plane === 'xz' ? p.from + p.t : 0, z)
+  inkEdges(mesh, shape, p.t, 20)
+  return mesh
+}
 
 /** Cylindre le long de y, de `y` à `y + h`. */
 const rod = (r: number, h: number, y: number, sides = quality.small ? 8 : 16) => new THREE.CylinderGeometry(r, r, h, sides).translate(0, y + h / 2, 0)
@@ -170,6 +191,14 @@ export const createMachine = (l: Layout, choice: Choice) => {
       o.position.set(...at)
       put('molettes', `molette-${i}-${n}`, `Molette M8, ${where}`, o, moving)
     })
+    const detailed: Partial<Record<MachineId, () => Chunk[]>> = { scie: createSaw, perceuse: createDrill, raboteuse: createPlaner }
+    for (const { what, object } of detailed[m.id]?.() ?? []) put(m.id, `${m.id}-${i}-${what}`, what, object, what.includes('appuis') ? fixed : moving)
+    if (m.id === 'affleureuse')
+      for (const what of new Set(ROUTER_PLATES.map((p) => p.what))) {
+        const o = new THREE.Group()
+        o.add(...ROUTER_PLATES.filter((p) => p.what === what).map(routerPlate))
+        put(m.id, `${m.id}-${i}-${what}`, `Affleureuse, ${what}`, o, moving)
+      }
     const names = [...new Set(m.blocks.map((k) => k.what))]
     for (const what of names) {
       const o = new THREE.Group()
@@ -198,7 +227,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
         const { key } = m.userData.unit as Unit
         boxes.set(key, (boxes.get(key) ?? new THREE.Box3()).expandByObject(m))
       }
-      return id === 'scie' || id === 'affleureuse' || id === 'perceuse' || id === 'degauchisseuse' || id === 'chariot' ? (boxes.size ? [[...boxes.values()].reduce((a, b) => a.union(b))] : []).flat() : [...boxes.values()]
+      return id === 'chariot' || M_INFO.some((m) => m.id === id) ? (boxes.size ? [[...boxes.values()].reduce((a, b) => a.union(b))] : []).flat() : [...boxes.values()]
     },
     hide: (parts: Set<string>, units: Set<string>) => {
       for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key)

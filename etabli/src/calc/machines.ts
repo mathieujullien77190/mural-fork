@@ -1,7 +1,7 @@
 import { PANEL, THIN, TRAY, type Layout, type P3 } from './layout.ts'
 
 /** Ce qu'on peut poser dans une place. */
-export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'degauchisseuse'
+export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
 export type Look = 'bois' | 'alu' | 'fonte' | 'noir' | 'vert' | 'bleu' | 'rouge' | 'acier' | 'jaune'
 /** Bloc d'une machine. `round` : cylindre le long de cet axe, dans la boîte. Repère de la place : x depuis son milieu, y et z comme l'établi. */
 export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string }
@@ -11,7 +11,7 @@ export interface Machine {
   info: string
   /** Largeur qu'il lui faut entre les poteaux. */
   wide: number
-  /** Seulement au centre : son bras passe derrière les tables, là où le fond est ouvert. */
+  /** Seulement au centre : la scie pour son bras, qui passe derrière les tables ; la raboteuse pour la longueur libre de chaque côté. */
   centre?: boolean
   blocks: Block[]
 }
@@ -20,96 +20,61 @@ const floor = -TRAY.drop
 /** Les deux côtés pareils : écrit pour celui de droite. */
 const both = (list: Block[]): Block[] => list.flatMap((k) => [k, { ...k, from: [-k.to[0], k.from[1], k.from[2]], to: [-k.from[0], k.to[1], k.to[2]] }])
 
-/** Hauteur de la table de la scie au-dessus de ce qui la porte : estimée, à mesurer. */
-export const SAW_BASE = 110
-/** Caisson de la scie : ouvert devant, il sert de rangement. */
-const crate = (deep: number): Block[] => {
-  const top = -SAW_BASE
-  return [
-    b('Caisson de la scie, dessus', 'bois', [-300, top - PANEL, -deep + 70], [300, top, -20]),
-    ...both([b('Caisson de la scie, côté', 'bois', [300 - PANEL, floor, -deep + 70], [300, top - PANEL, -20])]),
-    b('Caisson de la scie, fond', 'bois', [-300 + PANEL, floor, -deep + 70], [300 - PANEL, top - PANEL, -deep + 70 + PANEL]),
-    b('Caisson de la scie, montant du milieu', 'bois', [-PANEL / 2, floor, -deep + 70 + PANEL], [PANEL / 2, top - PANEL, -20]),
-  ]
-}
-/** Scie à onglet radiale : 70 cm de large et 80 de profondeur, bras compris, mesurés par l'utilisateur. Le reste de la forme est estimé. */
-export const SAW = { width: 700, depth: 800, front: 10, fence: -300 }
+/** Hauteur de la table de la scie au-dessus de ses pieds : 3,75 pouces sur la fiche de sa jumelle américaine, la GCM12SD. À vérifier sur la sienne. */
+export const SAW_BASE = 95
+/** Caisson sous une machine, ouvert devant : il la met à la bonne hauteur et sert de rangement. */
+const crate = (name: string, top: number, half: number, back: number, front: number): Block[] => [
+  b(`${name}, dessus`, 'bois', [-half, top - PANEL, back], [half, top, front]),
+  ...both([b(`${name}, côté`, 'bois', [half - PANEL, floor, back], [half, top - PANEL, front])]),
+  b(`${name}, fond`, 'bois', [-half + PANEL, floor, back], [half - PANEL, top - PANEL, back + PANEL]),
+]
+/**
+ * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `fence` : la face de son guide ; il lui faut 34 cm
+ * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
+ */
+export const SAW = { width: 700, depth: 800, front: 10, fence: -440, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
 const saw = (deep: number): Block[] => {
-  const back = SAW.front - SAW.depth
-  return [
-    ...crate(deep),
-    b('Scie, socle', 'noir', [-330, -SAW_BASE, -430], [330, -14, -60]),
-    ...both([b('Scie, table', 'alu', [152, -14, -440], [SAW.width / 2, 0, -90])]),
-    b('Scie, plateau tournant', 'alu', [-150, -14, -450], [150, 0, -150], 1),
-    b('Scie, bras de l’onglet', 'alu', [-45, -14, -152], [45, 0, SAW.front]),
-    ...both([b('Scie, guide', 'alu', [45, 0, SAW.fence - 14], [330, 85, SAW.fence])]),
-    b('Scie, colonne', 'noir', [-55, -14, -520], [55, 300, -455]),
-    b('Scie, bras qui se déplie', 'alu', [-30, 180, back], [30, 230, -520]),
-    b('Scie, bras qui se déplie', 'alu', [-30, 240, back], [30, 290, -300]),
-    b('Scie, articulation', 'noir', [-34, 170, back], [34, 300, back + 40]),
-    b('Scie, protecteur', 'vert', [-22, 165, -330], [22, 330, -70]),
-    b('Scie, lame', 'acier', [-1.5, 108, -327], [1.5, 362, -73], 0),
-    b('Scie, moteur', 'vert', [22, 190, -260], [190, 290, -160], 0),
-    b('Scie, poignée', 'noir', [-20, 300, -90], [20, 330, -5]),
-  ]
+  const list = crate('Caisson de la scie', -SAW_BASE, 300, -deep + 35, -20)
+  return [...list, b('Caisson de la scie, montant du milieu', 'bois', [-PANEL / 2, floor, -deep + 35 + PANEL], [PANEL / 2, -SAW_BASE - PANEL, -20])]
 }
-/** Table d'affleureuse : cotes du projet `affleureuse/`, au 29 décembre 2026, recopiées ici. Devant de sa table au ras des plateaux. */
-export const ROUTER = { half: 298, arms: 311.5, front: 200, back: -375, height: 398 }
+/** Table d'affleureuse : encombrement du projet `affleureuse/`. Ses planches sont copiées dans `src/router-plates.ts`. `shift` : devant de sa table au bord des plateaux ; `fence` : butée reculée à fond. */
+export const ROUTER = { half: 298, arms: 311.5, shift: -200, fence: -140, height: 398 }
 const router = (): Block[] => {
-  const z = (v: number) => v - ROUTER.front
-  const fence = z(-140) // butée reculée à fond : ce qu'elle laisse libre devant
+  const z = (v: number) => v + ROUTER.shift
   return [
-    b('Affleureuse, plateau', 'bois', [-298, -20, z(-350)], [298, 0, z(200)]),
-    ...both([b('Affleureuse, côté', 'bois', [268, -350, z(-345)], [288, -20, z(180)])]),
-    b('Affleureuse, dos', 'bois', [-268, -350, z(-345)], [268, -20, z(-325)]),
-    b('Affleureuse, bandeau', 'bois', [-268, -128, z(160)], [268, -20, z(180)]),
-    b('Affleureuse, niche de la carte', 'bois', [-80, -260, z(-325)], [220, -40, z(-215)]),
-    b('Affleureuse, enrouleur', 'noir', [-252, -262, z(-375)], [-108, -118, z(-345)]),
-    b('Affleureuse, moteur', 'vert', [-33, -235, z(-33)], [33, -57, z(33)], 1),
-    b('Affleureuse, chariot', 'bois', [-80, -234, z(-60)], [80, -92, z(-50)]),
-    b('Affleureuse, arrêt d’urgence', 'rouge', [205, -150, z(180)], [245, -110, z(200)], 2),
-    ...both([b('Affleureuse, pied', 'noir', [223, -398, z(115)], [263, -350, z(155)], 1), b('Affleureuse, pied', 'noir', [223, -398, z(-320)], [263, -350, z(-280)], 1)]),
-    ...both([b('Affleureuse, butée', 'bois', [40, 1, fence - 95], [311, 21, fence]), b('Affleureuse, face de la butée', 'bois', [30, 21, fence - 10], [311, 90, fence])]),
-    b('Affleureuse, carter', 'bois', [-98, 21, fence - 95], [98, 80, fence - 10]),
-    ...both([b('Affleureuse, bras de la butée', 'bois', [301.5, -160, fence - 95], [ROUTER.arms, 1, fence - 5])]),
-    b('Affleureuse, téléphone', 'noir', [-86, 81, fence - 100], [86, 90, fence - 20]),
+    b('Affleureuse, moteur', 'vert', [-33, -202, z(-33)], [33, -57, z(33)], 1),
+    ...both([b('Affleureuse, pied', 'noir', [223, -398, z(115)], [263, -340, z(155)], 1), b('Affleureuse, pied', 'noir', [223, -398, z(-320)], [263, -340, z(-280)], 1)]),
     // le vide de chaque côté, bouché 2 mm plus bas pour ne jamais accrocher le bois
     ...both([b('Languette', 'bois', [319, -2 - PANEL, -560], [357, -2, -10]), b('Languette, support', 'bois', [330, floor, -530], [345, -2 - PANEL, -170])]),
   ]
 }
-/** Perceuse à colonne : toute la forme est estimée. Sa plaque se règle au ras des tables. */
-const drill = (): Block[] => [
-  b('Perceuse, socle', 'fonte', [-130, floor, -530], [130, floor + 40, -110]),
-  b('Perceuse, colonne', 'acier', [-32, floor + 40, -500], [32, 520, -436], 1),
-  b('Perceuse, plaque', 'fonte', [-130, -28, -400], [130, 0, -140]),
-  b('Perceuse, bras de la plaque', 'fonte', [-50, -90, -510], [50, -28, -330]),
-  b('Perceuse, tête', 'bleu', [-95, 270, -530], [95, 480, -150]),
-  b('Perceuse, broche', 'acier', [-20, 190, -290], [20, 270, -250], 1),
-  b('Perceuse, mandrin', 'noir', [-24, 130, -294], [24, 190, -246], 1),
-  b('Perceuse, mèche', 'acier', [-4, 40, -274], [4, 130, -266], 1),
-  b('Perceuse, levier', 'noir', [95, 300, -280], [230, 316, -264], 0),
-  b('Perceuse, carter des courroies', 'noir', [-110, 480, -560], [110, 560, -130]),
-  ...both([b('Table de la perceuse', 'bois', [134, -PANEL, -580], [356, 0, -10]), b('Table de la perceuse, montant', 'bois', [160, floor, -520], [175, -PANEL, -40]), b('Table de la perceuse, montant', 'bois', [330, floor, -520], [345, -PANEL, -170])]),
-]
-/** Dégauchisseuse : longueur et forme estimées, à mesurer. Ses tables dépassent les plateaux de 3 mm : l'établi soutient la planche, il ne la soulève jamais. */
-export const JOINTER = { long: 1000, wide: 260, above: 3 }
-const jointer = (): Block[] => {
-  const [half, up] = [JOINTER.long / 2, JOINTER.above]
-  const [back, front] = [-410, -410 + JOINTER.wide]
+/**
+ * Perceuse à colonne Bosch PBD 40 : semelle de 330 × 350 × 30, 650 de haut, course de 90, sur sa fiche. Sa semelle est sa table : c'est elle qui vient au ras de l'établi, la tête monte et descend.
+ * `back` : derrière de la semelle ; `column` : milieu de la colonne ; `chuck` : bas du mandrin, tête remontée. Ces trois-là, et la forme, sont estimés sur photo. Dessin : `src/drill.ts`.
+ */
+export const DRILL = { width: 330, depth: 350, base: 30, height: 650, back: -565, column: -522, reach: 130, chuck: 215 }
+const drill = (): Block[] => {
+  const [half, front] = [DRILL.width / 2 + 2, DRILL.back + DRILL.depth + 3]
   return [
-    b('Dégauchisseuse, corps', 'vert', [-250, floor, back - 30], [250, -35, front + 30]),
-    b('Dégauchisseuse, table de sortie', 'fonte', [-half, -35, back], [-52, up, front]),
-    b('Dégauchisseuse, table d’entrée', 'fonte', [52, -35, back], [half, up - 2, front]),
-    b('Dégauchisseuse, porte-fers', 'acier', [-46, -92 + up, back + 5], [46, up, front - 5], 2),
-    b('Dégauchisseuse, protecteur', 'rouge', [-60, up + 6, back + 20], [60, up + 18, front + 60]),
-    b('Dégauchisseuse, guide', 'alu', [-300, up + 1, back - 25], [300, up + 110, back - 5]),
+    ...crate('Caisson de la perceuse', -DRILL.base, 180, DRILL.back + 2, front - 5),
+    // la table autour de la semelle, au même niveau : un chevron pose partout
+    ...both([b('Table de la perceuse', 'bois', [half, -PANEL, -590], [357, 0, -10]), b('Table de la perceuse, support', 'bois', [184, floor, -560], [199, -PANEL, -40]), b('Table de la perceuse, support', 'bois', [338, floor, -520], [353, -PANEL, -170])]),
+    b('Table de la perceuse, devant', 'bois', [-half, -PANEL, front], [half, 0, -10]),
+    b('Table de la perceuse, support', 'bois', [-half, -PANEL - 60, -60], [half, -PANEL, -45]),
   ]
 }
+/**
+ * Raboteuse Metabo DH 330 : 579 de large, 857 de long tables ouvertes, 574 de haut, passage de 330 × 152, tables qui se relèvent, sur sa fiche. `table` : du dessous à sa table, estimé sur photo.
+ * `above` : sa table passe au-dessus de l'établi, pour que ses rallonges s'ouvrent par-dessus les plateaux : deux couches de contreplaqué de 15 mettent l'appui des longues planches à ce niveau.
+ * `center` : milieu de sa largeur, qui prend toute la profondeur de l'établi. Dessin : `src/planer.ts`.
+ */
+export const PLANER = { width: 579, length: 857, height: 574, pass: [330, 152], table: 95, above: 2 * PANEL, center: -300 }
+const planer = (): Block[] => crate('Caisson de la raboteuse', PLANER.above - PLANER.table, 200, -565, -20)
 export const machines = (deep: number): Machine[] => [
-  { id: 'scie', label: 'Scie à onglet radiale', centre: true, wide: SAW.width + 10, blocks: saw(deep), info: 'Sans son pied, vissée sur un caisson, rallonges pliées. Largeur et profondeur d’après tes mesures : 70 et 80 cm. Le bras dépasse derrière une table de 60 : elle ne va qu’au centre, où le fond est ouvert. Le reste de la forme, et la hauteur de sa table au-dessus du caisson, sont estimés.' },
-  { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Aux cotes de son projet, en plus simple. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
-  { id: 'perceuse', label: 'Perceuse à colonne', wide: 340, blocks: drill(), info: 'Forme entièrement estimée. Règle sa plaque au ras des tables. Une petite table en deux moitiés bouche le vide autour. Boulonnée sur son socle : elle est lourde du haut.' },
-  { id: 'degauchisseuse', label: 'Dégauchisseuse', wide: JOINTER.long + 20, blocks: jointer(), info: 'Longueur et forme estimées : à mesurer. Entrée à droite, côté garage ; sortie à gauche, 3 m jusqu’au mur. Vérifie que la tienne sort le bois dans ce sens. Elle dépasse les tables de 3 mm : l’établi soutient la planche, il ne la soulève jamais.' },
+  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(deep), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule 19 cm derrière les tables, donc elle ne va qu’au centre, où le fond est ouvert.' },
+  { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
+  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 714, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
+  { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 400, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sa table est 3 cm au-dessus de l’établi, pour que ses rallonges s’ouvrent par-dessus les plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
 /** Le socle d'une place, avec son taquet et ses molettes. */
 export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; stops: [P3, P3][]; knobs: P3[] } => {
@@ -133,5 +98,3 @@ export const cart = (l: Layout, wide: number): Block[] => {
     b('Chariot, tablette', 'bois', [-x, base - 20, near], [x, base, far]),
   ]
 }
-/** Ce qui manque à une machine pour tenir dans une place ; 0 : elle rentre. */
-export const missing = (m: Machine, wide: number) => Math.max(0, m.wide - wide)

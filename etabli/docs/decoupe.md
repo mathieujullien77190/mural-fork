@@ -4,7 +4,8 @@
 
 <!-- pieces -->
 
-- Mêmes règles que pour la table de la scie : coupe 20 mm trop long, dégauchis à 58 × 64, puis coupe à la longueur finie. Écris le repère sur chaque chevron.
+- Mêmes règles que pour la table de la scie : coupe 20 mm trop long, mets à 58 × 64, puis coupe à la longueur finie. Écris le repère sur chaque chevron.
+- **Ta raboteuse ne redresse pas un chevron tordu** : elle copie la face posée sur sa table. Pour la première face, cale-le sans le forcer sur une planche bien plate qui passe avec lui, puis retourne-le et rabote les autres sans la planche.
 - Les poteaux se coupent ensemble, avec une butée : d'abord ceux du fond, qui montent d'une seule pièce jusqu'en haut du fond, puis ceux de devant.
 - **Garde les chevrons les plus droits pour les poteaux du fond** : ce sont eux qui font le fond plat.
 
@@ -22,6 +23,5 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 ## Fond
 
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
-2. Colle et visse les deux raidisseurs derrière chaque panneau.
-3. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
-4. Pose les réglettes en dernier.
+2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
+3. Pose les réglettes en dernier.

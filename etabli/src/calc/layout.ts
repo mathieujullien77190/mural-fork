@@ -34,9 +34,9 @@ export interface Settings {
 }
 /** Hauteur, profondeur de 60 : choix de l'utilisateur. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
 export const START: Settings = { height: 970, depth: 600, bay: 720 }
-export const LIMITS: Record<keyof Settings, [min: number, max: number]> = { height: [900, 1020], depth: [600, 800], bay: [720, 1040] }
+export const LIMITS: Record<keyof Settings, [min: number, max: number]> = { height: [900, 1020], depth: [600, 800], bay: [720, 900] }
 
-/** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la dégauchisseuse a 3 m. `gap` : vide contre le mur. */
+/** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
 /** Deuxième place, celle où l'affleureuse reste montée, à sa demande : sa largeur, et la table au bout, à droite. */
 export const SECOND = { bay: 720, table: 630 }
@@ -65,9 +65,9 @@ const INSET = { front: 20, back: -PANEL - TALL }
 const LEVEL_SHIFT = 8
 /**
  * Fond plat et vertical derrière les tables, demande de l'utilisateur : les planches s'y calent, les prises sont dessus. `below` : sous le ras des tables, pour ne laisser aucun jour quand
- * elles se règlent. `rib` : raidisseurs collés et vissés derrière, sur chant ; celui du bas là où les planches poussent. Ouvert derrière la place du centre : le bras de la scie y passe.
+ * elles se règlent. Rien derrière que les poteaux, à sa demande. Ouvert derrière la place du centre : le bras de la scie y passe.
  */
-export const BACK = { height: 395, below: 60, rib: 58, ribs: [30, 300] }
+export const BACK = { height: 395, below: 60 }
 /** Réglettes de prises du commerce, posées sur le fond : `y` leur dessous, au-dessus des planches. Taille supposée. */
 export const SOCKETS = { long: 400, high: 60, deep: 45, y: 240 }
 
@@ -185,7 +185,6 @@ export const layout = (s: Settings) => {
       const [a, b] = [i ? mids[i] : from, i === mids.length - 2 ? to : x]
       spans.push([a, b])
       add('fond', 'Fond', [a, -BACK.below, face - PANEL], [b, BACK.height - BACK.below, face])
-      for (const y of BACK.ribs) add('fond', 'Raidisseur du fond', [mids[i] + THIN / 2 + 1, y, face - PANEL - BACK.rib], [x - THIN / 2 - 1, y + PANEL, face - PANEL])
     })
   }
   /** Une réglette de prises de chaque côté du centre, une au bout de droite : milieu, en largeur. */
