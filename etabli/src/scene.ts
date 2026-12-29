@@ -300,7 +300,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       state.duct = on
       slide()
     },
-    /** Le tuyau à main et son embout, sur l'adaptateur choisi. */
+    /** Le tuyau à main et son embout, sur la prise choisie. */
     showHand: (on: boolean) => {
       state.hand = on
       slide()

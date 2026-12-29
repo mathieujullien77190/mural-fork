@@ -3,7 +3,7 @@ import { nb } from '#lib/ui'
 import { BACK, BOLT, KEY, BATTEN, BIN, BITE, CRATE, DRAWER, FOOT, KERF, LASER, MDF, MILL, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { screwCount, stopScrews, storeScrews } from './screws.ts'
-import { BACKER, backers, holder, HOLDER, PORTS, rearHolder } from './hoses.ts'
+import { BACKER, backers, holder, HOLDER, rearHolder } from './hoses.ts'
 import { machines, skids, type Block, SKID } from './machines.ts'
 
 /** Pièces du châssis en MDF : tout ce qui est derrière, à la demande de l'utilisateur. Le reste est en contreplaqué. */
@@ -183,7 +183,6 @@ const hardwareRows = (l: Layout): string[][] => {
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${4 * l.mill.cleats.length}**`, 'Appuis de la planche de la CNC : deux dans chaque poteau, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${rearHolder(l).screws.length}**`, 'Planche percée de derrière, dans sa traverse'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rearHolder(l).pins.length}**`, 'Traverse de la planche percée de derrière, dans les deux poutres hautes de côté'],
-    ['Vis à bois 4 × 12, tête fraisée', `**${4 * Object.keys(PORTS).length}**`, 'Brides des sorties de tuyau, dans leur planchette'],
     [`Vis à bois 4 × ${BACKER.long}, tête fraisée`, `**${BACKER.screws.length * backers().length}**`, 'Planchettes des sorties de tuyau, par-derrière, dans le fond'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().stays}**`, 'Renforts des plateaux, tête cruciforme : une à chaque bout, à travers la traverse, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
@@ -208,7 +207,7 @@ const hardwareRows = (l: Layout): string[][] => {
   ]
 }
 export const hardwareTable = (l: Layout) => table(['Quincaillerie', 'Nombre', 'Où'], hardwareRows(l))
-export const SCREWS = ['4 × 12', '4 × 25', '4 × 40', '4 × 60', '5 × 50', '5 × 60', '5 × 100'] as const
+export const SCREWS = ['4 × 25', '4 × 40', '4 × 60', '5 × 50', '5 × 60', '5 × 100'] as const
 /** Vis à bois, toutes places réunies, par taille. */
 export const woodScrews = (l: Layout) => Object.fromEntries(SCREWS.map((size) => [size, hardwareRows(l).filter(([name]) => name.replace(/,.*/, '') === `Vis à bois ${size}`).reduce((n, [, count]) => n + Number(count.replaceAll('*', '')), 0)])) as Record<(typeof SCREWS)[number], number>
 const mm = (v: number) => `${nb(v, 1)} mm`

@@ -75,7 +75,7 @@ const suck = (on: Duct) => {
   sucks.forEach((q) => q.setAttribute('aria-pressed', String(q.value === on)))
   scene.suck(on)
 }
-/** Le tuyau à main ne va que sur un adaptateur : sur une machine, il se range. */
+/** Le tuyau à main ne va que sur une prise du fond : sur une machine, il se range. */
 const showHand = (on: boolean) => {
   hand.setAttribute('aria-pressed', String(on))
   scene.showHand(on)

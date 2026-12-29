@@ -4,7 +4,7 @@ import { BACK, BIN, BOLT, CRATE, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, PANEL,
 import { GUIDE_LINE, SAW, cart, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
-import { BACKER, backers, DUCTS, FLANGE, PLANER_PORT, NOZZLE, nozzleOf, isPort, PORTS, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
+import { BACKER, backers, DUCTS, PLANER_PORT, NOZZLE, nozzleOf, isPort, PORTS, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
@@ -56,7 +56,7 @@ export const PARTS: Part[] = [
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches et cache l’adaptateur mural. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
-  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois adaptateurs dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec un embout fin. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
+  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois prises rondes dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec un embout fin. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
 export interface Unit {
@@ -105,13 +105,6 @@ const pocketsOf = (l: Layout, p: Piece) =>
 
 /** Machine choisie dans chaque place ; `null` : vide. */
 export type Choice = [centre: MachineId | null, droite: MachineId | null, gauche: MachineId | null]
-/** Carré aux coins arrondis, autour d'un point. */
-const squarePath = <T extends THREE.Path>(path: T, x: number, y: number, half: number, corner: number): T => {
-  const flat = half - corner
-  ;([[flat, flat, 0], [-flat, flat, 1], [-flat, -flat, 2], [flat, -flat, 3]] as const).forEach(([u, v, k]) => path.absarc(x + u, y + v, corner, (k * Math.PI) / 2, ((k + 1) * Math.PI) / 2, false))
-  path.closePath()
-  return path
-}
 /** Tout l'établi, pour des tailles et des machines données. `router` : la vraie table d'affleureuse. */
 export const createMachine = (l: Layout, choice: Choice, router: RouterTable | null) => {
   const pine = underInk(woodMaterials().face)
@@ -148,8 +141,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         const [a, b] = [x - SOCKETS.long / 2 - p.from[0], SOCKETS.y - p.from[1]]
         shape.holes.push(new THREE.Path([[a, b], [a + SOCKETS.long, b], [a + SOCKETS.long, b + SOCKETS.high], [a, b + SOCKETS.high]].map(([u, v]) => new THREE.Vector2(u, v))))
       }
-      // les trous des tuyaux, carrés pour les brides
-      for (const q of holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0])) shape.holes.push(Object.values(PORTS).some((o) => o.x === q.x) ? squarePath(new THREE.Path(), q.x - p.from[0], q.y - p.from[1], FLANGE.side / 2 + FLANGE.play, FLANGE.corner) : (new THREE.Path().absarc(q.x - p.from[0], q.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path))
+      // les trous des tuyaux
+      for (const q of holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0])) shape.holes.push(new THREE.Path().absarc(q.x - p.from[0], q.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path)
       const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[2], bevelEnabled: false }), fibre)
       sheet.position.set(...p.from)
       inkEdges(sheet, shape, size[2], 1)
@@ -381,21 +374,14 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     if (isPort(id)) {
       const way = handOf(l, id)
       const grey = paint(0x9aa1a7, 0.6)
-      put('tuyaux', `main-${id}`, 'Tuyau à main, à brancher sur un des trois adaptateurs', pipe(way, HOSE.pipe, grey).o, hand)
-      // l'adaptateur : sa bride enfoncée dans la découpe du fond, sur sa planchette
-      const flange = squarePath(new THREE.Shape(), 0, 0, FLANGE.side / 2, FLANGE.corner)
-      flange.holes.push(new THREE.Path().absarc(0, 0, FLANGE.bore, 0, 2 * Math.PI, true) as THREE.Path)
-      const spots = [-1, 1].flatMap((a) => [-1, 1].map((b) => [a * FLANGE.screw, b * FLANGE.screw]))
-      for (const [a, b] of spots) flange.holes.push(new THREE.Path().absarc(a, b, FLANGE.hole, 0, 2 * Math.PI, true) as THREE.Path)
-      const ring = new THREE.Mesh(new THREE.ExtrudeGeometry(flange, { depth: FLANGE.thick, bevelEnabled: false, curveSegments: 20 }), soft)
-      ring.position.set(way[0][0], way[0][1], -l.settings.depth - PANEL)
+      put('tuyaux', `main-${id}`, 'Tuyau à main, à brancher sur une des trois prises du fond', pipe(way, HOSE.pipe, grey).o, hand)
+      // la planchette, collée et vissée derrière le fond
       const plate = backers().find((k) => k.x === PORTS[id].x)!
       const board = new THREE.Shape([[-BACKER.half[0], -BACKER.half[1]], [BACKER.half[0], -BACKER.half[1]], [BACKER.half[0], BACKER.half[1]], [-BACKER.half[0], BACKER.half[1]]].map(([a, b]) => new THREE.Vector2(a, b)))
       board.holes.push(new THREE.Path().absarc(0, 0, HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path)
       const small = new THREE.Mesh(new THREE.ExtrudeGeometry(board, { depth: PANEL, bevelEnabled: false }), plywood(PANEL))
       small.position.set(plate.x, plate.y, plate.from[2])
       put('tuyaux', `planchette-${id}`, `Planchette de la sortie : ${2 * BACKER.half[0]} × ${2 * BACKER.half[1]} mm, derrière le fond`, small, duct)
-      put('tuyaux', `adaptateur-${id}`, `Adaptateur : ${hose.label.toLowerCase()}`, ring, duct)
       if (id === 'drill') {
         const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 110, 20).rotateZ(Math.PI / 2), soft)
         sleeve.position.set(...hose.way[hose.way.length - 1])
@@ -556,7 +542,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       trolley.visible = cart > 0
       connect([cart === 0 && swap[0] === 0, swap[1] === 0, true, true, true])
     },
-    /** `guide` : la butée de l'affleureuse, que son tuyau suit ; `on` : le tuyau où l'aspirateur est branché ; `hand` : le tuyau à main montré sur son adaptateur. À appeler avant `slide`. */
+    /** `guide` : la butée de l'affleureuse, que son tuyau suit ; `on` : le tuyau où l'aspirateur est branché ; `hand` : le tuyau à main montré sur sa prise. À appeler avant `slide`. */
     suck: (guide: number, on: Duct, hand: boolean) => {
       drawn = on
       shown = hand
