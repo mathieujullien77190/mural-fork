@@ -60,7 +60,7 @@ export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front
  * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `notch` : la poignée des trois de droite seulement, une encoche en haut de la façade, à sa demande ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
  * `gap` : jour entre la façade et chaque poteau : elle est entre eux, à fleur de leur devant, à sa demande ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
  */
-export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, stack: [273, 428, 583], low: 152, cheek: 80, notch: { wide: 110, deep: 35, radius: 15 }, side: 125, lift: 15, rib: { thick: 10, wide: 40, over: 600 }, gap: 2, load: 30 }
+export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, stack: [273, 428, 583], low: 152, cheek: 80, notch: { wide: 110, deep: 35, radius: 15 }, side: 125, lift: 15, rib: { thick: 10, wide: 40 }, gap: 2, load: 30 }
 
 /**
  * Lambourdes de sapin de 38 × 63 dégauchies, choix de l'utilisateur, pour tout ce qui était en tasseau : caissons des machines, rails, guides et butées des bacs. Collées, deux vis par croisement :
@@ -339,12 +339,11 @@ export const layout = (s: Settings) => {
     const slab = (what: string, from: P3, to: P3): Slab => ({ what, from, to })
     const pair = (what: string, x: (k: 0 | 1) => [number, number], h: number, z: [number, number]) => ([0, 1] as const).map((k) => slab(what, [x(k)[0], y - h / 2, z[0]], [x(k)[1], y + h / 2, z[1]]))
     const third = thick / 3
-    // renforts sous le dessous, remonté de leur épaisseur, à la demande de l'utilisateur : devant, derrière, au milieu des larges, et un de chaque côté
-    const { thick: under, wide: rib, over } = DRAWER.rib
-    const rows = [back + PANEL, ...(outer - inner > over ? [(back + PANEL + front - rib) / 2] : []), front - rib]
+    // renforts sous le dessous, remonté de leur épaisseur, à la demande de l'utilisateur : cinq, un d'un bout à l'autre de chaque côté, et trois en travers entre eux
+    const { thick: under, wide: rib } = DRAWER.rib
     const ribs: Slab[] = [
-      ...rows.map((z) => slab('Tiroir, renfort en travers', [inner + PANEL, bottom, z], [outer - PANEL, bottom + under, z + rib])),
-      ...rows.slice(1).flatMap((z, i) => [inner + PANEL, outer - PANEL - rib].map((x) => slab('Tiroir, renfort de côté', [x, bottom, rows[i] + rib], [x + rib, bottom + under, z]))),
+      ...[inner + PANEL, outer - PANEL - rib].map((x) => slab('Tiroir, renfort de côté', [x, bottom, back + PANEL], [x + rib, bottom + under, front])),
+      ...[back + PANEL, (back + PANEL + front - rib) / 2, front - rib].map((z) => slab('Tiroir, renfort en travers', [inner + PANEL + rib, bottom, z], [outer - PANEL - rib, bottom + under, z + rib])),
     ]
     const main: Slab[] = [
       ...pair('Tiroir, côté', (k) => (k ? [outer - PANEL, outer] : [inner, inner + PANEL]), DRAWER.side, [back, front]),

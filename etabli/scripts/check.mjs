@@ -160,7 +160,7 @@ for (const s of cases) {
     if (c.box.some((k) => Boolean(k.mdf) === k.what.includes('façade'))) say('tiroirs', 'façade en contreplaqué, le reste en MDF')
     // les renforts : collés sous le dessous, jamais plus bas que les côtés
     const deck = c.box.find((k) => k.what === 'Tiroir, dessous')
-    if (c.box.filter((k) => k.batten).some((k) => !near(k.to[1], deck.from[1]) || !near(k.from[1], c.box[0].from[1]) || !near(k.to[1] - k.from[1], DRAWER.rib.thick))) say('tiroirs', 'renforts mal placés')
+    if (c.box.filter((k) => k.batten).length !== 5 || c.box.filter((k) => k.batten).some((k) => !near(k.to[1], deck.from[1]) || !near(k.from[1], c.box[0].from[1]) || !near(k.to[1] - k.from[1], DRAWER.rib.thick))) say('tiroirs', 'renforts mal placés')
     if (!near(Math.max(...c.box.map((k) => k.to[2])), l.posts[0].to[2])) say('tiroirs', 'façade pas à fleur des poteaux')
     if (c.box[0].to[2] - c.box[0].from[2] < DRAWER.slide.long) say('tiroirs', 'plus court que ses coulisses')
   })
