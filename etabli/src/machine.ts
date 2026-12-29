@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, fuse, inkEdges, letters, material, plywood, quality, underInk, woodMaterials } from '#lib/three'
-import { BACK, FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, FOOT, LOCKNUT, NUT, PANEL, POCKET, SOCKETS, TALL, THIN, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { cart, machines, ROUTER, tray, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import { ROUTER_PLATES, type RouterPlate } from './router-plates.ts'
@@ -8,6 +8,7 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createLamp } from './lamp.ts'
 import { createSaw } from './saw.ts'
+import { createVacuum } from './vacuum.ts'
 import type { Chunk } from './shapes.ts'
 
 export interface Part {
@@ -32,6 +33,7 @@ export const PARTS: Part[] = [
   { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur les coulisses, entre les poteaux, jusqu’aux taquets du fond. Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
   { id: 'molettes', label: 'Molettes des socles', group: 'Places', info: 'Deux par socle, dans un insert de la coulisse. Toujours serrées avant de brancher la machine.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
+  { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise le démarre avec l’outil : 2100 W au plus. Tailles de sa fiche, forme d’après photos.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
 ]
 export interface Unit {
@@ -160,6 +162,11 @@ export const createMachine = (l: Layout, choice: Choice) => {
     o.position.set(q.x, BACK.height - BACK.below, -l.settings.depth)
     put('lampes', `lampe-${i}`, 'Lampe à col de cygne', o)
   })
+
+  for (const { what, object } of createVacuum()) {
+    object.position.set(l.vacuum, l.floor, -VACUUM.front - VACUUM.depth / 2)
+    put('aspirateur', `aspirateur-${what}`, what, object)
+  }
 
   // ---- places, socles et machines ----
   const solid = (k: Block): THREE.Object3D => {

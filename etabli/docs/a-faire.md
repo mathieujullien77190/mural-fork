@@ -12,6 +12,7 @@ Machines débranchées.
 | Scie à onglet | Largeur, rallonges rentrées, et profondeur, bras compris | 700 × 800 mm | Tes mesures |
 | Scie à onglet | Place et diamètre des trous de fixation | | Inconnus |
 | Scie à onglet | **De combien le bras part sur le côté, derrière, à 45° à gauche et à droite** | Dessiné droit | Il doit tourner sans toucher les côtés ni les prises |
+| Scie à onglet | **Diamètre de sa sortie de sciure** | | Inconnu : l'embout de l'aspirateur doit aller dessus |
 | Raboteuse (Metabo DH 330) | Du dessous du socle au dessus de sa table | 95 mm | **Estimé** sur photo. Le reste vient de sa fiche : 857 × 579 × 574 mm |
 | Raboteuse | Épaisseur de ses rallonges ouvertes, au bout | 21 mm | **Estimé** : elles doivent passer au-dessus des plateaux |
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
@@ -34,4 +35,4 @@ Machines débranchées.
 
 - Les vis des plateaux et du fond, et les trous des réglages.
 - Le bois du chariot, absent des listes, et les vis des caissons.
-- L'aspiration, les câbles et le rangement sous les tables.
+- Le flexible de l'aspirateur jusqu'à la scie, les câbles et le rangement sous les tables.

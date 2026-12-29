@@ -34,7 +34,8 @@ export interface Settings {
 }
 /** Hauteur, profondeur de 60 : choix de l'utilisateur. Place : sa scie fait 70 cm de large, avec 1 cm de chaque côté. */
 export const START: Settings = { height: 970, depth: 600, bay: 720 }
-export const LIMITS: Record<keyof Settings, [min: number, max: number]> = { height: [900, 1020], depth: [600, 800], bay: [720, 900] }
+/** Plus bas que 93 cm, ou au-delà de 80 cm de place, l'aspirateur ne rentre plus à droite de la scie. */
+export const LIMITS: Record<keyof Settings, [min: number, max: number]> = { height: [930, 1020], depth: [600, 800], bay: [720, 800] }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
@@ -45,6 +46,9 @@ export const THIRD = { bay: 720 }
 
 /** Lampes à col de cygne, demande de l'utilisateur : une par machine, pincées en haut du fond. `rise` : du haut du fond à la barre, sur le dessin ; `reach` : leur portée. Tailles de la fiche, à peu près. */
 export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
+
+/** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
+export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -158,9 +162,11 @@ export const layout = (s: Settings) => {
   for (const w of wings) {
     for (const c of w.cols) {
       beamZ('poutres', 'Poutre haute de côté', top - TALL, c, c.side)
-      beamZ('poutres', 'Poutre basse de côté', low, c, c.side)
+      // de chaque côté de l'aspirateur, elles passent du côté de la place : il lui faut toute la largeur entre les poteaux
+      beamZ('poutres', 'Poutre basse de côté', low, c, w.cols === middle ? -c.side : c.side)
     }
-    for (const row of ['devant', 'derrière'] as const) beamX('Poutre basse', low + TALL, row, w.cols)
+    // pas de poutre basse devant l'aspirateur : il roule dessous
+    for (const row of ['devant', 'derrière'] as const) if (w.cols !== middle || row === 'derrière') beamX('Poutre basse', low + TALL, row, w.cols)
   }
   // les places : reliées en bas seulement, sous le socle ; rien devant ni derrière la machine
   for (const cols of [[far[1], close[0]], [close[1], middle[0]], [middle[1], end[0]]]) for (const row of ['devant', 'derrière'] as const) beamX('Poutre de liaison', low + 2 * TALL, row, cols)
@@ -201,6 +207,7 @@ export const layout = (s: Settings) => {
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
   const bays = [{ x: 0, wide: s.bay }, { x: (second[0] + second[1]) / 2, wide: SECOND.bay }, { x: mid, wide: THIRD.bay }]
-  return { settings: s, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  const vacuum = (half + second[0]) / 2
+  return { settings: s, vacuum, pieces, bolts, crossings, floor, left, right, bays, sockets, lamps, spans, rest, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

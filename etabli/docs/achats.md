@@ -35,6 +35,18 @@ Il en faut 16. Chacun porte une vingtaine de kilos, machines et bois compris, et
 - Les 450 kg sont ceux du vendeur, sans dire si c'est par pied ou pour le lot : même pour quatre pieds, ça ferait 112 kg chacun. **Ne monte pas sur l'établi** tant que ce n'est pas clair.
 - À éviter : les lots « M8 M10 » où le filetage arrive au hasard.
 
+## Aspirateur
+
+Fiches lues chez Leroy Merlin et Kärcher le 29 décembre 2026. Les deux mesurent 382 × 418 × 693 mm, tiennent 30 L et ont la prise pour l'outil et le bouton qui décolmate le filtre.
+
+| Modèle | Prix | Remarque |
+|---|---|---|
+| **[Kärcher WD 6 P S](https://www.leroymerlin.fr/produits/aspirateur-de-chantier-eau-et-poussieres-karcher-wd6-p-s-28-kpa-30-l-classe-n-83744040.html)** | 182,77 € | **Proposé.** 1300 W. Vendu par Kärcher sur le site, pas en magasin |
+| [Kärcher WD 7 (1.628-390.0)](https://www.leroymerlin.fr/produits/aspirateur-de-chantier-karcher-16283900-29-kpa-30-l-97472699.html) | 239 € | 1400 W, télécommande, roues à frein, témoin de filtre sale. En stock à Melun Cesson |
+
+- **Sans sac** : la notice Kärcher de cette famille dit que le décolmatage est fait pour aspirer sans sac, filtre plissé en place. Un sac est livré avec : ne le monte pas.
+- Le flexible du WD 6 P S n'est pas le même selon les versions, 2,2 ou 3,5 m : regarde la fiche avant de payer.
+
 ## Lampes
 
 Trois lampes, une par machine, pincées en haut du fond. Fiches lues le 29 décembre 2026, aucune essayée.

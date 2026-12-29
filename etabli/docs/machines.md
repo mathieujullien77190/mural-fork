@@ -49,6 +49,17 @@ Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, 
 - **Il n'est pas dans l'alignement du guide de la scie**, qui est environ 35 cm plus en avant (estimé). Pour couper, la planche s'appuie sur le guide de la scie, pas sur le fond.
 - Il est ouvert derrière le centre. La scie n'y passe plus : elle est avancée, et s'arrête juste avant le fond. **Sa poignée d'onglet dépasse devant de 20 cm** : attention en passant.
 
+## L'aspirateur
+
+- Il est au sol, sur ses roulettes, sous la table à droite de la scie. Rien ne ferme devant : tu le tires pour le vider.
+- **La scie se branche dans sa prise** : il démarre et s'arrête avec elle. Cette prise accepte 2100 W au plus, la scie en prend 2000. Rien d'autre dessus, et pas de multiprise.
+- **Lui se branche directement au mur**, sur une prise de 16 A où rien d'autre ne tourne : à deux, ils prennent 3300 W.
+- Sans sac, garde **toujours le filtre plissé**. Décolmate au bouton souvent, et vide la cuve avant qu'elle soit pleine.
+- **Vide-le dehors, avec un masque FFP2** : la poussière de bois fine est dangereuse à respirer, et ce n'est pas un aspirateur pour poussières dangereuses. Garde le masque pour couper aussi.
+- **Jamais d'étincelles, de braises ni de poussière de métal** : la sciure prend feu.
+- La raboteuse fait beaucoup de copeaux : les 30 L se remplissent vite.
+- Débranche la scie de l'aspirateur avant de la sortir.
+
 ## Les lampes
 
 - Trois lampes à col de cygne pincées en haut du fond, une près de chaque machine : perceuse, scie, affleureuse. Elles se déplacent.

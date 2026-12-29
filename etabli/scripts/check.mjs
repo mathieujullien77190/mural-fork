@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BACK, BITE, FOOT, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, WASHER } = await import('../src/calc/layout.ts')
+const { BACK, BITE, FOOT, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, VACUUM, WASHER } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
 const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
@@ -86,6 +86,13 @@ for (const s of cases) {
   if (DRILL.chuck < PLANER.above + PLANER.pass[1] || DRILL.column + 25 > Math.min(SAW.fence, PLANER.center - PLANER.pass[0] / 2)) say('machines', 'la perceuse barre la longue planche')
   if (SOCKETS.y < 200 || BACK.below < 20) say('fond', 'prises trop basses, ou jour sous le fond')
 
+  // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----
+  {
+    const [x, w, y] = [l.vacuum, VACUUM.width / 2 + 5, l.floor]
+    const way = { from: [x - w, y, -VACUUM.front - VACUUM.depth - 5], to: [x + w, y + VACUUM.height + 5, 700] }
+    for (const p of l.pieces) if (overlap(way, p)) say('aspirateur', `touche ${p.mark} ${p.name} (${at})`)
+  }
+
   // ---- places : le socle glisse vers soi sans rien toucher ----
   l.bays.forEach((bay, i) => {
     const { sheets, stops } = tray(l, bay)
@@ -114,7 +121,7 @@ for (const s of cases) {
   if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
   if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || boards(l).some((r) => r.long > SHEET.length || r.wide > SHEET.width)) say('listes', `plaques (${at})`)
 }
-for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'places', 'machines', 'listes']) {
+for (const kind of ['bois', 'tiges', 'visseuse', 'niveau', 'châssis', 'fond', 'aspirateur', 'places', 'machines', 'listes']) {
   const list = [...(bag[kind] ?? [])]
   if (list.length) bad++
   console[list.length ? 'error' : 'log'](`${list.length ? 'ECHEC' : 'ok   '} ${kind}${list.length ? ` (${list.length}) : ${list.slice(0, 5).join(' ; ')}` : ''}`)
@@ -172,6 +179,15 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   }
   verify('machines en détail', [...hits])
 }
+// ---- l'aspirateur dessiné fait la taille de sa fiche ----
+{
+  const made = createMachine(l, [null, null, null])
+  made.group.updateMatrixWorld(true)
+  const [box] = made.locate('aspirateur').reduce((a, q) => [a[0] ? a[0].union(q) : q.clone()], [])
+  const size = box.max.clone().sub(box.min).toArray()
+  verify('aspirateur en détail', [VACUUM.width, VACUUM.height, VACUUM.depth].some((v, k) => Math.abs(v - size[k]) > 3) ? [size.map(Math.round).join(' × ')] : [])
+  made.dispose()
+}
 // ---- la 3D se construit, et chaque pièce a sa fiche ----
 const lost = []
 const seen = new Set()
@@ -184,7 +200,7 @@ for (const m of machines()) {
 verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.label} jamais dessiné`)])
 // ---- textes ----
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')]))
-const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'jamais un bloc branché dans un autre'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques', 'tasseaux'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'] }
+const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'jamais un bloc branché dans un autre', 'masque FFP2'], 'a-faire.md': ['À mesurer'], 'achats.md': ['quincaillerie', 'barres', 'plaques', 'tasseaux'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'] }
 verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) => !docs[f]?.includes(w)).map((w) => `${f} : « ${w} » absent`)))
 console.log(`      ${bars(l).length} chevrons, ${plates(l).length} plaques, plis : ${Object.entries(flex).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`)
 if (bad) process.exit(1)
