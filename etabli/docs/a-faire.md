@@ -44,4 +44,4 @@ Machines débranchées.
 
 - Les vis des plateaux et du fond, et les trous des réglages.
 - Le bois du chariot, absent des listes, et les vis des caissons.
-- Le flexible de l'aspirateur jusqu'à la scie, les câbles des autres machines et le rangement sous les tables.
+- Le flexible de l'aspirateur jusqu'à la scie.
