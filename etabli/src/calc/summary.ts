@@ -185,7 +185,7 @@ export const hardwareTable = (l: Layout) => {
     ['Insert à visser M8 × 18, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     ['Vis à bois 5 × 50, tête fraisée', `**${h.clamps}**`, 'Retiennent le socle de la raboteuse, tête à fleur. Pas dessinées'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Traverses sous l’affleureuse : une à chaque bout, dans la glissière. Pas dessinées'],
-    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Cales de la planche de devant : deux chacune, dans la traverse voisine, sans colle. Pas dessinées'],
+    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Cales de la planche de devant : deux chacune, dans la traverse voisine, sans colle'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, '**4**', 'Cadre de la perceuse : deux par longeron du bas, dans la glissière. Pas dessinées'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${2 * SAW_FRAME.at.length}**`, 'Cadre de la scie : deux par patin, dans la glissière, à enlever pour l’échange. Pas dessinées'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],

@@ -208,7 +208,7 @@ for (const s of cases) {
         if (k.from.some((v, n) => k.to[n] - v <= 0)) say('machines', `${k.what} vide (${at})`)
         // en place, et tout le long de sa sortie
         const way = { from: [k.from[0] + bay.x, k.from[1], k.from[2]], to: [k.to[0] + bay.x, k.to[1], k.to[2] + 700] }
-        for (const w of l.pieces.flatMap(solidsOf)) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
+        if (k.what !== APRON.screw) for (const w of l.pieces.flatMap(solidsOf)) if (overlap(way, w)) say('machines', `${k.what} touche ${w.mark} ${w.name} (${at})`)
         if (!bare) for (const [x, y, z] of screws) if (overlap(k, { from: [x - 12, y, z - 12], to: [x + 12, y + 80, z + 12] })) say('machines', `${k.what} sur une vis (${at})`)
         if (k.from[1] < -TRAY.drop - 1e-6 && k.from[1] < (bare ? l.slide : 0) - 1e-6) say('machines', `${k.what} dans le socle (${at})`)
       }
@@ -272,7 +272,7 @@ const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id)
         if (from[1] < -TRAY.drop - 0.5 && !(from[1] > plan.slide - 0.5 && id !== 'raboteuse')) hits.add(`${q.userData.unit.label} dans le socle`)
         // la raboteuse se mesure sans ses tablettes ni son caisson
         if (id !== 'raboteuse' || q.userData.unit.label.startsWith('Raboteuse')) for (const k of [0, 1, 2]) [all.min[k], all.max[k]] = [Math.min(all.min[k], from[k]), Math.max(all.max[k], to[k])]
-        for (const w of plan.pieces.flatMap(solidsOf)) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
+        if (q.userData.unit.label !== APRON.screw) for (const w of plan.pieces.flatMap(solidsOf)) if (overlap({ from, to: [to[0], to[1], to[2] + 700] }, w, 0.5)) hits.add(`${q.userData.unit.label} touche ${w.mark} ${w.name} (${bay})`)
       }
       const [w, h, d] = [0, 1, 2].map((k) => all.max[k] - all.min[k])
 const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length, PLANER.width, PLANER.height - PLANER.table], perceuse: [700, 580, DRILL.height - DRILL.base] }[id]
@@ -300,6 +300,13 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
       const touch = router.meshes.filter((q) => { const b = new THREE.Box3().setFromObject(q.mesh, true); return overlap({ from, to }, { from: b.min.toArray(), to: b.max.toArray() }) })
       const held = k.what === APRON.board || l.pieces.some((p) => p.part === 'traverses' && (near(p.from[0], to[0] + bay) || near(p.to[0], from[0] + bay)) && p.from[2] < from[2] && p.to[2] >= to[2] && p.from[1] < to[1] - 50 && p.to[1] >= to[1])
       return [...(touch.length ? [`${k.what} touche ${touch[0].label}`] : []), ...(held ? [] : [`${k.what} sans traverse`])]
+    }),
+    // chaque vis des cales mord dans la traverse voisine, loin de ses tiges
+    ...machines().find((m) => m.id === 'affleureuse').blocks.filter((k) => k.what === APRON.screw && k.to[0] - k.from[0] > 10).flatMap((k) => {
+      const at = { from: [k.from[0] + l.bays[1].x, k.from[1], k.from[2]], to: [k.to[0] + l.bays[1].x, k.to[1], k.to[2]] }
+      const hit = l.pieces.filter((p) => overlap(at, p))
+      const rod = l.bolts.some((q) => q.use === 'Niveau' && q.through[0] === hit[0] && [0, 2].every((a) => q.at[a] + 10 > at.from[a] && q.at[a] - 10 < at.to[a]))
+      return hit.length === 1 && hit[0].part === 'traverses' && !rod ? [] : ['vis de cale mal placée']
     }),
     ...(l.pieces.filter((p) => p.bite).length === 1 ? [] : ['fond sans son encoche']),
     ...(real.length === 4 && real.every((b) => feet.some((k) => [0, 2].every((a) => Math.abs(b.min.getComponent(a) - k.from[a]) < 1 && Math.abs(b.max.getComponent(a) - k.to[a]) < 1))) ? [] : ['pieds ailleurs que prévu']),
