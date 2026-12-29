@@ -238,7 +238,8 @@ export const layout = (s: Settings) => {
       const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + 2], [x + THIN / 2, -PANEL, -10])
       for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2 + (b === level[i][1] ? LEVEL_SHIFT : 0)], dir: [0, 1, 0], through: [t, b] })
     }
-    at.slice(1).forEach((x, k) => {
+    // la petite table du milieu (H5, H6) s'en passe, à la demande de l'utilisateur : ses traverses sont à 21 cm
+    if (w.cols !== middle) at.slice(1).forEach((x, k) => {
       for (const row of STAY.rows) {
         const z = -row - (k % 2) * STAY.shift
         stays.push({ what: 'Plateau, renfort', from: [at[k] + THIN / 2, -PANEL - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -PANEL, z + BATTEN.thin / 2] })

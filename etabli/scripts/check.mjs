@@ -55,8 +55,8 @@ for (const s of cases) {
   })
   for (const t of l.pieces.filter((p) => p.part === 'traverses' || p.name === 'Glissière')) if (l.bolts.filter((b) => b.use === 'Niveau' && b.through[0] === t).length !== 2) say('niveau', `${t.mark} sans ses deux points (${at})`)
   for (const p of l.pieces.filter((q) => q.part === 'plateaux')) if (l.pieces.filter((t) => t.part === 'traverses' && t.from[0] >= p.from[0] - 1e-6 && t.to[0] <= p.to[0] + 1e-6).length < 2) say('niveau', `${p.name} : moins de deux traverses (${at})`)
-  // renforts des plateaux : trois entre deux traverses, d'une face à l'autre, sans rien toucher d'autre ; décalés d'une travée à l'autre pour la vis
-  if (l.stays.length !== 3 * (l.pieces.filter((p) => p.part === 'traverses').length - l.pieces.filter((p) => p.part === 'plateaux').length)) say('niveau', 'renforts de plateau manquants')
+  // renforts des plateaux, sauf celui du milieu : trois entre deux traverses, d'une face à l'autre, sans rien toucher d'autre ; décalés d'une travée à l'autre pour la vis
+  if (l.pieces.filter((p) => p.part === 'plateaux').some((t) => l.stays.filter((k) => k.from[0] > t.from[0] && k.to[0] < t.to[0]).length !== (t.name === 'Plateau milieu' ? 0 : 6))) say('niveau', 'renforts de plateau manquants')
   for (const k of l.stays) {
     if (l.pieces.filter((p) => p.part === 'traverses' && (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0]))).length !== 2) say('niveau', 'renfort de plateau sans ses deux traverses')
     for (const p of l.pieces) if (overlap(k, p)) say('niveau', `renfort de plateau dans ${p.mark} ${p.name}`)

@@ -37,7 +37,7 @@ Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en d
 
 ## Renforts des plateaux
 
-Trois lambourdes debout entre deux traverses, en travers. Une travée sur deux est décalée de 45 mm, sinon la tête de vis tombe derrière la voisine.
+Trois lambourdes debout entre deux traverses, en travers, sauf sous la petite table entre la scie et l'affleureuse : ses traverses sont assez proches. Une travée sur deux est décalée de 45 mm, sinon la tête de vis tombe derrière la voisine.
 
 1. Pose le plateau à l'envers sur une surface plate, traverses vissées. Coupe chaque renfort juste entre ses deux traverses.
 2. Colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde.
