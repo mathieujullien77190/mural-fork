@@ -113,7 +113,7 @@ export const hoses = (l: Layout, aligned = 0, planer = false): Record<Duct, Hose
   return {
     // sous le câble de la scie, derrière son bras et son cadre, devant V10, sous les poutres hautes de côté, puis jusque devant
     saw: make(planer ? 'Tuyau de la dégauchisseuse' : 'Tuyau de la scie', [
-      ...(planer ? around : [[SPOUT[0], SPOUT[1], SPOUT[2] + SAW.fence], [SPOUT[0] - 24, SPOUT[1] - 25, SPOUT[2] + SAW.fence - 40], [-138, 270, -590]] as P3[]), [down, 150, inner], [down, -300, inner], [down, low, inner - 24],
+      ...(planer ? around : [[SPOUT[0], SPOUT[1], SPOUT[2] + SAW.fence], [SPOUT[0] - 24, SPOUT[1] - 25, SPOUT[2] + SAW.fence - 40], [-138, 270, -590]] as P3[]), [down, 150, inner], [down, -262, inner], [down, -335, inner - 24], [down, low, inner - 24],
       [edge - 110, low, inner - 24], [edge - 60, low, inner], [edge - 8, low, inner + 27], [edge + 95, low, under], [toSaw, low, under], [toSaw, LANE, under], [toSaw, LANE, FRONT],
     ], planer ? HOSE.tight : HOSE.bend),
     router: make('Tuyau de l’affleureuse', [

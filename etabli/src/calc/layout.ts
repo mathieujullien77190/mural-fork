@@ -399,7 +399,7 @@ export const layout = (s: Settings) => {
   const racks = [
     { a: close[0].x + THIN + 5, b: close[1].x - 5, sides: [-1, 1], high: BIN.high, shelf: low + TALL },
     // au centre et à droite, la poutre basse passe plus haut
-    under(0, low + 2 * TALL),
+    under(0, low + 2 * TALL, BIN.high),
     under((second[0] + second[1]) / 2, low + 2 * TALL),
   ].map(({ a, b, sides, high, shelf }) => {
     const x0 = (a + b) / 2
