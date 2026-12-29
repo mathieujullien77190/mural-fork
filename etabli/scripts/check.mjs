@@ -91,8 +91,11 @@ for (const s of cases) {
     for (const p of l.pieces) if (overlap(way, p)) say('bacs', `bac ${i} touche ${p.mark} ${p.name} (${at})`)
     if (z + BIN.long / 2 > 0) say('bacs', 'dépasse devant')
   })
-  const board = l.pieces.find((p) => p.name === 'Tablette des bacs')
-  if (l.pieces.filter((p) => p.name === 'Poutre basse de gauche' && near(p.to[1], board.from[1]) && Math.min(p.to[2], board.to[2]) - Math.max(p.from[2], board.from[2]) > 50).length !== 2) say('bacs', 'tablette sans ses deux poutres')
+  // chacun pose sur les deux poutres, devant et derrière, et la butée touche son dos
+  const [, y0, z0] = l.bins[0]
+  const under = l.pieces.filter((p) => p.name === 'Poutre basse de gauche' && near(p.to[1], y0))
+  if (under.length !== 2 || under.some((p) => Math.min(p.to[2], z0 + BIN.long / 2) - Math.max(p.from[2], z0 - BIN.long / 2) < 50)) say('bacs', 'pas posés sur les deux poutres')
+  if (!near(l.pieces.find((p) => p.name === 'Butée des bacs').to[2], z0 - BIN.long / 2)) say('bacs', 'butée mal placée')
   // ---- aspirateur : il entre et sort en roulant, avec au moins 5 mm partout ----
   {
     const [x, w, y] = [l.vacuum, VACUUM.width / 2 + 5, l.floor]
