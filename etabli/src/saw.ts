@@ -3,7 +3,8 @@ import { inkEdges } from '#lib/three'
 import { layout, START, TALL } from './calc/layout.ts'
 import { SAW, SAW_BASE } from './calc/machines.ts'
 import { outletY, POWER_STRIP } from './calc/power.ts'
-import { plug } from './power.ts'
+import { cable, plug } from './power.ts'
+import { rounded } from '#lib/hardware'
 import { box, collect, link, paint, pair, pipe, rod, round, sides, slab, type Chunk, type Side } from './shapes.ts'
 
 const M = {
@@ -71,7 +72,8 @@ export const createSaw = (): Chunk[] => {
   grip.holes.push(new THREE.Path(link([76, 505], 20, [104, SAW.top - 52], 13).getPoints(round / 2)))
   add('poignée', slab(M.blue, grip, -17, 17), rod(M.black, 21, [0, SAW.top - 22, 92], [0, SAW.top - 22, 134]), box(M.red, [-8, SAW.top - 66, 92], [8, SAW.top - 48, 116]))
   add('sortie de sciure', pipe(M.black, 24, [[-62, 330, -120], [-62, 345, -80], [-62, 300, -52], [-58, 230, -46], [-46, 170, -34]]), rod(M.black, 30, [-46, 172, -34], [-30, 128, -22], 36))
-  add('câble', pipe(M.black, 5, [[-190, 372, -40], [-170, 330, -140], [-96, 330, -240], [-90, 180, -300], [-92, 40, -320], [-110, -34, -330], [-200, -34, -330], [-250, 0, PLUG[2]], [-256, 50, PLUG[2]], PLUG]), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
+  // il passe sous la scie avant de remonter à sa prise, à la demande de l'utilisateur
+  add('câble', cable(rounded([[-190, 372, -40], [-170, 330, -140], [-96, 330, -240], [-90, 180, -300], [-90, 60, PLUG[2]], [-90, -230, PLUG[2]], [-256, -230, PLUG[2]], [-256, PLUG[1], PLUG[2]], PLUG], 40, 6) as [number, number, number][], 'lead'), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
   for (const { object } of out) object.position.z = SAW.fence
   return out
 }

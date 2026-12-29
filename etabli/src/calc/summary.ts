@@ -205,7 +205,7 @@ export const hardwareTable = (l: Layout) => {
     ['Prise simple 16 A à encastrer, avec terre', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus. Raccordées par un électricien'],
     ['Contreplaqué de 3 mm, feuilles de 400 × 320 mm', `**${rackSheets().length}**`, 'Rangement du tiroir, feuille d’essai comprise, et la boîte à crayons dans les chutes ou sur une feuille de plus'],
     ['[Équerre Dexter de 40 cm](https://www.leroymerlin.fr/produits/equerre-dexter-40-cm-89124084.html)', '**1**', '12,99 € le 29 décembre 2026. Rangée derrière le fond'],
-    ['Multiprise de 4 à interrupteur, 16 A, avec terre, cordon de 1,5 m au moins en 3G1,5', '**2**', 'Collées sur V8 et V10, de chaque côté de la scie : scie, perceuse et lampes. 25 cm de haut au plus'],
+    ['Multiprise de 4 à interrupteur, 16 A, avec terre, cordon de 1,5 m au moins en 3G1,5', '**2**', 'Collées sur V8 et V10, de chaque côté de la scie : scie, perceuse, affleureuse, aspirateur et lampes. 25 cm de haut au plus'],
     ['Groupe de 4 prises en saillie, 16 A, avec terre', '**1**', 'En bas de V8 : l’arrivée, les départs, et les deux multiprises'],
     ['Câble 3G2,5 souple, gaine noire en caoutchouc (H07RN-F)', `**${mainLength(l)} m**`, 'Du trou au plafond aux quatre prises du fond et au groupe, plafond supposé à 2,50 m. Du trou au tableau : pas compté'],
     ['Boîte de dérivation étanche', '**1**', 'Contre la poutre basse, à droite de V10 : le câble de droite s’y partage'],

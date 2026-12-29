@@ -1,6 +1,6 @@
 /** Multiprises, groupe de prises technique et câbles, à la demande de l'utilisateur. Tailles supposées, mêmes axes que `layout.ts`. */
 import { lengthOf, rounded } from '#lib/hardware'
-import { BACK, PANEL, SOCKETS, TALL, type Layout, type P3 } from './layout.ts'
+import { BACK, PANEL, SOCKETS, TALL, VACUUM, type Layout, type P3 } from './layout.ts'
 
 /** Multiprise de quatre, debout, collée sur le côté d'un poteau. `y` : son bas ; `pitch` : entre deux prises ; `shift` : elles sont plus bas que le milieu, pour laisser la place de l'interrupteur, en haut, à la demande de l'utilisateur ; `plug` : une fiche, rayon et longueur. */
 export const POWER_STRIP = { count: 4, long: 252, wide: 52, deep: 38, y: 10, pitch: 48, shift: -12, plug: { radius: 18, long: 45 } }
@@ -100,12 +100,18 @@ export const power = (l: Layout) => {
     add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, over, -581], [x + 60, over, way], [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
     hang('H4')
   }
-  // l'affleureuse va dans le groupe fixe : elle a déjà une multiprise dans son caisson
+  // l'affleureuse sur la multiprise de droite, à la demande de l'utilisateur ; elle en a déjà une dans son caisson : garder l'avertissement
   {
     const { x, y: reel, z: deep } = ROUTER_REEL
-    const [from, y, end] = [l.bays[1].x + x, outletY(HUB, 1), tip(HUB, hub)]
-    add('Rallonge de l’affleureuse', 'lead', [[from, reel, deep], [from - 90, reel, deep], [from - 90, over, deep], [from - 90, over, way], [right - 120, over, way], [right - 120, over, z], [right - 120, y, z], [end, y, z]], { x: hub.x + HUB.deep, y, dir: 1, into: 'hub' })
+    const [from, y, end] = [l.bays[1].x + x, outletY(POWER_STRIP, 2), tip(POWER_STRIP, strips[1])]
+    add('Rallonge de l’affleureuse', 'lead', [[from, reel, deep], [from - 90, reel, deep], [from - 90, over, deep], [from - 90, over, way], [end - 37, over, way], [end - 37, over, z + 27], [end - 37, y, z + 27], [end - 37, y, z], [end, y, z]], { x: right - POWER_STRIP.deep, y, dir: -1, into: 'strip' })
     hang('H6')
+  }
+  // l'aspirateur aussi, à sa demande : libre, puisqu'il sort en roulant
+  {
+    const [x, y, end, low] = [l.vacuum, outletY(POWER_STRIP, 1), tip(POWER_STRIP, strips[1]), over - 21]
+    const behind = -VACUUM.front - VACUUM.depth - 6
+    add('Câble de l’aspirateur', 'lead', [[x, -420, behind], [x, -420, way + 14], [x, low, way + 14], [end - 24, low, way + 14], [end - 24, low, z + 13], [end - 24, y, z + 13], [end - 24, y, z], [end, y, z]], { x: right - POWER_STRIP.deep, y, dir: -1, into: 'strip' })
   }
   /** Du devant d'une poutre au dos du poteau : dessous la poutre, en `beside`, à côté de ce qui est boulonné au poteau. */
   const rise = (p: { from: P3; to: P3 }, beside: number, px: number, x: number): P3[] => [[beside, under(p), lane], [beside, under(p), cord], ...climb(px, under(p), x)]

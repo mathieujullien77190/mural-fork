@@ -68,7 +68,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 - Il est au sol, sur ses roulettes, sous la table à droite de la scie. Rien ne ferme devant : tu le tires pour le vider.
 - La scie est branchée sur la multiprise de gauche : l'aspirateur ne démarre pas tout seul, **allume-le avant de couper**. Pour qu'il parte avec elle, branche plutôt la scie dans sa prise : 2100 W au plus, la scie en prend 2000. Rien d'autre dessus, et pas de multiprise.
-- **Lui se branche directement au mur**, sur une prise de 16 A où rien d'autre ne tourne : à deux, ils prennent 3300 W.
+- **Lui se branche sur la multiprise de V10.** Avec la scie, ça fait 3300 W sur la ligne, pour 3680 au plus : **rien d'autre de gros en même temps**, ni chauffage ni deuxième machine. Laisse assez de câble pour le rouler dehors, ou débranche-le avant. Il ne doit pas traîner sous ses roues.
 - Sans sac, garde **toujours le filtre plissé**. Décolmate au bouton souvent, et vide la cuve avant qu'elle soit pleine.
 - **Vide-le dehors, avec un masque FFP2** : la poussière de bois fine est dangereuse à respirer, et ce n'est pas un aspirateur pour poussières dangereuses. Garde le masque pour couper aussi.
 - **Jamais d'étincelles, de braises ni de poussière de métal** : la sciure prend feu.
@@ -119,17 +119,17 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 ## Les prises
 
 - Quatre prises simples, une par endroit, dans le fond, juste sous l'étagère, à 20 cm des tables : aux deux bouts, et de chaque côté du centre. Elles sont rentrées de 1 cm : rien ne dépasse, sauf les fiches branchées.
-- **Deux multiprises de quatre, avec interrupteur**, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche : la scie, dans la prise du bas, la perceuse, et les lampes de la perceuse et de la scie. À droite : la lampe de l'affleureuse. Dégraisse et ponce le bois avant de coller ; la colle peut lâcher quand tu tires une fiche : tiens la multiprise de l'autre main.
+- **Deux multiprises de quatre, avec interrupteur**, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche : la scie, dans la prise du bas, la perceuse, et les lampes de la perceuse et de la scie. À droite : l'affleureuse, sa lampe et l'aspirateur. Dégraisse et ponce le bois avant de coller ; la colle peut lâcher quand tu tires une fiche : tiens la multiprise de l'autre main.
 - **Leur interrupteur ne remplace pas la fiche** : pour changer une lame, une mèche ou une fraise, débranche la machine. Et ce n'est pas un arrêt d'urgence. Celui de gauche coupe aussi deux lampes : n'éteins jamais avant que la lame soit arrêtée.
-- **Le groupe technique** : quatre prises fixes, en bas de V8, derrière la poutre du centre. Les deux multiprises s'y branchent, et la rallonge de l'affleureuse. Il reste une prise libre.
-- **L'affleureuse va dans le groupe, pas dans la multiprise de V10** : elle a déjà une multiprise dans son caisson, et on n'en branche jamais une dans une autre. Déroule sa rallonge en entier avant de t'en servir ; le surplus en grandes boucles sous l'établi, jamais sur son rond.
+- **Le groupe technique** : quatre prises fixes, en bas de V8, derrière la poutre du centre. Les deux multiprises s'y branchent, il reste deux prises libres.
+- **L'affleureuse a déjà une multiprise dans son caisson** : branchée sur celle de V10, ça en fait deux à la suite. C'est ton choix, et la seule exception : elle prend peu. **N'ajoute jamais un aspirateur, un chauffage ou une autre machine sur celle du caisson.** Le plus sûr reste de la brancher dans le groupe technique, où il y a de la place. Déroule sa rallonge en entier avant de t'en servir ; le surplus en grandes boucles sous l'établi, jamais sur son rond.
 - **Débranche la perceuse ou l'affleureuse** avant de changer la mèche ou la fraise, et avant de les sortir.
 - **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il sort du trou au plafond, en haut à gauche, descend à la prise de gauche, puis le long de V2, et va au groupe. Il court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et remonte au dos des poteaux V8, V10 et V16 jusqu'aux trois autres prises.
 - **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, la boîte de dérivation et les prises du fond se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
-- **Jamais une multiprise dans une autre, jamais un bloc branché dans un autre**, ni rien sur un enrouleur enroulé.
+- Sinon, **jamais une multiprise dans une autre, jamais un bloc branché dans un autre**, ni rien sur un enrouleur enroulé.
 - Serflex : serre sans écraser la gaine, et laisse un peu de mou avant chaque boîte. Rien ne doit pendre là où passent les bacs, les tiroirs ou l'aspirateur.
 - Les câbles passent au dos des poteaux, à ta demande : le 3G2,5 et les cordons des multiprises. Le 3G2,5 fait environ 11 mm : **à 1 cm du mur, il serait écrasé contre les poteaux**. Mets l'établi à **1,5 cm**, ou creuse une gorge de quelques millimètres au dos de V2, V8, V10 et V16 avant de les monter. Les autres câbles tiennent dans 1 cm.
-- **Les câbles de la perceuse et de l'affleureuse** passent sous les tables, sans serflex : posés dans des crochets ouverts, vissés sous la poutre haute de derrière, trois par machine. Tu débranches, tu les sors à la main, et la machine s'en va. Rien ne doit pendre dans les tiroirs.
+- **Les câbles de la perceuse et de l'affleureuse** passent sous les tables, sans serflex : posés dans des crochets ouverts, vissés sous la poutre haute de derrière, trois par machine. Tu débranches, tu les sors à la main, et la machine s'en va. Celui de la scie descend sous elle, puis remonte à sa prise. Rien ne doit pendre dans les tiroirs, ni passer sous la lame.
 - **Une seule grosse machine à la fois**, avec l'aspirateur. Additionne leurs watts : 3680 W au plus sur toute la ligne, comptée à 16 A. La scie en prend déjà 2000, la raboteuse 1800.
 - Le dos des prises reste protégé de la sciure, et les câbles restent loin du bras de la scie : promène la tête à la main dans toutes ses positions, à 45° des deux côtés, avant de brancher.
 - L'arrêt d'urgence de l'affleureuse, devant à droite, reste libre.
