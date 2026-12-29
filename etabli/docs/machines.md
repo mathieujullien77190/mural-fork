@@ -143,11 +143,15 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **30 kg au plus dedans**, bien répartis : les coulisses sont annoncées pour 45 kg, tiroir compris (10 kg). Tire-le par le milieu : il est plus large que profond, et tiré par un coin il peut coincer.
 - Pour tourner un réglage de table caché au-dessus, ouvre le tiroir ou déclipse-le.
 
+## Les outils dans leur boîte
+
+- Sur les **deux étages sous la perceuse à colonne** : en bas, l'agrafeuse électrique ; en haut, les deux ponceuses. Leur nom et leur dessin sont devant. Tailles et sources dans la page **Mes outils**.
+
 ## L'étagère
 
 - **L'équerre de 40 cm** s'y range, entre le fond et la plaque arrière : lame sur le chant, talon vers le haut. Il y a 4,9 cm de large, son talon est estimé à 1,4 cm. Elle est à droite de la scie.
 - **La règle en acier de 1 m**, tout à droite : cette extrémité de l'étagère est ouverte, et elle **dépasse de 5 cm** pour l'attraper. Son bout est à hauteur de hanche : arrondis ses coins, ou couvre-le d'un ruban de couleur.
-- **Le mètre de 5 m et le télémètre laser**, debout, entre la boîte à crayons et la lampe de la scie. Emballé, le mètre fait 4 cm d'épaisseur : il rentre. Le télémètre fait 11,1 × 4,3 cm, son épaisseur est estimée. **Ne regarde jamais dans son rayon.**
+- **Le mètre de 5 m et le télémètre laser**, debout, entre le niveau laser et la lampe de la scie. Emballé, le mètre fait 4 cm d'épaisseur : il rentre. Le télémètre fait 11,1 × 4,3 cm, son épaisseur est estimée. **Ne regarde jamais dans son rayon.**
 - Derrière le haut du fond, de chaque côté du centre, rien derrière la scie : 6,4 cm de profondeur, pile l'épaisseur des poteaux. Au bord arrière, une bande debout dépasse le fond de 4 cm : ton mur peut être de travers, rien ne tombe derrière. Les câbles des lampes passent contre son dos, dans le centimètre laissé au mur : à chaque attache, deux trous et un serflex. Il reste 4,9 cm de large entre les deux.
 - Le fond la dépasse de 5,5 cm. Ce bord retient ce qui est posé, et c'est là que se pincent les lampes.
 - **10 kg par mètre au plus** : de petites choses, comme des boîtes de vis, des crayons, des mèches. Rien qui puisse rouler ou tomber sur une machine : ça vibre.
@@ -158,12 +162,16 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **Règle le col machine arrêtée.** La lampe reste hors du passage de la planche, et loin de la lame, de la mèche et de la fraise.
 - Une lampe ne remplace pas un bon éclairage du garage : il ne faut pas d'ombre sur la coupe.
 
-## La boîte à crayons et les mèches
+## Les boîtes accrochées au fond
 
-- **Ton étui à mèches** se pose dans un support accroché pareil, entre la perceuse et la boîte à crayons, les grosses mèches derrière. Son dessous est à 21 cm au-dessus des tables, et il s'arrête 6 cm derrière le guide de la scie : les planches passent. Le support est ouvert devant, pour son petit tiroir : pousse l'étui au fond, et referme le tiroir avant de travailler.
+- **Perceuse et visseuse DeWalt**, entre la perceuse à colonne et la scie : chacune debout sur sa batterie, le nez vers toi, à 21 cm au-dessus des tables. Tu la prends par la poignée et tu tires vers le haut. **Enlève la mèche ou l'embout avant de la poser** : il pointerait vers toi, à 38 cm au-dessus des tables. Mets le sélecteur au milieu, bloqué.
+- **Les deux chargeurs**, à droite de la scie, chacun dans sa boîte avec une batterie clipsée dessus ; les deux autres sont sur les machines. Branche l'un dans la prise du fond à droite de la scie, l'autre dans la place libre de la multiprise de droite. **Charge sous tes yeux, et débranche avant de partir** : une batterie abîmée peut prendre feu, ici dans du bois et près de la sciure. Vide leur boîte de sa poussière, rien de métallique dedans, et rien sur les fentes d'aération. Pas de charge pendant une grosse coupe : tout est sur la même ligne.
+- **Le niveau laser**, entre l'étui à mèches et le mètre. Éteins-le avant de le ranger, et ne regarde jamais dans son rayon.
 
-- À cheval sur le bord du fond, entre la perceuse et la scie. Elle descend jusqu'à 21 cm au-dessus des tables et glisse où tu veux.
-- **Rien ne la bloque vers le haut** : ça vibre, surveille qu'elle reste en place, et tiens-la loin de la lame, de la mèche et de la fraise. Prends ton crayon machine arrêtée.
+- **Ton étui à mèches** se pose dans un support accroché pareil, à droite de la perceuse, les grosses mèches derrière. Son dessous est à 21 cm au-dessus des tables, et il s'arrête 6 cm derrière le guide de la scie : les planches passent. Le support est ouvert devant, pour son petit tiroir : pousse l'étui au fond, et referme le tiroir avant de travailler.
+
+- Toutes sont à cheval sur le bord du fond. Elles descendent jusqu'à 21 cm au-dessus des tables et glissent où tu veux.
+- **Rien ne les bloque vers le haut** : ça vibre, surveille qu'elles restent en place, et tiens-les loin de la lame, de la mèche et de la fraise. Prends un outil machine arrêtée.
 
 ## Les prises
 

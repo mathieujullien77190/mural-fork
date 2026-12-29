@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import * as THREE from 'three'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
+globalThis.Path2D ??= class {}
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
 const { BATTEN, DRILL_BED, KERF, MDF, PANEL, BACK, BACK_POST, BACK_GAP, BOLT, KEY, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, SHELF, solidsOf, SOCKETS, START, THIN, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
@@ -687,7 +688,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
 }
 // ---- boîtes à accrocher : les crans s'emboîtent, le crochet coiffe le fond, le plan tient sur la feuille ----
 {
-  const { BOX, boxesSvg, boxSheets, CASE, cornerOf, layOut, PENCIL, PENCILS, PLAN, platesOf, TRAYS } = await import('../src/calc/boxes.ts')
+  const { BOX, boxesSvg, boxSheets, CASE, cornerOf, GUN, layOut, PLAN, platesOf, TRAYS } = await import('../src/calc/boxes.ts')
   const wrong = new Set()
   const inside = ([x, y], ring) => ring.reduce((odd, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd }, false)
   const fond = l.pieces.filter((p) => p.name === 'Fond')
@@ -703,7 +704,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     // point par point : jamais deux planches au même endroit, et aucun trou dans l'enveloppe des joints
     const [tall, T, over] = [plates[0].high, BOX.wall, 2 * BOX.wall + PANEL + BOX.play]
     // de 2 en 2 pour la grande : aucune planche de 3 ne passe entre deux points
-    const pace = t.wide > 100 ? 2 : 1
+    const pace = 2
     for (let x = 0.5; x < t.wide; x += pace) for (let y = 0.5; y < tall; y += pace) for (let z = T - over + 0.5; z < t.deep; z += pace) {
       const count = plates.filter((p) => has(p, [x, y, z])).length
       const shell = z > 0 ? y < t.high && (x < T || x > t.wide - T || y < T || z < T || (!t.open && z > t.deep - T)) || (z < T && y < tall) : y > tall - T || (z < T - over + T && y > tall - BOX.lip)
@@ -713,7 +714,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     if (!fond.some((p) => near(corner[1] + tall - T, p.to[1]) && near(corner[2], p.to[2]) && whole.from[0] > p.from[0] + 10 && whole.to[0] < p.to[0] - 10)) wrong.add(`${t.label} ne coiffe pas le fond`)
     const back = { from: [corner[0], corner[1] + tall - BOX.lip, corner[2] + T - over], to: [corner[0] + t.wide, corner[1] + tall, corner[2] + 2 * T - over] }
     for (const p of l.pieces) if (overlap(back, p) || overlap(whole, p)) wrong.add(`${t.label} dans ${p.name}`)
-    if (l.lamps.some((q) => Math.abs(q.x - t.x) < t.wide / 2 + 30) || l.sockets.some((x) => Math.abs(x - t.x) < t.wide / 2 + SOCKETS.long / 2 + 20) || TRAYS.some((o) => o !== t && Math.abs(o.x - t.x) < (o.wide + t.wide) / 2 + 10)) wrong.add(`${t.label} contre une lampe, des prises ou l'autre boîte`)
+    if (l.lamps.some((q) => Math.abs(q.x - t.x) < t.wide / 2 + 30) || l.sockets.some((x) => t.bottom < SOCKETS.y + SOCKETS.high + 12 && Math.abs(x - t.x) < t.wide / 2 + SOCKETS.long / 2 + 20) || TRAYS.some((o) => o !== t && Math.abs(o.x - t.x) < (o.wide + t.wide) / 2 + 10)) wrong.add(`${t.label} contre une lampe, des prises ou l'autre boîte`)
   }
   const spots = layOut().map(({ plate: p, sheet, x, y }) => ({ from: [x + 1000 * sheet, y], to: [x + 1000 * sheet + p.wide, y + p.high], right: x + p.wide }))
   if (spots.some((a, i) => a.right > PLAN.width - 4 || a.to[1] > PLAN.height - 4 || spots.some((b, j) => j > i && [0, 1].every((k) => Math.min(a.to[k], b.to[k]) > Math.max(a.from[k], b.from[k]))))) wrong.add('plan qui déborde')
@@ -725,22 +726,49 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   if (!holder.open) wrong.add('devant du support : le tiroir de l’étui ne s’ouvre plus')
   if (spare.some((v) => v < 1 || v > 4) || CASE.cols.length * CASE.rows.length !== 90 || CASE.cols.some((x) => x < 8 || x > CASE.wide - 8) || CASE.rows.some(([, z]) => z < 8 || z > CASE.deep - 8)) wrong.add('étui à mèches mal posé')
   if (holder.bottom < 200 || -START.depth + holder.deep > SAW.fence - 20) wrong.add('étui à mèches sur le passage des planches')
-  // les crayons : dans la boîte jusqu'en haut, sans se toucher
-  const [t] = TRAYS
-  const at = (p, y) => [0, 1].map((k) => p.foot[k] + ((p.rim[k] - p.foot[k]) * y) / (t.high - BOX.wall))
-  for (const [i, p] of PENCILS.entries()) for (let y = 0; y <= PENCIL.long; y += 2) {
-    const [x, z] = at(p, y)
-    const r = PENCIL.radius * 1.05
-    if (y <= t.high && (x < BOX.wall + r || x > t.wide - BOX.wall - r || z < BOX.wall + r || z > t.deep - BOX.wall - r)) wrong.add(`crayon ${i + 1} dans la boîte`)
-    if (z < BOX.wall + r && y < 128) wrong.add(`crayon ${i + 1} dans le dos`)
-    for (const [j, q] of PENCILS.entries()) if (j > i && Math.hypot(...at(q, y).map((v, k) => v - [x, z][k])) < 2.2 * PENCIL.radius) wrong.add(`crayons ${i + 1} et ${j + 1} se touchent`)
+  // perceuse, visseuse, niveau et chargeurs : dans leur boîte, au-dessus du passage des planches, loin de tout et les unes des autres
+  {
+    const made = createMachine(l, ['scie', 'affleureuse', 'perceuse'], null)
+    made.group.updateMatrixWorld(true)
+    const all = made.locate('boîtes').map((b) => ({ from: b.min.toArray(), to: b.max.toArray() }))
+    if (all.length !== TRAYS.length + 6) wrong.add('outil accroché pas dessiné')
+    const guns = all.slice(TRAYS.length + 1)
+    const press = made.locate('perceuse').map((b) => ({ from: b.min.toArray(), to: b.max.toArray() }))
+    const lamps = l.lamps.map((q) => q.x)
+    for (const [i, id] of ['visseuse', 'perceuse', 'niveau', 'chargeur-1', 'chargeur-2'].entries()) {
+      const [g, n] = [guns[i], TRAYS.findIndex((t) => t.id === id)]
+      const [t, c] = [TRAYS[n], cornerOf(TRAYS[n], START.depth)]
+      // le corps dépasse derrière la batterie, par-dessus le bord du fond
+      if (i < 2) {
+        const gun = GUN[id === 'perceuse' ? 'drill' : 'driver']
+        if (c[1] + BOX.wall + gun.reach - 2 * GUN.axis < fond[0].to[1] + BOX.wall + 5) wrong.add(`${id} : le corps touche le fond`)
+        g.from[2] = c[2] + BOX.wall
+      }
+      if (g.from[0] < c[0] - 5 || g.to[0] > c[0] + t.wide + 5 || !near(g.from[1], c[1] + BOX.wall)) wrong.add(`${id} mal posée`)
+      if (t.bottom < 200 || g.to[2] > SAW.fence - 20) wrong.add(`${id} sur le passage des planches`)
+      if (all.some((o, k) => k !== TRAYS.length + 1 + i && k !== n && overlap(o, g)) || l.pieces.some((p) => overlap(p, g)) || press.some((p) => overlap(p, g))) wrong.add(`${id} dans autre chose`)
+      if (lamps.some((x) => x + 40 > g.from[0] && x - 40 < g.to[0])) wrong.add(`${id} contre une lampe`)
+    }
+    if (!press.length) wrong.add('perceuse à colonne introuvable')
+    // les boîtes d'outils : posées sur leur étage, entre les poteaux, sans rien toucher
+    const { toolBoxes, TOOLS } = await import('../src/calc/tools.ts')
+    const crates = toolBoxes(l)
+    if (made.locate('outils').length !== TOOLS.length) wrong.add('boîte d’outil pas dessinée')
+    const { RACK } = await import('../src/calc/layout.ts')
+    const rods = l.bolts.filter((q) => q.use === 'Niveau').map((b) => ({ from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] }))
+    for (const [i, a] of crates.entries()) {
+      const deck = l.rack.shelves[a.tool.floor]
+      if (a.from[0] < deck.from[0] || a.to[0] > deck.to[0] || a.from[2] < l.rack.lips[0].to[2] || a.to[1] > (a.tool.floor ? -RACK.head : l.rack.shelves[1].from[1]) - 20) wrong.add(`${a.tool.name} dépasse de son étage`)
+      for (const q of [...l.pieces, ...l.rack.cleats, l.rack.rear, ...l.rack.lips, ...rods, ...crates.slice(i + 1)]) if (overlap(a, q)) wrong.add(`${a.tool.name} dans ${q.name ?? q.what ?? q.tool?.name ?? 'un réglage'}`)
+    }
+    made.dispose()
   }
   verify('boîtes à accrocher', [...wrong].slice(0, 6))
 }
 // ---- l'équerre tient entre le fond et la plaque arrière, loin des lampes et du crochet de la boîte ----
 {
   const { SQUARE } = await import('../src/calc/layout.ts')
-  const { TRAYS } = await import('../src/calc/boxes.ts')
+  const { BOX, TRAYS } = await import('../src/calc/boxes.ts')
   const made = createMachine(l, [null, null, null], null)
   made.group.updateMatrixWorld(true)
   const [b] = made.locate('équerre')
@@ -751,7 +779,8 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   const gap = -START.depth - PANEL - plate.to[2]
   if (!near(box.from[1], shelf.to[1])) wrong.push('pas posée')
   if (gap - SQUARE.thick < 10 || box.from[2] < plate.to[2] + 5.1 || box.to[2] > -START.depth - PANEL - 5) wrong.push('trop juste')
-  for (const [x, half] of [...l.lamps.map((q) => [q.x, 40]), ...TRAYS.map((t) => [t.x, t.wide / 2 + 10])]) if (x + half > box.from[0] && x - half < box.to[0]) wrong.push(`contre ce qui est en ${x}`)
+  if (box.to[2] > -START.depth - 2 * BOX.wall - PANEL - BOX.play - 8) wrong.push('contre un crochet')
+  for (const [x, half] of l.lamps.map((q) => [q.x, 40])) if (x + half > box.from[0] && x - half < box.to[0]) wrong.push(`contre ce qui est en ${x}`)
   // règle, mètre et télémètre : posés, dans la fente, loin des autres
   const { RULER, RANGE } = await import('../src/calc/layout.ts')
   const tools = made.locate('équerre').map((q) => ({ from: q.min.toArray(), to: q.max.toArray() }))

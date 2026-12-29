@@ -199,7 +199,7 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroir, au-dessus des bacs de gauche. Voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, dont sept par-devant dans la façade, avec de la colle. Dans le chant du MDF : avant-trou de 3 mm'],
     ['Prise simple 16 A à encastrer, avec terre', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus. Raccordées par un électricien'],
-    ['Contreplaqué de 3 mm, feuille de 400 × 320 mm', `**${boxSheets() + jigSheets().length}**`, `Boîte à crayons et support de l’étui à mèches : ${boxSheets()} ; gabarits de perçage : ${jigSheets().length}`],
+    ['Contreplaqué de 3 mm, feuille de 400 × 320 mm', `**${boxSheets() + jigSheets().length}**`, `Boîtes accrochées au fond : étui à mèches, perceuse, visseuse, niveau laser et chargeurs : ${boxSheets()} ; gabarits de perçage : ${jigSheets().length}`],
     ['[Équerre Dexter de 40 cm](https://www.leroymerlin.fr/produits/equerre-dexter-40-cm-89124084.html)', '**1**', '12,99 € le 29 décembre 2026. Rangée derrière le fond'],
     ['[Mètre ruban Dexter de 5 m](https://www.leroymerlin.fr/produits/metre-ruban-autobloquant-5-m-dexter-85609116.html)', '**1**', '3,99 € le 29 décembre 2026. Debout dans la fente de l’étagère'],
     ['[Télémètre laser Dexter de 20 m](https://www.leroymerlin.fr/produits/telemetre-laser-20m-dexter-90835584.html)', '**1**', '24,99 € le 29 décembre 2026. Debout à côté'],

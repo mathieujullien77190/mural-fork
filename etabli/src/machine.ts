@@ -11,8 +11,10 @@ import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
 import { cleatScrews, frameScrews, holdScrews, holesIn, rackScrews, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
-import { createCase, createPencils, createTray } from './boxes.ts'
-import { BOX, CASE, cornerOf, TRAYS } from './calc/boxes.ts'
+import { createCase, createCharger, createGun, createLevel, createTray } from './boxes.ts'
+import { createToolBox } from './tools.ts'
+import { toolBoxes } from './calc/tools.ts'
+import { BOX, CASE, GUN, cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP, tableLeads } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
 import { FROM, JIGS, poses, traits, wordsOf } from './calc/templates.ts'
@@ -39,7 +41,7 @@ export const PARTS: Part[] = [
   { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. Aux deux bouts de l’établi, un petit morceau collé ferme la fente. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
   { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, au ras du dos des poteaux ; rien derrière la scie. Les câbles des lampes sont tenus contre son dos : l’établi reste à 1 cm du mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Cinq prises simples : deux au bout de gauche, pour la CNC ou le laser, une à l’autre bout, et une de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
-  { id: 'boîtes', label: 'Boîtes accrochées', group: 'Fond', info: 'Boîte à crayons, et support de ton étui à mèches, en contreplaqué de 3 mm à crans, collé. Leur crochet coiffe le bord du fond, avec 1 mm de jeu : elles se posent et s’enlèvent sans outil, et glissent où tu veux. L’étui plein pèse environ 2 kg : visse le dos de son support au fond. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
+  { id: 'boîtes', label: 'Boîtes accrochées', group: 'Fond', info: 'Support de ton étui à mèches, et des boîtes pour ta perceuse, ta visseuse, ton niveau laser et tes deux chargeurs, chacun avec une batterie, en contreplaqué de 3 mm à crans, collé. Leur crochet coiffe le bord du fond, avec 1 mm de jeu : elles se posent et s’enlèvent sans outil, et glissent où tu veux. L’étui plein, la perceuse et la visseuse pèsent 1,5 à 2 kg : visse leur dos au fond. Perceuse et visseuse y sont debout sur leur batterie : enlève la mèche avant, elle pointerait vers toi. Chargeurs : rien de métallique dans la boîte, ni sciure, et charge sous tes yeux. Tailles des machines en partie estimées. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
   { id: 'équerre', label: 'Équerre, règle, mètre et télémètre', group: 'Fond', info: 'Rangés sur l’étagère, entre le fond et la plaque arrière. Équerre Dexter de 40 cm : lame sur le chant, talon vers le haut ; seuls les 40 cm sont sur sa fiche. Règle Dexter de 1 m en acier, tout à droite : elle dépasse de 5 cm du bout pour l’attraper ; largeur estimée sur la photo. Mètre et télémètre Dexter debout : l’épaisseur du télémètre est estimée.' },
   { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, avec interrupteur, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie, la perceuse et deux lampes ; à droite, la troisième lampe, l’affleureuse et l’aspirateur. Les câbles des outils passent par-dessous, sans serflex : ils s’enlèvent. Leur maintien reste à voir une fois tout monté. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
   { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. La ligne vient du trou au plafond, en haut à gauche, passe par la première prise et arrive ici, puis repart vers les trois autres : du câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière, puis au dos des poteaux, tenu par des serflex ; les deux multiprises s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
@@ -54,6 +56,7 @@ export const PARTS: Part[] = [
   { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Trois bacs Euronorm de 60 × 40 × 32 cm, deux en bas sous la deuxième table et un sous la scie, et un bac de 20 cm de haut sous l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
+  { id: 'outils', label: 'Outils dans leur boîte', group: 'Machines', info: 'Sur les deux étages sous la perceuse à colonne, leur nom écrit devant. En bas, l’agrafeuse électrique. En haut, les deux ponceuses. Tailles à vérifier : plusieurs sont estimées, voir la page Mes outils. 20 kg au plus par étage.' },
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. Taille estimée d’après les photos : mesure-la, capot ouvert compris. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
@@ -222,13 +225,29 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('boîtes', `boîte-${t.id}`, `${t.label} : ${t.wide} × ${t.deep} × ${t.high} mm`, o)
   }
 
-  const pencils = createPencils(TRAYS[0].high)
-  pencils.position.set(...cornerOf(TRAYS[0], l.settings.depth))
-  put('boîtes', 'crayons', 'Crayons', pencils)
   const bits = createCase()
-  const nest = cornerOf(TRAYS[1], l.settings.depth)
+  const nest = cornerOf(TRAYS[0], l.settings.depth)
   bits.position.set(nest[0] + BOX.wall + CASE.play, nest[1] + BOX.wall, nest[2] + BOX.wall + CASE.play)
   put('boîtes', 'mèches', `Étui à mèches, de 2 à 10 mm : ${CASE.wide} × ${CASE.deep} × ${CASE.high} mm`, bits)
+  for (const [kind, id, name] of [['driver', 'visseuse', 'Visseuse à chocs DeWalt DCF840'], ['drill', 'perceuse', 'Perceuse à percussion DeWalt DCD778']] as const) {
+    const t = TRAYS.find((q) => q.id === id)!
+    const o = createGun(kind)
+    const [x, y, z] = cornerOf(t, l.settings.depth)
+    o.position.set(x + t.wide / 2, y + BOX.wall, z + BOX.wall + GUN.play - GUN.back)
+    put('boîtes', id, `${name}, avec sa batterie`, o)
+  }
+  for (const [id, label, make] of [['niveau', 'Niveau laser Dexter à croix verte', createLevel], ['chargeur-1', 'Chargeur DeWalt et sa batterie', createCharger], ['chargeur-2', 'Chargeur DeWalt et sa batterie', createCharger]] as const) {
+    const t = TRAYS.find((q) => q.id === id)!
+    const [x, y, z] = cornerOf(t, l.settings.depth)
+    const o = make()
+    o.position.set(x + t.wide / 2, y + BOX.wall, z + BOX.wall + 1)
+    put('boîtes', id, label, o)
+  }
+  for (const { tool, from } of toolBoxes(l)) {
+    const o = createToolBox(tool)
+    o.position.set(...from)
+    put('outils', `outil-${tool.id}`, `${tool.name}, ${tool.text} : ${tool.size[0]} × ${tool.size[2]} × ${tool.size[1]} mm`, o)
+  }
   const square = createSquare()
   fuse(square)
   const shelf = l.pieces.find((p) => p.name === 'Étagère')!

@@ -94,7 +94,7 @@ export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1
 export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front: 15, gap: 12, out: 270, load: 20 }
 /** Profondeur des planches de MDF sous les tables, ronde à la demande de l'utilisateur : une coupe de moins. */
 export const DECK = 600
-/** Deux étages en MDF sous la perceuse, à la demande de l'utilisateur, vides pour l'instant : il y mettra des boîtes diverses. `head` : place gardée en haut pour les réglages ; `load` : sur chacun, supposé ; `lip` : hauteur de la baguette de MDF collée au bord de derrière, à sa demande, pour que rien ne tombe. */
+/** Deux étages en MDF sous la perceuse, à la demande de l'utilisateur, pour ses outils dans leur boîte (`tools.ts`). `head` : place gardée en haut pour les réglages ; `load` : sur chacun, supposé ; `lip` : hauteur de la baguette de MDF collée au bord de derrière, à sa demande, pour que rien ne tombe. */
 export const RACK = { head: 200, load: 20, lip: 20 }
 
 /**

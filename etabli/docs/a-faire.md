@@ -22,6 +22,9 @@ Machines débranchées.
 | Laser (Sculpfun E1 Pro) | Largeur, profondeur, hauteur capot fermé **et ouvert**, place du tuyau derrière | 590 × 500 × 215 mm | **Estimé** sur photo. Le site donne 675 × 585 × 285, sans doute le carton |
 | CNC à fraise et laser | Hauteur de chacun, tout compris | 300 et 215 mm | La CNC sur sa fiche, **le laser estimé**. 52 cm au plus à eux deux pour les ranger |
 | Bac de 60 L | Largeur de son pied, tout en bas | 376 mm | **Estimé** : les guides se collent contre lui |
+| Perceuse et visseuse DeWalt | Largeur et longueur de la batterie montée | 75 × 106 mm | **Estimé** sur photo, avant de couper leurs boîtes |
+| Chargeurs DeWalt, niveau laser | Largeur et profondeur, du chargeur avec sa batterie | 118 × 165 et 62 × 108 mm | **Estimé**, avant de couper leurs boîtes |
+| Boîtes des outils | Largeur, profondeur, hauteur de chacune | Page Mes outils | **Plusieurs estimées** |
 
 ## 2. À mesurer dans le garage
 

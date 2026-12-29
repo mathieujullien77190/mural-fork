@@ -103,9 +103,9 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 5. Pose l'étagère sur les poteaux, contre le fond : colle son chant, deux vis de 4 × 60 dans chaque poteau, et une de 4 × 40 tous les 20 cm à travers le fond, dans son chant.
 6. Dans la bande debout, perce les trous des serflex : deux de 5 mm l'un au-dessus de l'autre, à 14 mm, tous les 30 cm environ, à la hauteur de chaque câble. Colle-la sur le bord arrière, à fleur du dos des poteaux, et visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 3 mm au milieu du chant : c'est du MDF, il se fend vite. Au bout **gauche** de l'établi, ferme la fente entre le fond et la bande avec un petit morceau de **49 × 55 mm** : colle seulement, il est trop petit pour une vis. Mesure la fente avant de le couper. À droite, elle reste ouverte : la règle en sort.
 
-## La boîte à crayons et le support des mèches
+## Les boîtes accrochées au fond
 
-Boîte de 90 × 60 × 90 mm, et support de 217 × 202 mm pour ton étui à mèches, ouvert devant pour son petit tiroir, à cheval sur le bord du fond. **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayés. Le plan ne donne que le support : l'étui, lui, est dans ton projet de découpe, « Étui à mèches ».
+Support de 217 × 202 mm pour ton étui à mèches, ouvert devant pour son petit tiroir, à cheval sur le bord du fond. Cinq boîtes : pour ta perceuse et ta visseuse, debout sur leur batterie (84 × 116 × 45 chacune), ton niveau laser (74 × 118 × 40) et tes deux chargeurs, une batterie clipsée dessus (126 × 174 × 40 chacune). **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayés. Le plan ne donne que le support : l'étui, lui, est dans ton projet de découpe, « Étui à mèches ».
 
 1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord deux bouts à crans dans une chute, ils doivent s'emboîter sans forcer.
 2. Mesure aussi l'épaisseur du fond : le crochet est prévu pour 15 mm, avec 1 mm de jeu.
@@ -113,6 +113,8 @@ Boîte de 90 × 60 × 90 mm, et support de 217 × 202 mm pour ton étui à mèch
 4. Colle le dessous et les quatre côtés, puis le crochet : le dessus sur le dos, la petite planche derrière. Contrôle l'équerre et laisse sécher.
 5. Pose-la à cheval sur le bord du fond. Charge légère seulement : seule la colle tient le crochet.
 6. **Le support des mèches est plus chargé** : l'étui plein pèse environ 2 kg, estimé, et il avance de 20 cm. Une fois sa place choisie, **visse son dos dans le fond**, quatre petites vis de 12 mm avec rondelle, pas plus longues que 15 : elles sortiraient derrière. Mesure d'abord ton étui : le support ne laisse que 2 mm de jeu. Rien ne le retient devant : s'il avance avec les vibrations, mets un bout de velcro dessous.
+7. **Perceuse et visseuse** : les boîtes sont dessinées d'après des fiches et des photos. **Avant de couper, mesure la batterie montée** : 75 × 106 mm au plus dans le modèle, la boîte en laisse 78 × 110. Visse leur dos au fond comme celui des mèches : chacune pèse environ 1,5 kg.
+8. **Chargeurs et niveau laser** : 118 × 165 mm et 62 × 108 mm, estimés sur photo ou supposés. **Mesure-les avant de couper.**
 
 Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais couper seul**.
 

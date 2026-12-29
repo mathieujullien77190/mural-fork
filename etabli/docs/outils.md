@@ -1,0 +1,63 @@
+# Mes outils
+
+Liste faite à partir de tes messages et de tes tickets Leroy Merlin. **Elle n'est pas complète** : les tickets les plus anciens, environ 70 sur 195, n'ont pas pu être lus en entier, ni les commandes en ligne, ni les autres magasins. Dis-moi ce qui manque ou ce que tu n'as plus.
+
+## Machines d'atelier
+
+| Outil | Où |
+|---|---|
+| Scie à onglet Bosch GCM 12 GDL | Au centre de l'établi, avec son pied Bosch GTA 2600 à part |
+| Scie sur table Bosch GTS 10 J | À part, projet « Scie » |
+| Perceuse à colonne Bosch PBD 40 | Fixe, à gauche |
+| Dégauchisseuse-raboteuse Metabo DH 330 | Rangée à droite, ou au centre |
+| Découpeuse laser Sculpfun E1 Pro | Sous la table du bout, à gauche |
+| CNC FoxAlien Masuter 4040 | Au-dessus du laser |
+
+## Électroportatif
+
+| Outil | Où |
+|---|---|
+| Perceuse à percussion DeWalt DCD778D2T, 18 V | Accrochée au fond, debout sur sa batterie, toujours sous la main |
+| Visseuse à chocs DeWalt DCF840D2T, 18 V | À côté |
+| Quatre batteries 18 V de 2 Ah | Deux sur les machines, deux clipsées dans les chargeurs |
+| Deux chargeurs DeWalt | Accrochés au fond, à droite de la scie |
+| Ponceuse excentrique DeWalt DWE6423, 125 mm | Étage du haut, sous la perceuse à colonne |
+| Ponceuse delta Metabo DSE 280 Intec | Étage du haut |
+| Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas |
+
+## Mesure et traçage
+
+- Niveau laser à croix verte Dexter : accroché au fond, entre l'étui à mèches et le mètre.
+- Télémètre laser Dexter de 20 m et mètre ruban Dexter de 5 m : sur l'étagère du fond.
+- Niveau Dexter de 60 cm à deux fioles, gabarit de traçage de 34 cm : pas encore de place.
+
+## Outils à main
+
+Pas encore de place : le tiroir ou les bacs iraient bien.
+
+- Agrafeuse manuelle Dexter, pince coupe-tôle, pince à dénuder.
+- Cutter Stanley FatMax de 25 mm, ciseaux, scie à plaque de plâtre, grattoir de 60 mm.
+- Kit de pose et cale de frappe Wolfcraft pour parquet.
+- Peigne à colle, spatules, couteau de peintre, lisseur de joints.
+- Turbine de malaxeur pour peinture.
+- Pioche et bêche.
+
+## Mèches, embouts et lames
+
+- Étui à mèches : accroché au fond.
+- Forets à bois Dexter, lot de 8, et à l'unité en 3, 4 et 11 mm ; mèches plates de 20 et 25 mm.
+- Trépan diamant de 68 mm pour carrelage.
+- Embouts de vissage et deux porte-embouts.
+- Lame Bosch de 254 × 30 mm, 60 dents : la taille de la GTS 10 J.
+- Lames Dexter pour bois dur, lot de 2, coupe nette : pour une scie sauteuse, je pense.
+- Abrasifs ronds de 125 mm, grains 40, 80, 120 et 240 ; patins delta de 93 mm, grains 40 et 120 ; disques de 225 mm, grains 180 et 240.
+
+**Sans doute à toi aussi, mais pas trouvées** : une scie sauteuse, pour ces lames, et une ponceuse à plâtre, pour les disques de 225 mm.
+
+## Rangés dans leur boîte
+
+Sur les deux étages sous la perceuse à colonne, leur nom et leur dessin devant.
+
+<!-- rangement -->
+
+**Mesure tes vraies boîtes.** Il y a 71 cm de large, 58 de profondeur, 26 de haut par étage, et 20 kg au plus. Il reste de la place sur les deux.

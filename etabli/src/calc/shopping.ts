@@ -60,8 +60,6 @@ export const shopping = (l: Layout): Buy[] => {
     { group: rest, name: 'Embouts de tuyau à étages', need: 5, product: 'De 25 à 42 mm, lot de 6', shop: 'Amazon', url: amazon('B0CKSJLMLG'), pack: 6, price: 9.99 },
     { group: rest, name: 'Colliers de tuyau, 32 à 50 mm', need: 14, product: 'Inox, lot de 10', shop: 'Amazon', url: amazon('B0D4LY9KXJ'), pack: 10, price: 8.99 },
     { group: rest, name: 'Équerre de 40 cm', need: 1, product: 'Dexter', shop: leroy, url: 'https://www.leroymerlin.fr/produits/equerre-dexter-40-cm-89124084.html', pack: 1, price: 12.99 },
-    { group: rest, name: 'Mètre ruban de 5 m', need: 1, product: 'Dexter autobloquant', shop: leroy, url: `${LINKS.site}metre-ruban-autobloquant-5-m-dexter-85609116.html`, pack: 1, price: 3.99 },
-    { group: rest, name: 'Télémètre laser de 20 m', need: 1, product: 'Dexter', shop: leroy, url: `${LINKS.site}telemetre-laser-20m-dexter-90835584.html`, pack: 1, price: 24.99 },
     { group: rest, name: 'Règle de 1 m', need: 1, product: 'Dexter, acier', shop: leroy, url: `${LINKS.site}regle-dexter-100-cm-75540766.html`, pack: 1, price: 10.99 },
     { group: power230, name: 'Multiprises de 4 à interrupteur', need: 2, product: 'Electraline 35480, 23 cm', shop: 'Amazon', url: amazon('B0FPR4ZCQX'), pack: 1, price: 15.99 },
     { group: power230, name: 'Prises simples à encastrer', need: h.sockets, product: 'Debflex Caly noires, lot de 4', shop: 'Amazon', url: amazon('B0GDWR2XGD'), pack: 4, price: 23.4 },

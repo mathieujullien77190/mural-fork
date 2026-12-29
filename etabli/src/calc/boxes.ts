@@ -1,4 +1,4 @@
-/** Petites boîtes en contreplaqué de 3 mm à crans, accrochées sur le bord du fond comme les lampes, à la demande de l'utilisateur. Une à crayons, un support pour son étui à mèches. La 3D et le plan laser sortent d'ici. */
+/** Petites boîtes en contreplaqué de 3 mm à crans, accrochées sur le bord du fond comme les lampes, à la demande de l'utilisateur. Un support pour son étui à mèches, une boîte pour sa perceuse, une pour sa visseuse, une pour son niveau laser, deux pour ses chargeurs. La 3D et le plan laser sortent d'ici. */
 import { BACK, PANEL, type P3 } from './layout.ts'
 
 export type Point = [number, number]
@@ -7,24 +7,30 @@ export const BOX = { wall: 3, play: 1, lip: 43, finger: 12 }
 /** `x` : son milieu sur l'établi ; tailles dehors ; `high` : la boîte ; `bottom` : son dessous, au-dessus des tables ; `open` : sans devant. */
 export interface Tray { id: string; label: string; x: number; wide: number; deep: number; high: number; bottom: number; open?: boolean }
 export const TRAYS: Tray[] = [
-  { id: 'crayons', label: 'Boîte à crayons', x: -930, wide: 90, deep: 60, high: 90, bottom: 210 },
   // sans devant, à la demande de l'utilisateur : son étui a un petit tiroir ; il arrive au ras
-  { id: 'mèches', label: 'Support de l’étui à mèches', x: -1180, wide: 217, deep: 202, high: 36, bottom: 210, open: true },
+  { id: 'mèches', label: 'Support de l’étui à mèches', x: -1135, wide: 217, deep: 202, high: 36, bottom: 210, open: true },
+  // toujours sous la main, à sa demande : debout sur leur batterie, espacées, de chaque côté du joint du fond
+  { id: 'visseuse', label: 'Boîte de la visseuse', x: -1500, wide: 84, deep: 116, high: 45, bottom: 210 },
+  { id: 'perceuse', label: 'Boîte de la perceuse', x: -1345, wide: 84, deep: 116, high: 45, bottom: 210 },
+  { id: 'niveau', label: 'Boîte du niveau laser', x: -935, wide: 74, deep: 118, high: 40, bottom: 210 },
+  // à droite de la scie, près de la prise et de la multiprise ; dedans, un chargeur et sa batterie clipsée, à sa demande
+  { id: 'chargeur-1', label: 'Boîte d’un chargeur', x: 680, wide: 126, deep: 174, high: 40, bottom: 210 },
+  { id: 'chargeur-2', label: 'Boîte d’un chargeur', x: 860, wide: 126, deep: 174, high: 40, bottom: 210 },
 ]
 /**
  * Étui à mèches de l'utilisateur, déjà conçu dans son projet de découpe (`range-meches`) : cotes recopiées de là, à reprendre s'il change. Posé dans son support, à sa demande.
  * `rows` : du fond vers soi, diamètre et place depuis le bord de derrière ; `cols` : trois lots, bois, métal, béton, trois trous de chaque. `long` : longueurs courantes des mèches.
  */
 export const CASE = { wide: 209, deep: 198, high: 46, play: 1, cols: [35.9, 52.4, 68.9, 95.4, 111.9, 128.4, 154.9, 171.4, 187.9], rows: [[10, 32.9, 133], [9, 49.4, 125], [8, 65.9, 117], [7, 82.4, 109], [6, 98.9, 93], [5, 115.4, 86], [4, 131.9, 75], [3, 148.4, 61], [2.5, 164.9, 57], [2, 181.4, 49]] }
-/** Crayons dans leur boîte, pour montrer : posés au fond en `foot`, appuyés au ras du haut en `rim` (x, z depuis son coin). */
-export const PENCIL = { long: 175, radius: 3.6 }
-export const PENCILS: { foot: Point; rim: Point; color: number }[] = [
-  { foot: [30, 20], rim: [9, 12], color: 0xe3b21c },
-  { foot: [40, 40], rim: [24, 50], color: 0xc0392b },
-  { foot: [48, 16], rim: [45, 14], color: 0x2f6fb0 },
-  { foot: [56, 36], rim: [80, 48], color: 0x2e8b57 },
-  { foot: [66, 22], rim: [81, 14], color: 0x26282b },
-]
+/**
+ * Sa perceuse à percussion DeWalt DCD778D2T et sa visseuse à chocs DCF840D2T, debout sur leur batterie, le nez vers soi. `long` : du nez au dos ; `reach` : du dessus du corps au bas de la batterie. Longueurs et hauteurs de fiches, arrondies ; le reste estimé sur photo.
+ * `axis` : du dessus du corps à l'axe ; `body` : sa largeur ; `back` : ce que le corps dépasse derrière la batterie ; `play` : jeu de la batterie contre le dos de la boîte.
+ */
+export const GUN = { axis: 33, body: 62, back: 22, play: 2, drill: { long: 228, reach: 203 }, driver: { long: 130, reach: 229 } }
+/** Chargeur DeWalt et la batterie de 2 Ah clipsée dessus, à plat : tailles estimées sur photo. `high` : du corps ; `hump` : de sa partie haute, derrière. */
+export const CHARGER = { wide: 118, deep: 165, high: 48, hump: 75, battery: { wide: 75, long: 106, high: 52 } }
+/** Son niveau laser Dexter à croix verte, taille supposée. */
+export const LEVEL = { wide: 62, deep: 108, high: 100 }
 /** Haut du fond. */
 const RIM = BACK.height - BACK.below
 
@@ -111,7 +117,7 @@ export const boxesSvg = (sheet: number): string => {
   const all = layOut().filter((o) => o.sheet === sheet)
   const ring = (points: Point[], x: number, y: number, high: number) => `M${points.map(([a, b]) => `${r(x + a)} ${r(y + high - b)}`).join('L')}Z`
   const paths = all.map(({ plate: p, x, y }) => `<path d="${ring(p.outline, x, y, p.high)}"/>`)
-  const names = all.map(({ plate: p, x, y }) => `<text x="${r(x + p.wide / 2)}" y="${r(y + p.high / 2 + 1.5)}" font-size="4" text-anchor="middle">${p.label}${p.tray.id === 'crayons' ? '' : `, ${p.tray.id}`}</text>`)
+  const names = all.map(({ plate: p, x, y }) => `<text x="${r(x + p.wide / 2)}" y="${r(y + p.high / 2 + 1.5)}" font-size="4" text-anchor="middle">${p.label}, ${p.tray.id}</text>`)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${PLAN.width}mm" height="${PLAN.height}mm" viewBox="0 0 ${PLAN.width} ${PLAN.height}">
 <g id="decoupe" fill="none" stroke="#000" stroke-width="0.3">
 ${paths.join('\n')}
