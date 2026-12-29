@@ -187,7 +187,7 @@ export const hardwareTable = (l: Layout) => {
     ['Vis à bois 4 × 60, tête fraisée', `**${8 * l.spans.length}**`, 'Étagère : dans le haut des poteaux, et ses tasseaux contre leur dos'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas, deux sous chaque table de gauche : voir plus bas'],
-    ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas, sous la perceuse'],
+    ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas, sous la perceuse et sous l’affleureuse'],
     ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Un tiroir au-dessus de chaque paire de bacs : voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, avec de la colle'],
     ['Vis à bois 4 × 25', `**${6 * l.chests.length}**`, 'Façades des tiroirs, par le dedans'],
