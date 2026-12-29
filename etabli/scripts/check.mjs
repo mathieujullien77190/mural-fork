@@ -96,7 +96,8 @@ for (const s of cases) {
   if (shelves.some((p) => plate.some((q) => ![l.left, s.bay / 2].some((x) => near(p.from[0], x) || near(q.from[0], x)) && Math.abs(p.from[0] - q.from[0]) < 150))) say('fond', 'joints de l’étagère et de sa bande trop proches')
   if (SOCKETS.y + SOCKETS.high > BACK_POST - 5) say('fond', 'prises contre l’étagère')
   if (l.sockets.length !== 5) say('fond', 'il faut cinq prises')
-  for (const x of l.sockets) {
+  if (l.cutoff > Math.min(...l.sockets) - SOCKETS.long - 20) say('fond', 'interrupteur général pas tout à gauche')
+  for (const x of [l.cutoff, ...l.sockets]) {
     // l'ouverture garde du bois tout autour, et le corps tient derrière, dans l'épaisseur des poteaux
     const box = { from: [x - SOCKETS.long / 2, SOCKETS.y, -s.depth - SOCKETS.inset - SOCKETS.deep], to: [x + SOCKETS.long / 2, SOCKETS.y + SOCKETS.high, -s.depth] }
     if (!boardsBack.some((p) => box.from[0] - p.from[0] >= 20 && p.to[0] - box.to[0] >= 20 && p.to[1] - box.to[1] >= 20)) say('fond', `prises trop près d’un bord (${at})`)
@@ -199,7 +200,9 @@ for (const s of cases) {
         // les patins du centre, à demeure : sur les glissières, et le cadre glisse entre eux
         if (i === 0) for (const p of skids()) {
           if (!near(p.from[1], slide) || !rails.some((r) => Math.min(p.to[0], r.to[0]) - Math.max(p.from[0], r.from[0]) > 30)) say('places', 'patin hors de sa glissière')
-          for (const k of m.blocks) if (overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, { from: [p.from[0] - 1.9, p.from[1], p.from[2]], to: [p.to[0] + 1.9, p.to[1], p.to[2]] })) say('places', `${k.what} frotte sur un patin`)
+          for (const k of m.blocks) if (overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, p)) say('places', `${k.what} dans un patin`)
+          // le patin touche le cadre, à la demande de l'utilisateur
+          if (!m.blocks.some((k) => near(p.from[0] > 0 ? k.to[0] : k.from[0], p.from[0] > 0 ? p.from[0] : p.to[0]))) say('places', 'patin loin du cadre')
           for (const w of l.pieces) if (overlap(p, w)) say('places', `patin dans ${w.mark}`)
         }
         const feet = m.blocks.filter((k) => /pied$|montant/.test(k.what))
@@ -281,8 +284,7 @@ verify('longueur de la pièce, course et flexion', [
     const all = m.blocks.filter((k) => k.look === 'bois')
     const { x } = l.bays[m.bay]
     const rails = l.pieces.filter((p) => p.name === 'Glissière').map((p) => ({ from: [p.from[0] - x, p.from[1], p.from[2]], to: [p.to[0] - x, p.to[1], p.to[2]] }))
-    // 2 mm de jeu entre le cadre et eux
-    if (m.bay === 0) rails.push(...skids().map((k) => ({ ...k, from: [k.from[0] - (k.from[0] > 0 ? 2.1 : 0), k.from[1], k.from[2]], to: [k.to[0] + (k.from[0] > 0 ? 0 : 2.1), k.to[1], k.to[2]] })))
+    if (m.bay === 0) rails.push(...skids())
     const [keep, glued] = [holdScrews(m.id), frameScrews(m.id).screws]
     if (m.id === 'perceuse') continue
     if (keep.length !== 4) wrong.push(`${m.id} : pas quatre vis sur l'établi`)
@@ -427,9 +429,9 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   for (const k of boards) for (const q of [...solid, ...boards]) if (q !== k && overlap(k, q)) wrong.add(`${k.name} dans ${q.name}`)
   for (const k of l.mill.cleats) if (l.posts.filter((p) => (near(p.to[0], k.from[0]) || near(p.from[0], k.to[0])) && Math.min(p.to[2], k.to[2]) - Math.max(p.from[2], k.from[2]) > 60).length !== 2 || !near(k.to[1], l.mill.shelf.from[1])) wrong.add('appui sans ses deux poteaux')
   const { shelf } = l.laser
+  const { OUT } = await import('../src/calc/layout.ts')
   // leurs cordons, sur la table : hors de la machine jusqu'à son côté gauche, au-dessus du bois, et les fiches à côté d'elle
   {
-    const { OUT } = await import('../src/calc/layout.ts')
     const { POWER_STRIP, tableLeads } = await import('../src/calc/power.ts')
     for (const [size, count] of [[LASER, 1], [MILL, 2]]) {
       const edge = l.laser.x + OUT - size.width / 2
@@ -453,7 +455,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const ahead = (z) => (stowed ? z + HOSE.radius : Math.min(z + HOSE.radius, -START.depth))
     for (const h of Object.values(hoses(l))) if (h.way.some((p) => shapes.some((q) => overlap(q, { from: p.map((v) => v - (HOSE.radius + 12)), to: [p[0] + (HOSE.radius + 12), p[1] + (HOSE.radius + 12), ahead(p[2])] })))) wrong.add(`${where}, touche ${h.label}`)
     for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`${where}, touche ${c.label}`)
-    if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > 0.5 || Math.abs((body.from[0] + body.to[0]) / 2 - l.laser.x - (stowed ? 0 : 110)) > 9) wrong.add(`${where}, mal posé`)
+    if (Math.abs(body.from[1] - (stowed ? board.to[1] : 0)) > 0.5 || body.from[0] < top.from[0] || body.to[0] > top.to[0] || body.to[2] > 0.5 || Math.abs((body.from[0] + body.to[0]) / 2 - l.laser.x - (stowed ? 0 : OUT)) > 9) wrong.add(`${where}, mal posé`)
     if ([size.width, size.height, size.depth].some((v, k) => Math.abs(v - (body.to[k] - body.from[k])) > 18)) wrong.add(`${id} pas à sa taille`)
   }
   // les deux étages sous la perceuse : posés sur leurs poutres ou leurs appuis, 25 cm libres au-dessus de chacun, rien ne les traverse
@@ -508,7 +510,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const { stopScrews, storeScrews } = await import('../src/calc/screws.ts')
     const base = parts.filter((q) => q.from[1] < l.store.y + 50)
     const [a, b] = [Math.min(...base.map((q) => q.from[0])), Math.max(...base.map((q) => q.to[0]))]
-    if (l.store.guides.length !== 2 || [a - l.store.guides[0].to[0], l.store.guides[1].from[0] - b].some((v) => v < 2 || v > 3)) wrong.add('glissières de la raboteuse mal placées')
+    if (l.store.guides.length !== 2 || [a - l.store.guides[0].to[0], l.store.guides[1].from[0] - b].some((v) => Math.abs(v) > 0.05)) wrong.add('glissières de la raboteuse mal placées')
     if (l.store.stops.length !== 2 || l.store.stops.some((g) => !near(g.to[2], Math.min(...base.map((q) => q.from[2]))) || !base.some((q) => Math.min(q.to[0], g.to[0]) - Math.max(q.from[0], g.from[0]) > 20 && near(q.from[2], g.to[2])))) wrong.add('butées de la raboteuse rangée mal placées')
     for (const v of stopScrews(l)) {
       const [x, y, z] = v.at
@@ -558,6 +560,13 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   if (cords.filter((c) => c.kind === 'lamp').length !== l.lamps.length || new Set(plugs.map((p) => `${p.into} ${p.dir} ${p.y}`)).size !== plugs.length || plugs.some((p) => p.into === 'strip' && p.dir > 0 && p.y === outletY(POWER_STRIP, 0))) wrong.add('deux fiches dans la même prise')
   // ceux des outils : sans serflex, et jamais derrière les poteaux
   for (const c of cords.filter((q) => /perceuse|affleureuse|aspirateur/.test(q.label))) if (c.way.some((p) => p[2] < l.rows.derrière) || ties.some((t) => c.way.some((p) => Math.hypot(...p.map((v, k) => v - t.at[k])) < 8))) wrong.add(`${c.label} attaché, ou contre le mur`)
+  // tout passe par l'interrupteur général : l'arrivée y entre, deux câbles en partent, aucun autre ne vient du plafond
+  {
+    const at = (c, end) => { const e = c.way.at(end); return Math.abs(e[0] - l.cutoff) < SOCKETS.long / 2 && Math.abs(e[2] + START.depth + SOCKETS.inset + SOCKETS.deep) < 1 }
+    const main = cords.filter((c) => c.kind === 'main')
+    const from = main.filter((c) => c.label.includes('plafond'))
+    if (from.length !== 1 || !at(from[0], -1) || main.filter((c) => c !== from[0] && (at(c, 0) || at(c, -1))).length !== 2) wrong.add('interrupteur général contourné')
+  }
   // l'arrivée descend contre le mur de gauche
   if (!cords.some((c) => c.label.includes('plafond') && c.way.slice(0, 2).every((p) => near(p[0] + ROOM.wall, CABLE.off)))) wrong.add('arrivée loin du mur de gauche')
   // les câbles des lampes tiennent dans le centimètre laissé au mur

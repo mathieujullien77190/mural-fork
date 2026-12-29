@@ -5,8 +5,8 @@ import type { Layout, P3 } from './layout.ts'
 export interface Tool { id: string; name: string; text: string; color: number; picture: 'delta' | 'ronde' | 'agrafeuse'; size: P3; floor: 0 | 1; source: string }
 export const TOOLS: Tool[] = [
   { id: 'delta', name: 'Ponceuse delta', text: 'Metabo DSE 280', color: 0x1f5a43, picture: 'delta', size: [300, 200, 300], floor: 1, source: 'Taille annoncée par Amazon, à vérifier' },
-  { id: 'excentrique', name: 'Ponceuse ronde', text: 'DeWalt DWE6423', color: 0xe0a800, picture: 'ronde', size: [200, 160, 200], floor: 1, source: 'Estimée : la ponceuse fait 170 × 128 × 140 mm' },
-  { id: 'agrafeuse', name: 'Agrafeuse électrique', text: 'Dexter Power', color: 0x1f55a5, picture: 'agrafeuse', size: [190, 80, 240], floor: 0, source: 'Estimée, sans fiche' },
+  { id: 'excentrique', name: 'Ponceuse ronde', text: 'DeWalt DWE6423', color: 0xe0a800, picture: 'ronde', size: [260, 160, 190], floor: 1, source: 'Emballage, sur la fiche Leroy Merlin : 25,9 × 18,8 × 16 cm' },
+  { id: 'agrafeuse', name: 'Agrafeuse électrique', text: 'Dexter Power', color: 0x1f55a5, picture: 'agrafeuse', size: [200, 75, 280], floor: 0, source: 'Emballage, sur la fiche Leroy Merlin : 27,5 × 19,5 × 7 cm' },
 ]
 /** `gap` : entre deux boîtes ; `front` : du bord des tables à elles. */
 export const ROW = { gap: 60, front: 30 }

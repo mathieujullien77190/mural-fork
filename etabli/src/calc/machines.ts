@@ -43,10 +43,10 @@ export const SAW = { width: 700, open: START.bay - 6, depth: 800, front: 119, fe
  * le longeron contre leur dedans. La scie se boulonne sur les deux traverses du milieu.
  */
 /**
- * Les deux patins de la place du centre, vissés à demeure sur les glissières, à la demande de l'utilisateur : le cadre de la scie et celui de la raboteuse glissent entre eux, `play` de chaque côté.
+ * Les deux patins de la place du centre, vissés à demeure sur les glissières, à la demande de l'utilisateur : le cadre de la scie et celui de la raboteuse glissent entre eux, sans jeu : ils les touchent, à sa demande ; il les fixe une fois les machines en place.
  * `at` : leurs vis, depuis le bord des tables ; `hold` : celles qui retiennent un cadre, de dedans, à travers longeron et montant : depuis le bord des tables, et depuis le milieu de la hauteur.
  */
-export const SKID = { play: 2, at: TRAY.screws, hold: [[35, 10], [63, -10]] }
+export const SKID = { play: 0, at: TRAY.screws, hold: [[35, 10], [63, -10]] }
 export const skids = (): Block[] => both([batten('Patin de la place du centre', [HALF - T + SKID.play, -TRAY.centre, -565], [HALF + SKID.play, -TRAY.centre + H, -20])])
 const saw = (): Block[] => {
   const name = 'Caisson de la scie'

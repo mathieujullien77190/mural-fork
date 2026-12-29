@@ -10,9 +10,9 @@ export const TRAYS: Tray[] = [
   // sans devant, à la demande de l'utilisateur : son étui a un petit tiroir ; il arrive au ras
   { id: 'mèches', label: 'Support de l’étui à mèches', x: -1135, wide: 217, deep: 202, high: 36, bottom: 210, open: true },
   // toujours sous la main, à sa demande : debout sur leur batterie, espacées, de chaque côté du joint du fond
-  { id: 'visseuse', label: 'Boîte de la visseuse', x: -1500, wide: 84, deep: 116, high: 45, bottom: 210 },
-  { id: 'perceuse', label: 'Boîte de la perceuse', x: -1345, wide: 84, deep: 116, high: 45, bottom: 210 },
-  { id: 'niveau', label: 'Boîte du niveau laser', x: -935, wide: 74, deep: 118, high: 40, bottom: 210 },
+  { id: 'visseuse', label: 'Boîte de la visseuse', x: -1485, wide: 88, deep: 122, high: 45, bottom: 210 },
+  { id: 'perceuse', label: 'Boîte de la perceuse', x: -1345, wide: 88, deep: 122, high: 45, bottom: 210 },
+  { id: 'niveau', label: 'Boîte du niveau laser', x: -935, wide: 78, deep: 100, high: 40, bottom: 210 },
   // à droite de la scie, près de la prise et de la multiprise ; dedans, un chargeur et sa batterie clipsée, à sa demande
   { id: 'chargeur-1', label: 'Boîte d’un chargeur', x: 680, wide: 126, deep: 174, high: 40, bottom: 210 },
   { id: 'chargeur-2', label: 'Boîte d’un chargeur', x: 860, wide: 126, deep: 174, high: 40, bottom: 210 },
@@ -27,10 +27,10 @@ export const CASE = { wide: 209, deep: 198, high: 46, play: 1, cols: [35.9, 52.4
  * `axis` : du dessus du corps à l'axe ; `body` : sa largeur ; `back` : ce que le corps dépasse derrière la batterie ; `play` : jeu de la batterie contre le dos de la boîte.
  */
 export const GUN = { axis: 33, body: 62, back: 22, play: 2, drill: { long: 228, reach: 203 }, driver: { long: 130, reach: 229 } }
-/** Chargeur DeWalt et la batterie de 2 Ah clipsée dessus, à plat : tailles estimées sur photo. `high` : du corps ; `hump` : de sa partie haute, derrière. */
-export const CHARGER = { wide: 118, deep: 165, high: 48, hump: 75, battery: { wide: 75, long: 106, high: 52 } }
-/** Son niveau laser Dexter à croix verte, taille supposée. */
-export const LEVEL = { wide: 62, deep: 108, high: 100 }
+/** Chargeur DeWalt et la batterie de 2 Ah clipsée dessus, à plat : le chargeur estimé sur photo, les vendeurs donnent 145 à 170 mm sur 105 à 120 ; la batterie, 110 × 80 × 45 à 48 mm sur les fiches DeWalt. `high` : du corps ; `hump` : de sa partie haute, derrière. */
+export const CHARGER = { wide: 118, deep: 165, high: 48, hump: 75, battery: { wide: 80, long: 110, high: 48 } }
+/** Son niveau laser Dexter à croix verte : emballé, il fait 102 × 96 × 88 mm sur sa fiche ; nu, estimé. */
+export const LEVEL = { wide: 66, deep: 86, high: 94 }
 /** Haut du fond. */
 const RIM = BACK.height - BACK.below
 

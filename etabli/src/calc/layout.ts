@@ -81,8 +81,8 @@ export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
 /** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; posée dessus, elle est au ras du bord et à 2 mm du fond, sans dépasser, à sa demande ; `gap` : du laser à la planche qui la porte. */
 export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, kg: 11.3 }
 
-/** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, elle dépasse donc un peu devant, accepté ; `guide` : épaisseur des deux lambourdes qui la guident, rabotées : il reste 2,5 mm de chaque côté ; `shift` : de l'arrière de son cadre au milieu ; `screws` : leurs vis, depuis le devant ; `pull` : ce dont elle avance pour sortir en entier, dans la vue ; `top` : dessus des poutres basses où elle pose, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande. */
-export const STORE = { z: -312, half: 321, top: -856, guide: 30, shift: -292.5, screws: [110, 300, 540], pull: 700 }
+/** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, elle dépasse donc un peu devant, accepté ; `guide` : épaisseur des deux lambourdes qui la guident, rabotées : elles touchent son cadre, sans jeu, à sa demande ; `shift` : de l'arrière de son cadre au milieu ; `screws` : leurs vis, depuis le devant ; `pull` : ce dont elle avance pour sortir en entier, dans la vue ; `top` : dessus des poutres basses où elle pose, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande. */
+export const STORE = { z: -312, half: 321, top: -856, guide: 32.5, shift: -292.5, screws: [110, 300, 540], pull: 700 }
 
 /** Aspirateur Kärcher WD 6 P S ou WD 7, sous la table à droite de la scie, à la demande de l'utilisateur : tailles de la fiche Kärcher, posé au sol sur ses roulettes. `front` : du bord des tables à lui. */
 export const VACUUM = { width: 382, depth: 418, height: 693, front: 40, watts: 1300 }
@@ -178,9 +178,10 @@ export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
  * Prises simples, une par endroit, demande de l'utilisateur : dans le fond, sous l'étagère, rentrés de 1 cm (`inset`), le corps derrière, dans l'épaisseur des poteaux. `y` : dessous de l'ouverture ;
  * `side` : du poteau voisin au bloc, le bois qui reste. Tailles supposées.
  */
+/** Tout au bout de gauche, à sa demande, un interrupteur général de la même taille (`cutoff`), puis les deux prises, tous les `twin`. */
 export const SOCKETS = { count: 1, long: 60, high: 60, deep: 60, y: 200, side: 25, inset: 10, twin: 90 }
 /** Le laser ou la CNC, posé sur la table : décalé vers la droite, pour laisser la place des fiches. */
-export const OUT = 110
+export const OUT = 200
 
 /**
  * Dessous d'une machine : rien en contreplaqué, à la demande de l'utilisateur. `thick` : épaisseur des traverses sous l'affleureuse, posées sur les glissières. `drop` : du dessus des tables au dessus de ces traverses, la hauteur de la table d'affleureuse. `play` : de chaque côté, jusqu'aux poteaux, à la demande de l'utilisateur. `level` : réglages de la glissière, du bord de devant et de celui de derrière des tables. `screws` : ses vis à bois, à tête noyée, deux par côté, du bord de devant ; pas de
@@ -396,7 +397,8 @@ export const layout = (s: Settings) => {
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   // la dernière double celle de gauche, à la demande de l'utilisateur : la CNC en prend deux
-  const sockets = [left + near, -half - near, half + near, right - near, left + near + SOCKETS.twin]
+  const cutoff = left + near
+  const sockets = [cutoff + SOCKETS.twin, -half - near, half + near, right - near, cutoff + 2 * SOCKETS.twin]
   /** Lampes : où elles sont pincées, et vers où leur col part. */
   const lamps = [{ x: mid - 230, to: [0.35, 1] }, { x: -half - near - SOCKETS.long / 2 - 90, to: [0.8, 0.75] }, { x: (second[0] + second[1]) / 2 - 120, to: [0.2, 1] }]
   /** Les places, centre, droite, gauche : leur milieu et leur largeur. */
@@ -503,6 +505,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, joint, stays, vacuum, chests, racks, laser, rack, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, joint, stays, vacuum, chests, racks, laser, rack, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, sockets, cutoff, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

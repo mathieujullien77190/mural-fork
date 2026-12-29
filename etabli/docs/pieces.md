@@ -89,11 +89,12 @@ Les fiches sont lues, rien n'est essayé. **Mesure d'abord** la sortie de la sci
 | Pièce | Produit | Remarque |
 |---|---|---|
 | Multiprises | [Electraline 35480](https://www.amazon.fr/dp/B0FPR4ZCQX), 15,99 € pièce | 230 × 74 × 37 mm, un interrupteur général et un par prise, 3500 W au plus. Se visse : mieux que la colle. **Fil de 1 mm²** et 1,5 m de long : celle de droite en demande 1,48, c'est tout juste. Les autres modèles à interrupteur lus font 33 cm et plus : trop hauts |
+| Interrupteur général | Un de ton lot de 5 Schneider Miluz, **bipolaire** | Déjà à toi, sur un ticket. Lis son calibre : 16 A au moins. Un modèle de tableau en 20 A serait plus solide, mais son coffret fait 8,5 cm de profondeur : trop pour ici |
 | Prises du fond | [Debflex Caly, lot de 4](https://www.amazon.fr/dp/B0GDWR2XGD), 23,40 € | Façade de 85 × 85, 41 mm de profondeur |
 | Leurs boîtes | [Lot de 2](https://www.leroymerlin.fr/produits/lot-de-2-boites-encastrement-simple-pour-cloison-seche-placo-68-mm-profondeur-40-mm-abs-ref-fwsacp12-1-goodies-domobip-67755360.html), 7,99 € | Trou rond de 68 mm dans le fond. Vérifie qu'elles serrent un panneau de 15 mm |
 | Groupe technique | [Miratic, 4 prises](https://www.amazon.fr/dp/B0CYHW1HDF), 12,29 € | 198 × 64 mm, à visser |
 | Boîte de dérivation | [Legrand Plexo](https://www.amazon.fr/dp/B00BBI02XU), 5,60 € | 80 × 80 mm |
-| Câble | [Offgridtec 3G2,5, 15 m](https://www.amazon.fr/dp/B0GGTKC1Z9), 49,10 € | Avant de payer, mesure le vrai trajet depuis le trou du plafond |
+| Câble | [Offgridtec 3G2,5, 15 m](https://www.amazon.fr/dp/B0GGTKC1Z9), 49,10 € | Avant de payer, mesure le vrai trajet depuis le trou du plafond : **les 15 m sont tout juste**. Les deux bouts courts, de l'interrupteur aux prises de gauche, 50 cm chacun, se font dans une chute : tu as acheté 100 m de 3G2,5 noir rigide, s'il t'en reste |
 
 - **Montre cette liste à l'électricien avant d'acheter** : c'est lui qui raccorde les prises, les boîtes et l'arrivée.
 - La façade des prises dépasse du fond de 1 cm environ, à partir de 19 cm au-dessus des tables. Le dessin les montre encore rentrées.

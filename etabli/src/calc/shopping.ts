@@ -61,7 +61,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: rest, name: 'Colliers de tuyau, 32 à 50 mm', need: 14, product: 'Inox, lot de 10', shop: 'Amazon', url: amazon('B0D4LY9KXJ'), pack: 10, price: 8.99 },
     { group: power230, name: 'Multiprises de 4 à interrupteur', need: 2, product: 'Electraline 35480, 23 cm', shop: 'Amazon', url: amazon('B0FPR4ZCQX'), pack: 1, price: 15.99 },
     { group: power230, name: 'Prises simples à encastrer', need: h.sockets, product: 'Debflex Caly noires, lot de 4', shop: 'Amazon', url: amazon('B0GDWR2XGD'), pack: 4, price: 23.4 },
-    { group: power230, name: 'Boîtes d’encastrement, 68 mm', need: h.sockets, product: 'Pour cloison sèche, 40 mm de profondeur, lot de 2', shop: leroy, url: `${LINKS.site}lot-de-2-boites-encastrement-simple-pour-cloison-seche-placo-68-mm-profondeur-40-mm-abs-ref-fwsacp12-1-goodies-domobip-67755360.html`, pack: 2, price: 7.99 },
+    { group: power230, name: 'Boîtes d’encastrement, 68 mm', need: h.sockets + 1, product: 'Pour cloison sèche, 40 mm de profondeur, lot de 2', shop: leroy, url: `${LINKS.site}lot-de-2-boites-encastrement-simple-pour-cloison-seche-placo-68-mm-profondeur-40-mm-abs-ref-fwsacp12-1-goodies-domobip-67755360.html`, pack: 2, price: 7.99 },
     { group: power230, name: 'Groupe de 4 prises en saillie', need: 1, product: 'Miratic noir, 16 A', shop: 'Amazon', url: amazon('B0CYHW1HDF'), pack: 1, price: 12.29 },
     { group: power230, name: 'Boîte de dérivation étanche', need: 1, product: 'Legrand Plexo, 80 × 80', shop: 'Amazon', url: amazon('B00BBI02XU'), pack: 1, price: 5.6 },
     { group: power230, name: 'Câble 3G2,5 H07RN-F noir', need: mainLength(l), unit: 'm', product: 'Offgridtec, 15 m', shop: 'Amazon', url: amazon('B0GGTKC1Z9'), pack: 15, price: 49.1 },

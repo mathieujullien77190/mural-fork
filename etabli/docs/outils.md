@@ -1,6 +1,6 @@
 # Mes outils
 
-Liste faite à partir de tes messages et de tes tickets Leroy Merlin. **Elle n'est pas complète** : les tickets les plus anciens, environ 70 sur 195, n'ont pas pu être lus en entier, ni les commandes en ligne, ni les autres magasins. Dis-moi ce qui manque ou ce que tu n'as plus.
+Liste faite à partir de tes messages et de tes 195 tickets Leroy Merlin. **Elle n'est pas complète** : ni les commandes en ligne, ni les autres magasins n'y sont. Un ticket ne dit pas non plus si tu l'as encore. Dis-moi ce qui manque.
 
 ## Machines d'atelier
 
@@ -25,35 +25,44 @@ Liste faite à partir de tes messages et de tes tickets Leroy Merlin. **Elle n'e
 | Ponceuse delta Metabo DSE 280 Intec | Étage du haut |
 | Agrafeuse électrique Dexter Power 3 en 1 | Étage du bas |
 
+Trouvés dans les vieux tickets, pas encore de place :
+
+- Scie sabre Evolution R230RCP, 850 W : 52 cm de long, sans fiche Leroy Merlin.
+- Affleureuse Metabo FM 500-6, 500 W.
+- Établi pliant Wolfcraft Master Cut 2500, avec butée de fraisage, servante à rouleau et mors de serrage.
+
 ## Mesure et traçage
 
 - Niveau laser à croix verte Dexter : accroché au fond, entre l'étui à mèches et le mètre.
 - Télémètre laser Dexter de 20 m et mètre ruban Dexter de 5 m : sur l'étagère du fond.
 - Équerre Dexter de 40 cm et règle Dexter de 1 m : sur l'étagère du fond, à droite de la scie.
 - Niveau Dexter de 60 cm à deux fioles, gabarit de traçage de 34 cm : pas encore de place.
+- Pied à coulisse digital Dexter de 15 cm, mètres ruban de 2 et 3 m, testeur de câble réseau : pas encore de place.
 
 ## Outils à main
 
 Pas encore de place : le tiroir ou les bacs iraient bien.
 
 - Agrafeuse manuelle Dexter, pince coupe-tôle, pince à dénuder.
-- Cutter Stanley FatMax de 25 mm, ciseaux, scie à plaque de plâtre, grattoir de 60 mm.
+- Cutter Stanley FatMax de 25 mm, ciseaux, scie à plaque de plâtre, scie à dos de 35 cm, grattoir de 60 mm.
 - Kit de pose et cale de frappe Wolfcraft pour parquet.
 - Peigne à colle, spatules, couteau de peintre, lisseur de joints.
+- Gabarits Wolfcraft : vissage invisible Undercover Jig, tourillons de 6, 8 et 10 mm, foret centreur.
+- Tire-fil de 30 m, valise à outils de 33 cm.
 - Turbine de malaxeur pour peinture.
 - Pioche et bêche.
 
 ## Mèches, embouts et lames
 
 - Étui à mèches : accroché au fond.
-- Forets à bois Dexter, lot de 8, et à l'unité en 3, 4 et 11 mm ; mèches plates de 20 et 25 mm.
+- Forets à bois Dexter, lot de 8, et à l'unité en 2, 3, 4, 10 et 11 mm ; mèches plates de 20, 25 et 30 mm. Fraise à rainer Tivoly de 8 mm.
 - Trépan diamant de 68 mm pour carrelage.
 - Embouts de vissage et deux porte-embouts.
 - Lame Bosch de 254 × 30 mm, 60 dents : la taille de la GTS 10 J.
 - Lames Dexter pour bois dur, lot de 2, coupe nette : pour une scie sauteuse, je pense.
 - Abrasifs ronds de 125 mm, grains 40, 80, 120 et 240 ; patins delta de 93 mm, grains 40 et 120 ; disques de 225 mm, grains 180 et 240.
 
-**Sans doute à toi aussi, mais pas trouvées** : une scie sauteuse, pour ces lames, et une ponceuse à plâtre, pour les disques de 225 mm.
+**Sans doute à toi aussi, mais pas sur les tickets** : un petit aspirateur Kärcher, pour des sacs de WD 2, une scie sauteuse, pour ces lames, et une ponceuse à plâtre, pour les disques de 225 mm.
 
 ## Rangés dans leur boîte
 

@@ -72,9 +72,9 @@ export const createGun = (kind: 'drill' | 'driver'): THREE.Group => {
     // la poignée part du corps et penche un peu vers le nez
     slab(D.black, side([[2 * c, top - 52], [2 * c, top - 8], [foot, top - 22], [foot, top - 62]]), -18, 18),
     box(D.black, [-9, top - 66, 2 * c + 2], [9, top - 50, 2 * c + 32]),
-    box(D.yellow, [-36, top - 104, foot], [36, top - 6, foot + 14]),
-    box(D.yellow, [-37.5, top - 108, foot + 14], [37.5, top - 2, reach - 16]),
-    box(D.black, [-37.5, top - 108, reach - 16], [37.5, top - 2, reach]),
+    box(D.yellow, [-38, top - 108, foot], [38, top - 6, foot + 14]),
+    box(D.yellow, [-40, top - 112, foot + 14], [40, top - 2, reach - 16]),
+    box(D.black, [-40, top - 112, reach - 16], [40, top - 2, reach]),
   )
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0)))
   g.position.set(0, reach, long)

@@ -27,7 +27,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 ## Ranger la raboteuse
 
 - Quand la scie est au centre, elle va **tout à droite, sous la table, sur son cadre**, tournée d'un quart de tour. Rien à déboulonner. Quand la raboteuse est au centre, la scie se pose à côté de l'établi.
-- Son cadre glisse **sur les deux poutres basses de côté**, à 17 cm du sol environ. Il n'y pose que de **2,5 cm de chaque côté** : ne le raccourcis pas. Dessus, contre les poteaux, **deux lambourdes de 576 mm, rabotées à 30 mm**, le guident avec 2,5 mm de jeu. Trois vis de 5 × 100 chacune, par-dessus, dans la poutre, à 11, 30 et 54 cm du bord des tables. Pose-les le cadre en place.
+- Son cadre glisse **sur les deux poutres basses de côté**, à 17 cm du sol environ. Il n'y pose que de **2,5 cm de chaque côté** : ne le raccourcis pas. Dessus, contre les poteaux, **deux lambourdes de 576 mm, rabotées à 32,5 mm environ**, le guident **sans jeu** : ajuste-les au rabot, elles doivent toucher le cadre. Trois vis de 5 × 100 chacune, par-dessus, dans la poutre, à 11, 30 et 54 cm du bord des tables. Pose-les en dernier, la raboteuse rangée.
 - Il y a **61 cm** entre les poteaux : la machine, plus large que son cadre, passe à environ 7 mm d'un poteau à droite. Va droit.
 - **Démonte sa manivelle, ou retourne-la**, avant de la ranger : montée, elle ne passe pas. Son capot passe à **9 mm** sous les poutres du haut : mesure sa hauteur avant de monter ce bout.
 - **Relève ses rallonges** avant de la ranger. Devant, son cadre dépasse d'environ **1 cm** : attention aux jambes.
@@ -124,7 +124,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - La table n'a la place que pour une des deux : quand tu en sors une, l'autre reste rangée. **Jamais les deux en marche ensemble** : ses copeaux prendraient feu près du laser.
 - CNC : débranche-la avant de changer la fraise, serre bien la pièce, lunettes, pas de gants ni de manches larges.
 - Pour tourner un réglage de table caché au-dessus, sors la CNC.
-- **Sur la table, elles se branchent aux deux prises du bout de gauche** : la CNC en prend deux, le laser une. Pose la machine à 23 cm du bout de l'établi, pour laisser la place des fiches. **Débranche-la avant de la ranger**, et ne branche jamais les deux machines en même temps. L'entrée des cordons est supposée à gauche : regarde sur les tiennes.
+- **Sur la table, elles se branchent aux deux prises du bout de gauche** : la CNC en prend deux, le laser une. Pose la machine à 32 cm du bout de l'établi, pour laisser la place des fiches. **Débranche-la avant de la ranger**, et ne branche jamais les deux machines en même temps. L'entrée des cordons est supposée à gauche : regarde sur les tiennes.
 
 ## Les bacs
 
@@ -175,14 +175,19 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ## Les prises
 
+- **Un interrupteur général, tout à gauche**, à 11 cm du bout, à côté des deux prises et rentré comme elles. Il coupe **tout l'établi** : prises, multiprises, lampes, aspirateur, chargeurs. La ligne du plafond y arrive en premier. Tu as déjà ce qu'il faut : un lot de 5 interrupteurs **bipolaires** Schneider Miluz. **Lis leur calibre** : 16 A au moins, et un disjoncteur de 16 A au plus sur la ligne. L'électricien valide et raccorde.
+  - **Arrête d'abord les machines une par une**, puis coupe : jamais une lame en route, et les lampes s'éteignent avec.
+  - **Avant de le rallumer, vérifie que chaque machine est sur arrêt** : celles à bouton à bascule repartiraient seules. Va voir la perceuse, l'affleureuse et l'aspirateur.
+  - Il ne remplace **ni la fiche** à débrancher avant de toucher une lame, une mèche ou une fraise, **ni un arrêt d'urgence** : il est loin de la scie. L'arrivée, elle, reste sous tension : pour y toucher, coupe au tableau.
+
 - Cinq prises simples dans le fond, juste sous l'étagère, à 20 cm des tables : deux au bout de gauche, une à l'autre bout, et une de chaque côté du centre. La façade du modèle proposé dépasse d’environ 1 cm : le dessin les montre encore rentrées.
 - **Deux multiprises de quatre, avec interrupteur**, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche : la scie, dans la prise du bas, la perceuse, et les lampes de la perceuse et de la scie. À droite : l'affleureuse, sa lampe et l'aspirateur. Dégraisse et ponce le bois avant de coller ; la colle peut lâcher quand tu tires une fiche : tiens la multiprise de l’autre main. Le modèle proposé a aussi des trous de vis derrière, ce qui tient mieux.
 - **Leur interrupteur ne remplace pas la fiche** : pour changer une lame, une mèche ou une fraise, débranche la machine. Et ce n'est pas un arrêt d'urgence. Celui de gauche coupe aussi deux lampes : n'éteins jamais avant que la lame soit arrêtée.
 - **Le groupe technique** : quatre prises fixes, en bas de V8, derrière la poutre du centre. Les deux multiprises s'y branchent, il reste deux prises libres.
 - **L'affleureuse a déjà une multiprise dans son caisson** : branchée sur celle de V10, ça en fait deux à la suite. C'est ton choix, et la seule exception : elle prend peu. **N'ajoute jamais un aspirateur, un chauffage ou une autre machine sur celle du caisson.** Le plus sûr reste de la brancher dans le groupe technique, où il y a de la place. Déroule sa rallonge en entier avant de t'en servir ; le surplus en grandes boucles sous l'établi, jamais sur son rond.
 - **Débranche la perceuse ou l'affleureuse** avant de changer la mèche ou la fraise, et avant de les sortir.
-- **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il sort du trou au plafond, en haut à gauche, descend dans le coin, fixé au mur de gauche par des embases, passe derrière V2 jusqu'à la prise de gauche, puis le long de V2, et va au groupe. Il court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et remonte au dos des poteaux V8, V10 et V16 jusqu'aux trois autres ; les deux de gauche se suivent, à 9 cm.
-- **Aucun 230 V à câbler toi-même** : l'arrivée, le groupe, la boîte de dérivation et les prises du fond se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
+- **Un seul câble alimente tout**, puisqu'un seul outil marche à la fois : du 3G2,5 à gaine noire. Il sort du trou au plafond, en haut à gauche, descend dans le coin, fixé au mur de gauche par des embases, passe derrière V2 jusqu'à l'interrupteur général. De là, un câble va aux deux prises de gauche, un autre redescend le long de V2 jusqu'au groupe. Il court sous l'établi contre les poutres basses de derrière, tenu par des serflex, et remonte au dos des poteaux V8, V10 et V16 jusqu'aux trois autres ; les deux de gauche se suivent, à 9 cm.
+- **Aucun 230 V à câbler toi-même** : l'arrivée, l'interrupteur général, le groupe, la boîte de dérivation et les prises du fond se font par un électricien, sur leur propre ligne, avec disjoncteur et différentiel de 30 mA. Tu peux passer le câble et poser les serflex avant lui, rien n'étant branché.
 - Sinon, **jamais une multiprise dans une autre, jamais un bloc branché dans un autre**, ni rien sur un enrouleur enroulé.
 - Serflex : serre sans écraser la gaine, et laisse un peu de mou avant chaque boîte. Rien ne doit pendre là où passent les bacs, le tiroir ou l'aspirateur.
 - Les câbles passent au dos des poteaux, à ta demande : le 3G2,5 et les cordons des multiprises. Le 3G2,5 fait environ 11 mm : **à 1 cm du mur, il serait écrasé contre les poteaux**. Mets l'établi à **1,5 cm**, ou creuse une gorge de quelques millimètres au dos de V2, V8, V10 et V16 avant de les monter. Les autres câbles tiennent dans 1 cm.

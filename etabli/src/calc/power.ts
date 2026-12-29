@@ -118,12 +118,15 @@ export const power = (l: Layout) => {
   const [l1, l2, r1, r2, twin] = l.sockets
   const low = HUB.y - 20
   const [drop, hole] = [CABLE.off - ROOM.wall, l.ground(v2.from[0]) + SUPPLY.ceiling - SUPPLY.down]
-  add('Câble 3G2,5, arrivée du plafond', 'main', [[drop, hole, cord - 70], [drop, hole, cord], [drop, high + 16, cord], [l1 + 20, high + 16, cord], [l1 + 20, high + 16, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]])
-  add('Câble 3G2,5, entre les deux prises de gauche', 'main', [[l1 + 10, high - 14, -l.settings.depth - SOCKETS.inset - SOCKETS.deep], [l1 + 10, high - 14, cord], [twin, high - 14, cord], [twin, high - 14, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]])
+  // l'interrupteur général d'abord, à la demande de l'utilisateur : tout l'établi est derrière lui
+  const [cut, into] = [l.cutoff, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]
+  add('Câble 3G2,5, arrivée du plafond', 'main', [[drop, hole, cord - 70], [drop, hole, cord], [drop, high + 16, cord], [cut + 20, high + 16, cord], [cut + 20, high + 16, into]])
+  add('Câble 3G2,5, de l’interrupteur aux prises de gauche', 'main', [[cut + 10, high - 14, into], [cut + 10, high - 14, cord], [l1, high - 14, cord], [l1, high - 14, into]])
+  add('Câble 3G2,5, entre les deux prises de gauche', 'main', [[l1 + 14, high + 10, into], [l1 + 14, high + 10, cord], [twin, high + 10, cord], [twin, high + 10, into]])
   // dans le coin, fixé au mur de gauche, à la demande de l'utilisateur ; à hauteur des prises, il passe derrière V2
   for (let y = high + 70; y < hole - 60; y += CABLE.tie) ties.push({ at: [drop, y, cord], axis: 1, r: CABLE.main, face: [1, 0, 0] })
   const [near2, near16] = [side2.to[0] + 32, side16.from[0] - 32]
-  add('Câble 3G2,5, bout de gauche', 'main', [...out(left + 8, low), [left + 8, mid(bl), lane], [near2, mid(bl), lane], ...rise(bl, near2, middle(v2), l1)])
+  add('Câble 3G2,5, bout de gauche', 'main', [...out(left + 8, low), [left + 8, mid(bl), lane], [near2, mid(bl), lane], ...rise(bl, near2, middle(v2), cut)])
   add('Câble 3G2,5, milieu gauche', 'main', [[left + 22, HUB.y, z - 16], [left + 22, HUB.y - 12, z - 16], [left + 22, HUB.y - 12, cord], ...climb(v8.from[0] + 10, HUB.y - 12, l2)])
   /** Tout à droite, il monte contre la poutre du fond, au-dessus de la raboteuse rangée. */
   const be = l.pieces.find((p) => p.name === 'Poutre du fond, à droite')!
@@ -162,7 +165,7 @@ export const tableLeads = (l: Layout, edge: number, count: 1 | 2): P3[][] => {
   const two: P3[] = [[b, y, tip], [b, y, tip + 32], [b + 26, y, tip + 32], [b + 26, flat, tip + 32], [b + 26, flat, -420], [edge + 20, flat, -420]]
   return [one, two].slice(0, count).map((way) => rounded(way, CABLE.bend, 6) as P3[])
 }
-/** Mètres à acheter : les longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder. */
-export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main').reduce((n, c) => n + c.long, 0) + 12 * 200) / 1000)
+/** Mètres à acheter : les longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder ; sans les deux bouts courts entre l'interrupteur et les prises de gauche, pris dans une chute : sinon le rouleau de 15 m manque de peu. */
+export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main' && !c.label.includes('prises de gauche')).reduce((n, c) => n + c.long + 400, 0)) / 1000)
 /** Bout de la fiche de la machine du centre, scie ou dégauchisseuse : la prise du bas de la multiprise de V8. */
 export const CENTRE_PLUG: P3 = [POWER_STRIP.deep + POWER_STRIP.plug.long - START.bay / 2, outletY(POWER_STRIP, 0), layout(START).rows.derrière + TALL / 2]
