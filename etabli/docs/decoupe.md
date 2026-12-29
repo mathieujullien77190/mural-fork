@@ -33,8 +33,6 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 4. Perce dans le socle quatre trous fraisés de 5 mm, deux par côté, à 25 mm du bord, à 11 et 20 cm de son devant. Si une vis ne mord plus après plusieurs échanges, perce à côté.
 5. Visse le caisson au socle par les longerons du bas, puis **boulonne la machine à travers la plaque**, avec de grandes rondelles, sous une traverse si ses trous tombent dessus.
 
-**Caisses vides** : ne visse pas la caisse au socle. **Tout à la fin**, socle réglé et planche bien centrée dans son trou, colle à plat sur le socle une bande de contreplaqué de 15 mm, large de 40, contre le dedans de chaque longeron du bas, avec 1 mm de jeu (une carte pliée), puis une troisième en travers, juste derrière la caisse : elle l'arrête pile à sa place. Un coup de bougie sous la caisse, et elle glisse.
-
 Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en diagonale derrière.
 
 ## Renforts des plateaux

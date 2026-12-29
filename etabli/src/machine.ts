@@ -109,9 +109,8 @@ export const createMachine = (l: Layout, choice: Choice) => {
   const pine = underInk(woodMaterials().face)
   const steel = material('acier')
   const group = new THREE.Group()
-  /** Ce qui glisse, place par place : socle et machine ; et la caisse seule d'une planche pleine, dont le socle reste. */
+  /** Ce qui glisse, place par place : socle et machine. */
   const drawers = l.bays.map(() => new THREE.Group())
-  const boxes: THREE.Group[] = []
   const trolley = new THREE.Group()
   trolley.visible = false
   group.add(...drawers, trolley)
@@ -261,14 +260,11 @@ export const createMachine = (l: Layout, choice: Choice) => {
         o.add(...ROUTER_PLATES.filter((p) => p.what === what).map(routerPlate))
         put(m.id, `${m.id}-${i}-${what}`, `Affleureuse, ${what}`, o, moving)
       }
-    const box = new THREE.Group()
-    if (m.id === 'planche') boxes.push(box)
-    moving.add(box)
     const names = [...new Set(m.blocks.map((k) => k.what))]
     for (const what of names) {
       const o = new THREE.Group()
       o.add(...m.blocks.filter((k) => k.what === what).map(solid))
-      put(m.id, `${m.id}-${i}-${what}`, what, o, m.id === 'planche' && !what.includes('collé') ? box : moving)
+      put(m.id, `${m.id}-${i}-${what}`, what, o, moving)
     }
   })
   const parts = cart(l, l.bays[0].wide)
@@ -297,8 +293,8 @@ export const createMachine = (l: Layout, choice: Choice) => {
     hide: (parts: Set<string>, units: Set<string>) => {
       for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key)
     },
-    /** Tout ce qui glisse. `cart` : machine du centre, 0 en place, 1 sur le chariot ; `box` : caisses vides, leur socle reste ; `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier. */
-    slide: (cart: number, box = 0, swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0) => {
+    /** Tout ce qui glisse. `cart` : machine du centre, 0 en place, 1 sur le chariot ; `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier. */
+    slide: (cart: number, swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0) => {
       for (const { half, whole } of pulls) {
         half.position.z = (drawer * DRAWER.slide.long) / 2
         whole.position.z = drawer * DRAWER.slide.long
@@ -307,7 +303,6 @@ export const createMachine = (l: Layout, choice: Choice) => {
       drawers.forEach((d, i) => {
         d.position.z = Math.max(i ? 0 : cart * 620, swap[i] * 900)
       })
-      for (const b of boxes) b.position.z = box * 620
       trolley.visible = cart > 0
     },
     dispose: () => {

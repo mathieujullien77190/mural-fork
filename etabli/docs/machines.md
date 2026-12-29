@@ -2,9 +2,9 @@
 
 ## Les trois places
 
-- **Centre** : 3,20 m jusqu'au mur à gauche, 2,30 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, et au besoin perceuse ou affleureuse.
-- **À gauche** : la perceuse y reste montée, au milieu de la table : environ 1 m d'appui de chaque côté, sans compter la sienne.
-- **À droite** : l'affleureuse y reste montée. La scie reste au centre, pour la longueur libre de chaque côté.
+- **Centre** : 3,20 m jusqu'au mur à gauche, 2,30 m d'établi à droite, puis le reste du garage. C'est la place des longues planches : scie à onglet ou raboteuse, **une seule à la fois**. Ce sont les seules machines que tu échanges.
+- **À gauche** : la perceuse, et rien d'autre. Elle y reste montée, au milieu de la table : environ 1 m d'appui de chaque côté, sans compter la sienne.
+- **À droite** : l'affleureuse, et rien d'autre. Elle y reste montée. La scie reste au centre, pour la longueur libre de chaque côté.
 
 ## La perceuse et les longues planches
 
@@ -23,7 +23,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 - Personne derrière le bois à l'entrée : il peut être rejeté. Mains loin de l'ouverture, lunettes, casque et aspiration.
 - 35 kg : à deux pour la passer sur le chariot.
 
-## Changer de machine
+## Changer de machine, au centre
 
 > **Débranche la machine avant de toucher aux vis de son socle**, et laisse-la débranchée jusqu'à ce que la suivante soit bloquée.
 
@@ -34,11 +34,11 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 5. Glisse l'autre machine jusqu'à ce que son socle arrive à 1 cm du bord des tables. **Rien ne l'arrête au fond** : pousse doucement.
 6. **Remets les quatre vis** de 5 × 50, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
-Une machine lourde du haut, comme la perceuse, est **boulonnée** à son socle, jamais seulement posée.
+La perceuse et l'affleureuse ont aussi leur socle et ses quatre vis, mais n'en bougent plus. La perceuse, lourde du haut, est **boulonnée** à son caisson, jamais seulement posée.
 
 ## Régler une place
 
-Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où pose le socle, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de ce qui est dessus : planche, scie ou autre machine.
+Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que sous les tables**. Une tige filetée M8, tournée par-dessous à la visseuse, monte ou descend la glissière, le chevron où pose le socle, de 1,25 mm par tour. Ils règlent la hauteur et l'inclinaison de la machine posée dessus.
 
 1. **Débranche la machine.** Desserre les contre-écrous.
 2. Pose une grande règle à cheval sur la table et la machine.
@@ -47,16 +47,8 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 5. Bloque les contre-écrous, contrôle encore à la règle.
 
 - La course est petite, la même que sous les tables. C'est pour mettre à niveau, **pas pour couper en biais**.
-- Le réglage reste quand tu changes de machine, mais chacune a son épaisseur : contrôle à chaque échange.
+- Au centre, le réglage reste quand tu changes de machine, mais chacune a son épaisseur : contrôle à chaque échange.
 - **Ne penche jamais la scie exprès** : son bras pourrait descendre ou remonter tout seul.
-
-## Les planches pleines
-
-Une place sans machine se ferme avec une planche au ras des tables, sur son caisson. Deux à construire, pour la gauche et la droite. Elle fait **pile la taille du trou**, 718 × 600 mm : 1 mm de chaque côté pour glisser. Mesure le trou une fois les tables montées, puis coupe-la.
-
-- **La caisse glisse sur le socle**, guidée par deux bandes de contreplaqué de 15 mm collées dessus, contre le dedans de ses longerons du bas, jusqu'à une troisième qui l'arrête au fond. Le socle, lui, reste vissé.
-- Pour la bloquer : une vis de 4 × 60 de chaque côté, tout devant, à travers le longeron du bas dans le socle. **Mets-les toujours** : sans elles, la planche peut sortir quand tu pousses du bois dessus.
-- Pour sortir la caisse : enlève ces deux vis et tire. Tu as alors accès aux quatre vis du socle.
 
 ## Niveau
 

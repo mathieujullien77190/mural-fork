@@ -1,7 +1,7 @@
 import { BATTEN, PANEL, THIN, TRAY, type Layout, type P3 } from './layout.ts'
 
 /** Ce qu'on peut poser dans une place. */
-export type MachineId = 'planche' | 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
+export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
 export type Look = 'bois' | 'alu' | 'fonte' | 'noir' | 'vert' | 'bleu' | 'rouge' | 'acier' | 'jaune'
 /** Bloc d'une machine. `round` : cylindre le long de cet axe, dans la boîte. Repère de la place : x depuis son milieu, y et z comme l'établi. */
 export interface Block { from: P3; to: P3; look: Look; round?: 0 | 1 | 2; what: string; batten?: boolean }
@@ -11,10 +11,8 @@ export interface Machine {
   info: string
   /** Largeur qu'il lui faut entre les poteaux. */
   wide: number
-  /** Combien en construire, si ce n'est pas une. */
-  count?: number
-  /** Seulement au centre : la scie et la raboteuse, pour la longueur libre de chaque côté. */
-  centre?: boolean
+  /** Sa seule place, à la demande de l'utilisateur : 0 au centre, pour la scie et la raboteuse, une à la fois ; 1 à droite ; 2 à gauche. */
+  bay: 0 | 1 | 2
   blocks: Block[]
 }
 const b = (what: string, look: Look, from: P3, to: P3, round?: Block['round']): Block => ({ what, look, from, to, round })
@@ -92,26 +90,11 @@ const planer = (): Block[] => [
   ...stand('Tablette de la raboteuse', 204, -550, -30, [-550, -300]),
   ...stand('Tablette de la raboteuse', 350 - T, -550, -30, [-550, -300]),
 ]
-/**
- * Planche pleine d'une place vide, demande de l'utilisateur : pile la taille du trou entre les tables, 1 mm de chaque côté pour glisser. Son caisson a la largeur du socle, à 1 cm des poteaux.
- * Il glisse sur le socle : ses deux longerons du bas longent chacun une bande de contreplaqué de 15, par le dedans, jusqu'à une troisième au fond, à sa demande. Bandes larges de `GUIDE`, posées à
- * plat, collées en dernier.
- */
-const GUIDE = 40
-const plank = (): Block[] => {
-  const [back, front, x] = [-567, -10, 350 - 2 * T - 1]
-  return [
-    ...crate('Planche', 0, 350, back + GUIDE, front, [-167, -380], [359, -600, 0]),
-    ...both([b('Planche, guide collé', 'bois', [x - GUIDE, floor, back + GUIDE], [x, floor + PANEL, front])]),
-    b('Planche, butée collée au fond', 'bois', [-350, floor, back], [350, floor + PANEL, back + GUIDE]),
-  ]
-}
 export const machines = (): Machine[] => [
-  { id: 'planche', label: 'Planche pleine', count: 2, wide: 718, blocks: plank(), info: 'Contreplaqué de 15 mm au ras des tables, pile à la taille du trou, sur un caisson en lambourdes, pour une place sans machine. La caisse glisse sur le socle : deux bandes de contreplaqué de 15 la guident par le dedans, jusqu’à une troisième au fond, collées tout à la fin. Une vis de chaque côté, devant, l’empêche de ressortir. Son niveau et son inclinaison se règlent par-dessous. Deux à construire : une à gauche, une à droite.' },
-  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', centre: true, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
-  { id: 'affleureuse', label: 'Table d’affleureuse', wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
-  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
-  { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, centre: true, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
+  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, vissée sur un caisson, rallonges rentrées. 70 × 80 cm d’après tes mesures ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’à 1 cm du mur, et sa poignée d’onglet dépasse devant de 13 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
+  { id: 'affleureuse', label: 'Table d’affleureuse', bay: 1, wide: 2 * ROUTER.arms + 10, blocks: router(), info: 'Les planches de son projet, sans l’électronique, les moteurs, les fraises ni le rangement. Elle fait 398 mm de haut : elle se pose sur le socle sans rien d’autre, et ses pieds règlent le niveau. Butée dessinée reculée à fond : il reste 34 cm libres devant pour passer du bois.' },
+  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: 700, blocks: drill(), info: 'Bosch PBD 40, 710 W, 11 kg. Sa semelle est sa table : son caisson la met au ras de l’établi, et une table de contreplaqué la prolonge tout autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée à son caisson. Place de la colonne et forme estimées sur photo.' },
+  { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: 700, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sans ses rallonges, sa table est pile au ras de l’établi : deux tablettes de contreplaqué font la suite jusqu’aux plateaux. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
 /** Le socle d'une place, avec ses vis. */
 export const tray = (l: Layout, bay: { wide: number }): { sheets: [P3, P3][]; screws: P3[] } => {

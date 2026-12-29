@@ -179,17 +179,10 @@ for (const s of cases) {
     const rails = l.pieces.filter((p) => p.name === 'Glissière' && p.from[0] >= bay.x - bay.wide / 2 - 1e-6 && p.to[0] <= bay.x + bay.wide / 2 + 1e-6)
     if (rails.length !== 2 || rails.some((r) => !near(r.to[1], l.slide))) say('places', `place ${i} sans ses deux glissières (${at})`)
     if (!near(l.slide + TRAY.thick, -TRAY.drop)) say('places', `socle à la mauvaise hauteur (${at})`)
-    // sa caisse glisse entre ses guides, sans les toucher
-    const slide = machines().find((m) => m.id === 'planche').blocks
-    for (const g of slide.filter((k) => /collée?/.test(k.what))) for (const k of slide) if (k.batten && overlap({ from: k.from, to: [k.to[0], k.to[1], k.to[2] + 700] }, g)) say('places', `${k.what} touche son guide (${at})`)
-    if (!slide.some((g) => g.what.includes('butée') && slide.some((k) => k.batten && near(k.from[2], g.to[2])))) say('places', 'caisse sans butée au fond')
-    // la planche pleine remplit le trou
-    const lid = machines().find((m) => m.id === 'planche').blocks.find((k) => k.what === 'Planche, plaque')
-    if (i && (Math.abs(lid.to[0] - lid.from[0] - bay.wide + 2) > 0.1 || !near(lid.to[2], 0) || !near(lid.from[2], -START.depth) || !near(lid.to[1], 0))) say('places', `planche pas à la taille (${at})`)
     // sans taquet, quatre vis à bois retiennent le socle : chacune dans une glissière
     if (screws.length !== 4 || screws.some(([x, , z]) => !rails.some((r) => bay.x + x - 10 > r.from[0] && bay.x + x + 10 < r.to[0] && z > r.from[2] && z < r.to[2]))) say('places', `vis ${i} hors des glissières (${at})`)
     for (const m of machines()) {
-      if (m.centre && i) continue
+      if (m.bay !== i) continue
       if (m.wide > bay.wide) say('machines', `${m.label} trop large (${at})`)
       for (const k of m.blocks) {
         if (k.from.some((v, n) => k.to[n] - v <= 0)) say('machines', `${k.what} vide (${at})`)
@@ -239,13 +232,15 @@ verify('longueur de la pièce, course et flexion', [
   if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length + STRIP.extra > STRIP.length)) wrong.push('liste')
   verify('caissons en lambourdes', wrong)
 }
+/** Une machine seule, à sa place. */
+const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id).bay === i ? id : null))
 // ---- les machines dessinées en détail : la boîte de chaque morceau, en place et pendant la sortie ----
 {
   const hits = new Set()
   for (const bay of [START.bay]) {
     const plan = layout({ ...START, bay })
-    for (const id of ['planche', 'scie', 'affleureuse', 'perceuse', 'raboteuse']) {
-      const made = createMachine(plan, [id, null, null])
+    for (const id of ['scie', 'affleureuse', 'perceuse', 'raboteuse']) {
+      const made = createMachine(plan, chosen(id))
       made.group.updateMatrixWorld(true)
       const all = { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] }
       for (const q of made.meshes) {
@@ -277,26 +272,12 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   verify('aspirateur en détail', [VACUUM.width, VACUUM.height, VACUUM.depth].some((v, k) => Math.abs(v - size[k]) > 3) ? [size.map(Math.round).join(' × ')] : [])
   made.dispose()
 }
-// ---- les caisses vides sortent, leur socle reste ----
-{
-  const made = createMachine(l, [null, 'planche', 'planche'])
-  const front = (what) => {
-    made.group.updateMatrixWorld(true)
-    return made.meshes.filter((q) => q.userData.unit.label.includes(what)).map((q) => q.geometry.computeBoundingBox() ?? q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld).max.z)
-  }
-  const names = ['Planche, plaque', 'Planche, guide', 'Planche, butée', 'Socle, place de']
-  const before = names.map(front)
-  made.slide(0, 1)
-  const after = names.map(front)
-  verify('blocs vides qui glissent', names.filter((_, i) => before[i].length < 2 || before[i].some((z, k) => Math.abs(after[i][k] - z - (i ? 0 : 620)) > 0.1)))
-  made.dispose()
-}
 // ---- la 3D se construit, et chaque pièce a sa fiche ----
 const lost = []
 const seen = new Set()
 for (const m of machines()) {
-  const made = createMachine(layout({ ...START, bay: START.bay }), [m.id, null, null])
-  made.slide(1, 1, [0, 1, 1], 1, 1)
+  const made = createMachine(layout({ ...START, bay: START.bay }), chosen(m.id))
+  made.slide(1, [0, 1, 1], 1, 1)
   for (const q of made.meshes) q.userData.part ? seen.add(q.userData.part.id) : lost.push(q.userData.unit?.label)
   made.dispose()
 }

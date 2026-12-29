@@ -31,8 +31,7 @@ export const bars = (l: Layout): number[][] => packSticks(barSticks(l), BAR.leng
 /** Lambourdes du commerce, même marge. */
 export const STRIP = { length: 3000, extra: 50 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
-const built = () => machines().flatMap((m) => Array.from({ length: m.count ?? 1 }, () => m))
-const battens = () => [...built().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
+const battens = () => [...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).stays].map((r): Block => ({ ...r, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -48,7 +47,7 @@ export const strips = (): number[][] => packSticks(stripSticks(), STRIP.length, 
 /** Vis des caissons, là où deux lambourdes d'une même machine se touchent. À plat, l'une contre l'autre : deux courtes. L'un sur l'autre ou en bout : des longues, une seule si le contact est petit. */
 export const battenScrews = () => {
   const out = { short: 0, long: 0 }
-  for (const m of built()) {
+  for (const m of machines()) {
     const list = m.blocks.filter((k) => k.batten)
     list.forEach((a, i) => {
       for (const c of list.slice(i + 1)) {
@@ -78,14 +77,14 @@ export const boards = (l: Layout) => {
     const [, wide, long] = p.to.map((v, i) => v - p.from[i]).sort((a, b) => a - b)
     add(p.name, long, wide)
   }
-  // un socle par machine et par planche : la scie et la raboteuse au centre, les autres à la largeur des côtés
-  for (const m of built()) for (const [from, to] of tray(l, l.bays[m.centre ? 0 : 1]).sheets) add(m.centre ? 'Socle du centre' : 'Socle de côté', to[0] - from[0], to[2] - from[2])
+  // un socle par machine
+  for (const m of machines()) for (const [from, to] of tray(l, l.bays[m.bay]).sheets) add(m.bay === 0 ? 'Socle du centre' : 'Socle de côté', to[0] - from[0], to[2] - from[2])
   for (const k of l.chests.flatMap((c) => [...c.cheeks, ...c.box.filter((q) => !q.mdf)])) {
     const [, wide, long] = k.to.map((v, i) => v - k.from[i]).sort((a, b) => a - b)
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
   // plaques des caissons, tablettes et languettes
-  for (const k of built().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
+  for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
 /** Caisses des tiroirs, en MDF, sauf les façades. */
@@ -189,7 +188,6 @@ export const hardwareTable = (l: Layout) => {
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${2 * l.stays.length}**`, 'Renforts des plateaux : une à chaque bout, à travers la traverse, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière : par-dessous, à travers l’étagère, dans son chant, avec de la colle'],
-    ['Vis à bois 4 × 60, tête fraisée', '**4**', 'Une de chaque côté des deux caisses vides, devant : du longeron du bas dans le socle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant, avec de la colle. Avant-trou de 3 mm'],
     ['Vis à bois 4 × 60, tête fraisée', `**${2 * l.posts.length / 2}**`, 'Étagère : deux dans le haut de chaque poteau du fond'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],

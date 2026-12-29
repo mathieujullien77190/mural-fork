@@ -13,11 +13,9 @@ import type { Measure } from './measure.ts'
 import { createScene } from './scene.ts'
 
 watchTrouble($('#view'))
-const ALL = machines()
-/** Au départ, la scie et deux planches pleines, à la demande de l'utilisateur ; les machines se choisissent dans les listes. */
-const picked: { centre: MachineId | null; droite: MachineId | null; gauche: MachineId | null } = { centre: 'scie', droite: 'planche', gauche: 'planche' }
-const choice = (): Choice => [picked.centre, picked.droite, picked.gauche]
-const scene = createScene($('#view'), START, choice())
+/** Chaque machine a sa place, à la demande de l'utilisateur ; la scie et la raboteuse partagent celle du centre. Dans l'ordre : centre, droite, gauche. */
+const picked: Choice = ['scie', 'affleureuse', 'perceuse']
+const scene = createScene($('#view'), START, [...picked])
 $('#status').hidden = true
 
 const paragraph = (text: string, className = '') => {
@@ -53,36 +51,25 @@ press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)
 
 // ---- machines ----
-const boxes = $<HTMLButtonElement>('#boxes')
-let out = false
-const slideBoxes = (on: boolean) => {
-  out = on
-  boxes.textContent = out ? 'Rentrer les blocs vides' : 'Sortir les blocs vides'
-  scene.slideBoxes(out)
-}
-boxes.addEventListener('click', () => slideBoxes(!out))
+const BUTTONS: [id: MachineId, label: string][] = [['perceuse', 'Perceuse'], ['scie', 'Scie'], ['raboteuse', 'Dégauchisseuse'], ['affleureuse', 'Affleureuse']]
 const refresh = () => {
-  boxes.disabled = !choice().includes('planche')
-  if (boxes.disabled) slideBoxes(false)
-  scene.change(choice())
+  document.querySelectorAll<HTMLButtonElement>('#machines button').forEach((b) => b.setAttribute('aria-pressed', String(picked.includes(b.value as MachineId))))
+  scene.change([...picked])
 }
-const PLACES = ['gauche', 'centre', 'droite'] as const
-for (const where of PLACES) {
-  const select = $<HTMLSelectElement>(`#${where}`)
-  const list = where === 'centre' ? ALL : ALL.filter((m) => !m.centre)
-  select.append(...list.map((m) => new Option(m.label, m.id)), new Option('Vide', ''))
-  select.value = picked[where] ?? ''
-  select.addEventListener('change', () => {
-    picked[where] = (select.value || null) as MachineId | null
-    // une seule machine de chaque, sauf les planches : prise ailleurs, elle laisse sa place vide
-    for (const other of PLACES)
-      if (other !== where && picked[where] && picked[where] !== 'planche' && picked[other] === picked[where]) {
-        picked[other] = null
-        $<HTMLSelectElement>(`#${other}`).value = ''
-      }
-    refresh()
-  })
-}
+$('#machines').append(
+  ...BUTTONS.map(([id, label]) => {
+    const { bay, label: name } = machines().find((m) => m.id === id)!
+    const b = document.createElement('button')
+    Object.assign(b, { type: 'button', value: id, textContent: label, title: name })
+    // au centre, l'une chasse l'autre ; un deuxième clic vide la place
+    b.addEventListener('click', () => {
+      picked[bay] = picked[bay] === id ? null : id
+      refresh()
+    })
+    return b
+  }),
+)
+refresh()
 
 // ---- pièces ----
 const tip = $('#tip')
