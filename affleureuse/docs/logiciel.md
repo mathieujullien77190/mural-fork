@@ -29,10 +29,10 @@ Réglages **jamais essayés** : le fichier suit l'exemple officiel de la carte, 
 
 À faire une fois, puis si tu démontes la butée ou si une coupe tombe à côté. Dans l'application : **Trouver les zéros**, en haut de l'écran, puis **La butée**. Il trouve les deux zéros à la suite, étape par étape, et la carte s'en souvient même éteinte.
 
-1. Une **tige lisse de 6 mm** remplace la fraise, le temps du réglage. Un foret à métal va aussi, **à l'envers** : la partie torsadée dans la pince, la queue lisse en haut. **Ne lance jamais l'affleureuse avec.**
-2. Protecteur baissé, **molettes desserrées** : la tige monte doucement et touche la plaque. C'est la hauteur.
-3. Protecteur **serré** : la butée avance doucement et le bord de la plaque touche la tige. Elle est alors à **66 mm** de l'axe : 63 mm de plaque et 3 mm de demi-tige.
-4. Tout s'écarte. Retire la tige, monte ta fraise, et refais **La hauteur** avec elle.
+1. Un **foret à métal de 6 mm, à l'envers**, remplace la fraise, le temps du réglage : la partie torsadée dans la pince, la queue lisse en haut. Queue **ronde et lisse**, 6,0 mm au pied à coulisse, bien droite ; pas une mèche à queue six pans. Une tige va aussi, ou n'importe quoi de 6 mm, si c'est **rond, lisse et en métal nu** : le courant doit passer. **Ne lance jamais l'affleureuse avec.**
+2. Protecteur baissé, **molettes desserrées** : le foret monte doucement et touche la plaque. C'est la hauteur.
+3. Protecteur **serré** : la butée avance doucement et le bord de la plaque touche sa queue. La butée est alors à **66 mm** de l'axe : 63 mm de plaque et 3 mm de demi-foret.
+4. Tout s'écarte. Retire le foret, monte ta fraise, et refais **La hauteur** avec elle.
 
 - **Pourquoi pas la fraise ?** Selon l'angle où elle s'arrête, ses dents touchent plus ou moins tôt. Et pour toucher sa queue, il faudrait la monter si haut que la pince bleue cognerait l'anneau.
 - Sans contact, la machine s'arrête d'elle-même et ne change rien : 21 mm au-dessus du zéro d'origine pour la fraise, 3 mm après le contact attendu pour la butée.

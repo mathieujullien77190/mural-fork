@@ -3,7 +3,7 @@ import { BLOCKS, type Pose } from '../../calc/moves.ts'
 import { FEED, HELD, type Live } from './state.ts'
 
 // « Trouver les zéros » : les étapes, une à la fois, et ce que la machine fait à chacune. Sans écran ni réseau : contrôlé par `scripts/check-app.mjs`.
-// La hauteur : la fraise monte et touche la plaque, sous le protecteur baissé. La butée : une tige lisse de 6 mm remplace la fraise, et le bord de la plaque vient la toucher.
+// La hauteur : la fraise monte et touche la plaque, sous le protecteur baissé. La butée : un foret à métal de 6 mm, monté à l'envers, remplace la fraise (son choix ; `tige` dans la suite, sa queue lisse), et le bord de la plaque vient la toucher.
 // Pas la queue de la fraise à la place de la tige : il faudrait la monter si haut que la pince bleue cognerait l'anneau.
 
 /** `hauteur` : à chaque fraise ; `butee` : les deux, avec la tige, la première fois. */
@@ -33,11 +33,11 @@ export const STEPS: Record<Kind, Step[]> = {
   ],
   butee: [
     UNPLUG,
-    step('Monte la tige de 6 mm', 'suite', 'fraise', 'Elle est montée', ['À la place de la fraise, bien droite. Elle dépasse de 4 à 6 cm.', 'Pas encore montée ? Ferme, touche « Changer la fraise », puis reviens.', 'Ne lance jamais l’affleureuse avec.']),
+    step('Monte le foret de 6 mm', 'suite', 'fraise', 'Il est monté', ['À l’envers, queue lisse en haut. Elle dépasse de 4 à 6 cm. Une tige en métal va aussi.', 'Pas encore monté ? Ferme, touche « Changer la fraise », puis reviens.', 'Ne lance jamais l’affleureuse avec.']),
     PLACE,
-    ...wires('la tige'),
+    ...wires('le foret'),
     step('Serre le protecteur', 'avance', 'molettes', 'Trouver le zéro', ['Bien posé sur la table, serre ses deux molettes.', 'Celles de la butée restent desserrées. Retire tes mains.'], 'La butée avance doucement jusqu’à la tige…'),
-    step('Butée trouvée', 'fin', 'fraise', 'Terminé', ['Enlève les deux pinces, remonte le protecteur et serre-le.', 'Retire la tige et monte ta fraise.', 'Puis refais la hauteur, avec elle.']),
+    step('Butée trouvée', 'fin', 'fraise', 'Terminé', ['Enlève les deux pinces, remonte le protecteur et serre-le.', 'Retire le foret et monte ta fraise.', 'Puis refais la hauteur, avec elle.']),
   ],
 }
 export const current = (g: Guide): Step | null => (g.kind ? STEPS[g.kind][g.step] : null)

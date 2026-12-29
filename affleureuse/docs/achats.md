@@ -285,21 +285,14 @@ Ces rouges ne vont **jamais** sur la broche 5V : entoure-les de ruban de la coul
 </details>
 
 <details>
-<summary class="buy"><b>35. Tige lisse de 6 mm (1)</b><span>Acier, 8 à 10 cm</span><span>—</span><span>En magasin</span></summary>
-
-**Pourquoi :** elle remplace la fraise, une seule fois, pour trouver le zéro de la butée. Un foret à métal de 6 mm que tu as déjà va aussi, **à l'envers** : la partie torsadée dans la pince, la queue lisse en haut. **À vérifier :** bien droite, 6,0 mm au pied à coulisse.
-
-</details>
-
-<details>
-<summary class="buy"><b>36. Écrous à griffes M6 (2)</b><span>À frapper, collerette de 19 mm</span><span>—</span><span>En magasin</span></summary>
+<summary class="buy"><b>35. Écrous à griffes M6 (2)</b><span>À frapper, collerette de 19 mm</span><span>—</span><span>En magasin</span></summary>
 
 **Pourquoi :** ils tiennent les deux vis qui bloquent la butée. Ils se plantent dans le bois, par-dessous : plus la vis pousse, plus ils tiennent. **À vérifier :** fût de 8 mm de diamètre et de 10 mm de long au plus ; plus gros, dis-le-moi, je change le trou.
 
 </details>
 
 <details>
-<summary class="buy"><b>37. Fils Dupont, un bout femelle (2)</b><span>20 cm, reste de la V1</span><span>—</span><span>Tu les as</span></summary>
+<summary class="buy"><b>36. Fils Dupont, un bout femelle (2)</b><span>20 cm, reste de la V1</span><span>—</span><span>Tu les as</span></summary>
 
 **Pourquoi :** la prise I2C de la carte a des broches nues : ils s'y enfilent, sans soudure. Ils portent le signal des deux contacts du blocage.
 

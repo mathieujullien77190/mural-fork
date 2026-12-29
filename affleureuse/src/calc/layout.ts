@@ -55,7 +55,7 @@ export const CASE = { side: 288, front: 180 } as const
 export const INSERT = { seat: 48, disc: 48, hole: 16, through: 38.5 } as const
 
 /**
- * Pour les zéros : plaque de métal collée et vissée sous le protecteur, à l'idée de l'utilisateur, jamais pliée ; et tige lisse montée à la place de la fraise pour régler la butée (diamètre `pin`).
+ * Pour les zéros : plaque de métal collée et vissée sous le protecteur, à l'idée de l'utilisateur, jamais pliée ; et foret à métal monté à l'envers, sa queue lisse en haut, à la place de la fraise, son choix, pour régler la butée (diamètre `pin`).
  * `half` : demi-largeur, toute celle de la tablette et de la plaque vendue ; `back` et `edge` : ses deux bords, comptés du devant de la butée. Elle dépasse de la tablette de `out`, à la demande de l'utilisateur : le métal touche la tige, jamais le bois.
  */
 export const GAUGE = { plate: 3, half: 75, back: 0, edge: 63, out: 3, pin: 6 } as const

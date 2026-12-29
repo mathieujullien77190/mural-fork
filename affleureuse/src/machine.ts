@@ -603,12 +603,12 @@ export const createMachine = (take: TakeModule) => {
   let stage: Stage | null = null
   /** Pinces et fils qui ne sont pas là à cette étape. */
   const tucked = new Set<THREE.Object3D>()
-  /** Tige lisse de 6 mm, à la place de la fraise. */
+  /** Queue lisse du foret de 6 mm, monté à l'envers à la place de la fraise. */
   const rod = cyl(1, ROUTER.shank / 2, STICK + 14, M.steel)
   rod.position.y = (STICK - 14) / 2
   rod.visible = false
   rod.castShadow = true
-  Object.assign(rod.userData, { part: PAIR.get('fraise'), unit: { key: 'tige', label: 'Tige lisse de 6 mm, le temps du réglage' } })
+  Object.assign(rod.userData, { part: PAIR.get('fraise'), unit: { key: 'tige', label: 'Foret de 6 mm à l’envers, le temps du réglage' } })
   bit.add(rod)
   let staged = [0, SHOWN_AT]
   /** Place de la pince noire, butée à `SHOWN_AT`. */
