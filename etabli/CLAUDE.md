@@ -28,6 +28,7 @@
 - Scie : 70 × 80 cm mesurés par lui, hauteur de table de la fiche américaine, formes d'après photos ; son serre-joint n'est pas dessiné, à sa demande. Perceuse Bosch PBD 40 et raboteuse Metabo DH 330 : encombrement de leurs fiches, le reste estimé sur photo ; le dire dans les textes tant qu'il n'a pas mesuré.
 - La vue 3D s'ouvre avec la perceuse, la scie et l'affleureuse, chacune à sa place ; deux boutons, scie et raboteuse, l'une à la place de l'autre. Aucun bouton pour enlever la perceuse ni l'affleureuse, à sa demande.
 - Quatre réglages par place, scie comprise, **exactement le système des tables**, à sa demande : une « Glissière » au-dessus de chaque « Coulisse », comme une traverse sur sa poutre. Ni socle posé sur des bouts de tige, ni vis ou molette visible.
+- Lambourdes assemblées à la colle et aux vis à bois à tête cruciforme, son choix : places calculées et dessinées (`src/calc/screws.ts`, `src/screws.ts`), sauf celles qui tiennent les cadres sur les glissières (`SKID`, `DRILL_SCREWS`).
 - 1 cm de jour entre poteaux et cadres (`TRAY.play`), à sa demande.
 - Poutres basses d'un seul chevron, à sa demande : une pour toute la gauche, une pour toute la droite, devant et derrière.
 - Vue 3D, à sa demande : une machine ajoutée ou enlevée glisse (`slide`, `change`).

@@ -50,7 +50,8 @@ const saw = (): Block[] => {
     ...both([batten(`${name}, patin`, [post + T, bed, back], [350, bed + H, front])]),
     ...both([back, front - H].map((z) => batten(`${name}, montant`, [post, bed, z], [post + T, top, z + H]))),
     ...both([batten(`${name}, longeron`, [post - T, top - 2 * H, back], [post, top - H, front])]),
-    ...[...ends, -414 - T / 2, -214 - T / 2].map((z) => across('traverse', top, z)),
+    ...ends.map((z) => across('traverse', top, z)),
+    ...[-414, -214].map((z) => across('traverse sous la scie', top, z - T / 2)),
     ...ends.map((z) => across('traverse du bas', bed + H, z)),
   ]
 }
@@ -86,6 +87,8 @@ export const DRILL_TABLE = { half: THIRD.bay / 2 - 2 }
  * dans les glissières ; dessus, trois traverses à plat. La semelle se boulonne sur les deux de derrière. La table est 15 plus haut que le dessous de la semelle : elle pose sur les montants, et sur des
  * cales de contreplaqué.
  */
+/** Vis des longerons du bas de la perceuse dans les glissières, deux de chaque côté : x, z. Pas dessinées. */
+export const DRILL_SCREWS: [number, number][] = [[350 - 1.5 * T, -430], [350 - 1.5 * T, -160]]
 const drill = (): Block[] => {
   const name = 'Caisson de la perceuse'
   const [half, front] = [DRILL.width / 2 + 2, DRILL.back + DRILL.depth + 3]

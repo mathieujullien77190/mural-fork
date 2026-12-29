@@ -8,6 +8,8 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
+import { frameScrews, stayScrews } from './calc/screws.ts'
+import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP } from './calc/power.ts'
@@ -44,6 +46,7 @@ export const PARTS: Part[] = [
   { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie, de la perceuse et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes tiges que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
+  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie, de la raboteuse et de la perceuse, et renforts sous les plateaux. Têtes noyées à fleur. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Celles qui tiennent les cadres sur l’établi, à enlever, ne sont pas dessinées.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Cinq bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche et un sous la perceuse, et trois de 20 cm de haut sous la scie, l’affleureuse et le tiroir de droite, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
@@ -232,6 +235,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('technique', 'serflex', `Serflex : ${ties.length}`, held)
   }
 
+  const held = stayScrews(l)
+  put('vis', 'vis-renforts', `Vis à bois des renforts, avec de la colle : ${held.length}`, createScrews(held))
   l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine)))
   l.rails.forEach((r, i) => put('butée', `rail-${i}`, `${r.what} : lambourde de ${Math.round(Math.max(r.to[0] - r.from[0], r.to[2] - r.from[2]))} mm`, block(r.from, r.to, pine)))
   const bins = l.bins.map(({ at, high }, i) => {
@@ -305,6 +310,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       o.add(...m.blocks.filter((k) => k.what === what).map(solid))
       put(m.id, `${m.id}-${i}-${what}`, what, o, moving)
     }
+    const { screws } = frameScrews(m.id)
+    if (screws.length) put('vis', `vis-${m.id}`, `Vis à bois du cadre, avec de la colle : ${screws.length}`, createScrews(screws), moving)
   })
   const parts = cart(l, l.bays[0].wide)
   for (const what of new Set(parts.map((k) => k.what))) {

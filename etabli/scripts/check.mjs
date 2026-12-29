@@ -244,6 +244,33 @@ verify('longueur de la pièce, course et flexion', [
   if (strips().flat().length !== battenList().reduce((n, r) => n + r.count, 0) || battenList().some((r) => r.length + STRIP.extra > STRIP.length)) wrong.push('liste')
   verify('caissons en lambourdes', wrong)
 }
+// ---- vis des cadres et des renforts : chacune dans du bois d'un bout à l'autre, sans en toucher une autre, et la visseuse passe ----
+{
+  const { access, frameScrews, LATE, room, SCREW, stayScrews } = await import('../src/calc/screws.ts')
+  const wrong = []
+  // tous les 2 mm, le tour du corps de la vis est dans du bois
+  const within = (s, wood) => {
+    for (let d = 1; d < s.long; d += 2) for (const i of [0, 1, 2]) for (const k of [-1, 1]) {
+      if (i === s.axis) continue
+      const p = s.at.map((v, n) => v + (n === s.axis ? s.dir * d : n === i ? k * SCREW.radius : 0))
+      if (!wood.some((w) => p.every((v, n) => v > w.from[n] - 0.01 && v < w.to[n] + 0.01))) return false
+    }
+    return true
+  }
+  for (const m of machines()) {
+    const wood = m.blocks.filter((k) => k.batten)
+    const { screws, missed } = frameScrews(m.id)
+    wrong.push(...missed.map((v) => `${v} sans vis`))
+    screws.forEach((s, i) => {
+      if (!within(s, wood)) wrong.push(`${m.id} : vis ${i} ressort`)
+      if (screws.slice(i + 1).some((o) => overlap(room(s, SCREW.radius + 1), room(o, SCREW.radius + 1)))) wrong.push(`${m.id} : vis ${i} dans une autre`)
+      if (wood.some((k) => !LATE.test(k.what) && overlap(access(s), k, 0.1))) wrong.push(`${m.id} : vis ${i} sans accès`)
+    })
+  }
+  const wood = [...l.stays, ...l.pieces.filter((p) => p.name === 'Traverse')]
+  for (const s of stayScrews(l)) if (!within(s, wood)) wrong.push('vis de renfort hors du bois')
+  verify('vis des lambourdes', wrong)
+}
 /** Une machine seule, à sa place. */
 const chosen = (id) => [0, 1, 2].map((i) => (machines().find((m) => m.id === id).bay === i ? id : null))
 // ---- les machines dessinées en détail : la boîte de chaque morceau, en place et pendant la sortie ----

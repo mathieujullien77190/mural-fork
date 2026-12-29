@@ -27,6 +27,8 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 <!-- caissons -->
 
+**Vis à bois à tête cruciforme, et colle à bois à chaque croisement.** Embout **PZ2** pour des vis de 5 marquées Pozidriv, PH2 pour des Phillips : le mauvais embout abîme la croix. La 3D montre chaque vis, à une place où elle n'en touche pas d'autre : regarde-la avant de percer. Serre-joints, visse, essuie la colle, laisse sécher une nuit.
+
 1. Monte à plat les deux côtés : deux montants et deux longerons, colle et deux vis de 5 × 60 à chaque croisement, en avant-trou de 3,5 mm. **Pas plus longues que 60** à ces endroits : elles sortiraient de l'autre côté. Là où une lambourde pose sur une autre ou contre son bout : 5 × 100, avant-trou de 3,5 mm sur toute la longueur.
 2. Relie-les avec les traverses, contre le dedans des montants, d'équerre avant de serrer.
 3. **Cadre de la scie** : toutes les lambourdes **sur chant, 58 mm en hauteur**. De chaque côté, un patin dehors, puis les deux montants contre lui, puis le longeron du haut contre leur dedans. Quatre traverses en haut, deux en bas.

@@ -2,6 +2,7 @@ import { mainLength, power } from './power.ts'
 import { nb } from '#lib/ui'
 import { BACK, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, MDF, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
+import { screwCount } from './screws.ts'
 import { machines, type Block, SKID } from './machines.ts'
 
 /** Pièces du châssis en MDF : tout ce qui est derrière, à la demande de l'utilisateur. Le reste est en contreplaqué. */
@@ -47,24 +48,6 @@ export const battenList = () => {
 }
 export const stripSticks = (): Stick[] => battens().map((k) => ({ name: k.what, length: sizeOf(k) }))
 export const strips = (): number[][] => packSticks(stripSticks(), STRIP.length, STRIP.extra).map((b) => b.cuts.map((c) => c.length))
-/** Vis des caissons, là où deux lambourdes d'une même machine se touchent. À plat, l'une contre l'autre : deux courtes. L'un sur l'autre ou en bout : des longues, une seule si le contact est petit. */
-export const battenScrews = () => {
-  const out = { short: 0, long: 0 }
-  for (const m of machines()) {
-    const list = m.blocks.filter((k) => k.batten)
-    list.forEach((a, i) => {
-      for (const c of list.slice(i + 1)) {
-        const share = [0, 1, 2].map((k) => Math.min(a.to[k], c.to[k]) - Math.max(a.from[k], c.from[k]))
-        const axis = share.findIndex((v) => Math.abs(v) < 0.01)
-        const faces = share.filter((v) => v > 20)
-        if (axis < 0 || faces.length !== 2) continue
-        if ([a, c].every((q) => q.to[axis] - q.from[axis] === BATTEN.thin)) out.short += 2
-        else out.long += Math.max(...faces) > 40 ? 2 : 1
-      }
-    })
-  }
-  return out
-}
 /** Bois d'un caisson, cales comprises (kg). */
 export const crateWeight = (name: string) => machines().flatMap((m) => m.blocks).filter((k) => k.what.startsWith(name)).reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * (k.batten ? DENSITY.pine : DENSITY.panel), 0)
 /** Contreplaqué de 15 : plateaux, tiroirs, tablettes et cales. */
@@ -184,9 +167,9 @@ export const hardwareTable = (l: Layout) => {
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, '**4**', 'Cadre de la perceuse : deux par longeron du bas, dans la glissière. Pas dessinées'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${4 * SKID.at.length}**`, 'Cadres de la scie et de la raboteuse : deux par patin, dans la glissière, à enlever pour l’échange. Pas dessinées'],
     ['Vis à bois 5 × 50', `**${h.screws}**`, 'Plateaux, par-dessous : tête au fond d’un logement de 25 mm. Pas encore dessinées'],
-    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${battenScrews().short}**`, 'Caissons : lambourdes à plat l’une contre l’autre, avec de la colle'],
-    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${battenScrews().long}**`, 'Caissons : lambourde posée sur une autre, ou contre son bout'],
-    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${2 * l.stays.length}**`, 'Renforts des plateaux : une à chaque bout, à travers la traverse, avec de la colle'],
+    [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${screwCount().short}**`, 'Cadres des machines, tête cruciforme : lambourdes à plat l’une contre l’autre, avec de la colle'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().long}**`, 'Cadres des machines, tête cruciforme : lambourde posée sur une autre, ou contre son bout, avec de la colle'],
+    [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().stays}**`, 'Renforts des plateaux, tête cruciforme : une à chaque bout, à travers la traverse, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière : par-dessous, à travers l’étagère, dans son chant, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant, avec de la colle. Avant-trou de 3 mm'],
