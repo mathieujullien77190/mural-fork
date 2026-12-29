@@ -8,7 +8,7 @@ import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
 import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
-import { frameScrews, stayScrews } from './calc/screws.ts'
+import { frameScrews, holdScrews, holesIn, stayScrews, topScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createPencils, createTray } from './boxes.ts'
 import { cornerOf, TRAYS } from './calc/boxes.ts'
@@ -46,7 +46,7 @@ export const PARTS: Part[] = [
   { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie, de la perceuse et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes tiges que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'chariot', label: 'Chariot de transfert', group: 'Places', info: 'Il se montre quand tu sors la machine du centre. Ses coulisses sont à la même hauteur que celles de l’établi : la machine passe de l’un à l’autre sans la porter. Roulettes freinées avant de pousser. Pas encore dans les listes de bois.' },
-  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie, de la raboteuse et de la perceuse, et renforts sous les plateaux. Têtes noyées à fleur. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Celles qui tiennent les cadres sur l’établi, à enlever, ne sont pas dessinées.' },
+  { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie, de la raboteuse et de la perceuse, et renforts sous les plateaux. Sans colle : dessus en contreplaqué, et vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
   { id: 'butée', label: 'Rails et butée des bacs', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
   { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Cinq bacs Euronorm de 60 × 40 × 32 cm, en bas, deux sous chaque table de gauche et un sous la perceuse, et trois de 20 cm de haut sous la scie, l’affleureuse et le tiroir de droite, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de chaque paire de bacs, et un à droite, au-dessus de son bac : caisse en MDF de 15 mm, façade en contreplaqué. Chacun s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
@@ -120,6 +120,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     parent.add(o)
   }
   // ---- bois ----
+  const held = stayScrews(l)
   l.pieces.forEach((p, i) => {
     if (p.name === 'Plaque arrière') return put('plaque', `plaque-${i}`, `Plaque arrière : ${Math.round(p.to[0] - p.from[0])} × ${p.to[1] - p.from[1]} mm`, sheet(p.from, p.to, true))
     if (p.name === 'Étagère') return put('étagère', `étagère-${i}`, `Étagère : ${Math.round(p.to[0] - p.from[0])} × ${SHELF.depth} mm`, sheet(p.from, p.to, true))
@@ -140,7 +141,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     } else if (!p.mark) o.add(board(p.from, p.to))
     else {
       const near = l.crossings.filter((c) => c.beam === p || c.post === p).map((c) => (c.beam === p ? c.post : c.beam))
-      o.add(block(p.from, p.to, pine, null, pocketsOf(l, p)), ...letters(p, near))
+      o.add(block(p.from, p.to, pine, null, [...pocketsOf(l, p), ...holesIn(p, held)]), ...letters(p, near))
     }
     put(p.part, `bois-${i}`, p.mark ? `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm` : `${p.name} : ${[...size].sort((a, b) => b - a).slice(0, 2).map(Math.round).join(' × ')} mm`, o)
   })
@@ -235,7 +236,6 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('technique', 'serflex', `Serflex : ${ties.length}`, held)
   }
 
-  const held = stayScrews(l)
   put('vis', 'vis-renforts', `Vis à bois des renforts, avec de la colle : ${held.length}`, createScrews(held))
   l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine)))
   l.rails.forEach((r, i) => put('butée', `rail-${i}`, `${r.what} : lambourde de ${Math.round(Math.max(r.to[0] - r.from[0], r.to[2] - r.from[2]))} mm`, block(r.from, r.to, pine)))
@@ -252,7 +252,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   }
 
   // ---- places et machines ----
-  const solid = (k: Block): THREE.Object3D => {
+  const solid = (k: Block, screws: Screw[] = []): THREE.Object3D => {
     if (k.bite) {
       const [[x0, y, z0], [x1, top, z1], { half, front }] = [k.from, k.to, k.bite]
       const shape = new THREE.Shape([[x0, z1], [x1, z1], [x1, z0], [half, z0], [half, front], [-half, front], [-half, z0], [x0, z0]].map(([x, z]) => new THREE.Vector2(x, -z)))
@@ -262,7 +262,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       inkEdges(mesh, shape, top - y, 1)
       return mesh
     }
-    if (k.look === 'bois') return k.to[1] - k.from[1] < 40 && !k.batten ? board(k.from, k.to) : block(k.from, k.to, pine)
+    if (k.look === 'bois') return k.to[1] - k.from[1] < 40 && !k.batten ? board(k.from, k.to) : block(k.from, k.to, pine, null, k.batten ? holesIn(k, screws) : [])
     const size = k.to.map((v, i) => v - k.from[i]) as P3
     let g: THREE.BufferGeometry
     if (k.round === undefined) g = new THREE.BoxGeometry(...size)
@@ -304,19 +304,21 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       }
       moving.add(router.group)
     }
+    const [glued, tops, keep] = [frameScrews(m.id).screws, topScrews(m.id), holdScrews(m.id)]
+    const screws = [...glued, ...keep]
     const names = [...new Set(m.blocks.map((k) => k.what))].filter((what) => what !== ROUTER_FOOT)
     for (const what of names) {
       const o = new THREE.Group()
-      o.add(...m.blocks.filter((k) => k.what === what).map(solid))
+      o.add(...m.blocks.filter((k) => k.what === what).map((k) => solid(k, screws)))
       put(m.id, `${m.id}-${i}-${what}`, what, o, moving)
     }
-    const { screws } = frameScrews(m.id)
-    if (screws.length) put('vis', `vis-${m.id}`, `Vis à bois du cadre, avec de la colle : ${screws.length}`, createScrews(screws), moving)
+    for (const [key, label, list] of [['cadre', 'Vis à bois du cadre, avec de la colle', glued], ['dessus', 'Vis à bois du dessus en contreplaqué', tops], ['tenue', 'Vis qui tiennent la machine sur l’établi, à enlever pour la sortir', keep]] as const)
+      if (list.length) put('vis', `vis-${key}-${m.id}`, `${label} : ${list.length}`, createScrews([...list]), moving)
   })
   const parts = cart(l, l.bays[0].wide)
   for (const what of new Set(parts.map((k) => k.what))) {
     const o = new THREE.Group()
-    o.add(...parts.filter((k) => k.what === what).map(solid))
+    o.add(...parts.filter((k) => k.what === what).map((k) => solid(k)))
     put('chariot', `chariot-${what}`, what, o, trolley)
   }
 

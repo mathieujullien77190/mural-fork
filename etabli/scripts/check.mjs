@@ -246,11 +246,11 @@ verify('longueur de la pièce, course et flexion', [
 }
 // ---- vis des cadres et des renforts : chacune dans du bois d'un bout à l'autre, sans en toucher une autre, et la visseuse passe ----
 {
-  const { access, frameScrews, LATE, room, SCREW, stayScrews } = await import('../src/calc/screws.ts')
+  const { access, frameScrews, holdScrews, holesIn, LATE, room, SCREW, stayScrews, topScrews } = await import('../src/calc/screws.ts')
   const wrong = []
   // tous les 2 mm, le tour du corps de la vis est dans du bois
   const within = (s, wood) => {
-    for (let d = 1; d < s.long; d += 2) for (const i of [0, 1, 2]) for (const k of [-1, 1]) {
+    for (let d = 1; d < s.long + SCREW.sunk; d += 2) for (const i of [0, 1, 2]) for (const k of [-1, 1]) {
       if (i === s.axis) continue
       const p = s.at.map((v, n) => v + (n === s.axis ? s.dir * d : n === i ? k * SCREW.radius : 0))
       if (!wood.some((w) => p.every((v, n) => v > w.from[n] - 0.01 && v < w.to[n] + 0.01))) return false
@@ -260,6 +260,7 @@ verify('longueur de la pièce, course et flexion', [
   for (const m of machines()) {
     const wood = m.blocks.filter((k) => k.batten)
     const { screws, missed } = frameScrews(m.id)
+    if (wood.reduce((n, k) => n + holesIn(k, screws).length, 0) !== screws.length) wrong.push(`${m.id} : tête sans son creux`)
     wrong.push(...missed.map((v) => `${v} sans vis`))
     screws.forEach((s, i) => {
       if (!within(s, wood)) wrong.push(`${m.id} : vis ${i} ressort`)
@@ -267,8 +268,24 @@ verify('longueur de la pièce, course et flexion', [
       if (wood.some((k) => !LATE.test(k.what) && overlap(access(s), k, 0.1))) wrong.push(`${m.id} : vis ${i} sans accès`)
     })
   }
+  // celles des dessus et des glissières : dans du bois, loin des autres, et rien au-dessus de la tête
+  for (const m of machines()) {
+    const all = m.blocks.filter((k) => k.look === 'bois')
+    const { x } = l.bays[m.bay]
+    const rails = l.pieces.filter((p) => p.name === 'Glissière').map((p) => ({ from: [p.from[0] - x, p.from[1], p.from[2]], to: [p.to[0] - x, p.to[1], p.to[2]] }))
+    const [tops, keep, glued] = [topScrews(m.id), holdScrews(m.id), frameScrews(m.id).screws]
+    if (keep.length !== 4) wrong.push(`${m.id} : pas quatre vis sur l'établi`)
+    if (['perceuse', 'raboteuse'].includes(m.id) !== tops.length >= 8) wrong.push(`${m.id} : ${tops.length} vis dessus`)
+    const list = [...tops, ...keep, ...glued]
+    for (const [i, s] of [...tops, ...keep].entries()) {
+      if (!within(s, [...all, ...rails])) wrong.push(`${m.id} : vis de dessus ou de glissière ${i} hors du bois, en ${s.at.map(Math.round)}`)
+      if (all.some((k) => overlap(access(s), k, 0.1))) wrong.push(`${m.id} : vis de dessus ou de glissière ${i} couverte`)
+      if (list.some((o, n) => n !== i && overlap(room(s, SCREW.radius + 1), room(o, SCREW.radius + 1)))) wrong.push(`${m.id} : vis de dessus ou de glissière ${i} dans une autre`)
+    }
+  }
   const wood = [...l.stays, ...l.pieces.filter((p) => p.name === 'Traverse')]
   for (const s of stayScrews(l)) if (!within(s, wood)) wrong.push('vis de renfort hors du bois')
+  if (wood.reduce((n, k) => n + holesIn(k, stayScrews(l)).length, 0) !== stayScrews(l).length) wrong.push('renfort : tête sans son creux')
   verify('vis des lambourdes', wrong)
 }
 /** Une machine seule, à sa place. */
@@ -311,6 +328,11 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   const face = (q) => q.label.includes('Face de la butée, devant')
   const wrong = []
   const far = spot(face).max.z
+  // affleureuse tout en bas : la fraise ne dépasse pas, et rien ne touche le bac dessous
+  const bit = spot((q) => q.key.startsWith('affleureuse-fraise'))
+  if (bit.isEmpty() || bit.max.y > -1) wrong.push(`fraise à ${bit.max.y}`)
+  const tub = l.bins.find(({ at }) => Math.abs(at[0] - l.bays[1].x) < 1)
+  if (spot((q) => q.key !== 'affleureuse-vis').min.y < tub.at[1] + tub.high + 5) wrong.push('touche le bac')
   const loose = router.meshes.filter((q) => q.key === 'affleureuse-vis').map((q) => [q, new THREE.Box3().setFromObject(q.mesh, true).min.z])
   router.align(1)
   if (!near(Math.round((spot(face).max.z - SAW.fence) * 100) / 100, -1)) wrong.push(`face à ${spot(face).max.z}, guide à ${SAW.fence}`)

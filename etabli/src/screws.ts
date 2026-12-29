@@ -5,7 +5,7 @@ import { box, paint, rod } from './shapes.ts'
 
 const M = { zinc: paint(0xd8b85a, 0.35, 0.75), hole: paint(0x26282b, 0.7) }
 
-/** Vis à bois, tête fraisée cruciforme, noyée à fleur ; pointe vers -y. */
+/** Vis à bois, tête fraisée cruciforme, au fond de son creux ; pointe vers -y. */
 const one = (long: number): THREE.Object3D[] => {
   const { radius: r, head } = SCREW
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(head, r, 3.5, 16).translate(0, -1.5, 0), M.zinc)
@@ -20,7 +20,7 @@ export const createScrews = (list: Screw[]): THREE.Group => {
     const o = new THREE.Group()
     o.add(...one(long))
     o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3().setComponent(axis, dir))
-    o.position.set(...at)
+    o.position.set(...at).setComponent(axis, at[axis] + dir * SCREW.sunk)
     g.add(o)
   }
   fuse(g)

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { createMachine } from '#affleureuse/machine'
+import { LIFT } from '#affleureuse/sizes'
 import type { TakeModule } from '#lib/cad'
 import { fuse } from '#lib/three'
 import { ROUTER } from './calc/machines.ts'
@@ -14,11 +15,11 @@ const INSIDE = ['carte', 'contacts', 'vis-butee', 'vis-hauteur', 'rails-butee', 
 export interface RouterTable { group: THREE.Group; meshes: { mesh: THREE.Mesh; key: string; label: string; info: string }[]; align: (t: number) => void }
 /**
  * Construite une seule fois, puis reposée à chaque changement de machine : elle est lourde. C'est le modèle de son projet, pas une copie, à la demande de l'utilisateur :
- * tout changement là-bas se voit ici. Fraise au ras de la table, butée reculée à fond, son dos à 1 cm du mur. Ses câbles sont enlevés.
+ * tout changement là-bas se voit ici. Affleureuse descendue tout en bas, fraise sous la table, à sa demande ; butée reculée à fond, son dos à 1 cm du mur. Ses câbles sont enlevés.
  */
 export const createRouterTable = (take: TakeModule): RouterTable => {
   const table = createMachine(take)
-  table.move(0, ROUTER.fence)
+  table.move(LIFT.home, ROUTER.fence)
   table.group.updateMatrixWorld(true)
   const meshes: RouterTable['meshes'] = []
   const away: THREE.Object3D[] = []

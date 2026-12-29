@@ -32,7 +32,7 @@ Dans le modèle, il reste 21 cm sous le mandrin, et la colonne est derrière la 
 3. Enlève les quatre vis à bois : deux dans chaque patin du cadre.
 4. Tire le cadre, jamais la machine : il glisse des chevrons de l'établi sur ceux du chariot. **À deux si la machine est lourde.**
 5. Glisse l'autre machine jusqu'à ce que son cadre arrive 2 cm en retrait du bord des tables. Les tablettes de la raboteuse, elles, arrivent au ras du bord, avec 2 mm de jeu de chaque côté : va droit. **Rien ne l'arrête au fond** : pousse doucement.
-6. **Remets les quatre vis**, 5 × 100, tête à fleur : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
+6. **Remets les quatre vis**, 5 × 100, tête 2 mm sous le bois : elles seules empêchent la machine de glisser pendant la coupe. Contrôle le niveau à la règle (voir **Régler une place**), puis branche.
 
 L'affleureuse pose sur **deux lambourdes en travers**, juste sous ses pieds, vissées à chaque bout dans les glissières. Le cadre de la perceuse pose droit sur les glissières, vissé par ses deux longerons du bas. **Mets toujours ces vis** : sans elles, tout peut glisser vers toi. La perceuse, lourde du haut, est **boulonnée** à son cadre, jamais seulement posée.
 
@@ -61,7 +61,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide de la scie : un appui de plus à droite pour les longues planches. Le bouton **Aligner le guide de l'affleureuse** le montre. Pas essayé, et la place du guide de la scie est estimée.
 
-1. **Débranche l'affleureuse après avoir placé sa butée, et enlève la fraise** : elle est devant la butée, sur le passage de la planche.
+1. Place la butée, **descends l'affleureuse tout en bas**, fraise 3 cm sous la table, **puis débranche-la**. La fraise est devant la butée, sur le passage de la planche : au moindre doute, enlève-la.
 2. Enlève le protecteur et les cales de côté, ou ils tiennent la planche à 1 cm de la butée. Ils ne sont pas dessinés ici.
 3. Pose une grande règle contre les deux. La butée reste **1 mm en retrait** du guide de la scie, **jamais en avant** : la planche décollerait du guide, et la lame pourrait coincer.
 4. **Remets le protecteur avant de fraiser.** La butée bouge avec le travail : aligne-la de nouveau après.

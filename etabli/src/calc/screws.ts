@@ -1,26 +1,30 @@
 import { BATTEN, layout, PANEL, START, THIN, type Layout, type P3 } from './layout.ts'
-import { DRILL_SCREWS, machines, SKID, type Block, type MachineId } from './machines.ts'
+import { DRILL_SCREWS, machines, SKID, SLEEPER, type Block, type MachineId } from './machines.ts'
 
 /**
- * Vis à bois des structures en lambourde, tête cruciforme, avec de la colle : choix de l'utilisateur. `radius` : du corps ; `head` : de la tête, noyée à fleur ;
- * `clear` : demi-largeur gardée libre autour de chaque vis, pour qu'aucune n'en touche une autre.
+ * Vis à bois des structures en lambourde, tête cruciforme, avec de la colle : choix de l'utilisateur. `radius` : du corps ; `head` : de la tête ; `sunk` : elle est enfoncée d'autant sous le bois, dans un creux de rayon `hole`, à la demande de l'utilisateur ;
+ * `top` : longueur de celles des tablettes ; `clear` : demi-largeur gardée libre autour de chaque vis, pour qu'aucune n'en touche une autre.
  */
-export const SCREW = { radius: 2.5, head: 5, clear: 4.5, tip: 4 }
-/** `at` : le dessus de la tête ; `axis`, `dir` : où elle va. */
+export const SCREW = { radius: 2.5, head: 5, sunk: 2, hole: 5.6, clear: 4.5, tip: 4, top: 50 }
+/** `at` : la surface du bois, au-dessus de la tête ; `axis`, `dir` : où elle va. */
 export interface Screw { at: P3; axis: 0 | 1 | 2; dir: 1 | -1; long: number }
 interface Box { from: P3; to: P3 }
 
 const meet = (a: Box, b: Box, by = 0) => a.from.every((v, i) => v < b.to[i] - by && b.from[i] < a.to[i] - by)
-/** Le trou qu'elle prend dans le bois, avec sa marge. */
+/** Le trou qu'elle prend dans le bois, creux compris, avec sa marge. */
 export const room = ({ at, axis, dir, long }: Screw, half = SCREW.clear): Box => {
-  const from = at.map((v, i) => (i === axis ? Math.min(v, v + dir * long) : v - half)) as P3
-  return { from, to: at.map((v, i) => (i === axis ? Math.max(v, v + dir * long) : v + half)) as P3 }
+  const end = dir * (long + SCREW.sunk)
+  const from = at.map((v, i) => (i === axis ? Math.min(v, v + end) : v - half)) as P3
+  return { from, to: at.map((v, i) => (i === axis ? Math.max(v, v + end) : v + half)) as P3 }
 }
 /** Place de la visseuse, juste devant la tête. */
 export const access = ({ at, axis, dir }: Screw): Box => room({ at, axis, dir: -dir as 1 | -1, long: 60 }, 8)
 
-/** Vis qui tiennent les cadres sur les glissières : pas dessinées, mais leur place reste libre. */
-const kept = (id: MachineId, wood: Block[]): Screw[] => {
+const woodOf = (id: MachineId) => machines().find((m) => m.id === id)!.blocks.filter((k) => k.look === 'bois')
+/** Vis qui tiennent une machine sur ses glissières, sans colle : à enlever pour la sortir. */
+export const holdScrews = (id: MachineId): Screw[] => {
+  const wood = woodOf(id).filter((k) => k.batten)
+  if (id === 'affleureuse') return wood.flatMap((k) => [-SLEEPER.screw, SLEEPER.screw].map((x): Screw => ({ at: [x, k.to[1], (k.from[2] + k.to[2]) / 2], axis: 1, dir: -1, long: BATTEN.screw })))
   const low = Math.min(...wood.map((k) => k.from[1])) + BATTEN.tall
   if (id === 'scie' || id === 'raboteuse') return [-SKID.screw, SKID.screw].flatMap((x) => SKID.at.map((d): Screw => ({ at: [x, low, -d], axis: 1, dir: -1, long: BATTEN.long })))
   return id === 'perceuse' ? DRILL_SCREWS.flatMap(([x, z]) => [-x, x].map((n): Screw => ({ at: [n, low, z], axis: 1, dir: -1, long: BATTEN.long }))) : []
@@ -56,7 +60,7 @@ const place = (list: Joint[], wood: Block[], fixed: Screw[]) => {
     const free = (s: Screw) => ![...screws, ...fixed].some((o) => meet(room(s), room(o))) && !wood.some((k) => !LATE.test(k.what) && meet(access(s), k, 0.1))
     // par le bois le plus mince d'abord ; la vis la plus longue qui ne ressort pas
     const good = [[a, c], [c, a]].sort((p, q) => thick(p[0]) - thick(q[0])).flatMap(([near, far]) => {
-      const long = [BATTEN.long, BATTEN.screw].find((n) => n >= thick(near) + 24 && n <= thick(near) + thick(far) - SCREW.tip)
+      const long = [BATTEN.long, BATTEN.screw].find((n) => n >= thick(near) + 24 && n <= thick(near) + thick(far) - SCREW.tip - SCREW.sunk)
       if (!long) return []
       const dir: 1 | -1 = far.from[axis] >= near.to[axis] - 0.01 ? 1 : -1
       return layouts(share[u], share[v]).map((spots) => spots.map(([p, q]): Screw => {
@@ -77,8 +81,8 @@ const known = new Map<MachineId, { screws: Screw[]; missed: string[] }>()
 export const frameScrews = (id: MachineId) => {
   const done = known.get(id)
   if (done) return done
-  const wood = machines().find((m) => m.id === id)!.blocks.filter((k) => k.batten)
-  const fixed = kept(id, wood)
+  const wood = woodOf(id).filter((k) => k.batten)
+  const fixed = holdScrews(id)
   let list = joints(wood)
   let best = place(list, wood, fixed)
   for (let n = 0, now = best; n < 40 && now.missed.length; n++) {
@@ -92,6 +96,33 @@ export const frameScrews = (id: MachineId) => {
   return out
 }
 
+/** Vis des tablettes de la raboteuse et de la table de la perceuse, par-dessus, dans tout ce qui les porte : montants, longerons, et cales jusque dans leur traverse. Une tous les 20 cm environ. */
+export const topScrews = (id: MachineId): Screw[] => {
+  const blocks = woodOf(id)
+  const taken = [...frameScrews(id).screws, ...holdScrews(id)]
+  const out: Screw[] = []
+  for (const top of blocks.filter((k) => !k.batten && k.to[1] === 0)) for (const k of blocks) {
+    if (k === top || Math.abs(k.to[1] - top.from[1]) > 0.01) continue
+    const [from, to] = [0, 2].map((i) => [Math.max(k.from[i], top.from[i]), Math.min(k.to[i], top.to[i])]).reduce<[number[], number[]]>(([a, b], [p, q]) => [[...a, p], [...b, q]], [[], []])
+    const size = to.map((v, i) => v - from[i])
+    if (Math.min(...size) < 20) continue
+    const along = size[0] > size[1] ? 0 : 1
+    const count = Math.ceil(size[along] / 200)
+    for (let n = 0; n < count; n++) {
+      const spot = [0, 8, -8, 16, -16, 24, -24, 32, -32].flatMap((a) => [0, 6, -6].map((b): Screw => {
+        const p = from.map((v, i) => v + (i === along ? (size[i] * (n + 0.5)) / count + a : size[i] / 2 + b))
+        return { at: [p[0], 0, p[1]], axis: 1, dir: -1, long: SCREW.top }
+      })).find((s) => [s.at[0], s.at[2]].every((v, i) => v > from[i] + 9 && v < to[i] - 9) && ![...taken, ...out].some((o) => meet(room(s), room(o))))
+      if (spot) out.push(spot)
+    }
+  }
+  return out
+}
+/** Creux des têtes dans une pièce : ceux qui s'ouvrent sur une de ses faces. */
+export const holesIn = ({ from, to }: Box, list: Screw[]) => list
+  .filter(({ at, axis, dir }) => Math.abs(at[axis] - (dir > 0 ? from : to)[axis]) < 0.01 && at.every((v, i) => i === axis || (v > from[i] && v < to[i])))
+  .map(({ at, axis, dir }) => ({ at, axis, out: -dir, depth: SCREW.sunk, radius: SCREW.hole }))
+
 /** Renforts des plateaux : une vis à chaque bout, à travers la traverse. */
 export const stayScrews = (l: Layout): Screw[] => l.stays.flatMap((k) => ([1, -1] as const).map((dir): Screw => ({
   at: [dir > 0 ? k.from[0] - THIN : k.to[0] + THIN, -PANEL - BATTEN.tall / 2, (k.from[2] + k.to[2]) / 2], axis: 0, dir, long: BATTEN.long,
@@ -100,5 +131,6 @@ export const stayScrews = (l: Layout): Screw[] => l.stays.flatMap((k) => ([1, -1
 /** Vis à acheter pour les cadres, par longueur. */
 export const screwCount = () => {
   const all = machines().flatMap((m) => frameScrews(m.id).screws)
-  return { short: all.filter((s) => s.long === BATTEN.screw).length, long: all.filter((s) => s.long === BATTEN.long).length, stays: stayScrews(layout(START)).length }
+  const tops = machines().reduce((n, m) => n + topScrews(m.id).length, 0)
+  return { tops, short: all.filter((s) => s.long === BATTEN.screw).length, long: all.filter((s) => s.long === BATTEN.long).length, stays: stayScrews(layout(START)).length }
 }
