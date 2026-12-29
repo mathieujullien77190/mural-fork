@@ -46,7 +46,7 @@ export const START: Settings = { height: 970, depth: 600, bay: 720 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur. */
 export const ROOM = { wall: 3200, right: 2300, gap: 10 }
-/** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 5 mm de chaque côté (`play`), à sa demande ; et la table au bout, à droite, celle des trois tiroirs, élargie d'autant à sa demande. */
+/** Deuxième place, celle où l'affleureuse reste montée, à sa demande : juste sa largeur, vis comprises (`ROUTER.arms`), et 5 mm de chaque côté (`play`), à sa demande ; et la table au bout, à droite, celle du tiroir de droite, élargie d'autant à sa demande. */
 export const SECOND = { bay: 640, play: 5, table: 710 }
 /** Machines poussées contre le mur, à la demande de l'utilisateur : ce qui reste derrière elles. */
 export const WALL_GAP = 10
@@ -70,10 +70,10 @@ export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front
 /**
  * Un tiroir au-dessus de chaque paire de bacs, et un sous la table de droite, au-dessus de son bac, sans poignée comme les autres, à la demande de l'utilisateur ; chacun s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
  * Une seule épaisseur devant, à sa demande : la façade ferme la caisse.
- * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse, et `lift` : son bas au-dessus de celui de la façade ;
+ * `slide` : la coulisse, cotes de sa fiche ; `y` : du sol au bas de la façade ; `face` : sa hauteur ; `cheek` : hauteur des joues, qui laissent libres les écrous des coulisses de la place ; `side` : hauteur de la caisse ; `deeper` : ce que celui de droite a en plus, vers le bas, au-dessus de son bac moins haut, à sa demande ; `lift` : son bas au-dessus de celui de la façade ;
  * `gap` : jour entre la façade et chaque poteau : elle est entre eux, à fleur de leur devant, à sa demande ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
  */
-export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, cheek: 80, side: 125, lift: 15, rib: { thick: 10, wide: 40 }, gap: 2, load: 30 }
+export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, cheek: 80, side: 125, deeper: 50, lift: 15, rib: { thick: 10, wide: 40 }, gap: 2, load: 30 }
 
 /**
  * Lambourdes de sapin de 38 × 63 dégauchies, choix de l'utilisateur, pour tout ce qui était en tasseau : caissons des machines, rails, guides et butées des bacs. Collées, deux vis par croisement :
@@ -361,10 +361,11 @@ export const layout = (s: Settings) => {
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
   type Slab = { what: string; from: P3; to: P3; mdf?: boolean; batten?: boolean }
   const chests = [close, far, end].map((cols) => {
-    const { y: y0, face } = DRAWER
+    const more = cols === end ? DRAWER.deeper : 0
+    const [y0, face, side] = [DRAWER.y - more, DRAWER.face + more, DRAWER.side + more]
     const [a, b] = [cols[0].x + THIN, cols[1].x] // faces des poteaux
     const [front, bottom] = [Z.devant + TALL - PANEL, floor + y0 + DRAWER.lift]
-    const y = bottom + DRAWER.side / 2 // milieu des coulisses
+    const y = bottom + side / 2 // milieu des coulisses
     const { long, high, thick } = DRAWER.slide
     const [inner, outer] = [a + PANEL + thick, b - PANEL - thick]
     const back = front - long
@@ -378,8 +379,8 @@ export const layout = (s: Settings) => {
       ...[back + PANEL, (back + PANEL + front - rib) / 2, front - rib].map((z) => slab('Tiroir, renfort en travers', [inner + PANEL + rib, bottom, z], [outer - PANEL - rib, bottom + under, z + rib])),
     ]
     const main: Slab[] = [
-      ...pair('Tiroir, côté', (k) => (k ? [outer - PANEL, outer] : [inner, inner + PANEL]), DRAWER.side, [back, front]),
-      slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + DRAWER.side, back + PANEL]),
+      ...pair('Tiroir, côté', (k) => (k ? [outer - PANEL, outer] : [inner, inner + PANEL]), side, [back, front]),
+      slab('Tiroir, bout', [inner + PANEL, bottom, back], [outer - PANEL, bottom + side, back + PANEL]),
       slab('Tiroir, dessous', [inner + PANEL, bottom + under, back + PANEL], [outer - PANEL, bottom + under + PANEL, front]),
     ]
     const door = slab('Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL])

@@ -109,6 +109,6 @@ Pour le tiroir de droite : un quadrillage de 6 × 6 cases de 84 mm au fond, et 2
 4. Les lattes A vont de gauche à droite, entailles en haut. Les B vont d'avant en arrière, entailles en bas : elles descendent dans les A. Les petits creux sont toujours en haut.
 5. Pose-le au fond du tiroir, contre la façade. Il reste 2,5 cm vides derrière. Pas de colle dessous : il se retire pour nettoyer.
 6. **Les boîtes** : le dessous d'abord dans le dos et le devant, puis les deux côtés. Colle, élastiques, équerre. Aucune colle sur les pieds.
-7. Une boîte basse va dans le quadrillage, ou sur une autre basse. Deux étages au plus : au-dessus, le tiroir ne ferme plus.
+7. Une boîte basse va dans le quadrillage, ou sur une autre basse. Trois étages au plus : au-dessus, le tiroir ne ferme plus. Le plan en prévoit deux.
 
 <!-- plan-rangement -->
