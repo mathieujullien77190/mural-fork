@@ -297,6 +297,8 @@ export const layout = (s: Settings) => {
       const next = mids[k + 1]
       // de chaque côté de la perceuse ; celle de droite est aussi sous le joint des deux planches, à sa demande
       if (w.cols[k] === far[1]) return [x, drillX - cut - THIN / 2, joint]
+      // rien sur la file suivante, à 12 cm de celle du joint, à sa demande : la prochaine est au milieu de ce qui reste
+      if (w.cols[k] === close[0]) return [(joint + next) / 2]
       if (next === undefined) return [x]
       return next - x > 380 ? [x, (x + next) / 2] : [x]
     })
