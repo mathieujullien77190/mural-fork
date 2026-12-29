@@ -322,7 +322,7 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
 // ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----
 {
   const { CABLE, HUB, outletY, power, POWER_STRIP } = await import('../src/calc/power.ts')
-  const { strips, hub, z, cords, junctions, ties, plugs, hooks } = power(l)
+  const { strips, hub, z, cords, junctions, ties, plugs } = power(l)
   const solid = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.rails.map((r) => ({ ...r, name: r.what })),
     ...l.bins.map(({ at, high }) => ({ name: 'bac', from: [at[0] - BIN.wide / 2, at[1], at[2] - BIN.long / 2], to: [at[0] + BIN.wide / 2, at[1] + high, at[2] + BIN.long / 2] })),
     ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()].map((k) => ({ name: k.what, from: k.from, to: k.to }))),
@@ -341,9 +341,8 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   if (outletY(POWER_STRIP, 0) - POWER_STRIP.plug.radius < 10 || POWER_STRIP.y + POWER_STRIP.long > BACK_POST - 5) wrong.add('multiprise trop basse ou trop haute')
   for (const p of l.sockets) if (!cords.some((c) => { const e = c.way.at(-1); return c.kind === 'main' && Math.abs(e[0] - p) < 1 && e[1] > SOCKETS.y && e[1] < SOCKETS.y + SOCKETS.high && Math.abs(e[2] + START.depth + SOCKETS.inset + SOCKETS.deep) < 1 })) wrong.add(`bloc en ${Math.round(p)} sans courant`)
   if (cords.filter((c) => c.kind === 'lamp').length !== l.lamps.length || new Set(plugs.map((p) => `${p.into} ${p.dir} ${p.y}`)).size !== plugs.length || plugs.some((p) => p.into === 'strip' && p.dir > 0 && p.y === outletY(POWER_STRIP, 0))) wrong.add('deux fiches dans la même prise')
-  // ceux des outils : dans leurs crochets, sans serflex, et jamais derrière les poteaux
+  // ceux des outils : sans serflex, et jamais derrière les poteaux
   for (const c of cords.filter((q) => /perceuse|affleureuse|aspirateur/.test(q.label))) if (c.way.some((p) => p[2] < l.rows.derrière) || ties.some((t) => c.way.some((p) => Math.hypot(...p.map((v, k) => v - t.at[k])) < 8))) wrong.add(`${c.label} attaché, ou contre le mur`)
-  for (const h of hooks) { if (!cords.some((c) => c.way.some((p) => Math.hypot(...p.map((v, k) => v - h.at[k])) < 8))) wrong.add('crochet vide'); against('crochet', { from: [h.at[0] - 2, h.at[1] - 7, h.at[2] - 10], to: [h.at[0] + 2, h.top, h.at[2] + 11] }) }
   // les câbles des lampes tiennent dans le centimètre laissé au mur
   if (cords.some((c) => c.kind === 'lamp' && c.way.some((p) => p[2] - CABLE[c.kind] < l.rows.derrière - WALL_GAP))) wrong.add('câble de lampe contre le mur')
   // deux câbles ne passent jamais au même endroit

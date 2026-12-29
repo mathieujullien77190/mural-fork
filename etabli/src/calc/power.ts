@@ -87,25 +87,18 @@ export const power = (l: Layout) => {
   const high = SOCKETS.y + SOCKETS.high / 2
   /** Au dos d'un poteau, jusqu'au bloc voisin, à la demande de l'utilisateur ; il entre par derrière. */
   const climb = (px: number, y: number, x: number): P3[] => [[px, y, cord], [px, high, cord], [x, high, cord], [x, high, -l.settings.depth - SOCKETS.inset - SOCKETS.deep]]
-  // ---- perceuse et affleureuse : sous les tables, sans serflex, à la demande de l'utilisateur : il doit pouvoir les enlever. Posés dans des crochets ouverts, sous la poutre haute de derrière ----
-  const hooks: { at: P3; top: number }[] = []
+  // ---- perceuse et affleureuse : sous les tables, sans serflex, à la demande de l'utilisateur : il doit pouvoir les enlever. Pas de fixation dessinée : il verra une fois tout monté ----
   const [way, over] = [-600, -241]
-  const hang = (mark: string) => {
-    const p = beam(mark)
-    for (const f of [0.2, 0.5, 0.8]) hooks.push({ at: [p.from[0] + (p.to[0] - p.from[0]) * f, over, way], top: p.from[1] })
-  }
   {
     const x = l.bays[2].x + 40
     const [y, end] = [outletY(POWER_STRIP, 1), tip(POWER_STRIP, strips[0])]
     add('Câble de la perceuse', 'lead', [[x, 440, -545], [x, 440, -581], [x, over, -581], [x + 60, over, way], [end + 37, over, way], [end + 37, over, z + 27], [end + 37, y, z + 27], [end + 37, y, z], [end, y, z]], { x: left + POWER_STRIP.deep, y, dir: 1, into: 'strip' })
-    hang('H4')
   }
   // l'affleureuse sur la multiprise de droite, à la demande de l'utilisateur ; elle en a déjà une dans son caisson : garder l'avertissement
   {
     const { x, y: reel, z: deep } = ROUTER_REEL
     const [from, y, end] = [l.bays[1].x + x, outletY(POWER_STRIP, 2), tip(POWER_STRIP, strips[1])]
     add('Rallonge de l’affleureuse', 'lead', [[from, reel, deep], [from - 90, reel, deep], [from - 90, over, deep], [from - 90, over, way], [end - 37, over, way], [end - 37, over, z + 27], [end - 37, y, z + 27], [end - 37, y, z], [end, y, z]], { x: right - POWER_STRIP.deep, y, dir: -1, into: 'strip' })
-    hang('H6')
   }
   // l'aspirateur aussi, à sa demande : libre, puisqu'il sort en roulant
   {
@@ -146,7 +139,7 @@ export const power = (l: Layout) => {
   }
   // et sur embase, au dos des poteaux
   for (const x of [middle(v2), v8.from[0] + 10, v10.to[0] - 10, middle(v16)]) for (const y of [-700, -480, -260, -40, 180]) ties.push({ at: [x, y, cord], axis: 1, r: CABLE.main, face: rear })
-  return { strips, hub, z, plugs, cords, junctions, ties, hooks }
+  return { strips, hub, z, plugs, cords, junctions, ties }
 }
 /** Mètres à acheter : les trois longueurs de 3G2,5 dessinées, et 20 cm à chaque bout pour raccorder. */
 export const mainLength = (l: Layout): number => Math.ceil((power(l).cords.filter((c) => c.kind === 'main').reduce((n, c) => n + c.long, 0) + 10 * 200) / 1000)

@@ -35,11 +35,6 @@ export const plug = (x: number, y: number, z: number, dir: number): THREE.Mesh[]
 export const cable = (way: readonly P3[], kind: Cord['kind']) => new THREE.Mesh(strand(way, CABLE[kind], 10), M.black)
 export const createHub = () => createOutlets(HUB, 1, true)
 export const createJunction = ({ from, to }: { from: P3; to: P3 }) => box(M.grey, from, to)
-/** Crochet ouvert, vissé sous une poutre : le câble s'y pose et en sort à la main. */
-export const createHook = ({ at: [x, y, z], top }: { at: P3; top: number }): THREE.Mesh[] => {
-  const [r, low] = [1.6, y - CABLE.lead - 1.6]
-  return [rod(M.steel, r, [x, top, z + 9], [x, low, z + 9]), rod(M.steel, r, [x, low, z + 9], [x, low, z - 8]), rod(M.steel, r, [x, low, z - 8], [x, y + 3, z - 8])]
-}
 /** Serflex : une bande autour de la poutre et du câble, ou un anneau sur son embase. */
 export const createTie = ({ at, axis, r, plate, face, beam }: Tie): THREE.Mesh[] => {
   if (beam) {

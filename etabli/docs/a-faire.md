@@ -33,6 +33,7 @@ Machines débranchées.
 
 - **La largeur des places** : 72 cm au centre et à gauche, 64 cm pour l'affleureuse, qui en fait 63 avec ses vis. Les quatre machines y tiennent, chacune à sa place ; à revoir si une mesure bloque.
 - **Le vide de chaque côté de l'affleureuse**, 2,2 cm entre elle et les tables : tu cherches comment le fermer. En attendant, ne fais pas glisser de longue planche en travers.
+- **Comment tenir les câbles des outils** sous les tables : à voir une fois tout monté. Ils doivent pouvoir s'enlever.
 - **La hauteur du fond** : 33,8 cm au-dessus des tables.
 - **Les quatre prises du fond** : choisir le modèle, puis mesurer son ouverture (60 × 60 mm supposés) et sa profondeur, 6 cm au plus.
 - **Le rangement du tiroir et la boîte à crayons** : couper la feuille d'essai, puis dire quelles tailles de boîtes il te faut.
