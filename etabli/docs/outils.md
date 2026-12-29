@@ -49,6 +49,7 @@ Trouvés dans les vieux tickets, pas encore de place :
 - ✅ Pinces : universelle, à bec, multiprise, coupante, tenaille, coupe-tôle, à dénuder. Même bac.
 - ✅ Clé à molette, clé en T, tournevis et tournevis testeurs. Même bac.
 - ✅ Ciseaux à bois, spatules, couteau de peintre, brosse métallique, deux petits pieds-de-biche. Même bac.
+- ✅ Pinceaux et turbine de malaxeur : bac « Peinture », sous la scie.
 - ✅ Pistolet à cartouche, avec les colles, mastics et huiles : bac « Colles et mastics ».
 
 Vus sur tes photos, sauf les cutters et les clés, ils ne sont pas dessinés un par un. Les autres n'ont pas encore de place :
@@ -59,7 +60,6 @@ Vus sur tes photos, sauf les cutters et les clés, ils ne sont pas dessinés un 
 - Peigne à colle, lisseur de joints.
 - Gabarits Wolfcraft : vissage invisible Undercover Jig, tourillons de 6, 8 et 10 mm, foret centreur.
 - Tire-fil de 30 m.
-- Turbine de malaxeur pour peinture.
 - Pioche et bêche.
 
 ## Mèches, embouts et lames

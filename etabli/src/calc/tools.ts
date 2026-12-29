@@ -20,7 +20,7 @@ export const TOOLS: Tool[] = [
 export const BIN_USES: ({ name: string; what: string } | null)[] = [
   { name: 'Outils à main', what: 'pinces, tournevis, clés, ciseaux à bois, spatules, brosse, pieds-de-biche' },
   { name: 'Colles et mastics', what: 'cartouches et pistolet, colle à bois, huiles' },
-  null,
+  { name: 'Peinture', what: 'pots, pinceaux et rouleaux' },
   null,
 ]
 /** `gap` : entre deux boîtes ; `deep` : entre une boîte et celle de derrière ; `tight` : entre deux boîtes posées sur une autre ; `front` : du bord des tables à elles. */

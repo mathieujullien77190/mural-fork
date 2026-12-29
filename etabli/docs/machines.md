@@ -143,10 +143,10 @@ Leur nom est écrit devant.
 |---|---|
 | **Outils à main**, à gauche | Pinces, tournevis, clés plates Kenston et à molette, ciseaux à bois, spatules, brosse, pieds-de-biche |
 | **Colles et mastics**, à côté | Cartouches debout, pistolet, colles, huiles |
-| Sous la scie | Rien pour l'instant |
+| **Peinture**, sous la scie | Pots, pinceaux, turbine de malaxeur |
 | Sous l'affleureuse | Rien pour l'instant |
 
-- **Colles et huiles** : bouchons fermés, loin des copeaux et de la chaleur. **Un chiffon plein d'huile à bois peut prendre feu tout seul** : fais-le sécher à plat dehors, ou mets-le dans l'eau, jamais en boule dans le bac.
+- **Colles, huiles et peintures** : bouchons fermés, loin des copeaux et de la chaleur. **Un chiffon plein d'huile à bois peut prendre feu tout seul** : fais-le sécher à plat dehors, ou mets-le dans l'eau, jamais en boule dans le bac.
 - Les ciseaux à bois avec un capuchon.
 - Les serre-joints n'y vont pas : ils y rentreraient mal.
 
