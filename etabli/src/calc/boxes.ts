@@ -1,4 +1,4 @@
-/** Petites boîtes en contreplaqué de 3 mm à crans, accrochées sur le bord du fond comme les lampes, à la demande de l'utilisateur. Une seule pour l'instant, à crayons. La 3D et le plan laser sortent d'ici. */
+/** Petites boîtes en contreplaqué de 3 mm à crans, accrochées sur le bord du fond comme les lampes, à la demande de l'utilisateur. Une à crayons, un support pour son étui à mèches. La 3D et le plan laser sortent d'ici. */
 import { BACK, PANEL, type P3 } from './layout.ts'
 
 export type Point = [number, number]
@@ -8,7 +8,13 @@ export const BOX = { wall: 3, play: 1, lip: 43, finger: 12 }
 export interface Tray { id: string; label: string; x: number; wide: number; deep: number; high: number; bottom: number }
 export const TRAYS: Tray[] = [
   { id: 'crayons', label: 'Boîte à crayons', x: -930, wide: 90, deep: 60, high: 90, bottom: 210 },
+  { id: 'mèches', label: 'Support de l’étui à mèches', x: -1180, wide: 217, deep: 206, high: 36, bottom: 210 },
 ]
+/**
+ * Étui à mèches de l'utilisateur, déjà conçu dans son projet de découpe (`range-meches`) : cotes recopiées de là, à reprendre s'il change. Posé dans son support, à sa demande.
+ * `rows` : du fond vers soi, diamètre et place depuis le bord de derrière ; `cols` : trois lots, bois, métal, béton, trois trous de chaque. `long` : longueurs courantes des mèches.
+ */
+export const CASE = { wide: 209, deep: 198, high: 46, play: 1, cols: [35.9, 52.4, 68.9, 95.4, 111.9, 128.4, 154.9, 171.4, 187.9], rows: [[10, 32.9, 133], [9, 49.4, 125], [8, 65.9, 117], [7, 82.4, 109], [6, 98.9, 93], [5, 115.4, 86], [4, 131.9, 75], [3, 148.4, 61], [2.5, 164.9, 57], [2, 181.4, 49]] }
 /** Crayons dans leur boîte, pour montrer : posés au fond en `foot`, appuyés au ras du haut en `rim` (x, z depuis son coin). */
 export const PENCIL = { long: 175, radius: 3.6 }
 export const PENCILS: { foot: Point; rim: Point; color: number }[] = [
@@ -79,22 +85,31 @@ export const cornerOf = (t: Tray, depth: number): P3 => [t.x - t.wide / 2, t.bot
 
 /** Feuille du plan, à la taille de la machine laser. */
 export const PLAN = { width: 400, height: 320, margin: 5, gap: 5 }
+/** Les planches rangées par rangées, sur autant de feuilles qu'il faut. */
 export const layOut = () => {
-  let [x, y, row] = [PLAN.margin, PLAN.margin, 0]
-  return TRAYS.flatMap(platesOf).sort((a, b) => b.high - a.high).map((plate) => {
-    if (x + plate.wide > PLAN.width - PLAN.margin) [x, y, row] = [PLAN.margin, y + row + PLAN.gap, 0]
-    const at = { plate, x, y }
-    x += plate.wide + PLAN.gap
-    row = Math.max(row, plate.high)
+  const { margin, gap } = PLAN
+  const rows: { sheet: number; x: number; y: number; high: number }[] = []
+  const used: number[] = []
+  return TRAYS.flatMap(platesOf).sort((a, b) => b.high - a.high || b.wide - a.wide).map((plate) => {
+    let row = rows.find((r) => r.high >= plate.high && r.x + plate.wide <= PLAN.width - margin)
+    if (!row) {
+      let sheet = used.findIndex((y) => y + plate.high <= PLAN.height - margin)
+      if (sheet < 0) sheet = used.push(margin) - 1
+      rows.push((row = { sheet, x: margin, y: used[sheet], high: plate.high }))
+      used[sheet] += plate.high + gap
+    }
+    const at = { plate, sheet: row.sheet, x: row.x, y: row.y }
+    row.x += plate.wide + gap
     return at
   })
 }
+export const boxSheets = (): number => 1 + Math.max(...layOut().map((o) => o.sheet))
 const r = (v: number) => String(Math.round(v * 1000) / 1000)
-export const boxesSvg = (): string => {
-  const all = layOut()
+export const boxesSvg = (sheet: number): string => {
+  const all = layOut().filter((o) => o.sheet === sheet)
   const ring = (points: Point[], x: number, y: number, high: number) => `M${points.map(([a, b]) => `${r(x + a)} ${r(y + high - b)}`).join('L')}Z`
   const paths = all.map(({ plate: p, x, y }) => `<path d="${ring(p.outline, x, y, p.high)}"/>`)
-  const names = all.map(({ plate: p, x, y }) => `<text x="${r(x + p.wide / 2)}" y="${r(y + p.high / 2 + 1.5)}" font-size="4" text-anchor="middle">${p.label}</text>`)
+  const names = all.map(({ plate: p, x, y }) => `<text x="${r(x + p.wide / 2)}" y="${r(y + p.high / 2 + 1.5)}" font-size="4" text-anchor="middle">${p.label}${p.tray.id === 'crayons' ? '' : `, ${p.tray.id}`}</text>`)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${PLAN.width}mm" height="${PLAN.height}mm" viewBox="0 0 ${PLAN.width} ${PLAN.height}">
 <g id="decoupe" fill="none" stroke="#000" stroke-width="0.3">
 ${paths.join('\n')}

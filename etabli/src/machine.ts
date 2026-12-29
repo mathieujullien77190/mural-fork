@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board, canvasTexture, createJig, fuse, inkEdges, letters, material, plywood, quality, redLine, underInk, woodMaterials, strand } from '#lib/three'
-import { BACK, BIN, BOLT, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, OUT, PANEL, POCKET, SHELF, SOCKETS, SQUARE, STORE, TALL, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { BACK, BIN, BOLT, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, OUT, PANEL, POCKET, RANGE, RULER, SHELF, SOCKETS, SQUARE, STORE, TALL, TAPE, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { GUIDE_LINE, SAW, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
@@ -11,12 +11,12 @@ import { createBin } from './bin.ts'
 import { createLamp } from './lamp.ts'
 import { cleatScrews, frameScrews, holdScrews, holesIn, rackScrews, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
-import { createPencils, createTray } from './boxes.ts'
-import { cornerOf, TRAYS } from './calc/boxes.ts'
+import { createCase, createPencils, createTray } from './boxes.ts'
+import { BOX, CASE, cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, POWER_STRIP, tableLeads } from './calc/power.ts'
 import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
 import { FROM, JIGS, poses, traits, wordsOf } from './calc/templates.ts'
-import { createSquare } from './square.ts'
+import { createRange, createRuler, createSquare, createTape } from './square.ts'
 import { createSaw } from './saw.ts'
 import { createLaser } from './laser.ts'
 import { createMill } from './mill.ts'
@@ -39,8 +39,8 @@ export const PARTS: Part[] = [
   { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. Aux deux bouts de l’établi, un petit morceau collé ferme la fente. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
   { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, au ras du dos des poteaux ; rien derrière la scie. Les câbles des lampes sont tenus contre son dos : l’établi reste à 1 cm du mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
   { id: 'prises', label: 'Prises', group: 'Fond', info: 'Cinq prises simples : deux au bout de gauche, pour la CNC ou le laser, une à l’autre bout, et une de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
-  { id: 'boîtes', label: 'Boîte à crayons', group: 'Fond', info: 'En contreplaqué de 3 mm à crans, collée. Son crochet coiffe le bord du fond, avec 1 mm de jeu : elle se pose et s’enlève sans outil, et glisse où tu veux. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
-  { id: 'équerre', label: 'Équerre', group: 'Fond', info: 'Équerre Dexter de 40 cm, Leroy Merlin. Posée sur l’étagère, entre le fond et la plaque arrière : lame sur le chant, talon vers le haut pour l’attraper. La fiche ne donne que les 40 cm : largeur, talon et épaisseur sont estimés sur sa photo.' },
+  { id: 'boîtes', label: 'Boîtes accrochées', group: 'Fond', info: 'Boîte à crayons, et support de ton étui à mèches, en contreplaqué de 3 mm à crans, collé. Leur crochet coiffe le bord du fond, avec 1 mm de jeu : elles se posent et s’enlèvent sans outil, et glissent où tu veux. L’étui plein pèse environ 2 kg : visse le dos de son support au fond. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
+  { id: 'équerre', label: 'Équerre, règle, mètre et télémètre', group: 'Fond', info: 'Rangés sur l’étagère, entre le fond et la plaque arrière. Équerre Dexter de 40 cm : lame sur le chant, talon vers le haut ; seuls les 40 cm sont sur sa fiche. Règle Dexter de 1 m en acier, tout à droite : elle dépasse de 5 cm du bout pour l’attraper ; largeur estimée sur la photo. Mètre et télémètre Dexter debout : l’épaisseur du télémètre est estimée.' },
   { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, avec interrupteur, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie, la perceuse et deux lampes ; à droite, la troisième lampe, l’affleureuse et l’aspirateur. Les câbles des outils passent par-dessous, sans serflex : ils s’enlèvent. Leur maintien reste à voir une fois tout monté. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
   { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. La ligne vient du trou au plafond, en haut à gauche, passe par la première prise et arrive ici, puis repart vers les trois autres : du câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière, puis au dos des poteaux, tenu par des serflex ; les deux multiprises s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se desserre par-devant pour la déplacer. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
@@ -225,12 +225,24 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   const pencils = createPencils(TRAYS[0].high)
   pencils.position.set(...cornerOf(TRAYS[0], l.settings.depth))
   put('boîtes', 'crayons', 'Crayons', pencils)
+  const bits = createCase()
+  const nest = cornerOf(TRAYS[1], l.settings.depth)
+  bits.position.set(nest[0] + BOX.wall + CASE.play, nest[1] + BOX.wall, nest[2] + BOX.wall + CASE.play)
+  put('boîtes', 'mèches', `Étui à mèches, de 2 à 10 mm : ${CASE.wide} × ${CASE.deep} × ${CASE.high} mm`, bits)
   const square = createSquare()
   fuse(square)
   const shelf = l.pieces.find((p) => p.name === 'Étagère')!
   const plate = l.pieces.find((p) => p.name === 'Plaque arrière')!
   square.position.set(SQUARE.x, shelf.to[1], (plate.to[2] - l.settings.depth - PANEL) / 2)
   put('équerre', 'équerre', 'Équerre Dexter de 40 cm', square)
+  const ruler = createRuler()
+  // contre le dos du fond, et elle dépasse à droite
+  ruler.position.set(l.right + RULER.over - RULER.long, shelf.to[1], -l.settings.depth - PANEL - 8)
+  for (const [key, label, o] of [['règle', 'Règle Dexter de 1 m', ruler], ['mètre', 'Mètre ruban Dexter de 5 m', createTape()], ['télémètre', 'Télémètre laser Dexter de 20 m', createRange()]] as const) {
+    if (o !== ruler) o.position.set(key === 'mètre' ? TAPE.x : RANGE.x, shelf.to[1], (plate.to[2] - l.settings.depth - PANEL) / 2)
+    fuse(o)
+    put('équerre', key, label, o)
+  }
 
   // ---- multiprises, groupe technique et câbles ; le câble de la scie est avec elle ----
   {

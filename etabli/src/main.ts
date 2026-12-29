@@ -6,7 +6,7 @@ import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
 import templates from '../docs/gabarits.md?raw'
 import swapping from '../docs/machines.md?raw'
-import { boxesSvg } from './calc/boxes.ts'
+import { boxesSvg, boxSheets } from './calc/boxes.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
 import { battenTable, cutTable, hardwareTable, summary } from './calc/summary.ts'
@@ -166,7 +166,7 @@ const slotPicker = () => `<p><label>Largeur des fentes <select id="slot">${SLOTS
 const plans = () => sheets(slot).map((_, i, { length }) => `<div class="laser-plan"><h3>Planche ${i + 1} sur ${length}</h3><button type="button" data-sheet="${i}">Télécharger (SVG, échelle 1)</button>${templateSvg(i, slot).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>`).join('')
 const fill = (text: string) => {
   const l = layout(START)
-  const tables: Record<string, () => string> = { achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => `<div class="laser-plan"><button type="button" id="boxes-plan">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg()}</div>`, caissons: battenTable, fente: slotPicker, plan: () => `<div id="plans">${plans()}</div>`, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
+  const tables: Record<string, () => string> = { achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => Array.from({ length: boxSheets() }, (_, i) => `<div class="laser-plan"><h3>Feuille ${i + 1} sur ${boxSheets()}</h3><button type="button" data-boxes="${i}">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg(i)}</div>`).join(''), caissons: battenTable, fente: slotPicker, plan: () => `<div id="plans">${plans()}</div>`, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
 const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, calculs: theory }
@@ -192,7 +192,8 @@ const open = () => {
   $('#doc').scrollTop = 0
 }
 $('#doc-text').addEventListener('click', (e) => {
-  if (e.target instanceof HTMLElement && e.target.id === 'boxes-plan') download('etabli-boites.svg', boxesSvg(), 'image/svg+xml')
+  const boxes = e.target instanceof HTMLElement ? e.target.dataset.boxes : undefined
+  if (boxes) download(`etabli-boites-${Number(boxes) + 1}.svg`, boxesSvg(Number(boxes)), 'image/svg+xml')
   const sheet = e.target instanceof HTMLElement ? e.target.dataset.sheet : undefined
   if (sheet) download(`etabli-gabarits-${Number(sheet) + 1}.svg`, templateSvg(Number(sheet), slot), 'image/svg+xml')
 })

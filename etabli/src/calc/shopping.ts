@@ -1,6 +1,8 @@
 /** Page « Achats » : une ligne par produit, comme pour la table d'affleureuse, à la demande de l'utilisateur. Le détail est dans la page « Pièces ». Prix lus le 29 décembre 2026. */
 import { BAR, barSticks, hardware, mdfSheets, PRICES, RIB, ribSticks, SHEET, sheetParts, SPARE, STRIP, stripSticks, woodScrews } from './summary.ts'
+import { boxSheets } from './boxes.ts'
 import { packSheets, packSticks } from './cuts.ts'
+import { sheets as jigSheets } from './templates.ts'
 import { BATTEN, KERF, MDF, type Layout } from './layout.ts'
 import { HAND, hoses } from './hoses.ts'
 import { mainLength, power } from './power.ts'
@@ -34,7 +36,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: wood, name: 'Contreplaqué 15 mm, 160 × 80', need: packSheets(sheetParts(l), SHEET, SHEET.cut).length, product: 'Peuplier', shop: leroy, url: LINKS.sheet, pack: 1, price: SHEET.price },
     { group: wood, name: 'MDF 15 mm, 160 × 80', need: mdfSheets(l).length, product: 'MDF', shop: leroy, url: LINKS.mdf, pack: 1, price: MDF.price },
     { group: wood, name: 'Tasseaux MDF 10 × 40, 2,44 m', need: packSticks(ribSticks(l), RIB.length + KERF, KERF).length, product: 'MDF raboté', shop: leroy, url: LINKS.rib, pack: 1, price: RIB.price },
-    { group: wood, name: 'Contreplaqué 3 mm, 400 × 320', need: 1, product: 'Peuplier, 100 × 90 cm, pour la boîte à crayons', shop: leroy, url: LINKS.thin, pack: 1, price: 23.82 },
+    { group: wood, name: 'Contreplaqué 3 mm, 400 × 320', need: boxSheets() + jigSheets().length, product: 'Peuplier, 100 × 90 cm : six feuilles par panneau, pour les boîtes et les gabarits', shop: leroy, url: LINKS.thin, pack: 6, price: 23.82 },
     { group: metal, name: 'Boulons M8 × 100', need: h.frame, product: 'Lun Fix, 1 kg, environ 22', shop: 'Amazon', url: amazon('B0CKNTXQ6B'), pack: 22, price: 4.56 },
     { group: metal, name: 'Écrous M8', need: h.nuts, product: 'Lun Fix, 1 kg, environ 220', shop: 'Amazon', url: amazon('B0C9JXLPY8'), pack: 220, price: 4.05 },
     { group: metal, name: 'Rondelles M8', need: h.washers, product: 'Noldar inox, lot de 500', shop: 'Amazon', url: amazon('B0C8CWZR9X'), pack: 500, price: 18.9 },
@@ -58,6 +60,9 @@ export const shopping = (l: Layout): Buy[] => {
     { group: rest, name: 'Embouts de tuyau à étages', need: 5, product: 'De 25 à 42 mm, lot de 6', shop: 'Amazon', url: amazon('B0CKSJLMLG'), pack: 6, price: 9.99 },
     { group: rest, name: 'Colliers de tuyau, 32 à 50 mm', need: 14, product: 'Inox, lot de 10', shop: 'Amazon', url: amazon('B0D4LY9KXJ'), pack: 10, price: 8.99 },
     { group: rest, name: 'Équerre de 40 cm', need: 1, product: 'Dexter', shop: leroy, url: 'https://www.leroymerlin.fr/produits/equerre-dexter-40-cm-89124084.html', pack: 1, price: 12.99 },
+    { group: rest, name: 'Mètre ruban de 5 m', need: 1, product: 'Dexter autobloquant', shop: leroy, url: `${LINKS.site}metre-ruban-autobloquant-5-m-dexter-85609116.html`, pack: 1, price: 3.99 },
+    { group: rest, name: 'Télémètre laser de 20 m', need: 1, product: 'Dexter', shop: leroy, url: `${LINKS.site}telemetre-laser-20m-dexter-90835584.html`, pack: 1, price: 24.99 },
+    { group: rest, name: 'Règle de 1 m', need: 1, product: 'Dexter, acier', shop: leroy, url: `${LINKS.site}regle-dexter-100-cm-75540766.html`, pack: 1, price: 10.99 },
     { group: power230, name: 'Multiprises de 4 à interrupteur', need: 2, product: 'Electraline 35480, 23 cm', shop: 'Amazon', url: amazon('B0FPR4ZCQX'), pack: 1, price: 15.99 },
     { group: power230, name: 'Prises simples à encastrer', need: h.sockets, product: 'Debflex Caly noires, lot de 4', shop: 'Amazon', url: amazon('B0GDWR2XGD'), pack: 4, price: 23.4 },
     { group: power230, name: 'Boîtes d’encastrement, 68 mm', need: h.sockets, product: 'Pour cloison sèche, 40 mm de profondeur, lot de 2', shop: leroy, url: `${LINKS.site}lot-de-2-boites-encastrement-simple-pour-cloison-seche-placo-68-mm-profondeur-40-mm-abs-ref-fwsacp12-1-goodies-domobip-67755360.html`, pack: 2, price: 7.99 },

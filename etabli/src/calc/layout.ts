@@ -166,7 +166,12 @@ export const SHELF = { lip: 55, depth: TALL, load: 10, piece: 1600 }
  * Équerre Dexter de 40 cm, choix de l'utilisateur, rangée sur l'étagère, entre le fond et la plaque arrière : lame sur le chant, talon vers le haut. La fiche ne donne que les 40 cm ; le reste est estimé sur sa photo.
  * `x` : son bout gauche sur l'établi ; `wide` : largeur de la lame et du talon ; `heel` : longueur du talon ; `thick` : son épaisseur ; `blade` : celle de la lame.
  */
-export const SQUARE = { x: -1400, long: 400, wide: 36, heel: 150, thick: 14, blade: 1 }
+export const SQUARE = { x: 560, long: 400, wide: 36, heel: 150, thick: 14, blade: 1 }
+/** Règle Dexter de 1 m en acier, son choix, rangée pareil, tout à droite, demande de l'utilisateur : `over`, ce qui dépasse du bout de l'établi, pour l'attraper. Largeur estimée sur la photo (son emballage fait 4 cm), épaisseur d'après son poids. */
+export const RULER = { long: 1000, wide: 32, thick: 1, over: 50 }
+/** Ses choix chez Leroy Merlin, debout dans la même fente, à sa demande. `x` : leur milieu. Mètre Dexter de 5 m : taille de son emballage. Télémètre Dexter de 20 m : hauteur et largeur de sa fiche, épaisseur estimée sur la photo. */
+export const TAPE = { x: -825, long: 70, high: 70, thick: 40 }
+export const RANGE = { x: -750, long: 43, high: 111, thick: 27 }
 /** Haut des poteaux du fond, dessous de l'étagère. */
 export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
 /**
@@ -386,8 +391,8 @@ export const layout = (s: Settings) => {
     return [...cuts, b].slice(1).map((to, i) => [cuts[i], to])
   })
   for (const [a, b] of strips) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
-  // aux deux bouts de l'établi, un petit morceau ferme la fente entre le fond et cette bande, à la demande de l'utilisateur
-  for (const x of [left, right - PANEL]) add('fond', 'Bout de l’étagère', [x, BACK_POST + PANEL, Z.derrière + PANEL], [x + PANEL, BACK.height - BACK.below, face - PANEL])
+  // au bout gauche de l'établi, un petit morceau ferme la fente entre le fond et cette bande ; à droite elle reste ouverte, pour la règle, à la demande de l'utilisateur
+  for (const x of [left]) add('fond', 'Bout de l’étagère', [x, BACK_POST + PANEL, Z.derrière + PANEL], [x + PANEL, BACK.height - BACK.below, face - PANEL])
   /** Milieu de chaque bloc : aux deux bouts de l'établi, et de chaque côté du centre, contre un poteau. */
   const near = THIN + SOCKETS.side + SOCKETS.long / 2
   // la dernière double celle de gauche, à la demande de l'utilisateur : la CNC en prend deux

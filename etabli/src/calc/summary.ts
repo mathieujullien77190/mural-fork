@@ -1,6 +1,8 @@
 import { mainLength, power } from './power.ts'
 import { nb } from '#lib/ui'
 import { BACK, BOLT, KEY, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, LASER, MDF, MILL, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, RACK, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
+import { boxSheets } from './boxes.ts'
+import { sheets as jigSheets } from './templates.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { rackScrews, screwCount, stopScrews, storeScrews } from './screws.ts'
 import { BACKER, backers, holder, HOLDER, rearHolder } from './hoses.ts'
@@ -197,8 +199,11 @@ const hardwareRows = (l: Layout): string[][] => {
     ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroir, au-dessus des bacs de gauche. Voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, dont sept par-devant dans la façade, avec de la colle. Dans le chant du MDF : avant-trou de 3 mm'],
     ['Prise simple 16 A à encastrer, avec terre', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus. Raccordées par un électricien'],
-    ['Contreplaqué de 3 mm, feuille de 400 × 320 mm', '**1**', 'La boîte à crayons'],
+    ['Contreplaqué de 3 mm, feuille de 400 × 320 mm', `**${boxSheets() + jigSheets().length}**`, `Boîte à crayons et support de l’étui à mèches : ${boxSheets()} ; gabarits de perçage : ${jigSheets().length}`],
     ['[Équerre Dexter de 40 cm](https://www.leroymerlin.fr/produits/equerre-dexter-40-cm-89124084.html)', '**1**', '12,99 € le 29 décembre 2026. Rangée derrière le fond'],
+    ['[Mètre ruban Dexter de 5 m](https://www.leroymerlin.fr/produits/metre-ruban-autobloquant-5-m-dexter-85609116.html)', '**1**', '3,99 € le 29 décembre 2026. Debout dans la fente de l’étagère'],
+    ['[Télémètre laser Dexter de 20 m](https://www.leroymerlin.fr/produits/telemetre-laser-20m-dexter-90835584.html)', '**1**', '24,99 € le 29 décembre 2026. Debout à côté'],
+    ['[Règle Dexter de 1 m](https://www.leroymerlin.fr/produits/regle-dexter-100-cm-75540766.html)', '**1**', '10,99 € le 29 décembre 2026. Tout à droite de l’étagère'],
     ['Multiprise de 4 à interrupteur, 16 A, avec terre, cordon de 1,5 m au moins en 3G1,5', '**2**', 'Collées sur V8 et V10, de chaque côté de la scie : scie, perceuse, affleureuse, aspirateur et lampes. 25 cm de haut au plus'],
     ['Groupe de 4 prises en saillie, 16 A, avec terre', '**1**', 'En bas de V8 : l’arrivée, les départs, et les deux multiprises'],
     ['Câble 3G2,5 souple, gaine noire en caoutchouc (H07RN-F)', `**${mainLength(l)} m**`, 'Du trou au plafond aux quatre prises du fond et au groupe, plafond supposé à 2,50 m. Du trou au tableau : pas compté'],
