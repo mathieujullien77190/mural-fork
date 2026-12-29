@@ -3,9 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BACK, BITE, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, WASHER } = await import('../src/calc/layout.ts')
+const { BACK, BITE, FOOT, layout, LIMITS, NUT, POCKET, ROOM, SOCKETS, START, THIN, TRAY, WASHER } = await import('../src/calc/layout.ts')
 const { cart, DRILL, machines, PLANER, SAW, tray } = await import('../src/calc/machines.ts')
-const { BAR, bars, battenList, bending, boards, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, SHEET, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 
 let bad = 0
@@ -62,7 +62,7 @@ for (const s of cases) {
   // ---- fond : plat, continu de chaque côté du centre, ouvert derrière la scie, prises au-dessus des planches ----
   const boardsBack = l.pieces.filter((p) => p.name === 'Fond')
   const ups = l.posts.filter((p) => p.name === 'Poteau du fond')
-  if (ups.length !== l.posts.length / 2 || ups.some((p) => !near(p.from[1], l.floor + 40) || !near(p.to[1], BACK.height - BACK.below))) say('fond', `poteaux pas d’un seul tenant (${at})`)
+  if (ups.length !== l.posts.length / 2 || ups.some((p) => !near(p.from[1], l.floor + FOOT) || !near(p.to[1], BACK.height - BACK.below))) say('fond', `poteaux pas d’un seul tenant (${at})`)
   if (boardsBack.some((p) => !near(p.to[2], -s.depth))) say('fond', `pas plat (${at})`)
   for (const p of boardsBack) {
     if (ups.filter((u) => near(u.to[2], p.from[2]) && Math.min(u.to[0], p.to[0]) - Math.max(u.from[0], p.from[0]) > 25).length !== 2) say('fond', `panneau sans ses deux poteaux (${at})`)
@@ -128,6 +128,7 @@ const flex = bending(l)
 verify('longueur de la pièce, course et flexion', [
   ...(ROOM.wall + ROOM.right === 5500 ? [] : ['longueur']),
   ...(travel.up >= 5 && travel.down >= 5 ? [] : [`course ${travel.up}/${travel.down}`]),
+  ...(feetLoad(l).worst <= 150 ? [] : [`pied le plus chargé : ${feetLoad(l).worst} kg`]),
   ...Object.entries(flex).filter(([k, v]) => v > (k === 'back' ? 8 : 2.5)).map(([k, v]) => `${k} plie de ${v.toFixed(1)} mm`),
 ])
 // ---- caissons en tasseaux : rien ne se traverse, chaque tasseau en touche au moins deux autres ----

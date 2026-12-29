@@ -125,6 +125,17 @@ const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
 const DENSITY = { pine: 480, panel: 600 } // kg/m³
 export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : DENSITY.panel), 0)
+/**
+ * Charge des pieds (kg) : bois, socles, caissons, machines à demeure, et 100 kg de bois et d'outils sur les tables. Affleureuse : poids supposé.
+ * Le plus chargé : sa part de tout ça, un quart de la scie, et une personne de 100 kg montée juste au-dessus de lui.
+ */
+export const feetLoad = (l: Layout) => {
+  const trays = l.bays.flatMap((bay) => tray(l, bay).sheets).reduce((n, [a, c]) => n + (c.reduce((v, t, i) => v * (t - a[i]), 1) / 1e9) * DENSITY.panel, 0)
+  const crates = ['de la scie', 'de la perceuse'].reduce((n, of) => n + crateWeight(`Caisson ${of}`), 0)
+  const [saw, drill, router, things] = [32, 11, 20, 100]
+  const still = weight(l) + trays + crates + drill + router + things
+  return { total: Math.round(still + saw), mean: Math.round((still + saw) / l.posts.length), worst: Math.round(still / l.posts.length + saw / 4 + 100) }
+}
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
 const sag = (force: number, span: number, width: number, height: number, stiffness: number) => (force * span ** 3) / (48 * stiffness * ((width * height ** 3) / 12))
 export const bending = (l: Layout) => {
@@ -164,7 +175,7 @@ export const hardwareTable = (l: Layout) => {
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
     ['Bloc de 3 prises à encastrer, avec terre, câble et fiche moulée', `**${h.sockets}**`, 'En haut du fond, corps derrière : 6 cm de profondeur au plus'],
-    ['Pied réglable M10, avec son insert', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm`],
+    ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm. **150 kg chacun au moins** : voir plus bas`],
   ])
 }
 const mm = (v: number) => `${nb(v, 1)} mm`
@@ -180,6 +191,7 @@ export const summary = (l: Layout) => {
     ['Fond, au-dessus des tables', `${nb((BACK.height - BACK.below) / 10, 1)} cm`],
     ['Hauteur des tables', `${nb(l.settings.height / 10)} cm`],
     ['Poids du bois, sans les machines ni les socles', `${nb(weight(l))} kg`],
+    ['Charge des pieds, machines et 100 kg de bois compris', `${feetLoad(l).total} kg en tout, ${feetLoad(l).mean} kg par pied ; ${feetLoad(l).worst} kg si quelqu’un monte sur un coin`],
     ['Course de chaque réglage', `${nb(Math.floor(travel.up + 1e-6))} mm vers le haut, ${nb(Math.floor(travel.down + 1e-6))} mm vers le bas`],
     ['Plateau, 20 kg entre deux traverses', `plie de ${mm(b.panel)}`],
     ['Fond, 10 kg poussés au milieu d’un panneau', `plie de ${mm(b.back)}`],

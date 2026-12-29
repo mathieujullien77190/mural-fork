@@ -49,7 +49,8 @@ export const LAMP = { rise: 380, reach: 580, bar: 300, clamp: 40 }
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
 export const [THIN, TALL] = [58, 64]
-export const FOOT = 40
+/** Hauteur d'un pied réglé : ceux proposés (83 mm en tout, contre-écrou compris) vont d'environ 42 à 60 mm. */
+export const FOOT = 50
 /** Entre poutre et traverse : la place de l'écrou frein et du contre-écrou, et la course du réglage. */
 export const PLAY = 25
 export const LOCKNUT = 8

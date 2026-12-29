@@ -33,6 +33,12 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute un tasseau en diagonale derrière.
 
+## Pieds
+
+1. Perce le bout de chaque poteau, bien au milieu et bien droit : 12 mm, profond de 50 mm. Vérifie le diamètre sur l'écrou à griffes reçu.
+2. Colle l'écrou à griffes et enfonce-le au serre-joint, sans taper fort : dans le bout du bois, il peut le fendre.
+3. Visse le pied, mets l'établi à niveau, puis **serre le contre-écrou contre l'écrou à griffes** : c'est lui qui bloque le réglage.
+
 ## Fond
 
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.

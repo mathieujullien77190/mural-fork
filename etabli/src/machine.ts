@@ -27,7 +27,7 @@ export const PARTS: Part[] = [
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi le socle. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. Les poutres de liaison relient les tables en bas, sous les socles : devant et derrière chaque machine, rien ne gêne.' },
   { id: 'boulons', label: 'Tiges du châssis', group: 'Châssis', info: 'Tige filetée M8 de 115 mm, écrous et rondelles noyés dans le bois. Deux par croisement, comme sur la table de la scie.' },
-  { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Un par poteau : le châssis pose partout, même si le sol n’est pas plat.' },
+  { id: 'pieds', label: 'Pieds réglables', group: 'Châssis', info: 'Seize pieds M10 à rotule, un par poteau : le châssis pose partout, même si le sol est en pente. Le contre-écrou, serré contre le bois, porte la charge.' },
   { id: 'coulisses', label: 'Coulisses', group: 'Places', info: 'Deux chevrons boulonnés aux poteaux, de chaque côté d’une place. Ce sont eux qui donnent la hauteur de la machine, pas le sol.' },
   { id: 'socles', label: 'Socles', group: 'Places', info: 'Deux couches de contreplaqué de 15 mm, collées. La machine y est vissée. Le socle glisse sur les coulisses, entre les poteaux, jusqu’aux taquets du fond. Tant que la place du centre fait la même largeur que les deux autres, un socle va partout.' },
   { id: 'molettes', label: 'Molettes des socles', group: 'Places', info: 'Deux par socle, dans un insert de la coulisse. Toujours serrées avant de brancher la machine.' },
@@ -128,7 +128,7 @@ export const createMachine = (l: Layout, choice: Choice) => {
     put(b.sunk ? 'boulons' : 'niveau', `tige-${i}`, `${b.sunk ? 'Châssis' : 'Réglage de niveau'} : tige filetée M8, ${b.length} mm`, mesh)
   })
   const foot = new THREE.Group()
-  foot.add(...[rod(5, FOOT + 12, 8), rod(24, 8, 0), rod(9.5, 7, 22, 6)].map((g) => new THREE.Mesh(g, steel)))
+  foot.add(...[rod(5, 60, 23), new THREE.CylinderGeometry(9, 19, 19, 20).translate(0, 9.5, 0), rod(9.5, 8, 24, 6), rod(9.5, 8, FOOT - 8, 6)].map((g) => new THREE.Mesh(g, steel)))
   fuse(foot)
   l.posts.forEach((p, i) => {
     const o = new THREE.Mesh((foot.children[0] as THREE.Mesh).geometry, steel)
