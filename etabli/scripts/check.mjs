@@ -343,6 +343,9 @@ const size = { scie: [SAW.width, SAW.depth, SAW.top], raboteuse: [PLANER.length,
   if (cords.filter((c) => c.kind === 'lamp').length !== l.lamps.length || new Set(plugs.map((p) => `${p.into} ${p.dir} ${p.y}`)).size !== plugs.length || plugs.some((p) => p.into === 'strip' && p.dir > 0 && p.y === outletY(POWER_STRIP, 0))) wrong.add('deux fiches dans la même prise')
   // les câbles des lampes restent en avant du dos des poteaux : le mur ne les touche pas
   if (cords.some((c) => c.kind === 'lamp' && c.way.some((p) => p[2] - CABLE.lamp < l.rows.derrière))) wrong.add('câble de lampe contre le mur')
+  // les trous des serflex restent dans la plaque arrière, loin de ses bouts et les uns des autres
+  const holed = ties.filter((t) => t.plate)
+  if (!holed.length || holed.some((t, i) => !l.pieces.some((p) => p.name === 'Plaque arrière' && t.at[0] - p.from[0] > 20 && p.to[0] - t.at[0] > 20 && t.at[1] - 12 > p.from[1] && t.at[1] + 12 < p.to[1]) || holed.some((u, j) => j > i && Math.abs(u.at[0] - t.at[0]) < 30))) wrong.add('trous de serflex mal placés')
   const loops = ties.filter((t) => t.beam).map((t) => t.at[0]).sort((a, b) => a - b)
   if (loops.some((x, i) => i && x - loops[i - 1] > 2 * CABLE.tie)) wrong.add('câble mal tenu')
   verify('multiprises et câbles', [...wrong])

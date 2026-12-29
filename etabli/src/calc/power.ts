@@ -56,7 +56,8 @@ export const power = (l: Layout) => {
     // sur le dos de la plaque arrière, au-dessus de l'étagère
     const run = Math.abs(s.x - x)
     const n = Math.max(1, Math.floor(run / CABLE.tie))
-    for (let k = 0; k < n; k++) ties.push({ at: [x + ((s.x - x) * (k + 0.5)) / n, lane, slot], axis: 0, r: CABLE.lamp, plate: PANEL, face: rear })
+    // décalées d'une lampe à l'autre : leurs trous ne se touchent pas
+    for (let t = 0; t < n; t++) ties.push({ at: [x + ((s.x - x) * (t + 0.5)) / n - (k ? 0 : s.dir * -70), lane, slot], axis: 0, r: CABLE.lamp, plate: PANEL, face: rear })
   })
   const beam = (mark: string) => l.pieces.find((p) => p.mark === mark)!
   const [bl, bc, br, bv] = ['H28', 'H29', 'H30', 'H31'].map(beam)
