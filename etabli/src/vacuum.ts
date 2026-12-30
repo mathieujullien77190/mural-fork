@@ -15,7 +15,5 @@ export const createVacuum = (): Chunk[] => {
   // tête : la prise de l'outil et le bouton devant, le bouton de décolmatage dessus
   add('tête', rod(M.black, 160, [0, 405, 0], [0, 450, 0]), rod(M.yellow, 160, [0, 450, 0], [0, 565, 0], 140), box(M.black, [-105, 490, 100], [105, 560, 158]), rod(M.grey, 24, [-60, 525, 158], [-60, 525, 163]), rod(M.yellow, 24, [60, 525, 158], [60, 525, 172]), box(M.grey, [-30, 565, -90], [30, 576, -45]))
   add('poignée', pipe(M.black, 13, [[-125, 520, 0], [-125, 620, 0], [-80, h - 26, 0], [80, h - 26, 0], [125, 620, 0], [125, 520, 0]]))
-  // flexible rangé : de la cuve, autour de la tête
-  add('flexible de 3,5 m', pipe(M.grey, 19, [[0, 350, 150], [-40, 352, 186], [-120, 400, 150], [-160, 440, 60], [-160, 470, -60], [-110, 500, -160], [0, 510, -186], [110, 500, -160], [160, 470, -40]]))
   return out
 }

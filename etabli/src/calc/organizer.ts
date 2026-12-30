@@ -1,9 +1,8 @@
 /**
  * Rangement du tiroir, à la demande de l'utilisateur, d'après ses photos : un quadrillage de lattes à mi-bois au fond, et des boîtes à crans qui s'y emboîtent et s'empilent, une par sorte d'outils.
- * Contreplaqué de 3 mm, comme les boîtes à accrocher. La 3D et le plan laser sortent d'ici.
+ * Contreplaqué de 3 mm, comme les boîtes à accrocher. La 3D et le modèle CNC (`cnc.ts`) sortent d'ici.
  */
-import { BOX, outline, PLAN, type Edge, type Panel, type Point } from './boxes.ts'
-import { packSheets } from './cuts.ts'
+import { BOX, outline, type Edge, type Panel, type Point } from './boxes.ts'
 import type { Layout, P3 } from './layout.ts'
 
 const T = BOX.wall
@@ -70,7 +69,9 @@ const along = (n: number, marks: [place: number, depth: number, round?: number][
   for (let c = 0; c < n; c++) for (const [d, depth, round] of marks) {
     const s = c * pitch + pitch / 2 + d - gap / 2
     path.push([s, now], [s, depth])
-    if (round) path.push(...arc(-d, Math.abs(round)).map(([x, y]): Point => [s - d + x, depth + Math.sign(round) * y]), [s - 2 * d, depth])
+    // un pied laisse 0,5 mm à plat de chaque côté : l'appli CNC resserre les crans voisins, leurs parois restent droites
+    const flat = (round ?? 0) < 0 ? 0.5 : 0
+    if (round) path.push(...(flat ? [[s + flat, depth] as Point] : []), ...arc(-d - flat, Math.abs(round)).map(([x, y]): Point => [s - d + x, depth + Math.sign(round) * y]), ...(flat ? [[s - 2 * d - flat, depth] as Point] : []), [s - 2 * d, depth])
     now = depth
   }
   path.push([n * pitch - gap, now])
@@ -149,43 +150,8 @@ export const rackPlace = (l: Layout): { drawer: number; at: P3; inside: { from: 
 /** Coin d'une boîte, depuis celui du quadrillage. */
 export const binAt = (b: Bin): P3 => [b.at[0] * pitch + gap / 2, RACK.grid + (b.on ? RACK.low : 0), -(b.at[1] + b.deep) * pitch + gap / 2]
 
-interface Cut extends Panel { mark: string; name?: string }
-const marked = (b: Pick<Bin, 'wide' | 'deep' | 'floors'>, name: string, engraved = name): Cut[] => binPlates(b).map((p) => ({ ...p, mark: `${p.label}, ${name}`, name: p.label === 'Dos' ? engraved : undefined }))
 /** Hauteur des lettres gravées dans le dos d'une boîte. */
 export const letters = (name: string, wide: number): number => Math.min(11, (wide - 24) / (0.58 * name.length))
-const TEST = { wide: 1, deep: 1, floors: 1 } as const
-/** D'abord une feuille d'essai, deux petites boîtes à empiler ; puis tout le tiroir. */
-export const rackSheets = (): { plate: Cut; x: number; y: number; turned: boolean }[][] => {
-  const pack = (list: Cut[]) => {
-    const size = (p: Cut) => {
-      const [xs, ys] = [0, 1].map((k) => p.outline.map((q) => q[k]))
-      return { long: Math.max(...xs) - Math.min(...xs), wide: Math.max(...ys) - Math.min(...ys) }
-    }
-    const room = { length: PLAN.width - 2 * PLAN.margin, width: PLAN.height - 2 * PLAN.margin }
-    return packSheets(list.map((p, i) => ({ name: String(i), ...size(p) })), room, 3, 60).map((s) => s.map((c) => ({ plate: list[Number(c.name)], x: c.x + PLAN.margin, y: c.y + PLAN.margin, turned: Math.abs(c.w - c.long) > 0.01 })))
-  }
-  return [...pack([...marked(TEST, 'essai'), ...marked(TEST, 'essai')]), ...pack([...BINS.flatMap((b) => marked(b, b.name)), ...slats().map((p) => ({ ...p, mark: p.label }))])]
-}
-const r = (v: number) => String(Math.round(v * 1000) / 1000)
-export const rackSvg = (sheet: ReturnType<typeof rackSheets>[number]): string => {
-  const [cuts, names]: string[][] = [[], []]
-  for (const { plate: p, x, y, turned } of sheet) {
-    const [left, top] = [Math.min(...p.outline.map((q) => q[0])), Math.max(...p.outline.map((q) => q[1]))]
-    const [wide, high] = [Math.max(...p.outline.map((q) => q[0])) - left, top - Math.min(...p.outline.map((q) => q[1]))]
-    const put = ([a, b]: Point): Point => (turned ? [x + b - top + high, y + a - left] : [x + a - left, y + top - b])
-    cuts.push(`<path d="M${p.outline.map((q) => put(q).map(r).join(' ')).join('L')}Z"/>`)
-    const [cx, cy] = turned ? [x + high / 2, y + wide / 2] : [x + wide / 2, y + high / 2]
-    const size = p.name ? letters(p.name, p.wide) : 4
-    names.push(`<text x="${r(cx)}" y="${r(cy + size * 0.35)}" font-size="${r(size)}" text-anchor="middle"${turned ? ` transform="rotate(90 ${r(cx)} ${r(cy)})"` : ''}>${p.name ?? p.mark}</text>`)
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${PLAN.width}mm" height="${PLAN.height}mm" viewBox="0 0 ${PLAN.width} ${PLAN.height}">
-<g id="decoupe" fill="none" stroke="#000" stroke-width="0.3">
-${cuts.join('\n')}
-</g>
-<g id="noms" fill="#1f5f99" font-family="sans-serif">
-${names.join('\n')}
-</g>
-</svg>
-`
-}
+/** Deux petites boîtes à empiler, à couper en premier. */
+export const TEST = { wide: 1, deep: 1, floors: 1 } as const
 export const binTable = (): string => [false, true].map((on) => [`**${on ? 'Couche du dessus' : 'Couche du dessous'}**`, '', '| Boîte | Dedans | Largeur × profondeur (mm) |', '|---|---|---|', ...BINS.filter((b) => Boolean(b.on) === on).map((b) => { const [w, , d] = roomOf(b).map(Math.floor); return `| **${b.name}** | ${b.what} | ${w} × ${d} |` })].join('\n')).join('\n\n')

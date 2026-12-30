@@ -12,9 +12,10 @@ const place = (o: THREE.Object3D, p: Panel) => {
 }
 const plate = (p: Panel): THREE.Mesh => {
   const shape = new THREE.Shape(ring(p.outline))
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: BOX.wall, bevelEnabled: false }), plywood(BOX.wall))
+  if (p.hole) shape.holes.push(new THREE.Path().absellipse(...p.hole.at, ...p.hole.half, 0, 2 * Math.PI, true) as THREE.Path)
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: BOX.wall, bevelEnabled: false, curveSegments: p.hole ? 16 : 1 }), plywood(BOX.wall))
   place(mesh, p)
-  inkEdges(mesh, shape, BOX.wall, 1)
+  inkEdges(mesh, shape, BOX.wall, p.hole ? 16 : 1)
   return mesh
 }
 /** Boîte à crans et son crochet. Origine : à gauche, en bas, contre le fond. */

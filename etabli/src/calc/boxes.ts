@@ -1,11 +1,11 @@
-/** Petites boîtes en contreplaqué de 3 mm à crans, accrochées sur le bord du fond comme les lampes, à la demande de l'utilisateur. Un support pour son étui à mèches, une boîte pour sa perceuse, une pour sa visseuse, une pour son niveau laser, deux pour ses chargeurs. La 3D et le plan laser sortent d'ici. */
+/** Petites boîtes en contreplaqué de 3 mm à crans, accrochées sur le bord du fond comme les lampes, à la demande de l'utilisateur. Un support pour son étui à mèches, une boîte pour sa perceuse, une pour sa visseuse, une pour son niveau laser, deux pour ses chargeurs. La 3D et le modèle CNC (`cnc.ts`) sortent d'ici. */
 import { BACK, PANEL, type P3 } from './layout.ts'
 
 export type Point = [number, number]
 /** `wall` : épaisseur du contreplaqué ; `play` : jeu du crochet sur le fond ; `lip` : ce qui descend derrière ; `finger` : largeur d'un cran, à peu près. */
 export const BOX = { wall: 3, play: 1, lip: 43, finger: 12 }
-/** `x` : son milieu sur l'établi ; tailles dehors ; `high` : la boîte ; `bottom` : son dessous, au-dessus des tables ; `open` : sans devant. */
-export interface Tray { id: string; label: string; x: number; wide: number; deep: number; high: number; bottom: number; open?: boolean }
+/** `x` : son milieu sur l'établi ; tailles dehors ; `high` : la boîte ; `bottom` : son dessous, au-dessus des tables ; `open` : sans devant ; `pass` : le tuyau à main la traverse. */
+export interface Tray { id: string; label: string; x: number; wide: number; deep: number; high: number; bottom: number; open?: boolean; pass?: boolean }
 export const TRAYS: Tray[] = [
   // sans devant, à la demande de l'utilisateur : son étui a un petit tiroir ; il arrive au ras
   { id: 'mèches', label: 'Support de l’étui à mèches', x: -1135, wide: 217, deep: 202, high: 36, bottom: 210, open: true },
@@ -13,6 +13,8 @@ export const TRAYS: Tray[] = [
   { id: 'visseuse', label: 'Boîte de la visseuse', x: -1485, wide: 88, deep: 122, high: 45, bottom: 210 },
   { id: 'perceuse', label: 'Boîte de la perceuse', x: -1345, wide: 88, deep: 122, high: 45, bottom: 210 },
   { id: 'niveau', label: 'Boîte du niveau laser', x: -935, wide: 78, deep: 100, high: 40, bottom: 210 },
+  // tient le tuyau à main, l'embout vers la mèche de la perceuse à colonne, à sa demande
+  { id: 'tuyau', label: 'Boîte qui tient le tuyau', x: -1922, wide: 54, deep: 273, high: 130, bottom: 210, pass: true },
   // cutters derrière, crayons devant, à sa demande
   { id: 'crayons', label: 'Boîte à crayons et cutters', x: 1040, wide: 140, deep: 84, high: 90, bottom: 210 },
   // à droite de la scie, près de la prise et de la multiprise ; dedans, un chargeur et sa batterie clipsée, à sa demande
@@ -44,6 +46,11 @@ export const PENCILS: { foot: Point; rim: Point; color: number }[] = [
 ]
 /** Haut du fond. */
 const RIM = BACK.height - BACK.below
+
+/** Le tuyau à main dans sa boîte : il la traverse de gauche à droite, en descendant à 45°, en face de la mèche. `z` : du fond à son milieu ; `y` : son milieu au dehors du côté droit, depuis le dessous ; `radius` : tuyau de 42 dehors, supposé, et 1 mm de jeu en tout. */
+export const PASS = { z: 238, y: 39, radius: 21.5 }
+/** Trou d'un côté, un ovale debout : milieu depuis le coin de la planche, demi-largeur et demi-hauteur. */
+export interface Oval { at: Point; half: Point }
 
 /** Un bord à crans : `keep`, il garde le premier et le dernier ; `open` : le joint s'arrête là, au bout du bord ou avant, sans coin en face ; `path` : le bord tout tracé, place et retrait, à la place des crans réguliers. */
 export interface Edge { keep: boolean; open?: number; path?: Point[] }
@@ -78,7 +85,7 @@ export const outline = (w: number, h: number, edges: Edges): Point[] => {
 }
 
 /** Une planche : son plan, puis où elle va : `at` le coin, `u` et `v` ses deux sens ; l'épaisseur part vers u × v. */
-export interface Panel { label: string; wide: number; high: number; outline: Point[]; at: P3; u: P3; v: P3 }
+export interface Panel { label: string; wide: number; high: number; outline: Point[]; hole?: Oval; at: P3; u: P3; v: P3 }
 export interface Plate extends Panel { tray: Tray }
 export const platesOf = (t: Tray): Plate[] => {
   const T = BOX.wall
@@ -89,11 +96,13 @@ export const platesOf = (t: Tray): Plate[] => {
   const make = (label: string, wide: number, high: number, edges: Edges, at: P3, u: P3, v: P3): Plate => ({ tray: t, label, wide, high, outline: outline(wide, high, edges), at, u, v })
   const [up, down] = [{ keep: true, open: h }, { keep: false, open: h }]
   const front = t.open ? undefined : down
+  /** `x` : du dehors du côté droit au milieu de l'épaisseur. */
+  const pass = (x: number) => t.pass ? { hole: { at: [d - PASS.z, PASS.y + x] as Point, half: [PASS.radius, PASS.radius * Math.SQRT2 + T / 2] as Point } } : {}
   return [
     make('Dos', w, tall, { left: up, right: up, bottom: { keep: true }, top: { keep: true } }, [0, 0, 0], X, Y),
     ...(t.open ? [] : [make('Devant', w, h, { left: up, right: up, bottom: { keep: true } }, [0, 0, d - T], X, Y)]),
-    make('Côté gauche', d, h, { left: front, right: down, bottom: { keep: true } }, [0, 0, d], away, Y),
-    make('Côté droit', d, h, { left: front, right: down, bottom: { keep: true } }, [w - T, 0, d], away, Y),
+    { ...make('Côté gauche', d, h, { left: front, right: down, bottom: { keep: true } }, [0, 0, d], away, Y), ...pass(w - T / 2) },
+    { ...make('Côté droit', d, h, { left: front, right: down, bottom: { keep: true } }, [w - T, 0, d], away, Y), ...pass(T / 2) },
     make('Dessous', w, d, { left: { keep: false }, right: { keep: false }, bottom: t.open ? undefined : { keep: false }, top: { keep: false } }, [0, 0, d], X, away),
     make('Crochet, dessus', w, over, { bottom: { keep: false }, top: { keep: false } }, [0, tall - T, T], X, away),
     make('Crochet, derrière', w, BOX.lip, { top: { keep: true } }, [0, tall - BOX.lip, T - over], X, Y),
@@ -102,40 +111,3 @@ export const platesOf = (t: Tray): Plate[] => {
 /** Coin de la boîte dans l'établi : à gauche, en bas, contre le devant du fond. */
 export const cornerOf = (t: Tray, depth: number): P3 => [t.x - t.wide / 2, t.bottom, -depth]
 
-/** Feuille du plan, à la taille de la machine laser. */
-export const PLAN = { width: 400, height: 320, margin: 5, gap: 5 }
-/** Les planches rangées par rangées, sur autant de feuilles qu'il faut. */
-export const layOut = () => {
-  const { margin, gap } = PLAN
-  const rows: { sheet: number; x: number; y: number; high: number }[] = []
-  const used: number[] = []
-  return TRAYS.flatMap(platesOf).sort((a, b) => b.high - a.high || b.wide - a.wide).map((plate) => {
-    let row = rows.find((r) => r.high >= plate.high && r.x + plate.wide <= PLAN.width - margin)
-    if (!row) {
-      let sheet = used.findIndex((y) => y + plate.high <= PLAN.height - margin)
-      if (sheet < 0) sheet = used.push(margin) - 1
-      rows.push((row = { sheet, x: margin, y: used[sheet], high: plate.high }))
-      used[sheet] += plate.high + gap
-    }
-    const at = { plate, sheet: row.sheet, x: row.x, y: row.y }
-    row.x += plate.wide + gap
-    return at
-  })
-}
-export const boxSheets = (): number => 1 + Math.max(...layOut().map((o) => o.sheet))
-const r = (v: number) => String(Math.round(v * 1000) / 1000)
-export const boxesSvg = (sheet: number): string => {
-  const all = layOut().filter((o) => o.sheet === sheet)
-  const ring = (points: Point[], x: number, y: number, high: number) => `M${points.map(([a, b]) => `${r(x + a)} ${r(y + high - b)}`).join('L')}Z`
-  const paths = all.map(({ plate: p, x, y }) => `<path d="${ring(p.outline, x, y, p.high)}"/>`)
-  const names = all.map(({ plate: p, x, y }) => `<text x="${r(x + p.wide / 2)}" y="${r(y + p.high / 2 + 1.5)}" font-size="4" text-anchor="middle">${p.label}, ${p.tray.id}</text>`)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${PLAN.width}mm" height="${PLAN.height}mm" viewBox="0 0 ${PLAN.width} ${PLAN.height}">
-<g id="decoupe" fill="none" stroke="#000" stroke-width="0.3">
-${paths.join('\n')}
-</g>
-<g id="noms" fill="#1f5f99" font-family="sans-serif">
-${names.join('\n')}
-</g>
-</svg>
-`
-}

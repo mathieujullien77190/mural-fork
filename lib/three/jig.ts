@@ -63,7 +63,8 @@ export const createJig = (j: JigShape, words: JigWords): { object: THREE.Group; 
   return { object: o, rise: j.cover + (j.middle ? EASE + PLY : 0) + 0.1 }
 }
 
-const RED = new THREE.LineBasicMaterial({ color: 0xc02a1d })
+// aussi fin qu'une arête (`inkEdges`), à la demande de l'utilisateur ; un peu moins transparent, pour rester lisible
+export const RED = new THREE.LineBasicMaterial({ color: 0xc02a1d, transparent: true, opacity: 0.5, depthWrite: false })
 /** Trait de crayon tout autour d'un chevron, à plat sur ses faces ; dessiné autour du milieu de la boîte. */
 export const redLine = (a: readonly number[], b: readonly number[], axis: 0 | 1 | 2) => {
   const [u, v] = [0, 1, 2].filter((k) => k !== axis)

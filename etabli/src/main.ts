@@ -1,20 +1,18 @@
 import { loadModules, takeFrom } from '#lib/cad'
-import { createHidden, createPartsList, download, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
+import { createHidden, createPartsList, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
 import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
 import templates from '../docs/gabarits.md?raw'
 import swapping from '../docs/machines.md?raw'
-import { boxesSvg, boxSheets } from './calc/boxes.ts'
-import { binTable, rackSheets, rackSvg } from './calc/organizer.ts'
+import { binTable } from './calc/organizer.ts'
 import { buyLink, buysOf, isOwned } from './calc/buys.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
 import { battenTable, cutTable, hardwareTable, summary } from './calc/summary.ts'
-import { jigTable, poseTable, sheets, templateSvg } from './calc/templates.ts'
-import { SLOT, SLOTS } from '#lib/jigs'
-import { isPort, type Duct } from './calc/hoses.ts'
+import { jigTable, poseTable } from './calc/templates.ts'
+import { isPort, type Duct, type Hand } from './calc/hoses.ts'
 import { shopping, shoppingTable } from './calc/shopping.ts'
 import parts from '../docs/pieces.md?raw'
 import { toolTable } from './calc/tools.ts'
@@ -23,6 +21,7 @@ import { cutsPage } from './cuts-page.ts'
 import type { Measure } from './measure.ts'
 import { createRouterTable } from './router.ts'
 import { createScene } from './scene.ts'
+import { WORKS, type Work } from './work.ts'
 
 watchTrouble($('#view'))
 /** Chaque machine a sa place, à la demande de l'utilisateur ; la scie et la raboteuse partagent celle du centre. Dans l'ordre : centre, droite, gauche. */
@@ -49,6 +48,7 @@ const press = (id: string, apply: (on: boolean) => void) => {
   })
 }
 press('#sizes', scene.showSizes)
+press('#names', scene.showNames)
 const measured = $('#measured')
 const tell = (m: Measure | null) => {
   const title = document.createElement('strong')
@@ -72,6 +72,8 @@ stores.forEach((b, i) => b.addEventListener('click', () => {
 }))
 press('#bins', scene.slideBins)
 press('#drawers', scene.openDrawers)
+press('#tub', scene.pullTub)
+press('#crate', scene.openCrate)
 press('#guide', scene.alignGuide)
 const sucks = [...document.querySelectorAll<HTMLButtonElement>('#suck button[value]')]
 const hand = document.querySelector<HTMLButtonElement>('#hand')!
@@ -79,25 +81,52 @@ const suck = (on: Duct) => {
   sucks.forEach((q) => q.setAttribute('aria-pressed', String(q.value === on)))
   scene.suck(on)
 }
-/** Le tuyau à main ne va que sur une prise du fond : sur une machine, il se range. */
-const showHand = (on: boolean) => {
-  hand.setAttribute('aria-pressed', String(on))
+const atDrill = document.querySelector<HTMLButtonElement>('#hand-drill')!
+/** Le tuyau à main ne va que sur une des deux arrivées : sur une machine, il se range. Dans sa boîte, à la perceuse, il vient de celle de gauche. */
+const showHand = (on: Hand) => {
+  hand.setAttribute('aria-pressed', String(on === 'table'))
+  atDrill.setAttribute('aria-pressed', String(on === 'drill'))
   scene.showHand(on)
 }
 for (const b of sucks) b.addEventListener('click', () => {
-  if (!isPort(b.value as Duct)) showHand(false)
+  if (!isPort(b.value as Duct) || (b.value === 'right' && atDrill.getAttribute('aria-pressed') === 'true')) showHand(false)
   suck(b.value as Duct)
 })
 hand.addEventListener('click', () => {
   const on = hand.getAttribute('aria-pressed') !== 'true'
-  if (on && !sucks.some((q) => q.getAttribute('aria-pressed') === 'true' && isPort(q.value as Duct))) suck('drill')
-  showHand(on)
+  if (on && !sucks.some((q) => q.getAttribute('aria-pressed') === 'true' && isPort(q.value as Duct))) suck('left')
+  showHand(on && 'table')
+})
+atDrill.addEventListener('click', () => {
+  const on = atDrill.getAttribute('aria-pressed') !== 'true'
+  if (on) suck('left')
+  showHand(on && 'drill')
 })
 
 // ---- machines ----
 /** Le centre seulement : la perceuse et l'affleureuse restent toujours en place, à la demande de l'utilisateur. */
 const BUTTONS: [id: MachineId, label: string][] = [['scie', 'Scie'], ['raboteuse', 'Dégauchisseuse']]
+/** Liste des animations, à la demande de l'utilisateur. */
+const works = $<HTMLSelectElement>('#works')
+works.append(...Object.entries(WORKS).map(([id, { label }]) => new Option(label, id)))
+/** Rien ne bouge tant qu'elle n'est pas lancée, à la demande de l'utilisateur : le bois est seulement posé. */
+const run = $<HTMLButtonElement>('#run')
+const setRun = (on: boolean) => {
+  run.setAttribute('aria-pressed', String(on))
+  run.textContent = on ? 'Arrêter' : 'Lancer'
+  scene.run(on)
+}
+run.addEventListener('click', () => setRun(run.getAttribute('aria-pressed') !== 'true'))
+/** Une seule animation à la fois ; elle s'arrête si sa machine s'en va. */
+const setWork = (on: Work | null) => {
+  works.value = on ?? ''
+  run.disabled = !on
+  scene.work(on)
+  setRun(false)
+}
 const refresh = () => {
+  const busy = works.value as Work | ''
+  if (busy && picked[WORKS[busy].bay] !== WORKS[busy].machine) setWork(null)
   document.querySelectorAll<HTMLButtonElement>('#machines button').forEach((b) => b.setAttribute('aria-pressed', String(picked.includes(b.value as MachineId))))
   // la dégauchisseuse prend le tuyau de la scie
   sucks.find((b) => b.value === 'saw')!.textContent = picked[0] === 'raboteuse' ? 'Dégauchisseuse' : 'Scie'
@@ -117,6 +146,21 @@ $('#machines').append(
   }),
 )
 refresh()
+works.addEventListener('change', () => {
+  const what = works.value as Work | ''
+  if (!what) return setWork(null)
+  const { machine, bay, label, info } = WORKS[what]
+  if (picked[bay] !== machine) {
+    // la machine d'avant s'en va : son animation s'arrête d'abord
+    setWork(null)
+    picked[bay] = machine
+    refresh()
+  }
+  setWork(what)
+  const title = document.createElement('strong')
+  title.textContent = label
+  $('#card').replaceChildren(title, ...info.map((text) => paragraph(text)))
+})
 
 // ---- pièces ----
 const tip = $('#tip')
@@ -168,6 +212,7 @@ createPartsList({
   groups: GROUPS.map((title) => ({ title, items: PARTS.filter((p) => p.group === title) })),
   show: (id, on) => {
     scene.showPart(id, on)
+    if (id === 'rallonge') $('#arm').setAttribute('aria-pressed', String(on))
     if (id === 'homme') $('#person').setAttribute('aria-pressed', String(on))
     if (id === 'plateaux') $('#tops').setAttribute('aria-pressed', String(on))
     if (JIG_PARTS.includes(id)) $('#jigs').setAttribute('aria-pressed', String(jigBoxes().some((b) => b.checked)))
@@ -183,6 +228,10 @@ $('#tops').addEventListener('click', () => $<HTMLInputElement>('#list input[valu
 const showJigs = (on: boolean) => jigBoxes().forEach((b) => b.checked !== on && b.click())
 $('#jigs').addEventListener('click', () => showJigs($('#jigs').getAttribute('aria-pressed') !== 'true'))
 showJigs(false)
+// la rallonge à butée est cachée au départ, à la demande de l'utilisateur
+const arm = $<HTMLInputElement>('#list input[value="rallonge"]')
+$('#arm').addEventListener('click', () => arm.click())
+if (arm.checked) arm.click()
 // l'homme est caché au départ, à la demande de l'utilisateur
 const man = $<HTMLInputElement>('#list input[value="homme"]')
 $('#person').addEventListener('click', () => man.click())
@@ -194,12 +243,9 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 } })
 
 // ---- pages ----
-let slot = SLOT
-const slotPicker = () => `<p><label>Largeur des fentes <select id="slot">${SLOTS.map((s) => `<option value="${s}"${s === slot ? ' selected' : ''}>${nb(s, 1)} mm</option>`).join('')}</select></label></p>`
-const plans = () => sheets(slot).map((_, i, { length }) => `<div class="laser-plan"><h3>Planche ${i + 1} sur ${length}</h3><button type="button" data-sheet="${i}">Télécharger (SVG, échelle 1)</button>${templateSvg(i, slot).replace(/ width="[^"]*" height="[^"]*"/, '').replace(/\n/g, '')}</div>`).join('')
 const fill = (text: string) => {
   const l = layout(START)
-  const tables: Record<string, () => string> = { rangement: toolTable, tiroir: binTable, 'plan-tiroir': () => rackSheets().map((s, i, { length }) => `<div class="laser-plan"><h3>${i ? `Feuille ${i} sur ${length - 1}` : 'Feuille d’essai'}</h3><button type="button" data-rack="${i}">Télécharger (SVG, échelle 1)</button>${rackSvg(s)}</div>`).join(''), achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), boites: () => Array.from({ length: boxSheets() }, (_, i) => `<div class="laser-plan"><h3>Feuille ${i + 1} sur ${boxSheets()}</h3><button type="button" data-boxes="${i}">Télécharger le plan (SVG, échelle 1)</button>${boxesSvg(i)}</div>`).join(''), caissons: battenTable, fente: slotPicker, plan: () => `<div id="plans">${plans()}</div>`, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
+  const tables: Record<string, () => string> = { rangement: toolTable, tiroir: binTable, achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), caissons: battenTable, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
 const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, calculs: theory }
@@ -230,18 +276,5 @@ const open = () => {
   line.classList.add('found')
   line.scrollIntoView({ block: 'center' })
 }
-$('#doc-text').addEventListener('click', (e) => {
-  const boxes = e.target instanceof HTMLElement ? e.target.dataset.boxes : undefined
-  if (boxes) download(`etabli-boites-${Number(boxes) + 1}.svg`, boxesSvg(Number(boxes)), 'image/svg+xml')
-  const rack = e.target instanceof HTMLElement ? e.target.dataset.rack : undefined
-  if (rack) download(`etabli-tiroir-${Number(rack) || 'essai'}.svg`, rackSvg(rackSheets()[Number(rack)]), 'image/svg+xml')
-  const sheet = e.target instanceof HTMLElement ? e.target.dataset.sheet : undefined
-  if (sheet) download(`etabli-gabarits-${Number(sheet) + 1}.svg`, templateSvg(Number(sheet), slot), 'image/svg+xml')
-})
-$('#doc-text').addEventListener('change', (e) => {
-  if (!(e.target instanceof HTMLSelectElement) || e.target.id !== 'slot') return
-  slot = Number(e.target.value)
-  $('#plans').innerHTML = plans()
-})
 addEventListener('hashchange', open)
 open()

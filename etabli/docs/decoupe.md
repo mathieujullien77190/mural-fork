@@ -25,12 +25,20 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 **Boulons du châssis** : tête d'un côté, écrou de l'autre, une rondelle sous chacun, au fond des logements. Il faut deux douilles de 13, qui entrent dans un trou de 20 mm : essaie-les dans une chute avant de tout percer, et vérifie sur le premier croisement que l'écrou se bloque sur le bois, pas au bout du filetage. Resserre tout après quelques semaines : le bois sèche et rétrécit.
 
-**Trous des tuyaux dans le fond** : quatre, **pile au diamètre du tuyau**, 43 mm pour un tuyau de 42 dehors, supposé. Une seule scie cloche pour tous. Achète le tuyau d'abord, mesure-le, et essaie la scie cloche dans une chute.
+**Trou du tuyau de l'affleureuse dans le fond** : un seul, **pile au diamètre du tuyau**, 43 mm pour un tuyau de 42 dehors, supposé. La même scie cloche sert à la planche des tuyaux de derrière. Achète le tuyau d'abord, mesure-le, et essaie la scie cloche dans une chute.
 
 - **Affleureuse** : droit derrière la sortie de son carter, à 4,3 cm au-dessus des tables. Perce-le une fois l'affleureuse en place : si le trou est décalé, le tuyau force. Il doit y **glisser** : la butée avance de 10 cm. Il ne reste que 11 mm de MDF entre lui et l'encoche du bas : va doucement, une planche serrée derrière.
-- **Trois prises**, à 11 cm au-dessus des tables : tout à gauche, à 18 cm du bout de l'établi ; à droite de la perceuse, à 160 cm du bout de l'établi ; et à droite de l'affleureuse. **Rien à acheter** : le tuyau passe tout droit dans le bois. Derrière chaque trou, une **planchette de contreplaqué de 90 × 140 mm**, debout : colle-la et visse-la **par-derrière** avec quatre **4 × 25**, deux au-dessus du trou et deux en dessous, pas plus longues : elles ressortiraient devant. Colle sèche, perce les deux épaisseurs d'un coup, **43 mm à la scie cloche**. Fais-le **avant de monter le panneau**. Enfile le tuyau, son bout **5 mm en retrait** du devant : il tient sur 25 mm de bois. Du mastic-colle autour, par-derrière, l'empêche de ressortir quand tu débranches le tuyau à main. **À essayer dans une chute.**
 
-**Planche des tuyaux** : 350 × 148 mm, quatre trous de **43 mm**, à 40, 125, 210 et 295 mm du bord gauche, à 45 mm du bas. Mesure d'abord le vrai tuyau : il doit entrer juste. Perce avant de visser : quatre vis de 5 × 50 dans la poutre de devant, têtes creusées de 2 mm.
+**Arrivées du tuyau à main** : deux, devant, sous l'établi, face à toi. Une **planchette de contreplaqué de 127 × 90 mm**, debout, contre le **dos de la poutre de niveau de devant**, au ras de son dessus : à gauche, son milieu à **154 cm** du bout de l'établi, à droite de la perceuse ; à droite, à **56 cm** du bout. Un trou de **50 mm**, le dehors du tube, son milieu à 37 mm du bas et au milieu de la largeur : il ne reste que 12 mm de bois dessous, va doucement. Quatre vis de 4 × 40 dans la poutre, à 15 et 43 mm du haut. Dedans, un **bout de tube PVC de 50, long de 10 cm**, collé au mastic-colle : il passe **juste sous la poutre**, qui l'empêche de se lever, et s'arrête à 7 cm du bord des tables, au ras de la plaque de devant. **C'est lui qui rend l'arrivée rigide** : tu branches dedans, pas dans le tuyau souple. Par-derrière, enfonce le tuyau souple d'environ 4 cm, avec du ruban autour jusqu'à ce que ça serre, puis du mastic. Une **deuxième plaque** pareille est devant la poutre : voir plus bas. **Pas essayé.**
+
+**Planches des tuyaux** : deux de 350 × 135 mm, quatre trous chacune, à 40, 125, 210 et 295 mm du bord gauche. **Devant** : trous de **50 mm**, à 45 mm du bas ; colle dans chacun un **bout de tube PVC de 50, long de 10 cm**, au mastic-colle : il passe **juste sous la poutre**, qui l'empêche de se lever. **Derrière** : trous de **43 mm**, à 51 mm du bas. Mesure d'abord le vrai tuyau et le vrai tube : ils doivent entrer juste. Enfonce chaque tuyau souple d'environ 4 cm par-derrière, avec du ruban, puis du mastic. Perce avant de visser : celle de devant, quatre vis de 5 × 50 dans la poutre, têtes creusées de 2 mm.
+
+**Deuxièmes plaques des manchons** : trois, **contre le devant de la poutre**, une en face de la planche des tuyaux et une en face de chaque planchette. **Mêmes tailles, mêmes trous de 50 mm.** La poutre laisse 5,8 cm entre les deux : un tube tenu des deux côtés ne bascule plus.
+
+1. **Perce chaque paire ensemble**, les deux plaques serrées l'une sur l'autre : sinon les tubes n'entrent pas droit.
+2. Visse celle de derrière, puis enfile un tube à travers les deux trous pour placer celle de devant, au ras du dessus de la poutre.
+3. Visse celle de devant : quatre vis de 4 × 40, **entre celles de derrière**, avant-trou de 3 mm. Grande plaque : à 83 et 253 mm du bord gauche, à 14 et 48 mm du haut. Planchettes : deux à 29 mm du haut, à 15 mm de chaque bord, et deux au milieu, à 15 et 43 mm du haut.
+4. Les **six tubes sont pareils, 10 cm** : ils dépassent de 2 mm de la plaque de devant, et de 1 cm derrière l'autre. Essaie tout à sec, puis colle.
 
 **Trait d'alignement** : une fois tout réglé, pose une grande règle contre le guide de la scie, et trace un trait fin sur les tables, **des deux côtés de la scie**. Pas sur celle de l'affleureuse, ni sur la semelle en métal de la perceuse. La butée s'aligne **1 mm derrière** ce trait, jamais devant. Dans le modèle, il est à 33,1 cm du bord devant, une place **estimée** : ne le mesure pas au mètre, trace-le sur la vraie scie.
 
@@ -58,19 +66,40 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 6. **Perceuse** : pas de cadre. Elle pose sur **deux renforts de 332 mm**, comme ceux des plateaux, mais **couchés, à plat**, entre les deux traverses P4 et P5, leur dessus **3 cm sous le dessus du plateau** : l'épaisseur de sa semelle. Une vis de 5 × 100 à chaque bout, à travers la traverse, et de la colle.
    - Présente la perceuse avant de visser les renforts, pour que **ses trous tombent au milieu de leurs 58 mm** (leur place est supposée), puis boulonne-la à travers, avec de grandes rondelles. Lourde du haut, elle n'est jamais seulement posée.
 7. **Plateau de gauche** : deux planches, une entière de **1600 × 600**, l'autre de 1086 × 600. Leur joint tombe au milieu de P5 : colle et visse les deux dessus. Entre la découpe et le joint, il ne reste que 29 mm de bois : pas de vis à moins de 1 cm du bord, avant-trous partout.
-   - Dans la première, la découpe de la perceuse : **332 de large sur 386 de profond**, ouverte derrière, son milieu à 1405 mm du bout gauche. Ta semelle fait 330 × 350 : il reste 1 mm autour. Trace-la **la perceuse boulonnée en place**, puis perce un trou de 10 mm dans chaque coin avant de scier : le contreplaqué ne se fendra pas.
+   - Dans la première, la fenêtre de la perceuse : **332 de large sur 352 de profond**, son milieu à 1405 mm du bout gauche, son bord de derrière à **62 mm** du bord de derrière du plateau. Il reste donc une bande de bois derrière la machine : elle est fine, ne monte pas dessus. Ta semelle fait 330 × 350 : il reste 1 mm autour. Trace-la **la perceuse boulonnée en place**, puis perce un trou de 10 mm dans chaque coin avant de scier : le contreplaqué ne se fendra pas.
    - Règle les deux planches au même niveau avant de visser : un bois buterait sur le joint ou sur la semelle.
-9. **Planche de devant l'affleureuse** : 638 × 92 mm, au ras des tables, à **2 mm** du plateau de l'affleureuse. Dessous, à chaque bout, une cale : un bout de **chevron** de 80 mm. Boulonne-la contre la traverse de la table voisine, **sans colle**, pour pouvoir sortir l'affleureuse : deux boulons M8 × 100, les mêmes que ceux du châssis, mêmes trous, mêmes logements, à 3 et 7 cm du bord des tables, au milieu de la hauteur. Puis colle la planche sur les deux cales. Jamais plus haute que les tables : le bois buterait dessus.
+8. **Planche de devant l'affleureuse** : 638 × 92 mm, au ras des tables, à **2 mm** du plateau de l'affleureuse. Dessous, à chaque bout, une cale : un bout de **chevron** de 80 mm. Boulonne-la contre la traverse de la table voisine, **sans colle**, pour pouvoir sortir l'affleureuse : deux boulons M8 × 100, les mêmes que ceux du châssis, mêmes trous, mêmes logements, à 2 et 6 cm du bord des tables, au milieu de la hauteur. Puis colle la planche sur les deux cales. Jamais plus haute que les tables : le bois buterait dessus.
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en diagonale derrière.
 
 ## Renforts des plateaux
 
-Trois lambourdes debout entre deux traverses, en travers, sauf sous la petite table entre la scie et l'affleureuse : ses traverses sont assez proches. Une travée sur deux est décalée de 45 mm, sinon la tête de vis tombe derrière la voisine.
+Trois lambourdes debout entre deux traverses, en travers, sauf sous la petite table entre la scie et l'affleureuse : ses traverses sont assez proches, elle n'en a qu'**un, de 208 mm**, entre P8 et P9, devant, pour porter une prise. Leur milieu est à 8,5, 28 et 49 cm du bord de devant : l'interrupteur général, le plus épais, reste derrière le bord. Une travée sur deux est décalée de 45 mm, sinon la tête de vis tombe derrière la voisine. De chaque côté de la perceuse, le dernier est à **45 cm** au lieu de 49, pour laisser la place de la vis qui tient son renfort.
 
 1. Pose le plateau à l'envers sur une surface plate, traverses vissées. Coupe chaque renfort juste entre ses deux traverses.
-2. Colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde.
+2. Colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde. Au milieu de la hauteur, **sauf aux quatre bouts où passe un câble de prise** : contre P1, P7, P9 et P13, sur le premier renfort. Là, mets-la **à 11 mm du chant de dessous**. **Au milieu, elle percerait le câble 230 V.**
 3. Laisse sécher avant de retourner. Le plateau est devenu raide : pour le niveau, règle d'abord les quatre coins, puis amène les réglages du milieu au contact, **sans forcer**.
+
+## Bandes sous le bord des plateaux
+
+Du contreplaqué de 15, large de **64 mm**, sous le bord de devant, d'un bout à l'autre, **entre les traverses** : les serre-joints appuient dessus et n'abîment pas les plateaux. Leurs longueurs sont dans la page **Calcul des coupes**. Les traverses arrivent elles aussi au ras du bord.
+
+Une autre pareille sous la **planche de devant l'affleureuse**, entre les cales K1 et K2 : vissée à la planche, elle s'enlève avec elle.
+
+1. Coupe chaque bande juste entre ses deux traverses, traverses vissées : mesure en place.
+2. Pose-la au ras du bord, **sans colle**, pour pouvoir la changer. Quatre vis de **4 × 25, jamais plus longues** : bande et plateau font 30 mm à eux deux, une vis de 40 ressortirait sur la table.
+3. À 15 mm des bords : avant-trou de 2,5 mm, un scotch sur la mèche à **22 mm**, puis **fraise la place de la tête**. La tête finit **au ras du bois, sans dépasser** : passe le doigt dessus. Pas plus profond non plus : la pointe s'approcherait du dessus de la table.
+4. Visse à la main pour finir, ou à petite vitesse.
+
+## Prises sous le bord des plateaux
+
+À faire plateau encore à l'envers. **Aucun fil à raccorder toi-même.**
+
+**Leur dessus est 15 mm sous le plateau**, sous la bande : elle passe devant elles sans s'arrêter.
+
+1. Tout se visse sur le devant du **premier renfort, celui de devant**, sous le plateau, face à toi : l'interrupteur général contre P1, une prise à 1 cm à sa droite, une contre P7, une contre P9, une contre P13. **Mesure les boîtes reçues** : 70 × 70 × 39 mm pour les prises et 76 × 76 × 64 pour l'interrupteur, sur leurs fiches.
+2. Perce ces renforts à **16 mm**, au milieu de leur hauteur (29 mm) : deux trous derrière l'interrupteur, à 28 mm l'un de l'autre, **à condition que son dos se perce là**, sinon passe par ses entrées de côté, et un derrière chaque autre prise, à 35 mm de sa traverse. Rien derrière la prise de gauche : son câble vient de l'interrupteur, par le côté. **Avant de passer un câble, regarde dans chaque trou** : aucune pointe de vis ne doit y dépasser.
+3. Les autres renforts restent entiers : le câble passe dessous. Passe-le avant de visser les boîtes.
 
 ## Tiroir
 
@@ -83,6 +112,70 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. **Le dessous est remonté de 1 cm.** Sous lui, colle les tasseaux de MDF de 10 × 40 : cinq, un d'un bout à l'autre de chaque côté, puis trois en travers entre eux : devant, au milieu, derrière. De la colle contre le dessous **et** contre les côtés, serre-joints, pas de vis : elles traverseraient. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
 5. Emboîte la caisse et essaie. Puis pose la façade contre elle, centrée entre les poteaux, 2 mm de jour de chaque côté, à fleur de leur devant. Trace, sors le tiroir, colle et visse **par-devant** : deux vis de 4 × 40 dans le chant de chaque côté, trois dans celui du dessous, avant-trous de 3 mm bien au milieu du chant, têtes noyées. La colle est indispensable : c'est là que tu tires.
+
+## Caisse à copeaux
+
+**Proposée, pas essayée.** Un caisson autour d'un bac Euronorm de 60 × 40 × 32, glissé dedans par-devant, petit côté vers toi. **Achète le bac et mesure-le avant de couper** : tout est à 2 mm de lui. MDF de 15, et le devant et le bout de derrière en contreplaqué de 15, dans les chutes des plateaux, colle et vis de 4 × 40, avant-trous de 3 mm bien au milieu du chant. Masque FFP2 pour couper.
+
+| Pièce | Taille (mm) | Nombre |
+|---|---|---|
+| Côtés | 620 × 431 | 2 |
+| Bout de derrière, entre les côtés, **contreplaqué de 15** | 404 × 431 | 1 |
+| Traverse de devant, en haut, entre les côtés, **contreplaqué de 15** | 404 × 94 | 1 |
+| Fond, entre les côtés, jusque devant | 605 × 404 | 1 |
+| Couvercle | 620 × 434 | 1 |
+| Plaque de devant, **contreplaqué de 15** | 434 × 446 | 1 |
+| Cadre au-dessus du bac, côtés, **contreplaqué de 5** | 590 × 40 | 2 |
+| Cadre au-dessus du bac, devant et derrière, **contreplaqué de 5** | 324 × 40 | 2 |
+| Plaque percée, contreplaqué de 3 mm | 390 × 310, trou de 296 | 1 |
+| Tour de l'anneau, contreplaqué de 3 mm | 306,5 × 80 | 3 |
+| Déflecteur, contreplaqué de 3 mm | rond de 296 | 2 |
+
+1. Colle et visse les parois, la traverse et le fond : quatre vis par angle du fond, deux par bout de la traverse, quatre par grand côté du fond, trois derrière. **Le couvercle vient en dernier.** **Passe un joint de colle dans tous les angles, dedans** : la moindre fuite fait repartir les copeaux.
+2. **Cadre** : bac en place, colle les quatre bandes de 5 mm contre les parois, à plat, par le chant, avec un bourrelet de colle dessous et dessus, **2 mm au-dessus de son bord**. Pose des cales de 2 mm sur le bac pour les tenir pendant que ça sèche. Les copeaux tombent alors dans le bac, presque aucun à côté.
+3. Vernis l'intérieur, ou passe-y de la colle diluée : le MDF boit l'humidité, et l'air fuit moins.
+4. **Plaque de devant** : elle couvre tout le devant, du fond au dessus du couvercle. Deux vis papillon la tiennent, en haut. **À faire avant de coller le couvercle** :
+   - Plaque en place, bien calée, perce les deux d'un coup à 3 mm : à **6,2 cm du haut** de la plaque, et à 14 cm de chaque côté du milieu.
+   - Agrandis : **7 mm dans la plaque, 8 dans la traverse**. Mesure d'abord le fût de tes écrous.
+   - Enfonce les écrous à griffes **par l'intérieur**, au marteau, une cale de bois devant pour ne pas éclater le bois. Un peu de colle époxy sous les griffes, pas dans le filet.
+   - Papillons M6 × 30 par devant, avec une rondelle large. Serre à la main, sans forcer.
+5. Le chant de devant des côtés, du fond et du couvercle doit être bien plat : ponce-le ensemble, la plaque s'appuie dessus.
+6. Dans le couvercle, perce deux trous de 50 mm, au diamètre du coude : un au milieu, un à 105 mm vers le fond.
+7. **Le couvercle se colle à la fin**, une fois l'anneau, le déflecteur et les coudes montés dessous : colle sur tout le tour, trois vis par côté et deux derrière pour serrer pendant que ça sèche.
+8. Passe à la colle ou au mastic le joint du couvercle, dedans, tant que tu y as accès par-devant.
+9. **Anneau, en contreplaqué de 3 mm plié**. Plans plus bas.
+   - **Le fil des faces va de haut en bas**, dans les 8 cm : dans ce sens, il se plie sans peine. Dans l'autre, il casse. Regarde ta feuille avant de couper.
+   - **Plie d'abord une chute** sur un rond de 30 cm. Si elle craque, pose dessus un torchon mouillé très chaud quelques minutes, plie, et laisse sécher attachée autour d'un seau. 15 cm de rayon, c'est près de la limite : pas essayé.
+   - Colle la plaque percée **sous le couvercle**, le trou centré sur le trou du milieu, son grand côté dans la profondeur.
+   - Mets les trois morceaux dans le trou, bout à bout, contre le couvercle : ils veulent s'ouvrir, donc ils se plaquent au bord. Colle dans l'angle, tout autour.
+   - **Du scotch dehors** sur chaque raccord, sur les 8 cm, pour que l'air ne passe pas : bien collé, sans pli. Il est dessiné en 3D. Garde le tour serré avec une ficelle ou un élastique pendant que la colle sèche. Ponce les raccords dedans : rien ne doit accrocher les copeaux. Vernis dedans.
+10. **Déflecteur** : deux disques pareils en contreplaqué de 3 mm, à la CNC. Colle-les l'un sur l'autre, **fil croisé**, à plat sous un poids jusqu'au lendemain, 6 mm en tout. Vernis-les **après l'étape 11** : la colle ne tient pas sur le vernis. Le dessin du deuxième est déjà tourné d'un quart de tour : mets les deux « dessus » vers le haut et les fentes en face, le fil se croise tout seul. Au bord, il manque une bande de **28 mm** sur **un peu plus de la moitié du tour** (210°) : c'est la fente, **coupée en deux par une languette de 4 cm**. Elle commence juste après l'arrivée et suit le sens de l'air. La largeur est courante pour ce montage, le tour fait d'habitude 240° ; pas essayé ici.
+11. **Colle-le sous le tour**, sans tige : son côté plein contre le bas du tour, bord à bord : **un morceau entier au milieu, et 4 cm sur chacun des deux autres**. La languette se colle sous le troisième raccord. Il tient ainsi les trois. Colle à bois sur les 38 cm et sur la languette, plus un bourrelet dans l'angle, et un poids dessus jusqu'au lendemain, couvercle à l'envers. Ponce le bord de la languette qui reçoit l'air : les longs copeaux peuvent s'y accrocher. Par calcul, la colle tient très largement son poids ; les vibrations ne sont pas calculées. **Tire dessus à la main avant de fermer** : une fois le couvercle collé, il ne se répare plus que par-devant. S'il tombait, il tomberait dans le bac.
+12. **Coudes** : un sur chaque trou, tournés vers la droite, et un sous l'arrivée, qui souffle **le long de l'anneau**, vers la gauche, pas vers le milieu. Celui du départ dépasse de 3 cm sous le couvercle. Mastic tout autour.
+13. **Manchons** : dans chaque coude du dessus, colle un bout de tube PVC de 60 mm, enfoncé de 3 cm. Les tuyaux s'y branchent avec le même embout que partout, 3 cm dedans, **sans colle ni collier de ce côté** : ils se débranchent.
+14. **Pose-le sur les deux poutres du centre**, **1,5 cm à gauche du milieu** pour laisser passer le tuyau de l'aspirateur, devant à 3,4 cm du bord des tables, et visse-le par dedans, bac enlevé : quatre vis de 4 × 40 à travers le fond, deux par poutre, têtes noyées pour que le bac glisse. Avant-trous de 3 mm. Bouche les têtes au mastic.
+15. **Essaie avant de coller les coudes et le couvercle**, juste vissé : aspire un seau de copeaux et regarde ce qui arrive dans l'aspirateur. Puis bouche le tuyau deux secondes, à distance : la caisse ne doit ni craquer ni siffler.
+
+**Dans ton appli CNC** : modèle « Établi, contreplaqué de 3 mm », groupe « Caisse à copeaux ». Le sens du fil est bloqué : **le fil des faces doit aller dans les 320 mm de la feuille**, pas dans les 400. Si les tiennes sont dans l'autre sens, dis-le-moi avant de couper.
+
+## Rallonge à butée
+
+**Proposée, pas essayée.** Pour couper une planche large qui dépasse devant les tables. Elle porte ce qui dépasse, et le bout de la planche bute dessus : une fois retournée, la planche revient au même endroit. **Une seule sert à droite et à gauche de la scie** : elle est pareille des deux côtés. Tout se prend dans les chutes : **garde le morceau coupé à la place de la perceuse**, une des deux languettes en sort.
+
+| Morceau | Taille | Bois | Nombre |
+|---|---|---|---|
+| Butée | 630 mm | Chevron raboté à **64 de large × 40 de haut** | 2 |
+| Languette | 298 × 230 mm | Contreplaqué de 15, comme les plateaux | 2 |
+| Pont | 158 × 150 mm | Contreplaqué de 15 | 1 |
+
+Rabote les butées à 40 mm **d'un seul morceau de 1,30 m**, par petites passes, puis coupe-les en deux : trop court, le bois accroche dans la raboteuse. À 58 mm de haut, le serre-joint ne s'ouvrirait pas assez.
+
+1. Colle une languette sous chaque butée, à un bout, d'équerre : son grand côté le long de la butée, au ras d'un côté, 166 mm qui dépassent de l'autre. Une à gauche, une à droite : les deux se regardent. Quatre vis de 4 × 40 par-dessous chacune. Elles sont au ras de la table parce que c'est **le même contreplaqué** : n'en prends pas un autre.
+2. Pose les deux butées sur la table, les languettes devant, **poussées contre le bord de la table**, et **30 mm de vide** entre les deux. Le vide est la place de la barre du serre-joint, qui entre par devant.
+3. Colle et visse le pont sur les deux, au ras du bord de la table : deux vis de 4 × 40 dans chacune. Vérifie à l'équerre que les deux butées sont parallèles.
+4. Casse l'arête du bas de chaque butée, dehors : la sciure s'y loge, et ne fausse pas la longueur.
+
+**Serre-joint** : le [Wolfcraft EHZ 65-150](https://www.amazon.fr/dp/B0001P19L8), ton choix, 15,80 € sur Amazon le 30 décembre 2026. Il s'ouvre de **150 mm** ; il en faut **134** sous une traverse, et 85 sous la bande du plateau. La barre va dans le vide de 30 mm, la poignée dessous, devant la table. La largeur de sa barre n'est pas sur sa fiche : mesure-la, avec l'épaisseur de tes plateaux, avant de couper.
 
 ## Pieds
 
@@ -98,40 +191,45 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 1. Règle les poteaux du fond d'aplomb, et contrôle à la règle qu'ils sont sur la même ligne : cale ceux qui sont en retrait.
 2. Visse les panneaux par-devant, têtes sous la surface. Les joints tombent toujours sur un poteau.
-3. Fixe l'interrupteur général, tout à gauche, et les cinq prises 1 cm en retrait du devant. Découpe leurs ouvertures **avant** de visser les panneaux, à la taille des prises achetées. Pose les prises en dernier.
-4. L'étagère : 909, 778 et 999 à gauche de la scie, 561 et 1395 à droite, **joints au milieu des poteaux**. Mesure tes poteaux en place avant de couper. Sa bande : 1086 et 1600 à gauche, 356 et 1600 à droite. Ses joints tombent ailleurs que ceux de l'étagère. Les morceaux de 1600 prennent toute la longueur du panneau : vérifie qu'il fait bien 1600.
-5. Pose l'étagère sur les poteaux, contre le fond : colle son chant, deux vis de 4 × 60 dans chaque poteau, et une de 4 × 40 tous les 20 cm à travers le fond, dans son chant.
-6. Dans la bande debout, perce les trous des serflex : deux de 5 mm l'un au-dessus de l'autre, à 14 mm, tous les 30 cm environ, à la hauteur de chaque câble. Colle-la sur le bord arrière, à fleur du dos des poteaux, et visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 3 mm au milieu du chant : c'est du MDF, il se fend vite. Au bout **gauche** de l'établi, ferme la fente entre le fond et la bande avec un petit morceau de **49 × 55 mm** : colle seulement, il est trop petit pour une vis. Mesure la fente avant de le couper. À droite, elle reste ouverte : la règle en sort.
+3. L'étagère : 913, 778 et 994 à gauche de la scie, 561 et 1395 à droite, **joints au milieu des poteaux**. Mesure tes poteaux en place avant de couper. Sa bande : 1086 et 1600 à gauche, 356 et 1600 à droite. Ses joints tombent ailleurs que ceux de l'étagère. Les morceaux de 1600 prennent toute la longueur du panneau : vérifie qu'il fait bien 1600.
+4. Pose l'étagère sur les poteaux, contre le fond : colle son chant, deux vis de 4 × 60 dans chaque poteau, et une de 4 × 40 tous les 20 cm à travers le fond, dans son chant.
+5. Colle la bande debout sur le bord arrière, à fleur du dos des poteaux, et visse-la par-dessous, une vis de 4 × 40 tous les 25 cm, avant-trous de 3 mm au milieu du chant : c'est du MDF, il se fend vite. Au dos, une attache à clouer tous les 30 cm environ pour chaque câble de lampe : la taille de 6 mm, dont le clou n'entre que de quelques millimètres. La bande en fait 15 : vérifie qu'il ne ressort pas. Au bout **gauche** de l'établi, ferme la fente entre le fond et la bande avec un petit morceau de **49 × 55 mm** : colle seulement, il est trop petit pour une vis. Mesure la fente avant de le couper. À droite, elle reste ouverte : la règle en sort.
+
+## Tout le contreplaqué de 3 mm
+
+Toutes les pièces de 3 mm sont dans **un seul modèle de ton appli CNC**, « Établi, contreplaqué de 3 mm » : essais, gabarits, caisse à copeaux, boîtes du fond et du tiroir. Environ **28 feuilles de 400 × 320 mm**.
+
+- La liste **Montrer** n'affiche qu'un groupe ; elle ne choisit pas ce qui se découpe. Pour en couper un seul, prends ses pièces d'après leurs lettres.
+- **Coupe les essais en premier**, et règle la largeur de tes emboîtements dessus : rien n'a été essayé.
+- L'appli serre elle-même les crans de 0,4 mm, sauf ceux de la caisse à copeaux.
+- Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais couper seul**.
 
 ## Les boîtes accrochées au fond
 
-Support de 217 × 202 mm pour ton étui à mèches, ouvert devant pour son petit tiroir, à cheval sur le bord du fond. Six boîtes : une pour tes crayons et tes cutters (140 × 84 × 90), et pour ta perceuse et ta visseuse, debout sur leur batterie (88 × 122 × 45 chacune), ton niveau laser (78 × 100 × 40) et tes deux chargeurs, une batterie clipsée dessus (126 × 174 × 40 chacune). **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayés. Le plan ne donne que le support : l'étui, lui, est dans ton projet de découpe, « Étui à mèches ».
+Support de 217 × 202 mm pour ton étui à mèches, ouvert devant pour son petit tiroir, à cheval sur le bord du fond. Sept boîtes : une pour tes crayons et tes cutters (140 × 84 × 90), et pour ta perceuse et ta visseuse, debout sur leur batterie (88 × 122 × 45 chacune), ton niveau laser (78 × 100 × 40) et tes deux chargeurs, une batterie clipsée dessus (126 × 174 × 40 chacune), et une qui tient le tuyau à main vers la mèche (54 × 273 × 130), un trou ovale de 43 × 64 mm dans chaque côté, pour un tuyau de 42 : **mesure le tien avant de couper**. **Contreplaqué de 3 mm**, à la découpeuse laser. Pas encore essayés. Le plan ne donne que le support : l'étui, lui, est dans ton projet de découpe, « Étui à mèches ».
 
 1. **Mesure ton contreplaqué** : du 3 mm fait souvent un peu moins. Les crans sont prévus pour 3,0 pile, et le trait du laser n'est pas compensé : coupe d'abord deux bouts à crans dans une chute, ils doivent s'emboîter sans forcer.
 2. Mesure aussi l'épaisseur du fond : le crochet est prévu pour 15 mm, avec 1 mm de jeu.
-3. Le noir se coupe, le bleu donne le nom des planches.
+3. Chaque boîte a ses lettres sur ses pièces : ME mèches, VI visseuse, PE perceuse, NI niveau, TU tuyau, CR crayons, CH chargeurs. Pour voir où va une pièce, regarde le modèle monté.
 4. Colle le dessous et les quatre côtés, puis le crochet : le dessus sur le dos, la petite planche derrière. Contrôle l'équerre et laisse sécher.
 5. Pose-la à cheval sur le bord du fond. Charge légère seulement : seule la colle tient le crochet.
-6. **Le support des mèches est plus chargé** : l'étui plein pèse environ 2 kg, estimé, et il avance de 20 cm. Une fois sa place choisie, **visse son dos dans le fond**, quatre petites vis de 12 mm avec rondelle, pas plus longues que 15 : elles sortiraient derrière. Mesure d'abord ton étui : le support ne laisse que 2 mm de jeu. Rien ne le retient devant : s'il avance avec les vibrations, mets un bout de velcro dessous.
-7. **Perceuse et visseuse** : les boîtes sont dessinées d'après des fiches et des photos. **Avant de couper, mesure la batterie montée** : DeWalt annonce 110 × 80 mm, la boîte en laisse 116 × 82. Visse leur dos au fond comme celui des mèches : chacune pèse environ 1,5 kg.
-8. **Chargeurs et niveau laser** : 118 × 165 mm et 66 × 86 mm, estimés. Les vendeurs ne sont pas d'accord sur le chargeur : 145 à 170 mm de long, 105 à 120 de large. Le niveau, emballé, fait 102 × 96 × 88 mm. **Mesure-les avant de couper.**
+6. **La boîte du tuyau** avance de 27 cm et le tuyau tire dessus : **visse aussi son dos dans le fond**, comme le support qui suit.
+7. **Le support des mèches est plus chargé** : l'étui plein pèse environ 2 kg, estimé, et il avance de 20 cm. Une fois sa place choisie, **visse son dos dans le fond**, quatre petites vis de 12 mm avec rondelle, pas plus longues que 15 : elles sortiraient derrière. Mesure d'abord ton étui : le support ne laisse que 2 mm de jeu. Rien ne le retient devant : s'il avance avec les vibrations, mets un bout de velcro dessous.
+8. **Perceuse et visseuse** : les boîtes sont dessinées d'après des fiches et des photos. **Avant de couper, mesure la batterie montée** : DeWalt annonce 110 × 80 mm, la boîte en laisse 116 × 82. Visse leur dos au fond comme celui des mèches : chacune pèse environ 1,5 kg.
+9. **Chargeurs et niveau laser** : 118 × 165 mm et 66 × 86 mm, estimés. Les vendeurs ne sont pas d'accord sur le chargeur : 145 à 170 mm de long, 105 à 120 de large. Le niveau, emballé, fait 102 × 96 × 88 mm. **Mesure-les avant de couper.**
 
-Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais couper seul**.
-
-<!-- boites -->
+Dans l'appli CNC : groupe « Boîtes du fond ».
 
 ## Les boîtes de la visserie
 
 Un quadrillage de 10 × 6 cases de 81 mm au fond, et des boîtes basses, sur deux couches, qui s'y emboîtent. Même contreplaqué de 3 mm. **Rien n'est essayé.** La liste et les tailles de dedans sont dans la page Machines. Commence par la couche du dessous : celle du dessus peut attendre.
 
-1. **Coupe d'abord la feuille d'essai** : deux petites boîtes. Elles doivent s'emboîter l'une sur l'autre sans forcer. Trop serré ou trop lâche : dis-le-moi avec l'épaisseur mesurée, je refais le plan.
+1. **Coupe d'abord le groupe « Essais »** : deux petites boîtes. Elles doivent s'emboîter l'une sur l'autre sans forcer. Trop serré ou trop lâche : dis-le-moi avec l'épaisseur mesurée, je refais le modèle.
 2. **Mesure le dedans du tiroir une fois monté** : il faut 815 mm de large au moins et 490 de profond. Le quadrillage fait 813 × 489.
-3. **Le noir se coupe, le bleu se grave.** Les grands noms vont dans le dos des boîtes, face gravée vers l'intérieur. Les petits disent où va chaque planche.
+3. Les grands noms vont dans le dos des boîtes, **face gravée vers l'intérieur**. Les lettres disent où va chaque pièce : DO dos, DE devant, CO côté, DS dessous, LA et LB lattes.
 4. **Le quadrillage** : les lattes sont en deux ou trois morceaux, plus longues que la feuille. Assemble chaque latte par ses queues d'aronde, avec une goutte de colle, à plat. Retourne-en une sur deux, pour que les raccords ne soient pas en face.
 5. Les lattes A vont de gauche à droite, entailles en haut. Les B vont d'avant en arrière, entailles en bas : elles descendent dans les A. Les petits creux sont toujours en haut.
 6. Pose-le au fond du tiroir, contre la façade. Il reste 4,5 cm vides derrière. Pas de colle dessous : il se retire pour nettoyer.
 7. **Les boîtes** : le dessous d'abord dans le dos et le devant, puis les deux côtés. Colle, élastiques, équerre. Aucune colle sur les pieds ni dans les creux du haut.
 
-Laser : lunettes adaptées, fumées aspirées dehors, et **ne le laisse jamais couper seul**.
-
-<!-- plan-tiroir -->
+Dans l'appli CNC : groupe « Boîtes du tiroir ».

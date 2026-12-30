@@ -2,7 +2,11 @@ import * as THREE from 'three'
 import { BIN } from './calc/layout.ts'
 import { box, paint, sides } from './shapes.ts'
 
-const M = { grey: paint(0x8d9297, 0.6) }
+const M = { grey: paint(0x8d9297, 0.6), tape: paint(0xe9dfae, 0.6) }
+
+/** Scotch sur les deux poignées du bac à copeaux, dehors, à la demande de l'utilisateur. Même origine que le bac. */
+export const createBinTape = (h: number, size: { long: number } = BIN): THREE.Group =>
+  new THREE.Group().add(...sides.map((k) => { const z = [k * (size.long / 2 - 10), k * (size.long / 2 - 9.4)]; return box(M.tape, [-68, h - 77, Math.min(...z)], [68, h - 31, Math.max(...z)]) }))
 
 /** Bac Euronorm à parois pleines, poignées percées, à la demande de l'utilisateur, d'après sa photo. Origine : dessous, au milieu ; petit côté devant. */
 export const createBin = (h: number, size: { wide: number; foot: number; long: number } = BIN): THREE.Group => {

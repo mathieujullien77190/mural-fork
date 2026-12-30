@@ -1,5 +1,5 @@
 import { FEET, FENCE, TABLE } from '#affleureuse/sizes'
-import { BACK_GAP, BATTEN, DRILL_CUT, layout, PANEL, SECOND, START, THIN, THIRD, TRAY, WALL_GAP, type Layout, type P3 } from './layout.ts'
+import { BACK_GAP, BATTEN, DRILL_CUT, layout, PANEL, SECOND, START, THIN, THIRD, TRAY, ROUTER_GAP, type Layout, type P3 } from './layout.ts'
 
 /** Ce qu'on peut poser dans une place. */
 export type MachineId = 'scie' | 'affleureuse' | 'perceuse' | 'raboteuse'
@@ -60,9 +60,9 @@ const saw = (): Block[] => {
     ...[-414, -214].map((z) => across('traverse sous la scie', top, z - T / 2)),
   ]
 }
-/** Table d'affleureuse : la vraie, dessinée par son projet (`src/router.ts`) ; ses cotes en viennent aussi (`#affleureuse/sizes`). Ici, ses pieds seulement, pour les contrôles : pas redessinés. `arms` : ce qui dépasse le plus de chaque côté, les têtes de vis des patins de la butée, mesuré sur la 3D de son projet. `shift` : elle recule jusqu'à 1 cm du mur, à la demande de l'utilisateur ; ce qui dépasse le plus derrière est la joue de son enrouleur (`ROUTER_BACK`) ; `fence` : butée reculée à fond ; `aligned` : dans l'alignement du guide de la scie, à la demande de l'utilisateur, 1 mm en retrait pour que la planche ne décolle jamais de lui. */
+/** Table d'affleureuse : la vraie, dessinée par son projet (`src/router.ts`) ; ses cotes en viennent aussi (`#affleureuse/sizes`). Ici, ses pieds seulement, pour les contrôles : pas redessinés. `arms` : ce qui dépasse le plus de chaque côté, les têtes de vis des patins de la butée, mesuré sur la 3D de son projet. `shift` : elle recule jusqu'à 1 cm du dos des poteaux (`ROUTER_GAP`), à la demande de l'utilisateur ; ce qui dépasse le plus derrière est la joue de son enrouleur (`ROUTER_BACK`) ; `fence` : butée reculée à fond ; `aligned` : dans l'alignement du guide de la scie, à la demande de l'utilisateur, 1 mm en retrait pour que la planche ne décolle jamais de lui. */
 const ROUTER_BACK = 375
-export const ROUTER = { arms: 314.7, shift: layout(START).rows.derrière + WALL_GAP + ROUTER_BACK, fence: FENCE.max, aligned: layout(START).rows.derrière + WALL_GAP + ROUTER_BACK - SAW.fence + 1 }
+export const ROUTER = { arms: 314.7, shift: layout(START).rows.derrière + ROUTER_GAP + ROUTER_BACK, fence: FENCE.max, aligned: layout(START).rows.derrière + ROUTER_GAP + ROUTER_BACK - SAW.fence + 1 }
 /** De la face de sa butée, reculée à fond, au bord des tables. */
 export const ROUTER_FREE = -(ROUTER.shift - ROUTER.fence)
 /**
@@ -84,7 +84,7 @@ const router = (): Block[] => {
  * Perceuse à colonne Bosch PBD 40 : semelle de 330 × 350 × 30, mesurée par l'utilisateur, 650 de haut, course de 90, sur sa fiche. Sa semelle est sa table : elle est au ras du plateau, dans sa découpe, boulonnée sur deux renforts (`DRILL_BED` dans `layout.ts`) ; la tête monte et descend.
  * `back` : derrière de la semelle ; `column` : milieu de la colonne ; `chuck` : bas du mandrin, tête remontée. Ces trois-là, et la forme, sont estimés sur photo. Dessin : `src/drill.ts`.
  */
-export const DRILL = { width: DRILL_CUT.width, depth: DRILL_CUT.depth, base: DRILL_CUT.base, height: 650, back: DRILL_CUT.back, column: -522, reach: 130, chuck: 215 }
+export const DRILL = { width: DRILL_CUT.width, depth: DRILL_CUT.depth, base: DRILL_CUT.base, height: 650, back: DRILL_CUT.back, column: -492, reach: 130, chuck: 215 }
 /**
  * Raboteuse Metabo DH 330 : 579 de large, 574 de haut, passage de 330 × 152, sur sa fiche. Pile au ras de l'établi, avec ses rallonges d'origine, à la demande de l'utilisateur.
  * `open` : rallonges ouvertes, mesuré par l'utilisateur, et 360 fermées ; `bed` : sa table entre elles : chacune fait 290 et commence 50 à l'intérieur, mesuré par lui. `table` : du dessous à sa table, `length` : sans les rallonges, sortie des copeaux comprise ; ces deux-là sont estimés sur photo. `center` : milieu de sa largeur, qui prend toute la profondeur de
@@ -105,9 +105,9 @@ const planer = (): Block[] => {
   ]
 }
 export const machines = (): Machine[] => [
-  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes. 70 × 80 cm rallonges rentrées, d’après tes mesures ; dessinées ouvertes, jusqu’aux tables ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’au dos des poteaux, l’établi à 1 cm du mur, et sa poignée d’onglet dépasse devant de 12 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
+  { id: 'scie', label: 'Scie à onglet Bosch GCM 12 GDL', bay: 0, wide: SAW.width + 10, blocks: saw(), info: 'Bosch GCM 12 GDL, lame de 305 mm, 2000 W, 29 à 32 kg selon les fiches. Sans son pied, boulonnée sur un cadre de lambourdes. 70 × 80 cm rallonges rentrées, d’après tes mesures ; dessinées ouvertes, jusqu’aux tables ; formes dessinées d’après photos. Bras plié et tête levée : elle recule jusqu’au dos des poteaux, l’établi à 1,5 cm du mur, et sa poignée d’onglet dépasse devant de 12 cm. Contrôle à la main, débranchée, que sa tête ne touche le mur nulle part.' },
   { id: 'affleureuse', label: 'Table d’affleureuse', bay: 1, wide: 2 * (ROUTER.arms + SECOND.play), blocks: router(), info: `La vraie, celle de son projet : tout ce qui change là-bas change ici. Ses pieds posent sur deux lambourdes en travers, et règlent le niveau. Butée dessinée reculée à fond : il reste ${Math.floor(ROUTER_FREE / 10)} cm libres devant, jusqu’au bord des tables. Un bouton la met dans l’alignement du guide de la scie, 1 mm en retrait : fraise descendue sous la table et machine débranchée. Son protecteur et ses cales de côté ne sont pas dessinés ici : remets le protecteur avant de fraiser. Reculée jusqu’à 2 cm du mur, dans une encoche du fond.` },
-  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: DRILL.width, blocks: [], info: 'Bosch PBD 40, 710 W, 11 kg. Fixe. Sa semelle est sa table : elle est au ras du plateau, dans une découpe juste à sa taille, 1 mm autour. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée sur deux renforts en lambourde, comme ceux des plateaux : pour l’enlever, défais les boulons et lève-la. Place de la colonne et forme estimées sur photo.' },
+  { id: 'perceuse', label: 'Perceuse à colonne Bosch PBD 40', bay: 2, wide: DRILL.width, blocks: [], info: 'Bosch PBD 40, 710 W, 11 kg. Fixe. Sa semelle est sa table : elle est au ras du plateau, dans une fenêtre juste à sa taille, 1 mm autour, avec 6 cm de plateau derrière elle. Un chevron pose à plat de chaque côté, c’est la tête qui monte et descend. Boulonnée sur deux renforts en lambourde, comme ceux des plateaux : pour l’enlever, défais les boulons et lève-la. Place de la colonne et forme estimées sur photo.' },
   { id: 'raboteuse', label: 'Raboteuse Metabo DH 330', wide: PLANER.open + 2 * PLANER.gap, bay: 0, blocks: planer(), info: 'Metabo DH 330, 1800 W, 35 kg : à deux pour la sortir. Boulonnée sur un cadre de lambourdes, sans contreplaqué dessous. Le bois entre à droite et sort à gauche, 3 m jusqu’au mur. Sa table est pile au ras de l’établi, et ses rallonges d’origine, ouvertes, font la suite jusqu’aux plateaux : 84 cm. Ferme-les avant de la ranger. Elle met à l’épaisseur, elle ne redresse pas : voir la page Machines. Hauteur de sa table estimée sur photo.' },
 ]
 /** Trait fin sur les tables fixes, des deux côtés de la scie, dans le prolongement de son guide ; pas sur l'affleureuse ni sur la semelle de la perceuse, à la demande de l'utilisateur. */

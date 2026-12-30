@@ -1,32 +1,38 @@
 import * as THREE from 'three'
-import { block, board, canvasTexture, createJig, fuse, inkEdges, letters, material, plywood, quality, redLine, underInk, woodMaterials, strand } from '#lib/three'
-import { BACK, BIN, BOLT, DRAWER, FOOT, LASER, LOCKNUT, MILL, NUT, OUT, PANEL, POCKET, RANGE, RULER, SHELF, SOCKETS, SQUARE, STORE, TALL, TAPE, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
+import { block, board, canvasTexture, createJig, fuse, inkEdges, letters, material, plywood, quality, RED, redLine, underInk, woodMaterials, strand } from '#lib/three'
+import { BACK, bandScrews, BIN, BOLT, DRAWER, FOOT, LASER, LEVEL_HOLE, LOCKNUT, MILL, NUT, OUT, PANEL, POCKET, RANGE, RULER, SEPARATOR, SHELF, SOCKETS, SQUARE, STORE, TALL, TAPE, THIN, TRAY, VACUUM, WASHER, type Layout, type P3, type Piece } from './calc/layout.ts'
 import { GUIDE_LINE, SAW, machines, skids, ROUTER_FOOT, type Block, type Look, type MachineId } from './calc/machines.ts'
 
 import type { RouterTable } from './router.ts'
-import { BACKER, backers, DUCTS, PLANER_PORT, NOZZLE, nozzleOf, isPort, PORTS, handOf, HOLDER, holder, rearHolder, HOLE, holesOf, HOSE, hookUp, hoses, type Duct } from './calc/hoses.ts'
+import { BACKER, backers, DOCK, DUCTS, PLANER_PORT, NOZZLE, nozzleOf, PLUG, isPort, PORTS, PORT_FRONT, HAND, handOf, slings, SLING, beamTies, postTies, HOLDER, holder, rearHolder, twins, HOLE, holesOf, HOSE, hoses, SLEEVE, drillHand, type Duct, type Hand } from './calc/hoses.ts'
+import { crateTies, flexTie, LID_HOLES, hookUp, mouth, separatorBox, SWIRL, toVacuum, TUB, vacuumTie, WING } from './calc/separator.ts'
+import { createClaw, createSwirl, createWing } from './separator.ts'
 import { createDrill } from './drill.ts'
 import { createPlaner } from './planer.ts'
-import { createBin } from './bin.ts'
+import { createBin, createBinTape } from './bin.ts'
 import { createLamp } from './lamp.ts'
+import { createExtinguisher } from './extinguisher.ts'
+import { createWork, follow as pulled, WORKS, type Demo, type Work } from './work.ts'
 import { cleatScrews, frameScrews, holdScrews, holesIn, rackScrews, SCREW, skidScrews, stayScrews, stopScrews, storeScrews, type Screw } from './calc/screws.ts'
 import { createScrews } from './screws.ts'
 import { createBox, createCase, createCharger, createCut, createCutters, createGun, createLevel, createPencils, createTray, createWrenches } from './boxes.ts'
 import { binAt, BINS, rackPlace, slats } from './calc/organizer.ts'
 import { createSign, createToolBox } from './tools.ts'
 import { createPerson, PERSON } from './person.ts'
+import { createOutrigger, SLIDER } from './outrigger.ts'
+import { HALF, JAW, OUTRIGGER } from './calc/outrigger.ts'
 import { BIN_USES, toolBoxes } from './calc/tools.ts'
 import { BOX, CASE, GUN, cornerOf, TRAYS } from './calc/boxes.ts'
-import { power, POWER_STRIP, tableLeads } from './calc/power.ts'
-import { cable, createHub, createJunction, createOutlets, createTie, plug } from './power.ts'
+import { power, LABELS, markOf, POWER_STRIP, tableLead } from './calc/power.ts'
+import { cable, createHub, createJunction, createOutlets, createSurface, createTie, plug } from './power.ts'
 import { FROM, JIGS, poses, traits, wordsOf } from './calc/templates.ts'
 import { createRange, createRuler, createSquare, createTape } from './square.ts'
-import { createSaw } from './saw.ts'
+import { createSaw, SAW_LEAD } from './saw.ts'
 import { createLaser } from './laser.ts'
 import { createMill } from './mill.ts'
 import { createVacuum } from './vacuum.ts'
 import { nb } from '#lib/ui'
-import { box, type Chunk } from './shapes.ts'
+import { box, type Chunk, rod as tieRod } from './shapes.ts'
 
 export interface Part {
   id: string
@@ -37,17 +43,19 @@ export interface Part {
 const M_INFO = machines()
 export const PARTS: Part[] = [
   { id: 'plateaux', label: 'Plateaux', group: 'Tables', info: `Contreplaqué de ${PANEL} mm, posé sur ses traverses et vissé par-dessous. Au ras des machines, jamais plus haut : la planche buterait dessus.` },
-  { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux.' },
+  { id: 'bandes', label: 'Bandes sous le bord', group: 'Tables', info: 'Contreplaqué de 15 mm, sous le bord de devant, tout du long, entre les traverses : un serre-joint appuie dessus, pas sur le plateau. Vissées sans colle, pour les changer quand elles sont marquées. Vis de 4 × 25, têtes à fleur : jamais plus longues, elles perceraient la table.' },
+  { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux, jusqu’au ras de leur bord de devant.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'MDF de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
-  { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. Aux deux bouts de l’établi, un petit morceau collé ferme la fente. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
-  { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, au ras du dos des poteaux ; rien derrière la scie. Les câbles des lampes sont tenus contre son dos : l’établi reste à 1 cm du mur. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
-  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Tout à gauche, l’interrupteur général, rouge, coupe tout l’établi : arrête d’abord les machines. Il ne remplace ni la fiche avant de toucher une lame, ni un arrêt d’urgence. À sa droite et plus loin, cinq prises simples : deux au bout de gauche, pour la CNC ou le laser, une à l’autre bout, et une de chaque côté du centre. Elles sont rentrées de 1 cm, pour ne pas gêner : le corps est derrière, dans l’épaisseur des poteaux. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Taille supposée.' },
-  { id: 'boîtes', label: 'Boîtes accrochées', group: 'Fond', info: 'Support de ton étui à mèches, et des boîtes pour ta perceuse, ta visseuse, ton niveau laser et tes deux chargeurs, chacun avec une batterie, en contreplaqué de 3 mm à crans, collé. Leur crochet coiffe le bord du fond, avec 1 mm de jeu : elles se posent et s’enlèvent sans outil, et glissent où tu veux. L’étui plein, la perceuse et la visseuse pèsent 1,5 à 2 kg : visse leur dos au fond. Perceuse et visseuse y sont debout sur leur batterie : enlève la mèche avant, elle pointerait vers toi. Chargeurs : rien de métallique dans la boîte, ni sciure, et charge sous tes yeux. Tailles des machines en partie estimées. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
+  { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. Au bout de gauche, un petit morceau collé ferme la fente ; à droite, elle reste ouverte pour la règle. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
+  { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, au ras du dos des poteaux ; rien derrière la scie. Les câbles des lampes sont tenus contre son dos par des attaches à clouer ; celui de la perceuse y passe sans attache. L’établi est à 1,5 cm du mur, pour les attaches. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
+  { id: 'prises', label: 'Prises', group: 'Fond', info: 'Tout à gauche, l’interrupteur général, gris foncé, bipolaire, coupe tout l’établi. Colle dessus une bande de ruban rouge pour le repérer. Avant de couper, arrête d’abord les machines. Il ne remplace ni la fiche avant de toucher une lame, ni un arrêt d’urgence. Quatre prises simples, en saillie, devant, sous le bord des plateaux, pour garder le fond lisse : une à côté de l’interrupteur, pour la CNC ou le laser, une de chaque côté du centre, et une tout à droite, contre P13. Toutes regardent vers toi, vissées sur le premier renfort. Une fiche droite dépasse d’environ 3 cm devant la table : prends des fiches coudées, et débranche ce qui ne sert pas. Alimentées par le câble noir 3G2,5, raccordé par un électricien : aucun 230 V à câbler toi-même. Jamais un bloc branché dans un autre, et une seule grosse machine à la fois. Prises à la taille de leur fiche, interrupteur pas encore choisi.' },
+  { id: 'boîtes', label: 'Boîtes accrochées', group: 'Fond', info: 'Support de ton étui à mèches, et des boîtes pour ta perceuse, ta visseuse, ton niveau laser et tes deux chargeurs, chacun avec une batterie, et une boîte percée qui tient le tuyau à main vers la mèche de la perceuse à colonne, en contreplaqué de 3 mm à crans, collé. Leur crochet coiffe le bord du fond, avec 1 mm de jeu : elles se posent et s’enlèvent sans outil, et glissent où tu veux. L’étui plein, la perceuse et la visseuse pèsent 1,5 à 2 kg : visse leur dos au fond. Perceuse et visseuse y sont debout sur leur batterie : enlève la mèche avant, elle pointerait vers toi. Chargeurs : rien de métallique dans la boîte, ni sciure, et charge sous tes yeux. Tailles des machines en partie estimées. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
   { id: 'équerre', label: 'Équerre, règle, mètre et télémètre', group: 'Fond', info: 'Rangés sur l’étagère, entre le fond et la plaque arrière. Équerre Dexter de 40 cm : lame sur le chant, talon vers le haut ; seuls les 40 cm sont sur sa fiche. Règle Dexter de 1 m en acier, tout à droite : elle dépasse de 5 cm du bout pour l’attraper ; largeur estimée sur la photo. Mètre et télémètre Dexter debout : l’épaisseur du télémètre est estimée.' },
-  { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, avec interrupteur, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie, la perceuse et deux lampes ; à droite, la troisième lampe, l’affleureuse et l’aspirateur. Les câbles des outils passent par-dessous, sans serflex : ils s’enlèvent. Leur maintien reste à voir une fois tout monté. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
-  { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. La ligne vient du trou au plafond, en haut à gauche, passe par l’interrupteur général et arrive ici, puis repart vers les trois autres : du câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière, puis au dos des poteaux, tenu par des serflex ; les deux multiprises s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
-  { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince se desserre par-devant pour la déplacer. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
+  { id: 'extincteur', label: 'Extincteur', group: 'Fond', info: 'Poudre ABC, 2 kg, Lifebox, marqué NF. Pendu dehors, sur le côté de V15, à droite de la raboteuse rangée : tu l’attrapes sans passer devant l’établi. 36 cm de haut, 11 de diamètre, 2,9 kg. Son support n’est pas décrit sur la fiche : dessiné à titre d’exemple, vérifie qu’il est fourni. Avant de t’en servir, coupe le courant si tu peux ; feu qui grandit : sors et appelle le 18.' },
+  { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, avec interrupteur, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie, la perceuse et deux lampes ; à droite, la troisième lampe, l’affleureuse et l’aspirateur. Le câble de la perceuse arrive par-dessus le fond, puis derrière, sans attache. Ceux des autres outils passent par-dessous, sans attache : ils s’enlèvent. Leur maintien reste à voir une fois tout monté. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
+  { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. La ligne vient du trou au plafond, en haut à gauche, passe par l’interrupteur général et arrive ici, puis repart vers les trois autres : du câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière, puis au dos des poteaux, tenu par des attaches blanches à clouer ; les deux multiprises s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
+  { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince à ressort s’ouvre d’une main pour la déplacer. Ses patins en caoutchouc ne marquent pas le MDF. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi la machine qu’on glisse. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
   { id: 'poutres', label: 'Poutres', group: 'Châssis', info: 'Les mêmes chevrons, sur chant. En bas, un seul chevron tient toute la gauche, un autre toute la droite, et ceux du centre les relient sous la machine : devant et derrière chaque machine, rien ne gêne.' },
   { id: 'boulons', label: 'Boulons du châssis', group: 'Châssis', info: 'Boulon M8 × 100 à tête hexagonale, tout fait. Tête, écrou et rondelles noyés de 17 mm dans le bois. Deux par croisement.' },
@@ -55,19 +63,21 @@ export const PARTS: Part[] = [
   { id: 'coulisses', label: 'Coulisses et glissières', group: 'Places', info: 'De chaque côté d’une place, un chevron boulonné aux poteaux, la coulisse, et un autre au-dessus, la glissière, qui se règle comme les traverses des tables. Tout y pose : les cadres de la scie et de la raboteuse, et les deux lambourdes sous l’affleureuse.' },
   { id: 'cales', label: 'Cales de la planche de devant', group: 'Places', info: 'Deux bouts de chevron, boulonnés contre les traverses de chaque côté de l’affleureuse, avec les mêmes boulons que le châssis. La planche de devant est collée dessus. À déboulonner pour sortir l’affleureuse.' },
   { id: 'vis', label: 'Vis des lambourdes', group: 'Machines', info: 'Vis à bois à tête cruciforme de 5 mm, en 60 ou 100 de long, avec de la colle à bois : cadres de la scie et de la raboteuse, et renforts sous les plateaux. Sans colle : vis qui tiennent chaque machine sur l’établi, à enlever pour la sortir : celles de la scie et de la raboteuse ne sont pas dessinées, seulement leurs trous. Têtes enfoncées de 2 mm sous le bois, dans un creux. Leur place est calculée pour qu’aucune ne ressorte ni n’en touche une autre. Les boulons de la semelle de la perceuse et des pieds des machines ne sont pas dessinés : leurs trous sont à mesurer.' },
-  { id: 'butée', label: 'Rails des bacs, planches du laser, de la CNC et de la caisse', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
-  { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Trois bacs Euronorm de 60 × 40 × 32 cm, deux en bas sous la deuxième table et un sous la scie, et un bac de 20 cm de haut sous l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
+  { id: 'butée', label: 'Rails des bacs, planches du laser et de la CNC', group: 'Machines', info: 'Lambourdes de 34 × 58 collées sur les deux poutres basses : deux à plat sous chaque bac, et trois debout contre leurs pieds, celle du milieu pour les deux, avec 2 mm de jeu en tout. Frotte-les de bougie. Derrière, la même debout, en travers, collée sur les bouts des rails : elle arrête les bacs.' },
+  { id: 'bacs', label: 'Bacs', group: 'Machines', info: 'Deux bacs Euronorm de 60 × 40 × 32 cm, en bas sous la deuxième table, et un bac de 20 cm de haut sous l’affleureuse, petit côté devant, sur des rails en lambourde. Ils se tirent comme des tiroirs, par leur poignée. 20 kg au plus dans chacun, sur sa fiche.' },
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un seul, au-dessus de la paire de bacs : caisse en MDF de 15 mm, façade en contreplaqué. Il s’ouvre en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : il se tire par le haut de sa façade. ${DRAWER.load} kg au plus dedans.` },
   { id: 'casiers', label: 'Visserie du tiroir', group: 'Machines', info: 'Ouvre le tiroir pour la voir. Des boîtes en contreplaqué de 3 mm à crans, sur deux couches, leur nom gravé dans le dos. Celles du dessous sont posées sur un quadrillage de 10 × 6 cases, celles du dessus s’emboîtent sur elles. Dessous, le long et le lourd ; dessus, ce qui sert souvent. Plan laser dans la page Découpe. Pas encore essayé.' },
+  { id: 'rallonge', label: 'Rallonge à butée', group: 'Machines', info: 'Cachée au départ. Serrée au bord de la table au serre-joint, elle porte une planche large qui dépasse devant, et son bout bute dessus : retournée, elle revient pile au même endroit. Elle se déplace selon la longueur voulue. La même sert à droite et à gauche de la scie. Cinq morceaux dans des chutes, voir la page Découpe. Proposée, pas essayée : bride quand même la planche.' },
   { id: 'homme', label: 'Homme de 1,82 m', group: 'Machines', info: 'Pour l’échelle, caché au départ. Un mannequin de 1,82 m, debout devant la scie, chaussures comprises. Proportions courantes : son coude est à 1,15 m du sol, 18 cm au-dessus des tables.' },
   { id: 'outils', label: 'Outils dans leur boîte', group: 'Machines', info: 'Sur les deux étages sous la perceuse à colonne, leur nom écrit devant. En bas, la deuxième affleureuse dans sa mallette en aluminium, les deux agrafeuses posées dessus, et la scie sabre, sans sa lame. En haut, la visseuse AEG dans sa mallette, avec son chargeur, la ponceuse ronde, et la ponceuse delta derrière elle. Tailles à vérifier : plusieurs sont estimées, voir la page Machines. 20 kg au plus par étage.' },
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. 59 × 50 × 21 cm, tes mesures, sans le bouton ni les prises de derrière. Capot ouvert : pas mesuré. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
+  { id: 'séparateur', label: 'Caisse à copeaux', group: 'Machines', info: 'Sous la scie, entre les tuyaux et l’aspirateur. L’air entre par le coude du fond et tourne dans l’anneau, sous le couvercle ; les copeaux tombent par la fente du déflecteur, et l’air repart par le milieu. La poussière très fine continue jusqu’à l’aspirateur : garde son filtre. Caisson en MDF de 15 collé et vissé, devant et bout en contreplaqué : un bac en plastique seul s’écraserait tuyau bouché, dedans il ne risque rien. Pour vider : aspirateur éteint, dévisse les deux papillons, enlève la plaque de devant et tire le bac, sans débrancher les tuyaux. Le caisson est vissé sur les deux poutres, il ne bouge pas : tout se nettoie par-devant. Masque FFP2. Jamais de braises, d’étincelles ni de déchets chauds du laser : la sciure prendrait feu dedans. Rien n’est essayé.' },
   { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
-  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et trois prises rondes dans le fond, tout à gauche, derrière la perceuse et à droite de l’affleureuse, pour un tuyau à main avec un embout fin. Les deux de gauche partagent un tuyau, par un raccord en Y : bouche celui qui ne sert pas. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche son flexible sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
+  { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et deux arrivées devant, sous l’établi, pour un tuyau à main avec un embout fin : une à gauche, sous la perceuse, une à droite, sous la table du bout. Chacune est un manchon rigide, un bout de tube PVC collé dans une planchette vissée à la poutre : elle ne bouge pas quand tu branches. Aucun trou dans le fond, sauf celui de l’affleureuse. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche le flexible de la caisse à copeaux sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
   { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: 'Contreplaqué de 3 mm, au laser. Le critérium passe dans les croix et marque les trous des boulons et des réglages, des deux côtés. Avec un fond, il bute au bout du chevron ; fermé sur quatre côtés, il coulisse jusqu’à un trait. Les repères gravés dessus disent sur quels chevrons il sert. Plans et cotes : page Gabarits. Pas encore essayés.' },
-  { id: 'traits', label: 'Traits de pose', group: 'Gabarits', info: 'Trait à tracer sur le chevron, à l’équerre, là où le gabarit ne bute pas. Il se pose après le trait, du côté opposé au bout mesuré.' },
+  { id: 'traits', label: 'Traits de pose', group: 'Gabarits', info: 'Trait à tracer sur le chevron, à l’équerre, là où le gabarit ne bute pas. Sa distance est écrite à côté, en mm, et la flèche montre le bout d’où mesurer. Le gabarit se pose après le trait, du côté opposé au bout mesuré.' },
 ]
 export interface Unit {
   key: string
@@ -80,29 +90,42 @@ const paint = (color: number, roughness = 0.6, metalness = 0) => new THREE.MeshS
 const fibre = underInk(paint(0xb58f63, 0.9))
 const LOOKS: Record<Exclude<Look, 'bois'>, THREE.Material> = { alu: paint(0xc9cdd1, 0.45, 0.5), fonte: paint(0x8b9197, 0.5, 0.5), noir: paint(0x26282b), vert: paint(0x1f5f43), bleu: paint(0x2f5d8a), rouge: paint(0xc02a1d), acier: paint(0xb4b9be, 0.35, 0.8), jaune: paint(0xe0a81c) }
 
+/** Distance écrite à côté d'un trait de pose. */
+const LABEL = { long: 56, high: 28 }
+
 /** Planche de contreplaqué, à plat ou debout : ses couches ne se voient que sur son chant. */
-const sheet = (from: P3, to: P3, mdf = false) => {
+const sheet = (from: P3, to: P3, mdf = false, holes: number[][] = []) => {
   const [w, h, d] = to.map((v, i) => v - from[i])
   const thin = Math.min(w, h, d)
   if (h === thin && !mdf) return board(from, to)
   if (h === thin) {
     const flat = new THREE.Shape([[0, 0], [w, 0], [w, d], [0, d]].map(([x, y]) => new THREE.Vector2(x, y)))
-    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(flat, { depth: thin, bevelEnabled: false }), fibre)
+    // trous ronds : x, z et diamètre
+    for (const [x, z, size] of holes) flat.holes.push(new THREE.Path().absarc(x - from[0], to[2] - z, size / 2, 0, 2 * Math.PI, true))
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(flat, { depth: thin, bevelEnabled: false, curveSegments: 24 }), fibre)
     mesh.rotation.x = -Math.PI / 2
     mesh.position.set(from[0], from[1], to[2])
-    inkEdges(mesh, flat, thin, 1)
+    inkEdges(mesh, flat, thin, 24)
     return mesh
   }
   const wide = w === thin ? d : w
   const shape = new THREE.Shape()
   shape.moveTo(0, 0).lineTo(wide, 0).lineTo(wide, h)
   shape.lineTo(0, h).closePath()
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false }), mdf ? fibre : plywood(Math.round(thin)))
+  // trous ronds d'une planche debout, de face : x, y et diamètre
+  if (d === thin) for (const [x, y, size] of holes) shape.holes.push(new THREE.Path().absarc(x - from[0], y - from[1], size / 2, 0, 2 * Math.PI, true))
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false, curveSegments: 24 }), mdf ? fibre : plywood(Math.round(thin)))
   if (w === thin) mesh.rotation.y = Math.PI / 2
   mesh.position.set(from[0], from[1], w === thin ? to[2] : from[2])
-  inkEdges(mesh, shape, thin, 1)
+  inkEdges(mesh, shape, thin, 24)
   return mesh
 }
+/** Trous des réglages de niveau dans un chevron : à travers la poutre, ou par-dessous, pour l'insert. */
+const levelHoles = (l: Layout, p: Piece) =>
+  l.bolts.filter((b) => b.use === 'Niveau' && b.through.includes(p)).map((b) => {
+    const beam = Math.abs(p.from[1] - b.at[1]) < 1
+    return { at: [b.at[0], p.from[1], b.at[2]] as P3, axis: 1 as const, out: -1, depth: LEVEL_HOLE.deep, radius: (beam ? LEVEL_HOLE.beam : LEVEL_HOLE.insert) / 2, through: beam }
+  })
 /** Cylindre le long de y, de `y` à `y + h`. */
 const rod = (r: number, h: number, y: number, sides = quality.small ? 8 : 16) => new THREE.CylinderGeometry(r, r, h, sides).translate(0, y + h / 2, 0)
 const HEX = 6.5 / Math.cos(Math.PI / 6)
@@ -133,6 +156,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     })
     parent.add(o)
   }
+  /** La rallonge à butée, à droite de la scie : la même glisse à gauche. */
+  const arm = new THREE.Group()
   // ---- bois ----
   const held = stayScrews(l)
   l.pieces.forEach((p, i) => {
@@ -145,29 +170,35 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       const [w, h] = size
       const cut = p.bite && [p.bite.from - p.from[0], p.bite.to - p.from[0], p.bite.up - p.from[1]]
       const shape = new THREE.Shape([[0, 0], ...(cut ? [[cut[0], 0], [cut[0], cut[2]], [cut[1], cut[2]], [cut[1], 0]] : []), [w, 0], [w, h], [0, h]].map(([x, y]) => new THREE.Vector2(x, y)))
-      for (const x of [l.cutoff, ...l.sockets].filter((v) => v > p.from[0] && v < p.to[0])) {
-        const [a, b] = [x - SOCKETS.long / 2 - p.from[0], SOCKETS.y - p.from[1]]
-        shape.holes.push(new THREE.Path([[a, b], [a + SOCKETS.long, b], [a + SOCKETS.long, b + SOCKETS.high], [a, b + SOCKETS.high]].map(([u, v]) => new THREE.Vector2(u, v))))
-      }
       // les trous des tuyaux
       for (const q of holesOf(l).filter((h) => h.x > p.from[0] && h.x < p.to[0])) shape.holes.push(new THREE.Path().absarc(q.x - p.from[0], q.y - p.from[1], HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path)
       const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[2], bevelEnabled: false }), fibre)
       sheet.position.set(...p.from)
-      inkEdges(sheet, shape, size[2], 1)
+      inkEdges(sheet, shape, size[2], 12)
       o.add(sheet)
     } else if (p.hole) {
-      // la planche entaillée à la taille de la perceuse
-      const { from, to, front } = p.hole
-      const shape = new THREE.Shape([[p.from[0], p.from[2]], [from, p.from[2]], [from, front], [to, front], [to, p.from[2]], [p.to[0], p.from[2]], [p.to[0], p.to[2]], [p.from[0], p.to[2]]].map(([x, z]) => new THREE.Vector2(x, -z)))
+      // la planche percée à la taille de la perceuse
+      const { from, to, back, front } = p.hole
+      const shape = new THREE.Shape([[p.from[0], p.from[2]], [p.to[0], p.from[2]], [p.to[0], p.to[2]], [p.from[0], p.to[2]]].map(([x, z]) => new THREE.Vector2(x, -z)))
+      shape.holes.push(new THREE.Path([[from, back], [from, front], [to, front], [to, back]].map(([x, z]) => new THREE.Vector2(x, -z))))
       const top = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[1], bevelEnabled: false }), plywood(size[1]))
       top.rotation.x = -Math.PI / 2
       top.position.y = p.from[1]
       inkEdges(top, shape, size[1], 1)
       o.add(top)
-    } else if (!p.mark) o.add(board(p.from, p.to))
+    } else if (!p.mark) {
+      o.add(board(p.from, p.to))
+      if (p.part === 'bandes') o.add(...bandScrews(p).map(([x, z]) => tieRod(paint(0x8d9297, 0.4, 0.7), 4, [x, p.from[1] - 0.05, z], [x, p.from[1] + 2, z])))
+    }
     else {
       const near = l.crossings.filter((c) => c.beam === p || c.post === p).map((c) => (c.beam === p ? c.post : c.beam))
-      o.add(block(p.from, p.to, pine, null, [...pocketsOf(l, p), ...holesIn(p, held)]), ...letters(p, near))
+      o.add(block(p.from, p.to, pine, null, [...pocketsOf(l, p), ...levelHoles(l, p), ...holesIn(p, held)]))
+      const names = letters(p, near)
+      for (const m of names) {
+        m.userData.name = true
+        m.visible = false
+      }
+      o.add(...names)
     }
     put(p.part, `bois-${i}`, p.mark ? `${p.mark} · ${p.name} : ${THIN} × ${TALL}, ${Math.round(Math.max(...size))} mm` : `${p.name} : ${[...size].sort((a, b) => b - a).slice(0, 2).map(Math.round).join(' × ')} mm`, o)
   })
@@ -198,34 +229,16 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('pieds', `pied-${i}`, 'Pied réglable M10', o)
   })
 
-  // ---- prises : un peu rentrées, corps derrière le fond ----
-  l.sockets.forEach((x, i) => {
-    const o = new THREE.Group()
-    const add = (g: THREE.BufferGeometry, m: THREE.Material, dx: number, z: number) => {
-      const q = new THREE.Mesh(g, m)
-      q.position.set(dx, 0, z)
-      o.add(q)
-    }
-    add(new THREE.BoxGeometry(SOCKETS.long - 1, SOCKETS.high - 1, SOCKETS.deep - 1), LOOKS.noir, 0, -SOCKETS.deep / 2 - 0.5)
-    const disc = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, quality.small ? 16 : 32).rotateX(Math.PI / 2)
-    for (let n = 0; n < SOCKETS.count; n++) {
-      const at = (n - (SOCKETS.count - 1) / 2) * 54
-      add(disc(21, 0.8), LOOKS.alu, at, -0.7)
-      for (const k of [-9.5, 9.5]) add(disc(2.6, 0.5), LOOKS.noir, at + k, -0.25)
-    }
-    o.position.set(x, SOCKETS.y + SOCKETS.high / 2, -l.settings.depth - SOCKETS.inset)
-    put('prises', `prises-${i}`, 'Prise simple', o)
+  // ---- prises et interrupteur général : en saillie, devant, sous le bord des plateaux ----
+  l.outlets.forEach(({ x, main, from, to }, i) => {
+    const o = createSurface(main)
+    o.position.set(x, (from[1] + to[1]) / 2, to[2])
+    put('prises', main ? 'interrupteur' : `prises-${i}`, main ? 'Interrupteur général : coupe tout l’établi' : 'Prise simple, en saillie', o)
   })
 
-  // interrupteur général : allumé, enfoncé en haut
-  {
-    const [w, h, d] = [SOCKETS.long - 1, SOCKETS.high - 1, SOCKETS.deep - 1]
-    const key = box(LOOKS.rouge, [-17, -21, -3], [17, 21, 3])
-    key.rotation.x = 0.12
-    const o = new THREE.Group().add(box(LOOKS.alu, [-w / 2, -h / 2, -d - 0.5], [w / 2, h / 2, -0.5]), key)
-    o.position.set(l.cutoff, SOCKETS.y + SOCKETS.high / 2, -l.settings.depth - SOCKETS.inset)
-    put('prises', 'interrupteur', 'Interrupteur général : coupe tout l’établi', o)
-  }
+  const extinguisher = createExtinguisher()
+  extinguisher.position.set(...l.extinguisher)
+  put('extincteur', 'extincteur', 'Extincteur à poudre de 2 kg', extinguisher)
 
   l.lamps.forEach((q, i) => {
     const o = createLamp(q.to)
@@ -290,7 +303,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   {
     const { strips, hub, z, cords, junctions, ties } = power(l)
     strips.forEach(({ x, dir }, i) => {
-      const o = createOutlets(POWER_STRIP, dir, false)
+      const o = createOutlets(POWER_STRIP, dir, false, LABELS[i])
       o.position.set(x, 0, z)
       put('multiprises', `multiprise-${i}`, `Multiprise de ${POWER_STRIP.count}, sur ${i ? 'V10' : 'V8'}`, o)
     })
@@ -301,16 +314,16 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     cords.forEach((c, i) => {
       const parts: THREE.Object3D[] = [cable(c.way, c.kind)]
       if (c.plug) parts.push(...plug(c.plug.x, c.plug.y, z, c.plug.dir))
-      put(c.kind === 'main' ? 'technique' : c.kind === 'lead' ? 'multiprises' : 'lampes', `câble-${i}`, `${c.label} : ${(c.long / 1000).toFixed(1).replace('.', ',')} m`, loose(parts))
+      put(c.kind === 'main' ? 'technique' : c.kind === 'lead' ? 'multiprises' : 'lampes', `câble-${i}`, `${c.label}${c.kind === 'main' ? ` (${markOf(c.label)})` : ''} : ${(c.long / 1000).toFixed(1).replace('.', ',')} m`, loose(parts))
     })
     junctions.forEach((j, i) => put('technique', `dérivation-${i}`, 'Boîte de dérivation', createJunction(j)))
     const held = loose(ties.flatMap(createTie))
     fuse(held)
-    put('technique', 'serflex', `Serflex : ${ties.length}`, held)
+    put('technique', 'attaches', `Attaches à clouer : ${ties.length}`, held)
   }
 
   put('vis', 'vis-renforts', `Vis à bois des renforts, avec de la colle : ${held.length}`, createScrews(held))
-  l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine)))
+  l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine, null, l.pierced.filter((q) => q.stay === r).map((q) => ({ at: [q.x, SOCKETS.lane, r.to[2]] as P3, axis: 2 as const, out: 1 as const, depth: r.to[2] - r.from[2], radius: SOCKETS.hole, through: true })))))
   l.rails.forEach((r, i) => put('butée', `rail-${i}`, `${r.what} : lambourde de ${Math.round(Math.max(r.to[0] - r.from[0], r.to[2] - r.from[2]))} mm`, block(r.from, r.to, pine)))
   const bins = l.bins.map(({ at, high }, i) => {
     const o = createBin(high)
@@ -329,6 +342,34 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     }
     return { o, z: at[2] }
   })
+  // ---- caisse à copeaux : la plaque s'enlève, le bac se tire devant ; le couvercle se lève une fois la caisse sortie ----
+  const [crate, cover, tray, flap] = [new THREE.Group(), new THREE.Group(), new THREE.Group(), new THREE.Group()]
+  crate.add(cover, tray, flap)
+  group.add(crate)
+  {
+    const { walls, lid, door, bin, frame, middle, wings } = separatorBox(l)
+    const size = ({ from, to }: { from: P3; to: P3 }) => to.map((v, i) => Math.round(v - from[i])).sort((a, b) => b - a).slice(0, 2).join(' × ')
+    const holesOf = (k: { what: string }) => (k === lid ? LID_HOLES.map(([x, z, size]) => [middle[0] + x, middle[1] + z, size]) : k === door ? wings.map(([x, y]) => [x, y, WING.bore]) : k.what.endsWith('traverse de devant') ? wings.map(([x, y]) => [x, y, WING.nut]) : [])
+    ;[...walls, lid, door, ...frame].forEach((k, i) => put('séparateur', `caisse-${i}`, `${k.what} : ${size(k)} mm`, sheet(k.from, k.to, !k.ply, holesOf(k)), k === lid ? cover : k === door ? flap : crate))
+    // son nom, sur la plaque, comme sur les bacs, à la demande de l'utilisateur
+    const sign = createSign('Copeaux', 240, 53)
+    sign.position.set(middle[0], (door.from[1] + door.to[1]) / 2 - 20, door.to[2] + 0.5)
+    put('séparateur', 'caisse-nom', 'Étiquette « Copeaux », sur la plaque de devant', sign, flap)
+    wings.forEach(([x, y], i) => {
+      const [wing, claw] = [createWing(), createClaw()]
+      wing.position.set(x, y, door.to[2])
+      claw.position.set(x, y, door.from[2] - PANEL)
+      put('séparateur', `caisse-papillon-${i}`, `Vis papillon M${WING.size} × ${WING.long}, avec rondelle : elle tient la plaque de devant`, wing, flap)
+      put('séparateur', `caisse-griffes-${i}`, `Écrou à griffes M${WING.size}, enfoncé au marteau par l’intérieur, derrière la traverse`, claw, crate)
+    })
+    const low = createBin(TUB.tall, TUB.size)
+    low.position.set((bin.from[0] + bin.to[0]) / 2, bin.from[1], (bin.from[2] + bin.to[2]) / 2)
+    put('séparateur', 'caisse-bac', `Bac à copeaux, Euronorm ${TUB.litres} L, parois pleines : ${TUB.size.long} × ${TUB.size.wide} × ${TUB.tall} mm`, low, tray)
+    const stuck = createBinTape(TUB.tall, TUB.size)
+    stuck.position.copy(low.position)
+    put('séparateur', 'caisse-bac-scotch', 'Scotch, dehors, sur les deux poignées du bac : les copeaux n’en sortent pas', stuck, tray)
+    for (const { key, label, object } of createSwirl(l)) put('séparateur', `caisse-${key}`, label, object, cover)
+  }
 
   const [laser, mill]: THREE.Object3D[][] = [[], []]
   for (const { what, object } of createLaser()) {
@@ -341,19 +382,18 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('cnc', `cnc-${what}`, what, object)
     mill.push(object)
   }
-  // leurs cordons, montrés quand la machine est sur la table
-  const leads = ([['Laser', LASER.width, 1], ['CNC', MILL.width, 2]] as const).map(([name, wide, count]) => {
+  // leur cordon, montré quand la machine est sur la table
+  const leads = ([['Laser', 'laser'], ['CNC', 'cnc']] as const).map(([name, id]) => {
     const all = new THREE.Group()
     group.add(all)
-    tableLeads(l, l.laser.x + OUT - wide / 2, count).forEach((way, i) => {
-      const o = new THREE.Group()
-      const end = new THREE.Group()
-      end.add(...plug(0, 0, 0, 1))
-      end.rotation.y = -Math.PI / 2
-      end.position.set(way[0][0], way[0][1], way[0][2] - POWER_STRIP.plug.long)
-      o.add(cable(way, 'lead'), end)
-      put('prises', `cordon-${name}-${i}`, `${name} : cordon${count > 1 ? ` ${i + 1} sur ${count}` : ''}, dans une prise du bout de gauche`, o, all)
-    })
+    const way = tableLead(l, id)
+    const o = new THREE.Group()
+    const end = new THREE.Group()
+    end.add(...plug(0, 0, 0, 1))
+    end.rotation.y = -Math.PI / 2
+    end.position.set(way[0][0], way[0][1], way[0][2] - POWER_STRIP.plug.long)
+    o.add(cable(way, 'lead'), end)
+    put('prises', `cordon-${name}`, `${name} : cordon, dans la prise du bout de gauche`, o, all)
     return all
   })
   for (const { what, from, to } of [l.laser.shelf, l.mill.shelf, ...l.rack.shelves]) put('butée', what, `${what}, en MDF : ${Math.round(to[0] - from[0])} × ${Math.round(to[2] - from[2])} mm`, sheet(from, to, true))
@@ -377,18 +417,49 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   })
   // la boîte ne se voit pas : elle sert au clic et à « Voir »
   const clear = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  /** Distance d'un trait, en mm, écrite sur les quatre faces entre lui et le bout d'où elle se mesure, que montre la flèche : à la demande de l'utilisateur. */
+  const inks = new Map<string, THREE.Material>()
+  const distances = (edge: number, axis: 0 | 1 | 2, half: P3): THREE.Mesh[] => {
+    const up = new THREE.Vector3(0, 1, 0)
+    // vers le bout mesuré : la gauche, le haut, ou le devant
+    const start = new THREE.Vector3().setComponent(axis, axis ? 1 : -1)
+    return ([0, 1, 2] as const).filter((k) => k !== axis).flatMap((k) => [-1, 1].map((dir) => {
+      const face = new THREE.Vector3().setComponent(k, dir)
+      const right = k === 1 ? start.clone().negate() : new THREE.Vector3().crossVectors(up, face)
+      const arrow = axis === 1 ? '↑' : right.dot(start) > 0 ? '→' : '←'
+      const text = nb(edge, Number.isInteger(edge) ? 0 : Number.isInteger(edge * 10) ? 1 : 2)
+      const words = arrow === '→' ? `${text} ${arrow}` : `${arrow} ${text}`
+      if (!inks.has(words)) {
+        const map = canvasTexture(256, 128, (c) => {
+          c.fillStyle = '#c02a1d'
+          c.font = '600 62px system-ui, sans-serif'
+          c.textAlign = 'center'
+          c.textBaseline = 'middle'
+          c.fillText(words, 128, 66, 248)
+        })
+        inks.set(words, new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }))
+      }
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(LABEL.long, LABEL.high), inks.get(words))
+      label.name = 'distance'
+      label.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, new THREE.Vector3().crossVectors(face, right), face))
+      label.position.copy(face).multiplyScalar(half[k] + 0.3).addScaledVector(start, (axis === 1 ? LABEL.high : LABEL.long) / 2 + 2)
+      return label
+    }))
+  }
   traits(l).forEach(({ piece, axis, edge, at, jigs }, i) => {
     const [a, b] = [piece.from.map((v) => v - 0.6) as P3, piece.to.map((v) => v + 0.6) as P3]
     ;[a[axis], b[axis]] = [at - 1, at + 1]
     const o = box(clear, a, b)
-    o.add(redLine(a, b, axis))
+    o.add(redLine(a, b, axis), ...distances(edge, axis, a.map((v, k) => (b[k] - v) / 2) as P3))
     put('traits', `pose-${i}`, `${piece.mark} · Trait à ${nb(edge, Number.isInteger(edge) ? 0 : 1)} mm ${FROM[axis]}, pour ${jigs.join(' et ')}`, o)
   })
 
   // ---- trait d'alignement : son bord de derrière est pile dans le prolongement du guide de la scie, à la demande de l'utilisateur ----
-  const pencil = paint(0xb3261e, 0.8)
+  // aussi fin qu'une arête, à sa demande ; la boîte ne se voit pas, elle sert au survol
   const mark = (a: number, b: number) => {
-    const line = new THREE.Mesh(new THREE.BoxGeometry(b - a, 0.3, GUIDE_LINE.wide), pencil)
+    const line = new THREE.Mesh(new THREE.BoxGeometry(b - a, 0.3, GUIDE_LINE.wide), clear)
+    const back = -GUIDE_LINE.wide / 2
+    line.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3((a - b) / 2, 0.2, back), new THREE.Vector3((b - a) / 2, 0.2, back)]), RED))
     line.position.set((a + b) / 2, 0.2, SAW.fence + GUIDE_LINE.wide / 2)
     return line
   }
@@ -419,20 +490,33 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     o.add(tube, ...caps)
     return { o, tube, follow }
   }
+  /** Bout de tube PVC, collé dans une planche : son milieu, du bord des tables à son bout, sa longueur. */
+  const pvc = paint(0xb9bec2, 0.5)
+  pvc.side = THREE.DoubleSide
+  const sleeve = (x: number, y: number, front: number, long: number) => {
+    const { radius, inside } = SLEEVE
+    const o = new THREE.Mesh(new THREE.LatheGeometry([[inside, 0], [radius, 0], [radius, long], [inside, long], [inside, 0]].map(([a, b]) => new THREE.Vector2(a, b)), 32).rotateX(-Math.PI / 2), pvc)
+    o.position.set(x, y, -front)
+    return o
+  }
+  holder(l).holes.forEach((q, i) => put('tuyaux', `manchon-aspirateur-${i}`, `Manchon rigide au-dessus de l’aspirateur : tube PVC de 50, ${DOCK.long / 10} cm`, sleeve(q.x, q.y, DOCK.front, DOCK.long)))
   // les deux planches percées qui les tiennent, en deux couches : celle de derrière porte aussi les creux des vis
   const behind = rearHolder(l)
   put('tuyaux', 'traverse-tuyaux', `${behind.beam.what} : lambourde de ${Math.round(behind.beam.to[0] - behind.beam.from[0])} mm`, block(behind.beam.from, behind.beam.to, pine, null, holesIn(behind.beam, behind.pins)))
   put('vis', 'vis-traverse-tuyaux', `Vis à bois de la traverse des tuyaux : ${behind.pins.length}`, createScrews(behind.pins))
-  for (const [n, h] of [holder(l), behind].entries()) {
+  const seconds = twins(l)
+  seconds.forEach(({ screws }, i) => put('vis', `vis-plaque-manchons-${i}`, `Vis à bois de la planche des tuyaux, deuxième : ${screws.length}`, createScrews(screws)))
+  const plates = [{ ...holder(l), kind: 'contre le dos de la poutre' }, { ...behind, kind: 'derrière' }, ...seconds.map((t) => ({ ...t, kind: 'deuxième' }))]
+  for (const [n, h] of plates.entries()) {
     const [w, tall, deep] = h.to.map((v, i) => v - h.from[i])
     const o = new THREE.Group()
-    for (const [back, thick, sunk] of [[SCREW.sunk, deep - SCREW.sunk, false], [0, SCREW.sunk, true]] as const) {
+    for (const [back, thick, sunk] of n > 1 ? [[0, deep - SCREW.sunk, false], [deep - SCREW.sunk, SCREW.sunk, true]] as const : [[SCREW.sunk, deep - SCREW.sunk, false], [0, SCREW.sunk, true]] as const) {
       const shape = new THREE.Shape([[0, 0], [w, 0], [w, tall], [0, tall]].map(([x, y]) => new THREE.Vector2(x, y)))
       const round = (x: number, y: number, r: number) => shape.holes.push(new THREE.Path().absarc(x - h.from[0], y - h.from[1], r, 0, 2 * Math.PI, true) as THREE.Path)
-      for (const q of h.holes) round(q.x, q.y, HOLDER.hole)
+      for (const q of h.holes) round(q.x, q.y, n === 1 ? HOLDER.hole : SLEEVE.radius)
       if (!sunk) {
         const edges = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }), plywood(deep))
-        inkEdges(edges, shape, deep, 1)
+        inkEdges(edges, shape, deep, 12, new THREE.Matrix4().makeTranslation(0, 0, -back))
         edges.position.set(h.from[0], h.from[1], h.from[2] + back)
         o.add(edges)
         continue
@@ -442,8 +526,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       face.position.set(h.from[0], h.from[1], h.from[2] + back)
       o.add(face)
     }
-    // au marqueur, sur la poutre, au-dessus de chaque bout
-    if (!n) for (const q of h.holes) {
+    // au marqueur, sur la plaque de devant, au-dessus de chaque bout
+    if (n === 2) for (const q of holder(l).holes) {
       const map = canvasTexture(256, 128, (c) => {
         c.fillStyle = '#14202c'
         c.font = '700 44px system-ui, sans-serif'
@@ -452,74 +536,146 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         q.name.forEach((t, i) => c.fillText(t, 128, 64 + (i - (q.name.length - 1) / 2) * 50))
       })
       const ink = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))
-      ink.position.set(q.x, (h.beam.from[1] + h.beam.to[1]) / 2, h.beam.to[2] + 0.2)
+      ink.position.set(q.x, (h.beam.from[1] + h.beam.to[1]) / 2, h.to[2] + 0.2)
       o.add(ink)
     }
-    put('tuyaux', `planche-tuyaux-${n}`, `Planche percée des tuyaux, ${n ? 'derrière' : 'devant'} : ${Math.round(w)} × ${Math.round(tall)} mm`, o)
-    put('vis', `vis-planche-tuyaux-${n}`, `Vis à bois de la planche des tuyaux, ${n ? 'derrière' : 'devant'} : ${h.screws.length}`, createScrews(h.screws))
+    put('tuyaux', `planche-tuyaux-${n}`, `Planche percée des tuyaux, ${h.kind} : ${Math.round(w)} × ${Math.round(tall)} mm`, o)
+    if (n < 2) put('vis', `vis-planche-tuyaux-${n}`, `Vis à bois de la planche des tuyaux, ${h.kind} : ${h.screws.length}`, createScrews(h.screws))
   }
+  /** Embout mâle dans un manchon dont la bouche est à `front` du bord, et le ruban qui remplit le jeu. */
+  const paper = paint(0xe8dfb8, 0.9)
+  const male = (x: number, y: number, front: number) => {
+    const o = new THREE.Group()
+    const ring = (inside: number, radius: number, from: number, long: number, m: THREE.Material) => {
+      const q = new THREE.Mesh(new THREE.LatheGeometry([[inside, 0], [radius, 0], [radius, long], [inside, long], [inside, 0]].map(([a, b]) => new THREE.Vector2(a, b)), 32).rotateX(-Math.PI / 2), m)
+      q.position.set(x, y, from)
+      o.add(q)
+    }
+    ring(PLUG.inside, PLUG.radius, PLUG.out - front, PLUG.long, LOOKS.noir)
+    ring(PLUG.radius, SLEEVE.inside, -2 - front, PLUG.long - PLUG.out - 2, paper)
+    return o
+  }
+  const FIT = `Embout de ${2 * PLUG.radius} mm dans le tube de ${2 * SLEEVE.inside} : ${SLEEVE.inside - PLUG.radius} mm de ruban tout autour, enfoncé de ${(PLUG.long - PLUG.out) / 10} cm`
+  /** Le tuyau à main dans sa boîte, l'embout vers la mèche. */
+  const atDrill = new THREE.Group()
+  group.add(atDrill)
+  /** Réduction au bout du tuyau de la raboteuse : elle suit sa tête. */
+  let reducer: THREE.Object3D | null = null
   const ducts = DUCTS.map((id) => {
     // `hand` : le tuyau à main et son embout, montrés par leur bouton
     const [duct, link, hand] = [new THREE.Group(), new THREE.Group(), new THREE.Group()]
     const hose = hoses(l, 0, choice[0] === 'raboteuse')[id]
     const main = pipe(hose.way, HOSE.radius, soft)
-    put('tuyaux', `tuyau-${id}`, `${hose.label} : ${(hose.long / 1000).toFixed(1).replace('.', ',')} m`, main.o, duct)
-    put('tuyaux', `flexible-${id}`, 'Flexible de l’aspirateur, branché', pipe(hookUp(l, hose), HOSE.pipe, paint(0x9aa1a7, 0.6)).o, link)
+    put('tuyaux', `tuyau-${id}`, `${hose.label} (T${DUCTS.indexOf(id) + 1}) : ${(hose.long / 1000).toFixed(1).replace('.', ',')} m`, main.o, duct)
+    put('tuyaux', `flexible-${id}`, 'Flexible de l’aspirateur (F), branché entre ce tuyau et la caisse à copeaux', pipe(hookUp(l, hose), HOSE.pipe, paint(0x9aa1a7, 0.6)).o, link)
+    put('tuyaux', `prise-aspirateur-${id}`, FIT, male(hose.end[0], hose.end[1], DOCK.front), link)
+    for (const { mark, way } of postTies(l).filter((q) => q.duct === id)) {
+      const tie = new THREE.Group()
+      way.slice(1).forEach((p, i) => tie.add(tieRod(LOOKS.noir, 1, way[i], p)))
+      put('tuyaux', `serflex-${mark}`, `Serflex qui tient le tuyau contre ${mark}`, tie, duct)
+    }
     if (id === 'saw' && choice[0] === 'raboteuse') {
       const { inside, cone, at } = PLANER_PORT
       const o = new THREE.Mesh(new THREE.CylinderGeometry(HOSE.radius + 2, inside, cone + 8, 28).rotateZ(Math.PI / 2), soft)
       o.position.set(at[0] - cone / 2 - 2, at[1], at[2])
+      reducer = o
       put('tuyaux', 'reduction', 'Réduction : de la sortie de la dégauchisseuse, 64 mm dedans, au tuyau', o, duct)
     }
     if (isPort(id)) {
-      const way = handOf(l, id)
+      const way = handOf(id)
       const grey = paint(0x9aa1a7, 0.6)
-      put('tuyaux', `main-${id}`, 'Tuyau à main, à brancher sur une des trois prises du fond', pipe(way, HOSE.pipe, grey).o, hand)
-      // la planchette, collée et vissée derrière le fond
-      const plate = backers().find((k) => k.x === PORTS[id].x)!
-      const board = new THREE.Shape([[-BACKER.half[0], -BACKER.half[1]], [BACKER.half[0], -BACKER.half[1]], [BACKER.half[0], BACKER.half[1]], [-BACKER.half[0], BACKER.half[1]]].map(([a, b]) => new THREE.Vector2(a, b)))
-      board.holes.push(new THREE.Path().absarc(0, 0, HOLE.radius, 0, 2 * Math.PI, true) as THREE.Path)
+      put('tuyaux', `main-${id}`, `Tuyau à main de ${HAND / 1000} m, à brancher sur l’arrivée de gauche ou de droite`, pipe(way, HOSE.radius, grey).o, hand)
+      put('tuyaux', `prise-${id}`, FIT, male(PORTS[id].x, PORTS[id].y, PORT_FRONT), hand)
+      // la planchette percée, vissée contre le dos de la poutre
+      const plate = backers(l).find((k) => k.x === PORTS[id].x)!
+      const board = new THREE.Shape([[0, 0], [BACKER.wide, 0], [BACKER.wide, BACKER.high], [0, BACKER.high]].map(([a, b]) => new THREE.Vector2(a, b)))
+      board.holes.push(new THREE.Path().absarc(BACKER.wide / 2, plate.y - plate.from[1], SLEEVE.radius, 0, 2 * Math.PI, true) as THREE.Path)
       const small = new THREE.Mesh(new THREE.ExtrudeGeometry(board, { depth: PANEL, bevelEnabled: false }), plywood(PANEL))
-      small.position.set(plate.x, plate.y, plate.from[2])
-      put('tuyaux', `planchette-${id}`, `Planchette de la sortie : ${2 * BACKER.half[0]} × ${2 * BACKER.half[1]} mm, derrière le fond`, small, duct)
-      if (id === 'drill') {
-        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 110, 20).rotateZ(Math.PI / 2), soft)
-        sleeve.position.set(...hose.way[hose.way.length - 1])
-        put('tuyaux', 'raccord-y', 'Raccord en Y : perceuse et bout de gauche sur le même tuyau', sleeve, duct)
-      }
+      small.position.set(...plate.from)
+      put('tuyaux', `planchette-${id}`, `Planchette d’une arrivée : ${BACKER.wide} × ${BACKER.high} mm`, small, duct)
+      put('tuyaux', `manchon-${id}`, `Manchon rigide d’une arrivée : tube PVC de 50, ${SLEEVE.long / 10} cm`, sleeve(plate.x, plate.y, PORT_FRONT, SLEEVE.long), duct)
+      // boucles de serflex, lâches, autour de la poutre et du tuyau
+      const loops = slings(l).filter((s) => s.id === id)
+      const straps = new THREE.Group()
+      const t = SLING.thick
+      for (const { from: [x0, y0, z0], to: [x1, y1, z1] } of loops) straps.add(
+        box(LOOKS.noir, [x0, y0 - t, z0 - t], [x1, y0, z1 + t]), box(LOOKS.noir, [x0, y1, z0 - t], [x1, y1 + t, z1 + t]),
+        box(LOOKS.noir, [x0, y0, z0 - t], [x1, y1, z0]), box(LOOKS.noir, [x0, y0, z1], [x1, y1, z1 + t]))
+      put('tuyaux', `serflex-${id}`, `Serflex lâches, qui pendent le tuyau : ${loops.length}`, straps, duct)
+      const strap = beamTies(l).find((s) => s.id === id)!
+      const tight = new THREE.Group()
+      strap.way.slice(1).forEach((p, i) => tight.add(tieRod(LOOKS.noir, 1.8, strap.way[i], p)))
+      put('tuyaux', `serflex-poutre-${id}`, `Serflex qui tient le tuyau contre ${strap.beam.mark}`, tight, duct)
       // le suceur : rond côté tuyau, puis de plus en plus plat jusqu'à sa fente, noire
-      const { from, to } = nozzleOf(l, id)
-      const tip = new THREE.CylinderGeometry(1, 1, NOZZLE.long, 28, 24, true).rotateX(Math.PI / 2).translate(0, 0, NOZZLE.long / 2)
-      const spot = tip.attributes.position
-      const wide = HOSE.pipe + 2
-      for (let i = 0; i < spot.count; i++) {
-        const t = Math.max(0, (spot.getZ(i) - NOZZLE.sleeve) / (NOZZLE.long - NOZZLE.sleeve))
-        spot.setXY(i, spot.getX(i) * THREE.MathUtils.lerp(wide, NOZZLE.mouth[0] / 2, t), spot.getY(i) * THREE.MathUtils.lerp(wide, NOZZLE.mouth[1] / 2, Math.min(1, t * 1.6)))
+      const nozzleAt = ({ from, to }: { from: P3; to: P3 }): THREE.Group => {
+        const tip = new THREE.CylinderGeometry(1, 1, NOZZLE.long, 28, 24, true).rotateX(Math.PI / 2).translate(0, 0, NOZZLE.long / 2)
+        const spot = tip.attributes.position
+        const wide = HOSE.pipe + 2
+        for (let i = 0; i < spot.count; i++) {
+          const t = Math.max(0, (spot.getZ(i) - NOZZLE.sleeve) / (NOZZLE.long - NOZZLE.sleeve))
+          spot.setXY(i, spot.getX(i) * THREE.MathUtils.lerp(wide, NOZZLE.mouth[0] / 2, t), spot.getY(i) * THREE.MathUtils.lerp(wide, NOZZLE.mouth[1] / 2, Math.min(1, t * 1.6)))
+        }
+        tip.computeVertexNormals()
+        const slit = new THREE.Mesh(new THREE.CircleGeometry(1, 28).scale(NOZZLE.mouth[0] / 2, NOZZLE.mouth[1] / 2, 1), hollow)
+        slit.position.z = NOZZLE.long - 0.5
+        const nozzle = new THREE.Group()
+        nozzle.add(new THREE.Mesh(tip, soft), slit)
+        nozzle.position.set(...from)
+        nozzle.up.set(0, 1, 0)
+        nozzle.lookAt(...to)
+        return nozzle
       }
-      tip.computeVertexNormals()
-      const slit = new THREE.Mesh(new THREE.CircleGeometry(1, 28).scale(NOZZLE.mouth[0] / 2, NOZZLE.mouth[1] / 2, 1), hollow)
-      slit.position.z = NOZZLE.long - 0.5
-      const nozzle = new THREE.Group()
-      nozzle.add(new THREE.Mesh(tip, soft), slit)
-      nozzle.position.set(...from)
-      nozzle.up.set(0, 1, 0)
-      nozzle.lookAt(...to)
-      put('tuyaux', `embout-${id}`, `Embout fin de ${NOZZLE.long / 10} cm, pour les coins`, nozzle, hand)
+      put('tuyaux', `embout-${id}`, `Embout fin de ${NOZZLE.long / 10} cm, pour les coins`, nozzleAt(nozzleOf(id)), hand)
+      if (id === 'left') {
+        const held = drillHand(l)
+        put('tuyaux', 'main-perceuse', `Tuyau à main de ${HAND / 1000} m, tenu dans sa boîte, vers la mèche`, pipe(held.way, HOSE.radius, grey).o, atDrill)
+        put('tuyaux', 'prise-perceuse', FIT, male(PORTS.left.x, PORTS.left.y, PORT_FRONT), atDrill)
+        put('tuyaux', 'embout-perceuse', `Embout fin de ${NOZZLE.long / 10} cm, vers la mèche`, nozzleAt(held), atDrill)
+      }
     }
     group.add(duct, link, hand)
-    return { id, duct, link, hand, main }
+    return { id, duct, link, hand, main, way: hose.way }
   })
+  const drain = new THREE.Group()
+  group.add(drain)
+  /** Embout dans le manchon d'un coude de la caisse, tourné vers la droite. */
+  const atCrate = (back: number) => {
+    const o = male(0, 0, 0)
+    o.rotation.y = Math.PI / 2
+    o.position.set(...mouth(l, back))
+    return o
+  }
+  put('tuyaux', 'prise-caisse', FIT, atCrate(0), drain)
+  const inlet = new THREE.Group()
+  group.add(inlet)
+  put('tuyaux', 'prise-caisse-arrivée', FIT, atCrate(SWIRL.inlet), inlet)
+  put('tuyaux', 'tuyau-caisse', 'Tuyau de la caisse à copeaux à l’aspirateur (T5)', pipe(toVacuum(l), HOSE.radius, soft).o, drain)
+  for (const { mark, way, what, where } of [{ ...vacuumTie(l), what: 'tuyau de l’aspirateur', where: drain }, { ...flexTie(l), what: 'flexible', where: group }]) {
+    const tie = new THREE.Group()
+    way.slice(1).forEach((p, i) => tie.add(tieRod(LOOKS.noir, 1, way[i], p)))
+    put('tuyaux', `serflex-${mark}-${what}`, `Serflex qui tient le ${what} contre ${mark}`, tie, where)
+  }
+  for (const { id, way } of crateTies(l)) {
+    const tie = new THREE.Group()
+    way.slice(1).forEach((p, i) => tie.add(tieRod(LOOKS.noir, 1, way[i], p)))
+    put('tuyaux', `serflex-centre-${id}`, id === 'aspirateur' ? 'Serflex qui tient le tuyau de l’aspirateur sous C7 et C2' : 'Serflex lâche, qui tient le flexible sous C7 et C2', tie, group)
+  }
   let aimed = 0
   let drawn: Duct = 'saw'
-  let shown = false
+  let shown: Hand = false
   /** Là, sa machine en place et immobile ? Sinon le tuyau est débranché. */
-  const joined = [choice[0] === 'scie' || choice[0] === 'raboteuse', choice[1] === 'affleureuse', true, true, true]
-  const connect = (still: boolean[]) => ducts.forEach(({ id, duct, link, hand }, i) => {
-    duct.visible = joined[i] && still[i]
-    link.visible = duct.visible && drawn === id
-    hand.visible = link.visible && shown
-  })
-  connect([true, true, true, true, true])
+  const joined = [choice[0] === 'scie' || choice[0] === 'raboteuse', choice[1] === 'affleureuse', true, true]
+  const connect = (still: boolean[], plugged = true) => {
+    drain.visible = plugged
+    inlet.visible = plugged && ducts.some(({ id }, i) => id === drawn && joined[i] && still[i])
+    ducts.forEach(({ id, duct, link, hand }, i) => {
+      duct.visible = joined[i] && still[i]
+      link.visible = duct.visible && drawn === id && plugged
+      hand.visible = duct.visible && drawn === id && shown === 'table'
+    })
+    atDrill.visible = drawn === 'left' && shown === 'drill'
+  }
+  connect([true, true, true, true])
 
   // ---- places et machines ----
   const solid = (k: Block, screws: Screw[] = []): THREE.Object3D => {
@@ -562,6 +718,10 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     }
   }
   {
+    for (const { what, object } of createOutrigger(pine)) put('rallonge', `rallonge-${what}`, what, object, arm)
+    group.add(arm)
+  }
+  {
     const man = createPerson()
     man.position.set(0, l.ground(0), PERSON.front)
     put('homme', 'homme', `Homme de ${(PERSON.high / 1000).toFixed(2).replace('.', ',')} m`, man)
@@ -586,13 +746,27 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     const screws = [...frameScrews('raboteuse').screws]
     all.find((q) => q.id === 'raboteuse')!.blocks.forEach((k, i) => put('raboteuse', `rangée-bois-${i}`, `${k.what}, rangé`, solid(k, screws), spot))
   }
+  /** Les machines en place, prêtes à travailler ; `lead` : le câble de la scie, que sa tête emmène. */
+  const demos = new Map<Work, { demo: Demo; lead: THREE.Mesh | null }>()
   l.bays.forEach((bay, i) => {
     const moving = drawers[i]
     moving.position.x = bay.x
     const m = all.find((q) => q.id === choice[i])
     if (!m) return
     const detailed: Partial<Record<MachineId, () => Chunk[]>> = { scie: createSaw, perceuse: createDrill, raboteuse: createPlaner }
-    for (const { what, object } of detailed[m.id]?.() ?? []) put(m.id, `${m.id}-${i}-${what}`, what, object, moving)
+    const chunks = detailed[m.id]?.() ?? []
+    for (const { what, object } of chunks) put(m.id, `${m.id}-${i}-${what}`, what, object, moving)
+    for (const [work, { machine }] of Object.entries(WORKS) as [Work, (typeof WORKS)[Work]][]) {
+      if (machine !== m.id) continue
+      const demo = createWork(work, chunks, pine)
+      demo.group.visible = false
+      demo.group.traverse((o) => {
+        if (o instanceof THREE.Mesh) o.castShadow = o.receiveShadow = true
+      })
+      moving.add(demo.group)
+      const lead = machine === 'scie' ? (chunks.find((c) => c.what.endsWith('câble'))!.object.children[0] as THREE.Mesh) : null
+      demos.set(work, { demo, lead })
+    }
     if (m.id === 'affleureuse' && router) {
       const part = PARTS.find((p) => p.id === m.id)
       for (const { mesh, key, label, info } of router.meshes) {
@@ -614,6 +788,22 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       if (list.length) put('vis', `vis-${key}-${m.id}`, `${label} : ${list.length}`, createScrews([...list]), moving)
   })
 
+  let working: Work | null = null
+  let held0: P3 = [0, 0, 0]
+  /** Le tuyau du centre, sa réduction et le câble de la scie suivent la tête. */
+  const pull = (by: P3, lead: THREE.Mesh | null) => {
+    if (by.every((v, k) => Math.abs(v - held0[k]) < 0.05)) return
+    held0 = by
+    const { main, way } = ducts[0]
+    const bent = pulled(way, by, 450)
+    main.tube.geometry.dispose()
+    main.tube.geometry = tubeOf(bent, HOSE.radius)
+    main.follow(bent)
+    if (reducer) reducer.position.y = PLANER_PORT.at[1] + by[1]
+    if (!lead) return
+    lead.geometry.dispose()
+    lead.geometry = cable(pulled(SAW_LEAD, by, 330), 'lead').geometry
+  }
   const shownBy = (o: THREE.Object3D | null): boolean => !o || (o.visible && shownBy(o.parent))
   const meshesOf = (id: string) => meshes.filter((m) => (m.userData.part as Part).id === id && shownBy(m.parent))
   return {
@@ -640,11 +830,12 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         o.position.z = (on.mill ? -MILL.front : 0) - MILL.depth / 2
       }
     },
-    hide: (parts: Set<string>, units: Set<string>) => {
-      for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key)
+    /** `names` : montre aussi les repères écrits sur les chevrons, cachés au départ, à la demande de l'utilisateur. */
+    hide: (parts: Set<string>, units: Set<string>, names = false) => {
+      for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key) && (names || !m.userData.name)
     },
-    /** Tout ce qui glisse. `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier. */
-    slide: (swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0, store = 0) => {
+    /** Tout ce qui glisse. `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier ; `tub` : le bac à copeaux, tiré ; `open` : la caisse à copeaux, sortie, posée par terre, puis son couvercle levé. */
+    slide: (swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0, store = 0, tub = 0, open = 0) => {
       // la raboteuse rangée sort droit devant, en entier
       spot.position.z = STORE.z + store * STORE.pull
       for (const { half, whole } of pulls) {
@@ -652,13 +843,43 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
         whole.position.z = drawer * DRAWER.slide.long
       }
       for (const { o, z } of bins) o.position.z = z + bin * BIN.out
+      const [away, up] = [Math.min(1, open * 2), Math.max(0, open * 2 - 1)]
+      const { from, to } = l.separator
+      crate.position.z = away * 760
+      crate.position.y = up * (Math.max(l.ground(from[0]), l.ground(to[0])) - from[1])
+      // pour voir dedans seulement : en vrai, le couvercle est collé
+      cover.position.y = up * 330
+      // la plaque avance, puis s'écarte à droite
+      flap.position.set(Math.min(1, Math.max(0, tub * 6 - 1)) * 520, 0, Math.min(1, tub * 6) * 90)
+      tray.position.z = Math.max(0, tub * 1.5 - 0.5) * TUB.pull
       drawers.forEach((d, i) => {
         d.position.z = swap[i] * 900
       })
-      connect([swap[0] === 0, swap[1] === 0, true, true, true])
+      connect([swap[0] === 0, swap[1] === 0, true, true, true], open === 0)
     },
+    /** De quel côté de la scie est la rallonge à butée. */
+    arm: (left: boolean) => { 
+      arm.position.x = left ? -2 * (OUTRIGGER.at + HALF) : 0
+      arm.getObjectByName(SLIDER)!.position.y = left ? JAW.left - JAW.right : 0
+    },
+    /** Met une machine au travail, à l'heure `t` de son animation ; `null` : toutes au repos. Rien si elle n'est pas en place. */
+    work: (what: Work | null, t = 0) => {
+      const old = working && demos.get(working)
+      if (old && working !== what) {
+        old.demo.group.visible = false
+        old.demo.rest()
+        pull([0, 0, 0], old.lead)
+      }
+      const now = what && demos.get(what)
+      working = now ? what : null
+      if (!now) return
+      now.demo.group.visible = true
+      pull(now.demo.at(t), now.lead)
+    },
+    /** Le bois d'une animation, pour les contrôles. */
+    stock: (what: Work) => demos.get(what)?.demo.wood ?? [],
     /** `guide` : la butée de l'affleureuse, que son tuyau suit ; `on` : le tuyau où l'aspirateur est branché ; `hand` : le tuyau à main montré sur sa prise. À appeler avant `slide`. */
-    suck: (guide: number, on: Duct, hand: boolean) => {
+    suck: (guide: number, on: Duct, hand: Hand) => {
       drawn = on
       shown = hand
       if (guide === aimed) return

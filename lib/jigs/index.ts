@@ -81,38 +81,42 @@ export const partsOf = (j: JigShape, slot = SLOT): { front: Shape; rear: Shape; 
 
 const n = (v: number) => String(Math.round(v * 100) / 100)
 const path = (line: Point[]) => `M${line.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`
+/** Une pièce à plat, vue de dehors, et ses textes gravés : milieu de la ligne de pied, et taille de la police. `side` : sa place dans le gabarit. */
+export interface FlatPart {
+  side: 'front' | 'rear' | 'back' | 'base' | 'stop' | 'test'
+  shape: Shape
+  words: { text: string; at: Point; size: number }[]
+}
+/** Les pièces d'un gabarit, prêtes à découper. */
+export const flatParts = (j: JigShape, words: JigWords, slot = SLOT): FlatPart[] => {
+  const p = partsOf(j, slot)
+  // le flanc arrière se dessine retourné : son texte est aussi dehors
+  const flip = (line: Point[]) => line.map(([u, v]): Point => [-u, v])
+  const side = (k: 'front' | 'rear') => {
+    const { lines, at } = words[k]
+    return lines.map((text, i) => ({ text, at: [k === 'front' ? at[0] : -at[0], at[1] + (i - 0.5) * (TEXT + 1) + 1.5] as Point, size: TEXT }))
+  }
+  const middle = (s: Shape): Point => [0, 1].map((k) => (Math.min(...s.outline.map((q) => q[k])) + Math.max(...s.outline.map((q) => q[k]))) / 2) as Point
+  const name = (s: Shape, text: string, more: string[] = [], shift = 0) => {
+    const lines = [text, j.name.toUpperCase(), ...more]
+    return lines.map((t, i) => ({ text: t, at: [middle(s)[0] + shift, middle(s)[1] + (i - (lines.length - 1) / 2) * (TEXT + 1.5) + 1.8] as Point, size: TEXT }))
+  }
+  return [
+    { side: 'front', shape: p.front, words: side('front') },
+    { side: 'rear', shape: { outline: flip(p.rear.outline), holes: p.rear.holes.map(flip) }, words: side('rear') },
+    { side: 'back', shape: p.back, words: name(p.back, 'DOS', words.back) },
+    ...(p.base ? [{ side: 'base' as const, shape: p.base, words: name(p.base, 'FACE') }] : []),
+    // le texte à côté de la croix, s'il y en a une
+    ...(p.stop ? [{ side: 'stop' as const, shape: p.stop, words: name(p.stop, 'FOND', [], j.tip ? -20 : 0) }] : []),
+  ]
+}
+/** Essai : une fente par largeur. */
+export const slotTest = (): FlatPart => ({ side: 'test', shape: { outline: rect(0, 0, 40, 26), holes: SLOTS.map((s, i) => rect(5 + i * 10 - s / 2, 10, s, 12)) }, words: SLOTS.map((s, i) => ({ text: nb(s, 1), at: [5 + i * 10, 7], size: 4 })) })
 /** Les pièces rangées par rangées, sur autant de planches qu'il faut : de quoi écrire chaque plan. */
 export const packJigs = (jigs: { jig: JigShape; words: JigWords }[], slot = SLOT): { cuts: string[]; words: string[] }[] => {
   const [margin, gap] = [6, 4]
-  interface Item {
-    shape: Shape
-    words: { text: string; at: Point; size: number }[]
-  }
-  const items: Item[] = jigs.flatMap(({ jig: j, words }) => {
-    const p = partsOf(j, slot)
-    // le flanc arrière se dessine retourné : son texte est aussi dehors
-    const flip = (line: Point[]) => line.map(([u, v]): Point => [-u, v])
-    const side = (k: 'front' | 'rear') => {
-      const { lines, at } = words[k]
-      return lines.map((text, i) => ({ text, at: [k === 'front' ? at[0] : -at[0], at[1] + (i - 0.5) * (TEXT + 1) + 1.5] as Point, size: TEXT }))
-    }
-    const middle = (s: Shape): Point => [0, 1].map((k) => (Math.min(...s.outline.map((q) => q[k])) + Math.max(...s.outline.map((q) => q[k]))) / 2) as Point
-    const name = (s: Shape, text: string, more: string[] = [], shift = 0) => {
-      const lines = [text, j.name.toUpperCase(), ...more]
-      return lines.map((t, i) => ({ text: t, at: [middle(s)[0] + shift, middle(s)[1] + (i - (lines.length - 1) / 2) * (TEXT + 1.5) + 1.8] as Point, size: TEXT }))
-    }
-    return [
-      { shape: p.front, words: side('front') },
-      { shape: { outline: flip(p.rear.outline), holes: p.rear.holes.map(flip) }, words: side('rear') },
-      { shape: p.back, words: name(p.back, 'DOS', words.back) },
-      ...(p.base ? [{ shape: p.base, words: name(p.base, 'FACE') }] : []),
-      // le texte à côté de la croix, s'il y en a une
-      ...(p.stop ? [{ shape: p.stop, words: name(p.stop, 'FOND', [], j.tip ? -20 : 0) }] : []),
-    ]
-  })
-  // essai : une fente par largeur
-  items.push({ shape: { outline: rect(0, 0, 40, 26), holes: SLOTS.map((s, i) => rect(5 + i * 10 - s / 2, 10, s, 12)) }, words: SLOTS.map((s, i) => ({ text: nb(s, 1), at: [5 + i * 10, 7], size: 4 })) })
-  const size = (it: Item) => [0, 1].map((k) => Math.max(...it.shape.outline.map((p) => p[k])) - Math.min(...it.shape.outline.map((p) => p[k])))
+  const items = [...jigs.flatMap(({ jig, words }) => flatParts(jig, words, slot)), slotTest()]
+  const size = (it: FlatPart) => [0, 1].map((k) => Math.max(...it.shape.outline.map((p) => p[k])) - Math.min(...it.shape.outline.map((p) => p[k])))
   items.sort((a, b) => size(b)[1] - size(a)[1] || size(b)[0] - size(a)[0])
   const out: { cuts: string[]; words: string[]; y: number }[] = []
   const rows: { sheet: number; x: number; y: number; tall: number }[] = []

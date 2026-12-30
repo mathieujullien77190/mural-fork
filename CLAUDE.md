@@ -9,7 +9,7 @@ Six projets séparés, une page chacun, et un accueil (`index.html`). Chacun a s
 | `affleureuse/` | Table d'affleureuse à deux réglages motorisés | À l'étude |
 | `scie/` | Châssis, rallonges et guide motorisé pour une scie sur table | À l'étude, en pause |
 | `laser/` | Découpeuse laser fermée, diode de 60 W | À l'étude |
-| `etabli/` | Établi de 5,58 m, machines interchangeables | À l'étude |
+| `etabli/` | Établi de 5,49 m, machines interchangeables | À l'étude |
 | `lib/` | Bibliothèque partagée | |
 
 « À l'étude » : rien n'est acheté ni essayé.
@@ -32,6 +32,7 @@ Six projets séparés, une page chacun, et un accueil (`index.html`). Chacun a s
 | `npm run typecheck`, `npm run check`, `npm run build` | **Après tout changement.** `check` : séparation, puis `check:courroies`, `check:portique`, `check:affleureuse`, `check:scie`, `check:laser` et `check:etabli` |
 | `npm run wood`, puis `npm run export-cnc` | Après un changement du bois de la V1 |
 | `npm run export-cnc:affleureuse -- <épaisseur>` | Après un changement du bois de l'affleureuse |
+| `npm run export-cnc:etabli` | Après un changement d'une pièce de l'établi en contreplaqué de 3 mm : gabarits, boîtes, anneau et déflecteur |
 | `npm run app` | Après un changement de l'application ou des cotes de l'affleureuse |
 
 Chaque push sur `main` met le site en ligne (`.github/workflows/pages.yml`).
@@ -44,7 +45,7 @@ Le site s'installe comme une application, à sa demande : `public/` (manifeste, 
 |---|---|
 | `#lib/path` | Trajet d'un stylo dans le temps, points fondus. Sans dépendance |
 | `#lib/cut` | Noms gravés des pièces, numérotés comme le projet CNC. Sans dépendance |
-| `#lib/jigs` | Gabarits de perçage en contreplaqué de 3 mm : pièces d'un U ou d'un étui (`partsOf`), planches (`packJigs`), plan SVG. Utilisé par la scie et l'établi |
+| `#lib/jigs` | Gabarits de perçage en contreplaqué de 3 mm : pièces d'un U ou d'un étui (`partsOf`), à plat avec leurs textes (`flatParts`), planches et plan SVG (`packJigs`, `jigSvg`, pour la scie). Utilisé par la scie et l'établi |
 | `#lib/hardware` | Cotes des pièces du commerce (NEMA 17, poulie, écrou, carte et ses prises, `SOCKETS`), bouts de câbles (`motorEnd`, `contactEnd`), tracé des fils (`rounded`, `bundle`). Sans dépendance |
 | `#lib/drawing` | SVG, photo en hachures, dessins d'exemple. `scripts/` : `landscape.mjs`, `world.mjs` (demande world-atlas) → `drawings/*.json` (générés) |
 | `#lib/three` | Matières, arêtes noires (`inkEdges`), pièces redessinées (poulie, courroie crantée, pilote, feutre, vis), bois (`block`, `board`, `plywood`, `letters` : chevrons percés et leurs repères), contact (`limitSwitch`), fiches (`wireEnd`, `plugBody`), fil d'un seul tenant (`strand`), `createStudio`, `quality` (ombres et finesse, réduites sur téléphone : sinon Chrome y coupe la 3D), `fuse` (un objet par matière), `lighten` (pareil, sur téléphone seulement), `createDimensions` (lignes de cote), `threadedRod` et `hexagon` (tiges filetées, écrous à arêtes vives, matière mate `visserie`, à sa demande), `createJig`, `redLine` (gabarit monté, trait de pose), `createHighlight` (pièce en orange par « Voir ») |

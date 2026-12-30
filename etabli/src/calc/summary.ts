@@ -1,12 +1,11 @@
-import { mainLength, power } from './power.ts'
+import { CABLE, mainLength, power } from './power.ts'
+import { crateTies, separatorParts, STUB, SWIRL } from './separator.ts'
 import { nb } from '#lib/ui'
-import { BACK, BOLT, KEY, BATTEN, BIN, BITE, DRAWER, FOOT, KERF, LASER, MDF, MILL, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, RACK, ROOM, START, TALL, THIN, TRAY, WASHER, type Layout, type Piece } from './layout.ts'
-import { boxSheets } from './boxes.ts'
-import { rackSheets } from './organizer.ts'
-import { sheets as jigSheets } from './templates.ts'
+import { BACK, BOLT, KEY, BATTEN, BIN, SEPARATOR, BITE, DRAWER, FOOT, KERF, LASER, MDF, MILL, SHELF, STAY, layout, LEVEL_ROD, LOCKNUT, NUT, PANEL, PLAY, RACK, ROOM, START, TALL, THIN, TRAY, WALL_GAP, WASHER, type Layout, type Piece } from './layout.ts'
+import { sheetCount } from './cnc.ts'
 import { packSheets, packSticks, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { rackScrews, screwCount, stopScrews, storeScrews } from './screws.ts'
-import { BACKER, backers, holder, HOLDER, rearHolder } from './hoses.ts'
+import { DOCK, SLEEVE, BACKER, backers, holder, HOLDER, rearHolder, twins, slings, beamTies, postTies } from './hoses.ts'
 import { machines, skids, type Block, SKID } from './machines.ts'
 
 /** Pièces du châssis en MDF : tout ce qui est derrière, à la demande de l'utilisateur. Le reste est en contreplaqué. */
@@ -54,7 +53,7 @@ export const stripSticks = (): Stick[] => battens().map((k) => ({ name: k.what, 
 export const strips = (): number[][] => packSticks(stripSticks(), STRIP.length, STRIP.extra).map((b) => b.cuts.map((c) => c.length))
 /** Bois d'un caisson, cales comprises (kg). */
 export const crateWeight = (name: string) => machines().flatMap((m) => m.blocks).filter((k) => k.what.startsWith(name)).reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * (k.batten ? DENSITY.pine : DENSITY.panel), 0)
-/** Contreplaqué de 15 : plateaux, tiroirs, planches des tuyaux et cales. */
+/** Contreplaqué de 15 : plateaux, tiroirs, planches des tuyaux, cales, et devant de la caisse à copeaux. */
 export const boards = (l: Layout) => {
   const rows: { name: string; long: number; wide: number; count: number }[] = []
   const add = (name: string, a: number, b: number) => {
@@ -72,8 +71,10 @@ export const boards = (l: Layout) => {
     add(k.what, Math.floor(long), Math.floor(wide + 1e-6))
   }
   for (const h of [holder(l), rearHolder(l)]) add(h.what, HOLDER.long, HOLDER.high)
-  for (const k of backers()) add(k.what, 2 * BACKER.half[1], 2 * BACKER.half[0])
+  for (const k of twins(l)) add(k.what, k.to[0] - k.from[0], k.to[1] - k.from[1])
+  for (const k of backers(l)) add(k.what, BACKER.high, BACKER.wide)
   for (const k of machines().flatMap((m) => m.blocks)) if (k.look === 'bois' && !k.batten) add(k.what, k.to[0] - k.from[0], k.to[2] - k.from[2])
+  for (const k of separatorParts(l, true)) add(k.name, k.long, k.wide)
   return rows.sort((a, b) => b.wide - a.wide || b.long - a.long)
 }
 /** Caisses des tiroirs, en MDF, sauf les façades. */
@@ -112,7 +113,7 @@ export const mdfSheets = (l: Layout): Placed[][] => {
     }
     out.at(-1)!.free.push({ x, y, w: MDF.length + KERF - x, h: parts[0].wide + KERF })
   })
-  return packSheets([...drawerParts(l), ...shelfParts(l), ...boardParts(l)], MDF, KERF, 3000, out)
+  return packSheets([...drawerParts(l), ...shelfParts(l), ...boardParts(l), ...separatorParts(l)], MDF, KERF, 3000, out)
 }
 /** Pièces de contreplaqué, une par une. */
 export const sheetParts = (l: Layout): Part[] => boards(l).flatMap(({ name, long, wide, count }) => Array.from({ length: count }, () => ({ name, long, wide })))
@@ -121,7 +122,7 @@ export const plates = (l: Layout): string[][] => packSheets(sheetParts(l), SHEET
 export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
   const rods = Math.ceil(level / Math.floor(ROD.length / (LEVEL_ROD + ROD.cut)))
-  return { frame, level, rods, nuts: frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 4 * (l.spans.length + mdfParts(l).length), sockets: l.sockets.length }
+  return { frame, level, rods, nuts: frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 4 * (l.spans.length + mdfParts(l).length), sockets: l.outlets.length - 1 }
 }
 const head = WASHER + 2 * NUT + 0.8
 export const travel = { up: LEVEL_ROD - head - TALL - PLAY - KEY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
@@ -138,7 +139,7 @@ export const feetLoad = (l: Layout) => {
   const chests = l.chests.reduce((n, c) => n + chestWeight(c.cheeks) + chestWeight(c.box) + DRAWER.load, 0)
   const shelf = l.spans.reduce((n, [a, b]) => n + ((b - a) / 1000) * SHELF.load, 0)
   const [saw, drill, router, planer, things] = [32, 11, 20, 35, 100]
-  const still = weight(l) + crates + drill + router + planer + things + chests + shelf + l.bins.length * (BIN.load + 3) + RACK.load * l.rack.shelves.length + LASER.kg + MILL.kg
+  const still = weight(l) + crates + drill + router + planer + things + chests + shelf + l.bins.length * (BIN.load + 3) + SEPARATOR.load + RACK.load * l.rack.shelves.length + LASER.kg + MILL.kg
   return { total: Math.round(still + saw), mean: Math.round((still + saw) / l.posts.length), worst: Math.round(still / l.posts.length + saw / 4 + 100) }
 }
 /** Fléchissement au milieu d'une barre posée à ses deux bouts, charge au milieu (mm). */
@@ -169,7 +170,7 @@ const hardwareRows = (l: Layout): string[][] => {
   return [
     [`Boulon M8 × ${BOLT.length}, tête hexagonale, zingué, classe 8.8 (DIN 931)`, `**${h.frame}**`, 'Châssis, tout fait, rien à couper : deux par croisement, et deux par cale de la planche de devant'],
     [`Tige filetée M8, ${LEVEL_ROD} mm`, `**${h.level}**`, 'Réglages de niveau : deux par traverse des tables, et quatre par place'],
-    ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper les tiges des réglages seulement'],
+    ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper les tiges des réglages'],
     ['Écrou M8', `**${h.nuts}**`, 'Un par boulon du châssis, trois par réglage'],
     ['Écrou frein M8', `**${h.locknuts}**`, 'Un par réglage'],
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque tête et chaque écrou'],
@@ -188,30 +189,44 @@ const hardwareRows = (l: Layout): string[][] => {
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rackScrews(l).length}**`, 'Appuis de derrière, sous la CNC et sous l’étage de la perceuse : deux à chaque bout, à travers l’appui de côté, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${rearHolder(l).screws.length}**`, 'Planche percée de derrière, dans sa traverse'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${rearHolder(l).pins.length}**`, 'Traverse de la planche percée de derrière, dans les deux poutres hautes de côté'],
-    [`Vis à bois 4 × ${BACKER.long}, tête fraisée`, `**${BACKER.screws.length * backers().length}**`, 'Planchettes des sorties de tuyau, par-derrière, dans le fond'],
+    [`Tube PVC d’évacuation de 50, bouts de ${SLEEVE.long} mm`, `**${backers(l).length}**`, 'Manchons rigides des arrivées de tuyau, collés dans leurs deux planchettes'],
+    [`Tube PVC d’évacuation de 50, bouts de ${DOCK.long} mm`, `**${holder(l).holes.length}**`, 'Manchons rigides au-dessus de l’aspirateur, collés dans les deux planches percées, de chaque côté de la poutre'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${twins(l).reduce((n, t) => n + t.screws.length, 0)}**`, 'Deuxièmes plaques percées des manchons, par-devant, dans la poutre de niveau'],
+    [`Vis à bois 4 × ${BACKER.long}, tête fraisée`, `**${BACKER.screws.length * backers(l).length}**`, 'Planchettes des arrivées de tuyau, par-derrière, dans la poutre de niveau de devant'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${screwCount().stays}**`, 'Renforts des plateaux, tête cruciforme : une à chaque bout, à travers la traverse, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${h.back}**`, 'Fond, par-devant, dans les poteaux. Têtes sous la surface : la planche glisse dessus'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.pieces.filter((p) => p.name === 'Plaque arrière').length}**`, 'Plaque arrière : par-dessous, à travers l’étagère, dans son chant, avec de la colle'],
     ['Vis à bois 4 × 40, tête fraisée', `**${5 * l.spans.length}**`, 'Étagère : par-devant, à travers le fond, dans son chant, avec de la colle. Avant-trou de 3 mm'],
     ['Vis à bois 4 × 60, tête fraisée', `**${2 * l.posts.length / 2}**`, 'Étagère : deux dans le haut de chaque poteau du fond'],
-    ['Lampe LED à pince et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
-    ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas : deux sous la deuxième table de gauche, un sous la scie. Voir plus bas'],
+    ['Lampe LED à pince à ressort et col de cygne', `**${l.lamps.length}**`, 'Pincées en haut du fond : voir plus bas'],
+    ['Rallonge USB de 1 m', '**1**', 'Lampe de la perceuse : son câble de 1,50 m n’atteint pas la multiprise'],
+    ['Bac Euronorm de 60 × 40 × 32 cm', `**${l.bins.filter((b) => b.high === BIN.high).length}**`, 'En bas : sous la deuxième table de gauche. Voir plus bas'],
     ['Bac Euronorm de 60 × 40 × 20 cm', `**${l.bins.filter((b) => b.high === BIN.low).length}**`, 'En bas, sous l’affleureuse'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${SWIRL.screws}**`, 'Caisse à copeaux : quatre par angle du fond, deux par bout de la traverse, quatre par grand côté du fond et trois derrière, trois par côté du couvercle et deux derrière, quatre dans les poutres du centre, avec de la colle. Dans le chant du MDF : avant-trou de 3 mm'],
+    ['Vis papillon M6 × 30, avec rondelle large', '**2**', 'Tu en as déjà. Plaque de devant de la caisse à copeaux'],
+    ['Écrou à griffes M6', '**2**', 'Tu en as déjà. Derrière la traverse de la caisse à copeaux, enfoncés par l’intérieur, avec de la colle époxy'],
+    ['Coude PVC de 50, 87°, mâle et femelle', '**3**', 'Caisse à copeaux : deux pour l’arrivée, un pour le départ'],
+    [`Tube PVC d’évacuation de 50, bouts de ${STUB.long} mm`, '**2**', 'Dans les deux coudes du dessus de la caisse à copeaux : les tuyaux s’y débranchent'],
     ['Coulisses à billes de 550 mm, sortie totale, épaisseur 12,7 mm', `**${l.chests.length} paires**`, 'Tiroir, au-dessus des bacs de gauche. Voir plus bas. Vis fournies'],
     ['Vis à bois 4 × 40, tête fraisée', `**${28 * l.chests.length}**`, 'Tiroirs : quatre par joue dans les poteaux, vingt par caisse, dont sept par-devant dans la façade, avec de la colle. Dans le chant du MDF : avant-trou de 3 mm'],
-    ['Interrupteur bipolaire 16 A à encastrer', '**1**', 'Interrupteur général, tout à gauche. Modèle à choisir avec l’électricien : un vrai bipolaire, pas un va-et-vient'],
-    ['Prise simple 16 A à encastrer, avec terre', `**${h.sockets}**`, 'Dans le fond, juste sous l’étagère, corps derrière : 6 cm de profondeur au plus. Raccordées par un électricien'],
-    ['Contreplaqué de 3 mm, feuille de 400 × 320 mm', `**${boxSheets() + rackSheets().length + jigSheets().length}**`, `Boîtes accrochées au fond : étui à mèches, perceuse, visseuse, niveau laser et chargeurs : ${boxSheets()} ; boîtes du tiroir, essai compris : ${rackSheets().length} ; gabarits de perçage : ${jigSheets().length}`],
+    ['Vis à bois 4 × 40, tête fraisée', '**12**', 'Rallonge à butée : quatre par-dessous dans chaque languette, quatre dans le pont, avec de la colle'],
+    ['Vis à bois 4 × 25, tête fraisée', `**${4 * l.pieces.filter((p) => p.part === 'bandes').length}**`, 'Bandes sous le bord des plateaux, quatre par morceau, têtes à fleur, sans colle, pour les changer. **Pas plus longues : elles perceraient la table**'],
+    ['Interrupteur bipolaire 16 A en saillie', '**1**', 'Interrupteur général, tout à gauche : 76 × 76 × 64 mm. Un vrai bipolaire, pas un va-et-vient. Raccordé par un électricien'],
+    ['Extincteur à poudre ABC de 2 kg', '**1**', 'Pendu sur le côté de V15, à droite de la raboteuse rangée'],
+    ['Prise simple 16 A en saillie, avec terre', `**${h.sockets}**`, 'Devant, sous le bord des plateaux, vissées sur le premier renfort : 70 × 70 × 39 mm. Raccordées par un électricien'],
+    ['Contreplaqué de 3 mm, feuille de 400 × 320 mm', `**environ ${sheetCount()}**`, 'Tu en as déjà. Boîtes accrochées au fond, boîtes du tiroir, gabarits de perçage, anneau et déflecteur de la caisse à copeaux, essais compris : modèle « Établi » de ton appli CNC'],
     ['[Équerre Dexter de 40 cm](https://www.leroymerlin.fr/produits/equerre-dexter-40-cm-89124084.html)', '**1**', '12,99 € le 29 décembre 2026. Rangée derrière le fond'],
     ['[Mètre ruban Dexter de 5 m](https://www.leroymerlin.fr/produits/metre-ruban-autobloquant-5-m-dexter-85609116.html)', '**1**', '3,99 € le 29 décembre 2026. Debout dans la fente de l’étagère'],
     ['[Télémètre laser Dexter de 20 m](https://www.leroymerlin.fr/produits/telemetre-laser-20m-dexter-90835584.html)', '**1**', '24,99 € le 29 décembre 2026. Debout à côté'],
     ['[Règle Dexter de 1 m](https://www.leroymerlin.fr/produits/regle-dexter-100-cm-75540766.html)', '**1**', '10,99 € le 29 décembre 2026. Tout à droite de l’étagère'],
     ['Multiprise de 4 à interrupteur, 16 A, avec terre, cordon de 1,5 m au moins en 3G1,5', '**2**', 'Collées sur V8 et V10, de chaque côté de la scie : scie, perceuse, affleureuse, aspirateur et lampes. 25 cm de haut au plus'],
     ['Groupe de 4 prises en saillie, 16 A, avec terre', '**1**', 'En bas de V8 : l’arrivée, les départs, et les deux multiprises'],
-    ['Câble 3G2,5 rigide, gaine noire (U1000R2V)', `**${mainLength(l)} m**`, 'Du trou au plafond aux quatre prises du fond et au groupe, plafond supposé à 2,50 m. Du trou au tableau : pas compté'],
+    ['Câble 3G2,5 rigide, gaine noire (U1000R2V)', `**${mainLength(l)} m**`, 'Du trou au plafond aux quatre prises, sous les plateaux, et au groupe, plafond supposé à 2,50 m. Du trou au tableau : pas compté'],
     ['Boîte de dérivation étanche', '**1**', 'Contre la poutre basse, à droite de V10 : le câble de droite s’y partage'],
-    ['Serflex noirs ou blancs de 300 × 4,8 mm', `**${power(l).ties.length}**`, 'Autour des poutres basses ; dans deux trous de la plaque arrière pour les lampes ; au dos des poteaux, sur une embase vissée. Tu en as déjà : pas dans les achats. 300 mm de long pour faire le tour d’une poutre'],
-    ['Embase à visser pour serflex de 4,8 mm', `**${power(l).ties.filter((t) => !t.plate && !t.beam).length}**`, 'Au dos des poteaux, au mur, et sous les planches où un serflex ne fait pas le tour. À fixer avec les vis de 4 × 25 qui restent du lot, à essayer'],
+    ['Serflex de 300 × 4,8 mm', `**${3 * slings(l).length + 2 * beamTies(l).length + 2 * postTies(l).length + 4 + 2 * crateTies(l).length}**`, `Tuyaux des arrivées : ${slings(l).length} boucles lâches autour de la poutre et du tuyau, deux ou trois serflex bout à bout pour chacune. Et un sur ${beamTies(l).map((q) => q.beam.mark).join(' et ')}, de deux bout à bout. Tuyaux de la scie, de l’affleureuse et de l’aspirateur : un sur ${[...postTies(l).map((q) => q.mark), 'V9'].join(', ')}, pareil, et un deuxième sur V9 pour le flexible. Sous C7 et C2, autour des deux : un par tuyau de la caisse à copeaux, pareil. Tu en as déjà : pas dans les achats`],
+    ['Attache-câble à clouer, blanche, ronde, 10 mm', `**${power(l).ties.filter((t) => t.r === CABLE.main).length}**`, 'Câble 3G2,5 : contre les poutres basses, au dos des poteaux, sous les renforts des plateaux, et au mur de gauche'],
+    ['Attache-câble à clouer, blanche, ronde, 8 mm', `**${power(l).ties.filter((t) => t.r === CABLE.lead).length}**`, 'Cordons des multiprises, au dos des poteaux et de la poutre du centre'],
+    ['Attache-câble à clouer, blanche, ronde, 6 mm', `**${power(l).ties.filter((t) => t.r === CABLE.lamp).length}**`, 'Câbles des lampes, au dos de la plaque arrière. Elle fait 15 mm : le clou ne doit pas ressortir'],
     ['Pied réglable M10 à rotule, avec écrou à griffes et contre-écrou', `**${h.feet}**`, `Sous les poteaux, réglé à ${FOOT} mm, à mi-course : 9 mm de chaque côté. **200 kg chacun au moins** : voir plus bas`],
     ['Rondelle large M10 de 30 mm', `**${h.feet}**`, 'Entre l’écrou à griffes et le contre-écrou, à plat contre le bois : elle répartit la charge du pied'],
   ]
@@ -229,7 +244,7 @@ export const summary = (l: Layout) => {
     ['Du milieu de la perceuse au milieu du centre', `${nb(-l.bays[2].x / 10)} cm`],
     ['Du bout de la place du centre au mur', `${nb((ROOM.wall - l.bays[0].wide / 2) / 10)} cm`],
     ['Du milieu du centre au milieu de la place de droite', `${nb(l.bays[1].x / 10)} cm`],
-    ['Profondeur, fond et poteaux compris', `${nb((l.settings.depth + PANEL + TALL) / 10, 1)} cm, plus 12 cm devant pour la poignée de la scie et 1 cm derrière, jusqu’au mur`],
+    ['Profondeur, fond et poteaux compris', `${nb((l.settings.depth + PANEL + TALL) / 10, 1)} cm, plus 12 cm devant pour la poignée de la scie et ${nb(WALL_GAP / 10, 1)} cm derrière, jusqu’au mur`],
     ['Fond, au-dessus des tables', `${nb((BACK.height - BACK.below) / 10, 1)} cm`],
     ['Hauteur des tables, à gauche, au milieu, à droite', `${[l.left, 0, l.right].map((x) => nb(-l.ground(x) / 10, 1)).join(', ')} cm`],
     ['Poids du bois, sans les machines ni leurs cadres', `${nb(weight(l))} kg`],

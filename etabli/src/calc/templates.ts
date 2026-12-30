@@ -1,5 +1,5 @@
 /** Gabarits de perçage de tous les trous du châssis et des réglages, à la demande de l'utilisateur, comme ceux de la table pour la scie : quels modèles, où les poser, et leurs traits. Leurs pièces viennent de `lib/jigs`. */
-import { jigSvg, packJigs, SLOT, type JigShape, type JigWords, type Point } from '#lib/jigs'
+import { type JigShape, type JigWords, type Point } from '#lib/jigs'
 import { nb } from '#lib/ui'
 import { layout, START, type Bolt, type Layout, type P3, type Piece } from './layout.ts'
 
@@ -32,7 +32,8 @@ const round = (v: number) => Math.round(v * 100) / 100
 const spots = (l: Layout): Spot[] => {
   const groups = new Map<string, Bolt[]>()
   l.bolts.forEach((b, i) => {
-    const key = b.use === 'Châssis' ? b.through.map((p) => l.pieces.indexOf(p)).join('-') : `seul-${i}`
+    // deux par croisement, percés ensemble ; ceux des deuxièmes coulisses, loin l'un de l'autre, un par un
+    const key = b.use === 'Châssis' && !b.through.some((p) => p.name === 'Coulisse, deuxième') ? b.through.map((p) => l.pieces.indexOf(p)).join('-') : `seul-${i}`
     groups.set(key, [...(groups.get(key) ?? []), b])
   })
   return [...groups.values()].flatMap((bolts) => bolts[0].through.map((piece): Spot => {
@@ -123,16 +124,13 @@ export const wordsOf = (j: Jig, l: Layout = layout(START)): JigWords => {
   }
   return { front: flank(), rear: flank(), back: [...(j.off ? [facing(mine[0]).toUpperCase()] : []), ...wrap(marksOf(mine), 16)] }
 }
-export const sheets = (slot = SLOT) => packJigs(JIGS.map((j) => ({ jig: j, words: wordsOf(j) })), slot)
-export const templateSvg = (sheet: number, slot = SLOT): string => jigSvg(sheets(slot)[sheet])
-
 const table = (head: string[], rows: string[][]) => [head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`).join('\n')
 /** Chaque gabarit : comment il se cale, ce qu'il perce, et combien de fois on le pose. */
 export const jigTable = (l: Layout): string => {
   const all = poses(l)
   const rows = JIGS.map((j) => {
     const mine = all.filter((p) => p.jig === j)
-    const what = j.off ? `Réglage, à ${nb(j.off)} mm du milieu : **dos ${facing(mine[0])}**` : j.holes.length === 1 ? 'Réglage, un trou au milieu' : `Boulons, deux trous à ${nb(Math.hypot(j.holes[1][0] - j.holes[0][0], j.holes[1][1] - j.holes[0][1]))} mm`
+    const what = j.off ? `Réglage, à ${nb(j.off)} mm du milieu : **dos ${facing(mine[0])}**` : j.holes.length === 1 ? (mine.some((p) => p.bolts[0].use === 'Châssis') ? 'Un trou au milieu' : 'Réglage, un trou au milieu') : `Boulons, deux trous à ${nb(Math.hypot(j.holes[1][0] - j.holes[0][0], j.holes[1][1] - j.holes[0][1]))} mm`
     return [`**${j.name}**`, j.middle ? 'Étui, contre un trait' : 'En butée au bout', what, marksOf(mine).join(' '), String(mine.length)]
   })
   return table(['Gabarit', 'Se cale', 'Perce', 'Chevrons', 'Poses'], [...rows, ['**Total**', '', '', `${new Set(all.map((p) => p.piece)).size} chevrons`, `**${all.length}**`]])

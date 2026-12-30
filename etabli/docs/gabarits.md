@@ -8,13 +8,9 @@ Un gabarit en contreplaqué de 3 mm par sorte de trou, comme pour la table de la
 
 ## 1. Découper
 
-Planches de 400 × 320 mm, en 3 mm. Découpe le noir, grave le bleu. Fenêtre ouverte et fumée jusque dehors ; ne laisse jamais le laser couper seul.
+Dans ton appli CNC, modèle « Établi, contreplaqué de 3 mm » : groupe « Gabarits de perçage », pièces GA. Leur nom et leur repère sont gravés dessus. Lunettes adaptées, fenêtre ouverte et fumée jusque dehors ; ne laisse jamais le laser couper seul.
 
-<!-- fente -->
-
-Découpe d'abord le petit rectangle d'essai : il a une fente de chaque largeur. Garde la plus étroite où la mine passe, choisis-la ici, puis découpe le reste.
-
-<!-- plan -->
+Découpe d'abord le petit rectangle d'essai, EF : il a une fente de chaque largeur, 0,8, 1, 1,2 et 1,4 mm. Garde la plus étroite où la mine passe. Les gabarits sont à **1,2 mm** : s'il en faut une autre, dis-le-moi et je refais le modèle (`npm run export-cnc:etabli -- 1.4`).
 
 ## 2. Assembler
 
@@ -33,12 +29,12 @@ Le chevron fait 58 × 64 : chaque gabarit n'entre que dans un sens. S'il force o
 - **En butée** : pousse-le au bout du chevron jusqu'au fond. Rien à mesurer.
 - **Contre un trait** : trace le trait à l'équerre, à la distance du tableau, enfile l'étui et amène son bord dessus. Il se pose **après** le trait : du côté opposé au bout d'où tu as mesuré.
 - **Au ras** : le bord de l'étui pile au bout du chevron, sans trait.
-- **G14 et G15** : leur trou n'est pas au milieu. Tourne le **dos** comme c'est gravé : vers l'avant de l'établi, ou vers le centre de la place. Vérifie deux fois avant de percer.
+- **G15 et G16** : leur trou n'est pas au milieu. Tourne le **dos** comme c'est gravé : vers l'avant de l'établi, ou vers le centre de la place. Vérifie deux fois avant de percer.
 - Les autres sont symétriques : garde quand même toujours le dos du même côté, un chevron n'est jamais exactement à la cote.
 
 Sur les poteaux, tout se mesure **depuis le haut** : ils n'ont pas la même longueur, à cause de la pente du sol.
 
-Dans la vue 3D, le bouton **Gabarits** les montre sur la table de droite, avec les traits en rouge sur les chevrons : passe dessus pour lire la distance.
+Dans la vue 3D, le bouton **Gabarits** les montre sur la table de droite, avec les traits en rouge sur les chevrons. **La distance est écrite à côté de chaque trait**, en mm, et la flèche montre le bout d'où la mesurer. Mesure toujours depuis ce bout, jamais d'un trait à l'autre : les erreurs s'ajouteraient.
 
 <!-- poses -->
 

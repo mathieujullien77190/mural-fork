@@ -19,10 +19,17 @@
           <section id="machines" role="group" aria-label="Machine au centre">
             <h2>Machine au centre</h2>
           </section>
+          <section id="work" role="group" aria-label="Voir travailler">
+            <h2>Voir travailler</h2>
+            <select id="works" aria-label="Animation" title="Pose le bois à sa place, et met la bonne machine au centre"><option value="">Rien</option></select>
+            <button type="button" id="run" aria-pressed="false" title="Lance l’animation, en boucle ; reclique pour revenir au début" disabled>Lancer</button>
+          </section>
           <section role="group" aria-label="Sortir ou ouvrir">
             <h2>Sortir ou ouvrir</h2>
             <button type="button" id="bins" aria-pressed="false" title="Ils glissent sur leurs rails, jusqu’où ils tiennent encore seuls">Bacs</button>
             <button type="button" id="drawers" aria-pressed="false" title="Il s’ouvre en entier">Tiroir</button>
+            <button type="button" id="tub" aria-pressed="false" title="Sous la scie : il se tire par-devant pour le vider, sans débrancher les tuyaux">Bac à copeaux</button>
+            <button type="button" id="crate" aria-pressed="false" title="Pour voir dedans : caisse sortie, couvercle levé. En vrai, elle est vissée et le couvercle est collé">Caisse à copeaux</button>
           </section>
           <section role="group" aria-label="Ranger sous la table">
             <h2>Ranger sous la table</h2>
@@ -37,16 +44,18 @@
             <h2>Aspirer</h2>
             <button type="button" value="saw" aria-pressed="true">Scie</button>
             <button type="button" value="router" aria-pressed="false">Affleureuse</button>
-            <button type="button" value="left" aria-pressed="false" title="Aspirateur sur la prise du bout gauche">Tout à gauche</button>
-            <button type="button" value="drill" aria-pressed="false" title="Aspirateur sur la prise derrière la perceuse">Perceuse</button>
-            <button type="button" value="right" aria-pressed="false" title="Aspirateur sur la prise de droite">À droite</button>
-            <button type="button" id="hand" aria-pressed="false" title="Montre le tuyau à main et son embout sur la prise choisie">Tuyau à main</button>
+            <button type="button" value="left" aria-pressed="false" title="Aspirateur sur l’arrivée de gauche, sous la perceuse">À gauche</button>
+            <button type="button" value="right" aria-pressed="false" title="Aspirateur sur l’arrivée de droite">À droite</button>
+            <button type="button" id="hand" aria-pressed="false" title="Montre le tuyau à main et son embout sur l’arrivée choisie">Tuyau à main</button>
+            <button type="button" id="hand-drill" aria-pressed="false" title="Le tuyau à main tenu dans sa boîte, l’embout vers la mèche, depuis l’arrivée de gauche">Perceuse</button>
           </section>
           <section role="group" aria-label="Voir et mesurer">
             <h2>Voir et mesurer</h2>
             <button type="button" id="tops" aria-pressed="true" title="Cache les plateaux pour voir le châssis">Plateaux</button>
             <button type="button" id="jigs" aria-pressed="false" title="Gabarits de perçage sur la table de droite, et leurs traits en rouge sur les chevrons">Gabarits</button>
+            <button type="button" id="arm" aria-pressed="false" title="Appui devant la table, avec une butée, serré au serre-joint, pour couper une planche large. Montrée d’office par son animation">Rallonge à butée</button>
             <button type="button" id="person" aria-pressed="false" title="Un homme de 1,82 m devant l’établi, pour l’échelle">Homme 1,82 m</button>
+            <button type="button" id="names" aria-pressed="false" title="Leur repère, écrit sur les chevrons : V1, H5, P9…">Noms des pièces</button>
             <button type="button" id="sizes" aria-pressed="false">Dimensions</button>
             <button type="button" id="measure" aria-pressed="false" title="Clique deux coins : la mesure s’y accroche">Mesurer</button>
           </section>

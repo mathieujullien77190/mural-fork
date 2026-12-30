@@ -37,6 +37,8 @@ export interface Pocket {
   out: number
   depth: number
   radius: number
+  /** Il traverse : pas de fond, et ouvert aussi de l'autre côté. */
+  through?: boolean
 }
 /** Boîte percée de logements, depuis son coin : faces trouées, parois et fonds. */
 const drilled = (size: number[], pockets: Pocket[]) => {
@@ -57,16 +59,18 @@ const drilled = (size: number[], pockets: Pocket[]) => {
       const face = out > 0 ? size[axis] : 0
       const n = place(0, 0, out)
       const shape = new THREE.Shape([[0, 0], [size[u], 0], [size[u], size[v]], [0, size[v]]].map(([a, b]) => new THREE.Vector2(a, b)))
-      for (const p of pockets.filter((q) => q.axis === axis && q.out === out)) {
+      for (const p of pockets.filter((q) => q.axis === axis && (q.out === out || q.through))) {
         const ring = Array.from({ length: sides }, (_, i) => new THREE.Vector2(p.at[u] + p.radius * Math.cos((i * 2 * Math.PI) / sides), p.at[v] + p.radius * Math.sin((i * 2 * Math.PI) / sides)))
         shape.holes.push(new THREE.Path([...ring].reverse()))
-        const floor = face - out * p.depth
+        // un trou qui traverse n'a qu'une paroi, dessinée depuis son côté
+        if (p.out !== out) continue
+        const floor = p.through ? size[axis] - face : face - out * p.depth
         ring.forEach((a, i) => {
           const b = ring[(i + 1) % sides]
           const inward = place(p.at[u] - (a.x + b.x) / 2, p.at[v] - (a.y + b.y) / 2, 0).normalize()
           tri(place(a.x, a.y, face), place(b.x, b.y, face), place(b.x, b.y, floor), inward)
           tri(place(a.x, a.y, face), place(b.x, b.y, floor), place(a.x, a.y, floor), inward)
-          tri(place(p.at[u], p.at[v], floor), place(a.x, a.y, floor), place(b.x, b.y, floor), n)
+          if (!p.through) tri(place(p.at[u], p.at[v], floor), place(a.x, a.y, floor), place(b.x, b.y, floor), n)
         })
       }
       const flat = new THREE.ShapeGeometry(shape).toNonIndexed().attributes.position

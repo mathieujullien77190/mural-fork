@@ -3,10 +3,11 @@ import { packSheets, packSticks, type Bar, type Placed, type Sheet } from './cal
 import { BATTEN, KERF, layout, MDF, START } from './calc/layout.ts'
 import { BAR, barSticks, PRICES, mdfSheets, RIB, ribSticks, SHEET, sheetParts, SPARE, STRIP, stripSticks } from './calc/summary.ts'
 import { LINKS } from './calc/shopping.ts'
+import { mainCuts, type Run } from './calc/power.ts'
+import { flexCut, hoseCuts, HOSE_GIVEN, HOSE_ROLL, POST } from './calc/separator.ts'
 
-/** Ce que l'utilisateur règle ; gardé tant que la page reste ouverte. Marges en cm, prix en euros. */
-const picked = { barMargin: BAR.extra / 10, stripMargin: STRIP.extra / 10, bar: PRICES.bar, strip: PRICES.strip, mdf: MDF.price, rib: RIB.price, sheet: SHEET.price }
-
+/** Couronne de 3G2,5 (mm). */
+const CABLE_COIL = 50000
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '', ...children: Node[]) => {
   const node = document.createElement(tag)
   node.textContent = text
@@ -46,6 +47,16 @@ const drawBars = (bars: Bar[], stock: number, margin: number) => {
   }
   return box
 }
+/** Tous les morceaux souples, un par ligne : son numéro, d'où à où, et sa longueur, à la demande de l'utilisateur. */
+const drawRuns = (groups: [string, Run[]][]) => {
+  const body = el('tbody')
+  for (const [title, runs] of groups) {
+    body.append(el('tr', '', 'total', el('td', title), el('td'), el('td'), el('td', `${nb(runs.reduce((n, r) => n + r.length, 0) / 1000, 1)} m`)))
+    for (const r of runs) body.append(el('tr', '', '', el('td', r.mark), el('td', r.name), el('td', `${r.drawn} mm`), el('td', '', '', el('b', `${nb(r.length / 1000, 1)} m`))))
+  }
+  return el('table', '', '', el('thead', '', '', el('tr', '', '', ...['N°', 'De → à', 'Dessinée', 'À couper'].map((t) => el('th', t)))), body)
+}
+const sticksOf = (runs: Run[]) => runs.map((r) => ({ name: `${r.mark} ${r.name}`, length: r.length }))
 const NS = 'http://www.w3.org/2000/svg'
 const shape = (tag: string, attributes: Record<string, string | number>, text = '') => {
   const node = document.createElementNS(NS, tag)
@@ -78,79 +89,63 @@ const drawSheet = (parts: Placed[], { length, width }: Sheet, i: number) => {
 export const cutsPage = (): HTMLElement => {
   const l = layout(START)
   const page = el('div', '', 'cuts')
-  const result = el('div')
-  const render = () => {
-    try {
-      const [barMargin, stripMargin] = [picked.barMargin * 10, picked.stripMargin * 10]
-      const bars = packSticks(barSticks(l), BAR.length, barMargin)
-      const strips = packSticks(stripSticks(), STRIP.length, stripMargin)
-      const sheets = packSheets(sheetParts(l), SHEET, SHEET.cut)
-      const mdf = mdfSheets(l)
-      const ribs = packSticks(ribSticks(l), RIB.length + KERF, KERF)
-      const rows: [string, string, number, number][] = [
-        ['Chevron sapin 63 × 75, 3 m', LINKS.bar, bars.length + SPARE, picked.bar],
-        [`Lambourde sapin ${BATTEN.raw.join(' × ')}, 3 m`, LINKS.strip, strips.length + SPARE, picked.strip],
-        [`Contreplaqué peuplier 15 mm, ${sizeName(SHEET)}`, LINKS.sheet, sheets.length, picked.sheet],
-        [`MDF 15 mm, ${sizeName(MDF)}`, LINKS.mdf, mdf.length, picked.mdf],
-        ['Tasseau MDF 10 × 40, 2,44 m, renforts des tiroirs', LINKS.rib, ribs.length, picked.rib],
-      ]
-      const body = el('tbody')
-      for (const [name, link, count, price] of rows) {
-        const a = el('a', name)
-        Object.assign(a, { href: link, target: '_blank', rel: 'noopener' })
-        body.append(el('tr', '', '', el('td', '', '', a), el('td', String(count)), el('td', euros(price)), el('td', euros(count * price))))
-      }
-      const total = rows.reduce((n, [, , count, price]) => n + count * price, 0)
-      body.append(el('tr', '', 'total', el('td', 'Total du bois'), el('td'), el('td'), el('td', euros(total))))
-      result.replaceChildren(
-        el('table', '', '', el('thead', '', '', el('tr', '', '', ...['À acheter', 'Nombre', 'Prix', 'Total'].map((t) => el('th', t)))), body),
-        el('p', `Le compte prend toujours ${SPARE} chevron et ${SPARE} lambourde en plus, au cas où. Ils ne sont pas dans les dessins.`),
-        el('h2', `Chevrons : ${bars.length} barres de 3 m`),
-        el('p', `Longueurs finies, en mm. Coupe chaque morceau jusqu’à ${nb(picked.barMargin, 1)} cm plus long, dégauchis à 58 × 64, puis mets à la longueur.`),
-        drawBars(bars, BAR.length, barMargin),
-        el('h2', `Lambourdes : ${strips.length} barres de 3 m`),
-        el('p', `Pareil, ${nb(picked.stripMargin, 1)} cm de marge, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}.`),
-        drawBars(strips, STRIP.length, stripMargin),
-        el('h2', `Contreplaqué : ${sheets.length} panneaux de ${sizeName(SHEET)}`),
-        el('p', `Cotes finies, ${SHEET.cut} mm laissés pour chaque trait de scie. Les pièces sont tournées sans tenir compte du sens du bois. Mesure sur l’établi avant de couper les façades des tiroirs.`),
-        el('div', '', 'sheets', ...sheets.map((s, i) => drawSheet(s, SHEET, i))),
-        el('h2', `MDF : fond, étagère et tiroirs, ${mdf.length} panneaux de ${MDF.length / 10} × ${MDF.width / 10} cm`),
-        el('p', `Les deux premiers panneaux, pour le fond : refends-les d’abord en deux bandes de 398 mm, ${KERF} mm pour la lame, puis coupe à la longueur ; tiroirs et étagère prennent les chutes. Coupe les tiroirs en dernier, sur mesure.`),
-        el('div', '', 'sheets', ...mdf.map((s, i) => drawSheet(s, MDF, i))),
-        el('h2', `Renforts des tiroirs : ${ribs.length} tasseaux de 2,44 m`),
-        el('p', 'Sans marge, juste le trait de scie. Coupe-les en dernier, sur mesure dans chaque caisse.'),
-        drawBars(ribs, RIB.length + KERF, KERF),
-      )
-    } catch (error) {
-      result.replaceChildren(el('p', `Impossible avec ces marges : ${(error as Error).message}.`, 'warn'))
-    }
+  const bars = packSticks(barSticks(l), BAR.length, BAR.extra)
+  const strips = packSticks(stripSticks(), STRIP.length, STRIP.extra)
+  const sheets = packSheets(sheetParts(l), SHEET, SHEET.cut)
+  const mdf = mdfSheets(l)
+  const tubes = hoseCuts(l)
+  const rolls = packSticks(sticksOf(tubes), HOSE_ROLL, 0)
+  const mains = mainCuts(l)
+  const flex = flexCut(l)
+  const ribs = packSticks(ribSticks(l), RIB.length + KERF, KERF)
+  const rows: [string, string, number, number][] = [
+    ['Chevron sapin 63 × 75, 3 m', LINKS.bar, bars.length + SPARE, PRICES.bar],
+    [`Lambourde sapin ${BATTEN.raw.join(' × ')}, 3 m`, LINKS.strip, strips.length + SPARE, PRICES.strip],
+    [`Contreplaqué peuplier 15 mm, ${sizeName(SHEET)}`, LINKS.sheet, sheets.length, SHEET.price],
+    [`MDF 15 mm, ${sizeName(MDF)}`, LINKS.mdf, mdf.length, MDF.price],
+    ['Tasseau MDF 10 × 40, 2,44 m, renforts des tiroirs', LINKS.rib, ribs.length, RIB.price],
+  ]
+  const body = el('tbody')
+  for (const [name, link, count, price] of rows) {
+    const a = el('a', name)
+    Object.assign(a, { href: link, target: '_blank', rel: 'noopener' })
+    body.append(el('tr', '', '', el('td', '', '', a), el('td', String(count)), el('td', euros(price)), el('td', euros(count * price))))
   }
-  const number = (label: string, value: number, step: number, min: number, set: (v: number) => void) => {
-    const input = el('input')
-    Object.assign(input, { type: 'number', value: String(value), step: String(step), min: String(min) })
-    input.addEventListener('input', () => {
-      const v = input.valueAsNumber
-      if (Number.isFinite(v) && v >= min) {
-        set(v)
-        render()
-      }
-    })
-    return el('label', label, '', input)
-  }
+  const total = rows.reduce((n, [, , count, price]) => n + count * price, 0)
+  body.append(el('tr', '', 'total', el('td', 'Total du bois'), el('td'), el('td'), el('td', euros(total))))
   page.append(
     el('h1', 'Calcul des coupes'),
-    el('p', 'Prix relevés chez Leroy Merlin le 29 décembre 2026. Change une marge ou un prix : tout se recalcule. La quincaillerie n’y est pas.'),
+    el('p', 'Prix relevés chez Leroy Merlin le 29 décembre 2026. La quincaillerie n’y est pas.'),
     el('blockquote', '', '', el('p', 'Mesure les machines avant d’acheter et de couper : voir la page « À faire ».')),
-    el('div', '', 'fields',
-      number('Marge par morceau de chevron (cm)', picked.barMargin, 0.5, 0.4, (v) => (picked.barMargin = v)),
-      number('Marge par morceau de lambourde (cm)', picked.stripMargin, 0.5, 0.4, (v) => (picked.stripMargin = v)),
-      number('Prix du chevron (€)', picked.bar, 0.01, 0, (v) => (picked.bar = v)),
-      number('Prix de la lambourde (€)', picked.strip, 0.01, 0, (v) => (picked.strip = v)),
-      number('Prix du contreplaqué (€)', picked.sheet, 0.01, 0, (v) => (picked.sheet = v)),
-      number('Prix du MDF (€)', picked.mdf, 0.01, 0, (v) => (picked.mdf = v)),
-      number('Prix du tasseau (€)', picked.rib, 0.01, 0, (v) => (picked.rib = v))),
-    result,
+    el('table', '', '', el('thead', '', '', el('tr', '', '', ...['À acheter', 'Nombre', 'Prix', 'Total'].map((t) => el('th', t)))), body),
+    el('p', `Le compte prend toujours ${SPARE} chevron et ${SPARE} lambourde en plus, au cas où. Ils ne sont pas dans les dessins.`),
+    el('h2', `Chevrons : ${bars.length} barres de 3 m`),
+    el('p', `Longueurs finies, en mm. Coupe chaque morceau jusqu’à ${nb(BAR.extra / 10, 1)} cm plus long, dégauchis à 58 × 64, puis mets à la longueur.`),
+    drawBars(bars, BAR.length, BAR.extra),
+    el('h2', `Lambourdes : ${strips.length} barres de 3 m`),
+    el('p', `Pareil, ${nb(STRIP.extra / 10, 1)} cm de marge, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}.`),
+    drawBars(strips, STRIP.length, STRIP.extra),
+    el('h2', `Contreplaqué : ${sheets.length} panneaux de ${sizeName(SHEET)}`),
+    el('p', `Cotes finies, ${SHEET.cut} mm laissés pour chaque trait de scie. Les pièces sont tournées sans tenir compte du sens du bois. Mesure sur l’établi avant de couper les façades des tiroirs.`),
+    el('div', '', 'sheets', ...sheets.map((s, i) => drawSheet(s, SHEET, i))),
+    el('h2', `MDF : fond, étagère et tiroirs, ${mdf.length} panneaux de ${MDF.length / 10} × ${MDF.width / 10} cm`),
+    el('p', `Les deux premiers panneaux, pour le fond : refends-les d’abord en deux bandes de 398 mm, ${KERF} mm pour la lame, puis coupe à la longueur ; tiroirs et étagère prennent les chutes. Coupe les tiroirs en dernier, sur mesure.`),
+    el('div', '', 'sheets', ...mdf.map((s, i) => drawSheet(s, MDF, i))),
+    el('h2', `Renforts des tiroirs : ${ribs.length} tasseaux de 2,44 m`),
+    el('p', 'Sans marge, juste le trait de scie. Coupe-les en dernier, sur mesure dans chaque caisse.'),
+    drawBars(ribs, RIB.length + KERF, KERF),
+    el('h2', 'Tuyaux et câbles : chaque longueur'),
+    el('p', 'Le numéro est aussi dans la vue 3D, au survol. Écris-le sur un bout de scotch à chaque bout, avant de poser. Longueurs du dessin, pas essayées : tire d’abord une ficelle sur le vrai trajet, puis coupe.'),
+    drawRuns([['Tuyau des copeaux', tubes], ['Flexible gris', [flex]], ['Câble 3G2,5', mains]]),
+    el('h2', `Tuyau des copeaux : ${rolls.length > 1 ? `${rolls.length} rouleaux` : 'un rouleau'} de ${HOSE_ROLL / 1000} m`),
+    el('p', `En mm, marge comprise : ${nb(tubes.reduce((n, c) => n + c.length, 0) / 1000, 1)} m en tout. Commence par les plus longs.`),
+    drawBars(rolls, HOSE_ROLL, 0),
+    el('h2', `Flexible gris de l’aspirateur : ${nb(flex.length / 1000, 1)} m`),
+    el('p', `De la caisse à copeaux aux manchons. Une seule longueur pour les quatre : mets le serflex de V9 à ${POST.free / 10} cm du bout qui va aux manchons. Celui livré fait ${nb(HOSE_GIVEN / 1000, 1)} m au moins : essaie-le sur les quatre avant de le couper.`),
+    drawBars(packSticks(sticksOf([flex]), HOSE_GIVEN, 0), HOSE_GIVEN, 0),
+    el('h2', `Câble 3G2,5 : ${nb(mains.reduce((n, c) => n + c.length, 0) / 1000, 1)} m dans une couronne de ${CABLE_COIL / 1000} m`),
+    el('p', '20 cm compris à chaque bout pour raccorder. C1 part du trou du plafond : ce qu’il faut de là jusqu’au tableau n’est pas compté, demande à l’électricien avant de le couper. C’est lui qui raccorde, courant coupé au tableau. Jamais de raccord ailleurs que dans une boîte.'),
+    drawBars(packSticks(sticksOf(mains), CABLE_COIL, 0), CABLE_COIL, 0),
   )
-  render()
   return page
 }

@@ -5,10 +5,7 @@ aside .hint { margin: 0; }
 #card p { margin: 4px 0; }
 #status { position: absolute; inset: 0; margin: auto; height: 1.5em; text-align: center; color: var(--soft); }
 @media (max-width: 800px) { #stage { grid-template-columns: 1fr; grid-template-rows: 48dvh minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid var(--line); } }
-.cuts .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 16px; margin: 16px 0 24px; }
-.cuts .fields input, .cuts .fields select { display: block; width: 100%; margin-top: 4px; }
 .cuts .total td { font-weight: 700; }
-.cuts .warn { color: var(--warn); font-weight: 600; }
 /* Calcul des coupes : toute la largeur, jamais de défilement de côté, à la demande de l'utilisateur */
 #doc-text:has(.cuts) { max-width: 1600px; }
 @media (max-width: 700px) { .bar-row { grid-template-columns: 1fr; } .bar > div { padding: 3px 2px; } }
@@ -28,9 +25,11 @@ aside .hint { margin: 0; }
 .sheet-part { fill: #ecd9b0; stroke: #7a5a22; stroke-width: 3; }
 .sheet text { text-anchor: middle; fill: #2b2620; }
 .sheet .soft { fill: #6b6256; }
-.laser-plan svg { display: block; width: 100%; max-width: 640px; height: auto; margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 /* boutons, par type d'action */
 #actions { display: grid; gap: 12px; }
+/* la liste ne pousse jamais le menu */
+#actions, #actions section { min-width: 0; }
+#works { width: 100%; min-width: 0; }
 #actions section { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; background: none; }
 #actions h2 { flex: 0 0 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--soft); }
 /* Achats : une ligne par produit, rien à ouvrir */

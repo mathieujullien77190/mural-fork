@@ -16,12 +16,11 @@ export const TOOLS: Tool[] = [
   // dans la profondeur : elle fait 516 mm de long, sans sa lame
   { id: 'sabre', name: 'Scie sabre', text: 'Evolution R230RCP', color: 0xd9601a, picture: 'sabre', size: [140, 200, 530], floor: 0, source: 'Longueur chez Screwfix : 516 mm ; le reste estimé' },
 ]
-/** Ce qui va dans chaque bac, de gauche à droite : son nom, écrit devant, et le détail ; `null` : vide pour l'instant. Pas de serre-joints : ils y rentreraient mal, l'utilisateur ne les veut nulle part pour le moment. */
+/** Ce qui va dans chaque bac, de gauche à droite : son nom, écrit devant, et le détail ; `null` : vide pour l'instant. Pas de serre-joints : ils y rentreraient mal, l'utilisateur ne les veut nulle part pour le moment. Peinture dans un grand, colles dans le petit, à sa demande : il a beaucoup de peinture. */
 export const BIN_USES: ({ name: string; what: string } | null)[] = [
   { name: 'Outils à main', what: 'pinces, tournevis, clés, ciseaux à bois, spatules, brosse, pieds-de-biche' },
-  { name: 'Colles et mastics', what: 'cartouches et pistolet, colle à bois, huiles' },
   { name: 'Peinture', what: 'pots, pinceaux et rouleaux' },
-  null,
+  { name: 'Colles et mastics', what: 'cartouches couchées et pistolet, colle à bois, huiles' },
 ]
 /** `gap` : entre deux boîtes ; `deep` : entre une boîte et celle de derrière ; `tight` : entre deux boîtes posées sur une autre ; `front` : du bord des tables à elles. */
 export const ROW = { gap: 40, deep: 10, tight: 20, front: 30 }

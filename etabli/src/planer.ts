@@ -26,7 +26,8 @@ export const createPlaner = (folded = false): Chunk[] => {
   add('tête de rabotage, en haut', box(M.green, [-166, high + 42, -112], [166, high + 150, 118]), box(M.cast, [-168, high, -120], [168, high + 42, 126]), box(M.black, [20, high + 6, 126], [92, high + 40, 129]), box(M.white, [26, high + 10, 129], [86, high + 36, 130]))
   add('interrupteur', box(M.yellow, [-150, high + 58, 118], [-92, high + 128, 126]), box(M.green, [-138, high + 94, 126], [-104, high + 118, 132]), box(M.red, [-138, high + 66, 126], [-104, high + 92, 134]))
   add('blocage de la tête', box(M.black, [-150, high + 150, -8], [150, high + 162, 8]), box(M.red, [-170, high + 162, 22], [10, high + 170, 42]), rod(M.red, 20, [10, high + 160, 32], [10, high + 174, 32]))
-  add('échelle', box(M.white, [198, 20, 150], [232, 210, 151.5]), box(M.red, [180, high - 4, 151.5], [226, high + 6, 156]))
+  add('échelle', box(M.white, [198, 20, 150], [232, 210, 151.5]))
+  add('repère de hauteur', box(M.red, [180, high - 4, 151.5], [226, high + 6, 156]))
   add('manivelle', rod(M.black, 17, [232, 392, 60], [232, 414, 60]), box(M.black, [222, 402, -20], [242, 414, 60]), rod(M.red, 11, [232, 414, -14], [232, top, -14], 13))
   add('clé de réglage', slab(M.red, link([40, 90], 16, [40, 300], 11), -half + 1, -half + 9))
   add('sortie des copeaux', box(M.black, [-140, high + 50, -168], [150, high + 120, -112]), rod(M.black, 50, [100, high + 86, -150], [100, high + 86, -205]))
@@ -34,7 +35,7 @@ export const createPlaner = (folded = false): Chunk[] => {
     object.rotation.y = Math.PI / 2
     object.position.set(0, 0, PLANER.center)
   }
-  // son câble, déjà dans le repère de l'établi : derrière elle, puis par en dessous, à la même prise que la scie
-  add('câble', cable(rounded([[-90, 200, -575], [-90, 200, PLUG[2]], [-90, -230, PLUG[2]], [-256, -230, PLUG[2]], [-256, PLUG[1], PLUG[2]], PLUG], 25, 6) as [number, number, number][], 'lead'), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
+  // son câble, déjà dans le repère de l'établi : derrière elle, devant son tuyau et au-dessus de lui, à la même prise que la scie
+  add('câble', cable(rounded([[-90, 200, -575], [-90, 200, -586], [-90, 160, -586], [-190, 160, -586], [-236, 112, PLUG[2]], [-300, PLUG[1], PLUG[2]], PLUG], 25, 6) as [number, number, number][], 'lead'), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
   return out
 }

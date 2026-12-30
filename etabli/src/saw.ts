@@ -15,19 +15,22 @@ const M = {
   blade: paint(0x3f7fc4, 0.4, 0.4),
   clear: new THREE.MeshStandardMaterial({ color: 0xe8f0f5, roughness: 0.15, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
 }
+/** Vus de côté : l'axe de la lame, puis les trois articulations du bras. `src/work.ts` les fait bouger. */
+export const HUB: Side = [60, 290]
+export const [ANKLE, ELBOW, NECK]: [Side, Side, Side] = [[-250, 150], [SAW.front - SAW.fence - SAW.depth + 32, 340], [-75, 270]]
+/** Son câble, du moteur à sa fiche, dans la prise du bas de la multiprise de gauche ; repère de la scie. */
+const PLUG: [number, number, number] = [CENTRE_PLUG[0], CENTRE_PLUG[1], CENTRE_PLUG[2] - SAW.fence]
+export const SAW_LEAD = rounded([[-190, 372, -40], [-170, 330, -140], [-96, 330, -240], [-90, 180, -300], [-90, 160, -586 - SAW.fence], [-190, 160, -586 - SAW.fence], [-236, 112, PLUG[2]], [-300, PLUG[1], PLUG[2]], PLUG], 40, 6) as [number, number, number][]
 /**
  * Bosch GCM 12 GDL, tête levée et reculée, d'après les photos de sa fiche. Lame, largeur, profondeur et hauteurs : cotes connues (`SAW`) ; les formes sont estimées à l'œil.
  * Repère : la lame, au ras de sa table, sur la face du guide ; z vers soi.
  */
 export const createSaw = (): Chunk[] => {
   const { out, add } = collect('Scie')
-  const [front, back, half, foot] = [SAW.front - SAW.fence, SAW.front - SAW.fence - SAW.depth, SAW.width / 2, -SAW_BASE]
-  const hub: Side = [60, 290]
+  const [front, half, foot] = [SAW.front - SAW.fence, SAW.width / 2, -SAW_BASE]
   const engine: Side = [-20, 420]
-  const [ankle, elbow, neck]: Side[] = [[-250, 150], [back + 32, 340], [-75, 270]]
+  const [hub, ankle, elbow, neck] = [HUB, ANKLE, ELBOW, NECK]
   const R = SAW.blade / 2
-  /** Bout de sa fiche, dans la prise du bas de la multiprise de gauche. */
-  const PLUG: [number, number, number] = [CENTRE_PLUG[0], CENTRE_PLUG[1], CENTRE_PLUG[2] - SAW.fence]
 
   add('socle', ...pair(M.cast, [185, -40, -20], [300, 0, 150]), ...pair(M.cast, [205, foot + 12, 0], [290, -40, 130]), ...pair(M.cast, [195, foot, -110], [305, foot + 12, 150]), box(M.cast, [-205, foot + 12, -110], [205, -48, -20]), ...pair(M.cast, [205, foot + 12, -110], [290, -20, 0]))
   add('plateau tournant', rod(M.cast, 195, [0, foot + 14, 0], [0, -52, 0]), rod(M.blue, 176, [0, -52, 0], [0, -3, 0]), rod(M.cast, 170, [0, -3, 0], [0, 0, 0]))
@@ -48,7 +51,9 @@ export const createSaw = (): Chunk[] => {
   // ---- bras : biseau, cheville, coude, tête ; plié, il ne recule pas plus loin que le coude ----
   add('réglage du biseau', rod(M.blue, 78, [0, 32, -60], [0, 32, -22]), rod(M.cast, 62, [0, 32, -185], [0, 32, -60]), rod(M.black, 7, [70, 32, -160], [130, 70, -170]), rod(M.red, 12, [130, 70, -170], [148, 81, -173]))
   const bosses = (at: Side, r: number, x: number) => [rod(M.cast, r, [-x, at[1], at[0]], [x, at[1], at[0]]), rod(M.black, r * 0.45, [-x - 3, at[1], at[0]], [x + 3, at[1], at[0]])]
-  add('bras articulé', slab(M.cast, link([-150, 42], 46, ankle, 32), -38, 38), ...[[40, 58], [-58, -40]].map(([a, b]) => slab(M.cast, link(ankle, 28, elbow, 31), a, b)), ...[[20, 38], [-38, -20]].map(([a, b]) => slab(M.cast, link(elbow, 31, neck, 26), a, b)), ...bosses(ankle, 20, 62), ...bosses(elbow, 20, 62), ...bosses(neck, 18, 42))
+  add('pied du bras', slab(M.cast, link([-150, 42], 46, ankle, 32), -38, 38), ...bosses(ankle, 20, 62))
+  add('bras articulé, arrière', ...[[40, 58], [-58, -40]].map(([a, b]) => slab(M.cast, link(ankle, 28, elbow, 31), a, b)), ...bosses(elbow, 20, 62))
+  add('bras articulé, avant', ...[[20, 38], [-38, -20]].map(([a, b]) => slab(M.cast, link(elbow, 31, neck, 26), a, b)), ...bosses(neck, 18, 42))
   add('charnières du bras', box(M.cast, [-34, 118, -236], [34, 190, -205]), box(M.cast, [-112, 126, -214], [-20, 182, -194]), rod(M.cast, 17, [-108, 116, -190], [-108, 192, -190]), box(M.cast, [-112, 126, -186], [-20, 182, -166]), box(M.cast, [-34, 126, -186], [30, 236, -120]))
 
   // ---- tête ----
@@ -74,7 +79,7 @@ export const createSaw = (): Chunk[] => {
   add('poignée', slab(M.blue, grip, -17, 17), rod(M.black, 21, [0, SAW.top - 22, 92], [0, SAW.top - 22, 134]), box(M.red, [-8, SAW.top - 66, 92], [8, SAW.top - 48, 116]))
   add('sortie de sciure', pipe(M.black, 24, [[-62, 330, -120], [-62, 345, -80], [-62, 300, -52], [-58, 230, -46], [-46, 170, -34]]), rod(M.black, 30, [-46, 172, -34], [-30, 128, -22], 36))
   // il passe sous la scie avant de remonter à sa prise, à la demande de l'utilisateur
-  add('câble', cable(rounded([[-190, 372, -40], [-170, 330, -140], [-96, 330, -240], [-90, 180, -300], [-90, 60, PLUG[2]], [-90, -230, PLUG[2]], [-256, -230, PLUG[2]], [-256, PLUG[1], PLUG[2]], PLUG], 40, 6) as [number, number, number][], 'lead'), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
+  add('câble', cable(SAW_LEAD, 'lead'), ...plug(PLUG[0] - POWER_STRIP.plug.long, PLUG[1], PLUG[2], 1))
   for (const { object } of out) object.position.z = SAW.fence
   return out
 }

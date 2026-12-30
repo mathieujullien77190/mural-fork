@@ -5,7 +5,8 @@ import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
 import { createMeasure, type Measure } from './measure.ts'
 import type { RouterTable } from './router.ts'
-import type { Duct } from './calc/hoses.ts'
+import type { Duct, Hand } from './calc/hoses.ts'
+import { WORKS, type Work } from './work.ts'
 
 const cm = (mm: number) => `${nb(mm / 10, Number.isInteger(mm / 10) ? 0 : 1)} cm`
 
@@ -62,7 +63,8 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const sizes = createDimensions(dimensionsOf(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
-  const state = { sizes: false, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, store: 0, duct: 'saw' as Duct, hand: false, stowed: { laser: true, mill: true } }
+  let work: Work | null = null
+  const state = { sizes: false, names: false, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, store: 0, tub: 0, tubGoal: 0, lid: 0, lidGoal: 0, duct: 'saw' as Duct, hand: false as Hand, stowed: { laser: true, mill: true } }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
   let swap = [0, 0, 0]
@@ -70,11 +72,20 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const slide = () => {
     router.align(ease(state.guide))
     machine.suck(ease(state.guide), state.duct, state.hand)
-    machine.slide(swap.map(ease), ease(state.bin), ease(state.drawer), ease(state.store))
+    machine.slide(swap.map(ease), ease(state.bin), ease(state.drawer), ease(state.store), ease(state.tub), state.lid)
     redraw()
   }
+  /** La rallonge à butée : montrée d'office à l'animation qui s'en sert, cachée aux autres, où le bois passerait dedans ; sinon, selon son bouton. À la demande de l'utilisateur. */
+  const hiddenParts = () => {
+    if (!work) return parts
+    const out = new Set(parts)
+    if (WORKS[work].rest) out.delete('rallonge')
+    else out.add('rallonge')
+    return out
+  }
   const show = () => {
-    machine.hide(parts, units)
+    machine.hide(hiddenParts(), units, state.names)
+    machine.arm(!!work && WORKS[work].rest === 'gauche')
     machine.stow(state.stowed)
     slide()
     sizes.visible = state.sizes
@@ -212,6 +223,25 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     current = choice
     show()
   }
+  // ---- animations du travail ----
+  let [clock, started, running] = [0, false, false]
+  /** Le début d'un tour attend que la machine soit en place et immobile. */
+  const labour = (seconds: number) => {
+    if (!work) return
+    const { machine: wanted, bay, view, long, ready, still: frozen } = WORKS[work]
+    if (current[bay] !== wanted || current.some((v, i) => v !== next[i]) || swap.some((v) => v) || state.guide !== guideGoal()) return
+    if (!started) {
+      started = true
+      clock = running && still ? frozen : ready
+      const x = plan.bays[bay].x
+      look(new THREE.Vector3(x, 160, -280), view, new THREE.Vector3(bay ? 0.55 : 0.4, 0.45, 1))
+    } else if (still || !running) return
+    clock = (clock + (still || !running ? 0 : seconds)) % long
+    machine.work(work, clock)
+    redraw()
+  }
+  /** La butée de l'affleureuse : alignée si le bouton est appuyé, ou si l'animation s'en sert. */
+  const guideGoal = () => (work && WORKS[work].guide ? 1 : state.guideGoal)
   const toward = (from: number, to: number, step: number) => (from < to ? Math.min(to, from + step) : Math.max(to, from - step))
   /** Avance d'un pas tout ce qui glisse. */
   const move = (seconds: number) => {
@@ -226,11 +256,13 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       rebuild(entering)
       return
     }
-    if (state.bin === state.binGoal && state.drawer === state.drawerGoal && state.guide === state.guideGoal && state.store === storeGoal && swap.every((v, i) => v === goals[i])) return
+    if (state.bin === state.binGoal && state.drawer === state.drawerGoal && state.guide === guideGoal() && state.tub === state.tubGoal && state.lid === state.lidGoal && state.store === storeGoal && swap.every((v, i) => v === goals[i])) return
     state.bin = toward(state.bin, state.binGoal, step)
     state.drawer = toward(state.drawer, state.drawerGoal, step)
     state.store = toward(state.store, storeGoal, step)
-    state.guide = toward(state.guide, state.guideGoal, step)
+    state.tub = toward(state.tub, state.tubGoal, step)
+    state.lid = toward(state.lid, state.lidGoal, step / 2)
+    state.guide = toward(state.guide, guideGoal(), step)
     swap = swap.map((v, i) => toward(v, goals[i], step))
     // la pièce mesurée a pu bouger
     if (measure.busy()) measure.clear()
@@ -242,6 +274,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     last = t
     if (!host.clientWidth) return
     move(seconds)
+    labour(seconds)
     if (flight) {
       flight.done = Math.min(1, flight.done + seconds / 0.7)
       const k = THREE.MathUtils.smoothstep(flight.done, 0, 1)
@@ -269,6 +302,25 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       next = choice
       redraw()
     },
+    /** Lance l'animation choisie, en boucle, ou l'arrête et remet le bois à son départ. */
+    run: (on: boolean) => {
+      running = on
+      if (!work) return
+      const { ready, still: frozen } = WORKS[work]
+      if (!started) return
+      clock = on && still ? frozen : ready
+      machine.work(work, clock)
+      redraw()
+    },
+    /** Pose le bois d'une animation, prête à partir ; `null` : tout reprend sa place. */
+    work: (what: Work | null) => {
+      if (what) measure.clear()
+      machine.work(null)
+      work = what
+      started = running = false
+      show()
+      redraw()
+    },
     /** Outil de mesure ; `tell` reçoit chaque mesure, ou rien quand elle s'efface. */
     measure: (on: boolean, tell: (m: Measure | null) => void) => {
       measuring = on
@@ -276,6 +328,11 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       measure.clear()
       canvas.style.cursor = on ? 'crosshair' : ''
       redraw()
+    },
+    /** Les repères écrits sur les chevrons : V1, H5, P9… */
+    showNames: (on: boolean) => {
+      state.names = on
+      show()
     },
     showSizes: (on: boolean) => {
       state.sizes = on
@@ -295,8 +352,8 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       state.duct = on
       slide()
     },
-    /** Le tuyau à main et son embout, sur la prise choisie. */
-    showHand: (on: boolean) => {
+    /** Le tuyau à main et son embout, sur l'arrivée choisie, ou tenu à la perceuse. */
+    showHand: (on: Hand) => {
       state.hand = on
       slide()
     },
@@ -304,6 +361,16 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     stow: (on: { laser: boolean; mill: boolean }) => {
       state.stowed = on
       show()
+    },
+    /** Bac à copeaux, tiré pour le vider. */
+    pullTub: (out: boolean) => {
+      state.tubGoal = out ? 1 : 0
+      redraw()
+    },
+    /** Caisse à copeaux sortie, son couvercle levé. */
+    openCrate: (open: boolean) => {
+      state.lidGoal = open ? 1 : 0
+      redraw()
     },
     slideBins: (out: boolean) => {
       state.binGoal = out ? 1 : 0
