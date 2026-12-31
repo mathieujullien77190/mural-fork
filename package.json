@@ -22,7 +22,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/check-separation.mjs && npm run check:courroies && npm run check:portique && npm run check:affleureuse && npm run check:scie && npm run check:laser && npm run check:etabli",
+    "check": "node scripts/check-separation.mjs && npm run check:courroies && npm run check:portique && npm run check:affleureuse && npm run check:scie && npm run check:etabli",
     "wood": "node courroies/scripts/wood.mjs",
     "export-cnc": "node courroies/scripts/export-cnc.mjs",
     "export-cnc:etabli": "node etabli/scripts/export-cnc.mjs",
@@ -32,7 +32,6 @@
     "check:portique": "node portique/scripts/check.mjs",
     "check:affleureuse": "node affleureuse/scripts/check.mjs && node affleureuse/scripts/check-app.mjs && node affleureuse/scripts/check-zeros.mjs && node affleureuse/scripts/check-phone.mjs",
     "check:scie": "node scie/scripts/check.mjs",
-    "check:laser": "node laser/scripts/check.mjs",
     "check:etabli": "node etabli/scripts/check.mjs"
   },
   "dependencies": {

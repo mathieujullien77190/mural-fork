@@ -5,7 +5,7 @@ import { dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const PROJECTS = ['courroies', 'portique', 'affleureuse', 'scie', 'laser', 'etabli']
+const PROJECTS = ['courroies', 'portique', 'affleureuse', 'scie', 'etabli']
 /** Seul lien permis entre deux projets, à la demande de l'utilisateur : l'établi montre la vraie table d'affleureuse, par ses entrées `#affleureuse/…`. */
 const LINKS = { etabli: ['affleureuse'] }
 const entries = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).imports

@@ -1,6 +1,6 @@
 # Robots dessinateurs
 
-Six projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse, une grande table pour la scie, une découpeuse laser et un établi. Chacun a sa page : vue 3D, simulation, achats, montage, calculs, et selon le projet câblage, logiciel, plans.
+Cinq projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse, une grande table pour la scie et un établi. Chacun a sa page : vue 3D, simulation, achats, montage, calculs, et selon le projet câblage, logiciel, plans.
 
 **En ligne : <https://mathieujullien77190.github.io/mural-fork/>**
 
@@ -10,7 +10,6 @@ Six projets séparés : deux robots qui dessinent au feutre sur un mur, une tabl
 | [`portique/`](portique/) | **V2**, un montant qui roule entre deux rails : 176 × 177 cm dessinés avec des barres de 2 m, jusqu'à 266 × 244 cm sur un mur de 300 × 280 cm | À l'étude |
 | [`affleureuse/`](affleureuse/) | Table pour une affleureuse Metabo FM 500-6 : hauteur de fraise et butée réglées par moteur, depuis le téléphone, en contreplaqué de 10 mm | À l'étude |
 | [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau à la visseuse, et un guide parallèle, à la main puis motorisé si on veut | À l'étude, en pause |
-| [`laser/`](laser/) | Découpeuse laser fermée, diode de 60 W, pour des plaques de 1600 × 800 mm | À l'étude |
 | [`etabli/`](etabli/) | Établi de 5,50 m : machines sur socles interchangeables au centre, perceuse à gauche, affleureuse à droite, fond plat avec prises | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
@@ -88,14 +87,6 @@ Vue 3D avec quatre curseurs (hauteur, rallonge de droite, table de sortie, large
 **Rien n'a été construit ni essayé**, et les cotes de la scie viennent de la fiche d'une version plus récente : mesure la tienne avant de couper.
 
 > **Sécurité.** Débranche la scie avant de travailler dessus. Le couteau diviseur et le protecteur restent en place, et le guide ne se referme jamais vers l'arrière de la lame.
-
-## Découpeuse laser : dans l'app
-
-Vue 3D, simulation de quelques travaux avec leur durée, sécurité, achats, montage, câblage, réglages FluidNC et calculs.
-
-**Rien n'a été construit ni essayé**, et le module laser est estimé sur photo : mesure le tien avant d'acheter le reste.
-
-> **Sécurité.** Laser de classe 4 : un reflet peut rendre aveugle en un instant, et la machine peut mettre le feu. Caisson toujours fermé, coupure par relais et jamais par la carte, et **ne jamais laisser couper seul**. Lis la page **Sécurité** avant tout le reste.
 
 ## Établi : dans l'app
 
