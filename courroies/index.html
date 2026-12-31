@@ -33,8 +33,13 @@
             <button type="button" data-test="motors" aria-pressed="false" title="Fait tourner les deux moteurs NEMA 17 dans la vue 3D">Test moteurs</button>
             <button type="button" data-test="servo" aria-pressed="false" title="Lève et baisse le feutre dans la vue 3D">Test servo</button>
           </div>
+          <div class="row" role="group" aria-label="Mesurer">
+            <button type="button" id="sizes" aria-pressed="false" title="Robot fermé seulement : l’éclaté revient à 0">Dimensions</button>
+            <button type="button" id="measure" aria-pressed="false" title="Clique deux coins : la mesure s’y accroche">Mesurer</button>
+          </div>
           <div id="list"></div>
         </div>
+        <section id="measured" aria-live="polite" hidden></section>
         <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
         <section id="hidden" hidden></section>
       </aside>

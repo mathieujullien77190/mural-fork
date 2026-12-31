@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { canvasTexture } from '#lib/three'
+import type { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { canvasTexture } from './materials.ts'
 
 /** Une mesure, en mm : à vol d'oiseau, puis dans chaque sens. */
 export interface Measure { distance: number; width: number; height: number; depth: number }
@@ -7,13 +8,15 @@ export interface Measure { distance: number; width: number; height: number; dept
 interface Spot { x: number; y: number }
 interface View { camera: THREE.PerspectiveCamera; width: number; height: number; meshes: () => THREE.Mesh[] }
 
-const known = new WeakMap<THREE.Mesh, Float32Array>()
+const known = new WeakMap<THREE.Mesh, { from: THREE.BufferAttribute | THREE.InterleavedBufferAttribute; version: number; corners: Float32Array }>()
 /** Coins d'une pièce, dans son repère : les bouts de ses arêtes dessinées, sinon tous ses points. */
 const cornersOf = (mesh: THREE.Mesh): Float32Array => {
-  const seen = known.get(mesh)
-  if (seen) return seen
   const lines = mesh.children.find((c): c is THREE.LineSegments => c instanceof THREE.LineSegments)
   const { position } = (lines ?? mesh).geometry.attributes
+  // un câble ou une courroie change de forme : ses coins d'avant ne valent plus rien
+  const version = position instanceof THREE.BufferAttribute ? position.version : position.data.version
+  const seen = known.get(mesh)
+  if (seen?.from === position && seen.version === version) return seen.corners
   const [keys, at, p] = [new Set<string>(), [] as number[], new THREE.Vector3()]
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i)
@@ -23,9 +26,9 @@ const cornersOf = (mesh: THREE.Mesh): Float32Array => {
     keys.add(key)
     at.push(p.x, p.y, p.z)
   }
-  const out = new Float32Array(at)
-  known.set(mesh, out)
-  return out
+  const corners = new Float32Array(at)
+  known.set(mesh, { from: position, version, corners })
+  return corners
 }
 const ray = new THREE.Raycaster()
 /** Le coin visible le plus près du pointeur, à `reach` pixels au plus. */
@@ -163,4 +166,78 @@ export const createMeasure = (view: View, format: (mm: number) => string, tell: 
     },
   }
 }
-export type MeasureTool = ReturnType<typeof createMeasure>
+
+interface Ruler {
+  host: HTMLElement
+  canvas: HTMLElement
+  camera: THREE.PerspectiveCamera
+  controls: OrbitControls
+  /** Les pièces visibles. */
+  meshes: () => THREE.Mesh[]
+  redraw: () => void
+}
+/** Les objets visibles sous `root` que `keep` accepte. */
+export const visibleMeshes = (root: THREE.Object3D, keep: (m: THREE.Mesh) => boolean): THREE.Mesh[] => {
+  const out: THREE.Mesh[] = []
+  root.traverseVisible((o) => {
+    if (o instanceof THREE.Mesh && keep(o)) out.push(o)
+  })
+  return out
+}
+/** Outil de mesure d'une vue 3D, avec sa souris, son doigt et la touche Échap. */
+export const createRuler = ({ host, canvas, camera, controls, meshes, redraw }: Ruler) => {
+  let on = false
+  let tell: (m: Measure | null) => void = () => {}
+  const format = (mm: number) => `${mm.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mm`
+  const tool = createMeasure({ camera, get width() { return host.clientWidth }, get height() { return host.clientHeight }, meshes }, format, (m) => tell(m))
+  controls.addEventListener('change', tool.thin)
+  const spot = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect()
+    return { x: e.clientX - r.left, y: e.clientY - r.top }
+  }
+  const reach = (e: PointerEvent) => (e.pointerType === 'touch' ? 40 : 22)
+  let waiting = false
+  canvas.addEventListener('pointermove', (e) => {
+    if (!on || e.buttons || waiting) return
+    waiting = true
+    requestAnimationFrame(() => {
+      waiting = false
+      if (!on) return
+      tool.hover(spot(e), reach(e))
+      redraw()
+    })
+  })
+  let pressed = [0, 0]
+  canvas.addEventListener('pointerdown', (e) => {
+    pressed = [e.clientX, e.clientY]
+  })
+  canvas.addEventListener('pointerup', (e) => {
+    if (!on || e.button === 1 || Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > (e.pointerType === 'touch' ? 12 : 4)) return
+    if (e.button === 2) tool.clear()
+    else tool.click(spot(e), reach(e))
+    redraw()
+  })
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !on) return
+    tool.clear()
+    redraw()
+  })
+  return {
+    group: tool.group,
+    /** En train de mesurer : les clics ne sont plus pour les fiches. */
+    on: () => on,
+    clear: tool.clear,
+    /** Une pièce a bougé : la mesure commencée ou faite n'est plus juste. */
+    moved: () => {
+      if (tool.busy()) tool.clear()
+    },
+    /** Allume ou éteint l'outil ; `to` reçoit chaque mesure, ou rien quand elle s'efface. */
+    use: (now: boolean, to: (m: Measure | null) => void) => {
+      on = now
+      tell = to
+      tool.clear()
+      canvas.style.cursor = on ? 'crosshair' : ''
+      redraw()
+    },
+  }
+}

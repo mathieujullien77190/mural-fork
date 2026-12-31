@@ -271,5 +271,20 @@ if (existsSync(cnc)) {
   check('modèle du projet CNC à jour', JSON.stringify(sent) === JSON.stringify(here), 'sinon : npm run export-cnc')
 } else console.log('note  projet CNC absent : export non contrôlé')
 
+// ---- 7. fiche d'une pièce : ses liens tombent sur une vraie ligne d'achat ----
+{
+  const { buyTitles, buyTrouble } = await import('#lib/ui')
+  const { RULES } = await import('../src/calc/buys.ts')
+  const { PARTS } = await import('../src/parts.ts')
+  const pieces = [
+    ...PARTS.filter((p) => p.id !== 'wires').map((p) => ({ part: p.id, label: p.label })),
+    ...WIRES.map((w) => ({ part: 'wires', label: w.from.replaceAll('`', '') })),
+    { part: 'board', label: 'Carte micro SD' },
+    { part: 'marker', label: 'Vis à main' },
+  ]
+  const wrong = buyTrouble(RULES, buyTitles(read('../docs/achats.md')), pieces)
+  check('achats : chaque pièce mène à sa ligne', !wrong.length, wrong.slice(0, 6).join(' ; '))
+}
+
 console.log(bad ? `\n${bad} ECHEC` : '\nTout est bon.')
 process.exit(bad ? 1 : 0)

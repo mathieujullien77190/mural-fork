@@ -1,5 +1,6 @@
 import { loadModules } from '#lib/cad'
-import { createHidden, createPartsList, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
+import { buyCard, buyLinks, buyTitles, createHidden, createPartsList, markdown as html, measureButton, onParts, query as $, showLine, watchTrouble } from '#lib/ui'
+import { RULES } from './calc/buys.ts'
 import page from '../app/index.html.gz?url'
 import purchases from '../docs/achats.md?raw'
 import wiring from '../docs/cablage.md?raw'
@@ -49,15 +50,21 @@ const showZero = (on: boolean) => {
 }
 zero.addEventListener('click', () => showZero(zero.getAttribute('aria-pressed') !== 'true'))
 
+const ruler = measureButton($('#measure'), $('#measured'), scene.measure)
+
 // ---- pièces ----
 const tip = $('#tip')
 const hint = [...$('#card').childNodes]
 const hidden = createHidden<Unit>({ box: $('#hidden'), label: (u) => u.label, show: scene.showUnit })
 const hide = (u: Unit) => {
   hidden.hide(u)
+  scene.unlight()
   tip.hidden = true
   $('#card').replaceChildren(...hint.map((n) => n.cloneNode(true)))
 }
+/** Où acheter la pièce : un lien par ligne de la page « Achats ». */
+const titles = buyTitles(purchases)
+const buys = (id: string, labels: string[]) => buyCard(buyLinks(RULES, 'achats', titles, id, labels), 'Pas dans la liste d’achats.')
 const showPart = (id: string, unit?: Unit) => {
   const p = PARTS.find((q) => q.id === id)
   if (!p) return
@@ -67,7 +74,7 @@ const showPart = (id: string, unit?: Unit) => {
   off.type = 'button'
   off.textContent = 'Cacher'
   off.addEventListener('click', () => unit && hide(unit))
-  $('#card').replaceChildren(title, paragraph(p.info), ...(unit ? [off] : []))
+  $('#card').replaceChildren(title, paragraph(p.info), buys(id, unit ? [unit.label] : scene.labelsOf(id)), ...(unit ? [off] : []))
 }
 const GROUPS: Part['group'][] = ['Table', 'Hauteur de la fraise', 'Butée', 'Électronique']
 createPartsList({
@@ -80,7 +87,12 @@ createPartsList({
     if (spot && spot.total > 1) $('#card').append(paragraph(`Endroit ${spot.index + 1} sur ${spot.total} : reclique « Voir » pour le suivant.`, 'hint'))
   },
 })
-onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
+onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => {
+  if (button === 2) return hide(unit)
+  // en orange dans la vue 3D seulement, à la demande de l'utilisateur : jamais en Simulation
+  if ($('#sim').hidden) scene.light(unit)
+  showPart(part.id, unit)
+} })
 
 // ---- pages ----
 const plans = () => {
@@ -108,12 +120,16 @@ $('#tabs').append(
   }),
 )
 const open = () => {
-  const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'
+  const [wanted, item] = location.hash.slice(1).split('/')
+  const id = TABS.find(([t]) => t === wanted)?.[0] ?? '3d'
+  scene.unlight()
+  if (id !== '3d') ruler.off()
   document.querySelectorAll('#tabs a').forEach((a) => (a.getAttribute('href') === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
   const doc = DOCS[id]
   $('#stage').hidden = Boolean(doc)
   $('#doc').hidden = !doc
   $('#sim').hidden = id !== 'simulation'
+  $('#measure').hidden = id !== '3d'
   if (id === 'simulation' && zero.getAttribute('aria-pressed') === 'true') showZero(false)
   zero.hidden = id === 'simulation'
   $('#list').hidden = id === 'simulation'
@@ -122,6 +138,7 @@ const open = () => {
   if (!doc) return
   $('#doc-text').innerHTML = doc()
   $('#doc').scrollTop = 0
+  showLine($('#doc-text'), item)
 }
 addEventListener('hashchange', open)
 open()

@@ -10,6 +10,7 @@ Robot pendu à deux courroies (d'après nikivanov/mural, CC BY-NC 4.0, carte MKS
 | `scripts/cad/` | `slices.py` → `slices.json` (coupes des .3mf d'origine) ; `modules.py` → `../lib/cad/modules.glb` (modules tirés de la STEP). Python, à relancer seulement si la CAO change |
 | `src/calc/` | Calculs sans interface : `kinematics.ts` (équilibre, longueurs), `wood.ts` (noms, masse) |
 | `src/scene.ts` | Scène three.js : vue libre et étapes ; `parts.ts` liste ce qui se montre |
+| `src/calc/buys.ts` | Fiche d'une pièce, à sa demande : un lien vers sa ligne d'achat, et la pièce en orange, dans l'onglet Vue 3D seulement, jamais en Simulation. Une nouvelle pièce ou ligne d'achat y prend sa règle (`npm run check`) |
 | `src/modules.ts`, `wood.ts` | Écran et trajet des courroies ; planches extrudées |
 | `src/wall.ts` | Page « Mon mur » |
 | `src/sim.ts`, `stage.ts` | Page « Simulation » : commandes ; clous, courroies et dessin en 3D. Trajet et durée : `src/calc/drawing.ts` |

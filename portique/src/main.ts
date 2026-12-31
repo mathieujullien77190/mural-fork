@@ -1,5 +1,6 @@
 import { loadModules } from '#lib/cad'
-import { cm as number, createHidden, createPartsList, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
+import { buyCard, buyLinks, buyTitles, cm as number, createHidden, createPartsList, markdown as html, measureButton, onParts, query as $, showLine, watchTrouble } from '#lib/ui'
+import { RULES } from './calc/buys.ts'
 import purchases from '../docs/achats.md?raw'
 import wiring from '../docs/cablage.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -45,12 +46,21 @@ pen.addEventListener('click', () => {
   place()
 })
 
+const sizes = $('#sizes')
+sizes.addEventListener('click', () => {
+  const on = sizes.getAttribute('aria-pressed') !== 'true'
+  sizes.setAttribute('aria-pressed', String(on))
+  scene.showSizes(on)
+})
+const ruler = measureButton($('#measure'), $('#measured'), scene.measure)
+
 // ---- pièces cachées une par une ----
 const tip = $('#tip')
 const hint = [...$('#card').childNodes]
 const hidden = createHidden<Unit>({ box: $('#hidden'), label: (u) => u.label, show: scene.showUnit })
 const hide = (u: Unit) => {
   hidden.hide(u)
+  scene.unlight()
   tip.hidden = true
   $('#card').replaceChildren(...hint.map((n) => n.cloneNode(true)))
 }
@@ -92,6 +102,9 @@ solid.addEventListener('change', () => scene.showWall(solid.checked))
 zone.addEventListener('change', () => scene.showZone(zone.checked))
 
 // ---- pièces : survol, clic, liste ----
+/** Où acheter la pièce : un lien par ligne de la page « Achats ». */
+const titles = buyTitles(purchases)
+const buys = (id: string, labels: string[]) => buyCard(buyLinks(RULES, 'achats', titles, id, labels), 'Pas dans la liste d’achats : c’est du contreplaqué.')
 const showPart = (id: string, unit?: Unit) => {
   const p = partsOf(wall).find((q) => q.id === id)
   if (!p) return
@@ -102,7 +115,7 @@ const showPart = (id: string, unit?: Unit) => {
   off.type = 'button'
   off.textContent = 'Cacher'
   off.addEventListener('click', () => unit && hide(unit))
-  $('#card').replaceChildren(title, info, ...(unit ? [off] : []))
+  $('#card').replaceChildren(title, info, buys(id, unit ? [unit.label] : scene.labelsOf(id)), ...(unit ? [off] : []))
 }
 const GROUPS: Part['group'][] = ['Profilés', 'Chariots', 'Moteurs et courroies', 'Électronique']
 createPartsList({
@@ -110,7 +123,7 @@ createPartsList({
   groups: GROUPS.map((title) => ({ title, items: partsOf(wall).filter((p) => p.group === title) })),
   show: scene.showPart,
   onView: (id) => {
-    const spot = scene.visit(id)
+    const spot = scene.visit(id, $('#sim').hidden)
     showPart(id)
     if (!spot || spot.total < 2) return
     const more = document.createElement('p')
@@ -119,7 +132,12 @@ createPartsList({
     $('#card').append(more)
   },
 })
-onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
+onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => {
+  if (button === 2) return hide(unit)
+  // en orange dans la vue 3D seulement, à la demande de l'utilisateur : jamais en Simulation
+  if ($('#sim').hidden) scene.light(unit)
+  showPart(part.id, unit)
+} })
 
 // ---- pages ----
 const DOCS: Record<string, () => string> = {
@@ -139,7 +157,10 @@ $('#tabs').append(
   }),
 )
 const open = () => {
-  const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'
+  const [wanted, item] = location.hash.slice(1).split('/')
+  const id = TABS.find(([t]) => t === wanted)?.[0] ?? '3d'
+  scene.unlight()
+  if (id !== '3d') ruler.off()
   page = id
   document.querySelectorAll('#tabs a').forEach((a) => (a.getAttribute('href') === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
   const doc = DOCS[id]
@@ -147,11 +168,13 @@ const open = () => {
   $('#doc').hidden = !doc
   $('#free').hidden = id !== '3d'
   $('#sim').hidden = id !== 'simulation'
+  $('#measure').hidden = id !== '3d'
   if (id === 'simulation') sim.open()
   else sim.close()
   if (doc) {
     $('#doc-text').innerHTML = html(doc())
     $('#doc').scrollTop = 0
+    showLine($('#doc-text'), item)
   } else if (id === '3d') place()
 }
 addEventListener('hashchange', open)

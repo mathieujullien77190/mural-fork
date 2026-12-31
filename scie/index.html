@@ -17,6 +17,7 @@
       <aside>
         <div class="row">
           <button type="button" id="sizes" aria-pressed="false">Dimensions</button>
+          <button type="button" id="measure" aria-pressed="false" title="Clique deux coins : la mesure s’y accroche">Mesurer</button>
           <button type="button" id="jigs" aria-pressed="false" title="Gabarits de perçage, posés sur la table">Gabarits</button>
           <button type="button" id="measures" aria-pressed="false" title="Distance de chaque trait de pose au bout du chevron">Mesures</button>
           <button type="button" id="fence" aria-pressed="true" title="Le guide, ses chariots et ses molettes : il s’enlève en le levant">Guide</button>
@@ -31,6 +32,7 @@
           <label>Largeur de coupe, guide <output id="cut-out"></output><input type="range" id="cut" step="1" /></label>
           <p class="hint">Les listes de bois et de boulons suivent.</p>
         </section>
+        <section id="measured" aria-live="polite" hidden></section>
         <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
         <section id="hidden" hidden></section>
         <div id="list"></div>

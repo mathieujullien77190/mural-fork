@@ -30,8 +30,10 @@
           <div class="row"><button type="button" id="pen" aria-pressed="false">Poser le feutre</button></div>
         </div>
         <div id="sim" hidden></div>
+        <div class="row" role="group" aria-label="Mesurer"><button type="button" id="sizes" aria-pressed="false">Dimensions</button><button type="button" id="measure" aria-pressed="false" title="Clique deux coins : la mesure s’y accroche">Mesurer</button></div>
         <label class="item"><input id="zone" type="checkbox" checked />Montrer la zone dessinée</label>
         <label class="item"><input id="solid" type="checkbox" checked />Montrer le mur</label>
+        <section id="measured" aria-live="polite" hidden></section>
         <section id="card" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
         <section id="hidden" hidden></section>
         <div id="list"></div>

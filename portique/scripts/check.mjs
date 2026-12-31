@@ -239,5 +239,21 @@ check('achats : barres et courroies', shop.includes(`(${orderOf(l).map(([v, n]) 
 const size = `${Math.round(l.area.width / 10)} × ${Math.round(l.area.height / 10)} cm`
 check('taille annoncée : la même partout', [read('../docs/calculs.md'), read('../../index.html')].every((t) => t.includes(size)), size)
 
+// ---- fiche d'une pièce : ses liens tombent sur une vraie ligne d'achat ----
+{
+  const { buyTitles, buyTrouble } = await import('#lib/ui')
+  const { RULES } = await import('../src/calc/buys.ts')
+  const { createMachine } = await import('../src/machine.ts')
+  const { readModules, takeFrom } = await import('#lib/cad/read')
+  const file = readFileSync(new URL('../../lib/cad/modules.glb', import.meta.url))
+  const modules = await readModules(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength))
+  const pieces = []
+  // un grand mur aussi : lui seul a des raccords
+  for (const plan of [layout(START.width, START.height, START.bar), layout(4500, 2500, 2000)])
+    createMachine(plan, takeFrom(modules)).group.traverse((o) => o.isMesh && o.userData.part && pieces.push({ part: o.userData.part.id, label: o.userData.unit.label }))
+  const wrong = buyTrouble(RULES, buyTitles(shop), pieces)
+  check('achats : chaque pièce mène à sa ligne', !wrong.length, wrong.slice(0, 6).join(' ; '))
+}
+
 console.log(bad ? `\n${bad} ECHEC` : '\nPortique : tout est bon.')
 process.exit(bad ? 1 : 0)

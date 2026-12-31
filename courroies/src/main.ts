@@ -1,4 +1,5 @@
-import { createHidden, createPartsList, markdown as html, onParts, query as $, watchTrouble } from '#lib/ui'
+import { buyCard, buyLinks, buyTitles, createHidden, createPartsList, markdown as html, measureButton, onParts, query as $, showLine, watchTrouble } from '#lib/ui'
+import { RULES } from './calc/buys.ts'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import wiring from '../docs/cablage.md?raw'
@@ -55,16 +56,37 @@ document.querySelectorAll<HTMLButtonElement>('[data-test]').forEach((b) =>
   }),
 )
 
+const sizes = $('#sizes')
+sizes.addEventListener('click', () => {
+  const on = sizes.getAttribute('aria-pressed') !== 'true'
+  sizes.setAttribute('aria-pressed', String(on))
+  if (on) setSpread(0)
+  scene.showSizes(on)
+})
+const ruler = measureButton($('#measure'), $('#measured'), scene.measure)
+
 createPartsList({
   host: $('#list'),
   groups: ([['module', 'Modules'], ['wood', 'Bois']] as const).map(([kind, title]) => ({ title, items: PARTS.filter((p) => p.kind === kind) })),
   show: scene.show,
+  onView: (id) => {
+    const part = PARTS.find((q) => q.id === id)
+    const spot = scene.visit(id)
+    if (part) showCard({ part })
+    const note = !spot ? 'Pas dans la vue en ce moment.' : spot.total > 1 ? `Endroit ${spot.index + 1} sur ${spot.total} : reclique « Voir » pour le suivant.` : ''
+    if (!note) return
+    const more = document.createElement('p')
+    more.className = 'hint'
+    more.textContent = note
+    $('#card').append(more)
+  },
 })
 
 // ---- éléments cachés un par un ----
 const hidden = createHidden<Unit>({ box: $('#hidden'), label: (u) => u.label, show: scene.showUnit })
 const hide = (u: Unit) => {
   hidden.hide(u)
+  scene.unlight()
   tip.hidden = true
   $('#card').replaceChildren(...hint.map((n) => n.cloneNode(true)))
 }
@@ -81,9 +103,14 @@ onParts(scene.canvas, {
       if (hit.unit) hide(hit.unit)
       return
     }
+    // en orange dans la vue 3D seulement, à la demande de l'utilisateur : ni en Simulation, ni au montage
+    if (hit.unit && !$('#free').hidden) scene.light(hit.unit)
     showCard(hit)
   },
 })
+/** Où acheter la pièce : un lien par ligne de la page « Achats ». */
+const titles = buyTitles(purchases)
+const buys = (id: string, labels: string[]) => buyCard(buyLinks(RULES, 'achats', titles, id, labels), 'Pas dans la liste d’achats : c’est du contreplaqué, tu l’as déjà.')
 const showCard = (hit: Hit) => {
   const title = document.createElement('strong')
   const info = document.createElement('p')
@@ -97,7 +124,7 @@ const showCard = (hit: Hit) => {
   off.type = 'button'
   off.textContent = 'Cacher'
   off.addEventListener('click', () => hit.unit && hide(hit.unit))
-  $('#card').replaceChildren(title, info, ...(hit.unit ? [off] : []))
+  $('#card').replaceChildren(title, info, buys(hit.part.id, hit.unit ? [hit.unit.label] : scene.labelsOf(hit.part.id)), ...(hit.unit ? [off] : []))
 }
 
 // ---- notice de montage ----
@@ -144,7 +171,10 @@ createWall($('#wall'), panels)
 const sim = createSim($('#sim'), $('#view'), scene)
 let page = ''
 const open = () => {
-  const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'
+  const [wanted, item] = location.hash.slice(1).split('/')
+  const id = TABS.find(([t]) => t === wanted)?.[0] ?? '3d'
+  scene.unlight()
+  if (id !== '3d') ruler.off()
   document.querySelectorAll('#tabs a').forEach((a) => (a.getAttribute('href') === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
   const from = page
   page = id
@@ -155,6 +185,7 @@ const open = () => {
   if (DOCS[id]) {
     $('#doc-text').innerHTML = html(DOCS[id])
     $('#doc').scrollTop = 0
+    showLine($('#doc-text'), item)
   }
   $('#steps').hidden = id !== 'montage'
   $('#free').hidden = id !== '3d'

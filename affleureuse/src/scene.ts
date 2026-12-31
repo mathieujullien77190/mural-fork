@@ -1,7 +1,7 @@
 import { SHOWN_AT } from './zero.ts'
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
-import { createDimensions, createHighlight, createStudio, quality } from '#lib/three'
+import { createDimensions, createHighlight, createRuler, createStudio, quality, visibleMeshes } from '#lib/three'
 import { SCREEN } from './calc/layout.ts'
 import { REST } from './calc/moves.ts'
 import { dimensionsOf } from './dimensions.ts'
@@ -33,7 +33,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const highlight = createHighlight()
   let seen: { id: string; index: number } | null = null
   const unlight = () => {
-    if (!seen) return
     seen = null
     highlight.clear()
     redraw()
@@ -73,12 +72,21 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     look(c, THREE.MathUtils.clamp(spots[index].getSize(new THREE.Vector3()).length() * 1.4, 120, 1100), new THREE.Vector3(c.x < -60 ? -0.7 : 0.7, 0.35, behind ? -1 : 1))
     return { index, total: spots.length }
   }
+  /** Met en orange le morceau cliqué, sans bouger la vue. L'écran du téléphone garde sa matière : c'est elle qui laisse voir l'application. */
+  const light = (u: Unit) => {
+    seen = null
+    highlight.set(visibleMeshes(machine.group, (m) => (m.userData.unit as Unit | undefined)?.key === u.key && m !== machine.screen))
+    redraw()
+  }
+  // mesure : elle s'accroche aux coins des pièces visibles
+  const ruler = createRuler({ host, canvas: renderer.domElement, camera, controls, meshes: () => visibleMeshes(machine.group, (m) => Boolean(m.userData.part)), redraw })
+  scene.add(ruler.group)
   let press = [0, 0]
   renderer.domElement.addEventListener('pointerdown', (e) => {
     press = [e.clientX, e.clientY]
   })
   renderer.domElement.addEventListener('click', (e) => {
-    if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 4) return
+    if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 4 || ruler.on() || pick(e)) return
     unlight()
   })
 
@@ -97,15 +105,18 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     return ray.intersectObject(machine.group, true).find((h) => h.object.userData.part && shown(h.object))
   }
   const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
+    if (ruler.on()) return null
     const hit = hitAt(e)
     return hit ? { part: hit.object.userData.part as Part, unit: hit.object.userData.unit as Unit } : null
   }
 
   const pose = (height: number, distance: number) => {
     machine.move(height, distance)
+    ruler.moved()
     redraw()
   }
   const phone = createPhone(host, renderer.domElement, machine.screen, SCREEN, (e) => {
+    if (ruler.on()) return null
     const hit = hitAt(e)
     return hit?.object === machine.screen ? (hit.uv ?? null) : null
   })
@@ -153,11 +164,18 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     canvas: renderer.domElement,
     visit,
     pick,
+    light,
+    unlight,
+    /** Outil de mesure, allumé ou éteint. */
+    measure: ruler.use,
+    /** Noms des morceaux d'une pièce. */
+    labelsOf: (id: string) => machine.meshesOf(id).map((m) => (m.userData.unit as Unit).label),
     pose,
     /** Réglages faits à la main : protecteur, cales de côté, pieds. */
     adjust: (id: 'protecteur' | 'presseurs' | 'pieds', mm: number) => {
       if (id === 'pieds') machine.stand(mm)
       else machine.slide(id, mm)
+      ruler.moved()
       redraw()
     },
     /** Butée bloquée par ses molettes, ou libre. */

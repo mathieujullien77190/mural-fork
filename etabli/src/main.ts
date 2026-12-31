@@ -1,5 +1,5 @@
 import { loadModules, takeFrom } from '#lib/cad'
-import { createHidden, createPartsList, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
+import { buyCard, createHidden, createPartsList, markdown as html, measureButton, onParts, query as $, showLine, watchTrouble } from '#lib/ui'
 import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -18,7 +18,6 @@ import parts from '../docs/pieces.md?raw'
 import { toolTable } from './calc/tools.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { cutsPage } from './cuts-page.ts'
-import type { Measure } from './measure.ts'
 import { createRouterTable } from './router.ts'
 import { createScene } from './scene.ts'
 import { WORKS, type Work } from './work.ts'
@@ -49,19 +48,7 @@ const press = (id: string, apply: (on: boolean) => void) => {
 }
 press('#sizes', scene.showSizes)
 press('#names', scene.showNames)
-const measured = $('#measured')
-const tell = (m: Measure | null) => {
-  const title = document.createElement('strong')
-  title.textContent = m ? `${nb(m.distance, 1)} mm` : 'Mesurer'
-  const text = m
-    ? `Largeur ${nb(m.width, 1)}, hauteur ${nb(m.height, 1)}, profondeur ${nb(m.depth, 1)} mm. Clique un autre coin pour recommencer.`
-    : 'Clique un coin, puis un deuxième : le rond montre le coin accroché. Échap ou clic droit pour effacer. Tourner la vue marche toujours.'
-  measured.replaceChildren(title, paragraph(text))
-}
-press('#measure', (on) => {
-  measured.hidden = !on
-  scene.measure(on, tell)
-})
+measureButton($('#measure'), $('#measured'), scene.measure)
 // ---- laser et CNC : rangés sous la table du bout ; elle n'a la place que pour un des deux ----
 const stores = ['#laser', '#cnc'].map((id) => $(id))
 const stowed = (b: HTMLElement) => b.getAttribute('aria-pressed') === 'true'
@@ -175,22 +162,10 @@ const hide = (u: Unit) => {
 const products = shopping(layout(START))
 /** Où acheter la pièce : un lien par ligne de la page « Achats ». */
 const buysCard = (id: string, labels: string[]) => {
-  const list = buysOf(products, id, labels)
+  const links = buysOf(products, id, labels).map((b) => ({ href: `#${buyLink(b)}`, text: b.name }))
   // la table d'affleureuse a sa propre liste
-  const links = list.map((b) => [`#${buyLink(b)}`, b.name])
-  if (!links.length && id === 'affleureuse') links.push(['../affleureuse/#achats', 'Liste de la table d’affleureuse'])
-  if (!links.length) return paragraph(isOwned(id) ? 'Pas dans la liste d’achats : tu l’as déjà.' : 'Pas dans la liste d’achats.', 'hint')
-  const p = paragraph('Dans la liste d’achats : ')
-  p.className = 'buys'
-  p.append(
-    ...links.map(([href, text]) => {
-      const a = document.createElement('a')
-      a.href = href
-      a.textContent = text
-      return a
-    }),
-  )
-  return p
+  if (!links.length && id === 'affleureuse') links.push({ href: '../affleureuse/#achats', text: 'Liste de la table d’affleureuse' })
+  return buyCard(links, isOwned(id) ? 'Pas dans la liste d’achats : tu l’as déjà.' : 'Pas dans la liste d’achats.')
 }
 const showPart = (id: string, unit?: Unit) => {
   const p = PARTS.find((q) => q.id === id)
@@ -270,11 +245,7 @@ const open = () => {
   if (!doc) return
   $('#doc-text').innerHTML = fill(doc)
   $('#doc').scrollTop = 0
-  // ligne demandée depuis la fiche d'une pièce
-  const line = item && [...document.querySelectorAll<HTMLElement>('[data-buy]')].find((row) => encodeURIComponent(row.dataset.buy ?? '') === item)
-  if (!line) return
-  line.classList.add('found')
-  line.scrollIntoView({ block: 'center' })
+  showLine($('#doc-text'), item)
 }
 addEventListener('hashchange', open)
 open()

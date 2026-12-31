@@ -9,6 +9,7 @@ Montant qui roule entre deux rails. À l'étude, rien n'est acheté ni essayé. 
 | `src/calc/forces.ts`, `gcode.ts`, `summary.ts` | Efforts et flexion ; fichier pour FluidNC ; tableau des mesures |
 | `src/calc/relief.ts` | Mur d'essai bosselé (3 mm), plat sous les rails ; le feutre et le trait le suivent dans la vue 3D |
 | `src/calc/screws.ts`, `colors.ts` | Vis et chevilles (tableau de la page Achats) ; feutre de chaque trait |
+| `src/calc/buys.ts` | Fiche d'une pièce, à sa demande : un lien vers sa ligne d'achat, et la pièce en orange, dans l'onglet Vue 3D seulement, jamais en Simulation. Une nouvelle pièce ou ligne d'achat y prend sa règle (`npm run check`) |
 | `src/machine.ts`, `scene.ts`, `sim.ts` | Machine en 3D et fiches des pièces ; mur, caméra, trait ; page « Simulation » |
 | `firmware/config.yaml` | Réglages FluidNC, affichés dans la page « Logiciel » ; doivent suivre `MACHINE` et les cotes (`npm run check`) |
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { takeFrom, type CadMesh } from '#lib/cad'
-import { createDimensions, createHighlight, createStudio, quality, type Dimension } from '#lib/three'
+import { createDimensions, createHighlight, createRuler, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
 import { layout, SAW, type Layout, type P3, type Settings } from './calc/layout.ts'
 import { cutRange, LIFTED, START_CUT } from './calc/fence.ts'
@@ -75,9 +75,12 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
     sizes.visible = state.sizes
     measures.visible = state.measures
     ground.position.y = plan.floor - 0.5
+    ruler.moved()
     redraw()
   }
-  scene.add(machine.group, sizes, measures, work.group)
+  // mesure : elle s'accroche aux coins des pièces visibles
+  const ruler = createRuler({ host, canvas: renderer.domElement, camera, controls, meshes: () => machine.meshes.filter((m) => m.visible), redraw })
+  scene.add(machine.group, sizes, measures, work.group, ruler.group)
   show()
 
   let seen: { id: string; index: number } | null = null
@@ -122,16 +125,23 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
     look(c, THREE.MathUtils.clamp(spots[index].getSize(new THREE.Vector3()).length() * 1.5, 260, 2300), new THREE.Vector3(c.x < 0 ? -0.6 : 0.6, under ? 0.05 : 0.6, c.z < -700 ? -1 : 1))
     return { index, total: spots.length }
   }
+  /** Met en orange le morceau cliqué, sans bouger la vue. */
+  const light = (u: Unit) => {
+    seen = null
+    highlight.set(machine.meshes.filter((m) => (m.userData.unit as Unit).key === u.key))
+    redraw()
+  }
   let press = [0, 0]
   renderer.domElement.addEventListener('pointerdown', (e) => {
     press = [e.clientX, e.clientY]
   })
   renderer.domElement.addEventListener('click', (e) => {
-    if (seen && Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4) unlight()
+    if (!ruler.on() && Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4 && !pick(e)) unlight()
   })
 
   const ray = new THREE.Raycaster()
   const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
+    if (ruler.on()) return null
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
     const hit = ray.intersectObjects(machine.meshes.filter((m) => m.visible), false)[0]
@@ -179,6 +189,12 @@ export const createScene = (host: HTMLElement, start: Settings, modules: CadMesh
     canvas: renderer.domElement,
     visit,
     pick,
+    light,
+    unlight,
+    /** Outil de mesure, allumé ou éteint. */
+    measure: ruler.use,
+    /** Noms des morceaux d'une pièce. */
+    labelsOf: (id: string) => machine.meshesOf(id).map((m) => (m.userData.unit as Unit).label),
     rebuild: (s: Settings) => {
       unlight()
       scene.remove(machine.group, sizes, measures)

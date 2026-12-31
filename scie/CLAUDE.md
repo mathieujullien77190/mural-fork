@@ -17,6 +17,7 @@ En pause depuis le 28 décembre 2026. Ce qui manque est dans `docs/a-faire.md` (
 | `src/calc/cables.ts` | Câbles du kit : broches et trajets ; doit suivre le tableau de `docs/guide.md` (`npm run check`) |
 | `src/calc/levels.ts`, `src/sim.ts` | Page « Simulation » : monter ou descendre chaque pièce, toutes ses tiges à la fois, et ce que ça donne ; couper un bois |
 | `firmware/config.yaml` | FluidNC : X la largeur de coupe (deux moteurs), pour la table de départ ; doit suivre les cotes (`npm run check`) |
+| `src/calc/buys.ts` | Fiche d'une pièce, à sa demande : un lien vers le chapitre qui la compte, faute de produits choisis, et la pièce en orange, dans l'onglet Vue 3D seulement, jamais en Simulation. Une nouvelle pièce y prend sa règle (`npm run check`) |
 | `src/calc/templates.ts` | Gabarits laser de 3 mm pour les deux trous d'un croisement (`PAIR`), en U au bout d'un chevron, en étui fermé au milieu, son choix : plan SVG, et où les poser |
 | `src/machine.ts`, `scene.ts`, `main.ts` | Table en 3D et fiches ; vue ; pages. La vue se refait quand un curseur bouge |
 

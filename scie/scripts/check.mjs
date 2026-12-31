@@ -549,6 +549,13 @@ if (/spindle|relay/i.test(yaml)) setup.push('ne doit rien commander de la scie')
 check('FluidNC : pas, course et broches', setup)
 const h = hardware(l)
 check(`quincaillerie : ${l.bolts.length} boulons comptés`, boltCounts(l).reduce((s, r) => s + r.count, 0) === l.bolts.length && h.feet === 9 && l.pieces.every((p) => lengthOf(p) > 0) ? [] : ['compte faux'])
+// fiche d'une pièce : ses liens tombent sur un vrai chapitre
+{
+  const { buyTitles, buyTrouble } = await import('#lib/ui')
+  const { RULES } = await import('../src/calc/buys.ts')
+  const titles = ['achats', 'guide', 'traineau'].flatMap((page) => buyTitles(readFileSync(new URL(`../docs/${page}.md`, import.meta.url), 'utf8')).map((t) => `${page}/${t}`))
+  check('achats : chaque pièce mène à son chapitre', buyTrouble(RULES, titles, m.meshes.map((o) => ({ part: o.userData.part.id, label: o.userData.unit.label }))))
+}
 let calls = 0
 m.group.traverse((o) => {
   if (o.isMesh || o.isLineSegments) calls++

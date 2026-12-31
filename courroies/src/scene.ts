@@ -7,7 +7,7 @@ import { POWER } from './calc/wires.ts'
 import { NUTS, nutPocket, SCREWS } from './calc/screws.ts'
 import { PULLEY_Z, type NamedPanel } from './calc/wood.ts'
 import { loadModules } from '#lib/cad'
-import { boardPrint, createStudio, driver, marker, motorPrint, nut, pulley, pulleyTurn, quality, screw, sdCard, woodMaterials } from '#lib/three'
+import { boardPrint, createDimensions, createHighlight, createRuler, createStudio, driver, marker, motorPrint, nut, pulley, pulleyTurn, quality, screw, sdCard, visibleMeshes, woodMaterials, type Dimension } from '#lib/three'
 import { BELT_START, BELT_STRAND, belts, SCREEN_LIFT, screenPrint } from './modules.ts'
 import { createWires } from './wires.ts'
 import { PARTS, type Part } from './parts.ts'
@@ -26,6 +26,19 @@ const VIEWS: Record<View, [number, number, number]> = { iso: [0.55, 0.85, 0.85],
 /** Levée du feutre entre deux traits (mm). */
 const PEN_UP = 6
 const CENTER = new THREE.Vector3(0, 30, 0)
+
+/** Cotes du robot fermé, d'après son bois, boucles de courroie non comprises. */
+const dimensionsOf = (b: THREE.Box3): Dimension[] => {
+  type P = Dimension['from']
+  const { min, max } = b
+  const list: [string, P, P, P][] = [
+    ['Largeur', [min.x, 0, max.z], [max.x, 0, max.z], [0, 0, 22]],
+    ['Hauteur', [max.x, 0, min.z], [max.x, 0, max.z], [22, 0, 0]],
+    ['Épaisseur du bois', [max.x, min.y, min.z], [max.x, max.y, min.z], [14, 0, 0]],
+    ['Entre les poulies', [-44.75, max.y, PULLEY_Z], [44.75, max.y, PULLEY_Z], [0, 14, 0]],
+  ]
+  return list.map(([name, from, to, off]) => ({ label: `${name} : ${Math.hypot(...to.map((v, i) => v - from[i])).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} mm`, from, to, off }))
+}
 
 /** Cadrages de la simulation. */
 export type SimView = 'wall' | 'robot' | 'nail-left' | 'nail-right' | 'pulley-left' | 'pulley-right' | 'power' | 'outlet' | 'inside'
@@ -174,9 +187,19 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
   /** Pignon du servo et ses goujons ; il tourne autour de (27,65 ; 15,5) et sa roue de 10 mm de rayon pousse la crémaillère. */
   const gear = pieces.filter(({ panel }) => panel.group === 'pignon').map(({ node }) => node)
   const GEAR = { x: 27.65, y: 15.5, r: 10 }
+  const closed = new THREE.Box3()
+  for (const { panel, meshes } of pieces)
+    if (panel.category !== 'Accessoires')
+      for (const { geometry } of meshes) {
+        geometry.computeBoundingBox()
+        closed.union(geometry.boundingBox!)
+      }
+  const sizes = createDimensions(dimensionsOf(closed), 0.35)
+  let sized = false
+  body.add(sizes)
   const shadows = () =>
     root.traverse((o) => {
-      if (o instanceof THREE.Mesh && o !== wall) {
+      if (o instanceof THREE.Mesh && o !== wall && o.parent !== sizes) {
         o.castShadow = !o.userData.print
         o.receiveShadow = true
       }
@@ -196,6 +219,24 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
   }
   controls.addEventListener('change', redraw)
 
+  // ---- pièces en orange, et mesure ----
+  const highlight = createHighlight()
+  let lit: THREE.Mesh[] = []
+  /** Pièce de la liste en orange, et lequel de ses endroits on regarde. */
+  let seen: { id: string; index: number } | null = null
+  const glow = (meshes: THREE.Mesh[]) => {
+    lit = meshes
+    highlight.set(lit)
+    redraw()
+  }
+  const unlight = () => {
+    seen = null
+    glow([])
+  }
+  // elle s'accroche aux coins des pièces visibles ; un élément caché l'est par les calques
+  const ruler = createRuler({ host, canvas: renderer.domElement, camera, controls, meshes: () => visibleMeshes(body, (m) => Boolean(m.userData.unit) && m.layers.isEnabled(0)), redraw })
+  scene.add(ruler.group)
+
   // ---- état ----
   let pose = 0 // 0 : à plat, 1 : sur le mur
   let spread = 0
@@ -211,6 +252,7 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
   /** Tube, crémaillère et feutre levés de `lift` mm par le pignon (vue libre et simulation). */
   let raised = 0
   const setPen = (lift: number) => {
+    if (lift !== raised) ruler.moved()
     raised = lift
     for (const id of ['marker', 'w-pen']) groupOf(id).position.y = PARTS.find((p) => p.id === id)!.lift * spread + lift
     const a = -lift / GEAR.r
@@ -230,6 +272,7 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     if (out !== fed) {
       fed = out
       strips.feed(out)
+      ruler.moved()
       restPulleys(out)
       redraw()
     }
@@ -240,6 +283,10 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     }
   }
   const place = () => {
+    ruler.moved()
+    // le bois reprend ici sa matière : l'orange se remet à la fin
+    highlight.clear()
+    sizes.visible = sized && !sim && current < 0 && spread === 0
     root.rotation.x = (pose * Math.PI) / 2 // au mur : le haut du robot (-z) passe en haut
     root.updateMatrixWorld()
     if (current < 0) {
@@ -296,6 +343,7 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
       Object.assign(key.shadow.camera, { left: -reach, right: reach, top: Math.max(260, reach), bottom: -reach })
       key.shadow.camera.updateProjectionMatrix()
     }
+    highlight.set(lit)
     redraw()
   }
   const target = () => root.localToWorld(CENTER.clone().setY(30 + 70 * spread))
@@ -320,7 +368,61 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     controls.update()
     redraw()
   }
+  /** Déplacement de la caméra en cours, vers une pièce. */
+  let flight: { from: THREE.Vector3[]; to: THREE.Vector3[]; done: number } | null = null
+  const land = () => {
+    flight = null
+  }
+  controls.addEventListener('start', land)
+  host.addEventListener('wheel', land, { capture: true, passive: true })
+  const fly = (seconds: number) => {
+    if (!flight) return
+    flight.done = Math.min(1, flight.done + seconds / 0.7)
+    const k = THREE.MathUtils.smoothstep(flight.done, 0, 1)
+    controls.target.lerpVectors(flight.from[0], flight.to[0], k)
+    camera.position.lerpVectors(flight.from[1], flight.to[1], k)
+    if (flight.done === 1) land()
+    redraw()
+  }
+  const meshesOf = (id: string) => {
+    const out: THREE.Mesh[] = []
+    // les écrous sont rangés avec leur bois, mais vont avec les vis
+    const own = (o: THREE.Object3D) => (o.userData.part as Part | undefined)?.id === 'screws'
+    groupOf(id).traverse((o) => {
+      if (o instanceof THREE.Mesh && o.userData.unit && !(id !== 'screws' && own(o))) out.push(o)
+    })
+    if (id === 'screws') out.push(...nuts.map((n) => n.mesh))
+    return out
+  }
+  /** Met une pièce en orange et va la voir de près. Encore une fois : l'endroit suivant, si elle est à plusieurs. */
+  const visit = (id: string): { index: number; total: number } | null => {
+    highlight.clear()
+    root.updateMatrixWorld(true)
+    const spots: THREE.Box3[] = []
+    const meshes = meshesOf(id)
+    for (const mesh of meshes) {
+      const b = new THREE.Box3().setFromObject(mesh)
+      if (b.isEmpty()) continue
+      // ce qui se touche presque se regarde ensemble
+      for (let i = spots.length - 1; i >= 0; i--) if (spots[i].clone().expandByScalar(4).intersectsBox(b)) b.union(spots.splice(i, 1)[0])
+      spots.push(b)
+    }
+    if (!spots.length) return null
+    spots.sort((a, b) => a.min.x - b.min.x || b.max.y - a.max.y)
+    const index = seen?.id === id ? (seen.index + 1) % spots.length : 0
+    seen = { id, index }
+    glow(meshes)
+    const c = spots[index].getCenter(new THREE.Vector3())
+    const size = THREE.MathUtils.clamp(spots[index].getSize(new THREE.Vector3()).length() * 1.8, 90, 700)
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect)
+    const dir = new THREE.Vector3(c.x < 0 ? -0.5 : 0.5, 0.9, 0.7).normalize().transformDirection(root.matrixWorld)
+    const at = c.clone().addScaledVector(dir, Math.min(controls.maxDistance, size / 2 / half))
+    flight = { from: [controls.target.clone(), camera.position.clone()], to: [c, at], done: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0 }
+    redraw()
+    return { index, total: spots.length }
+  }
   const look = () => {
+    land()
     if (sim) return lookSim(sim)
     const dir = new THREE.Vector3(...VIEWS[view]).normalize().transformDirection(root.matrixWorld)
     const at = target()
@@ -364,10 +466,12 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     const seconds = passed > 1 ? 0 : passed
     tick(seconds)
     runTests(seconds)
+    fly(seconds)
     before = now
     controls.update()
     if (!dirty) return
     dirty = false
+    highlight.sync()
     if (sim) stage.setLineScale(host.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.distanceTo(controls.target)))
     // téléphone : sans les effets, trop lourds pour lui
     if (quality.small) renderer.render(scene, camera)
@@ -375,7 +479,8 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
   })
 
   const ray = new THREE.Raycaster()
-  const pick = (e: PointerEvent): Hit | null => {
+  const pick = (e: MouseEvent): Hit | null => {
+    if (ruler.on()) return null
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
     // le lancer de rayon ignore `visible` : on ne lui donne que ce qui se voit ; le bois transparent ne masque pas les modules
@@ -386,12 +491,23 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     if (wood.face.opacity < 1) seen.push(...nuts.filter(({ host }) => host.visible && host.parent!.visible).map(({ mesh }) => mesh))
     const hit = ray.intersectObjects(seen, true)[0]
     let panel: NamedPanel | undefined
+    let unit: Unit | undefined
     for (let o: THREE.Object3D | null = hit?.object ?? null; o; o = o.parent) {
+      unit ??= o.userData.unit as Unit | undefined
       if (o.userData.panel) panel = o.userData.panel as NamedPanel
-      if (o.userData.part) return { part: o.userData.part as Part, panel, unit: hit.object.userData.unit as Unit | undefined }
+      if (o.userData.part) return { part: o.userData.part as Part, panel, unit }
     }
     return null
   }
+
+  // un clic à côté des pièces, sans tourner la vue, enlève l'orange
+  let press = [0, 0]
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    press = [e.clientX, e.clientY]
+  })
+  renderer.domElement.addEventListener('click', (e) => {
+    if (!ruler.on() && Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4 && !pick(e)) unlight()
+  })
 
   const load = async () => {
     for (const { module, mesh: m } of await loadModules()) {
@@ -412,6 +528,22 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     canvas: renderer.domElement,
     load,
     pick,
+    visit,
+    /** Met en orange le morceau cliqué, sans bouger la vue. */
+    light: (u: Unit) => {
+      seen = null
+      glow(u.meshes)
+    },
+    unlight,
+    /** Outil de mesure, allumé ou éteint. */
+    measure: ruler.use,
+    /** Cotes du robot : seulement fermé, en vue libre. */
+    showSizes: (on: boolean) => {
+      sized = on
+      place()
+    },
+    /** Noms des morceaux d'une pièce. */
+    labelsOf: (id: string) => meshesOf(id).map((m) => (m.userData.unit as Unit).label),
     setPose: (wallMounted: boolean) => {
       tween = { from: pose, to: wallMounted ? 1 : 0, start: performance.now() }
     },
@@ -430,6 +562,7 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     },
     setOpacity: (v: number) => {
       opacity = v
+      highlight.clear()
       for (const m of [wood.face, wood.edge, fresh.face, fresh.edge]) {
         m.transparent = v < 1
         m.opacity = v
@@ -438,6 +571,7 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
       }
       // l'ombrage de contact ignore la transparence : il noircirait les modules derrière le bois
       ao.enabled = v === 1 && !sim
+      highlight.set(lit)
       redraw()
     },
     /** Cache ou remontre un seul élément. Par les calques et non par `visible`, que la notice et la simulation règlent déjà. */
@@ -456,12 +590,14 @@ export const createScene = (host: HTMLElement, panels: NamedPanel[]) => {
     /** Montre l'étape `index` de la notice ; -1 : retour à la vue libre. */
     setStep: (all: Step[], index: number) => {
       steps = all
+      unlight()
       current = index
       place()
     },
     /** Entre dans la simulation avec un dessin, ou en sort (null). */
     setSim: (job: Job | null) => {
       const entering = !!job && !sim
+      unlight()
       sim = job
       stage.group.visible = stage.wraps.visible = !!job
       wall.scale.setScalar(job ? 8 : 1)

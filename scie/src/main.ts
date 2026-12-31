@@ -1,5 +1,6 @@
 import { loadModules } from '#lib/cad'
-import { createHidden, createPartsList, download, markdown as html, nb, onParts, query as $, watchTrouble } from '#lib/ui'
+import { buyCard, buyLinks, buyTitles, createHidden, createPartsList, download, markdown as html, measureButton, nb, onParts, query as $, showLine, watchTrouble, type BuyRule } from '#lib/ui'
+import { RULES } from './calc/buys.ts'
 import todo from '../docs/a-faire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
@@ -45,6 +46,7 @@ const press = (id: string, apply: (on: boolean) => void) => {
 }
 press('#sizes', scene.showSizes)
 press('#measures', scene.showMeasures)
+const ruler = measureButton($('#measure'), $('#measured'), scene.measure)
 
 // ---- guide ----
 const cutInput = $<HTMLInputElement>('#cut')
@@ -89,8 +91,18 @@ const hint = [...$('#card').childNodes]
 const hidden = createHidden<Unit>({ box: $('#hidden'), label: (u) => u.label, show: scene.showUnit })
 const hide = (u: Unit) => {
   hidden.hide(u)
+  scene.unlight()
   tip.hidden = true
   $('#card').replaceChildren(...hint.map((n) => n.cloneNode(true)))
+}
+/** Où elle est comptée : la liste n'a encore ni produit ni prix, le lien mène au chapitre. */
+const chapters = Object.entries({ achats: purchases, guide: fenceText, traineau: sledText }).map(([page, text]) => ({ page, titles: buyTitles(text) }))
+const buys = (id: string, labels: string[]) => {
+  const links = chapters.flatMap(({ page, titles }) => {
+    const rules = RULES.map(([part, unit, to]): BuyRule => [part, unit, to.filter((t) => t.startsWith(`${page}/`)).map((t) => t.slice(page.length + 1))])
+    return buyLinks(rules, page, titles, id, labels)
+  })
+  return buyCard(links, 'Pas dans la liste d’achats.')
 }
 const showPart = (id: string, unit?: Unit) => {
   const p = PARTS.find((q) => q.id === id)
@@ -101,7 +113,7 @@ const showPart = (id: string, unit?: Unit) => {
   off.type = 'button'
   off.textContent = 'Cacher'
   off.addEventListener('click', () => unit && hide(unit))
-  $('#card').replaceChildren(title, paragraph(p.info), ...(unit ? [off] : []))
+  $('#card').replaceChildren(title, paragraph(p.info), buys(id, unit ? [unit.label] : scene.labelsOf(id)), ...(unit ? [off] : []))
 }
 const GROUPS: Part['group'][] = ['Rallonges', 'Châssis', 'Guide', 'Traîneau', 'Kit moteur, plus tard', 'Scie', 'Gabarits']
 createPartsList({
@@ -133,7 +145,12 @@ press('#motors', showAll(KIT))
 press('#fence', showAll(LIFTED))
 press('#sled', showAll(['traineau']))
 $('#motors').click()
-onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => (button === 2 ? hide(unit) : showPart(part.id, unit)) })
+onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, onClick: ({ part, unit }, button) => {
+  if (button === 2) return hide(unit)
+  // en orange dans la vue 3D seulement, à la demande de l'utilisateur : jamais en Simulation
+  if ($('#sim').hidden) scene.light(unit)
+  showPart(part.id, unit)
+} })
 
 // ---- pages ----
 const CUTS = { guide: cuts, traineau: sledCuts }
@@ -179,19 +196,24 @@ $('#tabs').append(
   }),
 )
 const open = () => {
-  const id = TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? '3d'
+  const [wanted, item] = location.hash.slice(1).split('/')
+  const id = TABS.find(([t]) => t === wanted)?.[0] ?? '3d'
+  scene.unlight()
+  if (id !== '3d') ruler.off()
   document.querySelectorAll('#tabs a').forEach((a) => (a.getAttribute('href') === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
   const doc = DOCS[id]
   $('#stage').hidden = Boolean(doc)
   $('#doc').hidden = !doc
   const simulating = id === 'simulation'
   $('#sim').hidden = !simulating
+  $('#measure').hidden = simulating
   $('#list').hidden = $('#tailles').hidden = simulating
   if (simulating) sim.open(Number(cutInput.value))
   else sim.close()
   if (!doc) return
   $('#doc-text').innerHTML = fill(doc)
   $('#doc').scrollTop = 0
+  showLine($('#doc-text'), item)
 }
 addEventListener('hashchange', open)
 open()

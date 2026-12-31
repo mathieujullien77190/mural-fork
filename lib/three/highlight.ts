@@ -7,7 +7,14 @@ const through = new THREE.MeshBasicMaterial({ color: GLOW, transparent: true, op
 const glowing = new WeakMap<THREE.Material, THREE.Material>()
 const glow = (m: THREE.Material): THREE.Material => {
   const known = glowing.get(m)
-  if (known) return known
+  if (known) {
+    // l'opacité d'une matière se règle : sa copie orange la suit
+    if (known.transparent !== m.transparent) known.needsUpdate = true
+    known.transparent = m.transparent
+    known.depthWrite = m.depthWrite
+    if (m.opacity) known.opacity = m.opacity
+    return known
+  }
   const lit = m.clone()
   if (lit instanceof THREE.MeshStandardMaterial) {
     lit.color.lerp(GLOW, 0.55)

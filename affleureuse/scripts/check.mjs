@@ -905,6 +905,15 @@ check('textes : fraises de 25 mm au plus', docs.logiciel.includes(`${ROUTER.maxB
 check('textes : arrêt d’urgence, multiprise et pieds achetés et branchés', ['Arrêt d’urgence', 'Multiprise', 'Pieds réglables'].every((n) => rows.some((r) => r[0].startsWith(n))) && /mur.*arrêt d’urgence.*multiprise/i.test(docs.cablage))
 check('câblage : chaque broche du fichier', ['gpio.36', 'gpio.35', 'gpio.34', 'gpio.22', 'gpio.4'].every((p) => docs.cablage.includes(p)))
 check('bas du caisson à hauteur prévue', near(Math.min(...PLATES.filter((p) => p.part === 'caisson').map((p) => boxes.get(p).min.y)), TABLE.floor))
+// ---- fiche d'une pièce : ses liens tombent sur une vraie ligne d'achat ----
+{
+  const { buyTitles, buyTrouble } = await import('#lib/ui')
+  const { RULES } = await import('../src/calc/buys.ts')
+  const pieces = []
+  machine.group.traverse((o) => o.isMesh && o.userData.part && pieces.push({ part: o.userData.part.id, label: o.userData.unit.label }))
+  const wrong = buyTrouble(RULES, buyTitles(docs.achats), pieces)
+  check('achats : chaque pièce mène à sa ligne', !wrong.length, wrong.slice(0, 6).join(' ; '))
+}
 if (bad) {
   console.error(`\nTable d'affleureuse : ${bad} erreur(s).`)
   process.exit(1)

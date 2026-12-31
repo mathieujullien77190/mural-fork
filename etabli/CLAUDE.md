@@ -15,7 +15,6 @@
 | `src/calc/buys.ts` | De la pièce cliquée aux lignes de « Achats » ; une nouvelle pièce ou ligne y prend sa règle (`npm run check`) |
 | `src/calc/separator.ts`, `src/separator.ts` | Caisse à copeaux sous la scie : planches, déflecteur, coudes, et les deux tuyaux qui la relient à l'aspirateur |
 | `src/calc/tools.ts`, `src/tools.ts` | Boîtes des outils rangés sous la perceuse, noms des bacs. Pas de page « Mes outils », enlevée à sa demande : le reste, il le range au feeling |
-| `src/measure.ts` | Outil « Mesurer » : entre deux coins visibles, à sa demande. Ce sont les cotes du dessin |
 | `src/calc/templates.ts`, `docs/gabarits.md` | Gabarits laser de tous les trous du châssis et des réglages, déduits des boulons de `layout.ts` : modèles (`JIGS`), poses, traits ; pièces par `#lib/jigs` |
 | `scripts/check.mjs` | Ce qui se traverse, machine en place et pendant sa sortie |
 

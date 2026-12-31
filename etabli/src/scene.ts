@@ -1,9 +1,8 @@
 import * as THREE from 'three'
-import { createDimensions, createHighlight, createStudio, quality, type Dimension } from '#lib/three'
+import { createDimensions, createHighlight, createRuler, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
 import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/layout.ts'
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
-import { createMeasure, type Measure } from './measure.ts'
 import type { RouterTable } from './router.ts'
 import type { Duct, Hand } from './calc/hoses.ts'
 import { WORKS, type Work } from './work.ts'
@@ -98,47 +97,8 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     wall.position.set(-ROOM.wall, plan.floor + 900, -300)
     redraw()
   }
-  // ---- mesure : elle s'accroche aux coins des pièces visibles ----
-  let measuring = false
-  let onMeasure: (m: Measure | null) => void = () => {}
-  const canvas = renderer.domElement
-  const measure = createMeasure(
-    { camera, get width() { return host.clientWidth }, get height() { return host.clientHeight }, meshes: () => machine.meshes.filter((m) => m.visible) },
-    (mm) => `${nb(mm, 1)} mm`,
-    (m) => onMeasure(m),
-  )
-  controls.addEventListener('change', measure.thin)
-  const spot = (e: PointerEvent) => {
-    const r = canvas.getBoundingClientRect()
-    return { x: e.clientX - r.left, y: e.clientY - r.top }
-  }
-  const reach = (e: PointerEvent) => (e.pointerType === 'touch' ? 40 : 22)
-  let waiting = false
-  canvas.addEventListener('pointermove', (e) => {
-    if (!measuring || e.buttons || waiting) return
-    waiting = true
-    requestAnimationFrame(() => {
-      waiting = false
-      if (!measuring) return
-      measure.hover(spot(e), reach(e))
-      redraw()
-    })
-  })
-  let pressed = [0, 0]
-  canvas.addEventListener('pointerdown', (e) => {
-    pressed = [e.clientX, e.clientY]
-  })
-  canvas.addEventListener('pointerup', (e) => {
-    if (!measuring || e.button === 1 || Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > (e.pointerType === 'touch' ? 12 : 4)) return
-    if (e.button === 2) measure.clear()
-    else measure.click(spot(e), reach(e))
-    redraw()
-  })
-  addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !measuring) return
-    measure.clear()
-    redraw()
-  })
+  // mesure : elle s'accroche aux coins des pièces visibles
+  const measure = createRuler({ host, canvas: renderer.domElement, camera, controls, meshes: () => machine.meshes.filter((m) => m.visible), redraw })
   scene.add(machine.group, sizes, measure.group)
   show()
 
@@ -192,12 +152,12 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     press = [e.clientX, e.clientY]
   })
   renderer.domElement.addEventListener('click', (e) => {
-    if (!measuring && Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4 && !pick(e)) unlight()
+    if (!measure.on() && Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4 && !pick(e)) unlight()
   })
 
   const ray = new THREE.Raycaster()
   const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
-    if (measuring) return null
+    if (measure.on()) return null
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
     const hit = ray.intersectObjects(machine.meshes.filter((m) => m.visible), false)[0]
@@ -268,7 +228,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     state.guide = toward(state.guide, guideGoal(), step)
     swap = swap.map((v, i) => toward(v, goals[i], step))
     // la pièce mesurée a pu bouger
-    if (measure.busy()) measure.clear()
+    measure.moved()
     slide()
   }
   let last = performance.now()
@@ -325,13 +285,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       redraw()
     },
     /** Outil de mesure ; `tell` reçoit chaque mesure, ou rien quand elle s'efface. */
-    measure: (on: boolean, tell: (m: Measure | null) => void) => {
-      measuring = on
-      onMeasure = tell
-      measure.clear()
-      canvas.style.cursor = on ? 'crosshair' : ''
-      redraw()
-    },
+    measure: measure.use,
     /** Les repères écrits sur les chevrons : V1, H5, P9… */
     showNames: (on: boolean) => {
       state.names = on

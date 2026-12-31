@@ -3,10 +3,10 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { takeFrom, type CadMesh } from '#lib/cad'
-import { createHighlight, createStudio, quality } from '#lib/three'
+import { createDimensions, createHighlight, createRuler, createStudio, quality, visibleMeshes, type Dimension } from '#lib/three'
 import { cm } from '#lib/ui'
 import { COLORS } from './calc/colors.ts'
-import { HOLDER, OUTLET, PEN, type Layout, HOLE, plugPlaces } from './calc/layout.ts'
+import { HOLDER, OUTLET, PEN, SIDE, type Layout, HOLE, plugPlaces } from './calc/layout.ts'
 import type { GantryPath } from './calc/motion.ts'
 import { BUMP, type Relief } from './calc/relief.ts'
 import { createMachine, type Machine, type Part, type Unit } from './machine.ts'
@@ -54,6 +54,23 @@ const bumpy = ({ x, y, width, height, columns, rows, values }: Relief) => {
   return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }))
 }
 
+/** Cotes d'encombrement, dans le repère du mur ; `deep` : ce qui dépasse le plus du mur. */
+const dimensionsOf = (l: Layout, deep: number): Dimension[] => {
+  type P = Dimension['from']
+  const [left, right] = [l.rail.x - SIDE.width, l.rail.x + l.rail.length + SIDE.width]
+  const [top, bottom] = [-l.mast.y, -l.mast.y - l.mast.length]
+  const { x, y, width, height } = l.area
+  const list: [string, P, P, P][] = [
+    ['Largeur', [left, bottom, 40], [right, bottom, 40], [0, -60, 40]],
+    ['Hauteur', [right, bottom, 40], [right, top, 40], [90, 0, 40]],
+    ['Entre les rails', [l.rail.x, -l.rail.bottom, 40], [l.rail.x, -l.rail.top, 40], [-140, 0, 40]],
+    ['Dessin, largeur', [x, -y - height, 0], [x + width, -y - height, 0], [0, 60, 100]],
+    ['Dessin, hauteur', [x, -y - height, 0], [x, -y, 0], [60, 0, 100]],
+    ['Épaisseur', [right, bottom, 0], [right, bottom, deep], [30, 0, 0]],
+  ]
+  return list.map(([name, from, to, off]) => ({ label: `${name} : ${(Math.hypot(...to.map((v, i) => v - from[i])) / 10).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} cm`, from, to, off }))
+}
+
 /** Vue 3D du mur et de sa machine. `modules` : pièces détaillées, chargées avant. */
 export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const take = takeFrom(modules)
@@ -84,7 +101,6 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   /** Pièce en orange, et lequel de ses endroits on regarde. */
   let seen: { id: string; index: number } | null = null
   const unlight = () => {
-    if (!seen) return
     seen = null
     highlight.clear()
     redraw()
@@ -102,6 +118,12 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   const zoneLine = new LineMaterial({ color: 0x1f5f99, linewidth: 2, dashed: true, dashSize: 30, gapSize: 20 })
   const live = new LineSegments2(new LineSegmentsGeometry().setPositions([0, 0, 0, 0, 0, 0]).setColors([0, 0, 0, 0, 0, 0]), inkLine)
   live.frustumCulled = false
+
+  // mesure : elle s'accroche aux coins des pièces visibles
+  const ruler = createRuler({ host, canvas: renderer.domElement, camera, controls, meshes: () => (machine ? visibleMeshes(machine.group, (m) => Boolean(m.userData.part)) : []), redraw })
+  scene.add(ruler.group)
+  let sizes = new THREE.Group()
+  let sized = false
 
   /** `bumps` : relief du mur, ou rien s'il est plat. */
   const setWall = (l: Layout, bumps: Relief | null) => {
@@ -162,6 +184,16 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 200, far: 6000 })
     sun.shadow.camera.updateProjectionMatrix()
     machine.move(l.travel.x, l.travel.y, PEN.lift)
+    ruler.moved()
+    sizes.traverse((o) => {
+      if (o instanceof THREE.Mesh) o.geometry.dispose()
+    })
+    root.updateMatrixWorld(true)
+    const box = new THREE.Box3()
+    for (const id of ['chariot-haut', 'chariot-bas', 'chariot-feutre', 'feutre', 'moteur-haut', 'moteur-bas', 'moteur-feutre', 'carte', 'coque']) for (const m of machine.meshesOf(id)) box.expandByObject(m)
+    sizes = createDimensions(dimensionsOf(l, box.max.z), 2)
+    sizes.visible = sized
+    root.add(sizes)
     if (same) redraw() // la caméra reste où elle est
     else home()
   }
@@ -207,6 +239,7 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
   /** Place le chariot du feutre ; `down` : feutre posé ; `pen` : couleur en place ; `index` : dernier point atteint du trajet. */
   const move = (x: number, y: number, down: boolean, pen: number, index = -1) => {
     machine?.move(x, y, down ? 0 : PEN.lift, surface(x + HOLDER.x, y))
+    ruler.moved()
     onSurface(relief && surface(x + HOLDER.x, y))
     machine?.paint(COLORS[pen])
     live.visible = Boolean(path && down && index >= 0)
@@ -270,14 +303,14 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     const wide = Math.max(h + 420, (w + 4 * OUTLET.x + 160) / Math.max(1, camera.aspect))
     look(new THREE.Vector3(0, 40, 0), camera.aspect < 1 ? w + 260 : wide, new THREE.Vector3(0.12, 0.05, 1))
   }
-  /** Met une pièce en orange et va la voir de près. Encore une fois : l'endroit suivant, si elle est à plusieurs. */
-  const visit = (id: string): { index: number; total: number } | null => {
+  /** Met une pièce en orange et va la voir de près. Encore une fois : l'endroit suivant, si elle est à plusieurs. `glow` : en orange, ou non. */
+  const visit = (id: string, glow = true): { index: number; total: number } | null => {
     if (!machine) return null
     const spots = machine.locate(id)
     if (!spots.length) return null
     const index = seen?.id === id ? (seen.index + 1) % spots.length : 0
     seen = { id, index }
-    highlight.set(machine.meshesOf(id))
+    highlight.set(glow ? machine.meshesOf(id) : [])
     const from = [controls.target.clone(), camera.position.clone()]
     const b = spots[index]
     look(b.getCenter(new THREE.Vector3()), THREE.MathUtils.clamp(b.getSize(new THREE.Vector3()).length() * 1.4, 160, 3200), new THREE.Vector3(0.6, 0.3, 1))
@@ -288,18 +321,24 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     }
     return { index, total: spots.length }
   }
-  // un clic dans la vue, sans la tourner, enlève l'orange
+  /** Met en orange le morceau cliqué, sans bouger la vue. */
+  const light = (u: Unit) => {
+    seen = null
+    highlight.set(machine ? visibleMeshes(machine.group, (m) => (m.userData.unit as Unit | undefined)?.key === u.key) : [])
+    redraw()
+  }
+  // un clic à côté des pièces, sans tourner la vue, enlève l'orange
   let press = [0, 0]
   renderer.domElement.addEventListener('pointerdown', (e) => {
     press = [e.clientX, e.clientY]
   })
   renderer.domElement.addEventListener('click', (e) => {
-    if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4) unlight()
+    if (!ruler.on() && Math.hypot(e.clientX - press[0], e.clientY - press[1]) <= 4 && !pick(e)) unlight()
   })
 
   const ray = new THREE.Raycaster()
   const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
-    if (!machine) return null
+    if (!machine || ruler.on()) return null
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
     // le lancer de rayon ignore `visible` : ce qui est caché laisse voir derrière
@@ -348,6 +387,16 @@ export const createScene = (host: HTMLElement, modules: CadMesh[]) => {
     move,
     visit,
     pick,
+    light,
+    unlight,
+    /** Outil de mesure, allumé ou éteint. */
+    measure: ruler.use,
+    showSizes: (on: boolean) => {
+      sizes.visible = sized = on
+      redraw()
+    },
+    /** Noms des morceaux d'une pièce. */
+    labelsOf: (id: string) => (machine?.meshesOf(id) ?? []).map((m) => (m.userData.unit as Unit).label),
     showPart: (id: string, on: boolean) => toggle(hiddenParts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(hiddenUnits, u.key, on),
     showZone: (on: boolean) => {

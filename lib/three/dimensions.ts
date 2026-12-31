@@ -10,8 +10,8 @@ export interface Dimension {
   off: P
 }
 
-/** Lignes de cote, flèches et étiquettes. */
-export const createDimensions = (list: Dimension[]): THREE.Group => {
+/** Lignes de cote, flèches et étiquettes. `size` : traits et flèches plus gros ou plus fins, selon la taille de la machine. */
+export const createDimensions = (list: Dimension[], size = 1): THREE.Group => {
   const group = new THREE.Group()
   const ink = new THREE.MeshBasicMaterial({ color: 0xb3341c })
   const thin = new THREE.MeshBasicMaterial({ color: 0xb3341c, transparent: true, opacity: 0.45 })
@@ -26,12 +26,12 @@ export const createDimensions = (list: Dimension[]): THREE.Group => {
     const [a0, b0, o] = [new THREE.Vector3(...from), new THREE.Vector3(...to), new THREE.Vector3(...off)]
     const [a, b] = [a0.clone().add(o), b0.clone().add(o)]
     const dir = b.clone().sub(a).normalize()
-    const [a1, b1] = [a.clone().addScaledVector(dir, 16), b.clone().addScaledVector(dir, -16)]
-    rod(a1, b1, 1.2, ink)
-    rod(a1, a, 5, ink, 0)
-    rod(b1, b, 5, ink, 0)
-    rod(a0, a, 0.6, thin)
-    rod(b0, b, 0.6, thin)
+    const [a1, b1] = [a.clone().addScaledVector(dir, 16 * size), b.clone().addScaledVector(dir, -16 * size)]
+    rod(a1, b1, 1.2 * size, ink)
+    rod(a1, a, 5 * size, ink, 0)
+    rod(b1, b, 5 * size, ink, 0)
+    rod(a0, a, 0.6 * size, thin)
+    rod(b0, b, 0.6 * size, thin)
     const [w, h] = [label.length * 24 + 40, 64]
     const map = canvasTexture(w, h, (c) => {
       c.fillStyle = '#fffdf9'

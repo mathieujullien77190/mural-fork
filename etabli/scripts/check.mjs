@@ -1518,7 +1518,7 @@ verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) =
 // ---- mesure : elle s'accroche au vrai coin, et jamais à un coin caché ----
 {
   const { PerspectiveCamera, Vector3 } = await import('three')
-  const { cornerAt } = await import('../src/measure.ts')
+  const { cornerAt } = await import('#lib/three')
   const plan = layout(START)
   const machine = createMachine(plan, [null, null, null], null)
   machine.group.updateMatrixWorld(true)

@@ -1,6 +1,7 @@
 export { canvasTexture, material, woodMaterials } from './materials.ts'
 export { beltStrip, beltVertices, boardPrint, driver, marker, motorPrint, nut, outward, print, pulley, pulleyTurn, RUBBER, screw, sdCard, text } from './parts.ts'
 export { inkEdges, underInk } from './edges.ts'
+export { cornerAt, createRuler, visibleMeshes, type Measure } from './measure.ts'
 export { createDimensions, type Dimension } from './dimensions.ts'
 export { createStudio } from './studio.ts'
 export { hexagon, threadedRod } from './fasteners.ts'

@@ -16,6 +16,7 @@ Table à deux réglages motorisés, la hauteur de fraise et la butée. À l'étu
 | `src/calc/mains.ts` | 230 V : arrêt d'urgence, multiprise, câbles et leur longueur ; doit suivre `docs/cablage.md` |
 | `src/calc/setup.ts`, `forces.ts`, `summary.ts` | Du travail voulu aux deux positions et à la commande ; efforts ; tableaux |
 | `src/calc/moves.ts`, `sim.ts` | Page « Simulation » : mouvements et positions interdites |
+| `src/calc/buys.ts` | Fiche d'une pièce, à sa demande : un lien vers sa ligne d'achat, et la pièce en orange, dans l'onglet Vue 3D seulement, jamais en Simulation. Une nouvelle pièce ou ligne d'achat y prend sa règle (`npm run check`) |
 | `src/router.ts`, `src/mains.ts` | Affleureuse d'après ses photos ; pièces du 230 V et pieds, en 3D |
 | `src/zero.ts` | Plaque de zéro sous le protecteur ; pinces, rangées ou en place ; leurs deux fils, de la carte jusqu'au bout |
 | `src/stage.ts` | Mise à zéro de la Simulation : ce que la machine montre à chaque étape |
