@@ -33,6 +33,8 @@ const batten = (what: string, from: P3, to: P3): Block => ({ ...b(what, 'bois', 
  */
 export const SLEEPER = { half: SECOND.bay / 2 - TRAY.play, screw: 290 }
 const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traverse sous les pieds', [-SLEEPER.half, floor - TRAY.thick, z], [SLEEPER.half, floor, z + H]))
+/** Trous de fixation de la scie : de gauche à droite, à peu près, et de devant à derrière, mesurés par l'utilisateur. `rear` : ceux de derrière, depuis le bord des tables ; place supposée, au plus près de la traverse du fond. */
+export const SAW_HOLES = { wide: 600, deep: 310, rear: -456 }
 /**
  * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `open` : largeur rallonges tirées jusqu'aux tables, course à vérifier ; `fence` : la face de son guide ; il lui faut 34 cm
  * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
@@ -57,7 +59,7 @@ const saw = (): Block[] => {
     ...both([back, front - H].map((z) => batten(`${name}, montant`, [post, bed, z], [post + T, top, z + H]))),
     ...both([batten(`${name}, longeron`, [post - T, top - 2 * H, back], [post, top - H, front])]),
     ...ends.map((z) => across('traverse', top, z)),
-    ...[-414, -214].map((z) => across('traverse sous la scie', top, z - T / 2)),
+    ...[SAW_HOLES.rear, SAW_HOLES.rear + SAW_HOLES.deep].map((z) => across('traverse sous la scie', top, z - T / 2)),
   ]
 }
 /** Table d'affleureuse : la vraie, dessinée par son projet (`src/router.ts`) ; ses cotes en viennent aussi (`#affleureuse/sizes`). Ici, ses pieds seulement, pour les contrôles : pas redessinés. `arms` : ce qui dépasse le plus de chaque côté, les têtes de vis des patins de la butée, mesuré sur la 3D de son projet. `shift` : elle recule jusqu'à 1 cm du dos des poteaux (`ROUTER_GAP`), à la demande de l'utilisateur ; ce qui dépasse le plus derrière est la joue de son enrouleur (`ROUTER_BACK`) ; `fence` : butée reculée à fond ; `aligned` : dans l'alignement du guide de la scie, à la demande de l'utilisateur, 1 mm en retrait pour que la planche ne décolle jamais de lui. */

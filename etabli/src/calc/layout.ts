@@ -58,10 +58,11 @@ export interface Settings {
 /** Jour entre les plateaux, profonds de 600, et le fond, à la demande de l'utilisateur : sans lui, un plateau incliné appuie sur le fond. `depth` va du bord devant à la face du fond, jour compris. */
 export const BACK_GAP = 2
 /**
- * Pente du sol du garage, mesurée au laser par l'utilisateur : environ 9 cm sur 5 m, constante. Les tables restent de niveau : ce sont les poteaux qui changent de longueur, à sa demande.
- * `low` : le côté bas, 1 à droite, −1 à gauche : à droite, vers la porte du garage, confirmé par lui. `lower` : ce que l'établi descend du côté haut, à sa demande, pour rester près de `height` au milieu.
+ * Sol du garage, mesuré au laser par l'utilisateur le 31 décembre 2026 : du mur de gauche, et du trait au sol, en mm. Il descend vers la droite, vers la porte du garage. Mesuré à environ 50 cm du mur ; il garde ces chiffres : le réglage des pieds suffira.
+ * À 3650, il a lu 92 : un trou, ignoré à sa demande. Le dernier point, au bout de droite, n'est pas mesuré : prolongé à la pente moyenne.
+ * Les tables restent de niveau : ce sont les poteaux qui changent de longueur, à sa demande. `lower` : ce que l'établi descend du côté haut, pour que H8 arrive pile au bas de V1, à sa demande.
  */
-export const SLOPE = { per: 90 / 5000, low: 1, lower: 35 }
+export const SOIL = { at: [[120, 50], [1005, 60], [1780, 70], [2850, 80], [4180, 88], [4880, 93], [5550, 99]], lower: 35 }
 export const START: Settings = { height: 970, depth: 600 + BACK_GAP, bay: 846 }
 
 /** Du milieu de la place du centre au mur, à gauche, puis au bout de droite, demandes de l'utilisateur : la sortie de la raboteuse a 3 m. `gap` : vide contre le mur, dont `trim`, ce que la table du bout a perdu, à sa demande : il n'y reste que la place des bacs et de leurs guides. */
@@ -150,10 +151,11 @@ export const POCKET = { radius: 10, depth: 17 }
 export const BAND = { deep: 64, screw: 25, edge: 15 }
 export const WEDGE = { long: 80, at: [-20, -60] }
 /** Trous des réglages de niveau : à travers la poutre, puis sous la traverse ou la glissière, pour l'insert et le bout de la tige. `insert` : diamètre estimé, selon la notice de l'insert reçu. */
-export const LEVEL_HOLE = { beam: 8.5, insert: 10, deep: 35 }
+export const LEVEL_HOLE = { beam: 8.5, insert: 10, deep: 38 }
 /** Creux de la clé au début d'un insert, sans filet : estimé, à mesurer sur ceux reçus. */
 export const KEY = 10
-export const LEVEL_ROD = 130
+/** Vis de réglage toute faite, à la demande de l'utilisateur, au lieu d'une tige à couper : M8 × 120, tête hexagonale, filetée jusqu'à la tête (DIN 933) ; une DIN 931, filetée au bout seulement, n'irait pas : l'écrou frein est au milieu. */
+export const LEVEL_ROD = 120
 export const NUT = 6.8
 export const WASHER = 1.6
 /** Prise mini dans un filet. */
@@ -231,7 +233,13 @@ export const layout = (s: Settings) => {
   const mid = (left - ROOM.trim - half) / 2
   const third: [number, number] = [mid - THIRD.bay / 2, mid + THIRD.bay / 2]
   /** Le sol à cet endroit, en pente ; `floor`, lui, est à plat, et ne sert qu'à placer les poutres et les tiroirs. */
-  const ground = (x: number): number => -(s.height - SLOPE.lower) - SLOPE.per * (SLOPE.low > 0 ? x - left - THIN / 2 : right - THIN / 2 - x)
+  const ground = (x: number): number => {
+    const { at, lower } = SOIL
+    const d = Math.min(at[at.length - 1][0], Math.max(at[0][0], x + ROOM.wall))
+    const n = Math.max(1, at.findIndex(([a]) => a >= d))
+    const [[a, low], [b, high]] = [at[n - 1], at[n]]
+    return -(s.height - lower) - (low + ((high - low) * (d - a)) / (b - a) - at[0][1])
+  }
   const Z = { devant: -INSET.front - TALL, derrière: -s.depth + INSET.back }
   type Row = keyof typeof Z
 
@@ -306,7 +314,6 @@ export const layout = (s: Settings) => {
   for (const w of wings) for (const c of w.cols) if (c.bay) beamZ('coulisses', 'Coulisse', slideOf(c) - TALL - PLAY, c, c.bay)
 
   // ---- plateaux, traverses, points de niveau ----
-  const head = WASHER + 2 * NUT + 0.8
   // places : le même réglage que les tables, scie comprise. Une glissière au-dessus de chaque coulisse, comme une traverse sur sa poutre
   for (const c of wings.flatMap((w) => w.cols)) {
     if (!c.bay) continue
@@ -323,7 +330,7 @@ export const layout = (s: Settings) => {
     // sous l'affleureuse, reculée jusqu'au mur, elles vont plus loin que les tables
     const behind = c === middle[1] || c === end[0] ? Z.derrière + 15 : -s.depth + BACK_GAP + 2
     const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slideOf(c) - TALL, behind], [Math.max(edge, edge + c.bay * THIN), slideOf(c), -10])
-    for (const z of [-TRAY.level.front, -s.depth + BACK_GAP + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
+    for (const z of [-TRAY.level.front, -s.depth + BACK_GAP + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: WASHER, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
   }
   const stays: { what: string; from: P3; to: P3 }[] = []
   const [cut, joint] = [DRILL_CUT.width / 2 + DRILL_CUT.gap, left + DRILL_CUT.board]
@@ -344,7 +351,7 @@ export const layout = (s: Settings) => {
     for (const x of at) {
       // au ras du bord de devant du plateau, à la demande de l'utilisateur
       const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + BACK_GAP + 2], [x + THIN / 2, -PANEL, 0])
-      for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: head, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2 + (b === level[i][1] ? LEVEL_SHIFT : 0)], dir: [0, 1, 0], through: [t, b] })
+      for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: WASHER, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2 + (b === level[i][1] ? LEVEL_SHIFT : 0)], dir: [0, 1, 0], through: [t, b] })
     }
     at.slice(1).forEach((x, k) => add('bandes', 'Bande sous le plateau', [at[k] + THIN / 2, -2 * PANEL, -BAND.deep], [x - THIN / 2, -PANEL, 0]))
     // la petite table du milieu (H5, H6) s'en passe, à la demande de l'utilisateur : ses traverses sont à 21 cm ; un seul, court, porte la prise à droite de la scie

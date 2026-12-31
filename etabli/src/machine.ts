@@ -24,7 +24,7 @@ import { HALF, JAW, OUTRIGGER } from './calc/outrigger.ts'
 import { BIN_USES, toolBoxes } from './calc/tools.ts'
 import { BOX, CASE, GUN, cornerOf, TRAYS } from './calc/boxes.ts'
 import { power, LABELS, markOf, POWER_STRIP, tableLead } from './calc/power.ts'
-import { cable, createHub, createJunction, createOutlets, createSurface, createTie, plug } from './power.ts'
+import { cable, createAuto, createHub, createJunction, createOutlets, createSurface, createTie, plug } from './power.ts'
 import { FROM, JIGS, poses, traits, wordsOf } from './calc/templates.ts'
 import { createRange, createRuler, createSquare, createTape } from './square.ts'
 import { createSaw, SAW_LEAD } from './saw.ts'
@@ -45,7 +45,7 @@ export const PARTS: Part[] = [
   { id: 'plateaux', label: 'Plateaux', group: 'Tables', info: `Contreplaqué de ${PANEL} mm, posé sur ses traverses et vissé par-dessous. Au ras des machines, jamais plus haut : la planche buterait dessus.` },
   { id: 'bandes', label: 'Bandes sous le bord', group: 'Tables', info: 'Contreplaqué de 15 mm, sous le bord de devant, tout du long, entre les traverses : un serre-joint appuie dessus, pas sur le plateau. Vissées sans colle, pour les changer quand elles sont marquées. Vis de 4 × 25, têtes à fleur : jamais plus longues, elles perceraient la table.' },
   { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux, jusqu’au ras de leur bord de devant.' },
-  { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une tige filetée M8 qui se tourne par-dessous, à la visseuse, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
+  { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une vis M8 × 120, filetée jusqu’à la tête, qui se tourne par-dessous, avec une douille de 13, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'MDF de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. Au bout de gauche, un petit morceau collé ferme la fente ; à droite, elle reste ouverte pour la règle. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
   { id: 'plaque', label: 'Plaque arrière', group: 'Fond', info: `Bande de MDF debout sur le bord arrière de l’étagère, au ras du dos des poteaux ; rien derrière la scie. Les câbles des lampes sont tenus contre son dos par des attaches à clouer ; celui de la perceuse y passe sans attache. L’établi est à 1,5 cm du mur, pour les attaches. Elle dépasse le fond de ${BACK.over / 10} cm : rien ne tombe entre l’étagère et le mur, même s’il n’est pas droit.` },
@@ -53,7 +53,7 @@ export const PARTS: Part[] = [
   { id: 'boîtes', label: 'Boîtes accrochées', group: 'Fond', info: 'Support de ton étui à mèches, et des boîtes pour ta perceuse, ta visseuse, ton niveau laser et tes deux chargeurs, chacun avec une batterie, et une boîte percée qui tient le tuyau à main vers la mèche de la perceuse à colonne, en contreplaqué de 3 mm à crans, collé. Leur crochet coiffe le bord du fond, avec 1 mm de jeu : elles se posent et s’enlèvent sans outil, et glissent où tu veux. L’étui plein, la perceuse et la visseuse pèsent 1,5 à 2 kg : visse leur dos au fond. Perceuse et visseuse y sont debout sur leur batterie : enlève la mèche avant, elle pointerait vers toi. Chargeurs : rien de métallique dans la boîte, ni sciure, et charge sous tes yeux. Tailles des machines en partie estimées. Jamais sur le passage d’une planche. Plan laser dans la page Découpe.' },
   { id: 'équerre', label: 'Équerre, règle, mètre et télémètre', group: 'Fond', info: 'Rangés sur l’étagère, entre le fond et la plaque arrière. Équerre Dexter de 40 cm : lame sur le chant, talon vers le haut ; seuls les 40 cm sont sur sa fiche. Règle Dexter de 1 m en acier, tout à droite : elle dépasse de 5 cm du bout pour l’attraper ; largeur estimée sur la photo. Mètre et télémètre Dexter debout : l’épaisseur du télémètre est estimée.' },
   { id: 'extincteur', label: 'Extincteur', group: 'Fond', info: 'Poudre ABC, 2 kg, Lifebox, marqué NF. Pendu dehors, sur le côté de V15, à droite de la raboteuse rangée : tu l’attrapes sans passer devant l’établi. 36 cm de haut, 11 de diamètre, 2,9 kg. Son support n’est pas décrit sur la fiche : dessiné à titre d’exemple, vérifie qu’il est fourni. Avant de t’en servir, coupe le courant si tu peux ; feu qui grandit : sors et appelle le 18.' },
-  { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, avec interrupteur, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie, la perceuse et deux lampes ; à droite, la troisième lampe, l’affleureuse et l’aspirateur. Le câble de la perceuse arrive par-dessus le fond, puis derrière, sans attache. Ceux des autres outils passent par-dessous, sans attache : ils s’enlèvent. Leur maintien reste à voir une fois tout monté. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée.' },
+  { id: 'multiprises', label: 'Multiprises', group: 'Fond', info: 'Deux multiprises de quatre, avec interrupteur, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche, la scie, la perceuse et deux lampes ; à droite, la troisième lampe, l’affleureuse et l’aspirateur. Le câble de la perceuse arrive par-dessus le fond, puis derrière, sans attache. Ceux des autres outils passent par-dessous, sans attache : ils s’enlèvent. Leur maintien reste à voir une fois tout monté. Chacune se branche dans le groupe technique, jamais l’une dans l’autre. 16 A, 3680 W au plus. Débranche la scie avant de la sortir. Taille supposée. À droite de la scie, sur le fond, la prise auto : une rallonge branchée sur l’aspirateur. Une seule machine dessus, 2100 W au plus, jamais de multiprise, et le chargeur débranché. Proposée, pas essayée.' },
   { id: 'technique', label: 'Prises techniques et câble 3G2,5', group: 'Fond', info: 'Groupe de quatre prises fixes, en bas de V8. La ligne vient du trou au plafond, en haut à gauche, passe par l’interrupteur général et arrive ici, puis repart vers les trois autres : du câble 3G2,5 à gaine noire, passé sous l’établi contre les poutres basses de derrière, puis au dos des poteaux, tenu par des attaches blanches à clouer ; les deux multiprises s’y branchent. À raccorder par un électricien, sur sa propre ligne, avec disjoncteur et différentiel 30 mA. Toutes les prises partagent cette ligne : une seule grosse machine à la fois. Trajet proposé, taille supposée.' },
   { id: 'lampes', label: 'Lampes', group: 'Fond', info: 'Trois lampes à col de cygne, une par machine, pincées en haut du fond : le col se tord pour éclairer où tu veux, et la pince à ressort s’ouvre d’une main pour la déplacer. Ses patins en caoutchouc ne marquent pas le MDF. Loin de la lame, de la mèche et de la fraise, et jamais sur le passage d’une planche. Modèle proposé dans la page Achats.' },
   { id: 'poteaux', label: 'Poteaux', group: 'Châssis', info: `Chevrons dégauchis à ${THIN} × ${TALL} mm, comme la table de la scie. Ceux du bord d’une place guident aussi la machine qu’on glisse. Ceux de derrière montent d’une seule pièce du sol jusqu’en haut du fond, et le portent.` },
@@ -73,7 +73,7 @@ export const PARTS: Part[] = [
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, à la place de deux bacs. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. 59 × 50 × 21 cm, tes mesures, sans le bouton ni les prises de derrière. Capot ouvert : pas mesuré. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches. Ne la laisse jamais couper seule.' },
   { id: 'cnc', label: 'CNC à fraise', group: 'Machines', info: 'FoxAlien Masuter 4040 : 67 × 60 × 30 cm et 11,3 kg sur sa fiche, le reste d’après ses photos. Rangée au-dessus du laser, à la place du tiroir, au plus juste : mesure-la avec le laser. Pose-la sur la table pour t’en servir. Débranche-la avant de toucher à la fraise ; lunettes, et pas de gants près d’elle.' },
   { id: 'séparateur', label: 'Caisse à copeaux', group: 'Machines', info: 'Sous la scie, entre les tuyaux et l’aspirateur. L’air entre par le coude du fond et tourne dans l’anneau, sous le couvercle ; les copeaux tombent par la fente du déflecteur, et l’air repart par le milieu. La poussière très fine continue jusqu’à l’aspirateur : garde son filtre. Caisson en MDF de 15 collé et vissé, devant et bout en contreplaqué : un bac en plastique seul s’écraserait tuyau bouché, dedans il ne risque rien. Pour vider : aspirateur éteint, dévisse les deux papillons, enlève la plaque de devant et tire le bac, sans débrancher les tuyaux. Le caisson est vissé sur les deux poutres, il ne bouge pas : tout se nettoie par-devant. Masque FFP2. Jamais de braises, d’étincelles ni de déchets chauds du laser : la sciure prendrait feu dedans. Rien n’est essayé.' },
-  { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Tailles de sa fiche, forme d’après photos.' },
+  { id: 'aspirateur', label: 'Aspirateur Kärcher', group: 'Machines', info: 'Kärcher WD 6 P S, 1300 W, cuve de 30 L, sous la table à droite de la scie. Il roule : pas de poutre basse devant lui. Sans sac, avec son filtre plissé, qui se décolmate au bouton. Sa prise démarre l’aspirateur avec l’outil branché dessus : 2100 W au plus. Il est branché sur la multiprise de V10 et la scie sur celle de V8 : là, il ne démarre pas tout seul. Pour qu’il parte avec la machine, mets-le sur « Auto » et branche-la dans la prise auto, à droite de la scie. Débranche la rallonge devant lui avant de le sortir. Tailles de sa fiche, forme d’après photos.' },
   { id: 'tuyaux', label: 'Tuyaux des copeaux', group: 'Machines', info: 'Tuyaux souples à demeure : un sur la scie, un sur l’affleureuse, et deux arrivées devant, sous l’établi, pour un tuyau à main avec un embout fin : une à gauche, sous la perceuse, une à droite, sous la table du bout. Chacune est un manchon rigide, un bout de tube PVC collé dans une planchette vissée à la poutre : elle ne bouge pas quand tu branches. Aucun trou dans le fond, sauf celui de l’affleureuse. Leurs bouts sont tenus devant par une planche percée de quatre trous, vissée au-dessus de l’aspirateur : branche le flexible de la caisse à copeaux sur un seul à la fois, avec un manchon. Débranche le tuyau avant de sortir la machine. Laisse assez de mou à celui de la scie : sa tête bouge et tourne. Diamètres supposés, 35 mm dedans.' },
   ...M_INFO.map((m): Part => ({ id: m.id, label: m.label, group: 'Machines', info: m.info })),
   { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: 'Contreplaqué de 3 mm, au laser. Le critérium passe dans les croix et marque les trous des boulons et des réglages, des deux côtés. Avec un fond, il bute au bout du chevron ; fermé sur quatre côtés, il coulisse jusqu’à un trait. Les repères gravés dessus disent sur quels chevrons il sert. Plans et cotes : page Gabarits. Pas encore essayés.' },
@@ -207,9 +207,9 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   l.bolts.forEach((b, i) => {
     let g = shapes.get(b.use + b.grip)
     if (!g) {
-      const list = [rod(4, b.length, -b.over), rod(8.4, WASHER, -WASHER), b.sunk ? rod(HEX, BOLT.head, -WASHER - BOLT.head, 6) : rod(HEX, NUT, -WASHER - NUT, 6)]
+      const list = [rod(4, b.length, -b.over), rod(8.4, WASHER, -WASHER), rod(HEX, BOLT.head, -WASHER - BOLT.head, 6)]
       if (b.sunk) list.push(rod(8.4, WASHER, b.grip), rod(HEX, NUT, b.grip + WASHER, 6))
-      else list.push(rod(HEX, NUT, -WASHER - 2 * NUT, 6), rod(8.4, WASHER, TALL), rod(HEX, LOCKNUT, TALL + WASHER, 6), rod(8.4, WASHER, b.grip - WASHER), rod(HEX, NUT, b.grip - WASHER - NUT, 6))
+      else list.push(rod(8.4, WASHER, TALL), rod(HEX, LOCKNUT, TALL + WASHER, 6), rod(8.4, WASHER, b.grip - WASHER), rod(HEX, NUT, b.grip - WASHER - NUT, 6))
       const merged = new THREE.Group()
       merged.add(...list.map((q) => new THREE.Mesh(q, steel)))
       fuse(merged)
@@ -218,7 +218,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     const mesh = new THREE.Mesh(g, steel)
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...b.dir))
     mesh.position.set(...b.at)
-    put(b.sunk ? 'boulons' : 'niveau', `tige-${i}`, b.sunk ? `Châssis : boulon M8 × ${b.length}, tête hexagonale` : `Réglage de niveau : tige filetée M8, ${b.length} mm`, mesh)
+    put(b.sunk ? 'boulons' : 'niveau', `tige-${i}`, b.sunk ? `Châssis : boulon M8 × ${b.length}, tête hexagonale` : `Réglage de niveau : vis M8 × ${b.length}, filetée jusqu’à la tête`, mesh)
   })
   const foot = new THREE.Group()
   foot.add(...[rod(5, 60, 23), new THREE.CylinderGeometry(9, 19, 19, 20).translate(0, 9.5, 0), rod(9.5, 8, 24, 6), rod(9.5, 8, FOOT - 8, 6)].map((g) => new THREE.Mesh(g, steel)))
@@ -301,7 +301,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
 
   // ---- multiprises, groupe technique et câbles ; le câble de la scie est avec elle ----
   {
-    const { strips, hub, z, cords, junctions, ties } = power(l)
+    const { strips, hub, auto, z, cords, junctions, ties } = power(l)
     strips.forEach(({ x, dir }, i) => {
       const o = createOutlets(POWER_STRIP, dir, false, LABELS[i])
       o.position.set(x, 0, z)
@@ -310,6 +310,13 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     const low = createHub()
     low.position.set(hub.x, 0, z)
     put('technique', 'technique', 'Groupe de prises technique', low)
+    const socket = createAuto()
+    socket.position.set((auto.from[0] + auto.to[0]) / 2, auto.from[1], auto.from[2])
+    put('multiprises', 'prise-auto', 'Prise auto : branche la machine ici, l’aspirateur part avec elle', socket)
+    const end = new THREE.Group().add(...plug(0, 0, 0, 1))
+    end.rotation.y = -Math.PI / 2
+    end.position.set(...auto.inlet)
+    put('multiprises', 'prise-auto-fiche', 'Prise auto : sa fiche, dans la prise de l’aspirateur', end)
     const loose = (list: THREE.Object3D[]) => new THREE.Group().add(...list)
     cords.forEach((c, i) => {
       const parts: THREE.Object3D[] = [cable(c.way, c.kind)]
@@ -400,7 +407,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   l.rack.lips.forEach((k, i) => put('butée', `baguette-${i}`, `${k.what} : ${k.to[1] - k.from[1]} mm de haut, collée`, sheet(k.from, k.to, true)))
   for (const { what, object } of createVacuum()) {
     object.position.set(l.vacuum, l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2)
-    object.rotation.z = Math.atan(l.ground(1) - l.ground(0))
+    object.rotation.z = Math.atan((l.ground(l.vacuum + 150) - l.ground(l.vacuum - 150)) / 300)
     put('aspirateur', `aspirateur-${what}`, what, object)
   }
 

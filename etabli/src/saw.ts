@@ -32,7 +32,7 @@ export const createSaw = (): Chunk[] => {
   const [hub, ankle, elbow, neck] = [HUB, ANKLE, ELBOW, NECK]
   const R = SAW.blade / 2
 
-  add('socle', ...pair(M.cast, [185, -40, -20], [300, 0, 150]), ...pair(M.cast, [205, foot + 12, 0], [290, -40, 130]), ...pair(M.cast, [195, foot, -110], [305, foot + 12, 150]), box(M.cast, [-205, foot + 12, -110], [205, -48, -20]), ...pair(M.cast, [205, foot + 12, -110], [290, -20, 0]))
+  add('socle', ...pair(M.cast, [185, -40, -20], [300, 0, 150]), ...pair(M.cast, [205, foot + 12, 0], [290, -40, 130]), ...pair(M.cast, [195, foot, -150], [320, foot + 12, 210]), box(M.cast, [-205, foot + 12, -110], [205, -48, -20]), ...pair(M.cast, [205, foot + 12, -110], [290, -20, 0]))
   add('plateau tournant', rod(M.cast, 195, [0, foot + 14, 0], [0, -52, 0]), rod(M.blue, 176, [0, -52, 0], [0, -3, 0]), rod(M.cast, 170, [0, -3, 0], [0, 0, 0]))
   add('bras de l’onglet', box(M.blue, [-45, -58, 160], [45, -3, front - 62]), box(M.red, [-34, -3, 172], [34, 0, front - 70]), box(M.red, [-34, 0, -120], [34, 0.6, 172]), box(M.black, [-3, 0.6, -120], [3, 0.9, front - 90]))
   add('poignée de l’onglet', rod(M.steel, 12, [0, -32, front - 62], [0, -32, front - 45]), rod(M.blue, 26, [0, -32, front - 48], [0, -32, front], 22), slab(M.red, link([front - 130, -48], 18, [front - 78, -66], 9), 46, 58))

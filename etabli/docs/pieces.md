@@ -14,8 +14,8 @@ Prix, liens et quantités : page **Achats**. Ici, seulement ce qu'il faut savoir
 
 - Lun Fix ajoute 12 à 14 € de port : mets tous ses articles dans le même panier.
 - Boulons vendus au kilo, « environ » : **compte-les à la réception**, il n'y en a que 16 d'avance.
-- Inserts : **mesure le trou à percer et le creux de la clé** avant de percer et de couper les tiges, la fiche ne les donne pas.
-- Vis de 5 × 100 : pas en stock à Melun Cesson, sur commande.
+- Inserts : **mesure le trou à percer et le creux de la clé** avant de percer, la fiche ne les donne pas.
+- Vis de 5 × 100 : tête **Torx**, pas cruciforme comme les autres. Sans doute un embout TX25, la fiche ne le dit pas : vérifie sur la boîte.
 
 <details>
 <summary>Où va chaque vis et chaque pièce : le tableau complet</summary>
@@ -59,7 +59,7 @@ Prix, liens et quantités : page **Achats**. Ici, seulement ce qu'il faut savoir
 - Les moins chers de Leroy Merlin, de 3 à 11 €, titrés « bipolaire » (Arnould Profil, Legrand ASL, Dooxie et Plexo, Zenitech Beewell), sont des **va-et-vient** d'après leur propre fiche : ils ne coupent qu'un fil. **Ne les prends pas.**
 - Prises Lexman : 16 A, bornes automatiques et entrée du câble par derrière **à vérifier sur la boîte**. Je n'ai lu qu'un extrait de la fiche.
 - Multiprises : 3500 W au plus, fil de 1 mm². Le cordon de 1,5 m est tout juste assez long à droite.
-- Câble rigide : pour une pose fixe seulement, **jamais en rallonge**. Virages de 5 cm de rayon au moins.
+- Câble rigide, couronne de 50 m : ton choix, le reste sert ailleurs. Pour une pose fixe seulement, **jamais en rallonge**. Virages de 5 cm de rayon au moins.
 - Attaches à clouer : essaies-en une sous un renfort, où le câble tire vers le bas.
 
 ## Bacs

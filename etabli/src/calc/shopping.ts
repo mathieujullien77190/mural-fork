@@ -1,4 +1,4 @@
-/** Page « Achats » : une ligne par produit, comme pour la table d'affleureuse, à la demande de l'utilisateur. Le détail est dans la page « Pièces ». Prix lus les 29 et 30 décembre 2026. */
+/** Page « Achats » : une ligne par produit, comme pour la table d'affleureuse, à la demande de l'utilisateur. Le détail est dans la page « Pièces ». Prix lus du 29 au 31 décembre 2026. */
 import { BAR, barSticks, hardware, mdfSheets, PRICES, RIB, ribSticks, SHEET, sheetParts, SPARE, STRIP, stripSticks, woodScrews } from './summary.ts'
 import { packSheets, packSticks } from './cuts.ts'
 import { BATTEN, KERF, MDF, type Layout } from './layout.ts'
@@ -35,7 +35,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: metal, name: 'Boulons M8 × 100', need: h.frame, product: 'Lun Fix, 1 kg, environ 22', shop: 'Amazon', url: amazon('B0CKNTXQ6B'), pack: 22, price: 4.56 },
     { group: metal, name: 'Écrous M8', need: h.nuts, product: 'Lun Fix, 1 kg, environ 220', shop: 'Amazon', url: amazon('B0C9JXLPY8'), pack: 220, price: 4.05 },
     { group: metal, name: 'Rondelles M8', need: h.washers, product: 'Noldar inox, lot de 500', shop: 'Amazon', url: amazon('B0C8CWZR9X'), pack: 500, price: 18.9 },
-    { group: metal, name: 'Barres filetées M8, 1 m', need: h.rods, product: 'Lun Fix, lot de 10', shop: 'Amazon', url: amazon('B0C8JCTBZD'), pack: 10, price: 14.51 },
+    { group: metal, name: 'Vis M8 × 120, filetées jusqu’à la tête', need: h.level, product: 'ProRaje inox A2, DIN 933, lot de 10', shop: 'Amazon', url: amazon('B0GFN1Y11V'), pack: 10, price: 11.99 },
     { group: metal, name: 'Écrous frein M8', need: h.locknuts, product: 'Lot de 50', shop: 'Amazon', url: amazon('B0GXDSNTXH'), pack: 50, price: 8.99 },
     { group: metal, name: 'Inserts M8 × 20', need: h.inserts, product: 'Lot de 45, avec clé', shop: 'Amazon', url: amazon('B0FB3Z6GMQ'), pack: 45, price: 9.99 },
     { group: metal, name: 'Vis à bois 4 × 25', need: screws['4 × 25'], product: 'Spax Pozidriv, boîte de 200', shop: 'Amazon', url: amazon('B0057WZDZS'), pack: 200, price: 8.14 },
@@ -43,7 +43,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: metal, name: 'Vis à bois 4 × 60', need: screws['4 × 60'], product: 'Standers Pozidriv, boîte de 100', shop: leroy, url: `${LINKS.screw}standers-4-x-l-60-mm-82231855.html`, pack: 100, price: 8.59 },
     { group: metal, name: 'Vis à bois 5 × 50', need: screws['5 × 50'], product: 'Standers Pozidriv, boîte de 80', shop: leroy, url: `${LINKS.screw}standers-5-x-l-50-mm-82231861.html`, pack: 80, price: 9.99 },
     { group: metal, name: 'Vis à bois 5 × 60', need: screws['5 × 60'], product: 'Standers Pozidriv, boîte de 70', shop: leroy, url: `${LINKS.screw}standers-5-x-l-60-mm-82231862.html`, pack: 70, price: 8.99 },
-    { group: metal, name: 'Vis à bois 5 × 100', need: screws['5 × 100'], product: 'Spax Pozidriv, boîte de 80', shop: leroy, url: `${LINKS.screw}spax-5-x-l-100-mm-63283451.html`, pack: 80, price: 19.99 },
+    { group: metal, name: 'Vis à bois 5 × 100', need: screws['5 × 100'], product: 'Strüber Torx, boîte de 200', shop: 'Amazon', url: amazon('B0BV72NN1V'), pack: 200, price: 17.19 },
     { group: metal, name: 'Pieds réglables M10', need: h.feet, product: 'DAJAVE, lot de 16', shop: 'Amazon', url: amazon('B0FBFJY87G'), pack: 16, price: 22.16 },
     { group: metal, name: 'Rondelles larges M10, 30 mm', need: h.feet, product: 'Inox, lot de 30', shop: 'Amazon', url: amazon('B0HP8MRYNF'), pack: 30, price: 6.9 },
     { group: rest, name: 'Coulisses de 550 mm', need: l.chests.length, unit: 'paires', product: 'ToBeGreat, la paire', shop: 'Amazon', url: amazon('B0FSKRB7BX'), pack: 1, price: 23.71 },
@@ -59,6 +59,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: rest, name: 'Bac Euronorm 60 L, pour les copeaux', need: 1, product: '60 × 40 × 32 cm, parois pleines', shop: 'Tecnomat', url: 'https://www.tecnomat.fr/produits/bac-de-manutention-euronorm-60-l-60-x-40-x-h-32-cm-parois-pleines-289716.html', pack: 1, price: 15.9 },
     { group: rest, name: 'Extincteur à poudre, 2 kg', need: 1, product: 'Lifebox, ABC, NF', shop: leroy, url: `${LINKS.site}extincteur-2kg-nf-poudre-abc-lifebox-80100034.html`, pack: 1, price: 32.99 },
     { group: power230, name: 'Multiprises de 4 à interrupteur', need: 2, product: 'Electraline 35480, 23 cm', shop: 'Amazon', url: amazon('B0FPR4ZCQX'), pack: 1, price: 15.99 },
+    { group: power230, name: 'Rallonge de 3 m, une seule prise, pour la prise auto', need: 1, product: 'À choisir : 16 A, avec terre, 3G1,5 au moins', shop: '—', pack: 1 },
     { group: power230, name: 'Prises simples en saillie, avec terre', need: h.sockets, product: 'Lexman Surface blanche, bornes automatiques', shop: leroy, url: `${LINKS.site}prise-avec-terre-saillie-complet-surface-lexman-blanc-82603340.html`, pack: 1, price: 3.09 },
     { group: power230, name: 'Interrupteur général bipolaire 16 A, en saillie', need: 1, product: 'Schneider Mureva Styl MUR35033, gris', shop: 'Amazon', url: amazon('B073V8ZN8Z'), pack: 1, price: 15.02 },
     { group: power230, name: 'Groupe de 4 prises en saillie', need: 1, product: 'Miratic noir, 16 A', shop: 'Amazon', url: amazon('B0CYHW1HDF'), pack: 1, price: 12.29 },

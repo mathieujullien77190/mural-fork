@@ -10,12 +10,13 @@ Machines débranchées.
 |---|---|---|---|
 | Scie à onglet (Bosch GCM 12 GDL) | Du dessous de son socle, sans le pied, au dessus de sa table | 95 mm | Fiche de sa jumelle américaine, la GCM12SD (3,75 pouces) |
 | Scie à onglet | Largeur, rallonges rentrées, et profondeur, bras compris | 700 × 800 mm | Tes mesures |
-| Scie à onglet | Place et diamètre des trous de fixation | | Inconnus |
+| Scie à onglet | Place et diamètre des trous de fixation | 600 mm en largeur, 310 en profondeur | Tes mesures : **environ 60 cm** entre ceux de devant, **31 cm** de devant à derrière. Il manque la largeur entre ceux de derrière, le diamètre, et **la distance des trous de devant à la face du guide** : leur place en profondeur est supposée. À 60 cm, le boulon tombe sur la traverse, à 2 cm de son bout et 13 mm à côté du longeron : ça passe, mais avec une rondelle de 24 mm au plus dessous. Mesure au millimètre avant de couper |
+| Scie à onglet | Largeur, rallonges tirées | 840 mm | Moins de 84 cm seule, mais ses glissières y arrivent : ta mesure |
 | Scie à onglet | **De combien le bras part sur le côté, derrière, à 45° à gauche et à droite** | Dessiné droit | Il doit tourner sans toucher les côtés ni les prises |
 | Scie à onglet | **Diamètre de sa sortie de sciure** | | Inconnu : l'embout de l'aspirateur doit aller dessus |
 | Affleureuse, aspirateur | **Diamètre du trou du carter, et du bout du flexible** | 36 et 35 mm | Son plan, et une supposition : à mesurer avant d'acheter les tuyaux |
 | Raboteuse (Metabo DH 330) | Du dessous du socle au dessus de sa table | 95 mm | **Estimé** sur photo. Largeur et hauteur viennent de sa fiche : 579 et 574 mm |
-| Raboteuse | Longueur, rallonges ouvertes | 840 mm, et 360 fermées | Mesurée. La place fait 846 mm : la fiche dit 857 hors tout, **remesure avant de couper**, tout ce qui dépasse compris |
+| Raboteuse | Longueur, rallonges ouvertes | 840 mm, et 360 fermées | Mesurée. La place fait 846 mm : la fiche dit 857 hors tout, 84 cm confirmés par toi une deuxième fois. **Contrôle ce qui dépasse avant de couper** |
 | Raboteuse | Place de sa sortie de copeaux | À gauche, 24 cm au-dessus de sa table | **Estimée** sur photo. Son diamètre vient de la notice : 64 mm dedans, 102 dehors |
 | Perceuse (Bosch PBD 40) | De la semelle au bas du mandrin, tête remontée | 215 mm | **Estimé** sur photo |
 | Perceuse | Longueur de son câble | Dessiné à 1,80 m, sans mou | À mesurer : jamais de rallonge dans la multiprise |
@@ -30,8 +31,8 @@ Machines débranchées.
 
 ## 2. À mesurer dans le garage
 
-- **La pente du sol** : environ 9 cm sur 5 m, constante, mesurée au laser et au niveau de 2 m. Le sol descend **vers la droite, du côté de la porte**. Les tables restent de niveau, et chaque poteau a sa longueur : la page Calcul des coupes les donne, **du plus court au plus long, sur presque 10 cm**.
-- **Avant de couper les poteaux** : laser au mur, mesure du trait au sol à 12, 100, 178, 275, 365, 418, 488 et 555 cm du mur de gauche, contre le mur puis 65 cm devant. Les pieds ne rattrapent que **9 mm de chaque côté** : corrige la longueur de tout poteau qui s'écarte de plus de 5 mm. Rien n'est prévu pour une pente du mur vers toi.
+- **La pente du sol** : **environ 5 cm d'un bout à l'autre**, mesurée au laser en sept points, à environ 50 cm du mur, donc près des poteaux de devant : à peu près 9 mm par mètre. **Tu gardes ces chiffres** : le sol est très plat dans tout le garage, le réglage des pieds suffira. Contre le mur, ce n'est pas mesuré. Le bout de droite, à 555 cm, n'est pas mesuré : il est prolongé. Le sol descend **vers la droite, du côté de la porte**. Les tables restent de niveau, et chaque poteau a sa longueur : la page Calcul des coupes les donne, **du plus court au plus long, sur presque 5 cm**. À 365 cm, il y a un trou d'environ 7 mm, ignoré : c'est la place de V9 et V10, leur pied devra descendre d'autant, sur les 9 mm qu'il a.
+- **Les pieds rattrapent 9 mm de chaque côté.** Les poteaux sont à 12, 100, 178, 275, 365, 418, 488 et 555 cm du mur de gauche. Si un poteau tombe plus loin que ça au montage : trop long, recoupe son bas ; trop court, mets une cale dure sous son pied. V9 et V10, près du trou, sont les premiers à regarder.
 - La longueur libre, du mur de gauche au bout de droite : 5,58 m dans le modèle. L'établi fait 5,49 m, plus 9 cm de vide à gauche.
 - **La largeur du pied d'un bac** : 376 mm, supposés.
 - La place derrière : **68 cm** du bord des tables au dos des poteaux. Le mur n'est pas droit : mesure là où il avance le plus.
@@ -51,6 +52,7 @@ Machines débranchées.
 - **L'interrupteur général** : Schneider MUR35033, bipolaire 16 A. Montre-le à l'électricien avant de l'acheter. Pas de va-et-vient.
 - **Les quatre prises sous les plateaux** : Lexman Surface, 70 × 70 mm. Vérifie sur la boîte la terre, le 16 A et l'entrée du câble par derrière, puis mesure avant de percer.
 - **L'équerre** : mesurer son talon, longueur et épaisseur ; dessiné à 150 × 14 mm d'après la photo.
+- **La prise auto** : longueur des câbles de la scie, de la raboteuse et de l'affleureuse jusqu'à elle, et ce que dit la notice du Kärcher sur une rallonge. À voir avant d'acheter la rallonge ; elle est dessinée avec une taille supposée.
 - **Les multiprises et le groupe technique** : 230 × 74 × 37 mm d'après les photos du vendeur, et 198 × 64 × 40, cette épaisseur étant supposée. À mesurer à la réception. Il faut 25 cm de haut entre la table et l'étagère.
 
 ## 4. Pas encore dessiné

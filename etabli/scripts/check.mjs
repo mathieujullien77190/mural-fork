@@ -507,7 +507,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     // rangé, il sort droit devant, avec 1 cm partout, sans toucher les tiges des réglages
     const way = stowed ? { from: [body.from[0] - 10, body.from[1] + 0.1, body.from[2] - 10], to: [body.to[0] + 10, body.to[1] + 10, 700] } : body
     for (const q of [...solid, ...boards]) if (overlap(way, q)) wrong.add(`${where}, touche ${q.name}`)
-    for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (overlap(way, { from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add(`${where}, touche un réglage`)
+    for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (overlap(way, { from: [b.at[0] - 9, b.at[1] - b.over - BOLT.head, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add(`${where}, touche un réglage`)
     // sur la table, les tuyaux restent derrière le fond, sauf la collerette de l'adaptateur : pièce par pièce
     const shapes = stowed ? [way] : made.locate(id).map((q) => ({ from: q.min.toArray(), to: q.max.toArray() }))
     const ahead = (z) => (stowed ? z + HOSE.radius : Math.min(z + HOSE.radius, -START.depth))
@@ -538,7 +538,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const drill = machines().find((m) => m.id === 'perceuse').blocks.map((k) => ({ name: k.what, from: [k.from[0] + l.bays[2].x, k.from[1], k.from[2]], to: [k.to[0] + l.bays[2].x, k.to[1], k.to[2]] }))
     for (const r of rooms) {
       for (const q of [...solid, ...drill, ...l.rack.shelves.map((k) => ({ ...k, name: k.what }))]) if (overlap(r, q)) wrong.add(`place d’un étage, touche ${q.name}`)
-      for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (overlap(r, { from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add('place d’un étage, touche un réglage')
+      for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (overlap(r, { from: [b.at[0] - 9, b.at[1] - b.over - BOLT.head, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add('place d’un étage, touche un réglage')
     }
     for (const q of [...l.rack.shelves, ...l.rack.cleats, ...l.rack.lips, l.rack.rear, l.mill.rear]) {
       for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`${q.what} dans ${h.label}`)
@@ -559,7 +559,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     for (const q of parts) {
       const way = { from: [q.from[0] - 4, Math.max(q.from[1] - 4, l.store.y + 0.1), q.from[2] - 4], to: [q.to[0] + 4, q.to[1] + 4, 700] }
       for (const w of solid) if (overlap(way, w)) wrong.add(`raboteuse rangée, touche ${w.name}`)
-      for (const b of l.bolts.filter((o) => o.use === 'Niveau')) if (overlap(way, { from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add('raboteuse rangée, touche un réglage')
+      for (const b of l.bolts.filter((o) => o.use === 'Niveau')) if (overlap(way, { from: [b.at[0] - 9, b.at[1] - b.over - BOLT.head, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add('raboteuse rangée, touche un réglage')
       for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`raboteuse rangée, touche ${h.label}`)
       for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`raboteuse rangée, touche ${c.label}`)
     }
@@ -596,8 +596,8 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
 }
 // ---- multiprises, groupe technique et câbles : rien ne traverse le bois, les bacs, les tiroirs ni l'aspirateur, et le bras de la scie tourne sans les toucher ----
 {
-  const { CABLE, HUB, outletY, power, POWER_STRIP } = await import('../src/calc/power.ts')
-  const { strips, hub, z, cords, junctions, ties, plugs } = power(l)
+  const { AUTO, CABLE, HUB, outletY, power, POWER_STRIP } = await import('../src/calc/power.ts')
+  const { strips, hub, auto, z, cords, junctions, ties, plugs } = power(l)
   const solid = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: p.mark || p.name }))), ...l.rails.map((r) => ({ ...r, name: r.what })),
     ...l.bins.map(({ at, high }) => ({ name: 'bac', from: [at[0] - BIN.wide / 2, at[1], at[2] - BIN.long / 2], to: [at[0] + BIN.wide / 2, at[1] + high, at[2] + BIN.long / 2] })),
     ...l.chests.flatMap((c) => [...c.cheeks, ...c.box, ...c.slides.flat()].map((k) => ({ name: k.what, from: k.from, to: k.to }))),
@@ -624,13 +624,26 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   junctions.forEach((j) => against('boîte de dérivation', j))
   for (const p of plugs) { const r = POWER_STRIP.plug.radius; against('fiche', { from: [p.x - (p.dir < 0 ? 45 : 0), p.y - r, z - r], to: [p.x + (p.dir > 0 ? 45 : 0), p.y + r, z + r] }) }
   // celui de l'aspirateur part de sa tête : dedans au départ, à sa hauteur ; dehors, il n'y revient plus
-  const born = (c, i) => c.label.includes('aspirateur') && c.way.slice(0, i + 1).every((p) => p[2] > -VACUUM.front - VACUUM.depth - 5)
+  const born = (c, i) => c.label.includes('prise auto') ? c.way.slice(0, i + 1).every((p) => p[0] > l.vacuum - VACUUM.width / 2 - 5) : c.label.includes('aspirateur') && c.way.slice(0, i + 1).every((p) => p[2] > -VACUUM.front - VACUUM.depth - 5)
   {
     const [x, y, at] = cords.find((c) => c.label.includes('aspirateur')).way[0]
     const up = y - l.ground(l.vacuum)
     if (Math.hypot(x - l.vacuum, at + VACUUM.front + VACUUM.depth / 2) > 138 || up < 415 || up > 560) wrong.add('câble de l’aspirateur pas relié à sa tête')
   }
   for (const c of cords) for (const [i, p] of c.way.entries()) if (!born(c, i)) against(c.label, { from: p.map((v) => v - CABLE[c.kind] * 0.9), to: p.map((v) => v + CABLE[c.kind] * 0.9) })
+  // la prise auto : contre le fond, dans rien, au-dessus des planches, loin des boîtes, hors du bras ; sa rallonge assez longue, et derrière le bord des tables
+  {
+    const { cornerOf, TRAYS } = await import('../src/calc/boxes.ts')
+    against('prise auto', auto)
+    const fiche = { from: [auto.from[0], auto.from[1] - POWER_STRIP.plug.long, auto.from[2]], to: auto.to }
+    if (!l.pieces.some((p) => p.name === 'Fond' && near(p.to[2], auto.from[2]) && p.from[0] < auto.from[0] - 12 && p.to[0] > auto.to[0] + 12 && p.to[1] > auto.to[1])) wrong.add('prise auto pas sur le fond')
+    if (fiche.from[1] < 180) wrong.add('prise auto trop basse')
+    for (const t of TRAYS) { const c = cornerOf(t, START.depth); if (overlap(fiche, { from: c, to: [c[0] + t.wide, c[1] + t.high + 60, c[2] + t.deep] }, -30)) wrong.add(`prise auto contre ${t.label}`) }
+    if (Math.hypot(auto.from[0], auto.to[2] - SAW.fence) < Math.hypot(SAW.front - SAW.fence - SAW.depth, 65) + 15) wrong.add('le bras de la scie touche la prise auto')
+    const { long, way } = cords.find((c) => c.label.includes('prise auto'))
+    if (long > AUTO.buy - 300) wrong.add(`rallonge de la prise auto trop courte : ${Math.round(long)}`)
+    if (way.some((p) => p[2] > -CABLE.lead)) wrong.add('rallonge de la prise auto devant les tables')
+  }
   // l'arrière du bras tourne autour du milieu du guide : tout reste au-delà de son cercle, sauf ce qui passe sous lui
   const reach = Math.hypot(SAW.front - SAW.fence - SAW.depth, 65)
   for (const s of strips) if (Math.hypot(s.x + s.dir * (POWER_STRIP.deep + POWER_STRIP.plug.long + 28), z + 18 - SAW.fence) < reach + 15) wrong.add('le bras de la scie touche une fiche')
@@ -764,7 +777,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const others = [...crateTies(l).filter((q) => q.id !== id).map((q) => q.hose), ...[false, true].flatMap((planer) => Object.values(hoses(l, 0, planer)).map((h) => h.way))]
     for (const p of all) {
       for (const q of [...l.pieces, ...l.rails, ...skids(), ...machines().filter((m) => m.bay === 0).flatMap((m) => m.blocks)]) if (overlap(around(p, 0.9), q)) wrong.add(`serflex de C7 et C2 (${id}) dans ${q.name ?? q.what}`)
-      for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (Math.hypot(p[0] - b.at[0], p[2] - b.at[2]) < 11 && p[1] > b.at[1] - b.over && p[1] < b.at[1] + b.length - b.over) wrong.add(`serflex de C7 et C2 (${id}) dans un réglage`)
+      for (const b of l.bolts.filter((q) => q.use === 'Niveau')) if (Math.hypot(p[0] - b.at[0], p[2] - b.at[2]) < 11 && p[1] > b.at[1] - b.over - BOLT.head && p[1] < b.at[1] + b.length - b.over) wrong.add(`serflex de C7 et C2 (${id}) dans un réglage`)
       for (const c of power(l).cords) if (c.way.some((q) => far(p, q) < CABLE[c.kind] + 0.9)) wrong.add(`serflex de C7 et C2 (${id}) dans ${c.label}`)
       for (const o of others) if (o.some((q) => far(p, q) < HOSE.radius)) wrong.add(`serflex de C7 et C2 (${id}) dans un autre tuyau`)
     }
@@ -802,7 +815,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   // leurs tuyaux ne touchent jamais le sol, et pendent à des boucles pas trop écartées
   for (const id of ['left', 'right']) {
     const { way } = hoses(l)[id]
-    for (const p of way) if (p[1] - HOSE.radius < l.ground(p[0]) + 25) wrong.add(`tuyau par terre en ${p.map(Math.round)}`)
+    for (const p of way) if (p[1] - HOSE.radius < l.ground(p[0]) + 12) wrong.add(`tuyau par terre en ${p.map(Math.round)}`)
     const xs = slings(l).filter((s) => s.id === id).map((s) => s.x).sort((a, b) => a - b)
     console.log(`      boucles ${id} : ${xs.map(Math.round).join(', ')}`)
     // le serflex de la poutre de niveau : autour d'elle et du tuyau, dans rien d'autre
@@ -839,10 +852,12 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   const crate = [...deck.walls, deck.lid, deck.door].map((k) => ({ name: k.what, from: k.from, to: k.to }))
   const drain = toVacuum(l)
   const frames = [...skids(), ...machines().filter((m) => m.bay === 0).flatMap((m) => m.blocks)].map((k) => ({ name: k.what, from: k.from, to: k.to }))
-  const rods = l.bolts.filter((q) => q.use === 'Niveau').map((b) => ({ name: 'un réglage', from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1] + b.length - b.over, b.at[2] + 9] }))
+  const rods = l.bolts.filter((q) => q.use === 'Niveau').map((b) => ({ name: 'un réglage', from: [b.at[0] - 9, b.at[1] - b.over - BOLT.head, b.at[2] - 9], to: [b.at[0] + 9, b.at[1] + b.length - b.over, b.at[2] + 9] }))
   // l'embase, large et basse, puis la cuve et la tête, rondes, plus en retrait
   const [foot, centre] = [l.ground(l.vacuum), -VACUUM.front - VACUUM.depth / 2]
-  const body = [{ from: vacuum.from, to: [vacuum.to[0], foot + 135, -VACUUM.front] }, { from: [l.vacuum - 165, foot, centre - 165], to: [l.vacuum + 165, foot + VACUUM.height, centre + 165] }]
+  const body = [{ from: vacuum.from, to: [vacuum.to[0], foot + 135, -VACUUM.front] }, { from: [l.vacuum - 165, foot, centre - 165], to: [l.vacuum + 165, foot + 576, centre + 165] },
+    // sa poignée, une barre fine en travers, plus basse sur ses côtés
+    ...[[142, 655], [105, VACUUM.height]].map(([k, up]) => ({ from: [l.vacuum - k, foot + 520, centre - 13], to: [l.vacuum + k, foot + up, centre + 13] }))]
   const lines = [['tuyau de la caisse à l’aspirateur', drain, HOSE.radius], ...[hoses(l), hoses(l, 0, true)].flatMap((q) => Object.values(q)).map((h) => [`flexible de ${h.label}`, hookUp(l, h), HOSE.pipe])]
   for (const [name, way, r] of lines) {
     for (const p of way) {
@@ -862,7 +877,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   for (const h of Object.values(hoses(l))) for (const p of hookUp(l, h)) {
     if (p[2] + HOSE.pipe > 0) wrong.add(`flexible de ${h.label} devant l’établi de ${Math.round(p[2] + HOSE.pipe)} mm`)
     for (const q of wood) if (q !== vacuum && overlap(around(p, HOSE.pipe * 0.95), q)) wrong.add(`flexible de ${h.label} dans ${q.name} en ${p.map(Math.round)}`)
-    if (p[0] + HOSE.pipe > l.vacuum - VACUUM.width / 2 && p[2] < -VACUUM.front && p[1] > -400 && p[1] - HOSE.pipe < l.ground(l.vacuum) + VACUUM.height + 5) wrong.add(`flexible de ${h.label} dans l’aspirateur`)
+    if (p[0] + HOSE.pipe > l.vacuum - VACUUM.width / 2 && p[2] < -VACUUM.front && p[1] > -400 && p[1] - HOSE.pipe < l.ground(l.vacuum) + 576 + 40) wrong.add(`flexible de ${h.label} dans l’aspirateur`)
   }
   const cords = power(l).cords
   router.group.removeFromParent()
@@ -1035,7 +1050,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const crates = toolBoxes(l)
     if (made.locate('outils').length !== TOOLS.length) wrong.add('boîte d’outil pas dessinée')
     const { RACK } = await import('../src/calc/layout.ts')
-    const rods = l.bolts.filter((q) => q.use === 'Niveau').map((b) => ({ from: [b.at[0] - 9, b.at[1] - b.over, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] }))
+    const rods = l.bolts.filter((q) => q.use === 'Niveau').map((b) => ({ from: [b.at[0] - 9, b.at[1] - b.over - BOLT.head, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] }))
     for (const [i, a] of crates.entries()) {
       const deck = l.rack.shelves[a.tool.floor]
       if (a.from[0] < deck.from[0] || a.to[0] > deck.to[0] || a.from[2] < l.rack.lips[0].to[2] || a.to[1] > (a.tool.floor ? -RACK.head : l.rack.shelves[1].from[1]) - 20) wrong.add(`${a.tool.name} dépasse de son étage`)

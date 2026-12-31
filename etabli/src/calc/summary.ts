@@ -19,7 +19,6 @@ export const SHEET = { length: 1600, width: 800, price: 63.99, cut: KERF }
 export const PRICES = { bar: 5.9, strip: 4.79 }
 /** Barres achetées en plus des coupes, au cas où, à la demande de l'utilisateur : tant de chevrons, et autant de lambourdes. */
 export const SPARE = 1
-const ROD = { length: 1000, cut: 3 }
 
 export const cutList = (l: Layout) => {
   const rows: { name: string; length: number; marks: string[] }[] = []
@@ -121,11 +120,9 @@ export const sheetParts = (l: Layout): Part[] => boards(l).flatMap(({ name, long
 export const plates = (l: Layout): string[][] => packSheets(sheetParts(l), SHEET, SHEET.cut).map((s) => s.map((p) => `${p.long} × ${p.wide}`))
 export const hardware = (l: Layout) => {
   const [frame, level] = [l.bolts.filter((b) => b.use === 'Châssis').length, l.bolts.filter((b) => b.use === 'Niveau').length]
-  const rods = Math.ceil(level / Math.floor(ROD.length / (LEVEL_ROD + ROD.cut)))
-  return { frame, level, rods, nuts: frame + 3 * level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 4 * (l.spans.length + mdfParts(l).length), sockets: l.outlets.length - 1 }
+  return { frame, level, nuts: frame + level, locknuts: level, washers: 2 * frame + 3 * level, inserts: level, feet: l.posts.length, screws: 3 * l.pieces.filter((p) => p.part === 'traverses').length, back: 4 * (l.spans.length + mdfParts(l).length), sockets: l.outlets.length - 1 }
 }
-const head = WASHER + 2 * NUT + 0.8
-export const travel = { up: LEVEL_ROD - head - TALL - PLAY - KEY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
+export const travel = { up: LEVEL_ROD - WASHER - TALL - PLAY - KEY - BITE, down: PLAY - LOCKNUT - NUT - 2 * WASHER }
 const DENSITY = { pine: 480, panel: 600, mdf: 750 } // kg/m³
 export const weight = (l: Layout) => l.pieces.reduce((s, p) => s + (p.to.reduce((v, t, i) => v * (t - p.from[i]), 1) / 1e9) * (p.mark ? DENSITY.pine : isMdf(p) ? DENSITY.mdf : DENSITY.panel), 0) + l.stays.reduce((n, k) => n + (k.to.reduce((v, t, i) => v * (t - k.from[i]), 1) / 1e9) * DENSITY.pine, 0)
 /** Bois d'un tiroir (kg). */
@@ -169,9 +166,8 @@ const hardwareRows = (l: Layout): string[][] => {
   const h = hardware(l)
   return [
     [`Boulon M8 × ${BOLT.length}, tête hexagonale, zingué, classe 8.8 (DIN 931)`, `**${h.frame}**`, 'Châssis, tout fait, rien à couper : deux par croisement, et deux par cale de la planche de devant'],
-    [`Tige filetée M8, ${LEVEL_ROD} mm`, `**${h.level}**`, 'Réglages de niveau : deux par traverse des tables, et quatre par place'],
-    ['**Barre de tige filetée M8 de 1 m**', `**${h.rods}**`, 'Pour couper les tiges des réglages'],
-    ['Écrou M8', `**${h.nuts}**`, 'Un par boulon du châssis, trois par réglage'],
+    [`Vis M8 × ${LEVEL_ROD}, tête hexagonale, filetée jusqu’à la tête (DIN 933)`, `**${h.level}**`, 'Toute faite, rien à couper. Réglages de niveau : deux par traverse des tables, et quatre par place'],
+    ['Écrou M8', `**${h.nuts}**`, 'Un par boulon du châssis, un par réglage'],
     ['Écrou frein M8', `**${h.locknuts}**`, 'Un par réglage'],
     ['Rondelle M8', `**${h.washers}**`, 'Sous chaque tête et chaque écrou'],
     ['Insert à visser M8 × 20, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],

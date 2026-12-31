@@ -45,7 +45,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   sun.shadow.bias = -0.0004
   sun.shadow.normalBias = 2.5
   Object.assign(sun.shadow.camera, { left: -3300, right: 3300, top: 1700, bottom: -1700, near: 200, far: 7000 })
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14000, 9000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.95 }))
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14000, 9000, 140, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.95 }))
   ground.receiveShadow = true
   // le mur au bout de gauche ; vu de dehors, il s'efface
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(3200, 2000).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.95 }))
@@ -90,8 +90,11 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     slide()
     sizes.visible = state.sizes
     // le sol descend, comme dans son garage
-    ground.position.y = plan.ground(0) - 0.5
-    ground.rotation.z = Math.atan(plan.ground(1) - plan.ground(0))
+    ground.position.y = -0.5
+    const { position } = ground.geometry.attributes
+    for (let i = 0; i < position.count; i++) position.setY(i, plan.ground(position.getX(i)))
+    position.needsUpdate = true
+    ground.geometry.computeVertexNormals()
     wall.position.set(-ROOM.wall, plan.floor + 900, -300)
     redraw()
   }

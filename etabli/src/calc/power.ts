@@ -25,6 +25,11 @@ export const outletY = (o: { y: number; long: number; pitch: number; shift: numb
 export interface Tie { at: P3; axis: number; r: number; face: P3; off?: number }
 /** De combien l'aspirateur sort sans débrancher : tout entier, et de quoi l'ouvrir. */
 export const VACUUM_OUT = 600
+/**
+ * Prise « auto », à la demande de l'utilisateur : une rallonge à une seule prise, branchée sur celle de l'aspirateur, qui part alors avec la machine. La machine y va seulement quand il le veut ; sinon elle reste sur sa multiprise.
+ * Tenue sur le fond, à droite de la scie, ouverte vers le bas : la sciure n'y tombe pas. Taille de la prise supposée. `x`, `y` : son milieu, son bas ; `socket` : la prise de l'aspirateur, depuis le milieu de sa tête et le sol, lue sur sa 3D ; `buy` : longueur à acheter.
+ */
+export const AUTO = { x: 470, y: 230, high: 70, radius: 22, socket: { x: -60, y: 525, z: 163 }, buy: 3000 }
 /** Fiche au bout d'un cordon : la face de sa prise en `x`, vers où elle regarde. */
 export interface Plug { x: number; y: number; dir: number; into: 'strip' | 'hub' }
 export interface Cord { label: string; kind: 'main' | 'lead' | 'lamp'; plug?: Plug; way: P3[]; long: number }
@@ -129,6 +134,17 @@ export const power = (l: Layout) => {
     add('Câble de l’aspirateur', 'lead', [[x, -490, -VACUUM.front - VACUUM.depth / 2 - 130], [x, -490, behind], [x, -660, behind], [turn, -660, behind], [turn, high, behind], [turn, high, front], [404, high, front], [404, high, back], [end - 24, high, back], [end - 24, high, z + 13], [end - 24, y, z + 13], [end - 24, y, z], [end, y, z]], { x: right - POWER_STRIP.deep, y, dir: -1, into: 'strip' })
     for (const at of [turn - 30, 640, 440]) ties.push({ at: [at, high, front], axis: 0, r: CABLE.lead, face: [0, 0, 1] })
   }
+  // la rallonge de la prise auto : devant l'aspirateur, le long de V9, au fond devant V10, puis contre le bord du fond, en retrait de sa face, jusqu'au-dessus de sa prise
+  const inlet: P3 = [l.vacuum + AUTO.socket.x, l.ground(l.vacuum) + AUTO.socket.y, -VACUUM.front - VACUUM.depth / 2 + AUTO.socket.z]
+  const front = -l.settings.depth
+  const auto = { inlet, from: [AUTO.x - AUTO.radius, AUTO.y, front] as P3, to: [AUTO.x + AUTO.radius, AUTO.y + AUTO.high, front + 2 * AUTO.radius] as P3 }
+  {
+    const [side, edge, y, low, cross] = [v10.to[0] + 9, v10.from[0] - 9, inlet[1], -580, -270]
+    const [near, far, slot, loop] = [inlet[2] + POWER_STRIP.plug.long, v10.to[2] + CABLE.off, front - 5, AUTO.y + AUTO.high + 24]
+    const face = front + AUTO.radius
+    add('Câble de la prise auto', 'lead', [[inlet[0], y, near], [inlet[0], y, near + 12], [inlet[0], low, near + 12], [560, low, -55], [side, low, -55], [side, low, -540], [side, cross, -540], [side, cross, far], [edge, cross, far], [edge, cross, -588], [edge, -95, -588], [edge, -45, slot], [edge, loop, slot], [edge, loop, face], [AUTO.x, loop, face], [AUTO.x, AUTO.y + AUTO.high, face]])
+    ties.push({ at: [side, low, -62], axis: 2, r: CABLE.lead, face: [1, 0, 0], off: 9 }, { at: [(v10.from[0] + v10.to[0]) / 2, cross, far], axis: 0, r: CABLE.lead, face: [0, 0, 1] }, { at: [edge, 265, slot], axis: 1, r: CABLE.lead, face: [-1, 0, 0], off: 9 })
+  }
   /** Du devant d'une poutre au dos du poteau : dessous la poutre, en `beside`, à côté de ce qui est boulonné au poteau. */
   const rise = (p: { from: P3; to: P3 }, beside: number, px: number, x: number): P3[] => [[beside, under(p), lane], [beside, under(p), cord], ...climb(px, under(p), x)]
   const [v2, v16, side2, side16] = ['V2', 'V16', 'H8', 'H22'].map(beam)
@@ -167,7 +183,7 @@ export const power = (l: Layout) => {
   }
   // et au dos des poteaux
   for (const x of [middle(v2), v8.from[0] + 10, v10.to[0] - 10, middle(v16)]) for (const y of [-700, -480, -260, -130]) ties.push({ at: [x, y, cord], axis: 1, r: CABLE.main, face: rear })
-  return { strips, hub, z, plugs, cords, junctions, ties }
+  return { strips, hub, auto, z, plugs, cords, junctions, ties }
 }
 /** Cordon du laser ou de la CNC, sur la table du bout : un seul chacun, dans la prise de gauche, à la demande de l'utilisateur. Il sort derrière la machine, à sa demande, longe son côté gauche et remonte par-dessus le bord. Place exacte de son entrée supposée : au dos du laser ; dans la carte de commande de la CNC, entre elle et son cadre. */
 export const tableLead = (l: Layout, machine: 'laser' | 'cnc'): P3[] => {

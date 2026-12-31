@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { canvasTexture, strand } from '#lib/three'
-import { CABLE, HUB, outletY, POWER_STRIP, type Cord, type Tie } from './calc/power.ts'
+import { AUTO, CABLE, HUB, outletY, POWER_STRIP, type Cord, type Tie } from './calc/power.ts'
 import { MASTER, SOCKETS, type P3 } from './calc/layout.ts'
 import { box, paint, rod } from './shapes.ts'
 
@@ -88,6 +88,24 @@ export const plug = (x: number, y: number, z: number, dir: number): THREE.Mesh[]
   return [rod(M.black, radius, [x + dir * 1.3, y, z], [x + dir * long * 0.6, y, z]), rod(M.black, radius * 0.8, [x + dir * long * 0.6, y, z], [x + dir * long, y, z], CABLE.lead + 2)]
 }
 export const cable = (way: readonly P3[], kind: Cord['kind']) => new THREE.Mesh(strand(way, CABLE[kind], 10), M.black)
+/** Prise de la rallonge auto, tenue sur le fond par deux brides vissées, ouverte vers le bas, et son papier. Origine : le milieu de son dessous, contre le fond. */
+export const createAuto = (): THREE.Group => {
+  const { radius: r, high } = AUTO
+  const g = new THREE.Group().add(rod(M.black, r - 3, [0, 0, r], [0, high, r]), rod(M.black, r, [0, 0, r], [0, 26, r]), rod(M.hole, r - 5, [0, -0.4, r], [0, 0, r]))
+  for (const y of [34, 56]) g.add(rod(M.grey, r - 2, [0, y, r], [0, y + 6, r]), ...[-1, 1].map((k) => box(M.grey, [Math.min(k * (r - 8), k * (r + 12)), y, 0], [Math.max(k * (r - 8), k * (r + 12)), y + 6, 2])))
+  const map = canvasTexture(280, 128, (c) => {
+    c.fillStyle = '#f6efcf'
+    c.fillRect(0, 0, 280, 128)
+    c.fillStyle = '#14202c'
+    c.font = '700 40px system-ui, sans-serif'
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    ;['Aspi auto', '1 machine'].forEach((t, i) => c.fillText(t, 140, 40 + i * 50, 268))
+  })
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(52, 24), new THREE.MeshStandardMaterial({ map, roughness: 0.95 }))
+  paper.position.set(r + 42, high / 2, 0.4)
+  return g.add(paper)
+}
 export const createHub = () => createOutlets(HUB, 1, true)
 export const createJunction = ({ from, to }: { from: P3; to: P3 }) => box(M.grey, from, to)
 /** Attache à clouer : un petit étrier blanc par-dessus le câble, et la tête de son clou à côté. */

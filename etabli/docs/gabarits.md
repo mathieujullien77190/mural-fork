@@ -44,5 +44,5 @@ Dans la vue 3D, le bouton **Gabarits** les montre sur la table de droite, avec l
 
 1. Marque le centre de chaque croix au pointeau, ou avec une vis.
 2. **Boulons** : le logement d'abord, 20 mm, profond de 17, sur la face **dehors** du croisement, celle qui ne touche pas l'autre chevron. Jamais sur les deux faces. Puis 9 mm, la moitié de chaque côté.
-3. **Réglages** : 8,5 mm à travers les poutres (H) et les coulisses (C1 à C5, C7). Dans les traverses (P) et les glissières (C6, C8, C9, C10), **par-dessous seulement**, sans traverser : c'est la place de l'insert, 35 mm de profondeur.
+3. **Réglages** : 8,5 mm à travers les poutres (H) et les coulisses (C1 à C5, C7). Dans les traverses (P) et les glissières (C6, C8, C9, C10), **par-dessous seulement**, sans traverser : c'est la place de l'insert, 38 mm de profondeur.
 4. **Fais d'abord un seul croisement**, et monte-le. Si les deux boulons passent, continue.

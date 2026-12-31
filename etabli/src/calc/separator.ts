@@ -119,7 +119,7 @@ export const mouth = (l: Layout, back: number): P3 => {
 const leave = ([x, y, z]: P3): P3 => [x + PLUG.out, y, z]
 /** Ils descendent entre la caisse et la coulisse, puis passent sous elle et ses tiges. */
 export const DROP = SEPARATOR.shift + SEPARATOR.wide / 2 + HOSE.radius + 4
-/** Le flexible, là où il monte derrière V9, au milieu du poteau, contre lui, à la demande de l'utilisateur ; `over` : là où il repart vers les manchons ; `low` : là où il revient, sous la planche percée ; `tie` : son serflex, au-dessus de C2 ; `free` : sa longueur après lui, la même pour les quatre manchons, à la demande de l'utilisateur : assez pour celui de l'affleureuse, le plus loin ; sur les autres, le reste fait une boucle vers le fond. */
+/** Le flexible, là où il monte derrière V9, au milieu du poteau, contre lui, à la demande de l'utilisateur ; `over` : là où il repart vers les manchons ; `low` : là où il revient devant, sous la planche percée, plus bas que la poignée de l'aspirateur, qu'il enjambe d'environ 1,5 cm ; `tie` : son serflex, au-dessus de C2 ; `free` : sa longueur après lui, la même pour les quatre manchons, à la demande de l'utilisateur : assez pour celui de l'affleureuse, le plus loin ; sur les autres, le reste fait une boucle vers le fond. */
 export const POST = { x: 452, z: -84 - HOSE.radius - 2, over: -254, low: -280, tie: -296, free: 700 }
 /** Ce qui reste du flexible après son serflex (mm). */
 export const freeOf = (way: P3[]): number => {
@@ -131,7 +131,9 @@ export const hookUp = (l: Layout, to: Hose): P3[] => {
   const [x, y] = to.end
   const start = leave(mouth(l, SWIRL.inlet))
   const [over, deep, front] = [POST.over, start[2], -HOSE.pipe - 1]
-  const run = (back: number) => rounded([start, [DROP, start[1], deep], [DROP, -405, deep], [POST.x, -405, deep], [POST.x, -405, POST.z], [POST.x, over, POST.z], [POST.x, over, POST.z - back], [x, POST.low, POST.z - back], [x, POST.low, front], [x, y, front], [x, y, PLUG.out - DOCK.front]], HOSE.tight, 8) as P3[]
+  // celui de l'affleureuse passe devant la poignée de l'aspirateur : il reste bas, sous la planche percée ; les autres l'enjambent
+  const high = x > l.vacuum + 105 ? POST.low : over
+  const run = (back: number) => rounded([start, [DROP, start[1], deep], [DROP, -405, deep], [POST.x, -405, deep], [POST.x, -405, POST.z], [POST.x, over, POST.z], [POST.x, over, POST.z - back], [x, high, POST.z - back], [x, POST.low, front], [x, y, front], [x, y, PLUG.out - DOCK.front]], HOSE.tight, 8) as P3[]
   // la boucle vers le fond prend juste ce qu'il y a de trop
   let [least, most] = [1, 400]
   for (let i = 0; i < 24; i++) {
