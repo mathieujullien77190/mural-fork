@@ -4,7 +4,7 @@ Prix, liens et quantités : page **Achats**. Ici, seulement ce qu'il faut savoir
 
 ## Bois
 
-- Chevrons et lambourdes : **livrables**, environ 230 kg, 79,90 € de port d'après la grille du magasin. Livré, tu ne choisis pas : compte deux ou trois chevrons de plus.
+- Chevrons et lambourdes : **livrables**, environ 310 kg avec le range-bois. Le port augmente avec le poids : relis-le dans le panier avant de payer. Livré, tu ne choisis pas : compte deux ou trois chevrons de plus.
 - Pour trier toi-même, à Melun Cesson : [chevron à 8,29 €](https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html) et [lambourde à 4,79 €](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html). Prends les plus droits.
 - Bois traité : **masque FFP2** pour le dégauchir et le couper, et ne brûle pas les copeaux.
 - Contreplaqué de 15 : aucun à Melun Cesson, 4 à Brie-Comte-Robert. MDF : sur commande à Melun Cesson. Garde-le au sec, il gonfle.
@@ -13,7 +13,7 @@ Prix, liens et quantités : page **Achats**. Ici, seulement ce qu'il faut savoir
 ## Visserie
 
 - Lun Fix ajoute 12 à 14 € de port : mets tous ses articles dans le même panier.
-- Boulons vendus au kilo, « environ » : **compte-les à la réception**, il n'y en a que 16 d'avance.
+- Boulons vendus au kilo, « environ » : **compte-les à la réception**, le nombre d'un lot n'est pas garanti.
 - Inserts : **mesure le trou à percer et le creux de la clé** avant de percer, la fiche ne les donne pas.
 - Vis de 5 × 100 : tête **Torx**, pas cruciforme comme les autres. Sans doute un embout TX25, la fiche ne le dit pas : vérifie sur la boîte.
 
@@ -26,10 +26,16 @@ Prix, liens et quantités : page **Achats**. Ici, seulement ce qu'il faut savoir
 
 ## Pieds
 
-- En M10, **200 kg au moins par pied** : environ 40 kg en temps normal, 150 si quelqu'un monte sur un coin.
+- Les mêmes pour l'établi et le range-bois : il en faut **deux lots de 16**.
+- En M10, **200 kg au moins par pied** : sous l'établi, environ 40 kg en temps normal, 150 si quelqu'un monte sur un coin ; sous le range-bois plein, environ 55 kg en moyenne et 175 pour le plus chargé.
 - Les 450 kg des DAJAVE sont annoncés sans dire si c'est par pied ou pour le lot. **Ne monte pas sur l'établi** tant que ce n'est pas clair.
 - Une rondelle large de 30 mm par pied, sinon le bois s'écrase.
-- Il n'en restait qu'un lot. Sinon : [Kora, 600 kg par pied](https://www.amazon.fr/dp/B076TRMD58), 163,68 € les 16, ou [SINJEUN](https://www.amazon.fr/dp/B0FB3VP7PC), 15,99 € le lot, charge non indiquée.
+- Il n'en restait **qu'un lot**, il en manque donc un. Sinon : [Kora, 600 kg par pied](https://www.amazon.fr/dp/B076TRMD58), 163,68 € les 16, ou [SINJEUN](https://www.amazon.fr/dp/B0FB3VP7PC), 15,99 € le lot, charge non indiquée.
+
+## Fixations au mur du range-bois
+
+- **Ne les achète pas avant de connaître le mur.** Dix-huit points, à travers 58 mm de bois : la vis doit dépasser d'au moins la longueur de sa cheville. Prix à relever.
+- Mur plein : vis à tête hexagonale et chevilles. Parpaing ou brique creuse : scellement chimique avec tamis. Placo seul : ça ne tient pas.
 
 ## Aspirateur et tuyaux
 
@@ -66,9 +72,9 @@ Prix, liens et quantités : page **Achats**. Ici, seulement ce qu'il faut savoir
 
 Tu les as déjà. Le dessin en compte deux de 60 × 40 × 32 cm et un de 60 × 40 × 20, 20 kg au plus dans chacun. **Mesure les tiens.**
 
-## Coulisses du tiroir
+## Coulisses des tiroirs
 
-550 mm, sortie totale, **12,7 mm d'épaisseur**, 45 kg la paire. Si tu changes de modèle, garde ces cotes : la caisse du tiroir est faite pour. Autre choix : [AOLISHENG](https://www.amazon.fr/dp/B07Z4MTG1X), 27,38 €, mêmes cotes.
+550 mm, sortie totale, **12,7 mm d'épaisseur**, 45 kg la paire. Si tu changes de modèle, garde ces cotes : les caisses des deux tiroirs sont faites pour. Il en faut deux paires. Autre choix : [AOLISHENG](https://www.amazon.fr/dp/B07Z4MTG1X), 27,38 €, mêmes cotes.
 
 ## Lampes
 

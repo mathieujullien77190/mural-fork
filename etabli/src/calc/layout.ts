@@ -85,11 +85,11 @@ export const DRILL_CUT = { board: 1600, width: 330, depth: 350, base: 30, back: 
 export const LAMP = { neck: 700, rise: 430, reach: 340, ring: 52, clamp: 35, front: 30, cable: 1500 }
 
 /**
- * Son laser, Sculpfun E1 Pro 21 W, fermé : rangé sous la table du bout, à gauche, à la place de deux bacs, ou posé dessus, au milieu, à sa demande. Tailles mesurées par l'utilisateur, sans le bouton du côté ni les prises de derrière ; hauteur : 21 cm mesurés, 21,5 gardés à sa demande.
- * `front` : du bord des tables à lui ; `kg` : poids de la fiche, carton compris.
+ * Son laser, Sculpfun E1 Pro 21 W, fermé : rangé sous la table du bout, au-dessus de la CNC, poussé à gauche pour laisser à sa droite la place du tuyau à main enroulé, ou posé dessus, à sa demande. Tailles mesurées par l'utilisateur, sans le bouton du côté ni les prises de derrière ; hauteur : 21 cm mesurés, 21,5 gardés à sa demande.
+ * `front` : du bord des tables à lui ; `side` : du poteau de gauche à lui, rangé, 1 cm à droite de la poutre haute de côté, qui descend plus bas que son capot ; `kg` : poids de la fiche, carton compris.
  */
-export const LASER = { width: 590, depth: 500, height: 215, front: 20, kg: 18 }
-/** Sa CNC à fraise, FoxAlien Masuter 4040, rangée au-dessus du laser, à la place d'un tiroir, à sa demande. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; posée dessus, elle est au ras du bord et à 2 mm du fond, sans dépasser, à sa demande ; `gap` : du laser à la planche qui la porte. */
+export const LASER = { width: 590, depth: 500, height: 215, front: 20, side: 68, kg: 18 }
+/** Sa CNC à fraise, FoxAlien Masuter 4040, rangée tout en bas, sous le laser, à sa demande : sans boîte autour, elle est plus facile à sortir de là. Tailles et poids de la fiche du vendeur. `front` : du bord des tables à elle, rangée ; posée dessus, elle est au ras du bord et à 2 mm du fond, sans dépasser, à sa demande ; `gap` : d'elle à la planche du laser. */
 export const MILL = { width: 670, depth: 600, height: 300, front: 20, gap: 12, kg: 11.3 }
 
 /** Raboteuse rangée à droite, quand la scie est au centre, sur son cadre tourné d'un quart de tour, à sa demande. `z` : son milieu ; `half` : la moitié de ce qu'elle prend d'avant en arrière, elle dépasse donc un peu devant, accepté ; `guide` : épaisseur des deux lambourdes qui la guident, rabotées : elles touchent son cadre, sans jeu, à sa demande ; `shift` : de l'arrière de son cadre au milieu ; `screws` : leurs vis, depuis le devant ; `pull` : ce dont elle avance pour sortir en entier, dans la vue ; `top` : dessus des poutres basses où elle pose, le plus haut possible, à sa demande : son capot passe 1 cm sous les poutres hautes de côté, manivelle démontée ou retournée, pas comptée, à sa demande. */
@@ -109,8 +109,8 @@ export const BIN = { long: 600, wide: 400, foot: 376, high: 320, low: 200, front
 export const SEPARATOR = { wide: 434, shift: -15, deep: 620, high: 446, front: 34, load: 45 }
 /** Profondeur des planches de MDF sous les tables, ronde à la demande de l'utilisateur : une coupe de moins. */
 export const DECK = 600
-/** Deux étages en MDF sous la perceuse, à la demande de l'utilisateur, pour ses outils dans leur boîte (`tools.ts`). `head` : place gardée en haut pour les réglages ; `load` : sur chacun, supposé ; `lip` : hauteur de la baguette de MDF collée au bord de derrière, à sa demande, pour que rien ne tombe. */
-export const RACK = { head: 200, load: 20, lip: 20 }
+/** Un étage en MDF sous la perceuse, pour ses outils dans leur boîte, empilées (`tools.ts`), et un tiroir au-dessus, à la demande de l'utilisateur. `load` : ce que l'étage porte, supposé ; `lip` : hauteur de la baguette de MDF collée au bord de derrière, à sa demande, pour que rien ne tombe. */
+export const RACK = { load: 30, lip: 20 }
 
 /**
  * Un tiroir au-dessus de chaque paire de bacs, et un sous la table de droite, au-dessus de son bac, sans poignée comme les autres, à la demande de l'utilisateur ; chacun s'ouvre en entier : coulisses à billes à sortie totale, une paire par tiroir. Tout en contreplaqué de 15.
@@ -119,6 +119,8 @@ export const RACK = { head: 200, load: 20, lip: 20 }
  * `gap` : jour entre la façade et chaque poteau : elle est entre eux, à fleur de leur devant, à sa demande ; `load` : charge conseillée (kg), sous les 45 annoncés pour la paire, tiroir compris.
  */
 export const DRAWER = { slide: { long: 550, high: 45, thick: 12.7 }, y: 580, face: 155, cheek: 47, side: 140, mid: 118.5, lift: 15, rib: { thick: 10, wide: 40 }, gap: 2, load: 30 }
+/** Tiroir à outils sous la perceuse, à la demande de l'utilisateur, pour clés, cutters et pinces : il monte jusque sous la poutre de niveau, à sa demande, depuis que l'arrivée de tuyau n'y passe plus. Coulisses à la hauteur de celles de l'autre. */
+export const THIN_DRAWER = { y: 635, face: 155, side: 137, mid: 63.5, load: 15 }
 
 /**
  * Lambourdes de sapin de 38 × 63 dégauchies, choix de l'utilisateur, pour tout ce qui était en tasseau : caissons des machines, rails, guides et butées des bacs. Collées, deux vis par croisement :
@@ -472,29 +474,27 @@ export const layout = (s: Settings) => {
       bins: sides.map((k) => ({ at: [x0 + (k * pitch) / 2, shelf + flat, stop + BIN.long / 2] as P3, high })),
     }
   })
-  // ---- sous la table du bout : le laser, sur une planche collée sur les deux poutres basses ----
+  // ---- sous la table du bout : la CNC, sur une planche collée sur les deux poutres basses ----
   const [inside, outside] = [far[0].x + THIN + 2, far[1].x - 2]
-  const laser = { x: (inside + outside) / 2, shelf: { what: 'Planche du laser', from: [inside, low + TALL, -20 - DECK] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
-  // au-dessus du laser, celle de la CNC, sur deux lambourdes debout vissées aux poteaux
-  const shelf = laser.shelf.to[1] + LASER.height + MILL.gap
-  const cleat = (x: number) => ({ what: 'Appui de la planche de la CNC', from: [x, shelf - tall, Z.derrière] as P3, to: [x + flat, shelf, Z.devant + TALL] as P3 })
-  const mill = {
-    x: laser.x,
-    shelf: { what: 'Planche de la CNC', from: [inside, shelf, -20 - DECK] as P3, to: [outside, shelf + PANEL, -20] as P3 },
+  const mill = { x: (inside + outside) / 2, shelf: { what: 'Planche de la CNC', from: [inside, low + TALL, -20 - DECK] as P3, to: [outside, low + TALL + PANEL, -20] as P3 } }
+  // au-dessus d'elle, celle du laser, sur deux lambourdes debout vissées aux poteaux
+  const shelf = mill.shelf.to[1] + MILL.height + MILL.gap
+  const cleat = (x: number) => ({ what: 'Appui de la planche du laser', from: [x, shelf - tall, Z.derrière] as P3, to: [x + flat, shelf, Z.devant + TALL] as P3 })
+  const laserX = far[0].x + THIN + LASER.side + LASER.width / 2
+  const laser = {
+    x: laserX,
+    shelf: { what: 'Planche du laser', from: [inside, shelf, -20 - DECK] as P3, to: [outside, shelf + PANEL, -20] as P3 },
     cleats: [cleat(far[0].x + THIN), cleat(far[1].x - flat)],
-    // sous son bord de derrière, à la demande de l'utilisateur
-    rear: { what: 'Appui de derrière, sous la CNC', from: [far[0].x + THIN + flat, shelf - tall, Z.derrière + TALL] as P3, to: [far[1].x - flat, shelf, Z.derrière + TALL + flat] as P3 },
+    // debout sur son bord de derrière, collée et vissée : dessous, elle toucherait la CNC, aussi profonde que la planche
+    rear: { what: 'Renfort de derrière, sur la planche du laser', from: [inside, shelf + PANEL, Z.derrière + TALL] as P3, to: [outside, shelf + PANEL + tall, Z.derrière + TALL + flat] as P3 },
+    /** Place du tuyau à main enroulé, à sa droite. */
+    side: [laserX + LASER.width / 2, outside] as [number, number],
   }
-  // ---- sous la perceuse : deux étages en MDF, l'un collé sur les deux poutres basses, l'autre à mi-hauteur sur deux lambourdes debout vissées aux poteaux ----
+  // ---- sous la perceuse : un étage en MDF, collé sur les deux poutres basses ; au-dessus, le tiroir à outils ----
   const [leftPost, away] = [far[1].x + THIN, close[0].x]
-  const deck = (what: string, y: number) => ({ what, from: [leftPost + 2, y, -20 - DECK] as P3, to: [away - 2, y + PANEL, -20] as P3 })
-  const upper = Math.round((low + TALL - RACK.head) / 2)
   const rack = {
-    shelves: [deck('Étage du bas, sous la perceuse', low + TALL), deck('Étage du haut, sous la perceuse', upper)],
-    lips: [low + TALL, upper].map((y) => ({ what: 'Baguette d’un étage, sous la perceuse', from: [leftPost + 2, y + PANEL, -20 - DECK] as P3, to: [away - 2, y + PANEL + RACK.lip, -20 - DECK + PANEL] as P3 })),
-    cleats: [leftPost, away - flat].map((x) => ({ what: 'Appui de l’étage, sous la perceuse', from: [x, upper - tall, Z.derrière] as P3, to: [x + flat, upper, Z.devant + TALL] as P3 })),
-    // sous son bord de derrière, à la demande de l'utilisateur : entre les deux appuis, devant les poteaux et le tuyau de la prise
-    rear: { what: 'Appui de derrière, sous la perceuse', from: [leftPost + flat, upper - tall, Z.derrière + TALL] as P3, to: [away - flat, upper, Z.derrière + TALL + flat] as P3 },
+    shelf: { what: 'Étage sous la perceuse', from: [leftPost + 2, low + TALL, -20 - DECK] as P3, to: [away - 2, low + TALL + PANEL, -20] as P3 },
+    lip: { what: 'Baguette de l’étage, sous la perceuse', from: [leftPost + 2, low + TALL + PANEL, -20 - DECK] as P3, to: [away - 2, low + TALL + PANEL + RACK.lip, -20 - DECK + PANEL] as P3 },
   }
   // ---- caisse à copeaux, sous la scie, sur les deux poutres du centre ----
   const bed = low + 2 * TALL
@@ -522,11 +522,12 @@ export const layout = (s: Settings) => {
   }
   // ---- tiroirs : une joue vissée sur les deux poteaux de chaque côté, la coulisse dessus, puis la caisse ----
   type Slab = { what: string; from: P3; to: P3; mdf?: boolean; batten?: boolean }
-  const chests = [close].map((cols) => {
-    const { y: y0, face, side } = DRAWER
+  // celui des outils, sous la perceuse, puis celui de la visserie : toujours le dernier (`rackPlace`)
+  const chests = [{ cols: [far[1], close[0]], size: THIN_DRAWER }, { cols: close, size: DRAWER }].map(({ cols, size }) => {
+    const { y: y0, face, side, mid: axis } = size
     const [a, b] = [cols[0].x + THIN, cols[1].x] // faces des poteaux
     const [front, bottom] = [Z.devant + TALL - PANEL, floor + y0 + DRAWER.lift]
-    const y = bottom + DRAWER.mid // milieu des coulisses
+    const y = bottom + axis // milieu des coulisses
     const { long, high, thick } = DRAWER.slide
     const [inner, outer] = [a + PANEL + thick, b - PANEL - thick]
     const back = front - long
@@ -546,6 +547,7 @@ export const layout = (s: Settings) => {
     ]
     const door = slab('Tiroir, façade', [a + DRAWER.gap, floor + y0, front], [b - DRAWER.gap, floor + y0 + face, front + PANEL])
     return {
+      load: size.load,
       cheeks: pair('Tiroir, joue de coulisse', (k) => (k ? [b - PANEL, b] : [a, a + PANEL]), DRAWER.cheek, [Z.derrière, front]),
       /** Les trois parties d'une coulisse : fixe, du milieu, et celle du tiroir. */
       slides: ([0, 1, 2] as const).map((n) => pair('Coulisse à billes', (k) => (k ? [b - PANEL - (n + 1) * third, b - PANEL - n * third] : [a + PANEL + n * third, a + PANEL + (n + 1) * third]), high - 8 * n, [back, front])),

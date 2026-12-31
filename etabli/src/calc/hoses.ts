@@ -9,8 +9,8 @@ import type { Screw } from './screws.ts'
 export const HOSE = { radius: 21, bend: 50, tight: 38, pipe: 20 }
 /** Trous dans le fond, pile au diamètre du tuyau, à la demande de l'utilisateur. Celui de l'affleureuse passe tout droit derrière son carter, au-dessus de l'encoche du bas. */
 export const HOLE = { y: 43, radius: 21.5 }
-/** Arrivées où se branche un tuyau à main, à la demande de l'utilisateur : une à gauche, sous la perceuse, une à droite, sous la table du bout. Devant, sous la poutre de niveau, face à lui : aucun trou dans le fond, sauf celui de l'affleureuse. `y` : juste sous la poutre, au-dessus de la raboteuse rangée. `front` : du bord des tables à leur bout. */
-export const PORTS = { left: { x: -1570, y: -194 }, right: { x: 1820, y: -194 } }
+/** Arrivées où se branche un tuyau à main, à la demande de l'utilisateur : une à gauche, à droite du laser, au-dessus du tuyau à main enroulé, une à droite, sous la table du bout. Devant, sous la poutre de niveau, face à lui : aucun trou dans le fond, sauf celui de l'affleureuse. `y` : juste sous la poutre, au-dessus de la raboteuse rangée. `front` : du bord des tables à leur bout. */
+export const PORTS = { left: { x: -2330, y: -194 }, right: { x: 1820, y: -194 } }
 export const PORT_FRONT = 67
 /** Manchon rigide de chaque arrivée, à la demande de l'utilisateur : un bout de tube PVC de 50, collé dans la planchette et juste sous la poutre, qui l'empêchent tous deux de bouger. Le tuyau souple y entre par-derrière, celui à main par-devant. `inside` : son dedans, un tube NF de 50 à paroi de 3 mm, à vérifier au pied à coulisse ; `long` : depuis `PORT_FRONT` ; `stop` : du bord des tables au bout du tuyau souple, dedans. */
 export const SLEEVE = { radius: 25, inside: 22, long: 100, stop: 129 }
@@ -28,7 +28,7 @@ export const holesOf = (l: Layout): { x: number; y: number }[] => [{ x: l.bays[1
  * Tuyau à main, pour nettoyer l'établi : un seul, qui va sur l'une ou l'autre arrivée. À la demande de l'utilisateur, depuis celle de gauche il atteint toute la moitié gauche, et depuis celle de droite toute la moitié droite,
  * jusqu'au milieu de la scie. Longueur à acheter, embout en plus ; `HAND_EASE` : le mou, pour le tenir en main sans tirer.
  */
-export const HAND = 3000
+export const HAND = 3400
 export const HAND_EASE = 600
 /** Du bout de l'arrivée au point le plus loin de sa moitié, au ras du haut du fond : il sort devant, remonte par-dessus le bord, puis va tout droit. */
 export const reachOf = (l: Layout, side: Port): number => {
@@ -47,7 +47,7 @@ export const drillHand = (l: Layout): { way: P3[]; from: P3; to: P3 } => {
   const on = (d: number): P3 => [bx + d, by - d, bz]
   const reach = l.bays[2].x - DRILL_GAP - bx
   const from = on(reach - NOZZLE.long / Math.SQRT2)
-  return { way: rounded([[x, y, PLUG.out - PORT_FRONT], [x, y, 110], [x, 150, 110], [-2150, 150, 110], [-2190, 260, -200], on(-190), from], 70, 8) as P3[], from, to: on(reach) }
+  return { way: rounded([[x, y, PLUG.out - PORT_FRONT], [x, y, 110], [x, 150, 110], [-2250, 260, -200], on(-190), from], 70, 8) as P3[], from, to: on(reach) }
 }
 export const DUCTS = ['saw', 'router', 'left', 'right'] as const
 export type Duct = (typeof DUCTS)[number]
@@ -231,7 +231,7 @@ export const NOZZLE = { long: 200, mouth: [32, 12], sleeve: 45 }
 export const handOf = (side: Port): P3[] => {
   const { x, y } = PORTS[side]
   /** Vers la gauche des deux côtés : jusqu'au bout de l'établi, ou jusqu'à la petite table. */
-  const run = side === 'left' ? 1000 : 850
+  const run = side === 'left' ? 350 : 850
   const at = (d: number, up: number, z: number): P3 => [x - d, up, z]
   return rounded([at(0, y, PLUG.out - PORT_FRONT), at(0, y, 110), at(0, 150, 110), at(run, 150, 110), at(run + 100, 209, -270), at(run + 250, 209, -420), at(run + 300, 149, -453)], 70, 8) as P3[]
 }
@@ -241,4 +241,25 @@ export const nozzleOf = (side: Port): { from: P3; to: P3 } => {
   const [a, from] = way.slice(-2)
   const d = Math.hypot(...from.map((v, i) => v - a[i]))
   return { from, to: from.map((v, i) => v + ((v - a[i]) / d) * NOZZLE.long) as P3 }
+}
+/** Place du tuyau à main rangé, à la demande de l'utilisateur : enroulé à plat à droite du laser, en ovale. Pas dessiné, à sa demande ; `npm run check:etabli` contrôle qu'il y tient. `wide`, `long` : dehors ; `rise` : d'un tour au suivant. Virages serrés, 54 mm au milieu du tuyau : forme supposée, le vrai peut être plus raide. */
+export const COIL = { wide: 150, long: 540, rise: 2 * HOSE.radius + 1 }
+export const coilOf = (l: Layout): P3[] => {
+  const r = COIL.wide / 2 - HOSE.radius
+  const run = COIL.long - COIL.wide
+  const turn = 2 * run + 2 * Math.PI * r
+  const [a, b] = l.laser.side
+  // après l'arrêt d'urgence du laser, qui dépasse de 16 mm
+  const [x, y, z] = [(a + 16 + b) / 2, l.laser.shelf.to[1] + HOSE.radius, -30 - COIL.long / 2]
+  const steps = Math.round(HAND / 12)
+  return Array.from({ length: steps + 1 }, (_, i): P3 => {
+    const s = (i * HAND) / steps
+    const d = s % turn
+    const up = y + (s / turn) * COIL.rise
+    if (d < run) return [x + r, up, z + run / 2 - d]
+    if (d < run + Math.PI * r) { const t = (d - run) / r; return [x + r * Math.cos(t), up, z - run / 2 - r * Math.sin(t)] }
+    if (d < 2 * run + Math.PI * r) return [x - r, up, z - run / 2 + d - run - Math.PI * r]
+    const t = (d - 2 * run - Math.PI * r) / r
+    return [x - r * Math.cos(t), up, z + run / 2 + r * Math.sin(t)]
+  })
 }

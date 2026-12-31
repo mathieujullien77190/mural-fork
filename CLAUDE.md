@@ -8,7 +8,7 @@ Cinq projets séparés, une page chacun, et un accueil (`index.html`). Chacun a 
 | `portique/` | **V2**, montant qui roule entre deux rails | À l'étude |
 | `affleureuse/` | Table d'affleureuse à deux réglages motorisés | À l'étude |
 | `scie/` | Châssis, rallonges et guide motorisé pour une scie sur table | À l'étude, en pause |
-| `etabli/` | Établi de 5,49 m, machines interchangeables | À l'étude |
+| `etabli/` | Établi de 5,49 m, machines interchangeables, et range-bois en face | À l'étude |
 | `lib/` | Bibliothèque partagée | |
 
 « À l'étude » : rien n'est acheté ni essayé.

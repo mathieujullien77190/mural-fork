@@ -22,7 +22,7 @@ Machines débranchées.
 | Perceuse | Longueur de son câble | Dessiné à 1,80 m, sans mou | À mesurer : jamais de rallonge dans la multiprise |
 | Perceuse | Du bord de derrière de la semelle à la colonne, et de la colonne à la mèche | 43 et 130 mm | **Estimé**. Semelle de 330 × 350 × 30 : mesurée |
 | Laser (Sculpfun E1 Pro) | Hauteur capot **ouvert**, ce qui dépasse derrière (prises, tuyau) | 590 × 500 × 215 mm, fermé | Tes mesures, 5 mm de marge en hauteur, sans le bouton ni les prises. Derrière lui, rangé : 6 cm |
-| CNC à fraise | Hauteur, des pieds au haut du moteur, chariot monté à fond | 300 mm | Sur sa fiche. **30,5 cm au plus** pour la ranger au-dessus du laser |
+| CNC à fraise | Hauteur, des pieds au haut du moteur, chariot monté à fond | 300 mm | Sur sa fiche. **30,5 cm au plus** pour la ranger sous la planche du laser |
 | Bac de 60 L | Largeur de son pied, tout en bas | 376 mm | **Estimé** : les guides se collent contre lui |
 | Perceuse et visseuse DeWalt | Largeur et longueur de la batterie montée | 80 × 110 mm | Fiches DeWalt, à vérifier avant de couper leurs boîtes |
 | Chargeurs DeWalt, niveau laser | Largeur et profondeur, du chargeur avec sa batterie | 118 × 165 et 66 × 86 mm | **Estimé**, avant de couper leurs boîtes |
@@ -41,7 +41,22 @@ Machines débranchées.
 - **Le trou du plafond d'où vient le 3G2,5** : placé dans le coin, contre le mur de gauche, à 2,44 m du sol, plafond supposé à 2,50 m. Mesure sa place, et regarde ce que protège son disjoncteur au tableau.
 - **Le jour derrière les poteaux** : 1,5 cm, mesuré **là où le mur avance le plus**. Le 3G2,5 fait 8,9 mm sur sa fiche. Les attaches à clouer font environ 14 mm d'épaisseur, lu sur leur dessin : il ne reste que 1 mm devant elles. Mesure-en une avant de pousser l'établi ; plus épaisse, recule l'établi d'autant.
 
+### Le range-bois : ce qui est mis au pif
+
+Je l'ai dessiné avec ces valeurs, prises au pif. Donne-moi les vraies, tout se recalcule.
+
+<!-- au-pif -->
+
+**Et ça, à mesurer aussi** : la place libre après le meuble, côté porte. Tu dis que le garage continue ; il faut **2,50 m** pour sortir les plaques de plâtre droit par le bout. Sinon, elles restent coincées : la séparation les empêche de sortir par devant, il faudrait la dévisser.
+
+Tes mesures, **à refaire avant de couper** :
+
+<!-- mesures-rapides -->
+
 ## 3. À décider
+
+- **L'ordre des travaux**, proposé : l'établi va déplacer tout ton bois, donc **le range-bois d'abord**. 1. Reçois tout le bois et coupe d'abord les barres où il y a des repères en R. 2. Monte le range-bois, fixe-le, mets ton bois dessus. 3. Le côté de l'établi est libre : construis-le.
+- **Le range-bois** : sa forme et ses charges sont proposées, pas essayées. Regarde le dessin et dis si chaque chose est à la bonne place.
 
 - **La caisse à copeaux**, sous la scie : regarde le dessin et dis si tu la gardes. Achète et mesure le bac avant de couper le caisson. Regarde au premier essai si la plaque de devant fuit en bas : elle n'est vissée qu'en haut.
 - **La visserie du tiroir** : trie, dis-moi ce qui manque ou n'existe plus dans la liste, puis coupe le groupe « Essais » du modèle CNC.

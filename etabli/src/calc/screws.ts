@@ -37,14 +37,14 @@ export const skidScrews = (): Screw[] => skids().flatMap((p) => SKID.at.map((d):
 export const storeScrews = (l: Layout): Screw[] => l.store.guides.flatMap((p) => STORE.screws.map((d): Screw => ({ at: [(p.from[0] + p.to[0]) / 2, p.to[1], -d], axis: 1, dir: -1, long: BATTEN.long })))
 /** Celles de ses butées : deux chacune, à plat, jusque dans le poteau du fond. */
 export const stopScrews = (l: Layout): Screw[] => l.store.stops.flatMap((p, i) => [15, 43].map((up): Screw => ({ at: [i ? p.from[0] : p.to[0], p.from[1] + up, (p.from[2] + p.to[2]) / 2], axis: 0, dir: i ? 1 : -1, long: BATTEN.long })))
-/** Celles des appuis de derrière, sous la CNC et l'étage de la perceuse : deux à chaque bout, à travers l'appui de côté, avec de la colle. */
-export const rackScrews = (l: Layout): Screw[] => [l.mill.rear, l.rack.rear].flatMap(({ from, to }) => ([1, -1] as const).flatMap((dir) => [15, 43].map((up): Screw => (
-  { at: [dir > 0 ? from[0] - BATTEN.thin : to[0] + BATTEN.thin, from[1] + up, (from[2] + to[2]) / 2], axis: 0, dir, long: BATTEN.long }
-))))
+/** Celles du renfort de derrière, sur la planche du laser : une à chaque bout, par-dessus, à travers la planche, jusque dans l'appui de côté. */
+export const rackScrews = (l: Layout): Screw[] => l.laser.cleats.map(({ from, to }): Screw => (
+  { at: [(from[0] + to[0]) / 2, l.laser.rear.to[1], (l.laser.rear.from[2] + l.laser.rear.to[2]) / 2], axis: 1, dir: -1, long: BATTEN.long }
+))
 /** Celles des appuis de côté : deux dans chaque poteau, en biais l'une de l'autre, avec de la colle. */
-export const cleatScrews = (l: Layout): Screw[] => [l.mill, l.rack].flatMap(({ cleats }) => cleats.flatMap(({ from, to }, i) => l.posts
+export const cleatScrews = (l: Layout): Screw[] => l.laser.cleats.flatMap(({ from, to }, i) => l.posts
   .filter((p) => Math.abs(i ? p.from[0] - to[0] : p.to[0] - from[0]) < 0.1)
-  .flatMap((p) => [[-14, 15], [14, 43]].map(([d, up]): Screw => ({ at: [i ? from[0] : to[0], from[1] + up, (p.from[2] + p.to[2]) / 2 + d], axis: 0, dir: i ? 1 : -1, long: BATTEN.screw })))))
+  .flatMap((p) => [[-14, 15], [14, 43]].map(([d, up]): Screw => ({ at: [i ? from[0] : to[0], from[1] + up, (p.from[2] + p.to[2]) / 2 + d], axis: 0, dir: i ? 1 : -1, long: BATTEN.screw }))))
 /** Façons de placer les vis dans un contact : deux en diagonale quand il y a la place, pour ne pas fendre le bois ; sinon deux sur une ligne ; sinon une seule. */
 const layouts = (wide: number, high: number): [number, number][][] => {
   const steps = (size: number) => (size > 40 ? [14, 18, 21, 10, 7] : [6, 8])

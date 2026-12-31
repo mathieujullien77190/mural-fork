@@ -1,7 +1,7 @@
 import { nb } from '#lib/ui'
-import { packSheets, packSticks, type Bar, type Placed, type Sheet } from './calc/cuts.ts'
+import { packSticks, type Bar, type Placed, type Sheet } from './calc/cuts.ts'
 import { BATTEN, KERF, layout, MDF, START } from './calc/layout.ts'
-import { BAR, barSticks, PRICES, mdfSheets, RIB, ribSticks, SHEET, sheetParts, SPARE, STRIP, stripSticks } from './calc/summary.ts'
+import { BAR, barSticks, PRICES, mdfSheets, RIB, ribSticks, SHEET, plySheets, SPARE, STRIP, stripSticks } from './calc/summary.ts'
 import { LINKS } from './calc/shopping.ts'
 import { mainCuts, type Run } from './calc/power.ts'
 import { flexCut, hoseCuts, HOSE_GIVEN, HOSE_ROLL, POST } from './calc/separator.ts'
@@ -91,7 +91,7 @@ export const cutsPage = (): HTMLElement => {
   const page = el('div', '', 'cuts')
   const bars = packSticks(barSticks(l), BAR.length, BAR.extra)
   const strips = packSticks(stripSticks(), STRIP.length, STRIP.extra)
-  const sheets = packSheets(sheetParts(l), SHEET, SHEET.cut)
+  const sheets = plySheets(l)
   const mdf = mdfSheets(l)
   const tubes = hoseCuts(l)
   const rolls = packSticks(sticksOf(tubes), HOSE_ROLL, 0)
@@ -121,6 +121,7 @@ export const cutsPage = (): HTMLElement => {
     el('p', `Le compte prend toujours ${SPARE} chevron et ${SPARE} lambourde en plus, au cas où. Ils ne sont pas dans les dessins.`),
     el('h2', `Chevrons : ${bars.length} barres de 3 m`),
     el('p', `Longueurs finies, en mm. Coupe chaque morceau jusqu’à ${nb(BAR.extra / 10, 1)} cm plus long, dégauchis à 58 × 64, puis mets à la longueur.`),
+    el('p', 'Établi et range-bois sont rangés ensemble, pour profiter des chutes. Repères en R : range-bois. Pour le construire en premier, coupe d’abord les barres où il est, et garde le reste de chacune, repère écrit dessus.'),
     drawBars(bars, BAR.length, BAR.extra),
     el('h2', `Lambourdes : ${strips.length} barres de 3 m`),
     el('p', `Pareil, ${nb(STRIP.extra / 10, 1)} cm de marge, dégauchies à ${BATTEN.thin} × ${BATTEN.tall}.`),
@@ -128,7 +129,7 @@ export const cutsPage = (): HTMLElement => {
     el('h2', `Contreplaqué : ${sheets.length} panneaux de ${sizeName(SHEET)}`),
     el('p', `Cotes finies, ${SHEET.cut} mm laissés pour chaque trait de scie. Les pièces sont tournées sans tenir compte du sens du bois. Mesure sur l’établi avant de couper les façades des tiroirs.`),
     el('div', '', 'sheets', ...sheets.map((s, i) => drawSheet(s, SHEET, i))),
-    el('h2', `MDF : fond, étagère et tiroirs, ${mdf.length} panneaux de ${MDF.length / 10} × ${MDF.width / 10} cm`),
+    el('h2', `MDF : fond, étagère, tiroirs et range-bois, ${mdf.length} panneaux de ${MDF.length / 10} × ${MDF.width / 10} cm`),
     el('p', `Les deux premiers panneaux, pour le fond : refends-les d’abord en deux bandes de 398 mm, ${KERF} mm pour la lame, puis coupe à la longueur ; tiroirs et étagère prennent les chutes. Coupe les tiroirs en dernier, sur mesure.`),
     el('div', '', 'sheets', ...mdf.map((s, i) => drawSheet(s, MDF, i))),
     el('h2', `Renforts des tiroirs : ${ribs.length} tasseaux de 2,44 m`),

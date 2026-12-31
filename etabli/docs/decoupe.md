@@ -29,7 +29,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 - **Affleureuse** : droit derrière la sortie de son carter, à 4,3 cm au-dessus des tables. Perce-le une fois l'affleureuse en place : si le trou est décalé, le tuyau force. Il doit y **glisser** : la butée avance de 10 cm. Il ne reste que 11 mm de MDF entre lui et l'encoche du bas : va doucement, une planche serrée derrière.
 
-**Arrivées du tuyau à main** : deux, devant, sous l'établi, face à toi. Une **planchette de contreplaqué de 127 × 90 mm**, debout, contre le **dos de la poutre de niveau de devant**, au ras de son dessus : à gauche, son milieu à **154 cm** du bout de l'établi, à droite de la perceuse ; à droite, à **56 cm** du bout. Un trou de **50 mm**, le dehors du tube, son milieu à 37 mm du bas et au milieu de la largeur : il ne reste que 12 mm de bois dessous, va doucement. Quatre vis de 4 × 40 dans la poutre, à 15 et 43 mm du haut. Dedans, un **bout de tube PVC de 50, long de 10 cm**, collé au mastic-colle : il passe **juste sous la poutre**, qui l'empêche de se lever, et s'arrête à 7 cm du bord des tables, au ras de la plaque de devant. **C'est lui qui rend l'arrivée rigide** : tu branches dedans, pas dans le tuyau souple. Par-derrière, enfonce le tuyau souple d'environ 4 cm, avec du ruban autour jusqu'à ce que ça serre, puis du mastic. Une **deuxième plaque** pareille est devant la poutre : voir plus bas. **Pas essayé.**
+**Arrivées du tuyau à main** : deux, devant, sous l'établi, face à toi. Une **planchette de contreplaqué de 127 × 90 mm**, debout, contre le **dos de la poutre de niveau de devant**, au ras de son dessus : à gauche, son milieu à **78 cm** du bout de l'établi, à droite du laser ; à droite, à **56 cm** du bout. Un trou de **50 mm**, le dehors du tube, son milieu à 37 mm du bas et au milieu de la largeur : il ne reste que 12 mm de bois dessous, va doucement. Quatre vis de 4 × 40 dans la poutre, à 15 et 43 mm du haut. Dedans, un **bout de tube PVC de 50, long de 10 cm**, collé au mastic-colle : il passe **juste sous la poutre**, qui l'empêche de se lever, et s'arrête à 7 cm du bord des tables, au ras de la plaque de devant. **C'est lui qui rend l'arrivée rigide** : tu branches dedans, pas dans le tuyau souple. Par-derrière, enfonce le tuyau souple d'environ 4 cm, avec du ruban autour jusqu'à ce que ça serre, puis du mastic. Une **deuxième plaque** pareille est devant la poutre : voir plus bas. **Pas essayé.**
 
 **Planches des tuyaux** : deux de 350 × 135 mm, quatre trous chacune, à 40, 125, 210 et 295 mm du bord gauche. **Devant** : trous de **50 mm**, à 45 mm du bas ; colle dans chacun un **bout de tube PVC de 50, long de 10 cm**, au mastic-colle : il passe **juste sous la poutre**, qui l'empêche de se lever. **Derrière** : trous de **43 mm**, à 51 mm du bas. Mesure d'abord le vrai tuyau et le vrai tube : ils doivent entrer juste. Enfonce chaque tuyau souple d'environ 4 cm par-derrière, avec du ruban, puis du mastic. Perce avant de visser : celle de devant, quatre vis de 5 × 50 dans la poutre, têtes creusées de 2 mm.
 
@@ -101,13 +101,15 @@ Une autre pareille sous la **planche de devant l'affleureuse**, entre les cales 
 2. Perce ces renforts à **16 mm**, au milieu de leur hauteur (29 mm) : deux trous derrière l'interrupteur, à 28 mm l'un de l'autre, **à condition que son dos se perce là**, sinon passe par ses entrées de côté, et un derrière chaque autre prise, à 35 mm de sa traverse. Rien derrière la prise de gauche : son câble vient de l'interrupteur, par le côté. **Avant de passer un câble, regarde dans chaque trou** : aucune pointe de vis ne doit y dépasser.
 3. Les autres renforts restent entiers : le câble passe dessous. Passe-le avant de visser les boîtes.
 
-## Tiroir
+## Tiroirs
+
+Deux, montés pareil : celui de la visserie, au-dessus des bacs, et celui des outils, sous la perceuse : côtés de 137 au lieu de 140, façade de 716 × 155. Mêmes coulisses, à la même hauteur, mais la caisse et la façade du deuxième montent **5,5 cm plus haut** : leur dessus arrive à 183 et 180 mm sous le dessus des tables.
 
 Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la caisse se coupe donc en dernier, sur mesure. Côtés, dos et dessous en **MDF**, façade et joues en contreplaqué.
 
 **Le chant du MDF se fend facilement** : avant-trou de 3 mm sur toute la longueur de la vis, bien au milieu, jamais à moins de 3 cm d'un bout, et serre sans forcer. La colle fait la tenue. Fais un essai sur une chute. Pareil pour l'étagère et sa bande.
 
-1. Visse une joue de 646 × 47 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 256 mm sous le dessus des tables, juste sous les poutres de côté : pas depuis le sol, il est en pente. Deux vis de 4 × 40 par poteau. **Serre d'abord à fond les boulons des coulisses du centre** : la joue passe tout près de leurs écrous.
+1. Visse une joue de 646 × 47 contre les deux poteaux de chaque côté, **15 mm en retrait de leur devant**, la place de la façade, de niveau, son milieu à 256 mm sous le dessus des tables, la même hauteur pour les deux tiroirs, juste sous les poutres de côté : pas depuis le sol, il est en pente. Deux vis de 4 × 40 par poteau. **Serre d'abord à fond les boulons des coulisses du centre** : la joue passe tout près de leurs écrous.
 2. **Mesure entre les deux joues, devant et derrière.** La largeur de la caisse est cette mesure moins 25,4 mm. Si devant et derrière diffèrent, glisse du carton derrière une joue.
 3. Monte la caisse, colle et vis de 4 × 40, avant-trous de 3 mm : le dos et le dessous entre les deux côtés, rien devant : c'est la façade qui ferme. **Le dessous est remonté de 1 cm.** Sous lui, colle les tasseaux de MDF de 10 × 40 : cinq, un d'un bout à l'autre de chaque côté, puis trois en travers entre eux : devant, au milieu, derrière. De la colle contre le dessous **et** contre les côtés, serre-joints, pas de vis : elles traverseraient. Contrôle les deux diagonales avant que ça sèche.
 4. Déclipse les coulisses. Visse la grande partie sur les joues, au ras du devant des joues, et la petite sur la caisse, au ras de son devant, toutes à la même hauteur.
@@ -115,12 +117,12 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 ## Caisse à copeaux
 
-**Proposée, pas essayée.** Un caisson autour d'un bac Euronorm de 60 × 40 × 32, glissé dedans par-devant, petit côté vers toi. **Achète le bac et mesure-le avant de couper** : tout est à 2 mm de lui. MDF de 15, et le devant et le bout de derrière en contreplaqué de 15, dans les chutes des plateaux, colle et vis de 4 × 40, avant-trous de 3 mm bien au milieu du chant. Masque FFP2 pour couper.
+**Proposée, pas essayée.** Un caisson autour d'un bac Euronorm de 60 × 40 × 32, glissé dedans par-devant, petit côté vers toi. **Achète le bac et mesure-le avant de couper** : tout est à 2 mm de lui. MDF de 15, et le devant en contreplaqué de 15, dans les chutes des plateaux, colle et vis de 4 × 40, avant-trous de 3 mm bien au milieu du chant. Masque FFP2 pour couper.
 
 | Pièce | Taille (mm) | Nombre |
 |---|---|---|
 | Côtés | 620 × 431 | 2 |
-| Bout de derrière, entre les côtés, **contreplaqué de 15** | 404 × 431 | 1 |
+| Bout de derrière, entre les côtés | 404 × 431 | 1 |
 | Traverse de devant, en haut, entre les côtés, **contreplaqué de 15** | 404 × 94 | 1 |
 | Fond, entre les côtés, jusque devant | 605 × 404 | 1 |
 | Couvercle | 620 × 434 | 1 |
@@ -160,7 +162,7 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 ## Rallonge à butée
 
-**Proposée, pas essayée.** Pour couper une planche large qui dépasse devant les tables. Elle porte ce qui dépasse, et le bout de la planche bute dessus : une fois retournée, la planche revient au même endroit. **Une seule sert à droite et à gauche de la scie** : elle est pareille des deux côtés. Tout se prend dans les chutes : **garde le morceau coupé à la place de la perceuse**, une des deux languettes en sort.
+**Proposée, pas essayée.** Pour couper une planche large qui dépasse devant les tables. Elle porte ce qui dépasse, et le bout de la planche bute dessus : une fois retournée, la planche revient au même endroit. **Une seule sert à droite et à gauche de la scie** : elle est pareille des deux côtés. Le contreplaqué se prend dans les chutes, les butées dans ton **chevron de réserve** : aucune chute de chevron n'est assez longue. **Garde le morceau coupé à la place de la perceuse**, une des deux languettes en sort.
 
 | Morceau | Taille | Bois | Nombre |
 |---|---|---|---|
@@ -182,6 +184,16 @@ Rabote les butées à 40 mm **d'un seul morceau de 1,30 m**, par petites passes,
 1. Perce le bout de chaque poteau, bien au milieu et bien droit : 12 mm, profond de 50 mm. Vérifie le diamètre sur l'écrou à griffes reçu.
 2. Colle l'écrou à griffes et enfonce-le au serre-joint, sans taper fort : dans le bout du bois, il peut le fendre.
 3. Visse les seize pieds à mi-course, **51 mm du sol au bois** : les tables tombent de niveau si chaque poteau est à sa place, et il reste 9 mm de chaque côté. **Les poteaux n'ont pas tous la même longueur**, à cause de la pente du sol : écris le repère dessus dès la coupe, et mesure les croisements **depuis le haut**, jamais depuis le bas. Enfile une rondelle large de 30 mm entre le contre-écrou et le bois. Mets l'établi à niveau, puis **serre le contre-écrou contre l'écrou à griffes** : c'est lui qui bloque le réglage.
+
+## Range-bois
+
+- **Repères en R**, coupés dans les mêmes barres et les mêmes panneaux : RM montants, RF poteaux de devant, RS semelles, RB bras, RA arrêts, RL lisses au mur. Sa place et son montage : page **Range-bois**.
+- Même perçage que le châssis, avec les deux boulons d'un croisement **en diagonale**, à 15 mm du milieu en largeur et en hauteur. Aucun gabarit n'est dessiné pour lui.
+- **Les dix poteaux RM et RF ont dix longueurs différentes**, à cause du sol : écris le repère dès la coupe, et mesure les croisements **depuis le haut**.
+- Pieds : même perçage de 12 mm sur 50, même écrou à griffes et même rondelle que l'établi. Les RF courts font 6 à 8 cm : perce-les **avant** de les couper de la barre, sinon ils fendent et rien ne les tient.
+- **Pied du milieu, sous chaque RS** : son axe à 26 cm du bout côté mur. Colle et visse d'abord, avec deux vis de 5 × 60, une cale prise dans une chute de chevron, 58 × 64 mm : **30 mm d'épaisseur sous RS1, 25 sous RS2, 19 sous RS3, 10 sous RS4, rien sous RS5**. Vis et trou bien écartés. Perce ensuite à travers la cale, 12 mm sur 50 en tout. La rondelle large est obligatoire : ici le pied pousse en travers du bois, il s'y enfoncerait.
+- Lambourdes à 34 × 58 : supports du plancher sur chant, séparation des plaques, taquets.
+- MDF : bouche les chants du bas avec une couche de vernis ou de peinture, il craint l'eau.
 
 ## Fond
 

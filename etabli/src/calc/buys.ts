@@ -30,7 +30,7 @@ const RULES: [part: RegExp, unit: RegExp, buys: string[]][] = [
   [/^lampes$/, /./, ['Lampes', 'Rallonge USB']],
   [/^coulisses$/, /^(Glissière|Butée) de la raboteuse|^Patin/, [strip, screw('5 × 100')]],
   [/^coulisses$/, /./, [bar]],
-  [/^butée$/, /^Appui de derrière/, [strip, screw('5 × 100')]],
+  [/^butée$/, /^Renfort de derrière/, [strip, screw('5 × 100'), screw('4 × 40')]],
   [/^butée$/, /^Appui/, [strip, screw('5 × 60')]],
   [/^butée$/, /lambourde/, [strip]],
   [/^butée$/, /./, [mdf]],
@@ -40,7 +40,7 @@ const RULES: [part: RegExp, unit: RegExp, buys: string[]][] = [
   [/^tiroirs$/, /./, [mdf, screw('4 × 40')]],
   [/^séparateur$/, /^Bac/, ['Bac Euronorm 60 L']],
   [/^séparateur$/, /^(Arrivée|Départ)/, ['Coudes PVC', 'Tube PVC']],
-  [/^séparateur$/, /(plaque|traverse) de devant|, bout/, [ply, screw('4 × 40')]],
+  [/^séparateur$/, /(plaque|traverse) de devant/, [ply, screw('4 × 40')]],
   [/^séparateur$/, /./, [mdf, screw('4 × 40')]],
   [/^aspirateur$/, /./, ['Aspirateur']],
   [/^tuyaux$/, /^Flexible/, ['Aspirateur']],
@@ -59,11 +59,25 @@ const RULES: [part: RegExp, unit: RegExp, buys: string[]][] = [
   [/^vis$/, /./, [screw('5 × 100')]],
   [/^(scie|raboteuse)$/, /^Caisson/, [strip, screw('5 × 60'), screw('5 × 100')]],
   [/^affleureuse$/, /^Traverse sous les pieds/, [strip, screw('5 × 60')]],
+  [/^range-châssis$/, /./, [bar]],
+  [/^range-casiers$/, /cale du pied/, [bar, screw('5 × 60')]],
+  [/^range-casiers$/, /guide derrière les panneaux/, [mdf, screw('4 × 25')]],
+  [/^range-casiers$/, /tasseau/, [rib, screw('4 × 25')]],
+  [/^range-casiers$/, /de la séparation/, [strip, screw('5 × 100'), screw('5 × 60')]],
+  [/^range-casiers$/, /support/, [strip, screw('5 × 100')]],
+  [/^range-casiers$/, /lisse/, [strip, screw('5 × 60')]],
+  [/^range-casiers$/, /taquet/, [strip]],
+  [/^range-casiers$/, /./, [mdf, screw('4 × 40')]],
+  [/^range-boulons$/, /./, ['Boulons', 'Écrous M8', 'Rondelles M8']],
+  [/^range-pieds$/, /./, ['Pieds réglables', 'Rondelles larges']],
+  [/^range-mur$/, /./, ['Fixations au mur']],
   [/^affleureuse$/, /^Planche de devant/, [ply]],
 ]
 /** Ses machines, ses outils, ses bacs, et tout ce qui sort de son contreplaqué de 3 mm : hors de la liste, à sa demande. */
-const OWNED = /^(scie|raboteuse|perceuse|laser|cnc|outils|bacs|équerre|boîtes|casiers|gabarits)$/
+const OWNED = /^(scie|raboteuse|perceuse|laser|cnc|outils|bacs|équerre|boîtes|casiers|gabarits|ping-pong|échelle)$/
 export const isOwned = (part: string): boolean => OWNED.test(part)
+/** Le bois posé dans le range-bois : décoratif, compté nulle part, à la demande de l'utilisateur. */
+export const isExample = (part: string): boolean => part === 'range-bois'
 export const buyNames = (part: string, label: string): string[] => RULES.find(([p, u]) => p.test(part) && u.test(label))?.[2] ?? []
 /** Lignes de la liste pour des morceaux d'une pièce, sans doublon, dans l'ordre de la liste. */
 export const buysOf = (list: Buy[], part: string, labels: string[]): Buy[] => {

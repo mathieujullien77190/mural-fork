@@ -1,9 +1,10 @@
 /** Page « Achats » : une ligne par produit, comme pour la table d'affleureuse, à la demande de l'utilisateur. Le détail est dans la page « Pièces ». Prix lus du 29 au 31 décembre 2026. */
-import { BAR, barSticks, hardware, mdfSheets, PRICES, RIB, ribSticks, SHEET, sheetParts, SPARE, STRIP, stripSticks, woodScrews } from './summary.ts'
-import { packSheets, packSticks } from './cuts.ts'
+import { BAR, barSticks, hardware, mdfSheets, PRICES, RIB, plySheets, ribSticks, SHEET, SPARE, STRIP, stripSticks, woodScrews } from './summary.ts'
+import { packSticks } from './cuts.ts'
 import { BATTEN, KERF, MDF, type Layout } from './layout.ts'
 import { HOSE_ROLL, hoseCuts } from './separator.ts'
 import { mainLength, power } from './power.ts'
+import { woodRack } from './wood-rack.ts'
 
 export const LINKS = {
   site: 'https://www.leroymerlin.fr/produits/',
@@ -29,7 +30,7 @@ export const shopping = (l: Layout): Buy[] => {
   return [
     { group: wood, name: 'Chevrons 63 × 75, 3 m', need: packSticks(barSticks(l), BAR.length, BAR.extra).length + SPARE, product: 'Sapin traité, choix 2', shop: leroy, url: LINKS.bar, pack: 1, price: PRICES.bar },
     { group: wood, name: `Lambourdes ${BATTEN.raw.join(' × ')}, 3 m`, need: packSticks(stripSticks(), STRIP.length, STRIP.extra).length + SPARE, product: 'Sapin traité, choix 2', shop: leroy, url: LINKS.strip, pack: 1, price: PRICES.strip },
-    { group: wood, name: 'Contreplaqué 15 mm, 160 × 80', need: packSheets(sheetParts(l), SHEET, SHEET.cut).length, product: 'Peuplier', shop: leroy, url: LINKS.sheet, pack: 1, price: SHEET.price },
+    { group: wood, name: 'Contreplaqué 15 mm, 160 × 80', need: plySheets(l).length, product: 'Peuplier', shop: leroy, url: LINKS.sheet, pack: 1, price: SHEET.price },
     { group: wood, name: 'MDF 15 mm, 160 × 80', need: mdfSheets(l).length, product: 'MDF', shop: leroy, url: LINKS.mdf, pack: 1, price: MDF.price },
     { group: wood, name: 'Tasseaux MDF 10 × 40, 2,44 m', need: packSticks(ribSticks(l), RIB.length + KERF, KERF).length, product: 'MDF raboté', shop: leroy, url: LINKS.rib, pack: 1, price: RIB.price },
     { group: metal, name: 'Boulons M8 × 100', need: h.frame, product: 'Lun Fix, 1 kg, environ 22', shop: 'Amazon', url: amazon('B0CKNTXQ6B'), pack: 22, price: 4.56 },
@@ -46,6 +47,7 @@ export const shopping = (l: Layout): Buy[] => {
     { group: metal, name: 'Vis à bois 5 × 100', need: screws['5 × 100'], product: 'Strüber Torx, boîte de 200', shop: 'Amazon', url: amazon('B0BV72NN1V'), pack: 200, price: 17.19 },
     { group: metal, name: 'Pieds réglables M10', need: h.feet, product: 'DAJAVE, lot de 16', shop: 'Amazon', url: amazon('B0FBFJY87G'), pack: 16, price: 22.16 },
     { group: metal, name: 'Rondelles larges M10, 30 mm', need: h.feet, product: 'Inox, lot de 30', shop: 'Amazon', url: amazon('B0HP8MRYNF'), pack: 30, price: 6.9 },
+    { group: metal, name: 'Fixations au mur, pour le range-bois', need: woodRack(l).anchors.length, product: 'À relever : à choisir une fois le mur connu', shop: '—', pack: 1 },
     { group: rest, name: 'Coulisses de 550 mm', need: l.chests.length, unit: 'paires', product: 'ToBeGreat, la paire', shop: 'Amazon', url: amazon('B0FSKRB7BX'), pack: 1, price: 23.71 },
     { group: rest, name: 'Lampes à pince', need: l.lamps.length, product: 'iZELL, pince à ressort, col de 70 cm', shop: 'Amazon', url: amazon('B0BHWDFFZS'), pack: 1, price: 21.99 },
     { group: rest, name: 'Rallonge USB, 1 m', need: 1, product: 'Amazon Basics, USB-A mâle et femelle', shop: 'Amazon', url: amazon('B00NH11R3I'), pack: 1, price: 5.39 },

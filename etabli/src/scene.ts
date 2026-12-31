@@ -6,6 +6,7 @@ import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
 import type { RouterTable } from './router.ts'
 import type { Duct, Hand } from './calc/hoses.ts'
 import { WORKS, type Work } from './work.ts'
+import { AISLE, FAR_WALL, MEASURED, RACK_DEPTH, RACK_HEIGHT, RACK_REACH, RACK_WIDTH, toWorld } from './calc/wood-rack.ts'
 
 const cm = (mm: number) => `${nb(mm / 10, Number.isInteger(mm / 10) ? 0 : 1)} cm`
 
@@ -33,6 +34,18 @@ const dimensionsOf = (l: Layout): Dimension[] => {
   ]
 }
 
+/** Celles du range-bois, montrées avec lui. */
+const rackDimensions = (l: Layout): Dimension[] => {
+  const one = (name: string, from: P3, to: P3, off: P3): Dimension => ({ label: `${name} : ${cm(Math.round(Math.hypot(...to.map((v, i) => v - from[i]))))}`, from: toWorld(l, from), to: toWorld(l, to), off })
+  const front = toWorld(l, [RACK_WIDTH / 2, 0, RACK_REACH])
+  return [
+    one('Range-bois, longueur', [0, RACK_HEIGHT, 0], [RACK_WIDTH, RACK_HEIGHT, 0], [0, 160, 0]),
+    one('Profondeur', [0, 0, 0], [0, 0, RACK_REACH], [200, 0, 0]),
+    one('Hauteur sans les pieds', [0, 0, RACK_DEPTH], [0, RACK_HEIGHT, RACK_DEPTH], [200, 0, 0]),
+    { label: `Allée : ${cm(AISLE)}`, from: front, to: [front[0], front[1], 0], off: [0, 0, 0] },
+  ]
+}
+
 /** Vue 3D de l'établi ; une machine se change en glissant. */
 export const createScene = (host: HTMLElement, start: Settings, first: Choice, router: RouterTable) => {
   const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 40, far: 30000, closest: 150, farthest: 14000 })
@@ -46,10 +59,13 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   Object.assign(sun.shadow.camera, { left: -3300, right: 3300, top: 1700, bottom: -1700, near: 200, far: 7000 })
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(14000, 9000, 140, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.95 }))
   ground.receiveShadow = true
-  // le mur au bout de gauche ; vu de dehors, il s'efface
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3200, 2000).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.95 }))
+  // le mur du fond, au bout de gauche, d'un mur à l'autre, sans dépasser derrière l'établi, à la demande de l'utilisateur ; vu de dehors, il s'efface. 10 cm sous le sol, qui descend
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(MEASURED.between, MEASURED.ceiling + 100).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.95 }))
   wall.receiveShadow = true
-  scene.add(sun, sun.target, ground, wall)
+  // le mur d'en face, derrière le range-bois : on ne le voit que de l'établi
+  const farWall = new THREE.Mesh(new THREE.PlaneGeometry(MEASURED.long, MEASURED.ceiling).rotateY(Math.PI), wall.material)
+  farWall.receiveShadow = true
+  scene.add(sun, sun.target, ground, wall, farWall)
 
   let dirty = true
   const redraw = () => {
@@ -60,6 +76,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const plan = layout(start)
   let machine = createMachine(plan, first, router)
   const sizes = createDimensions(dimensionsOf(plan))
+  const rackSizes = createDimensions(rackDimensions(plan))
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
   let work: Work | null = null
@@ -88,18 +105,22 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     machine.stow(state.stowed)
     slide()
     sizes.visible = state.sizes
+    const rack = !parts.has('range-châssis')
+    rackSizes.visible = state.sizes && rack
+    farWall.visible = rack
+    farWall.position.set(MEASURED.long / 2 - ROOM.wall, plan.floor + MEASURED.ceiling / 2, FAR_WALL + 1)
     // le sol descend, comme dans son garage
     ground.position.y = -0.5
     const { position } = ground.geometry.attributes
     for (let i = 0; i < position.count; i++) position.setY(i, plan.ground(position.getX(i)))
     position.needsUpdate = true
     ground.geometry.computeVertexNormals()
-    wall.position.set(-ROOM.wall, plan.floor + 900, -300)
+    wall.position.set(-ROOM.wall, plan.floor + MEASURED.ceiling / 2 - 50, FAR_WALL - MEASURED.between / 2)
     redraw()
   }
   // mesure : elle s'accroche aux coins des pièces visibles
   const measure = createRuler({ host, canvas: renderer.domElement, camera, controls, meshes: () => machine.meshes.filter((m) => m.visible), redraw })
-  scene.add(machine.group, sizes, measure.group)
+  scene.add(machine.group, sizes, rackSizes, measure.group)
   show()
 
   let seen: { id: string; index: number } | null = null
@@ -127,8 +148,16 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     }
     redraw()
   }
-  /** Vue de départ : tout l'établi. */
-  const home = () => look(new THREE.Vector3((plan.left + plan.right) / 2, plan.floor / 2, -plan.settings.depth / 2), 3700, new THREE.Vector3(0.35, 0.5, 1), false)
+  /** Le range-bois est affiché au départ, à la demande de l'utilisateur. */
+  let withRack = true
+  /** Vue de départ : tout l'établi ; avec le range-bois, d'assez haut pour voir l'établi par-dessus lui. */
+  const home = (smooth = false) => {
+    const x = (plan.left + plan.right) / 2
+    if (withRack) look(new THREE.Vector3(x, plan.floor / 2, (FAR_WALL - plan.settings.depth) / 2), 5200, new THREE.Vector3(0.35, 1, 1), smooth)
+    else look(new THREE.Vector3(x, plan.floor / 2, -plan.settings.depth / 2), 3700, new THREE.Vector3(0.35, 0.5, 1), smooth)
+  }
+  /** Le range-bois, vu par-dessus l'établi. */
+  const face = () => look(new THREE.Vector3(...toWorld(plan, [RACK_WIDTH / 2, RACK_HEIGHT / 2, RACK_DEPTH / 2])), 3300, new THREE.Vector3(0.45, 0.42, -1))
   /** Met une pièce en orange et va la voir ; encore une fois : la suivante. */
   const visit = (id: string): { index: number; total: number } | null => {
     const spots = machine.locate(id)
@@ -138,7 +167,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     highlight.set(machine.meshesOf(id))
     const c = spots[index].getCenter(new THREE.Vector3())
     const under = c.y < -20
-    look(c, THREE.MathUtils.clamp(spots[index].getSize(new THREE.Vector3()).length() * 1.5, 260, 6000), new THREE.Vector3(c.x < 0 ? -0.6 : 0.6, under ? 0.05 : 0.6, 1))
+    look(c, THREE.MathUtils.clamp(spots[index].getSize(new THREE.Vector3()).length() * 1.5, 260, 6000), id.startsWith('range-') ? new THREE.Vector3(0.45, 0.35, -1) : new THREE.Vector3(c.x < 0 ? -0.6 : 0.6, under ? 0.05 : 0.6, 1))
     return { index, total: spots.length }
   }
   /** Met en orange le morceau cliqué, sans bouger la vue. */
@@ -335,6 +364,12 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     },
     showPart: (id: string, on: boolean) => toggle(parts, id, on),
     showUnit: (u: Unit, on: boolean) => toggle(units, u.key, on),
+    /** Va voir le range-bois, ou revient à l'établi. */
+    face: (on: boolean) => {
+      withRack = on
+      if (on) face()
+      else home(true)
+    },
     light,
     unlight,
     /** Noms des morceaux d'une pièce. */

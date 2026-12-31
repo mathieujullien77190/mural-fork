@@ -190,7 +190,7 @@ export const tableLead = (l: Layout, machine: 'laser' | 'cnc'): P3[] => {
   const { x: a, from, to } = l.outlets[1]
   const [y, tip] = [(from[1] + to[1]) / 2, to[2] + POWER_STRIP.plug.long]
   const flat = CABLE.lead + 1
-  const middle = l.laser.x + OUT
+  const middle = l.mill.x + OUT
   const back = -LASER.front - LASER.depth
   const end: P3[] = machine === 'laser'
     ? [[a, flat, back - 32], [middle - LASER.width / 2 + 90, flat, back - 32], [middle - LASER.width / 2 + 90, 60, back - 32], [middle - LASER.width / 2 + 90, 60, back + 2]]

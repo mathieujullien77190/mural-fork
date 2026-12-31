@@ -7,14 +7,15 @@ import cutting from '../docs/decoupe.md?raw'
 import templates from '../docs/gabarits.md?raw'
 import swapping from '../docs/machines.md?raw'
 import { binTable } from './calc/organizer.ts'
-import { buyLink, buysOf, isOwned } from './calc/buys.ts'
+import { buyLink, buysOf, isExample, isOwned } from './calc/buys.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
-import { battenTable, cutTable, hardwareTable, summary } from './calc/summary.ts'
+import { battenTable, cutTable, guessTable, hardwareTable, measuredTable, rackLevelTable, rackLoadTable, rackSizeTable, summary } from './calc/summary.ts'
 import { jigTable, poseTable } from './calc/templates.ts'
 import { isPort, type Duct, type Hand } from './calc/hoses.ts'
 import { shopping, shoppingTable } from './calc/shopping.ts'
 import parts from '../docs/pieces.md?raw'
+import storing from '../docs/range-bois.md?raw'
 import { toolTable } from './calc/tools.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { cutsPage } from './cuts-page.ts'
@@ -165,7 +166,7 @@ const buysCard = (id: string, labels: string[]) => {
   const links = buysOf(products, id, labels).map((b) => ({ href: `#${buyLink(b)}`, text: b.name }))
   // la table d'affleureuse a sa propre liste
   if (!links.length && id === 'affleureuse') links.push({ href: '../affleureuse/#achats', text: 'Liste de la table d’affleureuse' })
-  return buyCard(links, isOwned(id) ? 'Pas dans la liste d’achats : tu l’as déjà.' : 'Pas dans la liste d’achats.')
+  return buyCard(links, isExample(id) ? 'Rien à acheter : c’est un exemple.' : isOwned(id) ? 'Pas dans la liste d’achats : tu l’as déjà.' : 'Pas dans la liste d’achats.')
 }
 const showPart = (id: string, unit?: Unit) => {
   const p = PARTS.find((q) => q.id === id)
@@ -178,9 +179,12 @@ const showPart = (id: string, unit?: Unit) => {
   off.addEventListener('click', () => unit && hide(unit))
   $('#card').replaceChildren(title, paragraph(unit?.info ?? p.info), buysCard(id, unit ? [unit.label] : scene.labelsOf(id)), ...(unit ? [off] : []))
 }
-const GROUPS: Part['group'][] = ['Tables', 'Fond', 'Châssis', 'Places', 'Machines', 'Gabarits']
+const GROUPS: Part['group'][] = ['Tables', 'Fond', 'Châssis', 'Places', 'Machines', 'Range-bois', 'Gabarits']
 /** Gabarits et traits : un seul bouton, à la demande de l'utilisateur. */
 const JIG_PARTS = ['gabarits', 'traits']
+/** Range-bois : affiché au départ, à la demande de l'utilisateur ; un bouton pour tout, un pour le bois d'exemple. */
+const RACK_PARTS = PARTS.filter((p) => p.group === 'Range-bois').map((p) => p.id)
+const rackBoxes = () => RACK_PARTS.map((id) => $<HTMLInputElement>(`#list input[value="${id}"]`))
 const jigBoxes = () => JIG_PARTS.map((id) => $<HTMLInputElement>(`#list input[value="${id}"]`))
 createPartsList({
   host: $('#list'),
@@ -190,6 +194,8 @@ createPartsList({
     if (id === 'rallonge') $('#arm').setAttribute('aria-pressed', String(on))
     if (id === 'homme') $('#person').setAttribute('aria-pressed', String(on))
     if (id === 'plateaux') $('#tops').setAttribute('aria-pressed', String(on))
+    if (id === 'range-bois') $('#wood-stock').setAttribute('aria-pressed', String(on))
+    if (RACK_PARTS.includes(id)) $('#wood-rack').setAttribute('aria-pressed', String(rackBoxes().some((b) => b.checked)))
     if (JIG_PARTS.includes(id)) $('#jigs').setAttribute('aria-pressed', String(jigBoxes().some((b) => b.checked)))
   },
   onView: (id) => {
@@ -203,6 +209,18 @@ $('#tops').addEventListener('click', () => $<HTMLInputElement>('#list input[valu
 const showJigs = (on: boolean) => jigBoxes().forEach((b) => b.checked !== on && b.click())
 $('#jigs').addEventListener('click', () => showJigs($('#jigs').getAttribute('aria-pressed') !== 'true'))
 showJigs(false)
+const showRack = (on: boolean) => rackBoxes().forEach((b) => b.checked !== on && b.click())
+$('#wood-rack').addEventListener('click', () => {
+  const on = $('#wood-rack').getAttribute('aria-pressed') !== 'true'
+  showRack(on)
+  scene.face(on)
+})
+$('#wood-stock').addEventListener('click', () => {
+  if ($('#wood-rack').getAttribute('aria-pressed') === 'true') return $<HTMLInputElement>('#list input[value="range-bois"]').click()
+  showRack(true)
+  scene.face(true)
+})
+showRack(true)
 // la rallonge à butée est cachée au départ, à la demande de l'utilisateur
 const arm = $<HTMLInputElement>('#list input[value="rallonge"]')
 $('#arm').addEventListener('click', () => arm.click())
@@ -220,11 +238,11 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 // ---- pages ----
 const fill = (text: string) => {
   const l = layout(START)
-  const tables: Record<string, () => string> = { rangement: toolTable, tiroir: binTable, achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), caissons: battenTable, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
+  const tables: Record<string, () => string> = { rangement: toolTable, tiroir: binTable, achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), caissons: battenTable, 'range-niveaux': rackLevelTable, 'range-mesures': () => rackSizeTable(l), 'range-charges': () => rackLoadTable(l), 'au-pif': guessTable, 'mesures-rapides': measuredTable, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, 'range-bois': storing, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['range-bois', 'Range-bois'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')

@@ -56,7 +56,7 @@ export const separatorBox = (l: Layout) => {
     slab('côté', [x0, y0, z0], [x0 + PANEL, under, z1]),
     slab('côté', [x1 - PANEL, y0, z0], [x1, under, z1]),
     // dans une chute de contreplaqué : en MDF, il demanderait un panneau de plus
-    { ...slab('bout', [x0 + PANEL, y0, z0], [x1 - PANEL, under, z0 + PANEL]), ply: true },
+    slab('bout', [x0 + PANEL, y0, z0], [x1 - PANEL, under, z0 + PANEL]),
     { ...slab('traverse de devant', [x0 + PANEL, rim, z1 - PANEL], [x1 - PANEL, under, z1]), ply: true },
     slab('fond', [x0 + PANEL, y0, z0 + PANEL], [x1 - PANEL, y0 + PANEL, z1]),
   ]
@@ -102,7 +102,7 @@ export const swirlPanels = () => {
     ...Array.from({ length: HOOP.pieces }, (_, n) => ({ ...base, id: 'T', outer: rect(HOOP_LONG, gap), position: [0, gap / 2, 220 + 20 * n] })),
   ]
 }
-/** À couper dans le MDF : côtés, fond et couvercle ; `ply` : dans le contreplaqué de 15, le bout, la plaque de devant et sa traverse. Le cadre et le déflecteur sortent de ses plaques à lui. */
+/** À couper dans le MDF : côtés, bout, fond et couvercle ; `ply` : dans le contreplaqué de 15, la plaque de devant et sa traverse. Le cadre et le déflecteur sortent de ses plaques à lui. */
 export const separatorParts = (l: Layout, ply = false) => {
   const { walls, lid, door } = separatorBox(l)
   return [...[...walls, lid, door].filter((k) => Boolean(k.ply) === ply).map(({ what, from, to }) => {
