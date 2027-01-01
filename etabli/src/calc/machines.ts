@@ -1,3 +1,4 @@
+import { MITRE_SAW } from '#lib/hardware'
 import { FEET, FENCE, TABLE } from '#affleureuse/sizes'
 import { BACK_GAP, BATTEN, DRILL_CUT, layout, PANEL, SECOND, START, THIN, THIRD, TRAY, ROUTER_GAP, type Layout, type P3 } from './layout.ts'
 
@@ -22,7 +23,7 @@ const floor = -TRAY.drop
 const both = (list: Block[]): Block[] => list.flatMap((k) => [k, { ...k, from: [-k.to[0], k.from[1], k.from[2]], to: [-k.from[0], k.to[1], k.to[2]] }])
 
 /** Hauteur de la table de la scie au-dessus de ses pieds : 3,75 pouces sur la fiche de sa jumelle américaine, la GCM12SD. À vérifier sur la sienne. */
-export const SAW_BASE = 95
+export const SAW_BASE = MITRE_SAW.base
 const { thin: T, tall: H } = BATTEN
 /** Du milieu de la place du centre au dehors des patins, au jeu près : la place, moins les deux coulisses et leur jeu. */
 export const HALF = START.bay / 2 - THIN - TRAY.play
@@ -37,9 +38,9 @@ const sleepers = (at: [number, number]): Block[] => at.map((z) => batten('Traver
 export const SAW_HOLES = { wide: 600, deep: 310, rear: -456 }
 /**
  * Bosch GCM 12 GDL (0601B23600) : lame de 305, 2000 W. 70 cm de large, rallonges rentrées, et 80 de profondeur : mesurés par l'utilisateur. `open` : largeur rallonges tirées jusqu'aux tables, course à vérifier ; `fence` : la face de son guide ; il lui faut 34 cm
- * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Sa forme est dans `src/saw.ts`.
+ * devant pour sa plus large coupe. `top` : du plateau au haut de la poignée, tête levée ; 740 mm en tout sur la fiche. Cotes et forme communes avec la butée : `MITRE_SAW`, `#lib/mitre-saw`.
  */
-export const SAW = { width: 700, open: START.bay - 6, depth: 800, front: 119, fence: -331, blade: 305, top: 740 - SAW_BASE, watts: 2000 }
+export const SAW = { width: MITRE_SAW.width, open: START.bay - 6, depth: MITRE_SAW.depth, front: MITRE_SAW.reach - 331, fence: -331, blade: MITRE_SAW.blade, top: MITRE_SAW.top, watts: 2000 }
 /**
  * Cadre de la scie, tout en lambourdes sur chant (58 de haut), sans contreplaqué ni socle, le plus bas possible, à la demande de l'utilisateur : deux lambourdes l'une sur l'autre, 116 mm. De chaque côté, les montants, qui glissent sur la glissière, puis
  * le longeron contre leur dedans. La scie se boulonne sur les deux traverses du milieu.

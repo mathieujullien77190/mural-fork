@@ -55,7 +55,7 @@ Tes mesures, **à refaire avant de couper** :
 
 ## 3. À décider
 
-- **L'ordre des travaux**, proposé : l'établi va déplacer tout ton bois, donc **le range-bois d'abord**. 1. Reçois tout le bois et coupe d'abord les barres où il y a des repères en R. 2. Monte le range-bois, fixe-le, mets ton bois dessus. 3. Le côté de l'établi est libre : construis-le.
+- **L'ordre des travaux** : le range-bois d'abord, puis l'établi. Toutes les étapes sont dans la page **Construire**.
 - **Le range-bois** : sa forme et ses charges sont proposées, pas essayées. Regarde le dessin et dis si chaque chose est à la bonne place.
 
 - **La caisse à copeaux**, sous la scie : regarde le dessin et dis si tu la gardes. Achète et mesure le bac avant de couper le caisson. Regarde au premier essai si la plaque de devant fuit en bas : elle n'est vissée qu'en haut.
@@ -67,6 +67,7 @@ Tes mesures, **à refaire avant de couper** :
 - **L'interrupteur général** : Schneider MUR35033, bipolaire 16 A. Montre-le à l'électricien avant de l'acheter. Pas de va-et-vient.
 - **Les quatre prises sous les plateaux** : Lexman Surface, 70 × 70 mm. Vérifie sur la boîte la terre, le 16 A et l'entrée du câble par derrière, puis mesure avant de percer.
 - **Ta scie circulaire, quand tu l'auras**, pour le patin du guide : son modèle ; sa semelle, longueur et épaisseur (300 et 3 mm supposés) ; de la lame à son bord, côté moteur (120 mm supposés, 155 au plus) ; de la lame au bout du moteur (200 mm supposés) ; la place du capot mobile à côté de la lame (moins de 20 mm) ; sa profondeur de coupe (66 mm supposés).
+- **La butée automatique** : dis si ses longueurs te vont (page Découpe), **avant de visser les bandes**. Il manque un cache contre la sciure, et sa place de rangement. Le reste est dans [son projet](../butee/#a-faire).
 - **L'équerre** : mesurer son talon, longueur et épaisseur ; dessiné à 150 × 14 mm d'après la photo.
 - **La prise auto** : longueur des câbles de la scie, de la raboteuse et de l'affleureuse jusqu'à elle, et ce que dit la notice du Kärcher sur une rallonge. À voir avant d'acheter la rallonge ; elle est dessinée avec une taille supposée.
 - **Les multiprises et le groupe technique** : 230 × 74 × 37 mm d'après les photos du vendeur, et 198 × 64 × 40, cette épaisseur étant supposée. À mesurer à la réception. Il faut 25 cm de haut entre la table et l'étagère.

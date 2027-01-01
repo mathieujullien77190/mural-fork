@@ -311,7 +311,7 @@ export const createMachine = (l: Layout, take: TakeModule) => {
     const shape = new THREE.Shape(flat(outline))
     shape.holes = holes.map((h) => new THREE.Path(flat(h)))
     const depth = to[axis] - from[axis]
-    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }), plywood(Math.round(depth * 10) / 10))
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }), plywood())
     inkEdges(mesh, shape, depth, 1)
     const [X, Y, Z] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => new THREE.Vector3(...v))
     if (axis === 0) mesh.setRotationFromMatrix(new THREE.Matrix4().makeBasis(Z, Y, X.clone().negate()))

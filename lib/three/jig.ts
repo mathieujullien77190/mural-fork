@@ -8,7 +8,7 @@ const flat = (line: Point[]) => line.map(([x, y]) => new THREE.Vector2(x, y))
 const sheet = (s: Shape) => {
   const shape = new THREE.Shape(flat(s.outline))
   shape.holes = s.holes.map((h) => new THREE.Path(flat(h)))
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false, curveSegments: 8 }), plywood(PLY))
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false, curveSegments: 8 }), plywood())
   inkEdges(mesh, shape, PLY, 8)
   return mesh
 }

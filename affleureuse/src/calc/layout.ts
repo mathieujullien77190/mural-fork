@@ -60,16 +60,11 @@ export const INSERT = { seat: 48, disc: 48, hole: 16, through: 38.5 } as const
  */
 export const GAUGE = { plate: 3, half: 75, back: 0, edge: 63, out: 3, pin: 6 } as const
 
-/** Rail MGN12 et son patin long (MGN12H). `height` : du bois au dessus du patin. */
+/** Rail MGN12. Ses patins, paliers, accouplements et écrous : cotes communes, dans la bibliothèque. */
+export { BEARING, BLOCK, COUPLER, NUT8 } from '#lib/hardware'
 export const RAIL = { width: 12, height: 8, pitch: 25, end: 12.5 } as const
-export const BLOCK = { width: 27, length: 45.4, body: 10, height: 13, holes: 10 } as const
 /** Vis trapézoïdale T8 à un filet. `offset` : de son axe à la face du bois qui porte les patins. */
 export const SCREW = { radius: 4, lead: 2, length: 250, offset: 14 } as const
-/** Palier KFL08, cotes de l'annonce. `base` : épaisseur de ses oreilles. */
-export const BEARING = { length: 48, width: 27, depth: 12, base: 4, holes: 18 } as const
-export const COUPLER = { radius: 9.5, length: 25 } as const
-/** Écrou anti-jeu : bride, entraxe de ses deux trous M3, longueur monté sur la vis. */
-export const NUT8 = { length: 24, width: 10.5, flange: 3.5, holes: 8.75, radius: 5.2, total: 22 } as const
 /** Contact du commerce, sur son circuit : hauteur de la lame, entraxe. */
 export const SWITCH = { high: 14, holes: 10.05 } as const
 

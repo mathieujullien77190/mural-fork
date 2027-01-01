@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Butée automatique</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="home" href="../" title="Choisir un projet">← Projets</a>
+      <h1>Butée automatique</h1>
+      <nav id="tabs" aria-label="Pages"></nav>
+    </header>
+    <main id="stage">
+      <div id="view"><p id="status" role="status">Chargement…</p></div>
+      <div id="phone"><div class="case"><iframe id="app" title="Page de la carte, sur le téléphone"></iframe></div></div>
+      <aside>
+        <section id="sim" aria-label="Simulation">
+          <h2>Simulation</h2>
+          <p>Le téléphone montre la vraie page de la carte ; la carte est simulée, aux vraies vitesses.</p>
+          <label>L’outil est posé en <select id="station"></select></label>
+          <p id="note" role="status"></p>
+        </section>
+        <div class="row">
+          <button type="button" id="close">Voir l’outil</button>
+          <button type="button" id="below">Voir dessous</button>
+          <button type="button" id="whole">Voir tout</button>
+        </div>
+        <div class="row parts">
+          <button type="button" id="explode" aria-pressed="false">Éclater</button>
+          <button type="button" id="tables" aria-pressed="true">Tables</button>
+          <button type="button" id="lid" aria-pressed="true">Couvercle</button>
+          <button type="button" id="measure" aria-pressed="false" title="Clique deux coins : la mesure s’y accroche">Mesurer</button>
+        </div>
+        <section id="result" class="parts" aria-live="polite" hidden></section>
+        <section id="card" class="parts" aria-live="polite"><p>Clique une pièce pour sa fiche. Clic droit pour la cacher.</p></section>
+        <section id="hidden" class="parts" hidden></section>
+        <div id="list" class="parts"></div>
+      </aside>
+    </main>
+    <main id="doc" class="page" hidden><article id="doc-text"></article></main>
+    <div id="tip" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

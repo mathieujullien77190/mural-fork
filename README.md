@@ -1,6 +1,6 @@
 # Robots dessinateurs
 
-Cinq projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse, une grande table pour la scie et un établi. Chacun a sa page : vue 3D, simulation, achats, montage, calculs, et selon le projet câblage, logiciel, plans.
+Six projets séparés : deux robots qui dessinent au feutre sur un mur, une table d'affleureuse, une grande table pour la scie, un établi et sa butée automatique. Chacun a sa page : vue 3D, simulation, achats, montage, calculs, et selon le projet câblage, logiciel, plans.
 
 **En ligne : <https://mathieujullien77190.github.io/mural-fork/>**
 
@@ -11,14 +11,16 @@ Cinq projets séparés : deux robots qui dessinent au feutre sur un mur, une tab
 | [`affleureuse/`](affleureuse/) | Table pour une affleureuse Metabo FM 500-6 : hauteur de fraise et butée réglées par moteur, depuis le téléphone, en contreplaqué de 10 mm | À l'étude |
 | [`scie/`](scie/) | Châssis à hauteur d'homme pour une scie sur table Bosch GTS 10 J, avec deux grandes rallonges réglées au niveau à la visseuse, et un guide parallèle, à la main puis motorisé si on veut | À l'étude, en pause |
 | [`etabli/`](etabli/) | Établi de 5,50 m : machines sur socles interchangeables au centre, perceuse à gauche, affleureuse à droite, fond plat avec prises | À l'étude |
+| [`butee/`](butee/) | Butée de longueur pour la scie à onglet de l'établi : un moteur l'amène à la longueur écrite sur le téléphone | À l'étude |
 | [`lib/`](lib/) | Bibliothèque partagée : dessins, pièces 3D, lecteur, style | |
 
 ```sh
 npm install
 npm run dev          # http://localhost:5174
-npm run check        # les cinq projets, et leur séparation
+npm run check        # les six projets, et leur séparation
 npm run build        # types, puis le site dans dist/
 npm run app          # refait l'application du téléphone (affleureuse/app/index.html.gz)
+npm run app:butee    # recopie la page du téléphone dans le programme de la butée
 ```
 
 Il faut Node 24. À chaque push sur `main`, GitHub contrôle, construit et met le site en ligne (`.github/workflows/pages.yml`). Si un contrôle échoue, l'ancien site reste.

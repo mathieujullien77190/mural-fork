@@ -4,31 +4,15 @@ import { canvasTexture, woodMaterials } from './materials.ts'
 import { quality } from './quality.ts'
 
 type P3 = [x: number, y: number, z: number]
-let plyFace: THREE.Material | undefined
-const plyEdges = new Map<number, THREE.Material>()
-/** Contreplaqué : dessus au fil du bois, tranche plus sombre où se voient ses plis, comme sur les autres modèles. */
-export const plywood = (thick: number): THREE.Material[] => {
-  if (!plyFace) {
+let ply: THREE.Material[] | undefined
+/** Contreplaqué : dessus au fil du bois, tranche unie, plus sombre, sans le motif des plis, à la demande de l'utilisateur. */
+export const plywood = (): THREE.Material[] => {
+  if (!ply) {
     const { face } = woodMaterials()
     face.color.set(0xffdcae)
-    plyFace = underInk(face)
+    ply = [underInk(face), underInk(new THREE.MeshStandardMaterial({ color: 0xb98249, roughness: 0.9, side: THREE.DoubleSide }))]
   }
-  let edge = plyEdges.get(thick)
-  if (!edge) {
-    const count = thick < 4 ? 3 : thick < 8 ? 5 : 7
-    const map = canvasTexture(8, 140, (c) => {
-      for (let i = 0; i < count; i++) {
-        c.fillStyle = i % 2 ? '#6f4522' : '#b98249'
-        c.fillRect(0, (i * 140) / count, 8, 140 / count + 1)
-      }
-    })
-    map.wrapS = map.wrapT = THREE.RepeatWrapping
-    // ExtrudeGeometry donne v = 1 - profondeur
-    map.repeat.set(1 / 24, 1 / thick)
-    map.offset.y = -1 / thick
-    plyEdges.set(thick, (edge = underInk(new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide }))))
-  }
-  return [plyFace, edge]
+  return ply
 }
 /** Logement d'un écrou, percé dans une face : son milieu, sur la face, et vers où il s'ouvre. */
 export interface Pocket {
@@ -111,11 +95,11 @@ export const block = (from: P3, to: P3, m: THREE.Material, grooves: { at: number
   inkEdges(mesh, shape, d, 1)
   return mesh
 }
-/** Panneau à plat : dessus au fil du bois, plis visibles sur la tranche. */
+/** Panneau à plat : dessus au fil du bois, tranche unie. */
 export const board = (from: P3, to: P3) => {
   const [w, t, d] = to.map((v, i) => v - from[i])
   const shape = new THREE.Shape([[0, 0], [w, 0], [w, d], [0, d]].map(([x, y]) => new THREE.Vector2(x, y)))
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false }), plywood(t))
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false }), plywood())
   mesh.rotation.x = -Math.PI / 2
   mesh.position.set(from[0], from[1], to[2])
   inkEdges(mesh, shape, t, 1)

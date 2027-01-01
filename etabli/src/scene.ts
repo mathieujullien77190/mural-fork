@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { createDimensions, createHighlight, createRuler, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
 import { BACK, layout, ROOM, type Layout, type P3, type Settings } from './calc/layout.ts'
+import { STOP_PLACES, type StopPlace } from '#butee/sizes'
 import { createMachine, type Choice, type Part, type Unit } from './machine.ts'
 import type { RouterTable } from './router.ts'
 import type { Duct, Hand } from './calc/hoses.ts'
@@ -85,6 +86,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   const [parts, units] = [new Set<string>(), new Set<string>()]
   const highlight = createHighlight()
   let work: Work | null = null
+  let stop: [place: StopPlace, arm: number] = [STOP_PLACES[0], 0]
   const state = { sizes: false, names: false, bin: 0, binGoal: 0, drawer: 0, drawerGoal: 0, guide: 0, guideGoal: 0, store: 0, tub: 0, tubGoal: 0, lid: 0, lidGoal: 0, duct: 'saw' as Duct, hand: false as Hand, stowed: { laser: true, mill: true } }
   // changer une machine : l'ancienne sort en glissant, puis la nouvelle entre
   let [current, next] = [first, first]
@@ -113,10 +115,12 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     // la planche du chevron d'appui est sur le passage du bois
     out.add('appui')
     out.add('cale-tige')
+    out.add('butée-auto')
     return out
   }
   const show = () => {
     machine.hide(hiddenParts(), units, state.names)
+    machine.stop(...stop)
     machine.arm(!!work && WORKS[work].rest === 'gauche')
     machine.stow(state.stowed)
     slide()
@@ -358,6 +362,12 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       work = what
       started = running = false
       show()
+      redraw()
+    },
+    /** Butée automatique : à sa place, le bras en `u`. */
+    stop: (place: StopPlace, u: number) => {
+      stop = [place, u]
+      machine.stop(place, u)
       redraw()
     },
     /** Une autre coupe d'exemple sur le chevron d'appui. */

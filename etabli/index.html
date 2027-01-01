@@ -34,10 +34,16 @@
             <button type="button" id="prop" aria-pressed="false" title="Un chevron glissé sous la table de droite, pour poser une planche de 2 m à l’équerre de l’établi, et un guide pour la couper en biais à la scie circulaire. Caché pendant les animations">Chevron d’appui</button>
             <button type="button" id="arm" aria-pressed="false" title="Appui devant la table, avec une butée, serré au serre-joint, pour couper une planche large. Montrée d’office par son animation">Rallonge à butée</button>
             <button type="button" id="rod-vise" aria-pressed="false" title="Pour tenir une tige filetée ou un rond de 4 à 18 mm et le couper à la scie à métaux">Cale-tige</button>
+            <button type="button" id="auto-stop" aria-pressed="false" title="Se fixe par-dessous, au bord de l’établi, et avance toute seule à la longueur demandée">Butée auto</button>
             <button type="button" id="wood-rack" aria-pressed="true" title="Contre le mur d’en face. À fixer au mur avant de le charger">Range-bois</button>
             <button type="button" id="wood-stock" aria-pressed="true" title="Bois, panneaux, plaques de plâtre et métal, seulement pour voir : rien n’est compté">Bois d’exemple</button>
             <button type="button" id="tops" aria-pressed="true" title="Cache les plateaux pour voir le châssis">Plateaux</button>
-            <button type="button" id="person" class="wide" aria-pressed="false" title="Un homme de 1,82 m devant l’établi, pour l’échelle">Homme 1,82 m</button>
+            <button type="button" id="person" aria-pressed="false" title="Un homme de 1,82 m devant l’établi, pour l’échelle">Homme 1,82 m</button>
+          </section>
+          <section id="stop-run" role="group" aria-label="Butée automatique" hidden>
+            <h2>Butée automatique</h2>
+            <label>Longueur, en mm <input type="number" id="stop-length" min="1" max="3000" step="0.1" value="742" /></label>
+            <p id="stop-say" role="status"></p>
           </section>
           <section role="group" aria-label="Ouvrir, ranger, aligner">
             <h2>Ouvrir, ranger, aligner</h2>

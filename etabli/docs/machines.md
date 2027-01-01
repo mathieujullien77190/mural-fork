@@ -66,6 +66,26 @@ Le bouton **Chevron d'appui** montre aussi le **guide de scie**, posé en biais 
 - **Ce qui ne passe pas** : **45°**, la lame arrive sur la table ou les serre-joints se gênent. 30° penché vers la gauche en 60 de large : le guide est trop court pour son serre-joint ; retourne la planche. **Un trait à plus de 38 cm du bord** : le morceau de devant bascule ; retourne la planche bout pour bout.
 - Avant chaque séance : les quatre papillons du patin serrés, la scie ne bouge pas dessus. Essaie d'abord sur une chute.
 
+## La butée automatique
+
+**Proposée, pas essayée.** Son programme est écrit et compilé, jamais chargé sur une carte. Un outil à part, comme les autres : il se fixe **par-dessous, au bord de devant**, à une des neuf places percées dans l'établi, toutes à gauche de la scie. Bouton **Butée auto** : écris une longueur, il montre la place et avance. Simulation, téléphone, câblage et achats : [son projet](../butee/#simulation).
+
+1. Branche l'outil, connecte le téléphone à son Wi-Fi **Butee-scie**, ouvre **http://192.168.4.1** et écris la longueur. Il dit où mettre l'outil : G1, la plus près de la lame, à G9.
+2. **Lame arrêtée**, glisse l'outil par devant, **flèche contre flèche** avec celle de la bonne place. Par-dessous, monte les deux porte-pions, pions dans leurs trous, et serre les deux molettes. Pour l'enlever : molettes et porte-pions d'abord, puis tire-le vers toi.
+3. Il lit la puce collée sur le chant : il sait où il est. Sur le téléphone, le nom de la place est **vert** si c'est la bonne, **rouge** sinon : il ne bouge pas. À l'allumage, fais d'abord « Retour au départ ».
+4. **Lame arrêtée**, appuie sur « Avancer », mains loin du bras, et garde la page ouverte : si le téléphone se tait, il s'arrête. Attends « Prêt ». **STOP** est sur la page du téléphone ; ce n'est pas un arrêt d'urgence : en cas de doute, débranche.
+5. Pousse le bois contre le guide et la **petite planche** du bras, puis son bout contre la butée, **sans taper**. Bride-le, coupe.
+
+- **La première fois à une place** : étalonne-la à la règle, lame arrêtée et scie débranchée, puis avec une coupe d'essai ([comment](../butee/#utilisation)). Elle garde sa mesure. À refaire si la lame ou la scie change. But : 0,3 mm, estimé.
+- **Une planche plus longue ne passe pas** : le bras barre la table. Enlève l'outil.
+- Enlève-le avant d'échanger la scie et la raboteuse, et avant de sortir l'aspirateur s'il gêne. Il dépasse de 6 cm devant la table.
+
+**Danger :**
+
+- **Jamais le bras en mouvement quand la lame tourne.** L'outil ne le sait pas : c'est à toi de regarder.
+- **L'autre morceau reste libre.** Jamais une butée de chaque côté : coincé contre la lame, un morceau est projeté.
+- Coupe droite seulement : en biais, la longueur affichée est fausse.
+
 ## Couper une tige filetée
 
 **Proposé, pas essayé.** Pour une tige filetée ou un rond de **4 à 18 mm**, à la scie à métaux. Bouton **Cale-tige**. Serrée directement au serre-joint, une tige ronde n'est tenue que sur une ligne, et elle roule ; dans un V, elle est tenue sur trois.

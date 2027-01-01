@@ -33,7 +33,7 @@ export const createClampRack = (l: Layout, pine: THREE.Material, steel: THREE.Ma
   clampPlates().forEach(({ what, layer, outer }, i) => {
     const under = what === 'râtelier' ? shelf : ledge.shelf
     const shape = new THREE.Shape(outer.map(([u, v]) => new THREE.Vector2(wall - v, (under.from[2] + under.to[2]) / 2 + u)))
-    const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false }), plywood(PLY))
+    const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLY, bevelEnabled: false }), plywood())
     inkEdges(plate, shape, PLY, 1)
     plate.rotation.x = Math.PI / 2
     plate.position.y = under.from[1] + (layer + 1) * PLY

@@ -38,7 +38,7 @@ export const createCutRun = (l: Layout, samples: Sample[], trial = TRIALS[0]): {
   const saw = 2.5 / Math.cos((trial.turn * Math.PI) / 180)
   const piece = (corners: [number, number][]) => {
     const shape = new THREE.Shape(corners.map(([x, z]) => new THREE.Vector2(x, plank.to[2] - z)))
-    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLANK.thick, bevelEnabled: false }), plywood(PLANK.thick))
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PLANK.thick, bevelEnabled: false }), plywood())
     mesh.rotation.x = -Math.PI / 2
     mesh.position.set(l.prop, plank.from[1], plank.to[2])
     inkEdges(mesh, shape, PLANK.thick, 1)

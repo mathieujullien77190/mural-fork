@@ -1211,7 +1211,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     made.suck(guide ? 1 : 0, 'saw', false)
     made.arm(rest === 'gauche')
     made.group.updateMatrixWorld(true)
-    const others = made.meshes.filter((m) => !['homme', 'traits', 'gabarits', 'appui', 'cale-tige', id, ...(rest ? [] : ['rallonge'])].includes(m.userData.part?.id) && !/Tuyau à main|Embout|embout/.test(m.userData.unit?.label))
+    const others = made.meshes.filter((m) => !['homme', 'traits', 'gabarits', 'appui', 'cale-tige', 'butée-auto', id, ...(rest ? [] : ['rallonge'])].includes(m.userData.part?.id) && !/Tuyau à main|Embout|embout/.test(m.userData.unit?.label))
     const still0 = new Map(made.meshesOf(id).map((m) => [m, m.matrixWorld.clone()]))
     const boxes = others.filter((m) => m.userData.part?.id !== 'tuyaux').map((m) => [m, new THREE.Box3().setFromObject(m)])
     const head = made.meshesOf(id).filter((m) => /carter|moteur|support de tête|poignée$|sortie|bras articulé|tête|interrupteur|mandrin/.test(m.userData.unit.label))
@@ -1609,7 +1609,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     const made = createMachine(l, [null, 'scie', null], null)
     made.group.updateMatrixWorld(true)
     const all = new Map()
-    for (const m of made.meshes) { const { part, unit } = m.userData; if (['appui', 'rallonge', 'homme', 'gabarits', 'traits'].includes(part.id)) continue; const k = `${part.id}|${unit.key}`; if (!all.has(k)) all.set(k, []); all.get(k).push(new THREE.Box3().setFromObject(m, true).expandByScalar(-0.6)) }
+    for (const m of made.meshes) { const { part, unit } = m.userData; if (['appui', 'rallonge', 'homme', 'gabarits', 'traits', 'butée-auto'].includes(part.id)) continue; const k = `${part.id}|${unit.key}`; if (!all.has(k)) all.set(k, []); all.get(k).push(new THREE.Box3().setFromObject(m, true).expandByScalar(-0.6)) }
     const mine = (id) => [...all].filter(([k]) => k.startsWith(`${id}|`)).flatMap(([, b]) => b)
     for (const id of ['cale-tige', 'rallonge-rangée']) for (const [k, list] of all) {
       if (k.startsWith(`${id}|`) || /crochets|attaches/.test(k) || /^(prises|multiprises|tuyaux|niveau|ping-pong|vis|boulons)\|/.test(k) && id === 'rallonge-rangée') continue
@@ -1621,6 +1621,54 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     made.hide(new Set(['cale-tige', 'appui']), new Set())
     const clamps = made.meshes.filter((m) => /^râtelier-serre-joint-\d+$/.test(m.userData.unit.key) && m.visible)
     if (new Set(clamps.map((m) => m.userData.unit.key)).size !== 11) wrong.add('rallonge montée : son serre-joint est encore au râtelier')
+    made.dispose()
+  }
+  // la butée automatique : à chaque place, sur toute sa course, elle ne touche que la table, et ses trous tombent dans les bandes
+  {
+    const BUTEE = await import('#butee/sizes')
+    const { STOP, STOP_PLACES, stopBoxes, stopHoles, stopLength, stopArm, stopRange } = BUTEE
+    const { bandScrews } = await import('../src/calc/layout.ts')
+    const made = createMachine(l, ['scie', 'affleureuse', 'perceuse'].map((id) => ['scie', 'affleureuse', 'perceuse'].find((x) => machines().find((m) => m.id === x).bay === ['scie', 'affleureuse', 'perceuse'].indexOf(id))), router)
+    made.group.updateMatrixWorld(true)
+    const skip = /^(appui|rallonge|homme|gabarits|traits|cale-tige|butée-auto|trous-butée)$/
+    const all = made.meshes.filter((m) => !skip.test(m.userData.part.id) && !/Tuyau à main|Embout|Flexible|cordon/.test(m.userData.unit.label)).map((m) => [`${m.userData.part.id} ${m.userData.unit.label}`, new THREE.Box3().setFromObject(m, true).expandByScalar(-0.6), m]).filter(([, b]) => !b.isEmpty() && b.max.z > -365 && b.min.z < 70 && b.max.y > -165 && b.min.y < 70)
+    const bands = l.pieces.filter((p) => p.part === 'bandes')
+    const at = (b, x) => new THREE.Box3(new THREE.Vector3(b.from[0] + x, b.from[1], b.from[2]), new THREE.Vector3(b.to[0] + x, b.to[1], b.to[2]))
+    const known = new Map()
+    const points = (m) => {
+      if (!known.has(m)) {
+        const p = m.geometry.attributes.position
+        known.set(m, Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)).filter((v) => v.z > -365 && v.z < 70 && v.y > -165 && v.y < 70))
+      }
+      return known.get(m)
+    }
+    const extra = STOP.lugs.map((u) => ({ name: 'Molette', from: [u - 16, -68, STOP.screw.z - 16], to: [u + 16, -50, STOP.screw.z + 16] }))
+    const boxes = [...stopBoxes(), ...extra]
+    for (const s of STOP_PLACES) {
+      for (const b of boxes) for (const u of b.arm ? [STOP.travel[0], 0, 110, STOP.travel[1]] : [0]) {
+        const mine = at(b, s.x + u)
+        // attaches, câbles et tuyaux : de longs objets d'un seul tenant, contrôlés par leurs points
+        for (const [name, q, m] of all) if (mine.intersectsBox(q) && (!/^(technique|tuyaux|multiprises) /.test(name) || points(m).some((v) => mine.containsPoint(v)))) wrong.add(`butée ${s.id} : ${b.name} dans ${name}`)
+      }
+      for (const x of stopHoles(s)) {
+        const band = bands.find((p) => p.from[0] <= x - STOP.lug / 2 && p.to[0] >= x + STOP.lug / 2)
+        if (!band) { wrong.add(`butée ${s.id} : patte hors d’une bande`); continue }
+        for (const [a, z] of bandScrews(band)) if (Math.hypot(a - x, z - STOP.pin.z) < STOP.pin.bush / 2 + 5 || Math.hypot(a - x, z - STOP.screw.z) < STOP.screw.nut / 2 + 3) wrong.add(`butée ${s.id} : trou sur une vis de la bande`)
+        for (const o of STOP_PLACES) if (o !== s) for (const y of stopHoles(o)) if (Math.abs(x - y) < STOP.screw.nut + 5) wrong.add(`butée : trous de ${s.id} et ${o.id} trop près`)
+      }
+      // l'interrupteur général reste libre
+      const main = l.outlets.find((o) => o.main)
+      if (s.x + STOP.body[0] < main.to[0] + 20 && s.x + STOP.body[1] > main.from[0]) wrong.add(`butée ${s.id} : devant l’interrupteur général`)
+      const [lo, hi] = stopRange(s)
+      for (const n of [lo, (lo + hi) / 2, hi]) if (!near(stopLength(s, stopArm(s, n)), n)) wrong.add(`butée ${s.id} : longueur fausse`)
+      // la planche d'exemple touche la joue
+      made.stop(s, 50)
+      made.group.updateMatrixWorld(true)
+      const [wood, cheek] = ['Exemple : planche 140', 'Bras, joue droite'].map((t) => made.meshes.filter((m) => m.userData.part.id === 'butée-auto' && m.userData.unit.label.startsWith(t)).reduce((a, m) => a.union(new THREE.Box3().setFromObject(m, true)), new THREE.Box3()))
+      if (Math.abs(wood.min.x - cheek.max.x) > 0.1) wrong.add(`butée ${s.id} : la planche ne touche pas la joue`)
+    }
+    // cotes recopiées dans le projet de la butée ; le reste de l'outil : `npm run check:butee`
+    if (BUTEE.PANEL !== PANEL || BUTEE.FENCE !== SAW.fence) wrong.add('butée : épaisseur du plateau ou guide de la scie changés, à reprendre dans butee/src/sizes.ts')
     made.dispose()
   }
   // les scies à main : au mur, contre rien, ni l'échelle ni les serre-joints rangés
@@ -1879,7 +1927,7 @@ verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.l
   }
   for (const b of list) if (!used.has(b.name)) wrong.add(`${b.name} : aucune pièce`)
   // l'anneau et le déflecteur de la caisse sortent de ses plaques, et il a déjà les papillons et leurs écrous : non comptés à la demande de l'utilisateur
-  const free = /^(homme|cale-tige : (Exemple|Serre-joint)|niveau-long|scies-main : Scie|(range-bois|râtelier|appui-rangé) : (Exemple)|rallonge : Serre-joint|appui : (Exemple|Serre-joint|Patin, plaque|Vis papillon)|séparateur : (Caisse à copeaux, cadre|Anneau|Déflecteur|Scotch|Vis papillon|Écrou à griffes|Étiquette)|traits|prises : .*cordon|plateaux : Trait|multiprises : (Câble|Rallonge)|tuyaux : (Embout fin|Serflex))/
+  const free = /^(homme|butée-auto|trous-butée|cale-tige : (Exemple|Serre-joint)|niveau-long|scies-main : Scie|(range-bois|râtelier|appui-rangé) : (Exemple)|rallonge : Serre-joint|appui : (Exemple|Serre-joint|Patin, plaque|Vis papillon)|séparateur : (Caisse à copeaux, cadre|Anneau|Déflecteur|Scotch|Vis papillon|Écrou à griffes|Étiquette)|traits|prises : .*cordon|plateaux : Trait|multiprises : (Câble|Rallonge)|tuyaux : (Embout fin|Serflex))/
   for (const k of mute) if (!free.test(k)) wrong.add(`${k} : sans achat`)
   verify('liens vers les achats', [...wrong])
 }
@@ -2036,8 +2084,32 @@ verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.l
 }
 // ---- textes ----
 const docs = Object.fromEntries(readdirSync(new URL('../docs/', import.meta.url)).map((f) => [f, readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')]))
-const need = { 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'Remets les quatre vis', 'jamais un bloc branché dans un autre', 'masque FFP2'], 'a-faire.md': ['À mesurer'], 'achats.md': ['<!-- achats -->', 'avant les mesures'], 'pieces.md': ['quincaillerie', 'masque FFP2', '200 kg au moins'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'], 'range-bois.md': ['Fixe-le au mur avant de charger', 'Rien n\'a été essayé', 'Règle les pieds d\'abord', 'une fois le mur connu', 'Jamais plus haut que l\'arrêt', 'Bouts qui dépassent', 'à deux, debout', 'Remets les taquets', 'craignent l\'eau', 'têtes de vis noyées'] }
+const need = { 'construire.md': ['Rien ne se charge avant ça', 'Masque FFP2', 'par un électricien', 'quatre vis qui retiennent le cadre', 'Rien n\'a été essayé', 'à 1,5 cm du mur', 'Un cadre seul tombe'], 'machines.md': ['Débranche', 'Jamais une pièce trop courte', 'ne redresse pas', 'Roulettes freinées', 'Remets les quatre vis', 'jamais un bloc branché dans un autre', 'masque FFP2'], 'a-faire.md': ['À mesurer'], 'achats.md': ['<!-- achats -->', 'avant les mesures'], 'pieces.md': ['quincaillerie', 'masque FFP2', '200 kg au moins'], 'decoupe.md': ['pieces', 'caissons'], 'calculs.md': ['mesures'], 'range-bois.md': ['Fixe-le au mur avant de charger', 'Rien n\'a été essayé', 'Règle les pieds d\'abord', 'une fois le mur connu', 'Jamais plus haut que l\'arrêt', 'Bouts qui dépassent', 'à deux, debout', 'Remets les taquets', 'craignent l\'eau', 'têtes de vis noyées'] }
 verify('textes', Object.entries(need).flatMap(([f, words]) => words.filter((w) => !docs[f]?.includes(w)).map((w) => `${f} : « ${w} » absent`)))
+// ---- manuel : étapes numérotées de suite, chaque chevron du châssis à sa place, avec ce qui le tient
+{
+  const wrong = []
+  const text = docs['construire.md']
+  const steps = [...text.matchAll(/^(\d+)\. \[ \] (.+)$/gm)]
+  steps.forEach(([, n], i) => Number(n) !== i + 1 && wrong.push(`étape ${n} mal numérotée`))
+  const l = layout(START)
+  const marks = new Set(l.pieces.map((p) => p.mark).filter(Boolean))
+  for (const [, mark] of text.matchAll(/\b([VHCPK]\d+)\b/g)) if (!marks.has(mark)) wrong.push(`${mark} n’existe pas`)
+  for (const mark of marks) if (!/^P/.test(mark) && !new RegExp(`\\b${mark}\\b`).test(text)) wrong.push(`${mark} dans aucune étape`)
+  // les cadres et les blocs suivent les boulons
+  const bolted = (a, b) => l.bolts.some(({ through }) => through.length === 2 && through.some((p) => p.mark === a) && through.some((p) => p.mark === b))
+  const frames = [...text.matchAll(/^\| \d[^|]*\|([^|]+)\|([^|]+)\|([^|]*)\|$/gm)].map(([, ...c]) => c.map((t) => t.match(/[VHC]\d+/g) ?? []))
+  if (frames.length !== 8) wrong.push('il faut huit cadres')
+  for (const [posts, beams, more] of frames) {
+    for (const h of beams) for (const v of posts) if (!bolted(h, v)) wrong.push(`${h} pas boulonnée à ${v}`)
+    if (more[0] && !posts.every((v) => bolted(more[0], v)) || more[1] && !bolted(more[0], more[1])) wrong.push(`${more} mal placées`)
+  }
+  for (const [from, to, name] of [[0, 3, 'Bloc de gauche'], [4, 5, 'Bloc du milieu'], [6, 7, 'Bloc de droite']]) {
+    const posts = frames.slice(from, to + 1).flatMap(([p]) => p)
+    for (const h of steps.find(([, , t]) => t.includes(name))?.[2].match(/H\d+/g) ?? [name]) if (posts.filter((v) => bolted(h, v)).length !== to - from + 1) wrong.push(`${name} : ${h} ne le relie pas`)
+  }
+  verify(`manuel : ${steps.length} étapes`, wrong)
+}
 // ---- mesure : elle s'accroche au vrai coin, et jamais à un coin caché ----
 {
   const { PerspectiveCamera, Vector3 } = await import('three')

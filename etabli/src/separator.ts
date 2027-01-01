@@ -34,7 +34,7 @@ export const createSwirl = (l: Layout): { key: string; label: string; object: TH
   // deux disques de contreplaqué de 3 mm collés, à la demande de l'utilisateur
   const plate = new THREE.Group()
   for (const n of [0, 1]) {
-    const layer = new THREE.Mesh(new THREE.ExtrudeGeometry(disc, { depth: thick / 2, bevelEnabled: false, curveSegments: sides }), plywood(thick / 2))
+    const layer = new THREE.Mesh(new THREE.ExtrudeGeometry(disc, { depth: thick / 2, bevelEnabled: false, curveSegments: sides }), plywood())
     inkEdges(layer, disc, thick / 2, sides)
     layer.rotation.x = -Math.PI / 2
     layer.position.set(x, floor + (n * thick) / 2, z)
@@ -60,9 +60,9 @@ export const createSwirl = (l: Layout): { key: string; label: string; object: TH
     return shape
   }
   const angles = HOOP.joints.map((v) => (v * Math.PI) / 180)
-  const board = laid(flat, ring, under - ring, plywood(ring))
+  const board = laid(flat, ring, under - ring, plywood())
   const ringed = new THREE.Group().add(
-    ...angles.map((a) => laid(arc(radius - ring, radius, a, a + (2 * Math.PI) / HOOP.pieces), gap, under - gap, plywood(ring)[0])),
+    ...angles.map((a) => laid(arc(radius - ring, radius, a, a + (2 * Math.PI) / HOOP.pieces), gap, under - gap, plywood()[0])),
   )
   // le scotch, dehors sur chaque raccord, à la demande de l'utilisateur ; plus épais qu'en vrai, pour le voir
   const tape = HOOP.tape / 2 / radius

@@ -66,7 +66,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 6. **Perceuse** : pas de cadre. Elle pose sur **deux renforts de 332 mm**, comme ceux des plateaux, mais **couchés, à plat**, entre les deux traverses P4 et P5, leur dessus **3 cm sous le dessus du plateau** : l'épaisseur de sa semelle. Une vis de 5 × 100 à chaque bout, à travers la traverse, et de la colle.
    - Présente la perceuse avant de visser les renforts, pour que **ses trous tombent au milieu de leurs 58 mm** (leur place est supposée), puis boulonne-la à travers, avec de grandes rondelles. Lourde du haut, elle n'est jamais seulement posée.
 7. **Plateau de gauche** : deux planches, une entière de **1600 × 600**, l'autre de 1086 × 600. Leur joint tombe au milieu de P5 : colle et visse les deux dessus. Entre la découpe et le joint, il ne reste que 29 mm de bois : pas de vis à moins de 1 cm du bord, avant-trous partout.
-   - Dans la première, la fenêtre de la perceuse : **332 de large sur 352 de profond**, son milieu à 1405 mm du bout gauche, son bord de derrière à **62 mm** du bord de derrière du plateau. Il reste donc une bande de bois derrière la machine : elle est fine, ne monte pas dessus. Ta semelle fait 330 × 350 : il reste 1 mm autour. Trace-la **la perceuse boulonnée en place**, puis perce un trou de 10 mm dans chaque coin avant de scier : le contreplaqué ne se fendra pas.
+   - Dans la première, la fenêtre de la perceuse : **332 de large sur 352 de profond**, son milieu à 1405 mm du bout gauche, son bord de derrière à **62 mm** du bord de derrière du plateau. Il reste donc une bande de bois derrière la machine : elle est fine, ne monte pas dessus. Ta semelle fait 330 × 350 : il reste 1 mm autour. Trace-la **autour de sa vraie semelle, posée sur la planche**, avant de monter le plateau, puis perce un trou de 10 mm dans chaque coin avant de scier : le contreplaqué ne se fendra pas.
    - Règle les deux planches au même niveau avant de visser : un bois buterait sur le joint ou sur la semelle.
 8. **Planche de devant l'affleureuse** : 638 × 92 mm, au ras des tables, à **2 mm** du plateau de l'affleureuse. Dessous, à chaque bout, une cale : un bout de **chevron** de 80 mm. Boulonne-la contre la traverse de la table voisine, **sans colle**, pour pouvoir sortir l'affleureuse : deux boulons M8 × 100, les mêmes que ceux du châssis, mêmes trous, mêmes logements, à 2 et 6 cm du bord des tables, au milieu de la hauteur. Puis colle la planche sur les deux cales. Jamais plus haute que les tables : le bois buterait dessus.
 
@@ -235,6 +235,21 @@ Bois le plus épais : environ **43 mm**, pour une lame qui descend à 66, de mé
 
 1. Le **guide**, couché à plat **sur H14 et H16**, les deux poutres basses du centre, sous la caisse à copeaux : il reste 6 cm de haut, et il dépasse un peu des deux côtés. 1,10 m pour 84,6 cm entre les poteaux : **entre-le en biais, le bout gauche d'abord**, pousse-le à gauche, redresse-le, puis ramène-le au milieu, **son bord de devant à 27 cm du bord des tables**. Attention au tuyau et au câble derrière.
 2. Le **patin**, enlevé de la scie, **posé sur le guide**, sa languette dans la rainure. Mets-le après : il monte par en dessous, entre la poutre de devant et le guide, 13 cm de vide. Enlève-le avant de sortir le guide.
+
+## Butée automatique
+
+**Proposée, pas essayée.** L'outil, son câblage, son programme et ses achats sont dans son projet : [Butée automatique](../butee/#fabrication). Ici, seulement ses trous dans l'établi. Fais **une seule place d'abord** : pose l'outil dix fois, il doit revenir au même endroit.
+
+**Les trous, dans les bandes, avant de les visser sous les plateaux.** Ils ne traversent pas les plateaux. Deux pattes par place, à **30 cm** l'une de l'autre :
+
+<!-- butee-auto -->
+
+1. Perce **au mieux**, au mètre : chaque place est mesurée après, outil monté. Une erreur de quelques millimètres ne compte pas. Seul l'**écart de 30 cm** entre les deux trous d'une place doit être juste : pointe-les avec les pattes de l'outil, une fois collé.
+2. À chaque distance, deux trous dans la bande. À **18 mm** du bord de devant, **14 mm** de large, pour une **bague en acier** de 10 × 14, longue de 15, collée à l'époxy au ras du dessous, sans colle dedans. Essaie d'abord dans une chute, bague en main : sans elle, le trou s'use et la place bouge. À **45 mm**, 9 mm de large, avec un **écrou à griffes M8** enfoncé **par le dessus**, collerette noyée : la bande doit toucher le plateau.
+3. Écris son nom **au marqueur sur la table**, G1 à G9, 16 cm à gauche du milieu de la place : le bras ne le cache jamais. Dessous, une **flèche** jusqu'au bord, pile en face du trou de gauche : celle de l'outil doit tomber en face.
+4. Une fois les bandes vissées, colle la **puce RFID** de 25 mm sur le chant de devant, 20 cm à gauche du milieu de la place.
+
+Après le montage, **étalonne chaque place** une fois, à la règle : page Utilisation de son projet.
 
 ## Cale-tige
 

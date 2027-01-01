@@ -13,7 +13,7 @@ const place = (o: THREE.Object3D, p: Panel) => {
 const plate = (p: Panel): THREE.Mesh => {
   const shape = new THREE.Shape(ring(p.outline))
   if (p.hole) shape.holes.push(new THREE.Path().absellipse(...p.hole.at, ...p.hole.half, 0, 2 * Math.PI, true) as THREE.Path)
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: BOX.wall, bevelEnabled: false, curveSegments: p.hole ? 16 : 1 }), plywood(BOX.wall))
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: BOX.wall, bevelEnabled: false, curveSegments: p.hole ? 16 : 1 }), plywood())
   place(mesh, p)
   inkEdges(mesh, shape, BOX.wall, p.hole ? 16 : 1)
   return mesh
@@ -26,7 +26,7 @@ const steel = paint(0x8d9398, 0.35, 0.8)
 export const createCase = (): THREE.Group => {
   const { wide: w, deep: d, high: h, cols, rows } = CASE
   const T = BOX.wall
-  const wood = plywood(T)
+  const wood = plywood()
   const g = new THREE.Group()
   const top = new THREE.Shape(ring([[T, T], [w - T, T], [w - T, d - T], [T, d - T]]))
   top.holes = rows.flatMap(([size, z]) => cols.map((x) => new THREE.Path().absarc(x, z, size / 2 + 0.2, 0, 2 * Math.PI, true)))
@@ -108,7 +108,7 @@ const burnt = paint(0x35271c, 0.9)
 /** Planches réunies : un objet pour les faces, un pour les chants. Il y en a trop pour les garder une par une. */
 export const createCut = (list: Panel[]): THREE.Group => {
   const g = new THREE.Group()
-  const face = plywood(BOX.wall)[0]
+  const face = plywood()[0]
   for (const p of list) {
     const whole = new THREE.ExtrudeGeometry(new THREE.Shape(ring(p.outline)), { depth: BOX.wall, bevelEnabled: false })
     for (const { start, count, materialIndex } of whole.groups) {

@@ -26,6 +26,7 @@
     "portique/src",
     "affleureuse/src",
     "scie/src",
+    "butee/src",
     "etabli/src"
   ]
 }

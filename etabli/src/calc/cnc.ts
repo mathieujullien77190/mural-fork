@@ -1,5 +1,5 @@
 /**
- * Toutes les découpes de l'établi en contreplaqué de 3 mm, dans un seul modèle pour le projet CNC, à la demande de l'utilisateur, à la place des plans SVG : caisse à copeaux, boîtes du fond, boîtes du tiroir, râtelier à serre-joints, gabarits de perçage, essais.
+ * Toutes les découpes de l'établi en contreplaqué de 3 mm, dans un seul modèle pour le projet CNC, à la demande de l'utilisateur, à la place des plans SVG : caisse à copeaux, boîtes du fond, boîtes du tiroir, râtelier à serre-joints, butée automatique, gabarits de perçage, essais.
  * `npm run export-cnc:etabli` l'écrit. Contours aux cotes nominales : l'appli CNC serre elle-même les crans de 0,4 mm.
  */
 import { flatParts, PLY, slotTest, SLOT, type FlatPart } from '#lib/jigs'

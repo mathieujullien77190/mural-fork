@@ -38,3 +38,9 @@ aside .hint { margin: 0; }
 /* Achats : une ligne par produit, rien à ouvrir */
 div.buy:not(.head) { border-bottom: 1px solid var(--line); }
 .buy { padding-left: 10px; }
+.step { margin: 6px 0; }
+.step input { width: 20px; height: 20px; margin: 0 6px 0 0; vertical-align: -4px; }
+.step:has(input:checked) { color: var(--soft); }
+#stop-run[hidden] { display: none; }
+#stop-run label { display: grid; gap: 4px; }
+#stop-run p { margin: 0; grid-column: 1 / -1; }

@@ -20,6 +20,9 @@ import { binAt, BINS, rackPlace, slats } from './calc/organizer.ts'
 import { createSign, createToolBox } from './tools.ts'
 import { createPerson, PERSON } from './person.ts'
 import { createRodVise } from './rod-vise.ts'
+import { createPlank, createStop, PARTS as STOP_PARTS } from '#butee/machine'
+import { STOP_PLACES, type StopPlace } from '#butee/sizes'
+import { createStopHoles } from './auto-stop.ts'
 import { createOutrigger, createOutriggerHung, SLIDER } from './outrigger.ts'
 import { createCutRun } from './cut-run.ts'
 import { createGuide, createGuideStored } from './guide.ts'
@@ -82,6 +85,8 @@ export const PARTS: Part[] = [
   { id: 'appui-trou', label: 'Trou du chevron d’appui', group: 'Machines', info: 'Vissé à demeure sous la table de droite : il reste quand le chevron n’y est pas. Un rail de chaque côté, posé sur H5 et H6, une planche de contreplaqué dessus, une butée au fond.' },
   { id: 'niveau-long', label: 'Niveau de 1,80 m', group: 'Range-bois', info: 'Couché au mur du fond, entre les serre-joints et l’échelle, sur deux crochets. Sa moitié gauche est derrière la table de ping-pong : tire-le par l’autre bout, vers l’établi. Section supposée.' },
   { id: 'rallonge-rangée', label: 'Rallonge à butée, rangée', group: 'Range-bois', info: 'Pendue au mur du fond par sa fente, à deux crochets, sous les petits serre-joints. Montrée quand elle ne sert pas.' },
+  { id: 'butée-auto', label: 'Butée automatique', group: 'Machines', info: 'Cachée au départ. Elle se fixe par-dessous, au bord de devant : deux pions, deux vis à molette. Une puce lui dit sa place, et la vis sans fin amène la butée à la bonne longueur. Lame arrêtée quand elle bouge. Proposée, pas essayée. Tout le détail, et la simulation : projet Butée automatique.' },
+  { id: 'trous-butée', label: 'Trous de la butée automatique', group: 'Tables', info: 'Par-dessous, dans les bandes du bord : rien ne se voit dessus, et la sciure n’y tombe pas. Neuf places, toutes à gauche de la scie. Les écrous à griffes se posent avant de visser les bandes.' },
   { id: 'cale-tige', label: 'Cale-tige', group: 'Machines', info: `Caché au départ. Pour couper une tige filetée ou un rond de ${VISE.min} à ${VISE.max} mm à la scie à métaux. La tige se cale dans le V, la mâchoire la serre : elle ne roule plus. Petit V jusqu’à 9 mm ; au-delà, retourne le bloc. Coupe juste à droite du bloc. Proposé, pas essayé.` },
   { id: 'scies-main', label: 'Scies à main', group: 'Machines', info: 'Scie à bois et scie à métaux, pendues au mur de gauche, devant le bout de l’établi, les crochets à environ 1,50 m du sol. Formes supposées. Dents couvertes par un étui ou un bout de tuyau fendu : on passe devant.' },
   { id: 'appui-rangé', label: 'Chevron d’appui, rangé', group: 'Machines', info: 'Le guide de scie est couché sur H14 et H16, sous la caisse à copeaux, son patin posé dessus. Avec ses deux rehausseurs, à cheval sur un bout de chevron sous l’extincteur, qui reste libre. Le chevron : pendu dehors, debout contre le poteau du fond à droite, enfilé sur une vis M8 par un gros trou percé dedans : la vis est bloquée dans le poteau par un écrou, rien ne retient le chevron. Pour le prendre, tire-le vers toi, tout droit. Il descend à 3 cm du sol. Montré quand le chevron n’est pas en place. Le chevron dépasse de 8 cm à droite de l’établi, les rehausseurs de 13. Proposé, pas essayé.' },
@@ -141,7 +146,7 @@ const sheet = (from: P3, to: P3, mdf = false, holes: number[][] = []) => {
   shape.lineTo(0, h).closePath()
   // trous ronds d'une planche debout, de face : x, y et diamètre
   if (d === thin) for (const [x, y, size] of holes) shape.holes.push(new THREE.Path().absarc(x - from[0], y - from[1], size / 2, 0, 2 * Math.PI, true))
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false, curveSegments: 24 }), mdf ? fibre : plywood(Math.round(thin)))
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thin, bevelEnabled: false, curveSegments: 24 }), mdf ? fibre : plywood())
   if (w === thin) mesh.rotation.y = Math.PI / 2
   mesh.position.set(from[0], from[1], w === thin ? to[2] : from[2])
   inkEdges(mesh, shape, thin, 24)
@@ -208,7 +213,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       const { from, to, back, front } = p.hole
       const shape = new THREE.Shape([[p.from[0], p.from[2]], [p.to[0], p.from[2]], [p.to[0], p.to[2]], [p.from[0], p.to[2]]].map(([x, z]) => new THREE.Vector2(x, -z)))
       shape.holes.push(new THREE.Path([[from, back], [from, front], [to, front], [to, back]].map(([x, z]) => new THREE.Vector2(x, -z))))
-      const top = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[1], bevelEnabled: false }), plywood(size[1]))
+      const top = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[1], bevelEnabled: false }), plywood())
       top.rotation.x = -Math.PI / 2
       top.position.y = p.from[1]
       inkEdges(top, shape, size[1], 1)
@@ -394,6 +399,26 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   const parked = createOutriggerHung(l, pine)
   put('rallonge-rangée', 'rallonge-rangée', 'Rallonge à butée, rangée', parked.tool)
   put('range-mur', 'rallonge-crochets', 'Rallonge à butée : deux crochets, fixation au mur à choisir selon le mur', parked.hooks)
+  createStopHoles(steel).forEach(({ what, object }, i) => put('trous-butée', `trous-butée-${i}`, what, object))
+  // la vraie butée, celle de son projet, sans ses câbles
+  const auto = createStop(router?.take ?? null)
+  const plank = createPlank()
+  const [autoStop, autoArm] = [new THREE.Group(), new THREE.Group()]
+  autoStop.add(autoArm)
+  group.add(autoStop)
+  auto.chunks.filter((c) => c.part !== 'cables').forEach(({ part, what, home, object }, i) => {
+    // des dizaines de vis : d'un seul tenant, pour que la vue reste fluide
+    if (part === 'visserie' || part === 'rail') fuse(object)
+    put('butée-auto', `butée-auto-${i}`, what, object, { tool: autoStop, arm: autoArm, lock: autoStop }[home], STOP_PARTS.find((p) => p.id === part)?.info)
+  })
+  put('butée-auto', 'butée-auto-planche', 'Exemple : planche 140 × 27 contre la butée', new THREE.Group().add(plank.mesh))
+  const setStop = (s: StopPlace, u: number) => {
+    autoStop.position.x = s.x
+    autoArm.position.x = u
+    auto.turn(u)
+    plank.fit(s, u)
+  }
+  setStop(STOP_PLACES[0], 0)
   createRodVise(pine, fibre, steel).forEach(({ what, object }, i) => put('cale-tige', `cale-tige-${i}`, what, object))
   createHandSaws().forEach(({ what, object }) => put('scies-main', what, what, object))
   const shelved = createGuideStored(l, fibre, steel)
@@ -617,14 +642,14 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       const round = (x: number, y: number, r: number) => shape.holes.push(new THREE.Path().absarc(x - h.from[0], y - h.from[1], r, 0, 2 * Math.PI, true) as THREE.Path)
       for (const q of h.holes) round(q.x, q.y, n === 1 ? HOLDER.hole : SLEEVE.radius)
       if (!sunk) {
-        const edges = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }), plywood(deep))
+        const edges = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }), plywood())
         inkEdges(edges, shape, deep, 12, new THREE.Matrix4().makeTranslation(0, 0, -back))
         edges.position.set(h.from[0], h.from[1], h.from[2] + back)
         o.add(edges)
         continue
       }
       for (const s of h.screws) round(s.at[0], s.at[1], SCREW.hole)
-      const face = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }), plywood(deep))
+      const face = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }), plywood())
       face.position.set(h.from[0], h.from[1], h.from[2] + back)
       o.add(face)
     }
@@ -692,7 +717,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       const plate = backers(l).find((k) => k.x === PORTS[id].x)!
       const board = new THREE.Shape([[0, 0], [BACKER.wide, 0], [BACKER.wide, BACKER.high], [0, BACKER.high]].map(([a, b]) => new THREE.Vector2(a, b)))
       board.holes.push(new THREE.Path().absarc(BACKER.wide / 2, plate.y - plate.from[1], SLEEVE.radius, 0, 2 * Math.PI, true) as THREE.Path)
-      const small = new THREE.Mesh(new THREE.ExtrudeGeometry(board, { depth: PANEL, bevelEnabled: false }), plywood(PANEL))
+      const small = new THREE.Mesh(new THREE.ExtrudeGeometry(board, { depth: PANEL, bevelEnabled: false }), plywood())
       small.position.set(...plate.from)
       put('tuyaux', `planchette-${id}`, `Planchette d’une arrivée : ${BACKER.wide} × ${BACKER.high} mm`, small, duct)
       put('tuyaux', `manchon-${id}`, `Manchon rigide d’une arrivée : tube PVC de 50, ${SLEEVE.long / 10} cm`, sleeve(plate.x, plate.y, PORT_FRONT, SLEEVE.long), duct)
@@ -965,6 +990,8 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       connect([swap[0] === 0, swap[1] === 0, true, true, true], open === 0)
     },
     /** De quel côté de la scie est la rallonge à butée. */
+    /** Butée automatique : à quelle place, et où est son bras. */
+    stop: setStop,
     arm: (left: boolean) => { 
       arm.position.x = left ? -2 * (OUTRIGGER.at + HALF) : 0
       arm.getObjectByName(SLIDER)!.position.y = left ? JAW.left - JAW.right : 0

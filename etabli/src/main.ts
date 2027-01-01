@@ -1,6 +1,7 @@
 import { loadModules, takeFrom } from '#lib/cad'
 import { buyCard, createHidden, createPartsList, markdown as html, measureButton, onParts, query as $, showLine, watchTrouble } from '#lib/ui'
 import todo from '../docs/a-faire.md?raw'
+import building from '../docs/construire.md?raw'
 import purchases from '../docs/achats.md?raw'
 import theory from '../docs/calculs.md?raw'
 import cutting from '../docs/decoupe.md?raw'
@@ -23,6 +24,7 @@ import { toolTable } from './calc/tools.ts'
 import { PARTS, type Choice, type Part, type Unit } from './machine.ts'
 import { cutsPage } from './cuts-page.ts'
 import { createRouterTable } from './router.ts'
+import { STOP_PLACES, stopArm, stopPlaces, stopTable, type StopPlace } from '#butee/sizes'
 import { createScene } from './scene.ts'
 import { WORKS, type Work } from './work.ts'
 
@@ -210,11 +212,15 @@ createPartsList({
     scene.showPart(id, on)
     // chevron d'appui et rallonge à butée : jamais les deux, à la demande de l'utilisateur
     // ni avec le cale-tige : pas assez de petits serre-joints
-    for (const other of { appui: ['rallonge', 'cale-tige'], rallonge: ['appui'], 'cale-tige': ['appui'] }[id] ?? []) {
+    for (const other of { appui: ['rallonge', 'cale-tige'], rallonge: ['appui', 'butée-auto'], 'cale-tige': ['appui', 'butée-auto'], 'butée-auto': ['rallonge', 'cale-tige'] }[id] ?? []) {
       const rival = on ? document.querySelector<HTMLInputElement>(`#list input[value="${other}"]`) : null
       if (rival?.checked) rival.click()
     }
     if (id === 'cale-tige') $('#rod-vise').setAttribute('aria-pressed', String(on))
+    if (id === 'butée-auto') {
+      $('#auto-stop').setAttribute('aria-pressed', String(on))
+      $('#stop-run').hidden = !on
+    }
     if (id === 'rallonge') $('#arm').setAttribute('aria-pressed', String(on))
     if (id === 'appui') {
       $('#prop').setAttribute('aria-pressed', String(on))
@@ -285,6 +291,35 @@ $('#rod-vise').addEventListener('click', () => {
   vise.click()
 })
 if (vise.checked) vise.click()
+// la butée automatique aussi ; son bouton ouvre ses réglages, avec les mêmes calculs que sa future carte
+const auto = $<HTMLInputElement>('#list input[value="butée-auto"]')
+$('#auto-stop').addEventListener('click', () => {
+  if (!auto.checked && works.value) setWork(null)
+  auto.click()
+})
+if (auto.checked) auto.click()
+const stopLong = $<HTMLInputElement>('#stop-length')
+let stopAt: { place: StopPlace; u: number } = { place: STOP_PLACES[0], u: 0 }
+let stopFrame = 0
+const setStop = () => {
+  const places = stopPlaces(stopLong.valueAsNumber)
+  const place = places[0]
+  $('#stop-say').textContent = place ? `Place ${places.map((p) => p.id).join(' ou ')}. Ici, à la ${place.id}.` : 'Aucune place pour cette longueur.'
+  if (!place) return
+  cancelAnimationFrame(stopFrame)
+  const [from, to] = [place === stopAt.place ? stopAt.u : 0, stopArm(place, stopLong.valueAsNumber)]
+  const begun = performance.now()
+  const long = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1500
+  const move = (now: number) => {
+    const t = Math.min(1, Math.max(0, now - begun) / long)
+    stopAt = { place, u: from + (to - from) * t * t * (3 - 2 * t) }
+    scene.stop(place, stopAt.u)
+    if (t < 1) stopFrame = requestAnimationFrame(move)
+  }
+  stopFrame = requestAnimationFrame(move)
+}
+stopLong.addEventListener('change', setStop)
+setStop()
 // l'homme est caché au départ, à la demande de l'utilisateur
 const man = $<HTMLInputElement>('#list input[value="homme"]')
 $('#person').addEventListener('click', () => man.click())
@@ -298,11 +333,11 @@ onParts(scene.canvas, { tip, pick: scene.pick, name: (hit) => hit.unit.label, on
 // ---- pages ----
 const fill = (text: string) => {
   const l = layout(START)
-  const tables: Record<string, () => string> = { rangement: toolTable, tiroir: binTable, achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), caissons: battenTable, 'range-niveaux': rackLevelTable, 'range-mesures': () => rackSizeTable(l), 'range-charges': () => rackLoadTable(l), 'au-pif': guessTable, 'mesures-rapides': measuredTable, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
+  const tables: Record<string, () => string> = { rangement: toolTable, tiroir: binTable, achats: () => shoppingTable(l), pieces: () => cutTable(l), quincaillerie: () => hardwareTable(l), mesures: () => summary(l), caissons: battenTable, 'butee-auto': stopTable, 'range-niveaux': rackLevelTable, 'range-mesures': () => rackSizeTable(l), 'range-charges': () => rackLoadTable(l), 'au-pif': guessTable, 'mesures-rapides': measuredTable, 'gabarits-liste': () => jigTable(l), poses: () => poseTable(l) }
   return html(text.replace(/<!-- ([\w-]+) -->/g, (all, name: string) => tables[name]?.() ?? all))
 }
-const DOCS: Record<string, string> = { 'a-faire': todo, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, 'range-bois': storing, calculs: theory }
-const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['machines', 'Machines'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['range-bois', 'Range-bois'], ['calculs', 'Calculs']]
+const DOCS: Record<string, string> = { 'a-faire': todo, construire: building, machines: swapping, achats: purchases, pieces: parts, decoupe: cutting, gabarits: templates, 'range-bois': storing, calculs: theory }
+const TABS: [id: string, label: string][] = [['3d', 'Vue 3D'], ['a-faire', 'À faire'], ['construire', 'Construire'], ['machines', 'Machines'], ['achats', 'Achats'], ['pieces', 'Pièces'], ['coupes', 'Calcul des coupes'], ['decoupe', 'Découpe'], ['gabarits', 'Gabarits'], ['range-bois', 'Range-bois'], ['calculs', 'Calculs']]
 $('#tabs').append(
   ...TABS.map(([id, text]) => {
     const a = document.createElement('a')
@@ -311,6 +346,25 @@ $('#tabs').append(
     return a
   }),
 )
+/** Étapes cochées de la page « Construire », gardées sur l'appareil, par le texte de l'étape : en ajouter une ne décale pas les autres. */
+const keepTicks = (page: HTMLElement) => {
+  const KEY = 'etabli-construire'
+  let done = new Set<string>()
+  try { done = new Set<string>(JSON.parse(localStorage.getItem(KEY) ?? '[]')) } catch { /* stockage coupé : les coches ne sont pas gardées */ }
+  for (const box of page.querySelectorAll<HTMLInputElement>('li input[type="checkbox"]')) {
+    const step = box.closest('li')!
+    const text = step.textContent!.trim()
+    box.disabled = false
+    box.setAttribute('aria-label', text)
+    box.checked = done.has(text)
+    step.classList.add('step')
+    box.addEventListener('change', () => {
+      if (box.checked) done.add(text)
+      else done.delete(text)
+      try { localStorage.setItem(KEY, JSON.stringify([...done])) } catch { /* pareil */ }
+    })
+  }
+}
 const open = () => {
   const [page, item] = location.hash.slice(1).split('/')
   const id = TABS.find(([t]) => t === page)?.[0] ?? '3d'
@@ -322,6 +376,7 @@ const open = () => {
   if (cuts) return void $('#doc-text').replaceChildren(cutsPage())
   if (!doc) return
   $('#doc-text').innerHTML = fill(doc)
+  if (id === 'construire') keepTicks($('#doc-text'))
   $('#doc').scrollTop = 0
   showLine($('#doc-text'), item)
 }
