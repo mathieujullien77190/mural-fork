@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, board } from '#lib/three'
-import { CIRCULAR, GUIDE, guideClamps, guidePlace, SLED, sledPieces } from './calc/guide.ts'
+import { CIRCULAR, GUIDE, guideClamps, guidePlace, guideStored, SLED, sledPieces } from './calc/guide.ts'
 import { PANEL, type Layout, type P3 } from './calc/layout.ts'
 import { PLANK, TRIALS } from './calc/props.ts'
 import { CLAMP_NAME, createClamp } from './outrigger.ts'
@@ -31,6 +31,29 @@ const createSaw = (deep: number): THREE.Group => {
     turn(slab(dark, grip, -52, -20)),
   )
 }
+const profile = () => {
+  const { groove, wide } = GUIDE
+  return new THREE.Shape([[0, 0], [wide, 0], [wide, PANEL], [groove.at + groove.wide, PANEL], [groove.at + groove.wide, PANEL - groove.deep], [groove.at, PANEL - groove.deep], [groove.at, PANEL], [0, PANEL]].map(([z, y]) => new THREE.Vector2(z, y)))
+}
+/** Les vis papillon des griffes, `x` : le milieu de la scie. */
+const wingsAt = (steel: THREE.Material, middle: number) => {
+  const wings = new THREE.Group()
+  const top = PANEL + SLED.plate + 3 * SLED.strip[1]
+  for (const k of [-1, 1]) for (const z of SLED.rows) {
+    const x = middle + k * (CIRCULAR.long / 2 + SLED.strip[0] / 2)
+    wings.add(rod(steel, 9, [x, top, z], [x, top + 1.5, z]), rod(steel, 5, [x, top + 1.5, z], [x, top + 9, z]), box(steel, [x - 1.5, top + 5, z - 13], [x + 1.5, top + 17, z + 13]))
+  }
+  return wings
+}
+/** Le guide et le patin, rangés, à la demande de l'utilisateur. */
+export const createGuideStored = (l: Layout, fibre: THREE.Material, steel: THREE.Material) => {
+  const { guide, sled } = guideStored(l)
+  const flat = new THREE.Group().add(slab(fibre, profile(), GUIDE.from, GUIDE.to))
+  flat.position.set(...guide)
+  const rest = new THREE.Group().add(...sledPieces(0).map((p) => (p.name.endsWith('plaque') ? board(p.from, p.to) : block(p.from, p.to, fibre))), wingsAt(steel, 0))
+  rest.position.set(...sled)
+  return { guide: flat, sled: rest }
+}
 /** Le guide en biais sur la planche d'exemple, ses deux serre-joints, le patin sous la scie, prête à entrer dans le bois. */
 export const createGuide = (l: Layout, fibre: THREE.Material, steel: THREE.Material, trial = TRIALS[0]): Sample[] => {
   const { at, turn } = guidePlace(l, trial)
@@ -42,16 +65,7 @@ export const createGuide = (l: Layout, fibre: THREE.Material, steel: THREE.Mater
     g.rotation.y = turn
     return g
   }
-  const { groove, wide, from, to } = GUIDE
-  // vu en bout, avec sa rainure
-  const end = new THREE.Shape([[0, 0], [wide, 0], [wide, PANEL], [groove.at + groove.wide, PANEL], [groove.at + groove.wide, PANEL - groove.deep], [groove.at, PANEL - groove.deep], [groove.at, PANEL], [0, PANEL]].map(([z, y]) => new THREE.Vector2(z, y)))
-  // les quatre vis papillon des griffes
-  const wings = new THREE.Group()
-  const top = PANEL + SLED.plate + 3 * SLED.strip[1]
-  for (const k of [-1, 1]) for (const z of SLED.rows) {
-    const x = GUIDE.park + k * (CIRCULAR.long / 2 + SLED.strip[0] / 2)
-    wings.add(rod(steel, 9, [x, top, z], [x, top + 1.5, z]), rod(steel, 5, [x, top + 1.5, z], [x, top + 9, z]), box(steel, [x - 1.5, top + 5, z - 13], [x + 1.5, top + 17, z + 13]))
-  }
+  const { wide, from, to } = GUIDE
   // le trait, à la demande de l'utilisateur : d'un côté à l'autre de la planche, le long du bord du guide, du côté que la lame mange
   const slope = Math.tan((trial.turn * Math.PI) / 180)
   const reach = trial.wide / 2 / Math.cos((trial.turn * Math.PI) / 180)
@@ -62,10 +76,10 @@ export const createGuide = (l: Layout, fibre: THREE.Material, steel: THREE.Mater
   const saw = createSaw(PLANK.thick + PANEL + SLED.plate + GUIDE.beyond)
   saw.position.set(GUIDE.park, PANEL + SLED.plate, 0)
   return [
-    { what: `Guide de scie : ${to - from} × ${wide} mm`, object: put(slab(fibre, end, from, to)), role: 'guide' },
+    { what: `Guide de scie : ${to - from} × ${wide} mm`, object: put(slab(fibre, profile(), from, to)), role: 'guide' },
     ...sledPieces(GUIDE.park).map((p) => ({ what: `${p.name} : ${size(p.from, p.to).join(' × ')} mm`, object: put(p.name.endsWith('plaque') ? board(p.from, p.to) : block(p.from, p.to, fibre)), role: 'scie' as const })),
     { what: `Exemple : trait de coupe, à ${Math.abs(trial.turn)}°`, object: put(line), role: 'trait', info: 'Le bord du guide se pose dessus. La lame mange le côté de la table.' },
-    { what: 'Vis papillon M6 des griffes', object: put(wings), role: 'scie' },
+    { what: 'Vis papillon M6 des griffes', object: put(wingsAt(steel, GUIDE.park)), role: 'scie' },
     { what: 'Exemple : scie circulaire, forme supposée', object: put(saw), role: 'scie', info: 'Une Makita simplifiée : ton modèle n’est pas encore connu. Le patin reste dessous, tenu par quatre griffes, sans percer la scie.' },
     ...guideClamps(l, trial).map(({ at: spot, turn: angle, top: high, low }) => {
       const { clamp, body } = createClamp(0, high, low)

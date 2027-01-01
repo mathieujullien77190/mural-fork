@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { clampHung } from './calc/clamp-rack.ts'
-import { type Layout, type P3 } from './calc/layout.ts'
+import { PANEL, type Layout, type P3 } from './calc/layout.ts'
+import { fromGuide, GUIDE, guidePlace, guideStored } from './calc/guide.ts'
 import { plankBox, propBeam, propRisers, propStored, risersStored, TRIALS } from './calc/props.ts'
 import { rackSamples, rackSpot } from './calc/wood-rack.ts'
 
@@ -14,7 +15,7 @@ const smooth = (k: number) => k * k * (3 - 2 * k)
 export const sampleOf = (l: Layout, wide: number) => rackSamples(l).findIndex((s) => s.name.startsWith(`planche 200 × ${wide / 10},`))
 
 /** D'où viennent le chevron, les rehausseurs et la planche, à la demande de l'utilisateur : de leurs rangements. */
-export const tripsOf = (l: Layout, trial = TRIALS[0]): { beam: Trip; risers: Trip[]; plank: Trip } => {
+export const tripsOf = (l: Layout, trial = TRIALS[0]): { beam: Trip; risers: Trip[]; plank: Trip; guide: Trip } => {
   const shift = (v: THREE.Vector3, x: number, y: number, z: number) => v.clone().add(new THREE.Vector3(x, y, z))
   // le chevron : debout, son bout de devant en haut ; décroché vers la droite, couché devant l'établi, puis glissé sous la table
   const beam = centre(propBeam(l))
@@ -38,9 +39,16 @@ export const tripsOf = (l: Layout, trial = TRIALS[0]): { beam: Trip; risers: Tri
   const onEdge = about(0, 1, 0, Math.PI).multiply(lean).multiply(roll)
   const plank = centre(plankBox(l, trial))
   const out = spot.x + 1100
+  // le guide : tourné en biais entre les poteaux du centre, sorti devant, puis posé sur la planche
+  const { turn } = guidePlace(l, trial)
+  const rail = new THREE.Vector3(...fromGuide(l, [(GUIDE.from + GUIDE.to) / 2, PANEL / 2, GUIDE.wide / 2], trial))
+  const lying = centre(guideStored(l).guideBox)
+  const flat = about(0, 1, 0, -turn)
+  const skew = about(0, 1, 0, -Math.PI / 6).multiply(flat)
   return {
-    beam: { middle: beam, stops: [{ at: hung, turn: upright }, { at: shift(hung, 220, 0, 0), turn: upright }, { at: new THREE.Vector3(hung.x + 220, 250, 900), turn: upright }, { at: shift(beam, 0, 0, 760), turn: still }, { at: beam, turn: still }] },
+    beam: { middle: beam, stops: [{ at: hung, turn: upright }, { at: shift(hung, 84, 0, 0), turn: upright }, { at: shift(hung, 84, 200, 0), turn: upright }, { at: shift(hung, 220, 200, 320), turn: upright }, { at: new THREE.Vector3(hung.x + 220, 250, 900), turn: upright }, { at: shift(beam, 0, 0, 760), turn: still }, { at: beam, turn: still }] },
     risers,
+    guide: { middle: rail, stops: [{ at: lying, turn: flat }, { at: new THREE.Vector3(-127, lying.y, lying.z), turn: flat }, { at: new THREE.Vector3(-122, lying.y, -127), turn: skew }, { at: new THREE.Vector3(1000, lying.y, 521), turn: skew }, { at: new THREE.Vector3(1300, 300, 800), turn: skew }, { at: shift(rail, 0, 260, 120), turn: still }, { at: rail, turn: still }] },
     plank: { middle: plank, stops: [{ at: stored, turn: onEdge }, { at: new THREE.Vector3(out, stored.y, stored.z), turn: onEdge }, { at: new THREE.Vector3(out, 500, plank.z + 900), turn: onEdge }, { at: shift(plank, 0, 260, 500), turn: still }, { at: plank, turn: still }] },
   }
 }

@@ -39,7 +39,7 @@ const model = {
   version: 1,
   id: 'etabli',
   name: 'Établi, contreplaqué de 3 mm',
-  description: `Toutes les découpes de 3 mm de l'établi : essais, gabarits de perçage, caisse à copeaux, boîtes du fond et du tiroir. Fichier produit par le projet mural (npm run export-cnc:etabli) : ne pas le modifier ici.`,
+  description: `Toutes les découpes de 3 mm de l'établi : essais, gabarits de perçage, caisse à copeaux, boîtes du fond et du tiroir, râtelier à serre-joints. Fichier produit par le projet mural (npm run export-cnc:etabli) : ne pas le modifier ici.`,
   colors: Object.fromEntries(FAMILIES.map((f) => [f.name, f.color])),
   actions: [{ key: 'famille', label: 'Montrer', type: 'choice', default: 'tout', options: [{ value: 'tout', label: 'Tout' }, ...FAMILIES.map((f) => ({ value: f.key, label: f.name, hide: names.filter((n) => n !== f.name) }))] }],
   panels,

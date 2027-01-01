@@ -98,6 +98,12 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   }
   /** La rallonge à butée : montrée d'office à l'animation qui s'en sert, cachée aux autres, où le bois passerait dedans ; sinon, selon son bouton. À la demande de l'utilisateur. */
   const hiddenParts = () => {
+    const out = worked()
+    // rangée, ou en place
+    if (!out.has('rallonge')) out.add('rallonge-rangée')
+    return out
+  }
+  const worked = () => {
     const out = new Set(parts)
     // le chevron d'appui est rangé, ou en place : jamais les deux
     if (!work && !parts.has('appui')) out.add('appui-rangé')
@@ -106,6 +112,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     else out.add('rallonge')
     // la planche du chevron d'appui est sur le passage du bois
     out.add('appui')
+    out.add('cale-tige')
     return out
   }
   const show = () => {

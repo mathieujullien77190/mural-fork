@@ -1,9 +1,10 @@
 /**
- * Toutes les découpes de l'établi en contreplaqué de 3 mm, dans un seul modèle pour le projet CNC, à la demande de l'utilisateur, à la place des plans SVG : caisse à copeaux, boîtes du fond, boîtes du tiroir, gabarits de perçage, essais.
+ * Toutes les découpes de l'établi en contreplaqué de 3 mm, dans un seul modèle pour le projet CNC, à la demande de l'utilisateur, à la place des plans SVG : caisse à copeaux, boîtes du fond, boîtes du tiroir, râtelier à serre-joints, gabarits de perçage, essais.
  * `npm run export-cnc:etabli` l'écrit. Contours aux cotes nominales : l'appli CNC serre elle-même les crans de 0,4 mm.
  */
 import { flatParts, PLY, slotTest, SLOT, type FlatPart } from '#lib/jigs'
 import { BOX, platesOf, TRAYS, type Panel, type Point } from './boxes.ts'
+import { clampPlates } from './clamp-rack.ts'
 import { packSheets } from './cuts.ts'
 import { binAt, binPlates, BINS, letters, RACK, slats, TEST, type Bin } from './organizer.ts'
 import { swirlPanels } from './separator.ts'
@@ -33,6 +34,7 @@ export const FAMILIES = [
   { key: 'copeaux', name: 'Caisse à copeaux', color: '#cfe3c6' },
   { key: 'fond', name: 'Boîtes du fond', color: '#c9dcee' },
   { key: 'tiroir', name: 'Boîtes du tiroir', color: '#dccfe8' },
+  { key: 'serre-joints', name: 'Râtelier à serre-joints', color: '#f3e3a6' },
 ] as const
 const family = Object.fromEntries(FAMILIES.map((f) => [f.key, f.name])) as Record<(typeof FAMILIES)[number]['key'], string>
 /** Feuille de sa machine laser, et son bord perdu. */
@@ -115,12 +117,18 @@ export const cncPanels = (slot = SLOT): CncPanel[] => {
   const corner: P3 = [(-RACK.cells[0] * RACK.pitch) / 2, 0, (RACK.cells[1] * RACK.pitch) / 2]
   for (const p of slats()) out.push(boardOf(p, corner, p.label.startsWith('Latte A') ? 'LA' : 'LB', family.tiroir))
   for (const b of BINS) out.push(...binBoards(b, b.name, binAt(b).map((v, i) => v + corner[i]) as P3, BIN_IDS, family.tiroir))
+  // râtelier à serre-joints et tablette des presses, à droite des essais : deux épaisseurs, pris dans des planches de 300 × 300
+  for (const { what, layer, outer } of clampPlates()) {
+    const [cu, cv] = middleOf(outer)
+    const [x, y, z] = what === 'râtelier' ? [1250, 300, -200] : [1020, 0, -200]
+    out.push({ id: what === 'râtelier' ? 'RS' : 'TP', category: family['serre-joints'], thickness: PLY, outer, holes: [], position: [x + cu, y + (layer + 0.5) * PLY, z + cv], rotation: [-90, 0, 0], words: [], snugDepths: [] })
+  }
   return out
 }
-/** Feuilles à prévoir, comptées en rectangles : l'appli CNC, qui emboîte mieux, en demande un peu moins. */
+/** Feuilles à prévoir, sans le râtelier, pris dans ses planches de 300 × 300 (`smallSheets`) ; comptées en rectangles : l'appli CNC, qui emboîte mieux, en demande un peu moins. */
 export const sheetCount = (): number => {
   const { width, height, margin } = CUT_SHEET
-  const list = cncPanels().map((p, i) => {
+  const list = cncPanels().filter((p) => p.category !== family['serre-joints']).map((p, i) => {
     const [[a, b], [c, d]] = spanOf(p.outer)
     return { name: String(i), long: b - a, wide: d - c }
   })

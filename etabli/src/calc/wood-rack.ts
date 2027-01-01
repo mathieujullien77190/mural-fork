@@ -20,8 +20,8 @@ export const PLASTER = { ...GUESS.plaster, count: 8, apart: 2 }
 export const PINGPONG = { ...GUESS.pingpong, ease: 25 }
 /** Du mur du fond au range-bois : la table. */
 export const RACK_GAP = PINGPONG.deep + 2 * PINGPONG.ease
-/** Son échelle, à la demande de l'utilisateur : `long`, donné par lui. Accrochée au mur du fond, couchée sur le côté, derrière les plateaux de la table de ping-pong ; `mid` : son milieu, du sol ; `ease` : son jeu aux murs. */
-export const LADDER = { ...GUESS.ladder, long: 2600, mid: 1650, ease: 20 }
+/** Son échelle, à la demande de l'utilisateur : `long`, donné par lui. Accrochée au mur du fond, couchée sur le côté, derrière les plateaux de la table de ping-pong ; `mid` : son milieu, du sol, le plus haut possible sous le plafond, à sa demande ; `ease` : son jeu aux murs. */
+export const LADDER = { ...GUESS.ladder, long: 2600, mid: 1770, ease: 20 }
 const MDF_THICK = 15
 /** Les deux boulons d'un croisement sont en diagonale, à cette distance du milieu. */
 export const RACK_PAIR = 15

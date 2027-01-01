@@ -19,12 +19,16 @@ import { createBox, createCase, createCharger, createCut, createCutters, createG
 import { binAt, BINS, rackPlace, slats } from './calc/organizer.ts'
 import { createSign, createToolBox } from './tools.ts'
 import { createPerson, PERSON } from './person.ts'
-import { createOutrigger, SLIDER } from './outrigger.ts'
+import { createRodVise } from './rod-vise.ts'
+import { createOutrigger, createOutriggerHung, SLIDER } from './outrigger.ts'
 import { createCutRun } from './cut-run.ts'
-import { createGuide } from './guide.ts'
+import { createGuide, createGuideStored } from './guide.ts'
 import { createClampRack, createHungClamps } from './clamp-rack.ts'
+import { HUNG } from './calc/clamp-rack.ts'
 import { sampleOf } from './trips.ts'
-import { createProps, createStored } from './props.ts'
+import { createProps, createStored, createTunnel } from './props.ts'
+import { VISE } from './calc/rod-vise.ts'
+import { createHandSaws } from './hand-saws.ts'
 import { HANG, perch, perchScrews, risersStored, TRIALS } from './calc/props.ts'
 import { HALF, JAW, OUTRIGGER } from './calc/outrigger.ts'
 import { BIN_USES, toolBoxes } from './calc/tools.ts'
@@ -75,8 +79,13 @@ export const PARTS: Part[] = [
   { id: 'tiroirs', label: 'Tiroirs', group: 'Machines', info: `Un au-dessus de la paire de bacs, pour la visserie, et un sous la perceuse, pour clés, cutters et pinces, 11 cm de haut dedans : caisse en MDF de 15 mm, façade en contreplaqué. Ils s’ouvrent en entier, sur des coulisses à billes de 550 mm à sortie totale, vissées sur une joue de contreplaqué entre les poteaux. Sans poignée : ils se tirent par le haut de leur façade. ${DRAWER.load} kg au plus pour la visserie, ${THIN_DRAWER.load} pour les outils. Cutters lame rentrée.` },
   { id: 'casiers', label: 'Visserie du tiroir', group: 'Machines', info: 'Ouvre le tiroir pour la voir. Des boîtes en contreplaqué de 3 mm à crans, sur deux couches, leur nom gravé dans le dos. Celles du dessous sont posées sur un quadrillage de 10 × 6 cases, celles du dessus s’emboîtent sur elles. Dessous, le long et le lourd ; dessus, ce qui sert souvent. Plan laser dans la page Découpe. Pas encore essayé.' },
   { id: 'rallonge', label: 'Rallonge à butée', group: 'Machines', info: 'Cachée au départ. Serrée au bord de la table au serre-joint, elle porte une planche large qui dépasse devant, et son bout bute dessus : retournée, elle revient pile au même endroit. Elle se déplace selon la longueur voulue. La même sert à droite et à gauche de la scie. Cinq morceaux dans des chutes, voir la page Découpe. Proposée, pas essayée : bride quand même la planche.' },
-  { id: 'appui-rangé', label: 'Chevron d’appui, rangé', group: 'Machines', info: 'Avec ses deux rehausseurs, à cheval sur un bout de chevron sous l’extincteur, qui reste libre. Le chevron : pendu dehors, debout contre le poteau du fond à droite, enfilé sur une vis M8 par un gros trou percé dedans : la vis est bloquée dans le poteau par un écrou, rien ne retient le chevron. Pour le prendre, tire-le vers toi, tout droit. Il descend à 3 cm du sol. Montré quand le chevron n’est pas en place. Le chevron dépasse de 8 cm à droite de l’établi, les rehausseurs de 13. Proposé, pas essayé.' },
-  { id: 'appui', label: 'Chevron d’appui', group: 'Machines', info: 'Montré au départ, caché pendant les animations. Un chevron au milieu de la table de droite, glissé par devant seulement quand il faut : une planche de 2 m se pose dessus, à l’équerre de l’établi, quelle que soit sa largeur. Il glisse dans un long trou : H5 et H6 entaillées d’un tiers dessous, un rail de chaque côté, une planche dessus. Pousse-le jusqu’à sa butée, au fond. Il est 6 cm plus bas que la table, et les rehausseurs portent la planche : la lame passe au-dessus sans le toucher, si elle sort de 2 cm sous le bois, pas plus. Ne coupe jamais au-dessus d’un rehausseur. Le guide, en biais, et le patin sous la scie circulaire : le bord du guide est la ligne de coupe. Deux serre-joints, en biais dans les coins, bloquent la planche sur la table. Enlève-le après : il dépasse de 1 m. Calculé pour une planche de 30 kg et 10 kg au bout : ne t’appuie pas dessus, ne monte pas dessus. Proposé, pas essayé.' },
+  { id: 'appui-trou', label: 'Trou du chevron d’appui', group: 'Machines', info: 'Vissé à demeure sous la table de droite : il reste quand le chevron n’y est pas. Un rail de chaque côté, posé sur H5 et H6, une planche de contreplaqué dessus, une butée au fond.' },
+  { id: 'niveau-long', label: 'Niveau de 1,80 m', group: 'Range-bois', info: 'Couché au mur du fond, entre les serre-joints et l’échelle, sur deux crochets. Sa moitié gauche est derrière la table de ping-pong : tire-le par l’autre bout, vers l’établi. Section supposée.' },
+  { id: 'rallonge-rangée', label: 'Rallonge à butée, rangée', group: 'Range-bois', info: 'Pendue au mur du fond par sa fente, à deux crochets, sous les petits serre-joints. Montrée quand elle ne sert pas.' },
+  { id: 'cale-tige', label: 'Cale-tige', group: 'Machines', info: `Caché au départ. Pour couper une tige filetée ou un rond de ${VISE.min} à ${VISE.max} mm à la scie à métaux. La tige se cale dans le V, la mâchoire la serre : elle ne roule plus. Petit V jusqu’à 9 mm ; au-delà, retourne le bloc. Coupe juste à droite du bloc. Proposé, pas essayé.` },
+  { id: 'scies-main', label: 'Scies à main', group: 'Machines', info: 'Scie à bois et scie à métaux, pendues au mur de gauche, devant le bout de l’établi, les crochets à environ 1,50 m du sol. Formes supposées. Dents couvertes par un étui ou un bout de tuyau fendu : on passe devant.' },
+  { id: 'appui-rangé', label: 'Chevron d’appui, rangé', group: 'Machines', info: 'Le guide de scie est couché sur H14 et H16, sous la caisse à copeaux, son patin posé dessus. Avec ses deux rehausseurs, à cheval sur un bout de chevron sous l’extincteur, qui reste libre. Le chevron : pendu dehors, debout contre le poteau du fond à droite, enfilé sur une vis M8 par un gros trou percé dedans : la vis est bloquée dans le poteau par un écrou, rien ne retient le chevron. Pour le prendre, tire-le vers toi, tout droit. Il descend à 3 cm du sol. Montré quand le chevron n’est pas en place. Le chevron dépasse de 8 cm à droite de l’établi, les rehausseurs de 13. Proposé, pas essayé.' },
+  { id: 'appui', label: 'Chevron d’appui', group: 'Machines', info: 'Caché au départ, et pendant les animations. Un chevron au milieu de la table de droite, glissé par devant seulement quand il faut : une planche de 2 m se pose dessus, à l’équerre de l’établi, quelle que soit sa largeur. Il glisse dans un long trou : H5 et H6 entaillées d’un tiers dessous, un rail de chaque côté, une planche dessus. Pousse-le jusqu’à sa butée, au fond. Il est 6 cm plus bas que la table, et les rehausseurs portent la planche : la lame passe au-dessus sans le toucher, si elle sort de 2 cm sous le bois, pas plus. Ne coupe jamais au-dessus d’un rehausseur. Le guide, en biais, et le patin sous la scie circulaire : le bord du guide est la ligne de coupe. Deux serre-joints, en biais dans les coins, bloquent la planche sur la table. Enlève-le après : il dépasse de 1 m. Calculé pour une planche de 30 kg et 10 kg au bout : ne t’appuie pas dessus, ne monte pas dessus. Proposé, pas essayé.' },
   { id: 'homme', label: 'Homme de 1,82 m', group: 'Machines', info: 'Pour l’échelle, caché au départ. Un mannequin de 1,82 m, debout devant la scie, chaussures comprises. Proportions courantes : son coude est à 1,15 m du sol, 18 cm au-dessus des tables.' },
   { id: 'outils', label: 'Outils dans leur boîte', group: 'Machines', info: 'Empilés sur l’étage sous la perceuse à colonne, sous le tiroir, leur nom écrit devant. À gauche, la visseuse AEG et la deuxième affleureuse, dans leurs mallettes en aluminium, et les deux agrafeuses dessus. À droite, la ponceuse ronde, la delta derrière elle, et la scie sabre couchée dessus, sans sa lame : sors-la d’abord. Tailles à vérifier : plusieurs sont estimées, voir la page Machines. 30 kg au plus.' },
   { id: 'laser', label: 'Découpeuse laser', group: 'Machines', info: 'Sculpfun E1 Pro 21 W, la tienne, rangée sous la table du bout, au-dessus de la CNC, poussée à gauche ; le tuyau à main s’enroule à sa droite. Pose-la sur la table pour t’en servir : dessous, son capot ne s’ouvre pas. 59 × 50 × 21 cm, tes mesures, sans le bouton ni les prises de derrière. Capot ouvert : pas mesuré. Son tuyau de fumée n’est pas dessiné : il doit aller jusque dehors, jamais dans l’aspirateur. Sur la table, elle barre le passage des longues planches. Ne la laisse jamais couper seule.' },
@@ -90,7 +99,7 @@ export const PARTS: Part[] = [
   { id: 'range-boulons', label: 'Boulons du range-bois', group: 'Range-bois', info: 'M8 × 100, les mêmes que ceux du châssis, noyés de 17 mm. Deux par croisement, en diagonale ; un seul pour les poteaux du milieu.' },
   { id: 'range-pieds', label: 'Pieds du range-bois', group: 'Range-bois', info: 'Les mêmes pieds M10 que l’établi, un par poteau, à mi-course. Règle-les d’abord, puis seulement serre les fixations au mur.' },
   { id: 'range-mur', label: 'Fixations au mur du range-bois', group: 'Range-bois', info: 'OBLIGATOIRES avant de charger : sans elles, il bascule. Trois par morceau de lisse. Vis et chevilles se choisissent une fois le mur connu : le dessin montre seulement leur place.' },
-  { id: 'râtelier', label: 'Râtelier à serre-joints', group: 'Range-bois', info: 'Contre le mur du fond, sous l’échelle, à côté de la table de ping-pong. Un chevron fixé au mur et une planche de MDF à dix fentes de 12 mm : la barre entre dans la fente, la mâchoire fixe se pose dessus, vers le mur. Pas essayé : mesure tes barres avant de couper les fentes. Ne t’y accroche pas.' },
+  { id: 'râtelier', label: 'Râtelier à serre-joints', group: 'Range-bois', info: 'Contre le mur du fond, sous l’échelle, à côté de la table de ping-pong. Un chevron fixé au mur et deux épaisseurs de contreplaqué de 3 mm collées, à douze fentes de 12 mm : six petits serre-joints, deux de 50, deux de 80, deux de 100. La barre entre dans la fente, la mâchoire fixe se pose dessus, vers le mur. Dessous, une tablette où pincer les petites presses. Pas essayé : mesure tes barres avant de couper les fentes. Ne t’y accroche pas.' },
   { id: 'ping-pong', label: 'Table de ping-pong', group: 'Range-bois', info: 'La tienne, pliée, contre le mur du fond. Modèle inconnu : 70 cm au plus large, en bas, ta mesure ; longueur et hauteur supposées, 160 cm, à mesurer pliée. Entre le range-bois et le mur : tire-la dans l’allée, puis roule-la vers la porte. Freins serrés et sécurité de pliage en place.' },
   { id: 'échelle', label: 'Échelle', group: 'Range-bois', info: 'La tienne : deux morceaux de 2,60 m, l’un dans l’autre, accrochés au mur du fond, derrière la ping-pong. Deux crochets solides et une sangle. Largeur du pied, épaisseur et poids supposés.' },
   { id: 'range-bois', label: 'Bois d’exemple', group: 'Range-bois', info: 'Seulement pour voir ce que ça donne : ni compté, ni à acheter. Les bouts qui dépassent sont à signaler, à hauteur de tête.' },
@@ -261,9 +270,9 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     put('pieds', `pied-${i}`, 'Pied réglable M10', o)
   })
   group.add(createWoodRack(l, pine, fibre, steel, (foot.children[0] as THREE.Mesh).geometry, put))
-  group.add(createClampRack(l, pine, fibre, steel, put))
+  group.add(createClampRack(l, pine, steel, put))
   // six pour le chevron d'appui : rangés ou serrés, jamais les deux ; les autres y restent
-  createHungClamps(l).forEach((o, i) => put(i < 6 ? 'appui-rangé' : 'râtelier', `râtelier-serre-joint-${i}`, 'Exemple : serre-joint rangé', o, group, 'Exemple, pour voir : les tiens, de tailles différentes, ne sont pas mesurés.'))
+  createHungClamps(l).forEach((o, i) => put(i < 6 ? 'appui-rangé' : 'râtelier', `râtelier-serre-joint-${i}`, HUNG[i] ? `Exemple : serre-joint de ${HUNG[i]}, rangé` : 'Exemple : petit serre-joint, rangé', o, group, 'Pour voir : sa forme et la longueur de sa barre sont estimées.'))
 
   // ---- prises et interrupteur général : en saillie, devant, sous le bord des plateaux ----
   l.outlets.forEach(({ x, main, from, to }, i) => {
@@ -377,10 +386,19 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
 
   put('vis', 'vis-renforts', `Vis à bois des renforts, avec de la colle : ${held.length}`, createScrews(held))
   l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine, null, l.pierced.filter((q) => q.stay === r).map((q) => ({ at: [q.x, SOCKETS.lane, r.to[2]] as P3, axis: 2 as const, out: 1 as const, depth: r.to[2] - r.from[2], radius: SOCKETS.hole, through: true })))))
+  createTunnel(l, pine).forEach(({ what, object }, i) => put('appui-trou', `appui-trou-${i}`, what, object))
   const stored = createStored(l, pine, steel)
   put('appui-rangé', 'appui-rangé', 'A1 · Chevron d’appui, rangé', stored.beam)
   put('boulons', 'appui-vis', `Rangement du chevron d’appui : vis M8 × ${HANG.long}, filetée jusqu’à la tête`, stored.screw)
   risersStored(l).forEach((p, i) => put('appui-rangé', `appui-rangé-${i}`, `${p.name}, rangé`, block(p.from, p.to, pine)))
+  const parked = createOutriggerHung(l, pine)
+  put('rallonge-rangée', 'rallonge-rangée', 'Rallonge à butée, rangée', parked.tool)
+  put('range-mur', 'rallonge-crochets', 'Rallonge à butée : deux crochets, fixation au mur à choisir selon le mur', parked.hooks)
+  createRodVise(pine, fibre, steel).forEach(({ what, object }, i) => put('cale-tige', `cale-tige-${i}`, what, object))
+  createHandSaws().forEach(({ what, object }) => put('scies-main', what, what, object))
+  const shelved = createGuideStored(l, fibre, steel)
+  put('appui-rangé', 'guide-rangé', 'Guide de scie, rangé', shelved.guide)
+  put('appui-rangé', 'patin-rangé', 'Patin de la scie, rangé', shelved.sled)
   const support = perch(l)
   put('poutres', 'appui-support', `${support.mark} · ${support.name} : ${Math.round(support.to[0] - support.from[0])} mm`, new THREE.Group().add(...support.solids.map((q) => block(q.from, q.to, pine))))
   put('vis', 'appui-support-vis', `Vis à bois du support des rehausseurs, avec de la colle : ${perchScrews(l).length}`, createScrews(perchScrews(l)))
@@ -919,7 +937,9 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     /** La scie circulaire et tout ce qui va avec, à l'heure `t` de la coupe ; `null` : chacun à sa place. */
     sawCut: (t: number | null) => sawing(t),
     hide: (parts: Set<string>, units: Set<string>, names = false) => {
-      for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key) && (names || !m.userData.name) && (m.userData.unit.key !== taken || parts.has('appui'))
+      // un petit serre-joint pour la rallonge, deux pour le cale-tige : pris au râtelier, à la demande de l'utilisateur
+      const busy = new Set([...(parts.has('rallonge') ? [] : [5]), ...(parts.has('cale-tige') ? [] : [3, 4])].map((n) => `râtelier-serre-joint-${n}`))
+      for (const m of meshes) m.visible = !parts.has((m.userData.part as Part).id) && !units.has((m.userData.unit as Unit).key) && (names || !m.userData.name) && (m.userData.unit.key !== taken || parts.has('appui')) && !busy.has((m.userData.unit as Unit).key)
     },
     /** Tout ce qui glisse. `swap` : chaque place, 1 sortie pour être changée ; `bin` : les bacs, tirés jusqu'où ils tiennent encore ; `drawer` : les tiroirs, ouverts en entier ; `tub` : le bac à copeaux, tiré ; `open` : la caisse à copeaux, sortie, posée par terre, puis son couvercle levé. */
     slide: (swap: readonly number[] = [0, 0, 0], bin = 0, drawer = 0, store = 0, tub = 0, open = 0) => {

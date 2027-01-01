@@ -39,3 +39,5 @@ export const outriggerBoards = () => {
   const size = (p: OutriggerPart) => p.to.map((v, i) => Math.round(v - p.from[i])).sort((a, b) => b - a)
   return outrigger().filter((p) => p.panel).slice(1).map((p) => ({ name: `Rallonge à butée, ${p.name.toLowerCase()}`, long: size(p)[0], wide: size(p)[1] }))
 }
+/** Où elle se range, à la demande de l'utilisateur : au mur du fond, sous les petits serre-joints, pendue par sa fente à deux crochets. `low` : son bas, du sol ; `hooks` : les crochets, le long de la fente, loin du pont. */
+export const HOLD = { low: 90, hooks: [-250, 200], out: 65 }

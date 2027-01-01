@@ -209,9 +209,12 @@ createPartsList({
   show: (id, on) => {
     scene.showPart(id, on)
     // chevron d'appui et rallonge à butée : jamais les deux, à la demande de l'utilisateur
-    const other = { appui: 'rallonge', rallonge: 'appui' }[id]
-    const rival = on && other ? document.querySelector<HTMLInputElement>(`#list input[value="${other}"]`) : null
-    if (rival?.checked) rival.click()
+    // ni avec le cale-tige : pas assez de petits serre-joints
+    for (const other of { appui: ['rallonge', 'cale-tige'], rallonge: ['appui'], 'cale-tige': ['appui'] }[id] ?? []) {
+      const rival = on ? document.querySelector<HTMLInputElement>(`#list input[value="${other}"]`) : null
+      if (rival?.checked) rival.click()
+    }
+    if (id === 'cale-tige') $('#rod-vise').setAttribute('aria-pressed', String(on))
     if (id === 'rallonge') $('#arm').setAttribute('aria-pressed', String(on))
     if (id === 'appui') {
       $('#prop').setAttribute('aria-pressed', String(on))
@@ -250,8 +253,10 @@ showRack(true)
 const arm = $<HTMLInputElement>('#list input[value="rallonge"]')
 $('#arm').addEventListener('click', () => arm.click())
 if (arm.checked) arm.click()
-// le chevron d'appui, lui, est montré au départ
-$('#prop').addEventListener('click', () => $<HTMLInputElement>('#list input[value="appui"]').click())
+// le chevron d'appui aussi est caché au départ, à la demande de l'utilisateur : rangé à sa place
+const prop = $<HTMLInputElement>('#list input[value="appui"]')
+$('#prop').addEventListener('click', () => prop.click())
+if (prop.checked) prop.click()
 /** Coupes d'exemple à la scie circulaire, à la demande de l'utilisateur ; en choisir une montre le chevron d'appui. */
 const cuts = $<HTMLSelectElement>('#cuts')
 cuts.append(...TRIALS.map(({ wide, turn, at }, i) => new Option(`${wide / 10} de large, ${Math.abs(turn)}° ${turn > 0 ? 'vers la droite' : 'vers la gauche'}, à ${at / 10} cm`, String(i))))
@@ -273,6 +278,13 @@ cuts.addEventListener('change', () => {
   const { riser } = TRIALS[Number(cuts.value)]
   $('#card').replaceChildren(paragraph(`Distance : du bord de la table au milieu du trait. Ici, le premier rehausseur est à ${riser / 10} cm du bord, le deuxième à ${PROP.risers[1] / 10}. Contrôlé dans le dessin seulement, pas essayé.`))
 })
+// le cale-tige aussi
+const vise = $<HTMLInputElement>('#list input[value="cale-tige"]')
+$('#rod-vise').addEventListener('click', () => {
+  if (!vise.checked && works.value) setWork(null)
+  vise.click()
+})
+if (vise.checked) vise.click()
 // l'homme est caché au départ, à la demande de l'utilisateur
 const man = $<HTMLInputElement>('#list input[value="homme"]')
 $('#person').addEventListener('click', () => man.click())

@@ -5,7 +5,8 @@ import { BACK, BOLT, KEY, BATTEN, BIN, SEPARATOR, BITE, DRAWER, FOOT, KERF, LASE
 import { sheetCount } from './cnc.ts'
 import { outriggerBoards } from './outrigger.ts'
 import { HANG, LID, PERCH, perch, propBattens, propBeam, propLid, propRisers, RISER_STOCK } from './props.ts'
-import { CLAMPS, clampRack } from './clamp-rack.ts'
+import { CLAMPS, PRESSES, clampRack } from './clamp-rack.ts'
+import { VISE, viseBattens, viseBoards, viseSticks } from './rod-vise.ts'
 import { guideBoards, guideSticks } from './guide.ts'
 import { packSheets, packSticks, type Bar, type Begun, type Part, type Placed, type Stick } from './cuts.ts'
 import { rackScrews, screwCount, stopScrews, storeScrews } from './screws.ts'
@@ -40,6 +41,9 @@ export const cutList = (l: Layout) => {
   rows.push({ name: support.name, length: Math.round(support.to[0] - support.from[0]), marks: [support.mark] })
   const held = clampRack(l).batten
   rows.push({ name: held.name, length: clampRack(l).long, marks: [held.mark] })
+  const { batten: small } = clampRack(l).ledge
+  rows.push({ name: small.name, length: PRESSES.long, marks: [small.mark] })
+  for (const k of viseSticks) rows.push({ name: k.name, length: k.length, marks: [k.mark] })
   // le range-bois, coupé dans les mêmes barres, à la demande de l'utilisateur
   for (const p of woodRack(l).pieces.filter((q) => q.stock === 'chevron')) {
     const length = rackLength(p)
@@ -56,7 +60,7 @@ export const bars = (l: Layout): number[][] => packSticks(barSticks(l), BAR.leng
 /** Lambourdes du commerce, même marge. */
 export const STRIP = { length: 3000, extra: 50 }
 /** Les machines, chacune autant de fois qu'elle est à construire. */
-const battens = () => [...skids(), ...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).laser.cleats, layout(START).laser.rear, ...layout(START).store.guides, ...layout(START).store.stops, rearHolder(layout(START)).beam, ...layout(START).stays, ...propBattens(layout(START)).map((p) => ({ ...p, what: p.name }))].map((r): Block => ({ ...r, look: 'bois', batten: true })), ...woodRack(layout(START)).pieces.filter((p) => p.stock === 'lambourde').map(({ name, from, to }): Block => ({ what: name, from, to, look: 'bois', batten: true }))]
+const battens = () => [...skids(), ...machines().flatMap((m) => m.blocks.filter((k) => k.batten)), ...[...layout(START).rails, ...layout(START).laser.cleats, layout(START).laser.rear, ...layout(START).store.guides, ...layout(START).store.stops, rearHolder(layout(START)).beam, ...layout(START).stays, ...propBattens(layout(START)).map((p) => ({ ...p, what: p.name })), ...viseBattens()].map((r): Block => ({ ...r, look: 'bois', batten: true })), ...woodRack(layout(START)).pieces.filter((p) => p.stock === 'lambourde').map(({ name, from, to }): Block => ({ what: name, from, to, look: 'bois', batten: true }))]
 const sizeOf = (k: Block) => Math.round(Math.max(...k.to.map((v, i) => v - k.from[i])))
 export const battenList = () => {
   const rows: { name: string; length: number; count: number }[] = []
@@ -132,8 +136,8 @@ export const shelfParts = (l: Layout): Part[] => l.pieces.filter((p) => isMdf(p)
   const [, wide, long] = p.to.map((v, i) => Math.round(v - p.from[i])).sort((a, b) => a - b)
   return { name: p.name, long, wide }
 })
-/** Fond, planchers et casier du range-bois, et la planche du râtelier à serre-joints. */
-export const rackParts = (l: Layout): Part[] => [...woodRack(l).pieces.filter((p) => p.stock === 'mdf'), ...clampRack(l).halves].map((p) => {
+/** Fond, planchers et casier du range-bois. */
+export const rackParts = (l: Layout): Part[] => woodRack(l).pieces.filter((p) => p.stock === 'mdf').map((p) => {
   const [, wide, long] = p.to.map((v, i) => Math.round(v - p.from[i])).sort((a, b) => a - b)
   return { name: p.name, long, wide }
 })
@@ -153,7 +157,7 @@ export const mdfSheets = (l: Layout): Placed[][] => {
     }
     out.at(-1)!.free.push({ x, y, w: MDF.length + KERF - x, h: parts[0].wide + KERF })
   })
-  return packSheets([...drawerParts(l), ...shelfParts(l), ...boardParts(l), ...tunnelParts(l), ...separatorParts(l), ...rackParts(l), ...guideBoards(), ...outriggerBoards()], MDF, KERF, 9000, out)
+  return packSheets([...drawerParts(l), ...shelfParts(l), ...boardParts(l), ...tunnelParts(l), ...separatorParts(l), ...rackParts(l), ...guideBoards(), ...outriggerBoards(), ...viseBoards()], MDF, KERF, 9000, out)
 }
 /** Pièces de contreplaqué, une par une. */
 export const sheetParts = (l: Layout): Part[] => boards(l).flatMap(({ name, long, wide, count }) => Array.from({ length: count }, () => ({ name, long, wide })))
@@ -213,9 +217,9 @@ const hardwareRows = (l: Layout): string[][] => {
     [`Boulon M8 × ${BOLT.length}, tête hexagonale, zingué, classe 8.8 (DIN 931)`, `**${h.frame}**`, `Châssis, tout fait, rien à couper : deux par croisement, et deux par cale de la planche de devant. Dont ${rack.bolts.length} pour le range-bois`],
     [`Vis M8 × ${LEVEL_ROD}, tête hexagonale, filetée jusqu’à la tête (DIN 933)`, `**${h.level}**`, 'Toute faite, rien à couper. Réglages de niveau : deux par traverse des tables, et quatre par place'],
     [`Vis M8 × ${HANG.long}, la même`, '**1**', 'Rangement du chevron d’appui, dans V16, tête et écrou noyés'],
-    ['Écrou M8', `**${h.nuts + 1}**`, 'Un par boulon du châssis, un par réglage, et un qui bloque la vis du rangement dans V16'],
+    ['Écrou M8', `**${h.nuts + 3}**`, 'Deux pour le cale-tige, un par boulon du châssis, un par réglage, et un qui bloque la vis du rangement dans V16'],
     ['Écrou frein M8', `**${h.locknuts}**`, 'Un par réglage'],
-    ['Rondelle M8', `**${h.washers + 2}**`, 'Sous chaque tête et chaque écrou'],
+    ['Rondelle M8', `**${h.washers + 6}**`, 'Sous chaque tête et chaque écrou'],
     ['Insert à visser M8 × 20, pour bois', `**${h.inserts}**`, 'Dessous des traverses, et des glissières'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**4**', 'Traverses sous l’affleureuse : une à chaque bout, dans la glissière'],
     [`Vis à bois 5 × ${BATTEN.long}, tête fraisée`, `**${4 * SKID.hold.length}**`, 'Cadres de la scie et de la raboteuse : quatre chacun, de dedans, dans les patins, à enlever pour l’échange'],
@@ -259,8 +263,11 @@ const hardwareRows = (l: Layout): string[][] => {
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, `**${propRisers(l).filter((p) => p.name.endsWith('joue')).length * 2}**`, 'Rehausseurs du chevron d’appui : deux par joue, par-dessous, au fond d’un logement de 20 mm, avec de la colle'],
     [`Vis à bois 5 × ${PERCH.long}, tête fraisée`, '**2**', 'Support des rehausseurs, sous l’extincteur : par-dessus, à travers sa languette, dans l’entaille de H22, avec de la colle'],
     [`Vis à bois 5 × ${BATTEN.screw}, tête fraisée`, '**2**', 'Butée de fond du chevron d’appui, par-dessus, dans l’entaille de H6, avec de la colle'],
-    ['Vis à bois 4 × 40, tête fraisée', `**${CLAMPS.screws}**`, 'Râtelier à serre-joints : les deux planches dans leur chevron, avec de la colle'],
-    ['Fixation au mur', `**${CLAMPS.anchors}**`, 'Râtelier à serre-joints : à travers son chevron, 58 mm de bois. À choisir une fois le mur du fond connu'],
+    ['Vis à bois 4 × 40, tête fraisée', `**${CLAMPS.screws + PRESSES.screws}**`, 'Râtelier à serre-joints et tablette des presses : les deux épaisseurs de contreplaqué de 3 mm dans leur chevron, avec de la colle'],
+    [`Vis M8 × ${VISE.screw}, filetée jusqu’à la tête`, '**2**', 'Cale-tige, de bas en haut, tête noyée sous la semelle, avec deux rondelles et un écrou chacune'],
+    ['Vis à bois 4 × 40, tête fraisée', '**3**', 'Cale-tige : la semelle dans son talon, avec de la colle'],
+    ['Crochet et sa fixation au mur', '**6**', 'Deux pour les scies à main, deux pour le niveau de 1,80 m, deux pour la rallonge à butée, mur du fond. À choisir une fois le mur connu'],
+    ['Fixation au mur', `**${CLAMPS.anchors + PRESSES.anchors}**`, 'Râtelier à serre-joints et tablette des presses : à travers leur chevron, 58 mm de bois. À choisir une fois le mur du fond connu'],
     ['Vis à bois 4 × 40, tête fraisée', `**${2 * LID.screws}**`, `Planche du dessus du chevron d’appui : ${LID.screws} dans chaque rail, en quinconce, sans colle`],
     ['Vis à bois 4 × 40, tête fraisée', '**12**', 'Rallonge à butée : quatre par-dessous dans chaque languette, quatre dans le pont, avec de la colle'],
     ['Vis à bois 4 × 25, tête fraisée', `**${4 * l.pieces.filter((p) => p.part === 'bandes').length + 54}**`, 'Bandes sous le bord des plateaux, quatre par morceau, têtes à fleur, sans colle, pour les changer ; et neuf dans les trois tasseaux devant le plancher du range-bois, treize dans celui de l’étagère du casier, dans le chant du MDF et les poteaux, et trente-deux dans les guides des panneaux, avec de la colle et des avant-trous de 2,5 mm. **Pas plus longues : elles perceraient la table, ou ressortiraient côté plaques**'],

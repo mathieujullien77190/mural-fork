@@ -2,7 +2,7 @@
  * Guide et patin pour sa scie circulaire, à la demande de l'utilisateur : couper en biais une planche posée sur le chevron d'appui. Le patin reste sur la scie, sa languette court dans la rainure du guide ; le bord du guide est la ligne de coupe.
  * Proposé, pas essayé. La scie n'est pas chez lui : tout ce qui vient d'elle est supposé.
  */
-import { PANEL, type Layout, type P3 } from './layout.ts'
+import { PROP, PANEL, type Layout, type P3 } from './layout.ts'
 import { plankBox, TRIALS, type PropPart, type Trial } from './props.ts'
 
 /** Sa Makita, supposée. `sole` : de la lame au bord de la semelle, côté moteur ; `other` : de l'autre côté ; `long`, `thick` : la semelle ; `depth` : profondeur de coupe, de mémoire ; `radius` : lame de 190 ; `guard` : place du capot mobile, de la lame au patin. */
@@ -17,7 +17,7 @@ export const CUT_STEPS = [
   { id: 'rehausse', long: 4, text: 'Prends les deux rehausseurs sous l’extincteur, et pose-les sur le chevron.' },
   { id: 'planche', long: 5, text: 'Prends la planche dans le range-bois, par le bout libre. Pose-la, son bout contre le fond, le trait déjà tracé.' },
   { id: 'serre', long: 6, text: 'Prends les serre-joints au râtelier, et serre-la : deux serre-joints sur la table, deux sur le rehausseur du bout.' },
-  { id: 'guide', long: 1.5, text: 'Pose le bord du guide sur le trait.' },
+  { id: 'guide', long: 3, text: 'Sors le guide de sous la caisse à copeaux, et pose son bord sur le trait.' },
   { id: 'bride', long: 3.5, text: 'Serre le guide, un serre-joint à chaque bout.' },
   { id: 'scie', long: 1.5, text: 'Pose la scie dans la rainure, débranchée. Fais une passe à vide.' },
   { id: 'branche', long: 1.5, text: 'Branche la scie, en dernier. Le câble reste derrière elle.' },
@@ -29,7 +29,7 @@ export const CUT_STEPS = [
   { id: 'enlève', long: 1.2, text: 'Enlève le guide.' },
   { id: 'devant', long: 5, text: 'Tiens le morceau de devant, desserre-le, puis enlève-le.' },
   { id: 'fond', long: 5, text: 'Desserre les deux derniers serre-joints, et enlève l’autre morceau.' },
-  { id: 'fin', long: 1, text: 'Fini. Enlève le chevron, il dépasse de 1 m, et range-le contre V16, les rehausseurs sous l’extincteur.' },
+  { id: 'fin', long: 1, text: 'Fini. Enlève le chevron, il dépasse de 1 m, et range-le contre V16, les rehausseurs sous l’extincteur, le guide et son patin sur H14 et H16.' },
 ] as const
 export type CutStep = (typeof CUT_STEPS)[number]['id']
 export const CUT_LONG = CUT_STEPS.reduce((n, s) => n + s.long, 0)
@@ -53,7 +53,7 @@ export const runAt = (trial: Trial, t: number) => {
     plank: part('planche'),
     table: there(go('serre', 0, 0.5), go('fond', 0, 0.45)),
     riser: there(go('serre', 0.5), go('devant', 0, 0.45)),
-    guide: there(go('guide'), go('enlève')),
+    guide: there(part('guide'), go('enlève')),
     clamps: there(go('bride'), go('débride')),
     saw: there(go('scie'), go('range')),
     plug: there(go('branche'), go('débranche')),
@@ -124,3 +124,20 @@ export const guideSticks = () => [
 ]
 /** Poids du guide seul (kg). */
 export const guideWeight = () => ((GUIDE.to - GUIDE.from) * (GUIDE.wide * PANEL - GUIDE.groove.wide * GUIDE.groove.deep) * 750) / 1e9
+/**
+ * Leur rangement, à la demande de l'utilisateur. Le guide : couché sur H14 et H16, son idée, sous la caisse à copeaux, entre les poutres basses de devant et de derrière ; il entre en biais, le bout gauche d'abord.
+ * Le patin, enlevé de la scie, posé dessus, sa languette dans la rainure, à sa demande : le guide est assez reculé pour qu'il passe devant lui, par en dessous.
+ * `mid` : le milieu du guide ; `front` : son bord de devant.
+ */
+export const STAND = { mid: -40, front: -272 }
+export const guideStored = (l: Layout) => {
+  const beams = l.pieces.filter((p) => p.name === 'Poutre basse de côté' && p.from[0] < STAND.mid + GUIDE.to && p.to[0] > STAND.mid - GUIDE.to && p.to[0] < STAND.mid + 550 && p.from[0] > STAND.mid - 550)
+  const long = GUIDE.to - GUIDE.from
+  const guide: P3 = [STAND.mid - long / 2 - GUIDE.from, beams[0].to[1], STAND.front - GUIDE.wide]
+  const sled: P3 = [STAND.mid, guide[1], guide[2]]
+  return {
+    beams, guide, sled,
+    guideBox: { name: 'Guide de scie, rangé', from: [guide[0] + GUIDE.from, guide[1], guide[2]], to: [guide[0] + GUIDE.to, guide[1] + PANEL, STAND.front] } as PropPart,
+    sledBox: { name: 'Patin de la scie, rangé', from: [sled[0] - SLED.long / 2, sled[1] + PANEL, sled[2] + SLED.from], to: [sled[0] + SLED.long / 2, sled[1] + PANEL + SLED.plate + 3 * SLED.strip[1] + 17, sled[2] + SLED.to] } as PropPart,
+  }
+}

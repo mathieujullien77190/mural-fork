@@ -229,7 +229,24 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 **La première passe** : guide serré sur une chute, scie sur le guide, coupe-le sur toute sa longueur. Elle enlève environ 6 mm : **le nouveau bord est ta ligne de coupe**, pour cette scie et cette lame.
 
-Bois le plus épais : environ **43 mm**, pour une lame qui descend à 66, de mémoire, et qui ne sort alors que de 5 mm dessous ; **28 mm** pour qu'elle sorte de 2 cm. MDF : **masque FFP2**. Range le guide couché ou pendu, jamais debout contre un mur : il se cintre.
+Bois le plus épais : environ **43 mm**, pour une lame qui descend à 66, de mémoire, et qui ne sort alors que de 5 mm dessous ; **28 mm** pour qu'elle sorte de 2 cm. MDF : **masque FFP2**. Jamais debout posé contre un mur : il se cintre.
+
+**Pour les ranger**, pas essayé :
+
+1. Le **guide**, couché à plat **sur H14 et H16**, les deux poutres basses du centre, sous la caisse à copeaux : il reste 6 cm de haut, et il dépasse un peu des deux côtés. 1,10 m pour 84,6 cm entre les poteaux : **entre-le en biais, le bout gauche d'abord**, pousse-le à gauche, redresse-le, puis ramène-le au milieu, **son bord de devant à 27 cm du bord des tables**. Attention au tuyau et au câble derrière.
+2. Le **patin**, enlevé de la scie, **posé sur le guide**, sa languette dans la rainure. Mets-le après : il monte par en dessous, entre la poutre de devant et le guide, 13 cm de vide. Enlève-le avant de sortir le guide.
+
+## Cale-tige
+
+**Proposé, pas essayé.** Son usage est dans la page Machines.
+
+1. **Bloc T1** : 14 cm de chevron, couché, 58 mm de haut. En travers, pile au milieu, un **V à 90°** sur chaque face : deux coupes à 45° qui se rejoignent. Petit : **3,5 mm de profond**, 7 de large. Grand, sur l'autre face : **11 mm de profond**, 22 de large. Finis à la lime.
+2. **Appui T2** : 10 cm de chevron, **les mêmes V**, collé sur rien : il se retourne aussi. Dessous, un bout de MDF de 100 × 64, pour la même hauteur.
+3. **Mâchoire** : 14 cm de lambourde à plat, 34 mm d'épaisseur.
+4. Serre le bloc et la mâchoire ensemble, et perce les deux d'un coup, **bien d'équerre**, à **9 mm**, à 4 cm de chaque côté du milieu du V. Même écart dans la semelle.
+5. **Semelle** : MDF de 234 × 215. Devant, garde une avancée de 80 mm de large et 34 de long, 50 mm depuis le bord de gauche, et coupe le reste : c'est la place des serre-joints. Dessous, au droit des vis, un logement de 20 mm de large et **8 mm de profond, pas plus**.
+6. **Talon** : 8 cm de lambourde, debout sous l'avancée, collé, trois vis de 4 × 40 par-dessus, avant-trous.
+7. Deux **vis M8 × 120 filetées jusqu'à la tête**, une rondelle, de bas en haut dans la semelle. Puis le bloc, la mâchoire, une rondelle et un écrou. Serre à la clé de 13, sans écraser le MDF.
 
 ## Rallonge à butée
 
@@ -280,7 +297,7 @@ Rabote les butées à 40 mm **d'un seul morceau de 1,30 m**, par petites passes,
 
 ## Tout le contreplaqué de 3 mm
 
-Toutes les pièces de 3 mm sont dans **un seul modèle de ton appli CNC**, « Établi, contreplaqué de 3 mm » : essais, gabarits, caisse à copeaux, boîtes du fond et du tiroir. Environ **28 feuilles de 400 × 320 mm**.
+Toutes les pièces de 3 mm sont dans **un seul modèle de ton appli CNC**, « Établi, contreplaqué de 3 mm » : essais, gabarits, caisse à copeaux, boîtes du fond et du tiroir, râtelier à serre-joints. Environ **29 feuilles de 400 × 320 mm**, et **5 planches de 300 × 300** de plus pour le râtelier.
 
 - La liste **Montrer** n'affiche qu'un groupe ; elle ne choisit pas ce qui se découpe. Pour en couper un seul, prends ses pièces d'après leurs lettres.
 - **Coupe les essais en premier**, et règle la largeur de tes emboîtements dessus : rien n'a été essayé.

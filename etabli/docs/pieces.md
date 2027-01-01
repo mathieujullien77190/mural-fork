@@ -8,7 +8,7 @@ Prix, liens et quantités : page **Achats**. Ici, seulement ce qu'il faut savoir
 - Pour trier toi-même, à Melun Cesson : [chevron à 8,29 €](https://www.leroymerlin.fr/produits/chevron-sapin-traite-63x75-mm-longueur-3-m-choix-2-classe-2-70027881.html) et [lambourde à 4,79 €](https://www.leroymerlin.fr/produits/lambourde-1-2-chevron-sapin-traite-38x63-mm-longueur-3-m-choix-2-classe-2-70028616.html). Prends les plus droits.
 - Bois traité : **masque FFP2** pour le dégauchir et le couper, et ne brûle pas les copeaux.
 - Contreplaqué de 15 : aucun à Melun Cesson, 4 à Brie-Comte-Robert. MDF : sur commande à Melun Cesson. Garde-le au sec, il gonfle.
-- Contreplaqué de 3 mm : tu en as déjà. Il en faut environ 28 feuilles de 400 × 320, dont quatre pour la caisse à copeaux.
+- Contreplaqué de 3 mm : tu en as déjà. Il en faut environ 29 feuilles de 400 × 320, dont quatre pour la caisse à copeaux, et 5 planches de 300 × 300 de plus pour le râtelier à serre-joints.
 
 ## Visserie
 

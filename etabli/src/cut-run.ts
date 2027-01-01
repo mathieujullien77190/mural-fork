@@ -136,7 +136,7 @@ export const createCutRun = (l: Layout, samples: Sample[], trial = TRIALS[0]): {
         carry(object, home, trips.plank, r.plank)
         if (!whole) object.scale.setScalar(GONE)
       } else if (role === 'trait') place(object, home, whole && r.plank === 1 ? 1 : 0, [0, 0, 0])
-      else if (role === 'guide') place(object, home, r.guide, [0, 260, 120])
+      else if (role === 'guide') carry(object, home, trips.guide, r.guide)
       else if (role === 'scie') {
         place(object, home, r.saw, [0, 260, 0])
         object.position.x += (r.x - GUIDE.park) * cos

@@ -51,13 +51,18 @@ Le plancher est en MDF, plat et d'un seul niveau d'un bout à l'autre, à ta dem
 ## Contre le mur du fond
 
 - **Table de ping-pong pliée**, entre le range-bois et le mur. **70 cm au plus large, en bas** : ta mesure. Sa longueur et sa hauteur, 160 cm, sont supposées : **mesure-les pliée avant de couper**. Pour la sortir, tire-la dans l'allée, puis roule-la vers la porte. Freins serrés, sécurité de pliage en place : elle peut se rouvrir ou basculer.
-- **Échelle** : les deux morceaux de 2,60 m l'un dans l'autre, couchés contre le mur, derrière les plateaux de la table. Deux crochets solides, choisis avec le mur, et une sangle. Son pied évasé est supposé de 70 cm, son épaisseur de 15 : à mesurer.
+- **Échelle** : les deux morceaux de 2,60 m l'un dans l'autre, couchés contre le mur, derrière les plateaux de la table, **le plus haut possible**, à ta demande : son milieu à 1,77 m du sol, son pied évasé 4 cm sous le plafond. À deux pour la poser. Deux crochets solides, choisis avec le mur, et une sangle. Son pied évasé est supposé de 70 cm, son épaisseur de 15 : à mesurer.
 
 - **Râtelier à serre-joints**, à ta demande, sous l'échelle, à côté de la table. Pas essayé :
-  1. Un chevron de **85 cm**, le repère S1, fixé au mur en trois points, son dessus à **116,5 cm** du sol. Fixations choisies avec le mur, comme pour le range-bois.
-  2. Dessus, deux planches de MDF de **42,5 × 15 cm**, bout à bout, dans des chutes, collées et vissées par trois vis de 4 × 40 chacune, avant-trous, contre le mur.
-  3. Dix fentes de **12 mm**, une tous les 8 cm, ouvertes devant, profondes de 76 mm. **Mesure tes barres avant** : il faut 2 mm de plus que la plus épaisse.
-  4. La barre entre dans la fente, la mâchoire fixe se couche sur la planche, **vers le mur** : son poids l'y garde. Les plus lourds près des fixations. Ne t'y accroche pas.
+  1. Un chevron de **89 cm**, le repère S1, fixé au mur en trois points, son dessus à **122,4 cm** du sol, pas plus bas : un serre-joint de 100 pend presque jusqu'en bas. Fixations choisies avec le mur, comme pour le range-bois.
+  2. Dessus, une planche de **89 × 14,3 cm**, 6 mm d'épaisseur : **deux couches de contreplaqué de 3 mm**, à ta demande, quatre morceaux chacune, 28 cm au plus. Ils sont dans le modèle CNC, groupe « Râtelier à serre-joints », avec ceux de la tablette : **5 planches de 300 × 300** en tout. Colle les deux couches à plat sous un poids, **joints décalés**, puis colle et visse sur le chevron, huit vis de 4 × 40, têtes au ras.
+  3. Douze fentes de **12 mm**, une tous les 7 cm, ouvertes devant, profondes de 69 mm. **Mesure tes barres avant** : il faut 2 mm de plus que la plus épaisse. Mesure aussi les mâchoires des grands : au-delà de 10 cm, la barre ne rentre plus assez dans sa fente.
+  4. La barre entre dans la fente, la mâchoire fixe se couche sur la planche, **vers le mur** : son poids l'y garde. De la table vers l'établi : six petits, deux de 50, deux de 80, deux de 100. Ne t'y accroche pas.
+  5. **Petites presses en C**, à ta demande : une tablette en dessous, son dessus à **75 cm** du sol, sous les petits serre-joints seulement, les grands pendent à côté. Un chevron de **43 cm**, le repère S2, fixé en deux points, et une planche de **43 × 12 cm**, deux couches aussi, deux morceaux chacune, trois vis de 4 × 40. Les presses se pincent sur son bord de devant, sans forcer.
+
+- **Rallonge à butée**, à ta demande : pendue par sa fente à deux crochets, sous les petits serre-joints, son bas à **9 cm** du sol, le dessous contre le mur. Deux crochets à 45 cm l'un de l'autre, qui dépassent de 6,5 cm.
+- **Niveau de 1,80 m**, à ta demande, couché entre les serre-joints et l'échelle, son milieu à **1,35 m** du sol, sur deux crochets à 38 cm de ses bouts. Sa moitié gauche est derrière la table : tire-le par l'autre bout.
+- **Scie à bois et scie à métaux**, à ta demande : pendues par leur poignée à deux crochets, sur ce même mur, entre l'échelle et l'établi, à environ **1,50 m** du sol, à 11 et 30 cm devant le bord des tables. **Couvre les dents** : on passe devant.
 
 ## Monter
 

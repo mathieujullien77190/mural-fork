@@ -66,6 +66,20 @@ Le bouton **Chevron d'appui** montre aussi le **guide de scie**, posé en biais 
 - **Ce qui ne passe pas** : **45°**, la lame arrive sur la table ou les serre-joints se gênent. 30° penché vers la gauche en 60 de large : le guide est trop court pour son serre-joint ; retourne la planche. **Un trait à plus de 38 cm du bord** : le morceau de devant bascule ; retourne la planche bout pour bout.
 - Avant chaque séance : les quatre papillons du patin serrés, la scie ne bouge pas dessus. Essaie d'abord sur une chute.
 
+## Couper une tige filetée
+
+**Proposé, pas essayé.** Pour une tige filetée ou un rond de **4 à 18 mm**, à la scie à métaux. Bouton **Cale-tige**. Serrée directement au serre-joint, une tige ronde n'est tenue que sur une ligne, et elle roule ; dans un V, elle est tenue sur trois.
+
+1. Accroche le talon contre le bord de la table, et serre la semelle avec **deux petits serre-joints**, dans les deux encoches.
+2. **Jusqu'à 9 mm** : petit V dessus. **De 10 à 18** : desserre tout, **retourne le bloc**, grand V dessus.
+3. Visse d'abord **un écrou sur la tige**, au-delà du trait : en le dévissant après la coupe, il refait le filet.
+4. Pose la tige dans le V, la mâchoire dessus, et serre les deux écrous **l'un après l'autre, un peu chaque fois**, pour que la mâchoire reste à plat. Tire sur la tige : elle ne doit ni tourner ni glisser.
+5. Une tige longue : pose son autre bout sur l'**appui**, à la même hauteur.
+6. Coupe **juste à droite du bloc**, à 5 mm de lui. Plus loin, la tige vibre et la lame accroche. Dents vers l'avant, lame tendue, longs coups sans appuyer, plus doucement à la fin.
+7. Casse le bord à la lime, puis dévisse l'écrou.
+
+**Lunettes et gants** pour les bavures. Le bout coupé est chaud et coupant. **À la scie à main seulement** : jamais de meuleuse ni de scie à onglet avec ce bloc en bois, les étincelles mettent le feu à la sciure.
+
 ## La rallonge à butée
 
 Un appui de 30 cm devant la table, avec une butée, pour les planches larges. Le bouton **Rallonge à butée** la montre ; elle est cachée au départ, et son animation la sort toute seule. Ses morceaux sont dans la page **Découpe**. **Proposée, pas essayée.**
