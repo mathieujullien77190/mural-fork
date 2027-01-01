@@ -1,3 +1,5 @@
+import { CUT_LONG, CUT_STEPS, runAt } from './calc/guide.ts'
+import { TRIALS } from './calc/props.ts'
 import * as THREE from 'three'
 import { createDimensions, createHighlight, createRuler, createStudio, quality, type Dimension } from '#lib/three'
 import { nb } from '#lib/ui'
@@ -65,7 +67,10 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   // le mur d'en face, derrière le range-bois : on ne le voit que de l'établi
   const farWall = new THREE.Mesh(new THREE.PlaneGeometry(MEASURED.long, MEASURED.ceiling).rotateY(Math.PI), wall.material)
   farWall.receiveShadow = true
-  scene.add(sun, sun.target, ground, wall, farWall)
+  // celui de derrière l'établi, pareil, à la demande de l'utilisateur : il disparaît vu de derrière. Un peu plus haut que le plafond mesuré, pour descendre jusqu'au sol en pente
+  const nearWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.wall + ROOM.right, MEASURED.ceiling + 60), wall.material)
+  nearWall.receiveShadow = true
+  scene.add(sun, sun.target, ground, wall, farWall, nearWall)
 
   let dirty = true
   const redraw = () => {
@@ -93,10 +98,14 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
   }
   /** La rallonge à butée : montrée d'office à l'animation qui s'en sert, cachée aux autres, où le bois passerait dedans ; sinon, selon son bouton. À la demande de l'utilisateur. */
   const hiddenParts = () => {
-    if (!work) return parts
     const out = new Set(parts)
+    // le chevron d'appui est rangé, ou en place : jamais les deux
+    if (!work && !parts.has('appui')) out.add('appui-rangé')
+    if (!work) return out
     if (WORKS[work].rest) out.delete('rallonge')
     else out.add('rallonge')
+    // la planche du chevron d'appui est sur le passage du bois
+    out.add('appui')
     return out
   }
   const show = () => {
@@ -109,6 +118,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     rackSizes.visible = state.sizes && rack
     farWall.visible = rack
     farWall.position.set(MEASURED.long / 2 - ROOM.wall, plan.floor + MEASURED.ceiling / 2, FAR_WALL + 1)
+    nearWall.position.set((ROOM.right - ROOM.wall) / 2, plan.floor + MEASURED.ceiling / 2 - 30, FAR_WALL - MEASURED.between - 1)
     // le sol descend, comme dans son garage
     ground.position.y = -0.5
     const { position } = ground.geometry.attributes
@@ -205,12 +215,16 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     if (fresh) home()
     redraw()
   }).observe(host)
+  /** La coupe d'exemple montrée sur le chevron d'appui, et l'heure de son animation, `null` à l'arrêt. */
+  let cut = 0
+  let cutClock: number | null = null
   const rebuild = (choice: Choice) => {
     measure.clear()
     unlight()
     scene.remove(machine.group)
     machine.dispose()
     machine = createMachine(plan, choice, router)
+    if (cut) machine.tryCut(cut)
     scene.add(machine.group)
     current = choice
     show()
@@ -230,6 +244,31 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     } else if (still || !running) return
     clock = (clock + (still || !running ? 0 : seconds)) % long
     machine.work(work, clock)
+    redraw()
+  }
+  /** Dit l'étape en cours à la page, une fois par étape ; après la dernière, leur nombre : c'est fini. */
+  let [step, tell]: [number, (index: number) => void] = [-1, () => {}]
+  const near = () => [new THREE.Vector3(plan.prop, 60, TRIALS[cut].at), 2300, new THREE.Vector3(-0.55, 0.75, 1)] as const
+  const tellStep = () => {
+    const now = runAt(TRIALS[cut], cutClock!).step
+    if (now === step) return
+    // de loin tant que tout vient des rangements, puis de près
+    if (CUT_STEPS[now].id === 'guide' && !still) look(...near())
+    tell((step = now))
+  }
+  /** La coupe en biais, du début à la fin, une fois lancée. */
+  const saw = (seconds: number) => {
+    if (cutClock === null || still) return
+    // une seule fois, à la demande de l'utilisateur : à la fin, tout revient à sa place
+    if (cutClock + seconds >= CUT_LONG) {
+      cutClock = null
+      machine.sawCut(null)
+      tell(CUT_STEPS.length)
+      return redraw()
+    }
+    cutClock += seconds
+    machine.sawCut(cutClock)
+    tellStep()
     redraw()
   }
   /** La butée de l'affleureuse : alignée si le bouton est appuyé, ou si l'animation s'en sert. */
@@ -267,6 +306,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     if (!host.clientWidth) return
     move(seconds)
     labour(seconds)
+    saw(seconds)
     if (flight) {
       flight.done = Math.min(1, flight.done + seconds / 0.7)
       const k = THREE.MathUtils.smoothstep(flight.done, 0, 1)
@@ -311,6 +351,28 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
       work = what
       started = running = false
       show()
+      redraw()
+    },
+    /** Une autre coupe d'exemple sur le chevron d'appui. */
+    tryCut: (n: number) => {
+      measure.clear()
+      unlight()
+      cut = n
+      machine.tryCut(n)
+      show()
+    },
+    /** Lance la coupe choisie, une fois, ou remet la scie à son départ. */
+    runCut: (on: boolean, onStep: (index: number) => void = () => {}) => {
+      if (!on && cutClock === null) return
+      measure.clear()
+      // sans animation : à moitié du trait
+      const sawing = CUT_STEPS.findIndex((s) => s.id === 'coupe')
+      cutClock = on ? (still ? CUT_STEPS.slice(0, sawing).reduce((n, s) => n + s.long, 0) + CUT_STEPS[sawing].long / 2 : 0) : null
+      machine.sawCut(cutClock)
+      ;[step, tell] = [-1, onStep]
+      if (on) tellStep()
+      if (on && still) look(...near())
+      else if (on) look(new THREE.Vector3(600, 0, 1000), 5600, new THREE.Vector3(0.45, 1, 0.9))
       redraw()
     },
     /** Outil de mesure ; `tell` reçoit chaque mesure, ou rien quand elle s'efface. */

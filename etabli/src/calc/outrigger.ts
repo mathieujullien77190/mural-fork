@@ -7,8 +7,8 @@ export const OUTRIGGER = { at: 1950, out: 298, back: 332, under: 166, gap: 30, b
 export const CLAMP = { open: 150, throat: 65, kg: 90, bar: [6, 18] }
 /** Du milieu de l'outil à la face d'une butée. */
 export const HALF = OUTRIGGER.gap / 2 + TALL
-/** Dessous de ce que pince le serre-joint : à droite, une traverse ; à gauche, la bande sous le plateau. */
-export const JAW = { right: -PANEL - TALL, left: -2 * PANEL }
+/** Dessous de ce que pince le serre-joint : des deux côtés, la bande sous le plateau. */
+export const JAW = { right: -2 * PANEL, left: -2 * PANEL }
 export interface OutriggerPart { name: string; from: P3; to: P3; panel?: boolean }
 /**
  * Symétrique : la même sert des deux côtés de la scie, à la demande de l'utilisateur. Origine : l'axe de la lame, le dessus des tables, leur bord de devant.
@@ -33,4 +33,9 @@ export const tipping = (long: number, deep: number, fence: number, kg: number) =
   const { at, out, under } = OUTRIGGER
   const slope = Math.min(out, front) / (at - under)
   return { alone: (kg * -middle) / front, held: (kg * ((slope * long) / 2 - middle)) / front }
+}
+/** La deuxième languette et le pont, en MDF de 15, même épaisseur : plus assez de contreplaqué dans les chutes. L'autre languette sort de la fenêtre de la perceuse. */
+export const outriggerBoards = () => {
+  const size = (p: OutriggerPart) => p.to.map((v, i) => Math.round(v - p.from[i])).sort((a, b) => b - a)
+  return outrigger().filter((p) => p.panel).slice(1).map((p) => ({ name: `Rallonge à butée, ${p.name.toLowerCase()}`, long: size(p)[0], wide: size(p)[1] }))
 }

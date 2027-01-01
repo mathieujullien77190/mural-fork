@@ -32,6 +32,40 @@ Dans la vue 3D, la liste **Voir travailler** pose le bois à sa place, sans rien
 
 - **Chevron de 3 m** : il dépasse d'environ 75 cm à droite au début, soutiens-le. À la fin, il reste environ **6 cm avant le mur de gauche**, d'après des cotes estimées : essaie à la main, machine débranchée. Il ne doit jamais toucher le mur pendant la passe. Avant : fraise descendue sous la table, butée de l'affleureuse reculée, mandrin remonté, mèche enlevée.
 
+## Le chevron d'appui
+
+Pour poser une grande planche **à l'équerre de l'établi**, sur la table de droite, au-dessus de la dégauchisseuse rangée. Un seul, au milieu : il marche pour toutes les largeurs. Le bouton **Chevron d'appui** le montre avec une planche d'exemple de 200 × 60 ; il est affiché au départ et se cache pendant les animations. Ses morceaux sont dans la page **Découpe**. **Proposé, pas essayé.**
+
+1. Glisse le chevron par devant, au milieu, dans son trou, **jusqu'à sa butée, au fond**. Appuie au bout avec la main : il ne doit pas se lever derrière.
+2. Pose un rehausseur près du bout, à 4 cm, l'autre plus près de la table. Si tu coupes, il faut **un rehausseur de chaque côté du milieu du morceau de devant**, sinon il tombe à la fin de la coupe.
+3. Pose la planche, son bout près du fond, son milieu au-dessus du chevron, et bloque-la avec **deux serre-joints**, le même que celui de la rallonge à butée : **en biais dans les deux coins**, entre le côté de la planche et le bord de la table. Le bras du dessus sur la planche, celui du dessous sous la bande du bord : environ 6 cm à pincer. Serre avant de lâcher la planche, et vérifie qu'elle ne tourne pas.
+4. **Deux autres serre-joints** sur le rehausseur du bout, un de chaque côté, en biais dans les coins si la planche est plus étroite que lui : ils pincent la planche **sur le rehausseur**, environ 9 cm en tout.
+5. Après, enlève-le : il dépasse de 1 m, à 93 cm du sol. **Range-le contre V16**, le poteau du fond à droite, pendu à sa vis, poussé à fond : il pèse environ 3 kg et rien ne le bloque. Les deux rehausseurs vont sous l'extincteur, à cheval sur leur support.
+
+- **Si tu coupes dessus** : la lame sort de **2 cm sous le bois, pas plus**, et il reste 4 cm jusqu'au chevron. Le chevron est 6 cm plus bas que la planche. **Jamais au-dessus d'un rehausseur**, et jamais au-dessus de la table.
+- **Pas de pied au sol** : calculé pour une planche de **30 kg**, et 10 kg de plus à son bout. Le bout du chevron descend alors d'environ 14 mm, d'après un calcul simple. **Ne t'appuie pas dessus, ne monte pas dessus.**
+- Un seul chevron : sans les deux serre-joints, une planche large bascule sur le côté.
+- Enlève-le avant de mettre la rallonge à butée à droite : elle se serre au même endroit.
+
+## Couper en biais sur le chevron d'appui
+
+Le bouton **Chevron d'appui** montre aussi le **guide de scie**, posé en biais sur la planche d'exemple, la scie circulaire prête à entrer dans le bois. Choisis une coupe dans la liste **Couper en biais** ; **Lancer** montre tout dans l'ordre, une fois, avec l'étape écrite : planche, serre-joints, guide, scie, prise, coupe, puis débrancher et tout enlever. Une démonstration : le câble est dessiné pour voir. Ses morceaux sont dans la page **Découpe**. **Proposé, pas essayé.** La scie dessinée est simplifiée : le modèle de ta Makita n'est pas encore connu.
+
+1. Planche posée et serrée sur la table, comme au-dessus. Trace ton trait, **devant la table** : à 10 cm au moins du bord de la table, d'un côté à l'autre.
+2. **Deux rehausseurs sous le morceau de devant**, un de chaque côté de son milieu. Le plus proche du trait : **à 3 cm au moins de la lame**, sur toute sa largeur. Regarde par-dessous avant de couper.
+3. Pose le bord du guide sur le trait, **le guide du côté du bout de la planche** : la lame mange l'autre côté. Il dépasse de la planche des deux côtés, plus long là où tu commences, à droite.
+4. Serre-le avec **deux serre-joints**, un à chaque bout, dans le coin entre le côté de la planche et le bord de derrière du guide. Jamais plus près de la lame : le moteur passerait dedans.
+5. **Scie débranchée**, règle la lame : l'épaisseur du bois, plus 18 mm de guide et de patin, **plus 2 cm**. Pas plus : le chevron est 6 cm sous la planche. Au-dessus de 28 mm de bois, elle ne descend plus assez pour ça : garde au moins 5 mm. **Ces 2 cm de lame tournent sous la planche, sans capot** : personne n'y met la main, surtout pas celui qui tient le morceau de devant.
+6. Toujours débranchée, pose la scie, la languette dans la rainure, et pousse-la d'un bout à l'autre : ni le moteur, ni le câble, ni les serre-joints ne doivent se toucher.
+7. Branche, lance-la avant de toucher le bois, et pousse **de droite à gauche** sans forcer. Attends l'arrêt de la lame avant de la soulever.
+
+- **À la fin de la coupe, le morceau de devant n'est plus serré à l'établi** : seulement à son rehausseur, qui est à cheval sur le chevron et **peut encore glisser le long**, avec le guide et la scie dessus. **Fais-le tenir par quelqu'un, du côté de son bout, loin de la lame**, et finis doucement.
+- Si le bois plie ou si un morceau tombe, il pince la lame et **la scie recule d'un coup vers toi**. Le patin l'empêche de partir de côté, **pas de reculer ni de se lever**. Tiens-toi à côté d'elle, jamais derrière.
+- **Ne bloque jamais le capot**, et ne mets pas la main sous la planche. Lunettes, casque, et masque.
+- **Contrôlé dans le dessin, pas essayé**, pour les coupes de la liste **Couper en biais** : en 60 et en 40 de large, à 20 et 30°, le milieu du trait entre **18 et 35 cm** du bord de la table. Elle montre où mettre le premier rehausseur : trop près du trait, il passe sous la lame ; ailleurs, il gêne un serre-joint du guide. Toute autre coupe : refais la passe à vide.
+- **Ce qui ne passe pas** : **45°**, la lame arrive sur la table ou les serre-joints se gênent. 30° penché vers la gauche en 60 de large : le guide est trop court pour son serre-joint ; retourne la planche. **Un trait à plus de 38 cm du bord** : le morceau de devant bascule ; retourne la planche bout pour bout.
+- Avant chaque séance : les quatre papillons du patin serrés, la scie ne bouge pas dessus. Essaie d'abord sur une chute.
+
 ## La rallonge à butée
 
 Un appui de 30 cm devant la table, avec une butée, pour les planches larges. Le bouton **Rallonge à butée** la montre ; elle est cachée au départ, et son animation la sort toute seule. Ses morceaux sont dans la page **Découpe**. **Proposée, pas essayée.**
@@ -104,7 +138,7 @@ Chaque place a **quatre réglages** sous elle, scie comprise, **les mêmes que s
 
 ## Aligner la butée de l'affleureuse
 
-Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide de la scie : un appui de plus à droite pour les longues planches. Le bouton **Aligner → Guide de l'affleureuse** le montre. Pas essayé, et la place du guide de la scie est estimée.
+Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide de la scie : un appui de plus à droite pour les longues planches. Le bouton **Aligner l'affleureuse** le montre. Pas essayé, et la place du guide de la scie est estimée.
 
 1. Place la butée, **descends l'affleureuse tout en bas**, fraise 3 cm sous la table, **puis débranche-la**. La fraise est devant la butée, sur le passage de la planche : au moindre doute, enlève-la.
 2. Enlève le protecteur et les cales de côté, ou ils tiennent la planche à 1 cm de la butée. Ils ne sont pas dessinés ici.
@@ -174,7 +208,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 
 ## Le laser et la CNC à fraise
 
-- Le laser se range **sous la table du bout, à gauche**, au-dessus de la CNC, sur une planche de MDF de 15. Le bouton **Ranger sous la table → Laser** le montre dessous ou dessus.
+- Le laser se range **sous la table du bout, à gauche**, au-dessus de la CNC, sur une planche de MDF de 15. Le bouton **Laser rangé** le montre dessous ou dessus.
 - **Pour t'en servir, pose-le sur la table** : dessous, son capot ne s'ouvre pas, et la fumée resterait sous l'établi. Il pèse moins de 18 kg : sors-le à deux mains, ou à deux.
 - **Fumée jusque dehors, jamais dans l'aspirateur** : une braise mettrait le feu à la sciure. Pas de copeaux autour, un extincteur à portée, et ne le laisse jamais couper seul.
 - Sur la table, il barre le passage des longues planches. Range-le ou couvre-le quand tu scies : la poussière salit sa lentille.
@@ -210,7 +244,7 @@ Leur nom est écrit devant.
 
 - **Colles, huiles et peintures** : bouchons fermés, loin des copeaux et de la chaleur. **Un chiffon plein d'huile à bois peut prendre feu tout seul** : fais-le sécher à plat dehors, ou mets-le dans l'eau, jamais en boule dans le bac.
 - Les ciseaux à bois avec un capuchon.
-- Les serre-joints n'y vont pas : ils y rentreraient mal.
+- Les serre-joints n'y vont pas : ils ont leur râtelier, contre le mur du fond, page Range-bois.
 
 ## Les tiroirs
 
@@ -289,7 +323,7 @@ Poudre ABC, 2 kg, pendu **dehors, sur le côté de V15**, à droite de la rabote
   - **Avant de le rallumer, vérifie que chaque machine est sur arrêt** : celles à bouton à bascule repartiraient seules. Va voir la perceuse, l'affleureuse et l'aspirateur.
   - Il ne remplace **ni la fiche** à débrancher avant de toucher une lame, une mèche ou une fraise, **ni un arrêt d'urgence** : il est loin de la scie. L'arrivée, elle, reste sous tension : pour y toucher, coupe au tableau.
 
-- **Quatre prises simples, devant, sous le bord des plateaux** : le fond reste lisse. Toutes **en saillie, face à toi**, vissées sur le premier renfort : une au bout de gauche, à côté de l'interrupteur, une à gauche de la scie, contre P7, une au-dessus de l'aspirateur, contre P9, et une tout à droite, contre P13. Elles restent derrière le bord ; celle à gauche de la scie est 4 cm plus en arrière, comme son renfort.
+- **Quatre prises simples, devant, sous le bord des plateaux** : le fond reste lisse. Toutes **en saillie, face à toi**, vissées sur le premier renfort : une au bout de gauche, à côté de l'interrupteur, une à gauche de la scie, contre P7, une au-dessus de l'aspirateur, contre P9, et une tout à droite, **plus bas et en retrait, à la hauteur de l'arrivée du tuyau à main**, sur sa planchette. Elles restent derrière le bord ; celle à gauche de la scie est 4 cm plus en arrière, comme son renfort.
   - **Une fiche droite dépasse d'environ 3 cm devant la table** : prends des fiches coudées, et débranche ce qui ne sert pas. Un cordon qui pend devant s'accroche : fais-le remonter tout de suite sur la table.
   - Le câble arrive par derrière, passe **sous les renforts du plateau**, tenu par une attache sous chacun, et traverse **seulement le premier, celui de devant**, par un trou de 16 mm. À droite de la scie, la petite table n'a que ce renfort-là : le câble est cloué **sur le côté de P9**, trois attaches.
   - Il passe entre les renforts et la poutre de niveau, à environ 2 cm d'elle : **si tu baisses un plateau de plus d'1 cm, vérifie qu'il n'est pas pincé**, courant coupé au tableau.

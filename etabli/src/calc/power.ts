@@ -163,11 +163,13 @@ export const power = (l: Layout) => {
   const [near2, near16] = [side2.to[0] + 32, side16.from[0] - 32]
   add('Câble 3G2,5, bout de gauche', 'main', [...out(left + 8, low), [left + 8, mid(bl), lane], [near2, mid(bl), lane], ...rise(bl, near2, middle(v2), cut)])
   add('Câble 3G2,5, milieu gauche', 'main', [[left + 22, HUB.y, z - 16], [left + 22, HUB.y - 12, z - 16], [left + 22, HUB.y - 12, cord], ...climb(v8.from[0] + 10, HUB.y - 12, l2.x)])
-  /** Tout à droite, il monte contre la poutre du fond, au-dessus de la raboteuse rangée. */
+  /** Tout à droite, il monte contre la poutre du fond, au-dessus de la raboteuse rangée, puis passe sous les poutres de niveau, comme le tuyau d'à côté. */
   const be = l.pieces.find((p) => p.name === 'Poutre du fond, à droite')!
   const turn = be.from[0] - 30
   const [step, next] = [(bv.from[0] + bc.to[0]) / 2, (br.from[0] + bv.to[0]) / 2]
-  add('Câble 3G2,5, bout de droite', 'main', [...out(left + 36, low), [left + 36, mid(bc), lane], [step, mid(bc), lane], [step, mid(bv), lane], [next, mid(bv), lane], [next, mid(br), lane], [turn, mid(br), lane], [turn, mid(be), lane], [near16, mid(be), lane], ...rise(be, near16, middle(v16), r2.x)])
+  add('Câble 3G2,5, bout de droite', 'main', [...out(left + 36, low), [left + 36, mid(bc), lane], [step, mid(bc), lane], [step, mid(bv), lane], [next, mid(bv), lane], [next, mid(br), lane], [turn, mid(br), lane], [turn, mid(be), lane], [near16, mid(be), lane], [near16, under(be), lane], [near16, under(be), cord], [middle(v16), under(be), cord], [middle(v16), SOCKETS.low, cord], [r2.x, SOCKETS.low, cord], [r2.x, SOCKETS.low, r2.to[2] - 20]])
+  // sous les deux poutres de niveau de droite
+  for (const p of l.pieces.filter((q) => q.name === 'Poutre de niveau' && q.from[0] < r2.x && q.to[0] > r2.x)) ties.push({ at: [r2.x, SOCKETS.low, (p.from[2] + p.to[2]) / 2], axis: 2, r: CABLE.main, face: [0, -1, 0] })
   /** Boîte de dérivation près de V10 : là, le câble de droite se partage. */
   const split = v10.to[0] + 52
   add('Câble 3G2,5, milieu droite', 'main', [[split, mid(bv) - JUNCTION.size / 2, lane], ...rise(bv, split, v10.to[0] - 10, r1.x)])
@@ -182,7 +184,7 @@ export const power = (l: Layout) => {
     }
   }
   // et au dos des poteaux
-  for (const x of [middle(v2), v8.from[0] + 10, v10.to[0] - 10, middle(v16)]) for (const y of [-700, -480, -260, -130]) ties.push({ at: [x, y, cord], axis: 1, r: CABLE.main, face: rear })
+  for (const [x, top] of [[middle(v2), 0], [v8.from[0] + 10, 0], [v10.to[0] - 10, 0], [middle(v16), SOCKETS.low - 20]]) for (const y of [-700, -480, -260, -130].filter((h) => h < top)) ties.push({ at: [x, y, cord], axis: 1, r: CABLE.main, face: rear })
   return { strips, hub, auto, z, plugs, cords, junctions, ties }
 }
 /** Cordon du laser ou de la CNC, sur la table du bout : un seul chacun, dans la prise de gauche, à la demande de l'utilisateur. Il sort derrière la machine, à sa demande, longe son côté gauche et remonte par-dessus le bord. Place exacte de son entrée supposée : au dos du laser ; dans la carte de commande de la CNC, entre elle et son cadre. */

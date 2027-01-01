@@ -7,6 +7,9 @@ import cutting from '../docs/decoupe.md?raw'
 import templates from '../docs/gabarits.md?raw'
 import swapping from '../docs/machines.md?raw'
 import { binTable } from './calc/organizer.ts'
+import { PROP } from './calc/layout.ts'
+import { CUT_STEPS } from './calc/guide.ts'
+import { TRIALS } from './calc/props.ts'
 import { buyLink, buysOf, isExample, isOwned } from './calc/buys.ts'
 import { layout, START } from './calc/layout.ts'
 import { machines, type MachineId } from './calc/machines.ts'
@@ -94,12 +97,25 @@ atDrill.addEventListener('click', () => {
 // ---- machines ----
 /** Le centre seulement : la perceuse et l'affleureuse restent toujours en place, à la demande de l'utilisateur. */
 const BUTTONS: [id: MachineId, label: string][] = [['scie', 'Scie'], ['raboteuse', 'Dégauchisseuse']]
+/** La coupe en biais, lancée ou arrêtée par son bouton, à la demande de l'utilisateur. */
+const runCut = $<HTMLButtonElement>('#run-cut')
+const setCut = (on: boolean) => {
+  runCut.setAttribute('aria-pressed', String(on))
+  runCut.textContent = on ? 'Arrêter' : 'Lancer'
+  scene.runCut(on, (index) => {
+    if (index === CUT_STEPS.length) return setCut(false)
+    const title = document.createElement('strong')
+    title.textContent = `Étape ${index + 1} sur ${CUT_STEPS.length}`
+    $('#card').replaceChildren(title, paragraph(CUT_STEPS[index].text), paragraph('Démonstration, pas essayée en vrai.', 'hint'))
+  })
+}
 /** Liste des animations, à la demande de l'utilisateur. */
 const works = $<HTMLSelectElement>('#works')
 works.append(...Object.entries(WORKS).map(([id, { label }]) => new Option(label, id)))
 /** Rien ne bouge tant qu'elle n'est pas lancée, à la demande de l'utilisateur : le bois est seulement posé. */
 const run = $<HTMLButtonElement>('#run')
 const setRun = (on: boolean) => {
+  if (on) setCut(false)
   run.setAttribute('aria-pressed', String(on))
   run.textContent = on ? 'Arrêter' : 'Lancer'
   scene.run(on)
@@ -107,6 +123,7 @@ const setRun = (on: boolean) => {
 run.addEventListener('click', () => setRun(run.getAttribute('aria-pressed') !== 'true'))
 /** Une seule animation à la fois ; elle s'arrête si sa machine s'en va. */
 const setWork = (on: Work | null) => {
+  if (on) setCut(false)
   works.value = on ?? ''
   run.disabled = !on
   scene.work(on)
@@ -191,7 +208,15 @@ createPartsList({
   groups: GROUPS.map((title) => ({ title, items: PARTS.filter((p) => p.group === title) })),
   show: (id, on) => {
     scene.showPart(id, on)
+    // chevron d'appui et rallonge à butée : jamais les deux, à la demande de l'utilisateur
+    const other = { appui: 'rallonge', rallonge: 'appui' }[id]
+    const rival = on && other ? document.querySelector<HTMLInputElement>(`#list input[value="${other}"]`) : null
+    if (rival?.checked) rival.click()
     if (id === 'rallonge') $('#arm').setAttribute('aria-pressed', String(on))
+    if (id === 'appui') {
+      $('#prop').setAttribute('aria-pressed', String(on))
+      if (!on) setCut(false)
+    }
     if (id === 'homme') $('#person').setAttribute('aria-pressed', String(on))
     if (id === 'plateaux') $('#tops').setAttribute('aria-pressed', String(on))
     if (id === 'range-bois') $('#wood-stock').setAttribute('aria-pressed', String(on))
@@ -225,6 +250,29 @@ showRack(true)
 const arm = $<HTMLInputElement>('#list input[value="rallonge"]')
 $('#arm').addEventListener('click', () => arm.click())
 if (arm.checked) arm.click()
+// le chevron d'appui, lui, est montré au départ
+$('#prop').addEventListener('click', () => $<HTMLInputElement>('#list input[value="appui"]').click())
+/** Coupes d'exemple à la scie circulaire, à la demande de l'utilisateur ; en choisir une montre le chevron d'appui. */
+const cuts = $<HTMLSelectElement>('#cuts')
+cuts.append(...TRIALS.map(({ wide, turn, at }, i) => new Option(`${wide / 10} de large, ${Math.abs(turn)}° ${turn > 0 ? 'vers la droite' : 'vers la gauche'}, à ${at / 10} cm`, String(i))))
+/** Le chevron d'appui est caché par l'autre animation, ou par son bouton : il revient. */
+const showProp = () => {
+  if (works.value) setWork(null)
+  const shown = $<HTMLInputElement>('#list input[value="appui"]')
+  if (!shown.checked) shown.click()
+}
+runCut.addEventListener('click', () => {
+  const on = runCut.getAttribute('aria-pressed') !== 'true'
+  if (on) showProp()
+  setCut(on)
+})
+cuts.addEventListener('change', () => {
+  setCut(false)
+  showProp()
+  scene.tryCut(Number(cuts.value))
+  const { riser } = TRIALS[Number(cuts.value)]
+  $('#card').replaceChildren(paragraph(`Distance : du bord de la table au milieu du trait. Ici, le premier rehausseur est à ${riser / 10} cm du bord, le deuxième à ${PROP.risers[1] / 10}. Contrôlé dans le dessin seulement, pas essayé.`))
+})
 // l'homme est caché au départ, à la demande de l'utilisateur
 const man = $<HTMLInputElement>('#list input[value="homme"]')
 $('#person').addEventListener('click', () => man.click())

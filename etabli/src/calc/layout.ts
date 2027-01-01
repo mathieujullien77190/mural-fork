@@ -11,6 +11,8 @@ export interface Piece {
   to: P3
   /** Encoche dans le bas d'un fond, d'un x à l'autre, jusqu'à la hauteur `up`. */
   bite?: { from: number; to: number; up: number }
+  /** Entaille dans le dessus d'une poutre, d'un x à l'autre, ou d'un z à l'autre (`axis` 2), jusqu'à la hauteur `down`. */
+  notch?: { from: number; to: number; down: number; axis?: 2 }
   /** Plateau : fenêtre de la perceuse, de `back` à `front`, du bois tout autour. */
   hole?: { from: number; to: number; back: number; front: number }
 }
@@ -26,6 +28,11 @@ export const solidsOf = (p: Piece): Piece[] => {
       { ...p, from: [from, p.from[1], front], to: [to, p.to[1], p.to[2]] },
       { ...p, from: [from, p.from[1], p.from[2]], to: [to, p.to[1], back] },
     ]
+  }
+  if (p.notch) {
+    const { from, to, down, axis = 0 } = p.notch
+    const at = (v: P3, n: number) => v.map((w, i) => (i === axis ? n : w)) as P3
+    return [{ ...p, to: at(p.to, from) }, { ...p, from: at(p.from, to) }, { ...p, from: at(p.from, from), to: at([p.to[0], down, p.to[2]], to) }]
   }
   if (!p.bite) return [p]
   const { from, to, up } = p.bite
@@ -134,6 +141,8 @@ export const BATTEN = { thin: 34, tall: 58, raw: [38, 63], screw: 60, long: 100 
  */
 /** Les deux renforts qui portent la perceuse : les mêmes que sous les plateaux, mais couchés, à sa demande, pour ne pas dépasser sous les traverses ; 15 mm plus bas, pour que sa semelle arrive au ras. */
 export const DRILL_BED = 'Renfort sous la perceuse'
+/** Chevron d'appui, `src/calc/props.ts`. `back`, `out` : du bout de derrière au bout de devant, le bord des tables à 0 ; `hold` : ce qui appuie sous la planche du dessus, derrière ; `sink` : ce qu'il entre dans les poutres de niveau, un tiers de leur hauteur, à la demande de l'utilisateur ; `play` : le jeu à gauche, à droite et dessus, à sa demande ; `perch` : le milieu du support où ils se rangent ; `bar` : la largeur des rehausseurs, à la demande de l'utilisateur ; `risers` : leurs milieux ; `beside` : du milieu du chevron à celui de la traverse de chaque côté, à la place d'une seule au milieu. */
+export const PROP = { back: -583, out: 1000, hold: 40, sink: 21, play: 0.5, bar: 600, risers: [600, 960], beside: 94, perch: -310 }
 export const STAY = { rows: [85, 280, 490], shift: 45, drill: 450 }
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
@@ -198,9 +207,9 @@ export const RANGE = { x: -750, long: 43, high: 111, thick: 27 }
 export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
 /**
  * Prises et interrupteur général, en saillie, devant, sous le bord des plateaux, à la demande de l'utilisateur : le fond reste lisse. Tous regardent vers l'avant, le dos vissé sur le premier renfort. Taille de la prise Lexman Surface, sur sa fiche.
- * `size` et `deep` : une boîte ; `gap` : entre l'interrupteur et la prise de gauche ; `lane` : hauteur du câble dans son trou, au milieu du renfort (`hole`, son rayon) ; `under` : sous les autres renforts, à sa demande.
+ * `size` et `deep` : une boîte ; `gap` : entre deux boîtes côte à côte ; `lane` : hauteur du câble dans son trou, au milieu du renfort (`hole`, son rayon) ; `under` : sous les autres renforts, à sa demande ; `side`, `high` : le milieu de celle de droite, sur sa planchette, à la hauteur de l'arrivée de tuyau d'à côté, à sa demande ; `low` : son câble, contre le dessous des poutres de niveau.
  */
-export const SOCKETS = { size: 70, deep: 39, gap: 10, lane: -44, hole: 8, under: -80 }
+export const SOCKETS = { size: 70, deep: 39, gap: 10, lane: -44, hole: 8, under: -80, side: 2212, high: -194, low: -175 }
 /** Interrupteur général, bipolaire, en saillie comme les prises, à la demande de l'utilisateur : Schneider Mureva Styl MUR35033, taille de sa fiche technique. */
 export const MASTER = { size: 76, deep: 64 }
 /** Extincteur, à la demande de l'utilisateur, à droite de la raboteuse rangée : pendu dehors, sur le côté de V15. Lifebox à poudre de 2 kg, hauteur, diamètre et poids de sa fiche ; `top` : sa poignée, sous les tables ; `gap` : son support, pas décrit sur la fiche, supposé. */
@@ -334,6 +343,11 @@ export const layout = (s: Settings) => {
     const g = add('coulisses', 'Glissière', [Math.min(edge, edge + c.bay * THIN), slideOf(c) - TALL, behind], [Math.max(edge, edge + c.bay * THIN), slideOf(c), -10])
     for (const z of [-TRAY.level.front, -s.depth + BACK_GAP + TRAY.level.back]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: WASHER, sunk: 0, at: [edge + (c.bay * THIN) / 2, beam.from[1], z], dir: [0, 1, 0], through: [g, beam] })
   }
+  /** Milieu du chevron d'appui : celui de la table de droite. */
+  const prop = (end[0].x + end[1].x + THIN) / 2
+  // le support des rehausseurs, emboîté à mi-bois dans la poutre basse de droite, à la demande de l'utilisateur
+  for (const p of pieces) if (p.name === 'Poutre basse de côté' && Math.abs(p.to[0] - (right - THIN)) < 0.1) p.notch = { from: PROP.perch - THIN / 2, to: PROP.perch + THIN / 2, down: p.to[1] - TALL / 2, axis: 2 }
+  for (const p of pieces) if (p.name === 'Poutre de niveau' && p.from[0] < prop && p.to[0] > prop) p.notch = { from: prop - THIN / 2 - PROP.play, to: prop + THIN / 2 + PROP.play, down: p.to[1] - PROP.sink }
   const stays: { what: string; from: P3; to: P3 }[] = []
   const [cut, joint] = [DRILL_CUT.width / 2 + DRILL_CUT.gap, left + DRILL_CUT.board]
   /** Milieu de la perceuse. */
@@ -348,6 +362,8 @@ export const layout = (s: Settings) => {
       // rien sur la file suivante, à 12 cm de celle du joint, à sa demande : la prochaine est au milieu de ce qui reste
       if (w.cols[k] === close[0]) return [(joint + next) / 2]
       if (next === undefined) return [x]
+      // à droite : deux traverses, le chevron d'appui glisse entre elles
+      if (w.cols === end) return [x, (x + next) / 2 - PROP.beside, (x + next) / 2 + PROP.beside]
       return next - x > 380 ? [x, (x + next) / 2] : [x]
     })
     for (const x of at) {
@@ -365,8 +381,8 @@ export const layout = (s: Settings) => {
       if (drill) for (const z of [DRILL_CUT.back + 38, DRILL_CUT.back + DRILL_CUT.depth - 28]) stays.push({ what: DRILL_BED, from: [at[k] + THIN / 2, -DRILL_CUT.base - BATTEN.thin, z - BATTEN.tall / 2], to: [x - THIN / 2, -DRILL_CUT.base, z + BATTEN.tall / 2] })
       const beside = Math.abs(at[k] - (drillX + cut + THIN / 2)) < 1 || Math.abs(x - (drillX - cut - THIN / 2)) < 1
       for (const row of drill ? STAY.rows.slice(0, 1) : beside ? [...STAY.rows.slice(0, 2), STAY.drill] : STAY.rows) {
-        // à droite, c'est l'autre travée qui est décalée : les boulons de la cale passent devant la première
-        const z = -row - ((k + (w.cols === end ? 1 : 0)) % 2) * STAY.shift
+        // à droite, c'est la première travée qui est décalée : les boulons de la cale passent devant
+        const z = -row - (w.cols === end ? Number(!k) : k % 2) * STAY.shift
         stays.push({ what: 'Plateau, renfort', from: [at[k] + THIN / 2, -PANEL - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -PANEL, z + BATTEN.thin / 2] })
       }
     })
@@ -430,18 +446,22 @@ export const layout = (s: Settings) => {
   for (const [a, b] of strips) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
   // au bout gauche de l'établi, un petit morceau ferme la fente entre le fond et cette bande ; à droite elle reste ouverte, pour la règle, à la demande de l'utilisateur
   for (const x of [left]) add('fond', 'Bout de l’étagère', [x, BACK_POST + PANEL, Z.derrière + PANEL], [x + PANEL, BACK.height - BACK.below, face - PANEL])
-  /** Descendues sous la bande, à la demande de l'utilisateur. Prises : chacune contre une traverse (P1, P7, P9, P13), le dos sur le premier renfort. L'interrupteur général tout à gauche, puis une seule prise de ce côté, à la demande de l'utilisateur. */
+  /** Descendues sous la bande, à la demande de l'utilisateur. Prises : contre une traverse (P1, P7, P9), le dos sur le premier renfort. L'interrupteur général tout à gauche, puis une seule prise de ce côté, à la demande de l'utilisateur. */
   const half1 = SOCKETS.size / 2
   // celle de la petite table, au-dessus de l'aspirateur : à droite de son renfort, contre P9, à la demande de l'utilisateur
   const p9 = stays.find((k) => Math.abs(k.from[0] - half - THIN) < 1)!.to[0]
-  const outlets = [left + THIN + MASTER.size / 2, left + THIN + MASTER.size + SOCKETS.gap + half1, -half - THIN - half1, p9 - half1, right - THIN - half1].map((x, i) => {
+  const outlets = [left + THIN + MASTER.size / 2, left + THIN + MASTER.size + SOCKETS.gap + half1, -half - THIN - half1, p9 - half1].map((x, i) => {
     const stay = stays.filter((k) => x > k.from[0] && x < k.to[0]).sort((p, q) => q.to[2] - p.to[2])[0]
     const z = stay.to[2]
     const { size, deep } = i ? SOCKETS : MASTER
     return { x, stay, main: !i, from: [x - size / 2, -2 * PANEL - size, z] as P3, to: [x + size / 2, -2 * PANEL, z + deep] as P3 }
   })
-  /** Trous dans ces renforts : un par câble ; deux derrière l'interrupteur ; la prise de gauche est reliée à lui par le côté. */
-  const pierced = outlets.filter((_, i) => i !== 1).flatMap((o) => (o.main ? [-14, 14] : [0]).map((d) => ({ x: o.x + d, stay: o.stay })))
+  /** Celle de droite, à la demande de l'utilisateur : plus bas et en retrait, à la hauteur de l'arrivée de tuyau, sur une planchette en MDF, contre le devant de la poutre de niveau. */
+  const h5 = pieces.find((p) => p.name === 'Poutre de niveau' && p.from[0] < SOCKETS.side && p.to[0] > SOCKETS.side && p.to[2] > -200)!
+  const socketPlate = { what: 'Planchette de la prise de droite', from: [SOCKETS.side - 45, h5.to[1] - 127, h5.to[2]] as P3, to: [SOCKETS.side + 45, h5.to[1], h5.to[2] + PANEL] as P3 }
+  outlets.push({ x: SOCKETS.side, stay: socketPlate, main: false, from: [SOCKETS.side - half1, SOCKETS.high - half1, socketPlate.to[2]], to: [SOCKETS.side + half1, SOCKETS.high + half1, socketPlate.to[2] + SOCKETS.deep] })
+  /** Trous dans ces renforts : un par câble ; deux derrière l'interrupteur ; la prise de gauche est reliée à lui par le côté ; celle de droite a sa planchette. */
+  const pierced = outlets.filter((q, i) => i !== 1 && q.stay !== socketPlate).flatMap((o) => (o.main ? [-14, 14] : [0]).map((d) => ({ x: o.x + d, stay: o.stay })))
   /** Extincteur : le milieu de son dessous. */
   const extinguisher: P3 = [right + EXTINGUISHER.gap + EXTINGUISHER.radius, EXTINGUISHER.top - EXTINGUISHER.high, Z.devant + TALL / 2]
   /** Lampes : où elles sont pincées, et vers où leur col part. */
@@ -556,6 +576,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, joint, stays, vacuum, chests, racks, separator, laser, rack, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, outlets, pierced, extinguisher, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, joint, stays, prop, vacuum, chests, racks, separator, laser, rack, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, outlets, socketPlate, pierced, extinguisher, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

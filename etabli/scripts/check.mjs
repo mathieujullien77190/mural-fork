@@ -5,12 +5,12 @@ import * as THREE from 'three'
 const blank = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: () => true })
 globalThis.Path2D ??= class {}
 globalThis.document ??= { createElement: () => ({ getContext: () => blank }) }
-const { BATTEN, DRILL_BED, KERF, MDF, PANEL, BACK, BACK_POST, BACK_GAP, BOLT, KEY, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, ROUTER_GAP, SEPARATOR, SHELF, solidsOf, SOCKETS, START, THIN, TIE_DEEP, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
+const { BATTEN, DRILL_BED, KERF, MDF, PANEL, PROP, BACK, BACK_POST, BACK_GAP, BOLT, KEY, BIN, BITE, DRAWER, FOOT, LAMP, layout, NUT, POCKET, ROOM, ROUTER_GAP, SEPARATOR, SHELF, solidsOf, SOCKETS, START, THIN, TIE_DEEP, TRAY, VACUUM, WALL_GAP, WASHER } = await import('../src/calc/layout.ts')
 const { packSheets } = await import('../src/calc/cuts.ts')
 const { APRON, DRILL, PLANER, ROUTER, ROUTER_FOOT, SAW, SKID, SLEEPER, machines, skids } = await import('../src/calc/machines.ts')
 const { separatorParts } = await import('../src/calc/separator.ts')
 const { AISLE, FAR_WALL, GUESS, DOOR, RACK_DEPTH, rackSolids, RACK_GAP, ladderBox, LATCH, MEASURED, PINGPONG, pingpongBoxes, PLASTER, plasterSpan, RACK_BASE, RACK_BOTTOM, RACK_FREE, RACK_HEIGHT, RACK_LEVELS, RACK_LIMIT, RACK_PANEL, RACK_REACH, RACK_TOP, RACK_WIDTH, rackLoads, rackSamples, sampleSide, rackShortest, toWorld, woodRack } = await import('../src/calc/wood-rack.ts')
-const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, rackParts, SHEET, shelfParts, boardParts, drawerParts, mdfParts, mdfSheets, PLY_TRIES, plySheets, sheetParts, SPARE, travel } = await import('../src/calc/summary.ts')
+const { BAR, bars, battenList, bending, boards, feetLoad, STRIP, strips, cutList, plates, rackParts, SHEET, shelfParts, boardParts, tunnelParts, drawerParts, mdfParts, mdfSheets, PLY_TRIES, plySheets, sheetParts, SPARE, travel } = await import('../src/calc/summary.ts')
 const { createMachine, PARTS } = await import('../src/machine.ts')
 const { readModules, takeFrom } = await import('#lib/cad/read')
 const { createRouterTable } = await import('../src/router.ts')
@@ -104,9 +104,16 @@ for (const s of cases) {
     for (const q of [...l.pieces, ...l.stays, ...l.rails, ...l.chests.flatMap((c) => [...c.cheeks, ...c.box]), ...l.outlets.slice(i + 1)]) if (overlap(a, q)) say('prises', `prise dans ${q.mark || q.what || q.name}`)
     for (const b of l.bolts) for (const q of solids(b)) if (overlap(a, q)) say('prises', 'prise contre un boulon')
   })
-  if (!near(l.outlets.at(-1).to[0], l.pieces.find((p) => p.mark === 'P13').from[0])) say('prises', 'la prise de droite n’est pas contre P13')
+  // à droite de la scie, contre P9 ; tout à droite, à la hauteur de l'arrivée de tuyau, sur sa planchette, qui ne touche que sa poutre
+  if (!near(l.outlets[3].to[0], l.pieces.find((p) => p.mark === 'P9').from[0])) say('prises', 'la prise à droite de la scie n’est pas contre P9')
+  {
+    const { PORTS, backers, twins } = await import('../src/calc/hoses.ts')
+    const o = l.outlets[4]
+    if (!near((o.from[1] + o.to[1]) / 2, PORTS.right.y) || !near(o.from[2], twins(l).at(-1).to[2])) say('prises', 'la prise de droite n’est pas à la hauteur de l’arrivée de tuyau')
+    for (const q of [...l.pieces, ...l.stays, ...l.rails, ...twins(l), ...backers(l)]) if (overlap(l.socketPlate, q) || overlap(o, q)) say('prises', `prise de droite dans ${q.mark || q.what || q.name}`)
+  }
   // un trou par câble dans le premier renfort, avec 2 cm de bois au-dessus et au-dessous
-  if (l.pierced.length !== 5 || l.pierced.some((q) => SOCKETS.lane + SOCKETS.hole > q.stay.to[1] - 20 || SOCKETS.lane - SOCKETS.hole < q.stay.from[1] + 20)) say('prises', 'renfort mal percé')
+  if (l.pierced.length !== 4 || l.pierced.some((q) => SOCKETS.lane + SOCKETS.hole > q.stay.to[1] - 20 || SOCKETS.lane - SOCKETS.hole < q.stay.from[1] + 20)) say('prises', 'renfort mal percé')
   // chaque lampe est pincée sur un panneau, loin des poteaux et des prises
   if (l.lamps.length !== 3) say('fond', 'il faut trois lampes')
   for (const { x } of l.lamps) {
@@ -273,8 +280,8 @@ for (const s of cases) {
     }
   })
   // ---- listes ----
-  if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length + woodRack(l).pieces.filter((p) => p.stock === 'chevron').length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
-  if (mdfSheets(l).flat().length !== mdfParts(l).length + drawerParts(l).length + shelfParts(l).length + boardParts(l).length + separatorParts(l).length + rackParts(l).length || mdfSheets(l).some((s) => s.some((p, i) => s.slice(i + 1).some((q) => p.x < q.x + q.w + KERF - 1e-6 && q.x < p.x + p.w + KERF - 1e-6 && p.y < q.y + q.h + KERF - 1e-6 && q.y < p.y + p.h + KERF - 1e-6))) || mdfSheets(l).flat().some((p) => p.x + p.w > MDF.length + 1e-6 || p.y + p.h > MDF.width + 1e-6)) say('listes', `MDF (${at})`)
+  if (bars(l).flat().length !== l.pieces.filter((p) => p.mark).length + 4 + woodRack(l).pieces.filter((p) => p.stock === 'chevron').length || cutList(l).some((r) => r.length + BAR.extra > BAR.length)) say('listes', `chevrons (${at})`)
+  if (mdfSheets(l).flat().length !== mdfParts(l).length + tunnelParts(l).length + drawerParts(l).length + shelfParts(l).length + boardParts(l).length + separatorParts(l).length + rackParts(l).length + 3 || mdfSheets(l).some((s) => s.some((p, i) => s.slice(i + 1).some((q) => p.x < q.x + q.w + KERF - 1e-6 && q.x < p.x + p.w + KERF - 1e-6 && p.y < q.y + q.h + KERF - 1e-6 && q.y < p.y + p.h + KERF - 1e-6))) || mdfSheets(l).flat().some((p) => p.x + p.w > MDF.length + 1e-6 || p.y + p.h > MDF.width + 1e-6)) say('listes', `MDF (${at})`)
   if (plates(l).flat().length !== boards(l).reduce((n, r) => n + r.count, 0) || [SHEET].some((sheet) => plySheets(l).some((s) => s.some((p, i) => p.x + p.w > sheet.length + 1e-6 || p.y + p.h > sheet.width + 1e-6 || s.slice(i + 1).some((q) => p.x < q.x + q.w + SHEET.cut - 1e-6 && q.x < p.x + p.w + SHEET.cut - 1e-6 && p.y < q.y + q.h + SHEET.cut - 1e-6 && q.y < p.y + p.h + SHEET.cut - 1e-6))))) say('listes', `plaques (${at})`)
 }
 // ceux qui ont une erreur sans être dans la liste sortent aussi : aucun ne doit se taire
@@ -573,7 +580,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     console.log(`      raboteuse rangée : ${lo.map(Math.round)} à ${hi.map(Math.round)}`)
     for (const q of parts) {
       const way = { from: [q.from[0] - 4, Math.max(q.from[1] - 4, l.store.y + 0.1), q.from[2] - 4], to: [q.to[0] + 4, q.to[1] + 4, 700] }
-      for (const w of solid) if (overlap(way, w)) wrong.add(`raboteuse rangée, touche ${w.name}`)
+      for (const w of [...solid, l.socketPlate, l.outlets.at(-1)]) if (overlap(way, w)) wrong.add(`raboteuse rangée, touche ${w.name ?? w.what ?? 'la prise'}`)
       for (const b of l.bolts.filter((o) => o.use === 'Niveau')) if (overlap(way, { from: [b.at[0] - 9, b.at[1] - b.over - BOLT.head, b.at[2] - 9], to: [b.at[0] + 9, b.at[1], b.at[2] + 9] })) wrong.add('raboteuse rangée, touche un réglage')
       for (const h of Object.values(hoses(l))) if (h.way.some((p) => overlap(q, { from: p.map((v) => v - HOSE.radius), to: p.map((v) => v + HOSE.radius) }))) wrong.add(`raboteuse rangée, touche ${h.label}`)
       for (const c of power(l).cords) if (c.way.some((p) => overlap(way, { from: p.map((v) => v - 6), to: p.map((v) => v + 6) }))) wrong.add(`raboteuse rangée, touche ${c.label}`)
@@ -1196,7 +1203,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
     made.suck(guide ? 1 : 0, 'saw', false)
     made.arm(rest === 'gauche')
     made.group.updateMatrixWorld(true)
-    const others = made.meshes.filter((m) => !['homme', 'traits', 'gabarits', id, ...(rest ? [] : ['rallonge'])].includes(m.userData.part?.id) && !/Tuyau à main|Embout|embout/.test(m.userData.unit?.label))
+    const others = made.meshes.filter((m) => !['homme', 'traits', 'gabarits', 'appui', id, ...(rest ? [] : ['rallonge'])].includes(m.userData.part?.id) && !/Tuyau à main|Embout|embout/.test(m.userData.unit?.label))
     const still0 = new Map(made.meshesOf(id).map((m) => [m, m.matrixWorld.clone()]))
     const boxes = others.filter((m) => m.userData.part?.id !== 'tuyaux').map((m) => [m, new THREE.Box3().setFromObject(m)])
     const head = made.meshesOf(id).filter((m) => /carter|moteur|support de tête|poignée$|sortie|bras articulé|tête|interrupteur|mandrin/.test(m.userData.unit.label))
@@ -1273,7 +1280,7 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   for (const p of l.pieces) if (p.mark && !labels.has(p.mark)) wrong.push(`${p.mark} sans son nom`)
   if (names.some((m) => m.visible)) wrong.push('montrés au départ')
   made.hide(new Set(), new Set())
-  if (names.some((m) => m.visible) || made.meshes.some((m) => !m.userData.name && !m.visible)) wrong.push('mal cachés')
+  if (names.some((m) => m.visible) || made.meshes.some((m) => !m.userData.name && !m.visible && !/^Exemple : planche 200/.test(m.userData.unit.label))) wrong.push('mal cachés')
   made.hide(new Set(['traverses']), new Set(), true)
   if (names.some((m) => m.visible === (m.userData.part.id === 'traverses'))) wrong.push('mal montrés')
   made.dispose()
@@ -1296,12 +1303,248 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   for (const b of bands) for (const [x, z] of bandScrews(b)) if (x < b.from[0] + 12 || x > b.to[0] - 12 || z > -12 || z < b.from[2] + 12) wrong.push('vis au bord')
   verify(`bandes sous le bord : ${bands.map((b) => Math.round(b.to[0] - b.from[0])).join(', ')} mm`, wrong)
 }
+// ---- chevron d'appui : il glisse jusqu'à sa butée sans rien toucher, tenu entre ses rails et sa bride ; ses rehausseurs sont au ras des tables, et la lame passe au-dessus de lui ----
+{
+  const { PLANK, plankBox, propBattens, propBeam, propClamps, propLid, lidScrews, propLoad, propRails, propRisers, propStop } = await import('../src/calc/props.ts')
+  const { weight } = await import('../src/calc/summary.ts')
+  const wrong = new Set()
+  const [beam, rails, hold, stop, risers] = [propBeam(l), propRails(l), propLid(l), propStop(l), propRisers(l)]
+  const fixed = [...rails, hold, stop]
+  const wood = [...l.pieces.flatMap((p) => solidsOf(p).map((q) => ({ ...q, name: `${p.mark} ${p.name}` }))), ...l.stays]
+  const nameOf = (q) => q.name || q.what
+  const body = [beam]
+  for (const s of [...body, ...fixed, ...risers]) {
+    for (const q of wood) if (overlap(s, q)) wrong.add(`${nameOf(s) ?? 'chevron'} dans ${nameOf(q)}`)
+    for (const q of l.outlets) if (overlap(s, q)) wrong.add(`${nameOf(s) ?? 'chevron'} dans une prise`)
+    for (const b of l.bolts) for (const t of solids(b)) if (overlap(s, t)) wrong.add(`${nameOf(s) ?? 'chevron'} dans un boulon`)
+  }
+  const all = [...fixed, ...risers]
+  all.forEach((a, i) => {
+    for (const q of all.slice(i + 1)) if (overlap(a, q)) wrong.add(`${a.name} dans ${q.name}`)
+    for (const s of body) if (overlap(a, s)) wrong.add(`chevron dans ${a.name}`)
+  })
+  // les rails sur les deux poutres de niveau, le chevron et sa butée au fond de leurs entailles, jamais plus profondes que le tiers
+  const beds = l.pieces.filter((p) => p.name === 'Poutre de niveau' && p.from[0] < l.prop && p.to[0] > l.prop)
+  if (beds.length !== 2 || [beam, ...rails].some((p) => beds.some((q) => !near(p.from[1], p === beam ? q.notch.down : q.to[1]) || Math.min(p.to[2], q.to[2]) - Math.max(p.from[2], q.from[2]) < 23))) wrong.add('pas posé sur H5 et H6')
+  if (rails.some((p) => !near(p.to[0], beam.from[0] - PROP.play) && !near(p.from[0], beam.to[0] + PROP.play)) || PROP.play > 1) wrong.add('jeu sur les côtés')
+  if (!near(stop.to[2], beam.from[2]) || !near(stop.from[1], beds[0].notch.down) || stop.to[1] - 62 < beds[0].from[1] + 3) wrong.add('butée de fond')
+  if (beds.some((q) => q.to[1] - q.notch.down > 64 / 3 || !near(q.notch.from, beam.from[0] - PROP.play) || !near(q.notch.to, beam.to[0] + PROP.play)) || rails[0].to[1] - 102 < beds[0].from[1] + 3) wrong.add('entaille')
+  if (!near(hold.from[1], beam.to[1] + PROP.play) || hold.to[1] > -BACK.below + 15 || hold.from[2] > beam.from[2]) wrong.add('planche du dessus')
+  // rangé contre le poteau du fond à droite : rien dedans, sa vis assez longue, le trou loin de là où il plie
+  {
+    const { HANG, hangHole, propStored } = await import('../src/calc/props.ts')
+    const { RULER } = await import('../src/calc/layout.ts')
+    const { post, from, to, at } = propStored(l)
+    const kept = { from, to }
+    for (const q of [...wood, ...l.outlets]) if (overlap(kept, q)) wrong.add(`chevron rangé dans ${nameOf(q)}`)
+    for (const b of l.bolts) for (const t of solids(b)) if (overlap(kept, t) || overlap({ from: [post.from[0], at[1] - 15, at[2] - 15], to: [post.to[0], at[1] + 15, at[2] + 15] }, t)) wrong.add('rangement dans un boulon')
+    const e = l.extinguisher
+    if (e[2] - 55 < to[2] + 50 || from[2] < post.from[2] - 15 + 8) wrong.add('chevron rangé : contre l’extincteur ou le mur')
+    const ruler = -START.depth - PANEL - 8
+    if (RULER.over > 0 && to[2] > ruler - 1) wrong.add('chevron rangé devant la règle')
+    if (at[1] < -40 || at[1] > post.to[1] - 60 || Math.abs(at[2] - (post.from[2] + post.to[2]) / 2) > 12) wrong.add('vis du rangement mal placée')
+    const out = HANG.long - 1.6 - (58 - HANG.sunk) + 1.6 - 1.6
+    if (out < 64 + 10 || to[1] > l.floor + 1950) wrong.add(`vis du rangement trop courte : ${out}`)
+    // affaibli par le trou : moins chargé là qu'au bord de la table, trou ou pas
+    const bend = propLoad(30, 10).stress * ((PROP.risers[1] - hangHole(l)[2]) / (PROP.risers[1] + 113)) * (58 / (58 - HANG.hole))
+    if (bend > propLoad(30, 10).stress * 0.75) wrong.add(`chevron trop affaibli par son trou : ${bend}`)
+    if (hangHole(l)[2] < 300 || hangHole(l)[2] > 900) wrong.add('trou du chevron mal placé')
+  }
+  // les rehausseurs sous l'extincteur : rien ne se touche, et il reste libre
+  {
+    const { perch, perchScrews, propStored, risersStored } = await import('../src/calc/props.ts')
+    const { room, storeScrews } = await import('../src/calc/screws.ts')
+    const { EXTINGUISHER } = await import('../src/calc/layout.ts')
+    const [support, kept] = [perch(l), risersStored(l)]
+    const can = { from: l.extinguisher.map((v, i) => v - (i === 1 ? 0 : EXTINGUISHER.radius)), to: l.extinguisher.map((v, i) => v + (i === 1 ? EXTINGUISHER.high : EXTINGUISHER.radius)) }
+    const beside = [{ ...propStored(l), name: 'le chevron rangé' }, { ...can, name: 'l’extincteur' }]
+    for (const s of [...support.solids, ...kept]) {
+      for (const q of [...wood, ...l.outlets, ...beside, ...l.store.guides, ...l.store.stops]) if (overlap(s, q)) wrong.add(`${s.name}, rangé, dans ${nameOf(q)}`)
+      for (const b of l.bolts) for (const t of solids(b)) if (overlap(s, t)) wrong.add(`${s.name}, rangé, dans un boulon`)
+      if (s.from[1] < l.ground(l.right) + 20) wrong.add('rehausseurs rangés trop bas')
+    }
+    kept.forEach((a, i) => { for (const q of [...support.solids, ...kept.slice(i + 1)]) if (overlap(a, q)) wrong.add('rehausseurs rangés l’un dans l’autre') })
+    if (!readFileSync(new URL('../docs/decoupe.md', import.meta.url), 'utf8').includes(`**${Math.round(support.to[0] - support.from[0])} mm**, le repère A3`)) wrong.add('support : pas dans la page Découpe')
+    if (Math.max(...kept.map((p) => p.to[1])) > can.from[1] - 100) wrong.add('pas la place de prendre l’extincteur')
+    // à mi-bois : chacun garde sa moitié, et les deux se touchent
+    const { beam, solids: [tongue] } = support
+    if (!beam.notch || !near(tongue.from[1], beam.notch.down) || beam.notch.down - beam.from[1] < 31 || !near(tongue.from[2], beam.notch.from) || !near(tongue.to[2], beam.notch.to)) wrong.add('support mal emboîté')
+    for (const s of perchScrews(l)) {
+      const [x, , z] = s.at
+      if (x < tongue.from[0] + 12 || x > tongue.to[0] - 12 || z < tongue.from[2] + 11 || z > tongue.to[2] - 11 || s.at[1] - s.long - 2 - 4 < beam.from[1]) wrong.add('vis du support mal placée')
+      if (storeScrews(l).some((q) => overlap(room(s), room(q)))) wrong.add('vis du support dans celles de la raboteuse')
+      for (const b of l.bolts) for (const t of solids(b)) if (overlap(room(s), t)) wrong.add('vis du support dans un boulon')
+    }
+  }
+  // ses vis : toutes dans un rail, loin des bords, sans ressortir, ni dans un boulon
+  for (const { at: [x, , z], long } of lidScrews(l)) {
+    const rail = rails.find((p) => x > p.from[0] + 7 && x < p.to[0] - 7 && z > p.from[2] + 15 && z < p.to[2] - 15)
+    if (!rail || long - PANEL > rail.to[1] - rail.from[1] - 10) wrong.add('vis de la planche du dessus')
+    for (const b of l.bolts) for (const t of solids(b)) if (overlap({ from: [x - 2, hold.from[1] - long + PANEL, z - 2], to: [x + 2, hold.to[1], z + 2] }, t)) wrong.add('vis de la planche du dessus dans un boulon')
+  }
+  // au milieu de la table, et au ras de son dessus
+  const top = l.pieces.find((p) => p.name === 'Plateau droite')
+  if (!near((top.from[0] + top.to[0]) / 2, l.prop) || PROP.risers.some((z) => !risers.some((p) => near(p.to[1], 0) && p.from[2] < z && p.to[2] > z)) || PROP.risers.some((z) => z + 29 > PROP.out)) wrong.add('rehausseurs mal placés')
+  // la lame, 2 cm sous le bois, à 3 cm au moins du chevron
+  if (beam.to[1] > -20 - 30) wrong.add('la lame touche le chevron')
+  // la planche, devant le fond et la butée reculée de l'affleureuse ; une moitié coupée porte encore sur ses deux rehausseurs
+  const plank = plankBox(l)
+  if (plank.from[0] < 1650 || plank.from[2] < BACK_GAP - START.depth || plank.to[2] > AISLE - 500) wrong.add('planche mal posée')
+  const middle = PLANK.back + PLANK.long * 0.75
+  if (PROP.risers[0] < PLANK.back + PLANK.long / 2 + 30 || PROP.risers[0] > middle - 100 || PROP.risers[1] < middle + 50) wrong.add('une moitié bascule après la coupe')
+  // ses deux serre-joints, en diagonale dans les coins : bras sur la planche et sous la bande du bord, barre devant la table et hors de la planche
+  const { CLAMP } = await import('../src/calc/outrigger.ts')
+  const { createClamp } = await import('../src/outrigger.ts')
+  for (const { at, turn, top: high, low } of propClamps(l)) {
+    if (high - low > CLAMP.open - 10) wrong.add('serre-joint trop petit')
+    const made = createClamp(0, high, low)
+    const all = new THREE.Group().add(made.clamp, made.body)
+    all.position.set(...at)
+    all.rotation.y = turn
+    const put = (x, y, z) => new THREE.Vector3(x, y, z).applyEuler(all.rotation).add(all.position).toArray()
+    const band = l.pieces.filter((p) => p.part === 'bandes')
+    const inside = (v, b) => v.every((n, i) => n > b.from[i] + 0.2 && n < b.to[i] - 0.2)
+    // le milieu des deux bras, de 5 mm avant leur bout à 3 cm
+    for (const z of [5 - CLAMP.throat + 5, 5 - CLAMP.throat + 30]) {
+      if (!inside(put(0, high - 1, z), plank)) wrong.add('serre-joint à côté de la planche')
+      if (!band.some((b) => inside(put(0, low + 1, z), b))) wrong.add('serre-joint à côté de la bande')
+    }
+    // ses faces, point par point : dans rien
+    const hard = [...l.pieces, ...l.stays, ...l.outlets, ...fixed, ...risers, ...body, plank]
+    const [w, d] = CLAMP.bar
+    const boxes = [[[-w / 2, low - 210, 5], [w / 2, high + 30, 5 + d]], [[-12, high, 5 - CLAMP.throat], [12, high + 12, 5]], [[-12, low - 12, 5 - CLAMP.throat], [12, low, 5]], [[-12, low - 105, 1], [12, low - 4, 117]]]
+    for (const [a, b] of boxes) for (let x = a[0]; x <= b[0] + 0.01; x += (b[0] - a[0]) / 6) for (let y = a[1]; y <= b[1]; y += 3) for (let z = a[2]; z <= b[2] + 0.01; z += (b[2] - a[2]) / 24) {
+      const v = put(x, y, z)
+      for (const q of hard) if (inside(v, q)) wrong.add(`serre-joint dans ${q.mark ?? ''} ${q.name ?? q.what ?? 'une prise'}`)
+    }
+  }
+  const { lift, sag, stress, tip, beam: bent } = propLoad(30, 10)
+  console.log(`      chevron d’appui : ${Math.round(lift)} kg sous la planche, ${Math.round(sag)} mm, ${stress.toFixed(1)} MPa, H5 ${bent.toFixed(1)} MPa`)
+  if (bent > 12) wrong.add(`H5 trop chargée : ${bent} MPa`)
+  if (lift > 80 || sag > 16 || stress > 9) wrong.add(`trop chargé : ${lift} kg, ${sag} mm, ${stress} MPa`)
+  // le bois de l'établi seul, sans ses machines, le retient
+  if (weight(l) * 290 < tip * 1.5) wrong.add(`bascule : ${weight(l) * 290} contre ${tip}`)
+  // aucun câble ni tuyau fixe dans le passage
+  {
+    const made = createMachine(l, [null, null, null], null)
+    made.group.updateMatrixWorld(true)
+    const spot = new THREE.Vector3()
+    for (const m of made.meshes) {
+      const { part, unit } = m.userData
+      if (!['technique', 'prises', 'tuyaux', 'niveau', 'vis', 'boulons'].includes(part.id) || /Tuyau à main/.test(unit.label)) continue
+      const at = m.geometry.attributes.position
+      for (let i = 0; i < at.count; i++) {
+        spot.fromBufferAttribute(at, i).applyMatrix4(m.matrixWorld)
+        if ([...body, ...fixed].some((b) => [spot.x, spot.y, spot.z].every((v, k) => v > b.from[k] + 0.1 && v < b.to[k] - 0.1))) { wrong.add(`${unit.label} dans le passage`); break }
+      }
+    }
+    made.dispose()
+  }
+  const doc = readFileSync(new URL('../docs/decoupe.md', import.meta.url), 'utf8')
+  const long = (p) => Math.round(Math.max(...p.to.map((v, i) => v - p.from[i])))
+  for (const text of [`| Chevron d'appui, A1 | ${long(beam)} mm |`, `| Rail | ${long(rails[0])} mm |`, `| Planche du dessus | ${long(hold)} × ${hold.to[0] - hold.from[0]} mm |`, `| Barre de rehausseur | ${PROP.bar} mm |`, `| Butée de fond | 58 × ${stop.to[2] - stop.from[2]} mm |`]) if (!doc.includes(text)) wrong.add(`pas dans la page Découpe : ${text}`)
+  // les joues, de la même largeur que leur barre
+  for (const p of risers) if (!near(p.to[2] - p.from[2], 58)) wrong.add('rehausseur pas de la même largeur partout')
+  if (propBattens(l).length !== 7) wrong.add('lambourdes')
+  verify('chevron d’appui', [...wrong])
+}
+// ---- guide de scie, en biais sur la planche : le patin coulisse sans rien toucher, la lame passe loin des rehausseurs et de la table, les deux morceaux tiennent seuls ----
+{
+  const { CIRCULAR, GUIDE, guideBox, guideBoards, GUIDE_DEEP, guideSticks, guideWeight, SLED, sledPieces } = await import('../src/calc/guide.ts')
+  const { PLANK, TRIALS } = await import('../src/calc/props.ts')
+  const { sawCut } = await import('./saw-cut.mjs')
+  const { ribBars, ribSticks } = await import('../src/calc/summary.ts')
+  const wrong = new Set()
+  const [guide, sled] = [guideBox(), sledPieces()]
+  const [plate, tongue] = sled
+  const g = GUIDE.groove
+  if (!near(tongue.from[2], g.at) || !near(tongue.to[2], g.at + g.wide) || tongue.from[1] < PANEL - g.deep + 0.5 || !near(plate.from[1], guide.to[1])) wrong.add('languette mal placée')
+  if (plate.from[2] < CIRCULAR.guard) wrong.add('patin dans le capot')
+  sled.forEach((a, i) => { for (const b of sled.slice(i + 1)) if (overlap(a, b)) wrong.add(`${a.name} dans ${b.name}`) })
+  if (GUIDE_DEEP !== 43 || PLANK.thick + GUIDE.beyond > GUIDE_DEEP + GUIDE.least) wrong.add('bois trop épais')
+  // le dessin suit : au repos, la planche entière et rien d'autre ; coupée, ses deux morceaux à la même place
+  {
+    const { CUT_LONG, CUT_STEPS } = await import('../src/calc/guide.ts')
+    const made = createMachine(l, [null, null, null], null)
+    const seen = (name) => {
+      made.group.updateMatrixWorld(true)
+      const all = new THREE.Box3()
+      for (const m of made.meshes) if (m.userData.part.id === 'appui' && m.userData.unit.label.startsWith(name)) all.expandByObject(m)
+      return all.getSize(new THREE.Vector3())
+    }
+    const count = made.meshes.length
+    for (const [n, t] of TRIALS.entries()) {
+      made.tryCut(n)
+      if (made.meshes.length !== count) wrong.add('animation : des pièces en trop')
+      if (!near(seen('Exemple : planche').x, t.wide) || seen('Exemple : morceau').x > 1) wrong.add('animation : mal rangée au repos')
+      for (let at = 0; at < CUT_LONG; at += 0.7) {
+        made.sawCut(at)
+        if (Number.isNaN(seen('').x)) wrong.add('animation : position perdue')
+        const wire = made.meshes.find((m) => m.userData.length)
+        if (Math.abs(wire.userData.length - 1) > 0.01) wrong.add(`animation : le câble s’allonge, ${wire.userData.length.toFixed(2)}`)
+      }
+      const open = CUT_STEPS.findIndex((s) => s.id === 'devant')
+      made.sawCut(CUT_STEPS.slice(0, open).reduce((n, s) => n + s.long, 0) + 0.1)
+      if (Math.abs(seen('Exemple : morceau').z - PLANK.long) > 1 || seen('Exemple : planche').x > 1) wrong.add('animation : les deux morceaux ne font pas la planche')
+      made.sawCut(null)
+      if (!near(seen('Exemple : planche').x, t.wide) || seen('Exemple : câble').x > 1) wrong.add('animation : mal remise en place')
+    }
+    made.dispose()
+  }
+  // l'animation part des rangements : la pièce, à l'heure 0, est pile à sa place rangée
+  {
+    const { clampHung, CLAMPS, clampRack } = await import('../src/calc/clamp-rack.ts')
+    const { ladderBox, pingpongBoxes, rackSamples, toWorld } = await import('../src/calc/wood-rack.ts')
+    const { propBeam, propRisers, propStored, risersStored } = await import('../src/calc/props.ts')
+    const { CLAMP } = await import('../src/calc/outrigger.ts')
+    const { sampleOf } = await import('../src/trips.ts')
+    const made = createMachine(l, [null, null, null], null)
+    const boxOf = (test) => { made.group.updateMatrixWorld(true); const b = new THREE.Box3(); for (const m of made.meshes) if (test(m.userData.unit)) b.expandByObject(m, true); return b }
+    const same = (a, b, play) => ['min', 'max'].every((k) => ['x', 'y', 'z'].every((i) => Math.abs(a[k][i] - b[k][i]) < play))
+    const real = (...list) => { const b = new THREE.Box3(); for (const { from, to } of list) b.expandByPoint(new THREE.Vector3(...from)).expandByPoint(new THREE.Vector3(...to)); return b }
+    for (const [n, t] of TRIALS.entries()) {
+      made.tryCut(n)
+      const sample = rackSamples(l)[sampleOf(l, t.wide)]
+      if (!sample || !near(sample.to[2] - sample.from[2], PLANK.thick)) { wrong.add('pas de planche pareille dans le range-bois'); continue }
+      made.sawCut(0)
+      if (!same(boxOf((u) => u.key.startsWith('appui-') && u.label.startsWith('A1') && u.key !== 'appui-rangé'), real(propStored(l)), 0.5)) wrong.add('animation : le chevron ne part pas de son rangement')
+      if (!same(boxOf((u) => /^appui-\d/.test(u.key) && u.label.startsWith('Rehausseur')), real(...risersStored(l)), 0.5)) wrong.add('animation : les rehausseurs ne partent pas de leur support')
+      const at = sampleOf(l, t.wide)
+      if (!same(boxOf((u) => u.key.startsWith('appui-') && u.label.startsWith('Exemple : planche')), boxOf((u) => u.key === `range-exemple-${at}`), 1)) wrong.add('animation : la planche ne part pas du range-bois')
+      const [moved, hung] = [boxOf((u) => /^appui-\d/.test(u.key) && /^Serre-joint/.test(u.label)), boxOf((u) => /^râtelier-serre-joint-[0-5]$/.test(u.key))]
+      // le bas de la barre mis à part : elle est dessinée plus longue quand elle serre plus épais
+      moved.min.y = hung.min.y
+      if (!same(moved, hung, 1)) wrong.add('animation : les serre-joints ne partent pas du râtelier')
+      // rangé contre rien
+      const rest = boxOf((u) => /^râtelier-serre-joint/.test(u.key))
+      for (const b of [ladderBox(l), ...Object.values(pingpongBoxes(l))]) if (rest.intersectsBox(real({ from: toWorld(l, b.from), to: toWorld(l, b.to) }))) wrong.add('serre-joints rangés dans l’échelle ou la table')
+      made.sawCut(null)
+      for (const [name, parts] of [['A1', [propBeam(l)]], ['Rehausseur', propRisers(l, t)]]) if (!same(boxOf((u) => /^appui-\d/.test(u.key) && u.label.startsWith(name)), real(...parts), 0.5)) wrong.add(`animation : ${name} mal posé à la fin`)
+    }
+    made.dispose()
+    const { slots, shelf, screws, wall, top } = clampRack(l)
+    if (slots[0] - 15 < shelf.from[2] || slots.at(-1) + 15 > shelf.to[2] || CLAMPS.slot.wide < CLAMP.bar[0] + 2 || wall - shelf.from[0] - CLAMPS.slot.back < CLAMP.bar[1] + 10 || CLAMPS.slot.back < CLAMP.throat + 5) wrong.add('râtelier : serre-joint mal tenu')
+    for (const s of screws) if (slots.some((z) => Math.abs(z - s.at[2]) < 12)) wrong.add('râtelier : vis dans une fente')
+    for (const b of [ladderBox(l), ...Object.values(pingpongBoxes(l))]) for (const p of [shelf, clampRack(l).batten]) if (overlap(p, b)) wrong.add('râtelier dans l’échelle ou la table')
+    if (clampHung(l, 0).top > toWorld(l, ladderBox(l).from)[1] || top < 0) wrong.add('râtelier trop haut')
+  }
+  // chaque coupe d'exemple, une par une
+  for (const t of TRIALS) for (const text of sawCut(l, t)) wrong.add(`${t.wide} de large, ${t.turn}°, à ${t.at} : ${text}`)
+  // ses morceaux sortent des chutes : ni panneau ni tasseau de plus
+  const ribs = ribBars(l)
+  if (ribs.some((b) => b.left < 0) || ribs.flatMap((b) => b.cuts).length !== ribSticks(l).length + guideSticks().length) wrong.add('tasseaux')
+  const doc = readFileSync(new URL('../docs/decoupe.md', import.meta.url), 'utf8')
+  const [{ long, wide }] = guideBoards()
+  const kg = guideWeight().toFixed(1).replace('.', ',')
+  for (const text of [`| Guide | ${long} × ${wide} mm |`, `| Plaque du patin | ${SLED.long} × ${SLED.to - SLED.from} mm |`, `${GUIDE_DEEP} mm`, `${kg} kg`, `${SLED.to - 10} mm`]) if (!doc.includes(text)) wrong.add(`pas dans la page Découpe : ${text}`)
+  verify(`guide de scie, ${kg} kg`, [...wrong])
+}
 // ---- rallonge à butée : au ras de la table, contre son bord, dans des chutes, et la planche bute dessus ----
 {
   const { CLAMP, HALF, JAW, OUTRIGGER, outrigger, tipping } = await import('../src/calc/outrigger.ts')
   const { STOCK } = await import('../src/work.ts')
   const { packSheets, packSticks } = await import('../src/calc/cuts.ts')
-  const { BAR, barSticks, SHEET, sheetParts } = await import('../src/calc/summary.ts')
+  const { BAR, barSticks, SHEET } = await import('../src/calc/summary.ts')
   const wrong = []
   const parts = outrigger()
   // retournée, à gauche : pareil, contre le bord de la table, sans rien toucher dessous
@@ -1341,7 +1584,9 @@ const size = { scie: [SAW.open, SAW.depth, SAW.top], raboteuse: [PLANER.length, 
   const window = l.pieces.find((p) => p.hole).hole
   if (window.to - window.from < 230 + 2 * SHEET.cut || window.front - window.back < 298 + 2 * SHEET.cut) wrong.push('languette plus grande que la fenêtre de la perceuse')
   panels.splice(panels.findIndex((p) => p.name === 'Languette'), 1)
-  if (packSheets([...sheetParts(l), ...panels], SHEET, SHEET.cut, PLY_TRIES).length !== plySheets(l).length) wrong.push('un panneau de plus')
+  // l'autre et le pont, en MDF, sont dans ses panneaux
+  const cut = mdfSheets(l).flat()
+  for (const p of panels) if (!cut.some((q) => q.name === `Rallonge à butée, ${p.name.toLowerCase()}` && near(q.long, p.long) && near(q.wide, p.wide))) wrong.push(`${p.name} : pas dans les coupes`)
   const doc = readFileSync(new URL('../docs/decoupe.md', import.meta.url), 'utf8')
   for (const p of parts) if (!doc.includes(`| ${p.name} | ${size(p).slice(0, 2).join(' × ')} mm |`) && !doc.includes(`| ${p.name} | ${size(p)[0]} mm |`)) wrong.push(`${p.name} : pas dans la page Découpe`)
   verify('rallonge à butée', wrong)
@@ -1514,7 +1759,7 @@ verify('3D', [...lost, ...PARTS.filter((p) => !seen.has(p.id)).map((p) => `${p.l
   }
   for (const b of list) if (!used.has(b.name)) wrong.add(`${b.name} : aucune pièce`)
   // l'anneau et le déflecteur de la caisse sortent de ses plaques, et il a déjà les papillons et leurs écrous : non comptés à la demande de l'utilisateur
-  const free = /^(homme|range-bois : Exemple|rallonge : Serre-joint|séparateur : (Caisse à copeaux, cadre|Anneau|Déflecteur|Scotch|Vis papillon|Écrou à griffes|Étiquette)|traits|prises : .*cordon|plateaux : Trait|multiprises : (Câble|Rallonge)|tuyaux : (Embout fin|Serflex))/
+  const free = /^(homme|(range-bois|râtelier|appui-rangé) : Exemple|rallonge : Serre-joint|appui : (Exemple|Serre-joint|Patin, plaque|Vis papillon)|séparateur : (Caisse à copeaux, cadre|Anneau|Déflecteur|Scotch|Vis papillon|Écrou à griffes|Étiquette)|traits|prises : .*cordon|plateaux : Trait|multiprises : (Câble|Rallonge)|tuyaux : (Embout fin|Serflex))/
   for (const k of mute) if (!free.test(k)) wrong.add(`${k} : sans achat`)
   verify('liens vers les achats', [...wrong])
 }

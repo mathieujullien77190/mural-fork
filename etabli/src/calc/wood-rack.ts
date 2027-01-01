@@ -1,3 +1,4 @@
+import { PLANK } from './props.ts'
 import { BATTEN, BOLT, FOOT, PANEL, type P3, POCKET, ROOM, START, TALL, THIN, WALL_GAP, WASHER, type Layout } from './layout.ts'
 /**
  * Range-bois, demande de l'utilisateur : tout son bois contre le mur d'en face, parallèle à l'établi, en chevron comme le châssis, compté dans les mêmes achats et les mêmes coupes.
@@ -323,9 +324,20 @@ export const rackSamples = (l: Layout): RackSample[] => {
     out.push({ name: 'plaque de plâtre BA13, 250 × 120', look: 'platre', place: 'Plaques de plâtre', from: [a, RACK_BASE, z], to: [b, RACK_BASE + PLASTER.width, z + PLASTER.thick], tilt })
   }
   const next = PARTITION + BATTEN.thin + 2 + RACK_PANEL.width * Math.sin(tilt)
-  for (let i = 0; i < 7; i++) {
-    const [a, b] = placed(RACK_PANEL.length, 500)
-    out.push({ name: 'panneau 160 × 80, 15 mm', look: i % 2 ? 'mdf' : 'clair', place: 'Panneaux', from: [a, RACK_BASE, next + i * step(16)], to: [b, RACK_BASE + RACK_PANEL.width, next + i * step(16) + 15], tilt })
+  /** Panneaux et planches debout, à la demande de l'utilisateur : tailles mélangées, dont 2 m en 60, 50 et 40 de large. Les plus hauts derrière ; longueur, largeur, épaisseur, depuis le bout. */
+  const boards: [string, RackLook, number, number, number, number][] = [
+    ['panneau 160 × 80, 15 mm', 'clair', RACK_PANEL.length, RACK_PANEL.width, 15, 500],
+    ['panneau 160 × 80, 15 mm', 'mdf', RACK_PANEL.length, RACK_PANEL.width, 15, 500],
+    [`planche 200 × 60, ${PLANK.thick} mm`, 'clair', 2000, 600, PLANK.thick, 200],
+    ['planche 200 × 50, 18 mm', 'bois', 2000, 500, 18, 200],
+    [`planche 200 × 40, ${PLANK.thick} mm`, 'clair', 2000, 400, PLANK.thick, 200],
+    ['planche 120 × 30, 15 mm', 'mdf', 1200, 300, 15, 600],
+  ]
+  let deep = next
+  for (const [name, look, long, wide, thick, at] of boards) {
+    const [a, b] = placed(long, at)
+    out.push({ name, look, place: 'Panneaux', from: [a, RACK_BASE, deep], to: [b, RACK_BASE + wide, deep + thick], tilt })
+    deep += step(thick + 1)
   }
   const [near, far] = placed(DOOR.long, 20)
   out.push({ name: 'porte intérieure 204 × 83', look: 'blanc', place: 'Porte', from: [near, WALL_RAILS[2] + TALL, 6], to: [far, WALL_RAILS[2] + TALL + DOOR.wide, 6 + DOOR.thick] })

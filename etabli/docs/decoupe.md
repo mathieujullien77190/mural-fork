@@ -74,10 +74,12 @@ Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en d
 
 ## Renforts des plateaux
 
+**À droite**, deux traverses côte à côte au lieu d'une au milieu, P12 et P13, avec **13 cm** de vide : le chevron d'appui glisse entre elles. Aucun renfort entre elles ; de chaque côté, trois de **182 mm**.
+
 Trois lambourdes debout entre deux traverses, en travers, sauf sous la petite table entre la scie et l'affleureuse : ses traverses sont assez proches, elle n'en a qu'**un, de 208 mm**, entre P8 et P9, devant, pour porter une prise. Leur milieu est à 8,5, 28 et 49 cm du bord de devant : l'interrupteur général, le plus épais, reste derrière le bord. Une travée sur deux est décalée de 45 mm, sinon la tête de vis tombe derrière la voisine. De chaque côté de la perceuse, le dernier est à **45 cm** au lieu de 49, pour laisser la place de la vis qui tient son renfort.
 
 1. Pose le plateau à l'envers sur une surface plate, traverses vissées. Coupe chaque renfort juste entre ses deux traverses.
-2. Colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde. Au milieu de la hauteur, **sauf aux quatre bouts où passe un câble de prise** : contre P1, P7, P9 et P13, sur le premier renfort. Là, mets-la **à 11 mm du chant de dessous**. **Au milieu, elle percerait le câble 230 V.**
+2. Colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde. Au milieu de la hauteur, **sauf aux trois bouts où passe un câble de prise** : contre P1, P7 et P9, sur le premier renfort. Là, mets-la **à 11 mm du chant de dessous**. **Au milieu, elle percerait le câble 230 V.**
 3. Laisse sécher avant de retourner. Le plateau est devenu raide : pour le niveau, règle d'abord les quatre coins, puis amène les réglages du milieu au contact, **sans forcer**.
 
 ## Bandes sous le bord des plateaux
@@ -97,9 +99,10 @@ Une autre pareille sous la **planche de devant l'affleureuse**, entre les cales 
 
 **Leur dessus est 15 mm sous le plateau**, sous la bande : elle passe devant elles sans s'arrêter.
 
-1. Tout se visse sur le devant du **premier renfort, celui de devant**, sous le plateau, face à toi : l'interrupteur général contre P1, une prise à 1 cm à sa droite, une contre P7, une contre P9, une contre P13. **Mesure les boîtes reçues** : 70 × 70 × 39 mm pour les prises et 76 × 76 × 64 pour l'interrupteur, sur leurs fiches.
-2. Perce ces renforts à **16 mm**, au milieu de leur hauteur (29 mm) : deux trous derrière l'interrupteur, à 28 mm l'un de l'autre, **à condition que son dos se perce là**, sinon passe par ses entrées de côté, et un derrière chaque autre prise, à 35 mm de sa traverse. Rien derrière la prise de gauche : son câble vient de l'interrupteur, par le côté. **Avant de passer un câble, regarde dans chaque trou** : aucune pointe de vis ne doit y dépasser.
+1. Tout se visse sur le devant du **premier renfort, celui de devant**, sous le plateau, face à toi : l'interrupteur général contre P1, une prise à 1 cm à sa droite, une contre P7, une contre P9. **Mesure les boîtes reçues** : 70 × 70 × 39 mm pour les prises et 76 × 76 × 64 pour l'interrupteur, sur leurs fiches.
+2. Perce ces renforts à **16 mm**, au milieu de leur hauteur (29 mm) : deux trous derrière l'interrupteur, à 28 mm l'un de l'autre, **à condition que son dos se perce là**, sinon passe par ses entrées de côté, et un derrière la prise contre P7 et celle contre P9, à 35 mm de leur traverse. Rien derrière la prise de gauche : son câble vient de l'interrupteur, par le côté. **Avant de passer un câble, regarde dans chaque trou** : aucune pointe de vis ne doit y dépasser.
 3. Les autres renforts restent entiers : le câble passe dessous. Passe-le avant de visser les boîtes.
+4. **La prise tout à droite** est plus bas et en retrait, à la hauteur de l'arrivée du tuyau à main : sur une planchette en MDF de 15 de **127 × 90 mm**, debout, contre le **devant de H5**, au ras de son dessus, son milieu à **16,7 cm** du bout de droite de la table. Colle et quatre vis de 4 × 40, à 12 et 28 mm du haut, à 15 mm de chaque bord. La boîte se visse dessus, son milieu à 37 mm du bas. Un trou de **16 mm** dans la planchette, à 56 mm du bas, pour le câble : il passe sous H6 et sous H5.
 
 ## Tiroirs
 
@@ -160,24 +163,92 @@ Les coulisses veulent **12,7 mm de vide de chaque côté, à 0,2 mm près** : la
 
 **Dans ton appli CNC** : modèle « Établi, contreplaqué de 3 mm », groupe « Caisse à copeaux ». Le sens du fil est bloqué : **le fil des faces doit aller dans les 320 mm de la feuille**, pas dans les 400. Si les tiennes sont dans l'autre sens, dis-le-moi avant de couper.
 
+## Chevron d'appui
+
+**Proposé, pas essayé.** Un chevron plus long que la table, glissé **au milieu de la table de droite** seulement quand il faut, pour poser une planche de 2 m à l'équerre de l'établi, quelle que soit sa largeur. Il glisse dans un **long trou** : H5 et H6 entaillées dessous, un rail de chaque côté, une planche dessus. Il est **6 cm plus bas que la table** : la lame passe au-dessus. Des **rehausseurs** portent la planche au niveau.
+
+| Morceau | Longueur | Bois | Nombre |
+|---|---|---|---|
+| Chevron d'appui, A1 | 1583 mm | Chevron, **droit, sans gros nœud** | 1 |
+| Rail | 516 mm | Lambourde de 34, refendue à **43,5 de haut** | 2 |
+| Butée de fond | 58 × 34 mm | Lambourde, à plat, 34 de haut | 1 |
+| Planche du dessus | 516 × 127 mm | **Contreplaqué de 15** | 1 |
+| Barre de rehausseur | 600 mm | Chevron raboté à **61 de haut**, 58 de large | 2 |
+| Joue de rehausseur | 58 mm | Lambourde, 58 de large comme la barre | 4 |
+
+**Sur les poutres H5 et H6**, avant de poser le plateau de droite :
+
+1. **Entailles** : au milieu de H5 et de H6, à **276 mm** de chaque poteau, **21 mm de profond, pas plus** : un tiers du chevron. Largeur : celle du chevron A1 raboté, tracée avec lui, plus **0,5 mm de chaque côté**. Scie les deux bords, puis des traits entre les deux, et finis au ciseau. **Choisis pour H5 un chevron sans nœud à cet endroit.** Les deux entailles bien en face, d'équerre.
+2. **Butée de fond** : un bout de lambourde à plat dans l'entaille de H6, derrière le chevron, colle et deux vis de 5 × 60 par-dessus, avant-trous de 3,5 mm. Sa face avant est à **58,3 cm** du bord de devant de la table. **Pousse le chevron à fond contre elle**, puis trace dessus, au crayon, le bord de devant de la table : ensuite, si le trait se voit devant la table, il n'est pas au fond.
+3. Pose le chevron dans ses entailles. Colle un **rail** de chaque côté, avec **0,5 mm de jeu**, une feuille de bristol entre les deux, retirée après. Les rails dépassent aussi de **0,5 mm au-dessus** de lui. Puis deux vis de 5 × 100 par-dessus dans chaque poutre, têtes noyées de 2 mm, pas plus : elles sortiraient dessous. Essaie qu'il coulisse avant que la colle prenne.
+4. **Planche du dessus** : à plat sur les deux rails, sur toute leur longueur, **24 vis de 4 × 40**, avant-trous de 3 mm : **douze par rail, en quinconce, tous les 4 cm environ**, à 2 cm des bouts. Marque d'abord les têtes des vis des rails, pour ne pas tomber dessus. Sans colle : si le chevron gonfle et coince, enlève-la et glisse une feuille de papier dessous. **Ne l'oublie pas : elle seule empêche le chevron de basculer.** Elle doit retenir jusqu'à 70 kg, d'après un calcul simple. Un peu de paraffine dans le trou aide à glisser.
+
+**Pour le ranger**, debout contre le poteau du fond à droite, V16, dehors :
+
+1. Dans le chevron : un trou de **20 mm**, de haut en bas, bien au milieu de sa largeur, à **51 cm de son bout de devant**. Pas ailleurs : vers le bord de la table, c'est là qu'il plie le plus.
+2. Dans V16 : pose le chevron debout contre le poteau, **son bout de devant en haut**, à 3 cm du sol, dépassant de 3 mm derrière le poteau : la règle de l'étagère sort alors devant lui. Marque **le haut de son trou**, et perce 4 mm plus bas : il pend dessus.
+3. Perce V16 de part en part à **9 mm**, avec un logement de 20 mm de large et **17 mm de profond des deux côtés**, comme pour le châssis. Une **vis M8 × 120 filetée jusqu'à la tête** entre par le côté de dedans, derrière le fond, et dépasse de 7,7 cm dehors. Une rondelle sous la tête, et **dehors, une rondelle et un écrou serrés au fond du logement** : la vis ne peut plus sortir, et le chevron reste à plat contre le poteau. **À faire avant de poser le fond.** Perce en montant un peu vers dehors, 3 mm sur l'épaisseur du poteau : le chevron reste alors contre lui.
+4. Enfile le chevron. **Rien ne le bloque**, à ta demande : un choc vers dehors peut le décrocher, 3 kg et 1,60 m de haut.
+
+**Les rehausseurs se rangent sous l'extincteur**, à cheval sur un support qui sort du côté :
+
+1. Le **support** : un bout de chevron de **244 mm**, le repère A3, raboté d'environ 1 mm dans sa largeur pour que les joues glissent dessus. Dessous, à un bout, enlève la **moitié de sa hauteur, 32 mm, sur 58 mm de long**.
+2. **H22**, la poutre basse de côté, à droite : une entaille **dessus**, de la largeur du support, tracée avec lui, **32 mm de profond, pas plus**, son milieu à **31 cm** du devant de l'établi. À faire avant de monter la poutre.
+3. Emboîte : la languette du support dans l'entaille, le dessus des deux **à fleur**, sinon la raboteuse rangée accroche. Colle, et **deux vis de 5 × 50 par-dessus**, en diagonale, à 13 mm du bord de dedans et 14 mm vers l'avant, puis à 41 mm et 17 mm vers le fond. Avant-trous de 3,5 mm, têtes noyées de 2 mm. **Avant de poser le guide de la raboteuse**, qui passe par-dessus, avec sa propre vis entre les deux.
+4. Pose les deux rehausseurs dessus, côte à côte, leurs barres le long de l'établi. Rien d'autre dessus : l'extincteur doit sortir d'un geste.
+
+**Les rehausseurs**, deux pareils, à cheval sur le chevron :
+
+1. Rabote les barres à 61 mm de haut **d'un seul morceau de 1,25 m**, le repère A2, puis coupe-les en deux : trop court, le bois accroche dans la raboteuse. Établi de niveau, mesure d'abord du chevron au dessus de la table, à la règle : c'est **cette hauteur-là** qui compte, leur dessus arrive **au ras de la table**.
+2. Visse deux joues sous chaque barre, **au ras de ses deux côtés**, écartées de la largeur du chevron : deux vis de 5 × 60 chacune, **par-dessous**, au fond d'un logement de 20 mm, et de la colle. **Aucune vis par-dessus.**
+
+## Guide de scie
+
+**Proposé, pas essayé.** Pour couper **en biais**, ou d'équerre, une planche posée sur le chevron d'appui, à la scie circulaire. Un **patin** reste sous la scie ; sa languette court dans la rainure du **guide**, et la scie ne dévie plus. Le bord du guide se pose sur le trait. Le guide pèse environ **3,3 kg**. Tout sort des chutes et de ton contreplaqué de 3 mm.
+
+> **Le patin se fait avec la scie en main**, débranchée. Toutes ses cotes sont supposées : semelle de 300 mm de long, 3 mm d'épaisseur, et **120 mm de la lame à son bord, côté moteur** (155 mm au plus). Le guide peut se faire avant, **sauf sa largeur** : elle compte sur un moteur qui s'arrête à 20 cm de la lame.
+
+| Morceau | Taille | Bois | Nombre |
+|---|---|---|---|
+| Guide | 1100 × 281 mm | MDF de 15 | 1 |
+| Plaque du patin | 400 × 145 mm | Ton contreplaqué de 3 | 1 |
+| Languette | 400 × 7 mm | Tasseau de MDF de 10 × 40, refendu : ses 10 mm dans la largeur de la rainure | 1 |
+| Butée de côté | 300 mm | Le même tasseau | 1 |
+| Cale de bout | 145 mm | Le même tasseau | 2 |
+| Griffe | 70 mm | Le même tasseau, collés par deux | 8 |
+
+**Le guide** : une rainure, à la table d'affleureuse, fraise droite de 10 mm, 8 mm de profond, en trois passes. Son bord proche de la lame à **141 mm du bord de coupe**, soit 135 plus les 6 mm que la scie enlèvera.
+
+**Le patin**
+
+1. Colle la languette sous la plaque, bien droite, son milieu à **120 mm** du bord côté lame. Essaie-la d'abord à sec dans la rainure : elle glisse sans jeu. Un peu de paraffine.
+2. Pose la scie dessus. La plaque commence à **20 mm de la lame** : vérifie que **le capot mobile s'ouvre et se referme tout seul**, sans toucher. Sinon, recoupe la plaque.
+3. Colle la butée de côté contre le long bord de la semelle, **la lame parallèle à la languette** : mesure devant et derrière.
+4. Enfonce deux écrous à griffes M6 sous chaque cale de bout, à 25 et 75 mm du bout côté lame, puis colle les cales contre les deux bouts de la semelle.
+5. Chaque griffe, percée à 6,5, pose sur la cale et dépasse de **25 mm** sur la semelle. Colle dessous, au bout, trois épaisseurs de contreplaqué de 3 : c'est lui qui appuie. Une vis papillon M6 × 30 chacune. **Elle ne doit pas toucher la plaque** : rondelle dessous, essaie d'abord.
+
+**La première passe** : guide serré sur une chute, scie sur le guide, coupe-le sur toute sa longueur. Elle enlève environ 6 mm : **le nouveau bord est ta ligne de coupe**, pour cette scie et cette lame.
+
+Bois le plus épais : environ **43 mm**, pour une lame qui descend à 66, de mémoire, et qui ne sort alors que de 5 mm dessous ; **28 mm** pour qu'elle sorte de 2 cm. MDF : **masque FFP2**. Range le guide couché ou pendu, jamais debout contre un mur : il se cintre.
+
 ## Rallonge à butée
 
-**Proposée, pas essayée.** Pour couper une planche large qui dépasse devant les tables. Elle porte ce qui dépasse, et le bout de la planche bute dessus : une fois retournée, la planche revient au même endroit. **Une seule sert à droite et à gauche de la scie** : elle est pareille des deux côtés. Le contreplaqué se prend dans les chutes, les butées dans ton **chevron de réserve** : aucune chute de chevron n'est assez longue. **Garde le morceau coupé à la place de la perceuse**, une des deux languettes en sort.
+**Proposée, pas essayée.** Pour couper une planche large qui dépasse devant les tables. Elle porte ce qui dépasse, et le bout de la planche bute dessus : une fois retournée, la planche revient au même endroit. **Une seule sert à droite et à gauche de la scie** : elle est pareille des deux côtés. Une languette se prend dans la fenêtre de la perceuse, l'autre et le pont dans les panneaux de MDF, les butées dans ton **chevron de réserve** : aucune chute de chevron n'est assez longue. **Garde le morceau coupé à la place de la perceuse**, une des deux languettes en sort.
 
 | Morceau | Taille | Bois | Nombre |
 |---|---|---|---|
 | Butée | 630 mm | Chevron raboté à **64 de large × 40 de haut** | 2 |
-| Languette | 298 × 230 mm | Contreplaqué de 15, comme les plateaux | 2 |
-| Pont | 158 × 150 mm | Contreplaqué de 15 | 1 |
+| Languette | 298 × 230 mm | Une en contreplaqué de 15, une en MDF de 15 | 2 |
+| Pont | 158 × 150 mm | MDF de 15 | 1 |
 
 Rabote les butées à 40 mm **d'un seul morceau de 1,30 m**, par petites passes, puis coupe-les en deux : trop court, le bois accroche dans la raboteuse. À 58 mm de haut, le serre-joint ne s'ouvrirait pas assez.
 
-1. Colle une languette sous chaque butée, à un bout, d'équerre : son grand côté le long de la butée, au ras d'un côté, 166 mm qui dépassent de l'autre. Une à gauche, une à droite : les deux se regardent. Quatre vis de 4 × 40 par-dessous chacune. Elles sont au ras de la table parce que c'est **le même contreplaqué** : n'en prends pas un autre.
+1. Colle une languette sous chaque butée, à un bout, d'équerre : son grand côté le long de la butée, au ras d'un côté, 166 mm qui dépassent de l'autre. Une à gauche, une à droite : les deux se regardent. Quatre vis de 4 × 40 par-dessous chacune. Elles arrivent au ras de la table si elles ont **la même épaisseur que le plateau** : mesure-les au pied à coulisse, le MDF peut différer d'un demi-millimètre. Colle une cale de papier s'il en manque.
 2. Pose les deux butées sur la table, les languettes devant, **poussées contre le bord de la table**, et **30 mm de vide** entre les deux. Le vide est la place de la barre du serre-joint, qui entre par devant.
 3. Colle et visse le pont sur les deux, au ras du bord de la table : deux vis de 4 × 40 dans chacune. Vérifie à l'équerre que les deux butées sont parallèles.
 4. Casse l'arête du bas de chaque butée, dehors : la sciure s'y loge, et ne fausse pas la longueur.
 
-**Serre-joint** : le [Wolfcraft EHZ 65-150](https://www.amazon.fr/dp/B0001P19L8), ton choix, 15,80 € sur Amazon le 30 décembre 2026. Il s'ouvre de **150 mm** ; il en faut **134** sous une traverse, et 85 sous la bande du plateau. La barre va dans le vide de 30 mm, la poignée dessous, devant la table. La largeur de sa barre n'est pas sur sa fiche : mesure-la, avec l'épaisseur de tes plateaux, avant de couper.
+**Serre-joint** : le [Wolfcraft EHZ 65-150](https://www.amazon.fr/dp/B0001P19L8), ton choix, 15,80 € sur Amazon le 30 décembre 2026. Il en faut **un** ici, **quatre** pour le chevron d'appui, et **deux de plus** pour le guide de scie : six en tout, la rallonge ne sert pas en même temps. Il s'ouvre de **150 mm** ; il en faut **85**, sous la bande du plateau. La barre va dans le vide de 30 mm, la poignée dessous, devant la table. La largeur de sa barre n'est pas sur sa fiche : mesure-la, avec l'épaisseur de tes plateaux, avant de couper.
 
 ## Pieds
 

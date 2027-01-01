@@ -28,9 +28,13 @@ aside .hint { margin: 0; }
 #actions { display: grid; gap: 12px; }
 /* la liste ne pousse jamais le menu */
 #actions, #actions section { min-width: 0; }
-#works { width: 100%; min-width: 0; }
-#actions section { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; background: none; }
-#actions h2 { flex: 0 0 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--soft); }
+#works, #cuts { width: 100%; min-width: 0; }
+#actions section { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; border: 0; background: none; }
+#actions button { padding-inline: 6px; }
+#actions .wide { grid-column: 1 / -1; }
+/* une liste et son bouton, sur une ligne */
+#actions .play { grid-template-columns: minmax(0, 1fr) 84px; }
+#actions h2 { grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: 600; color: var(--soft); }
 /* Achats : une ligne par produit, rien à ouvrir */
 div.buy:not(.head) { border-bottom: 1px solid var(--line); }
 .buy { padding-left: 10px; }

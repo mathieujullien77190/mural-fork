@@ -53,6 +53,12 @@ Le plancher est en MDF, plat et d'un seul niveau d'un bout à l'autre, à ta dem
 - **Table de ping-pong pliée**, entre le range-bois et le mur. **70 cm au plus large, en bas** : ta mesure. Sa longueur et sa hauteur, 160 cm, sont supposées : **mesure-les pliée avant de couper**. Pour la sortir, tire-la dans l'allée, puis roule-la vers la porte. Freins serrés, sécurité de pliage en place : elle peut se rouvrir ou basculer.
 - **Échelle** : les deux morceaux de 2,60 m l'un dans l'autre, couchés contre le mur, derrière les plateaux de la table. Deux crochets solides, choisis avec le mur, et une sangle. Son pied évasé est supposé de 70 cm, son épaisseur de 15 : à mesurer.
 
+- **Râtelier à serre-joints**, à ta demande, sous l'échelle, à côté de la table. Pas essayé :
+  1. Un chevron de **85 cm**, le repère S1, fixé au mur en trois points, son dessus à **116,5 cm** du sol. Fixations choisies avec le mur, comme pour le range-bois.
+  2. Dessus, deux planches de MDF de **42,5 × 15 cm**, bout à bout, dans des chutes, collées et vissées par trois vis de 4 × 40 chacune, avant-trous, contre le mur.
+  3. Dix fentes de **12 mm**, une tous les 8 cm, ouvertes devant, profondes de 76 mm. **Mesure tes barres avant** : il faut 2 mm de plus que la plus épaisse.
+  4. La barre entre dans la fente, la mâchoire fixe se couche sur la planche, **vers le mur** : son poids l'y garde. Les plus lourds près des fixations. Ne t'y accroche pas.
+
 ## Monter
 
 Pas essayé. Monte un seul cadre d'abord, et vérifie-le.

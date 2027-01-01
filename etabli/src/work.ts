@@ -75,7 +75,7 @@ const swing = (o: THREE.Object3D, home: THREE.Vector3, a: number, from: Side, to
 }
 const turned = ([z, y]: Side, a: number, [cz, cy]: Side): Side => [cz + (z - cz) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (z - cz) * Math.sin(a) + (y - cy) * Math.cos(a)]
 /** Sciure ou copeaux : chaque grain part à son heure, entre `from` et `to`, de l'endroit rendu par `source`. */
-const dust = (count: number, size: number, from: number, to: number, source: (t: number) => P3, speed: (i: number) => P3) => {
+export const dust = (count: number, size: number, from: number, to: number, source: (t: number) => P3, speed: (i: number) => P3) => {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(size, size * 0.5, size), paint(0xe2bd7f, 0.9), count)
   mesh.frustumCulled = false
   const [m, life] = [new THREE.Matrix4(), 0.7]
@@ -95,7 +95,7 @@ const dust = (count: number, size: number, from: number, to: number, source: (t:
   return { mesh, at }
 }
 /** Toujours le même hasard : une image ne dépend que de l'heure. */
-const chance = (i: number, k: number) => {
+export const chance = (i: number, k: number) => {
   const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453
   return v - Math.floor(v)
 }

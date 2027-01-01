@@ -1,7 +1,7 @@
 import { nb } from '#lib/ui'
 import { packSticks, type Bar, type Placed, type Sheet } from './calc/cuts.ts'
 import { BATTEN, KERF, layout, MDF, START } from './calc/layout.ts'
-import { BAR, barSticks, PRICES, mdfSheets, RIB, ribSticks, SHEET, plySheets, SPARE, STRIP, stripSticks } from './calc/summary.ts'
+import { BAR, barSticks, PRICES, mdfSheets, RIB, ribBars, SHEET, plySheets, SPARE, STRIP, stripSticks } from './calc/summary.ts'
 import { LINKS } from './calc/shopping.ts'
 import { mainCuts, type Run } from './calc/power.ts'
 import { flexCut, hoseCuts, HOSE_GIVEN, HOSE_ROLL, POST } from './calc/separator.ts'
@@ -97,7 +97,7 @@ export const cutsPage = (): HTMLElement => {
   const rolls = packSticks(sticksOf(tubes), HOSE_ROLL, 0)
   const mains = mainCuts(l)
   const flex = flexCut(l)
-  const ribs = packSticks(ribSticks(l), RIB.length + KERF, KERF)
+  const ribs = ribBars(l)
   const rows: [string, string, number, number][] = [
     ['Chevron sapin 63 × 75, 3 m', LINKS.bar, bars.length + SPARE, PRICES.bar],
     [`Lambourde sapin ${BATTEN.raw.join(' × ')}, 3 m`, LINKS.strip, strips.length + SPARE, PRICES.strip],
