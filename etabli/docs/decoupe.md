@@ -31,7 +31,7 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 
 **Arrivées du tuyau à main** : deux, devant, sous l'établi, face à toi. Une **planchette de contreplaqué de 127 × 90 mm**, debout, contre le **dos de la poutre de niveau de devant**, au ras de son dessus : à gauche, son milieu à **78 cm** du bout de l'établi, à droite du laser ; à droite, à **56 cm** du bout. Un trou de **50 mm**, le dehors du tube, son milieu à 37 mm du bas et au milieu de la largeur : il ne reste que 12 mm de bois dessous, va doucement. Quatre vis de 4 × 40 dans la poutre, à 15 et 43 mm du haut. Dedans, un **bout de tube PVC de 50, long de 10 cm**, collé au mastic-colle : il passe **juste sous la poutre**, qui l'empêche de se lever, et s'arrête à 7 cm du bord des tables, au ras de la plaque de devant. **C'est lui qui rend l'arrivée rigide** : tu branches dedans, pas dans le tuyau souple. Par-derrière, enfonce le tuyau souple d'environ 4 cm, avec du ruban autour jusqu'à ce que ça serre, puis du mastic. Une **deuxième plaque** pareille est devant la poutre : voir plus bas. **Pas essayé.**
 
-**Planches des tuyaux** : deux de 350 × 135 mm, quatre trous chacune, à 40, 125, 210 et 295 mm du bord gauche. **Devant** : trous de **50 mm**, à 45 mm du bas ; colle dans chacun un **bout de tube PVC de 50, long de 10 cm**, au mastic-colle : il passe **juste sous la poutre**, qui l'empêche de se lever. **Derrière** : trous de **43 mm**, à 51 mm du bas. Mesure d'abord le vrai tuyau et le vrai tube : ils doivent entrer juste. Enfonce chaque tuyau souple d'environ 4 cm par-derrière, avec du ruban, puis du mastic. Perce avant de visser : celle de devant, quatre vis de 5 × 50 dans la poutre, têtes creusées de 2 mm.
+**Planches des tuyaux** : deux de 330 × 135 mm, quatre trous chacune, à 38, 115, 200 et 285 mm du bord gauche. **Devant** : trous de **50 mm**, à 45 mm du bas ; colle dans chacun un **bout de tube PVC de 50, long de 10 cm**, au mastic-colle : il passe **juste sous la poutre**, qui l'empêche de se lever. **Derrière** : trous de **43 mm**, à 51 mm du bas. Mesure d'abord le vrai tuyau et le vrai tube : ils doivent entrer juste. Enfonce chaque tuyau souple d'environ 4 cm par-derrière, avec du ruban, puis du mastic. Perce avant de visser : celle de devant, quatre vis de 5 × 50 dans la poutre, têtes creusées de 2 mm.
 
 **Deuxièmes plaques des manchons** : trois, **contre le devant de la poutre**, une en face de la planche des tuyaux et une en face de chaque planchette. **Mêmes tailles, mêmes trous de 50 mm.** La poutre laisse 5,8 cm entre les deux : un tube tenu des deux côtés ne bascule plus.
 
@@ -65,44 +65,42 @@ Deux trous côte à côte, à 30 mm, dans les poutres de gauche à droite ; l'un
 5. **Affleureuse**, pas de socle : deux lambourdes de 620 mm à plat, **rabotées à 30 mm** d'épaisseur, en travers sous ses pieds. Une vis de 5 × 60 à chaque bout dans la glissière, tête 2 mm sous le bois, à 20 mm du bout.
 6. **Perceuse** : pas de cadre. Elle pose sur **deux renforts de 332 mm**, comme ceux des plateaux, mais **couchés, à plat**, entre les deux traverses P4 et P5, leur dessus **3 cm sous le dessus du plateau** : l'épaisseur de sa semelle. Une vis de 5 × 100 à chaque bout, à travers la traverse, et de la colle.
    - Présente la perceuse avant de visser les renforts, pour que **ses trous tombent au milieu de leurs 58 mm** (leur place est supposée), puis boulonne-la à travers, avec de grandes rondelles. Lourde du haut, elle n'est jamais seulement posée.
-7. **Plateau de gauche** : deux planches, une entière de **1600 × 600**, l'autre de 1086 × 600. Leur joint tombe au milieu de P5 : colle et visse les deux dessus. Entre la découpe et le joint, il ne reste que 29 mm de bois : pas de vis à moins de 1 cm du bord, avant-trous partout.
+7. **Plateau de gauche** : deux planches, une de **1600 × 600**, l'autre de 1086 × 600. Leur joint tombe au milieu de P5 : colle et visse les deux dessus. Entre la découpe et le joint, il ne reste que 29 mm de bois : pas de vis à moins de 1 cm du bord, avant-trous partout.
    - Dans la première, la fenêtre de la perceuse : **332 de large sur 352 de profond**, son milieu à 1405 mm du bout gauche, son bord de derrière à **62 mm** du bord de derrière du plateau. Il reste donc une bande de bois derrière la machine : elle est fine, ne monte pas dessus. Ta semelle fait 330 × 350 : il reste 1 mm autour. Trace-la **autour de sa vraie semelle, posée sur la planche**, avant de monter le plateau, puis perce un trou de 10 mm dans chaque coin avant de scier : le contreplaqué ne se fendra pas.
    - Règle les deux planches au même niveau avant de visser : un bois buterait sur le joint ou sur la semelle.
-8. **Planche de devant l'affleureuse** : 638 × 92 mm, au ras des tables, à **2 mm** du plateau de l'affleureuse. Dessous, à chaque bout, une cale : un bout de **chevron** de 80 mm. Boulonne-la contre la traverse de la table voisine, **sans colle**, pour pouvoir sortir l'affleureuse : deux boulons M8 × 100, les mêmes que ceux du châssis, mêmes trous, mêmes logements, à 2 et 6 cm du bord des tables, au milieu de la hauteur. Puis colle la planche sur les deux cales. Jamais plus haute que les tables : le bois buterait dessus.
+8. **Planche de devant l'affleureuse** : 638 × 92 mm, au ras des tables, à **2 mm** du plateau de l'affleureuse. Dessous, à chaque bout, une cale : un bout de **chevron** de 94 mm. Boulonne-la contre la traverse de la table voisine, **sans colle**, pour pouvoir sortir l'affleureuse : deux boulons M8 × 100, les mêmes que ceux du châssis, mêmes logements, l'un au-dessus de l'autre, à 7,6 cm du bord des tables : plus devant, le renfort à fleur cacherait leurs écrous. Ils sont à **18 mm** seulement du bout de la traverse et de celui de la cale : perce doucement, serre sans forcer, le bout peut fendre. Ils tiennent la planche, pas ton poids : ne t'assieds pas dessus. Entre les cales, une bande de contreplaqué de 15, large de 64 mm, **sans colle** : vis de **4 × 25, jamais plus longues**, elles perceraient la table. Puis colle la planche sur les deux cales. Jamais plus haute que les tables : le bois buterait dessus.
 
 Secoue-le machine posée et débranchée : s'il bouge, ajoute une lambourde en diagonale derrière.
 
 ## Renforts des plateaux
 
-**À droite**, deux traverses côte à côte au lieu d'une au milieu, P12 et P13, avec **13 cm** de vide : le chevron d'appui glisse entre elles. Aucun renfort entre elles ; de chaque côté, trois de **182 mm**.
+**À fleur du bord**, ton idée : un chevron de la taille des traverses, au ras du bord de devant. **Proposé, pas essayé.**
 
-Trois lambourdes debout entre deux traverses, en travers, sauf sous la petite table entre la scie et l'affleureuse : ses traverses sont assez proches, elle n'en a qu'**un, de 208 mm**, entre P8 et P9, devant, pour porter une prise. Leur milieu est à 8,5, 28 et 49 cm du bord de devant : l'interrupteur général, le plus épais, reste derrière le bord. Une travée sur deux est décalée de 45 mm, sinon la tête de vis tombe derrière la voisine. De chaque côté de la perceuse, le dernier est à **45 cm** au lieu de 49, pour laisser la place de la vis qui tient son renfort.
+- **À gauche, F1** : 2686 mm, d'un seul morceau, sur toute la longueur de la table.
+- **Sous la petite table, F2** : 590 mm, toute sa longueur.
+- **À droite, F3 et F4** : 298 mm chacun, le chevron d'appui passe entre les deux.
+- **Derrière eux, toutes les traverses font 540 mm**.
+- Choisis pour F1 ta barre **la plus droite** : c'est elle que la butée automatique touche.
+- **Derrière** : des lambourdes debout. À droite, deux traverses côte à côte au lieu d'une au milieu, P12 et P13, avec **13 cm** de vide : le chevron d'appui glisse entre elles. Aucune lambourde entre elles ; de chaque côté, deux de **182 mm**.
 
-1. Pose le plateau à l'envers sur une surface plate, traverses vissées. Coupe chaque renfort juste entre ses deux traverses.
-2. Colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde. Au milieu de la hauteur, **sauf aux trois bouts où passe un câble de prise** : contre P1, P7 et P9, sur le premier renfort. Là, mets-la **à 11 mm du chant de dessous**. **Au milieu, elle percerait le câble 230 V.**
+Deux lambourdes debout entre deux traverses, en travers, leur milieu à 28 et 49 cm du bord de devant. Sous la petite table entre la scie et l'affleureuse, aucune : F2 suffit, ses traverses sont proches. Une travée sur deux est décalée de 45 mm, sinon la tête de vis tombe derrière la voisine. De chaque côté de la perceuse, la dernière est à **45 cm** au lieu de 49, pour laisser la place de la vis qui tient son renfort.
+
+1. Pose le plateau à l'envers sur une surface plate. **Commence par F1 à F4** : colle-les au ras du bord, puis visse-les par-dessous, une vis de 5 × 50 tous les 20 cm environ, tête au fond d'un logement de **25 mm, pas plus** : plus profond, la vis perce la table. **Jamais à moins de 3 cm d'un trou de la butée.**
+2. Visse les traverses, serrées contre eux. Coupe chaque lambourde juste entre ses deux traverses, colle son chant contre le plateau, puis une vis de 5 × 100 à chaque bout, **à travers la traverse** : avant-trou de 5,5 mm dans la traverse, 3,5 mm dans la lambourde. Au milieu de la hauteur.
 3. Laisse sécher avant de retourner. Le plateau est devenu raide : pour le niveau, règle d'abord les quatre coins, puis amène les réglages du milieu au contact, **sans forcer**.
 
-## Bandes sous le bord des plateaux
-
-Du contreplaqué de 15, large de **64 mm**, sous le bord de devant, d'un bout à l'autre, **entre les traverses** : les serre-joints appuient dessus et n'abîment pas les plateaux. Leurs longueurs sont dans la page **Calcul des coupes**. Les traverses arrivent elles aussi au ras du bord.
-
-Une autre pareille sous la **planche de devant l'affleureuse**, entre les cales K1 et K2 : vissée à la planche, elle s'enlève avec elle.
-
-1. Coupe chaque bande juste entre ses deux traverses, traverses vissées : mesure en place.
-2. Pose-la au ras du bord, **sans colle**, pour pouvoir la changer. Quatre vis de **4 × 25, jamais plus longues** : bande et plateau font 30 mm à eux deux, une vis de 40 ressortirait sur la table.
-3. À 15 mm des bords : avant-trou de 2,5 mm, un scotch sur la mèche à **22 mm**, puis **fraise la place de la tête**. La tête finit **au ras du bois, sans dépasser** : passe le doigt dessus. Pas plus profond non plus : la pointe s'approcherait du dessus de la table.
-4. Visse à la main pour finir, ou à petite vitesse.
+**Serre-joints** : ils appuient sous les renforts à fleur, ou sous une traverse, à 79 mm sous la table. Entre P12 et P13, ils pincent le plateau seul : mets une chute pour ne pas le marquer.
 
 ## Prises sous le bord des plateaux
 
-À faire plateau encore à l'envers. **Aucun fil à raccorder toi-même.**
+À faire **avant de poser les plateaux**, châssis monté. **Aucun fil à raccorder toi-même.**
 
-**Leur dessus est 15 mm sous le plateau**, sous la bande : elle passe devant elles sans s'arrêter.
+Ton idée : sur le **devant de la poutre de niveau**, pas sous le plateau. Le long chevron du bord passe au-dessus d'elles sans être coupé, avec 2 cm de jour.
 
-1. Tout se visse sur le devant du **premier renfort, celui de devant**, sous le plateau, face à toi : l'interrupteur général contre P1, une prise à 1 cm à sa droite, une contre P7, une contre P9. **Mesure les boîtes reçues** : 70 × 70 × 39 mm pour les prises et 76 × 76 × 64 pour l'interrupteur, sur leurs fiches.
-2. Perce ces renforts à **16 mm**, au milieu de leur hauteur (29 mm) : deux trous derrière l'interrupteur, à 28 mm l'un de l'autre, **à condition que son dos se perce là**, sinon passe par ses entrées de côté, et un derrière la prise contre P7 et celle contre P9, à 35 mm de leur traverse. Rien derrière la prise de gauche : son câble vient de l'interrupteur, par le côté. **Avant de passer un câble, regarde dans chaque trou** : aucune pointe de vis ne doit y dépasser.
-3. Les autres renforts restent entiers : le câble passe dessous. Passe-le avant de visser les boîtes.
-4. **La prise tout à droite** est plus bas et en retrait, à la hauteur de l'arrivée du tuyau à main : sur une planchette en MDF de 15 de **127 × 90 mm**, debout, contre le **devant de H5**, au ras de son dessus, son milieu à **16,7 cm** du bout de droite de la table. Colle et quatre vis de 4 × 40, à 12 et 28 mm du haut, à 15 mm de chaque bord. La boîte se visse dessus, son milieu à 37 mm du bas. Un trou de **16 mm** dans la planchette, à 56 mm du bas, pour le câble : il passe sous H6 et sous H5.
+1. Tout se visse sur le devant de **H1, H3 et H5**, face à toi : l'interrupteur général contre V1, une prise à 1 cm à sa droite, une contre V7, et une sur H3, contre V9. Leur bas juste **au-dessus** des poutres de côté : elles dépassent ces poutres d'environ 1 cm en haut. Il reste 1 cm sous le chevron à fleur : **un plateau baissé de plus les toucherait**. **Mesure les boîtes reçues** : 70 × 70 × 39 mm pour les prises et 76 × 76 × 64 pour l'interrupteur, sur leurs fiches.
+2. Perce ces poutres à **16 mm**, au milieu de leur hauteur (32 mm) : deux trous derrière l'interrupteur, à 28 mm l'un de l'autre, **à condition que son dos se perce là**, sinon passe par ses entrées de côté, et un derrière la prise contre V7, à 35 mm du poteau, et un derrière celle de H3, à 36 mm de V9. Rien derrière la prise de gauche : son câble vient de l'interrupteur, par le côté. **Avant de passer un câble, regarde dans chaque trou** : aucune pointe de vis ne doit y dépasser.
+3. Les lambourdes des plateaux restent entières : le câble passe dessous. Passe-le avant de visser les boîtes.
+4. **La prise tout à droite** : sur **H5**, contre V15, à la même hauteur que les autres. Un trou de 16 mm derrière son milieu, à 36 mm du poteau.
 
 ## Tiroirs
 
@@ -240,16 +238,28 @@ Bois le plus épais : environ **43 mm**, pour une lame qui descend à 66, de mé
 
 **Proposée, pas essayée.** L'outil, son câblage, son programme et ses achats sont dans son projet : [Butée automatique](../butee/#fabrication). Ici, seulement ses trous dans l'établi. Fais **une seule place d'abord** : pose l'outil dix fois, il doit revenir au même endroit.
 
-**Les trous, dans les bandes, avant de les visser sous les plateaux.** Ils ne traversent pas les plateaux. Deux pattes par place, à **30 cm** l'une de l'autre :
+**Les trous, dans le long chevron à fleur, F1**, par devant, plateau à l'envers. Trois par place. Les bagues à **48 mm** du dessus de la table, la molette à **28 mm** :
 
 <!-- butee-auto -->
 
-1. Perce **au mieux**, au mètre : chaque place est mesurée après, outil monté. Une erreur de quelques millimètres ne compte pas. Seul l'**écart de 30 cm** entre les deux trous d'une place doit être juste : pointe-les avec les pattes de l'outil, une fois collé.
-2. À chaque distance, deux trous dans la bande. À **18 mm** du bord de devant, **14 mm** de large, pour une **bague en acier** de 10 × 14, longue de 15, collée à l'époxy au ras du dessous, sans colle dedans. Essaie d'abord dans une chute, bague en main : sans elle, le trou s'use et la place bouge. À **45 mm**, 9 mm de large, avec un **écrou à griffes M8** enfoncé **par le dessus**, collerette noyée : la bande doit toucher le plateau.
-3. Écris son nom **au marqueur sur la table**, G1 à G9, 16 cm à gauche du milieu de la place : le bras ne le cache jamais. Dessous, une **flèche** jusqu'au bord, pile en face du trou de gauche : celle de l'outil doit tomber en face.
-4. Une fois les bandes vissées, colle la **puce RFID** de 25 mm sur le chant de devant, 20 cm à gauche du milieu de la place.
+1. Perce **au mieux**, au mètre : chaque place est mesurée après, outil monté. Une erreur de quelques millimètres ne compte pas. Seul l'**écart de 31 cm** entre les deux bagues d'une place doit être juste : pointe les trois trous à travers ceux de la plaque de l'outil, **avant d'y coller les tourillons**.
+2. **Deux bagues** : trous de **14 mm**, bien d'équerre, pour une **bague en acier** de 10 × 14, longue de 15, collée à l'époxy au ras du devant, sans colle dedans. Essaie d'abord dans une chute, bague en main : sans elle, le trou s'use et la place bouge.
+   **Une molette**, à gauche : un **insert à visser M8 × 20**, le même que sous les traverses, au ras du bois, dans un trou profond de **24 mm**. Diamètre : selon sa notice.
+3. Écris son nom **au marqueur sur la table**, G1 à G9, 16 cm à gauche du milieu de la place : le bras ne le cache jamais. Dessous, un **trait fin** jusqu'au bord, pile en face de la bague de gauche : celui de l'outil doit tomber en face.
 
 Après le montage, **étalonne chaque place** une fois, à la règle : page Utilisation de son projet.
+
+## Brides de la perceuse
+
+**Proposées, pas essayées.** Leur usage est dans la page Machines. Pas de rail en T : le plateau ne fait que 15 mm, il n'en resterait presque rien dessous.
+
+1. **Dix inserts M8 × 20**, les mêmes que sous les traverses, par-dessus, **1 mm sous le dessus de la table**, pour ne gêner aucune planche, dans les chevrons P4 et P5, une fois les plateaux collés et la perceuse posée. De chaque côté : à **183 mm du milieu de la semelle**, et à **90, 170, 250, 330 et 470 mm** du bord de devant.
+   - Trou **bien droit**, profond de **25 mm, pas plus** : des vis passent plus bas. Diamètre : selon la notice de l'insert. Passe une règle dessus : elle ne doit rien toucher. Ébarbe le bord du trou.
+   - À droite, le joint des deux planches est à 12 mm : reste à gauche de lui. Évite aussi les vis qui tiennent le plateau.
+2. **Deux brides** : 24,5 cm de lambourde, à plat. Au milieu de la largeur, une fente de **9 mm**, d'un trou à **90 mm** du nez à un trou à **170 mm**. Choisis du bois sans nœud.
+3. **Plaque du guide** : MDF de **426 × 119**. Derrière, enlève un morceau de **306 × 85** au milieu : il reste une patte de 60 de large de chaque côté, et la colonne passe entre les deux. Dans chaque patte, à **30 mm de son bord dehors**, une fente de **9 mm**, d'un trou à **52 mm** du devant à un trou à **104 mm**.
+4. **Guide** : 42,6 cm de lambourde, debout sur la plaque, leurs devants à fleur. Colle, et quatre vis de 4 × 40 par-dessous, avant-trous.
+5. **Quatre tiges M8** : deux entières de 150 mm pour les brides, deux coupées à **50 mm** pour le guide. Une rondelle et une molette chacune, **percée de part en part** : la tige ressort dessus.
 
 ## Cale-tige
 
@@ -280,7 +290,7 @@ Rabote les butées à 40 mm **d'un seul morceau de 1,30 m**, par petites passes,
 3. Colle et visse le pont sur les deux, au ras du bord de la table : deux vis de 4 × 40 dans chacune. Vérifie à l'équerre que les deux butées sont parallèles.
 4. Casse l'arête du bas de chaque butée, dehors : la sciure s'y loge, et ne fausse pas la longueur.
 
-**Serre-joint** : le [Wolfcraft EHZ 65-150](https://www.amazon.fr/dp/B0001P19L8), ton choix, 15,80 € sur Amazon le 30 décembre 2026. Il en faut **un** ici, **quatre** pour le chevron d'appui, et **deux de plus** pour le guide de scie : six en tout, la rallonge ne sert pas en même temps. Il s'ouvre de **150 mm** ; il en faut **85**, sous la bande du plateau. La barre va dans le vide de 30 mm, la poignée dessous, devant la table. La largeur de sa barre n'est pas sur sa fiche : mesure-la, avec l'épaisseur de tes plateaux, avant de couper.
+**Serre-joint** : le [Wolfcraft EHZ 65-150](https://www.amazon.fr/dp/B0001P19L8), ton choix, 15,80 € sur Amazon le 30 décembre 2026. Il en faut **un** ici, **quatre** pour le chevron d'appui, et **deux de plus** pour le guide de scie : six en tout, la rallonge ne sert pas en même temps. Il s'ouvre de **150 mm** ; il en faut **134** à gauche, sous le long chevron, et **70** à droite, où il pince le plateau seul. La barre va dans le vide de 30 mm, la poignée dessous, devant la table. La largeur de sa barre n'est pas sur sa fiche : mesure-la, avec l'épaisseur de tes plateaux, avant de couper.
 
 ## Pieds
 

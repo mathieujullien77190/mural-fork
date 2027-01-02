@@ -70,11 +70,13 @@ export const propLoad = (kg: number, push: number, long = PLANK.long) => {
   const moment = 9.81 * (((force + lift) * span) / 4 + 25 * (span / 2 - PROP.beside))
   return { lift, beam: moment / ((THIN * (TALL - PROP.sink) ** 2) / 6), sag: (force * 9.81 * reach ** 2 * (reach + held)) / (3 * 9000 * ((THIN * TALL ** 3) / 12)), stress: (force * reach * 9.81) / ((THIN * TALL ** 2) / 6), tip: kg * (middle + 52) + push * (PLANK.back + long + 52) }
 }
-/** Les deux serre-joints, ceux de la rallonge à butée, à la demande de l'utilisateur : en diagonale dans les deux coins, entre le côté de la planche et le bord de la table. `at` : où se pose leur origine, avancée de `CORNER` pour que le bras du dessous passe à côté de la traverse ; `turn` : autour de la verticale. Dessus de la planche, dessous de la bande. */
+/** Le plus bas, au bord de la table, à cet endroit : traverse, renfort à fleur, ou plateau seul. */
+export const underEdge = (l: Layout, x: number): number => Math.min(...l.pieces.filter((p) => ['plateaux', 'traverses', 'fleur'].includes(p.part) && p.from[0] < x && p.to[0] > x).map((p) => p.from[1]))
+/** Les deux serre-joints, ceux de la rallonge à butée, à la demande de l'utilisateur : en diagonale dans les deux coins, entre le côté de la planche et le bord de la table. `at` : où se pose leur origine, avancée de `CORNER` pour que le bras du dessous passe à côté de la traverse ; `turn` : autour de la verticale. Dessus de la planche, dessous de ce qu'il y a au bord de la table. */
 const CORNER = [1, 12]
 export const propClamps = (l: Layout, trial = TRIALS[0]) => [-1, 1].map((k) => {
   const { from, to } = plankBox(l, trial)
-  return { at: [(k < 0 ? from : to)[0] - k * CORNER[0], 0, CORNER[1]] as P3, turn: (k * Math.PI) / 4, top: to[1], low: -2 * PANEL }
+  return { at: [(k < 0 ? from : to)[0] - k * CORNER[0], 0, CORNER[1]] as P3, turn: (k * Math.PI) / 4, top: to[1], low: underEdge(l, (k < 0 ? from : to)[0]) }
 })
 /** Les deux serre-joints du rehausseur du bout, à la demande de l'utilisateur : un de chaque côté, ils pincent la planche sur lui. Après la coupe, le morceau de devant y reste donc tenu. Planche aussi large que lui : à ses deux bouts, un peu devant son milieu, pour passer à côté de ceux du guide. Planche plus étroite : en diagonale, dans le coin entre elle et lui, devant. */
 export const riserClamps = (l: Layout, trial = TRIALS[0]) => [-1, 1].map((k) => {

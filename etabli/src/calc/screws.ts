@@ -116,13 +116,10 @@ export const holesIn = ({ from, to }: Box, list: Screw[]) => list
   .filter(({ at, axis, dir }) => Math.abs(at[axis] - (dir > 0 ? from : to)[axis]) < 0.01 && at.every((v, i) => i === axis || (v > from[i] && v < to[i])))
   .map(({ at, axis, dir }) => ({ at, axis, out: -dir, depth: SCREW.sunk, radius: SCREW.hole }))
 
-/** Hauteur, au-dessus du bas du renfort, de la vis au bout où passe un câble de prise : sous son trou, jamais dedans. */
-export const STAY_LOW = 11
-/** Renforts des plateaux : une vis à chaque bout, à travers la traverse, au milieu de la hauteur, ou plus bas à côté d'un trou de câble. */
+/** Renforts des plateaux en lambourde : une vis à chaque bout, à travers la traverse, au milieu de la hauteur. */
 export const stayScrews = (l: Layout): Screw[] => l.stays.flatMap((k) => ([1, -1] as const).map((dir): Screw => {
   const end = dir > 0 ? k.from[0] : k.to[0]
-  const wired = l.pierced.some((q) => q.stay === k && Math.abs(q.x - end) < BATTEN.long)
-  return { at: [end - dir * THIN, wired ? k.from[1] + STAY_LOW : (k.from[1] + k.to[1]) / 2, (k.from[2] + k.to[2]) / 2], axis: 0, dir, long: BATTEN.long }
+  return { at: [end - dir * THIN, (k.from[1] + k.to[1]) / 2, (k.from[2] + k.to[2]) / 2], axis: 0, dir, long: BATTEN.long }
 }))
 
 /** Vis à acheter pour les cadres, par longueur. */

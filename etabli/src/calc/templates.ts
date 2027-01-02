@@ -1,7 +1,7 @@
 /** Gabarits de perçage de tous les trous du châssis et des réglages, à la demande de l'utilisateur, comme ceux de la table pour la scie : quels modèles, où les poser, et leurs traits. Leurs pièces viennent de `lib/jigs`. */
 import { type JigShape, type JigWords, type Point } from '#lib/jigs'
 import { nb } from '#lib/ui'
-import { layout, START, type Bolt, type Layout, type P3, type Piece } from './layout.ts'
+import { layout, START, WEDGE, type Bolt, type Layout, type P3, type Piece } from './layout.ts'
 
 export interface Jig extends JigShape {
   key: string
@@ -52,11 +52,12 @@ const spots = (l: Layout): Spot[] => {
 }
 const keyOf = (s: Spot) => [s.between, s.cover, ...s.apart, Math.abs(s.off)].join('/')
 /** Au moins autant de poses au même endroit d'un bout : un gabarit à fond, qui bute, sans rien mesurer. */
-const OFTEN = 8
+const OFTEN = 5
 /** Au-delà, il serait trop long. */
 const FAR = 150
 /** Du bord du croisement à son milieu, pour les étuis : le trait tombe au bord de l'autre chevron. */
-const halfOf = ([s, c]: Point, between: number) => (s > 30 ? s + 20 : s > 18 ? 2 * s : s === 15 || (!s && !c) ? 29 : between === 58 || c ? 32 : 29)
+/** Court pour les cales de la planche de devant : leurs boulons sont près de leur bout. */
+const halfOf = ([s, c]: Point, between: number, cover: number) => (between === 58 && cover === 64 && c === 18 ? WEDGE.long + WEDGE.at : s > 30 ? s + 20 : s > 18 ? 2 * s : s === 15 || (!s && !c) ? 29 : between === 58 || c ? 32 : 29)
 const ends = (s: Spot) => [s.at, round(s.long - s.at)]
 export const JIGS: Jig[] = (() => {
   const kinds = new Map<string, Spot[]>()
@@ -64,7 +65,7 @@ export const JIGS: Jig[] = (() => {
   const out: Omit<Jig, 'name'>[] = []
   for (const [key, list] of kinds) {
     const { between, cover, apart, off } = list[0]
-    const half = halfOf(apart, between)
+    const half = halfOf(apart, between, cover)
     const count = new Map<number, number>()
     for (const s of list) for (const d of new Set(ends(s))) if (d <= FAR) count.set(d, (count.get(d) ?? 0) + 1)
     const fits = [...count].filter(([, n]) => n >= OFTEN).map(([d]) => d).sort((a, b) => a - b)
@@ -122,7 +123,7 @@ export const wordsOf = (j: Jig, l: Layout = layout(START)): JigWords => {
     const [a, b] = [j.holes[0][1], j.holes[j.holes.length - 1][1]]
     return { lines: [j.name, j.middle ? 'TRAIT' : 'BUTÉE'], at: [j.length / 2, Math.abs(a - b) > 28 ? j.cover / 2 : a < j.cover / 2 - 1 ? j.cover - 11 : 11] }
   }
-  return { front: flank(), rear: flank(), back: [...(j.off ? [facing(mine[0]).toUpperCase()] : []), ...wrap(marksOf(mine), 16)] }
+  return { front: flank(), rear: flank(), back: [...(j.off ? [facing(mine[0]).toUpperCase()] : []), ...wrap(marksOf(mine), j.length < 58 ? 8 : 16)] }
 }
 const table = (head: string[], rows: string[][]) => [head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`).join('\n')
 /** Chaque gabarit : comment il se cale, ce qu'il perce, et combien de fois on le pose. */

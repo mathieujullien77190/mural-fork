@@ -105,9 +105,9 @@ Plus facile maintenant, sans les plateaux. Détails : pages **Découpe** et **Ma
 
 ## F. Établi : les plateaux
 
-52. [ ] Coupe les plateaux et les bandes de devant. **Perce les bandes pour la butée automatique** et enfonce ses écrous : après, c'est trop tard. Trace la fenêtre de la perceuse avec sa vraie semelle.
-53. [ ] **Plateau à l'envers** : colle et visse les traverses P, puis les renforts, puis les bandes de devant, sans colle.
-54. [ ] Toujours à l'envers : perce les renforts pour les câbles, et visse les boîtes des prises, **sans rien raccorder**.
+52. [ ] Coupe les plateaux et les renforts à fleur, F1 à F4. Trace la fenêtre de la perceuse avec sa vraie semelle.
+53. [ ] **Plateau à l'envers** : colle et visse F1, F2, F3 et F4 au ras du bord, puis les traverses P, puis les lambourdes. **Perce F1 par devant pour la butée automatique**, et pose ses bagues et ses inserts.
+54. [ ] Sur le châssis : perce H1, H3 et H5 pour les câbles, et visse les boîtes des prises devant, **sans rien raccorder**.
 55. [ ] Laisse sécher une nuit. Retourne et pose les plateaux sur leurs poutres, **à deux ou trois**.
 56. [ ] Mets les vis de réglage par-dessous, dans les inserts. Règle les quatre coins, puis les autres juste au contact. Bloque les contre-écrous.
 
@@ -122,7 +122,7 @@ Plus facile maintenant, sans les plateaux. Détails : pages **Découpe** et **Ma
 Toutes débranchées. Le dessus de chaque machine se règle **au ras des tables**, à la grande règle.
 
 60. [ ] Pose les glissières C6, C8, C9 et C10 sur leurs vis de réglage.
-61. [ ] **Perceuse** : boulonne-la sur ses deux renforts, dans sa fenêtre.
+61. [ ] **Perceuse** : boulonne-la sur ses deux renforts, dans sa fenêtre. Puis les dix inserts de ses brides, de chaque côté (page Découpe).
 62. [ ] **Affleureuse** : visse ses deux lambourdes en travers, glisse-la, règle ses pieds.
 63. [ ] **Scie** : monte son cadre, pose-la dessus pour placer ses traverses, puis boulonne-la. Pareil pour la raboteuse.
 64. [ ] Glisse la scie à sa place, règle le niveau, puis visse les deux patins contre son cadre, sans jeu.
@@ -154,4 +154,4 @@ Toutes débranchées. Le dessus de chaque machine se règle **au ras des tables*
 
 ## Plus tard, quand tu veux
 
-La butée automatique, la rallonge à butée, le chevron d'appui et ses rehausseurs, le guide de ta scie circulaire, le cale-tige : page **Découpe**. Aucun ne bloque le reste.
+La butée automatique, la rallonge à butée, le chevron d'appui et ses rehausseurs, le guide de ta scie circulaire, le cale-tige, les brides de la perceuse : page **Découpe**. Aucun ne bloque le reste.

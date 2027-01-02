@@ -7,8 +7,8 @@ export const OUTRIGGER = { at: 1950, out: 298, back: 332, under: 166, gap: 30, b
 export const CLAMP = { open: 150, throat: 65, kg: 90, bar: [6, 18] }
 /** Du milieu de l'outil à la face d'une butée. */
 export const HALF = OUTRIGGER.gap / 2 + TALL
-/** Dessous de ce que pince le serre-joint : des deux côtés, la bande sous le plateau. */
-export const JAW = { right: -2 * PANEL, left: -2 * PANEL }
+/** Dessous de ce que pince le serre-joint : à droite, entre les deux traverses du chevron d'appui, le plateau ; à gauche, le renfort à fleur. */
+export const JAW = { right: -PANEL, left: -PANEL - TALL }
 export interface OutriggerPart { name: string; from: P3; to: P3; panel?: boolean }
 /**
  * Symétrique : la même sert des deux côtés de la scie, à la demande de l'utilisateur. Origine : l'axe de la lame, le dessus des tables, leur bord de devant.

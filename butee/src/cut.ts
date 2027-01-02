@@ -5,7 +5,7 @@ type Point = [number, number]
 export const GROUPS = [
   { id: 'K', name: 'Corps', color: '#cfe3f5' },
   { id: 'R', name: 'Bras', color: '#fbdcc0' },
-  { id: 'E', name: 'Boîte de la carte', color: '#d5ebcf' },
+  { id: 'E', name: 'Boîte et repose-téléphone', color: '#d5ebcf' },
 ] as const
 /** Feuille : un quart d'une planche de 800 × 600 du magasin, trait de scie enlevé ; `margin` : son bord perdu. Passe dans sa machine, 400 × 320. */
 export const SHEET = { width: 398, height: 298, margin: 5, gap: 4 } as const
@@ -21,7 +21,7 @@ const anglesOf = (u: P3, v: P3): P3 => {
 }
 /** Chaque planche, à sa place dans l'outil monté. */
 export const cncPanels = (): CncPanel[] => stopPlates().map((p) => {
-  const group = GROUPS[p.part.startsWith('Boîte') ? 2 : p.arm ? 1 : 0]
+  const group = GROUPS[/^(Boîte|Repose)/.test(p.part) ? 2 : p.arm ? 1 : 0]
   const unit = (k: number) => [0, 1, 2].map((i) => Number(i === k)) as P3
   const [u, v] = STOP_AXES[p.axis].map(unit)
   const [cu, cv] = spanOf(p.outer).map(([a, b]) => (a + b) / 2)

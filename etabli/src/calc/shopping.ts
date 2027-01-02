@@ -1,5 +1,6 @@
-/** Page « Achats » : une ligne par produit, comme pour la table d'affleureuse, à la demande de l'utilisateur. Le détail est dans la page « Pièces ». Prix lus du 29 au 31 décembre 2026. */
+/** Page « Achats » : une ligne par produit, comme pour la table d'affleureuse, à la demande de l'utilisateur. Le détail est dans la page « Pièces ». Prix lus du 29 décembre 2026 au 2 janvier 2027. */
 import { CLAMPS, PRESSES } from './clamp-rack.ts'
+import { DRILL_CLAMP } from './drill-clamps.ts'
 import { BAR, barSticks, hardware, mdfSheets, PRICES, RIB, plySheets, ribBars, SHEET, SPARE, STRIP, stripSticks, woodScrews } from './summary.ts'
 import { packSticks } from './cuts.ts'
 import { BATTEN, KERF, MDF, type Layout } from './layout.ts'
@@ -36,10 +37,12 @@ export const shopping = (l: Layout): Buy[] => {
     { group: wood, name: 'Tasseaux MDF 10 × 40, 2,44 m', need: ribBars(l).length, product: 'MDF raboté', shop: leroy, url: LINKS.rib, pack: 1, price: RIB.price },
     { group: metal, name: 'Boulons M8 × 100', need: h.frame, product: 'Lun Fix, 1 kg, environ 22', shop: 'Amazon', url: amazon('B0CKNTXQ6B'), pack: 22, price: 4.56 },
     { group: metal, name: 'Écrous M8', need: h.nuts + 3, product: 'Lun Fix, 1 kg, environ 220', shop: 'Amazon', url: amazon('B0C9JXLPY8'), pack: 220, price: 4.05 },
-    { group: metal, name: 'Rondelles M8', need: h.washers + 6, product: 'Noldar inox, lot de 500', shop: 'Amazon', url: amazon('B0C8CWZR9X'), pack: 500, price: 18.9 },
+    { group: metal, name: 'Rondelles M8', need: h.washers + 10, product: 'Noldar inox, lot de 500', shop: 'Amazon', url: amazon('B0C8CWZR9X'), pack: 500, price: 18.9 },
     { group: metal, name: 'Vis M8 × 120, filetées jusqu’à la tête', need: h.level + 3, product: 'ProRaje inox A2, DIN 933, lot de 10', shop: 'Amazon', url: amazon('B0GFN1Y11V'), pack: 10, price: 11.99 },
     { group: metal, name: 'Écrous frein M8', need: h.locknuts, product: 'Lot de 50', shop: 'Amazon', url: amazon('B0GXDSNTXH'), pack: 50, price: 8.99 },
     { group: metal, name: 'Inserts M8 × 20', need: h.inserts, product: 'Lot de 45, avec clé', shop: 'Amazon', url: amazon('B0FB3Z6GMQ'), pack: 45, price: 9.99 },
+    { group: metal, name: `Tiges filetées M8 × ${DRILL_CLAMP.rod}`, need: 4, product: 'Lot de 7', shop: 'Amazon', url: amazon('B0HDK2ZWJX'), pack: 7, price: 9.76 },
+    { group: metal, name: 'Molettes M8 en étoile, percées de part en part', need: 4, product: '38 mm, lot de 8', shop: 'Amazon', url: amazon('B0H2HP189M'), pack: 8, price: 6.92 },
     { group: metal, name: 'Vis à bois 4 × 25', need: screws['4 × 25'], product: 'Spax Pozidriv, boîte de 200', shop: 'Amazon', url: amazon('B0057WZDZS'), pack: 200, price: 8.14 },
     { group: metal, name: 'Vis à bois 4 × 40', need: screws['4 × 40'], product: 'Meister, seau de 500', shop: 'Amazon', url: amazon('B00DZFYC7Y'), pack: 500, price: 8.06 },
     { group: metal, name: 'Vis à bois 4 × 60', need: screws['4 × 60'], product: 'Standers Pozidriv, boîte de 100', shop: leroy, url: `${LINKS.screw}standers-4-x-l-60-mm-82231855.html`, pack: 100, price: 8.59 },

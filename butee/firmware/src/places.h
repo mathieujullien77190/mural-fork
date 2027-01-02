@@ -3,7 +3,7 @@
 #include <math.h>
 
 struct Place { const char* id; float x; };
-const Place PLACES[] = {{"G1", -650}, {"G2", -906}, {"G3", -1177}, {"G4", -1406}, {"G5", -1585}, {"G6", -1855}, {"G7", -2125}, {"G8", -2395}, {"G9", -2665}};
+const Place PLACES[] = {{"G1", -650}, {"G2", -903}, {"G3", -1156}, {"G4", -1409}, {"G5", -1662}, {"G6", -1915}, {"G7", -2168}, {"G8", -2421}, {"G9", -2674}};
 const int COUNT = sizeof(PLACES) / sizeof(PLACES[0]);
 const float TRAVEL_MIN = -68, TRAVEL_MAX = 215, HOME = -70;
 const float HALF = 40, KERF = 2.6;

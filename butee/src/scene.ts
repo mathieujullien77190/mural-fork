@@ -1,17 +1,17 @@
 import * as THREE from 'three'
 import type { TakeModule } from '#lib/cad'
-import { createHighlight, createRuler, createStudio, quality } from '#lib/three'
+import { createHighlight, createLiveScreen, createRuler, createStudio, quality } from '#lib/three'
 import type { Board } from './board.ts'
 import { createSite, type Part, type Unit } from './site.ts'
-import type { StopPlace } from './sizes.ts'
+import { REST, type StopPlace } from './sizes.ts'
 
 const FLOOR = -890
 
 /** Visible, lui et ce qui le porte : l'outil enlevé ne se clique pas. */
 const seen = (o: THREE.Object3D): boolean => o.visible && (!o.parent || seen(o.parent))
 
-export const createScene = (host: HTMLElement, take: TakeModule, board: Board) => {
-  const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 20, far: 20000, closest: 100, farthest: 9000 })
+export const createScene = (host: HTMLElement, take: TakeModule, board: Board, page: string) => {
+  const { renderer, scene, camera, controls } = createStudio(host, { background: 0xdcd8d0, light: 0.7, near: 20, far: 20000, closest: 100, farthest: 9000, holes: true })
   const sun = new THREE.DirectionalLight(0xfff1de, 2.2)
   sun.position.set(-300, 2400, 1600)
   sun.target.position.set(-1000, 0, -300)
@@ -60,7 +60,7 @@ export const createScene = (host: HTMLElement, take: TakeModule, board: Board) =
       board.put(s)
       machine.unlock(0)
       machine.lift(0)
-      machine.tool.position.set(s?.x ?? 0, 0, 0)
+      machine.tool.position.set(s?.x ?? was?.x ?? 0, 0, 0)
       settle()
     }
     if (still) return land(), true
@@ -72,7 +72,10 @@ export const createScene = (host: HTMLElement, take: TakeModule, board: Board) =
       { long: 0.9, go: (k) => { machine.tool.position.z = OUT * k } },
     )
     else {
-      // il arrive de devant
+      // il arrive de devant ; la vue va l'attendre à sa place
+      const by = (s?.x ?? 0) - machine.tool.position.x
+      controls.target.x += by
+      camera.position.x += by
       machine.pose(s, board.arm())
       machine.lift(1)
       machine.unlock(1)
@@ -146,8 +149,10 @@ export const createScene = (host: HTMLElement, take: TakeModule, board: Board) =
   const whole = (smooth = true) => look(new THREE.Vector3(-950, 0, -250), 3100, new THREE.Vector3(0.25, 0.75, 1), smooth)
   const at = () => board.place()?.x ?? machine.tool.position.x
   const close = (smooth = true) => look(new THREE.Vector3(at() + 35, -20, -60), 720, new THREE.Vector3(0.35, 0.6, 1), smooth)
-  /** Par-dessous : les pions, les molettes et leurs trous. */
-  const below = () => look(new THREE.Vector3(at(), -50, 0), 620, new THREE.Vector3(0.25, -0.75, 1))
+  /** L'écran du téléphone, lisible, et le bras autour. */
+  const phone = (smooth = true) => look(new THREE.Vector3(at() + 25, -18, 70), 270, new THREE.Vector3(0.12, 0.42, 1), smooth)
+  /** De devant, du côté de la molette ; de derrière et dessous, tables cachées, on voit les tourillons. */
+  const fixing = () => look(new THREE.Vector3(at() - 130, -40, 10), 420, new THREE.Vector3(-0.45, 0.35, 1))
   const unlight = () => {
     highlight.clear()
     redraw()
@@ -163,13 +168,23 @@ export const createScene = (host: HTMLElement, take: TakeModule, board: Board) =
     redraw()
   }
   const ray = new THREE.Raycaster()
-  const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
-    if (ruler.on()) return null
+  const hitAt = (e: MouseEvent) => {
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
-    const hit = ray.intersectObjects(machine.meshes.filter(seen), false)[0]
+    return ray.intersectObjects(machine.meshes.filter(seen), false)[0]
+  }
+  let lit = false
+  const pick = (e: MouseEvent): { part: Part; unit: Unit } | null => {
+    if (ruler.on()) return null
+    const hit = hitAt(e)
+    // allumé, l'écran est une page, pas une pièce
+    if (lit && hit?.object === machine.screen) return null
     return hit ? { part: hit.object.userData.part as Part, unit: hit.object.userData.unit as Unit } : null
   }
+  const app = createLiveScreen(host, renderer.domElement, machine.screen, { width: REST.screen[0], height: REST.screen[1], high: 600, title: 'Page de la carte, sur le téléphone', load: (frame) => { frame.srcdoc = page }, over: (e) => {
+    const hit = ruler.on() ? undefined : hitAt(e)
+    return hit?.object === machine.screen ? (hit.uv ?? null) : null
+  } })
   let press = [0, 0]
   renderer.domElement.addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY] })
   renderer.domElement.addEventListener('click', (e) => {
@@ -181,11 +196,12 @@ export const createScene = (host: HTMLElement, take: TakeModule, board: Board) =
     if (!w || !h) return
     renderer.setPixelRatio(quality.ratio())
     renderer.setSize(w, h)
+    app.resize(w, h)
     const first = !camera.userData.sized
     camera.userData.sized = true
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    if (first) close(false)
+    if (first) (lit ? phone : close)(false)
     redraw()
   }).observe(host)
   let last = performance.now()
@@ -206,6 +222,7 @@ export const createScene = (host: HTMLElement, take: TakeModule, board: Board) =
     if (!dirty) return
     dirty = false
     renderer.render(scene, camera)
+    app.render(camera)
   })
   const toggle = (set: Set<string>, key: string, on: boolean) => {
     if (on) set.delete(key)
@@ -215,7 +232,15 @@ export const createScene = (host: HTMLElement, take: TakeModule, board: Board) =
   settle()
   return {
     canvas: renderer.domElement,
-    put, whole, close, below, visit, light, unlight, pick,
+    /** Téléphone : allumé, avec la page de la carte, ou écran noir. */
+    power: (on: boolean) => {
+      if (on === lit) return
+      lit = on
+      app.power(on)
+      if (camera.userData.sized) (on ? phone : close)()
+      redraw()
+    },
+    put, whole, close, phone, fixing, visit, light, unlight, pick,
     explode: (on: boolean) => { ruler.moved(); goal = on ? 1 : 0; redraw() },
     measure: ruler.use,
     labelsOf: (id: string) => meshesOf(id).map((m) => (m.userData.unit as Unit).label),

@@ -29,7 +29,7 @@ Le chevron fait 58 × 64 : chaque gabarit n'entre que dans un sens. S'il force o
 - **En butée** : pousse-le au bout du chevron jusqu'au fond. Rien à mesurer.
 - **Contre un trait** : trace le trait à l'équerre, à la distance du tableau, enfile l'étui et amène son bord dessus. Il se pose **après** le trait : du côté opposé au bout d'où tu as mesuré.
 - **Au ras** : le bord de l'étui pile au bout du chevron, sans trait.
-- **G15 et G16** : leur trou n'est pas au milieu. Tourne le **dos** comme c'est gravé : vers l'avant de l'établi, ou vers le centre de la place. Vérifie deux fois avant de percer.
+- **G18, G19 et G20** : leur trou n'est pas au milieu. Tourne le **dos** comme c'est gravé : vers l'avant de l'établi, ou vers le centre de la place. Vérifie deux fois avant de percer.
 - Les autres sont symétriques : garde quand même toujours le dos du même côté, un chevron n'est jamais exactement à la cote.
 
 Sur les poteaux, tout se mesure **depuis le haut** : ils n'ont pas la même longueur, à cause de la pente du sol.

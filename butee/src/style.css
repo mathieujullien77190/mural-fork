@@ -6,16 +6,5 @@ aside h2 { margin: 0; }
 aside section label { display: grid; gap: 4px; margin: 8px 0; }
 aside select { font: inherit; padding: 6px 8px; }
 #status { position: absolute; inset: 0; margin: auto; height: 1.5em; text-align: center; color: var(--soft); }
-/* le téléphone, à côté de la vue 3D */
-/* deux vues sur la même 3D : les pièces, ou la simulation et son téléphone */
-#stage:not(.sim) :is(#phone, #sim), #stage.sim .parts { display: none; }
-body #stage.sim { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 320px 320px; }
-#phone { display: grid; place-items: center; min-height: 0; padding: 12px; background: #dcd8d0; }
-.case { box-sizing: border-box; width: 100%; height: 100%; max-height: 640px; padding: 26px 10px; border-radius: 30px; background: #16181b; }
-#app { display: block; width: 100%; height: 100%; border: 0; border-radius: 10px; background: #f6f3ec; }
-@media (max-width: 1000px) {
-  html:has(#stage.sim), body:has(#stage.sim) { overflow: auto; }
-  body:has(#stage.sim) { height: auto; }
-  body #stage.sim { grid-template: 50dvh 600px auto / minmax(0, 1fr); }
-  body .sim aside { overflow: visible; border-left: 0; border-top: 1px solid var(--line); }
-}
+/* deux vues sur la même 3D : les pièces, téléphone éteint, ou la simulation, téléphone allumé */
+#stage:not(.sim) #sim, #stage.sim .parts { display: none; }

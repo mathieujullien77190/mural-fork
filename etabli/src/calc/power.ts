@@ -94,18 +94,18 @@ export const power = (l: Layout) => {
   const lane = bl.to[2] + CABLE.off
   const mid = (p: { from: P3; to: P3 }) => (p.from[1] + p.to[1]) / 2
   const under = (p: { from: P3 }) => p.from[1] - 20
-  /** Au dos d'un poteau, puis vers l'avant, sous le plateau : sous les renforts, sauf le premier, qu'il traverse, à la demande de l'utilisateur, jusque dans la boîte vissée devant. */
+  /** Au dos d'un poteau, puis vers l'avant, sous le plateau : sous les renforts, puis à travers la poutre de niveau, jusque dans la boîte vissée devant elle. */
   const climb = (px: number, y: number, x: number): P3[] => {
     const { under, lane: hole } = SOCKETS
     const { stay } = l.pierced.find((q) => Math.abs(q.x - x) < 1)!
-    // à droite de la scie, aucun autre renfort : il est fixé sur le côté de la traverse P9, celle de la prise, à la demande de l'utilisateur
-    const p9 = l.pieces.find((p) => p.mark === 'P9')!
-    if (x < p9.from[0] && x > p9.from[0] - SOCKETS.size) {
-      const [side, along] = [p9.from[0] - CABLE.off, (p9.from[1] + p9.to[1]) / 2]
-      for (const h of [-490, -320, -160]) ties.push({ at: [side, along, h], axis: 2, r: CABLE.main, face: [-1, 0, 0] })
+    // à droite de la scie, aucun autre renfort : il est fixé sur le côté de la traverse de la prise, à la demande de l'utilisateur
+    const p8 = l.pieces.find((p) => p.mark === 'P8')!
+    if (x > p8.to[0] && x < p8.to[0] + SOCKETS.size) {
+      const [side, along] = [p8.to[0] + CABLE.off, (p8.from[1] + p8.to[1]) / 2]
+      for (const h of [-490, -320, -160]) ties.push({ at: [side, along, h], axis: 2, r: CABLE.main, face: [1, 0, 0] })
       return [[px, y, cord], [px, under, cord], [side, under, cord], [side, under, -555], [side, along, -520], [side, along, stay.from[2] - 45], [x, hole, stay.from[2] - 12], [x, hole, stay.to[2] + 4]]
     }
-    for (const k of l.stays) if (k !== stay && x > k.from[0] && x < k.to[0]) ties.push({ at: [x, under, (k.from[2] + k.to[2]) / 2], axis: 2, r: CABLE.main, face: [0, -1, 0] })
+    for (const k of l.stays) if (x > k.from[0] && x < k.to[0]) ties.push({ at: [x, under, (k.from[2] + k.to[2]) / 2], axis: 2, r: CABLE.main, face: [0, -1, 0] })
     return [[px, y, cord], [px, under, cord], [x, under, cord], [x, under, stay.from[2] - 70], [x, hole, stay.from[2] - 18], [x, hole, stay.to[2] + 4]]
   }
   // ---- affleureuse : sous les tables, sans attache, à la demande de l'utilisateur : il doit pouvoir l'enlever. Pas de fixation dessinée : il verra une fois tout monté ----
@@ -163,13 +163,11 @@ export const power = (l: Layout) => {
   const [near2, near16] = [side2.to[0] + 32, side16.from[0] - 32]
   add('Câble 3G2,5, bout de gauche', 'main', [...out(left + 8, low), [left + 8, mid(bl), lane], [near2, mid(bl), lane], ...rise(bl, near2, middle(v2), cut)])
   add('Câble 3G2,5, milieu gauche', 'main', [[left + 22, HUB.y, z - 16], [left + 22, HUB.y - 12, z - 16], [left + 22, HUB.y - 12, cord], ...climb(v8.from[0] + 10, HUB.y - 12, l2.x)])
-  /** Tout à droite, il monte contre la poutre du fond, au-dessus de la raboteuse rangée, puis passe sous les poutres de niveau, comme le tuyau d'à côté. */
+  /** Tout à droite, il monte contre la poutre du fond, au-dessus de la raboteuse rangée, puis sous le plateau, comme à gauche. */
   const be = l.pieces.find((p) => p.name === 'Poutre du fond, à droite')!
   const turn = be.from[0] - 30
   const [step, next] = [(bv.from[0] + bc.to[0]) / 2, (br.from[0] + bv.to[0]) / 2]
-  add('Câble 3G2,5, bout de droite', 'main', [...out(left + 36, low), [left + 36, mid(bc), lane], [step, mid(bc), lane], [step, mid(bv), lane], [next, mid(bv), lane], [next, mid(br), lane], [turn, mid(br), lane], [turn, mid(be), lane], [near16, mid(be), lane], [near16, under(be), lane], [near16, under(be), cord], [middle(v16), under(be), cord], [middle(v16), SOCKETS.low, cord], [r2.x, SOCKETS.low, cord], [r2.x, SOCKETS.low, r2.to[2] - 20]])
-  // sous les deux poutres de niveau de droite
-  for (const p of l.pieces.filter((q) => q.name === 'Poutre de niveau' && q.from[0] < r2.x && q.to[0] > r2.x)) ties.push({ at: [r2.x, SOCKETS.low, (p.from[2] + p.to[2]) / 2], axis: 2, r: CABLE.main, face: [0, -1, 0] })
+  add('Câble 3G2,5, bout de droite', 'main', [...out(left + 36, low), [left + 36, mid(bc), lane], [step, mid(bc), lane], [step, mid(bv), lane], [next, mid(bv), lane], [next, mid(br), lane], [turn, mid(br), lane], [turn, mid(be), lane], [near16, mid(be), lane], [near16, under(be), lane], [near16, under(be), cord], ...climb(middle(v16), under(be), r2.x)])
   /** Boîte de dérivation près de V10 : là, le câble de droite se partage. */
   const split = v10.to[0] + 52
   add('Câble 3G2,5, milieu droite', 'main', [[split, mid(bv) - JUNCTION.size / 2, lane], ...rise(bv, split, v10.to[0] - 10, r1.x)])
@@ -184,7 +182,7 @@ export const power = (l: Layout) => {
     }
   }
   // et au dos des poteaux
-  for (const [x, top] of [[middle(v2), 0], [v8.from[0] + 10, 0], [v10.to[0] - 10, 0], [middle(v16), SOCKETS.low - 20]]) for (const y of [-700, -480, -260, -130].filter((h) => h < top)) ties.push({ at: [x, y, cord], axis: 1, r: CABLE.main, face: rear })
+  for (const [x, top] of [[middle(v2), 0], [v8.from[0] + 10, 0], [v10.to[0] - 10, 0], [middle(v16), 0]]) for (const y of [-700, -480, -260, -130].filter((h) => h < top)) ties.push({ at: [x, y, cord], axis: 1, r: CABLE.main, face: rear })
   return { strips, hub, auto, z, plugs, cords, junctions, ties }
 }
 /** Cordon du laser ou de la CNC, sur la table du bout : un seul chacun, dans la prise de gauche, à la demande de l'utilisateur. Il sort derrière la machine, à sa demande, longe son côté gauche et remonte par-dessus le bord. Place exacte de son entrée supposée : au dos du laser ; dans la carte de commande de la CNC, entre elle et son cadre. */

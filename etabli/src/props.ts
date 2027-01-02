@@ -32,7 +32,7 @@ export const createProps = (l: Layout, pine: THREE.Material, trial = TRIALS[0]):
       object.position.set(...at)
       object.rotation.y = turn
       Object.assign(object.userData, { top, low })
-      return { what: CLAMP_NAME, object, role: i > 1 ? 'rehausseur' as const : 'table' as const, info: i > 1 ? 'Deux, un à chaque bout : ils pincent la planche sur le rehausseur du bout : le morceau de devant y reste tenu après la coupe.' : 'Deux, en biais dans les coins, le même que celui de la rallonge à butée : ils bloquent la planche sur la table, contre la bande sous le bord.' }
+      return { what: CLAMP_NAME, object, role: i > 1 ? 'rehausseur' as const : 'table' as const, info: i > 1 ? 'Deux, un à chaque bout : ils pincent la planche sur le rehausseur du bout : le morceau de devant y reste tenu après la coupe.' : 'Deux, en biais dans les coins, le même que celui de la rallonge à butée : ils bloquent la planche sur la table, par-dessous le renfort à fleur, ou le plateau.' }
     }),
   ]
 }

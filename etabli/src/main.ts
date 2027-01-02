@@ -198,10 +198,10 @@ const showPart = (id: string, unit?: Unit) => {
   off.addEventListener('click', () => unit && hide(unit))
   $('#card').replaceChildren(title, paragraph(unit?.info ?? p.info), buysCard(id, unit ? [unit.label] : scene.labelsOf(id)), ...(unit ? [off] : []))
 }
-const GROUPS: Part['group'][] = ['Tables', 'Fond', 'Châssis', 'Places', 'Machines', 'Range-bois', 'Gabarits']
+const GROUPS: Part['group'][] = ['Tables', 'Fond', 'Châssis', 'Places', 'Machines', 'Range-bois', 'Mur du fond', 'Gabarits']
 /** Gabarits et traits : un seul bouton, à la demande de l'utilisateur. */
 const JIG_PARTS = ['gabarits', 'traits']
-/** Range-bois : affiché au départ, à la demande de l'utilisateur ; un bouton pour tout, un pour le bois d'exemple. */
+/** Range-bois : caché au départ, à la demande de l'utilisateur ; un bouton pour tout, un pour le bois d'exemple. Ce qui est au mur du fond n'en fait pas partie : il reste, à sa demande. */
 const RACK_PARTS = PARTS.filter((p) => p.group === 'Range-bois').map((p) => p.id)
 const rackBoxes = () => RACK_PARTS.map((id) => $<HTMLInputElement>(`#list input[value="${id}"]`))
 const jigBoxes = () => JIG_PARTS.map((id) => $<HTMLInputElement>(`#list input[value="${id}"]`))
@@ -217,6 +217,7 @@ createPartsList({
       if (rival?.checked) rival.click()
     }
     if (id === 'cale-tige') $('#rod-vise').setAttribute('aria-pressed', String(on))
+    if (id === 'brides') $('#drill-clamps').setAttribute('aria-pressed', String(on))
     if (id === 'butée-auto') {
       $('#auto-stop').setAttribute('aria-pressed', String(on))
       $('#stop-run').hidden = !on
@@ -254,7 +255,7 @@ $('#wood-stock').addEventListener('click', () => {
   showRack(true)
   scene.face(true)
 })
-showRack(true)
+showRack(false)
 // la rallonge à butée est cachée au départ, à la demande de l'utilisateur
 const arm = $<HTMLInputElement>('#list input[value="rallonge"]')
 $('#arm').addEventListener('click', () => arm.click())
@@ -291,6 +292,13 @@ $('#rod-vise').addEventListener('click', () => {
   vise.click()
 })
 if (vise.checked) vise.click()
+// les brides de la perceuse aussi
+const clamps = $<HTMLInputElement>('#list input[value="brides"]')
+$('#drill-clamps').addEventListener('click', () => {
+  if (!clamps.checked && works.value) setWork(null)
+  clamps.click()
+})
+if (clamps.checked) clamps.click()
 // la butée automatique aussi ; son bouton ouvre ses réglages, avec les mêmes calculs que sa future carte
 const auto = $<HTMLInputElement>('#list input[value="butée-auto"]')
 $('#auto-stop').addEventListener('click', () => {

@@ -115,6 +115,7 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     // la planche du chevron d'appui est sur le passage du bois
     out.add('appui')
     out.add('cale-tige')
+    out.add('brides')
     out.add('butée-auto')
     return out
   }
@@ -169,8 +170,8 @@ export const createScene = (host: HTMLElement, start: Settings, first: Choice, r
     }
     redraw()
   }
-  /** Le range-bois est affiché au départ, à la demande de l'utilisateur. */
-  let withRack = true
+  /** Le range-bois est caché au départ, à la demande de l'utilisateur. */
+  let withRack = false
   /** Vue de départ : tout l'établi ; avec le range-bois, d'assez haut pour voir l'établi par-dessus lui. */
   const home = (smooth = false) => {
     const x = (plan.left + plan.right) / 2

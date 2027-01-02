@@ -14,17 +14,18 @@
     </header>
     <main id="stage">
       <div id="view"><p id="status" role="status">Chargement…</p></div>
-      <div id="phone"><div class="case"><iframe id="app" title="Page de la carte, sur le téléphone"></iframe></div></div>
       <aside>
         <section id="sim" aria-label="Simulation">
           <h2>Simulation</h2>
-          <p>Le téléphone montre la vraie page de la carte ; la carte est simulée, aux vraies vitesses.</p>
+          <p>Le téléphone posé sur l’outil montre la vraie page de la carte : clique dedans, écris, fais défiler. La carte est simulée, aux vraies vitesses, son départ déjà cherché.</p>
           <label>L’outil est posé en <select id="station"></select></label>
+          <button type="button" id="see-phone">Voir le téléphone</button>
           <p id="note" role="status"></p>
+          <p id="mismatch" role="status"></p>
         </section>
         <div class="row">
           <button type="button" id="close">Voir l’outil</button>
-          <button type="button" id="below">Voir dessous</button>
+          <button type="button" id="fixing">Voir la fixation</button>
           <button type="button" id="whole">Voir tout</button>
         </div>
         <div class="row parts">

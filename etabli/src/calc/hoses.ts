@@ -66,20 +66,20 @@ export const DOCK = { front: 67, long: 100, stop: 129, plug: 97 }
 /** Hauteur sous les tables, juste sous les poutres, et bout des tuyaux devant, dans leur manchon. */
 const [LANE, FRONT] = [-194, -DOCK.stop]
 /** Les quatre bouts, de gauche à droite, depuis le milieu de l'aspirateur : scie, arrivée de gauche, arrivée de droite, affleureuse. */
-const SPREAD = [-135, -50, 35, 120]
+const SPREAD = [-127, -50, 35, 120]
 /** Ce que chacun aspire, écrit au-dessus de son trou, au marqueur, à la demande de l'utilisateur. */
 const NAMES = [['SCIE', 'DÉGAU'], ['GAUCHE'], ['DROITE'], ['AFFLEU-', 'REUSE']]
 /**
  * Planche percée qui tient les quatre bouts, à la demande de l'utilisateur : contreplaqué, vissé contre le dos de la poutre de niveau, au-dessus de l'aspirateur, entre les deux poutres hautes de côté : les bouts passent sous la poutre, et le flexible de l'aspirateur ne dépasse pas des tables, à sa demande. Les noms sont écrits sur la plaque de devant (`twins`).
  * `long`, `high` : sa taille ; `hole` : rayon des trous de celle de derrière, juste celui du tuyau ; devant, celui des manchons ; vis de 5 × 50.
  */
-export const HOLDER = { long: 350, high: 135, hole: HOLE.radius, screw: 50 }
+export const HOLDER = { long: 330, high: 135, hole: HOLE.radius, screw: 50 }
 export const holder = (l: Layout) => {
   const beam = l.pieces.find((p) => p.name === 'Poutre de niveau' && p.from[0] < l.vacuum && p.to[0] > l.vacuum && p.to[2] > -200)!
   const top = beam.to[1]
   const from: P3 = [l.vacuum - HOLDER.long / 2, top - HOLDER.high, beam.from[2] - PANEL]
   const to: P3 = [l.vacuum + HOLDER.long / 2, top, beam.from[2]]
-  const screws = [-150, -50, 50, 150].map((d, i): Screw => ({ at: [l.vacuum + d, top - (i % 2 ? 26 : 14), from[2]], axis: 2, dir: 1, long: HOLDER.screw }))
+  const screws = [-148, -50, 50, 148].map((d, i): Screw => ({ at: [l.vacuum + d, top - (i % 2 ? 26 : 14), from[2]], axis: 2, dir: 1, long: HOLDER.screw }))
   return { what: 'Planche des tuyaux', from, to, holes: SPREAD.map((d, i) => ({ x: l.vacuum + d, y: LANE, name: NAMES[i] })), screws, beam }
 }
 /**
@@ -98,7 +98,7 @@ export const rearHolder = (l: Layout) => {
   return {
     ...front, what: 'Planche des tuyaux, derrière', beam, sides,
     from: [front.from[0], high - HOLDER.high, back - PANEL] as P3, to: [front.to[0], high, back] as P3,
-    screws: [-150, -50, 50, 150].map((d, i): Screw => ({ at: [l.vacuum + d, high - (i % 2 ? 26 : 14), back - PANEL], axis: 2, dir: 1, long: 40 })),
+    screws: [-148, -50, 50, 148].map((d, i): Screw => ({ at: [l.vacuum + d, high - (i % 2 ? 26 : 14), back - PANEL], axis: 2, dir: 1, long: 40 })),
     pins: [a + THIN / 2, b - THIN / 2].map((x): Screw => ({ at: [x, high, REAR.z - BATTEN.thin / 2], axis: 1, dir: -1, long: BATTEN.long })),
   }
 }

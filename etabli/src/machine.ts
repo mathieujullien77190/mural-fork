@@ -20,8 +20,9 @@ import { binAt, BINS, rackPlace, slats } from './calc/organizer.ts'
 import { createSign, createToolBox } from './tools.ts'
 import { createPerson, PERSON } from './person.ts'
 import { createRodVise } from './rod-vise.ts'
+import { clampPockets, createClampHoles, createDrillClamps } from './drill-clamps.ts'
 import { createPlank, createStop, PARTS as STOP_PARTS } from '#butee/machine'
-import { STOP_PLACES, type StopPlace } from '#butee/sizes'
+import { STOP_PLACES, stopPockets, type StopPlace } from '#butee/sizes'
 import { createStopHoles } from './auto-stop.ts'
 import { createOutrigger, createOutriggerHung, SLIDER } from './outrigger.ts'
 import { createCutRun } from './cut-run.ts'
@@ -31,6 +32,7 @@ import { HUNG } from './calc/clamp-rack.ts'
 import { sampleOf } from './trips.ts'
 import { createProps, createStored, createTunnel } from './props.ts'
 import { VISE } from './calc/rod-vise.ts'
+import { CLAMP_MAX, clampHoles, DRILL_CLAMP } from './calc/drill-clamps.ts'
 import { createHandSaws } from './hand-saws.ts'
 import { HANG, perch, perchScrews, risersStored, TRIALS } from './calc/props.ts'
 import { HALF, JAW, OUTRIGGER } from './calc/outrigger.ts'
@@ -51,14 +53,15 @@ import { createWoodRack } from './wood-rack.ts'
 export interface Part {
   id: string
   label: string
-  group: 'Tables' | 'Fond' | 'Châssis' | 'Places' | 'Machines' | 'Range-bois' | 'Gabarits'
+  group: 'Tables' | 'Fond' | 'Châssis' | 'Places' | 'Machines' | 'Range-bois' | 'Mur du fond' | 'Gabarits'
   info: string
 }
 const M_INFO = machines()
 export const PARTS: Part[] = [
   { id: 'plateaux', label: 'Plateaux', group: 'Tables', info: `Contreplaqué de ${PANEL} mm, posé sur ses traverses et vissé par-dessous. Au ras des machines, jamais plus haut : la planche buterait dessus.` },
-  { id: 'bandes', label: 'Bandes sous le bord', group: 'Tables', info: 'Contreplaqué de 15 mm, sous le bord de devant, tout du long, entre les traverses : un serre-joint appuie dessus, pas sur le plateau. Vissées sans colle, pour les changer quand elles sont marquées. Vis de 4 × 25, têtes à fleur : jamais plus longues, elles perceraient la table.' },
-  { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux, jusqu’au ras de leur bord de devant.' },
+  { id: 'bandes', label: 'Bande de la planche de devant', group: 'Tables', info: 'Contreplaqué de 15 mm, sous la planche de devant l’affleureuse, entre ses deux cales : elle la raidit, et part avec elle. Vissée sans colle. Vis de 4 × 25, têtes à fleur : jamais plus longues, elles perceraient la table.' },
+  { id: 'traverses', label: 'Traverses', group: 'Tables', info: 'Chevrons sur chant, sous les plateaux, jusqu’au ras de leur bord de devant, ou contre le long renfort à fleur. Entre elles, derrière, des lambourdes debout raidissent le plateau.' },
+  { id: 'fleur', label: 'Renforts à fleur', group: 'Tables', info: 'Chevrons de la même taille que les traverses, au ras du bord de devant. Un seul par table, d’un bout à l’autre, devant les traverses raccourcies : la butée automatique s’y enfile, et un serre-joint appuie dessous. À droite, deux : le chevron d’appui passe entre eux. Collés et vissés par-dessous.' },
   { id: 'niveau', label: 'Réglages de niveau', group: 'Tables', info: 'Les mêmes que sur la table de la scie : une vis M8 × 120, filetée jusqu’à la tête, qui se tourne par-dessous, avec une douille de 13, 1,25 mm par tour. Deux par traverse. Les places ont exactement le même : quatre par place, scie comprise, dans la glissière.' },
   { id: 'fond', label: 'Fond', group: 'Fond', info: 'MDF de 15 mm, plat et vertical, au bord des tables : les planches s’y calent. Vissé sur les poteaux de derrière. Il ne touche pas les tables, qui se règlent sans lui. Ouvert derrière le centre. Il n’est pas dans l’alignement du guide de la scie, qui est plus en avant.' },
   { id: 'étagère', label: 'Étagère', group: 'Fond', info: `MDF de 15 mm, profond de ${SHELF.depth} mm comme les poteaux du fond, posé sur eux et collé contre le fond. Le fond la dépasse de ${SHELF.lip / 10} cm : ce bord retient ce qui est posé, et les lampes s’y pincent. Au bout de gauche, un petit morceau collé ferme la fente ; à droite, elle reste ouverte pour la règle. ${SHELF.load} kg par mètre au plus, sans rien qui puisse tomber sur une machine.` },
@@ -83,11 +86,13 @@ export const PARTS: Part[] = [
   { id: 'casiers', label: 'Visserie du tiroir', group: 'Machines', info: 'Ouvre le tiroir pour la voir. Des boîtes en contreplaqué de 3 mm à crans, sur deux couches, leur nom gravé dans le dos. Celles du dessous sont posées sur un quadrillage de 10 × 6 cases, celles du dessus s’emboîtent sur elles. Dessous, le long et le lourd ; dessus, ce qui sert souvent. Plan laser dans la page Découpe. Pas encore essayé.' },
   { id: 'rallonge', label: 'Rallonge à butée', group: 'Machines', info: 'Cachée au départ. Serrée au bord de la table au serre-joint, elle porte une planche large qui dépasse devant, et son bout bute dessus : retournée, elle revient pile au même endroit. Elle se déplace selon la longueur voulue. La même sert à droite et à gauche de la scie. Cinq morceaux dans des chutes, voir la page Découpe. Proposée, pas essayée : bride quand même la planche.' },
   { id: 'appui-trou', label: 'Trou du chevron d’appui', group: 'Machines', info: 'Vissé à demeure sous la table de droite : il reste quand le chevron n’y est pas. Un rail de chaque côté, posé sur H5 et H6, une planche de contreplaqué dessus, une butée au fond.' },
-  { id: 'niveau-long', label: 'Niveau de 1,80 m', group: 'Range-bois', info: 'Couché au mur du fond, entre les serre-joints et l’échelle, sur deux crochets. Sa moitié gauche est derrière la table de ping-pong : tire-le par l’autre bout, vers l’établi. Section supposée.' },
-  { id: 'rallonge-rangée', label: 'Rallonge à butée, rangée', group: 'Range-bois', info: 'Pendue au mur du fond par sa fente, à deux crochets, sous les petits serre-joints. Montrée quand elle ne sert pas.' },
-  { id: 'butée-auto', label: 'Butée automatique', group: 'Machines', info: 'Cachée au départ. Elle se fixe par-dessous, au bord de devant : deux pions, deux vis à molette. Une puce lui dit sa place, et la vis sans fin amène la butée à la bonne longueur. Lame arrêtée quand elle bouge. Proposée, pas essayée. Tout le détail, et la simulation : projet Butée automatique.' },
-  { id: 'trous-butée', label: 'Trous de la butée automatique', group: 'Tables', info: 'Par-dessous, dans les bandes du bord : rien ne se voit dessus, et la sciure n’y tombe pas. Neuf places, toutes à gauche de la scie. Les écrous à griffes se posent avant de visser les bandes.' },
+  { id: 'niveau-long', label: 'Niveau de 1,80 m', group: 'Mur du fond', info: 'Couché au mur du fond, entre les serre-joints et l’échelle, sur deux crochets. Sa moitié gauche est derrière la table de ping-pong : tire-le par l’autre bout, vers l’établi. Section supposée.' },
+  { id: 'rallonge-rangée', label: 'Rallonge à butée, rangée', group: 'Mur du fond', info: 'Pendue au mur du fond par sa fente, à deux crochets, sous les petits serre-joints. Montrée quand elle ne sert pas.' },
+  { id: 'butée-auto', label: 'Butée automatique', group: 'Machines', info: 'Cachée au départ. Elle s’enfile par devant dans le renfort à fleur du bord : deux tourillons, une molette. Tu dis sa place au téléphone, et la vis sans fin amène la butée à la bonne longueur. Lame arrêtée quand elle bouge. Proposée, pas essayée. Tout le détail, et la simulation : projet Butée automatique.' },
+  { id: 'trous-butée', label: 'Trous de la butée automatique', group: 'Tables', info: 'Devant, dans le renfort à fleur du bord : rien dessus. Neuf places, toutes à gauche de la scie : deux bagues et un insert M8 pour la molette, chacune.' },
   { id: 'cale-tige', label: 'Cale-tige', group: 'Machines', info: `Caché au départ. Pour couper une tige filetée ou un rond de ${VISE.min} à ${VISE.max} mm à la scie à métaux. La tige se cale dans le V, la mâchoire la serre : elle ne roule plus. Petit V jusqu’à 9 mm ; au-delà, retourne le bloc. Coupe juste à droite du bloc. Proposé, pas essayé.` },
+  { id: 'brides', label: 'Brides de la perceuse', group: 'Machines', info: `Cachées au départ. Pour bloquer le bois sous la mèche sans toucher à la colonne : deux brides qui tournent et coulissent, serrées à la main, et un guide derrière. Jusqu’à ${String(Math.floor(CLAMP_MAX / 5) / 2).replace('.', ',')} cm d’épaisseur. Sous chaque talon, une chute de la même épaisseur que ton bois. Perceuse débranchée pour les poser. Enlève tout après, tiges comprises : les longues planches passent là. Proposées, pas essayées.` },
+  { id: 'brides-trous', label: 'Inserts des brides de la perceuse', group: 'Tables', info: `${DRILL_CLAMP.holes.length} de chaque côté de la perceuse, 1 mm sous le dessus de la table, dans les deux chevrons qui bordent sa semelle : rien ne dépasse. Un bout de scotch dessus garde la sciure dehors.` },
   { id: 'scies-main', label: 'Scies à main', group: 'Machines', info: 'Scie à bois et scie à métaux, pendues au mur de gauche, devant le bout de l’établi, les crochets à environ 1,50 m du sol. Formes supposées. Dents couvertes par un étui ou un bout de tuyau fendu : on passe devant.' },
   { id: 'appui-rangé', label: 'Chevron d’appui, rangé', group: 'Machines', info: 'Le guide de scie est couché sur H14 et H16, sous la caisse à copeaux, son patin posé dessus. Avec ses deux rehausseurs, à cheval sur un bout de chevron sous l’extincteur, qui reste libre. Le chevron : pendu dehors, debout contre le poteau du fond à droite, enfilé sur une vis M8 par un gros trou percé dedans : la vis est bloquée dans le poteau par un écrou, rien ne retient le chevron. Pour le prendre, tire-le vers toi, tout droit. Il descend à 3 cm du sol. Montré quand le chevron n’est pas en place. Le chevron dépasse de 8 cm à droite de l’établi, les rehausseurs de 13. Proposé, pas essayé.' },
   { id: 'appui', label: 'Chevron d’appui', group: 'Machines', info: 'Caché au départ, et pendant les animations. Un chevron au milieu de la table de droite, glissé par devant seulement quand il faut : une planche de 2 m se pose dessus, à l’équerre de l’établi, quelle que soit sa largeur. Il glisse dans un long trou : H5 et H6 entaillées d’un tiers dessous, un rail de chaque côté, une planche dessus. Pousse-le jusqu’à sa butée, au fond. Il est 6 cm plus bas que la table, et les rehausseurs portent la planche : la lame passe au-dessus sans le toucher, si elle sort de 2 cm sous le bois, pas plus. Ne coupe jamais au-dessus d’un rehausseur. Le guide, en biais, et le patin sous la scie circulaire : le bord du guide est la ligne de coupe. Deux serre-joints, en biais dans les coins, bloquent la planche sur la table. Enlève-le après : il dépasse de 1 m. Calculé pour une planche de 30 kg et 10 kg au bout : ne t’appuie pas dessus, ne monte pas dessus. Proposé, pas essayé.' },
@@ -104,9 +109,9 @@ export const PARTS: Part[] = [
   { id: 'range-boulons', label: 'Boulons du range-bois', group: 'Range-bois', info: 'M8 × 100, les mêmes que ceux du châssis, noyés de 17 mm. Deux par croisement, en diagonale ; un seul pour les poteaux du milieu.' },
   { id: 'range-pieds', label: 'Pieds du range-bois', group: 'Range-bois', info: 'Les mêmes pieds M10 que l’établi, un par poteau, à mi-course. Règle-les d’abord, puis seulement serre les fixations au mur.' },
   { id: 'range-mur', label: 'Fixations au mur du range-bois', group: 'Range-bois', info: 'OBLIGATOIRES avant de charger : sans elles, il bascule. Trois par morceau de lisse. Vis et chevilles se choisissent une fois le mur connu : le dessin montre seulement leur place.' },
-  { id: 'râtelier', label: 'Râtelier à serre-joints', group: 'Range-bois', info: 'Contre le mur du fond, sous l’échelle, à côté de la table de ping-pong. Un chevron fixé au mur et deux épaisseurs de contreplaqué de 3 mm collées, à douze fentes de 12 mm : six petits serre-joints, deux de 50, deux de 80, deux de 100. La barre entre dans la fente, la mâchoire fixe se pose dessus, vers le mur. Dessous, une tablette où pincer les petites presses. Pas essayé : mesure tes barres avant de couper les fentes. Ne t’y accroche pas.' },
-  { id: 'ping-pong', label: 'Table de ping-pong', group: 'Range-bois', info: 'La tienne, pliée, contre le mur du fond. Modèle inconnu : 70 cm au plus large, en bas, ta mesure ; longueur et hauteur supposées, 160 cm, à mesurer pliée. Entre le range-bois et le mur : tire-la dans l’allée, puis roule-la vers la porte. Freins serrés et sécurité de pliage en place.' },
-  { id: 'échelle', label: 'Échelle', group: 'Range-bois', info: 'La tienne : deux morceaux de 2,60 m, l’un dans l’autre, accrochés au mur du fond, derrière la ping-pong. Deux crochets solides et une sangle. Largeur du pied, épaisseur et poids supposés.' },
+  { id: 'râtelier', label: 'Râtelier à serre-joints', group: 'Mur du fond', info: 'Contre le mur du fond, sous l’échelle, à côté de la table de ping-pong. Un chevron fixé au mur et deux épaisseurs de contreplaqué de 3 mm collées, à douze fentes de 12 mm : six petits serre-joints, deux de 50, deux de 80, deux de 100. La barre entre dans la fente, la mâchoire fixe se pose dessus, vers le mur. Dessous, une tablette où pincer les petites presses. Pas essayé : mesure tes barres avant de couper les fentes. Ne t’y accroche pas.' },
+  { id: 'ping-pong', label: 'Table de ping-pong', group: 'Mur du fond', info: 'La tienne, pliée, contre le mur du fond. Modèle inconnu : 70 cm au plus large, en bas, ta mesure ; longueur et hauteur supposées, 160 cm, à mesurer pliée. Entre le range-bois et le mur : tire-la dans l’allée, puis roule-la vers la porte. Freins serrés et sécurité de pliage en place.' },
+  { id: 'échelle', label: 'Échelle', group: 'Mur du fond', info: 'La tienne : deux morceaux de 2,60 m, l’un dans l’autre, accrochés au mur du fond, derrière la ping-pong. Deux crochets solides et une sangle. Largeur du pied, épaisseur et poids supposés.' },
   { id: 'range-bois', label: 'Bois d’exemple', group: 'Range-bois', info: 'Seulement pour voir ce que ça donne : ni compté, ni à acheter. Les bouts qui dépassent sont à signaler, à hauteur de tête.' },
   { id: 'gabarits', label: 'Gabarits de perçage', group: 'Gabarits', info: 'Contreplaqué de 3 mm, au laser. Le critérium passe dans les croix et marque les trous des boulons et des réglages, des deux côtés. Avec un fond, il bute au bout du chevron ; fermé sur quatre côtés, il coulisse jusqu’à un trait. Les repères gravés dessus disent sur quels chevrons il sert. Plans et cotes : page Gabarits. Pas encore essayés.' },
   { id: 'traits', label: 'Traits de pose', group: 'Gabarits', info: 'Trait à tracer sur le chevron, à l’équerre, là où le gabarit ne bute pas. Sa distance est écrite à côté, en mm, et la flèche montre le bout d’où mesurer. Le gabarit se pose après le trait, du côté opposé au bout mesuré.' },
@@ -213,10 +218,12 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       const { from, to, back, front } = p.hole
       const shape = new THREE.Shape([[p.from[0], p.from[2]], [p.to[0], p.from[2]], [p.to[0], p.to[2]], [p.from[0], p.to[2]]].map(([x, z]) => new THREE.Vector2(x, -z)))
       shape.holes.push(new THREE.Path([[from, back], [from, front], [to, front], [to, back]].map(([x, z]) => new THREE.Vector2(x, -z))))
+      // les inserts des brides, à sa droite et à sa gauche
+      for (const [x, z] of clampHoles(l)) shape.holes.push(new THREE.Path().absarc(x, -z, DRILL_CLAMP.insert, 0, 2 * Math.PI, true) as THREE.Path)
       const top = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: size[1], bevelEnabled: false }), plywood())
       top.rotation.x = -Math.PI / 2
       top.position.y = p.from[1]
-      inkEdges(top, shape, size[1], 1)
+      inkEdges(top, shape, size[1], 12)
       o.add(top)
     } else if (!p.mark) {
       o.add(board(p.from, p.to))
@@ -224,7 +231,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     }
     else {
       const near = l.crossings.filter((c) => c.beam === p || c.post === p).map((c) => (c.beam === p ? c.post : c.beam))
-      const pockets = [...pocketsOf(l, p), ...levelHoles(l, p), ...holesIn(p, held)]
+      const pockets = [...pocketsOf(l, p), ...levelHoles(l, p), ...clampPockets(l, p), ...holesIn(p, held), ...l.pierced.filter((q) => q.stay === p).map((q) => ({ at: [q.x, SOCKETS.lane, p.to[2]] as P3, axis: 2 as const, out: 1 as const, depth: p.to[2] - p.from[2], radius: SOCKETS.hole, through: true })), ...(p.to[2] === 0 && /^(fleur|traverses)$/.test(p.part) ? stopPockets().filter(({ at }) => at[0] > p.from[0] && at[0] < p.to[0]) : [])]
       if (p.notch) {
         // entaillée : ses trois morceaux, sous les arêtes d'une seule pièce
         const { from, to, down, axis = 0 } = p.notch
@@ -285,16 +292,6 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
     o.position.set(x, (from[1] + to[1]) / 2, to[2])
     put('prises', main ? 'interrupteur' : `prises-${i}`, main ? 'Interrupteur général : coupe tout l’établi' : 'Prise simple, en saillie', o)
   })
-
-  {
-    const { what, from, to } = l.socketPlate
-    const [w, h] = [to[0] - from[0], to[1] - from[1]]
-    const shape = new THREE.Shape([[0, 0], [w, 0], [w, h], [0, h]].map(([a, b]) => new THREE.Vector2(a, b)))
-    shape.holes.push(new THREE.Path().absarc(SOCKETS.side - from[0], SOCKETS.low - from[1], SOCKETS.hole, 0, 2 * Math.PI, true) as THREE.Path)
-    const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: PANEL, bevelEnabled: false }), fibre)
-    plate.position.set(...from)
-    put('prises', 'planchette-prise', `${what} : ${to[0] - from[0]} × ${to[1] - from[1]} mm`, plate)
-  }
 
   const extinguisher = createExtinguisher()
   extinguisher.position.set(...l.extinguisher)
@@ -390,7 +387,7 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   }
 
   put('vis', 'vis-renforts', `Vis à bois des renforts, avec de la colle : ${held.length}`, createScrews(held))
-  l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine, null, l.pierced.filter((q) => q.stay === r).map((q) => ({ at: [q.x, SOCKETS.lane, r.to[2]] as P3, axis: 2 as const, out: 1 as const, depth: r.to[2] - r.from[2], radius: SOCKETS.hole, through: true })))))
+  l.stays.forEach((r, i) => put('traverses', `renfort-${i}`, `${r.what} : lambourde de ${Math.round(r.to[0] - r.from[0])} mm`, block(r.from, r.to, pine)))
   createTunnel(l, pine).forEach(({ what, object }, i) => put('appui-trou', `appui-trou-${i}`, what, object))
   const stored = createStored(l, pine, steel)
   put('appui-rangé', 'appui-rangé', 'A1 · Chevron d’appui, rangé', stored.beam)
@@ -420,6 +417,11 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
   }
   setStop(STOP_PLACES[0], 0)
   createRodVise(pine, fibre, steel).forEach(({ what, object }, i) => put('cale-tige', `cale-tige-${i}`, what, object))
+  put('brides-trous', 'brides-trous', `Inserts M8 des brides : ${2 * DRILL_CLAMP.holes.length}`, createClampHoles(l, steel))
+  createDrillClamps(pine, fibre, steel).forEach(({ what, object }, i) => {
+    object.position.x = l.bays[2].x
+    put('brides', `brides-${i}`, what, object)
+  })
   createHandSaws().forEach(({ what, object }) => put('scies-main', what, what, object))
   const shelved = createGuideStored(l, fibre, steel)
   put('appui-rangé', 'guide-rangé', 'Guide de scie, rangé', shelved.guide)
@@ -568,8 +570,11 @@ export const createMachine = (l: Layout, choice: Choice, router: RouterTable | n
       }
       const label = new THREE.Mesh(new THREE.PlaneGeometry(LABEL.long, LABEL.high), inks.get(words))
       label.name = 'distance'
+      // un trait près du bout : écrit plus petit, pour tenir entre les deux
+      const small = axis === 1 ? 1 : Math.min(1, (edge - 4) / LABEL.long)
+      label.scale.setScalar(small)
       label.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, new THREE.Vector3().crossVectors(face, right), face))
-      label.position.copy(face).multiplyScalar(half[k] + 0.3).addScaledVector(start, (axis === 1 ? LABEL.high : LABEL.long) / 2 + 2)
+      label.position.copy(face).multiplyScalar(half[k] + 0.3).addScaledVector(start, ((axis === 1 ? LABEL.high : LABEL.long) * small) / 2 + 2)
       return label
     }))
   }

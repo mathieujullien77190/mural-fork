@@ -38,7 +38,7 @@ Pour poser une grande planche **à l'équerre de l'établi**, sur la table de dr
 
 1. Glisse le chevron par devant, au milieu, dans son trou, **jusqu'à sa butée, au fond**. Appuie au bout avec la main : il ne doit pas se lever derrière.
 2. Pose un rehausseur près du bout, à 4 cm, l'autre plus près de la table. Si tu coupes, il faut **un rehausseur de chaque côté du milieu du morceau de devant**, sinon il tombe à la fin de la coupe.
-3. Pose la planche, son bout près du fond, son milieu au-dessus du chevron, et bloque-la avec **deux serre-joints**, le même que celui de la rallonge à butée : **en biais dans les deux coins**, entre le côté de la planche et le bord de la table. Le bras du dessus sur la planche, celui du dessous sous la bande du bord : environ 6 cm à pincer. Serre avant de lâcher la planche, et vérifie qu'elle ne tourne pas.
+3. Pose la planche, son bout près du fond, son milieu au-dessus du chevron, et bloque-la avec **deux serre-joints**, le même que celui de la rallonge à butée : **en biais dans les deux coins**, entre le côté de la planche et le bord de la table. Le bras du dessus sur la planche, celui du dessous sous le renfort à fleur du bord : environ 10 cm à pincer. Serre avant de lâcher la planche, et vérifie qu'elle ne tourne pas.
 4. **Deux autres serre-joints** sur le rehausseur du bout, un de chaque côté, en biais dans les coins si la planche est plus étroite que lui : ils pincent la planche **sur le rehausseur**, environ 9 cm en tout.
 5. Après, enlève-le : il dépasse de 1 m, à 93 cm du sol. **Range-le contre V16**, le poteau du fond à droite, pendu à sa vis, poussé à fond : il pèse environ 3 kg et rien ne le bloque. Les deux rehausseurs vont sous l'extincteur, à cheval sur leur support.
 
@@ -68,23 +68,42 @@ Le bouton **Chevron d'appui** montre aussi le **guide de scie**, posé en biais 
 
 ## La butée automatique
 
-**Proposée, pas essayée.** Son programme est écrit et compilé, jamais chargé sur une carte. Un outil à part, comme les autres : il se fixe **par-dessous, au bord de devant**, à une des neuf places percées dans l'établi, toutes à gauche de la scie. Bouton **Butée auto** : écris une longueur, il montre la place et avance. Simulation, téléphone, câblage et achats : [son projet](../butee/#simulation).
+**Proposée, pas essayée.** Son programme est écrit et compilé, jamais chargé sur une carte. Un outil à part, comme les autres : il s'enfile **par devant, dans le long chevron à fleur du bord**, à une des neuf places percées, toutes à gauche de la scie. Bouton **Butée auto** : écris une longueur, il montre la place et avance. Simulation, téléphone, câblage et achats : [son projet](../butee/#simulation).
 
 1. Branche l'outil, connecte le téléphone à son Wi-Fi **Butee-scie**, ouvre **http://192.168.4.1** et écris la longueur. Il dit où mettre l'outil : G1, la plus près de la lame, à G9.
-2. **Lame arrêtée**, glisse l'outil par devant, **flèche contre flèche** avec celle de la bonne place. Par-dessous, monte les deux porte-pions, pions dans leurs trous, et serre les deux molettes. Pour l'enlever : molettes et porte-pions d'abord, puis tire-le vers toi.
-3. Il lit la puce collée sur le chant : il sait où il est. Sur le téléphone, le nom de la place est **vert** si c'est la bonne, **rouge** sinon : il ne bouge pas. À l'allumage, fais d'abord « Retour au départ ».
-4. **Lame arrêtée**, appuie sur « Avancer », mains loin du bras, et garde la page ouverte : si le téléphone se tait, il s'arrête. Attends « Prêt ». **STOP** est sur la page du téléphone ; ce n'est pas un arrêt d'urgence : en cas de doute, débranche.
+2. **Lame arrêtée**, enfile l'outil par devant, **trait contre trait** avec celui de la bonne place : ses deux tourillons entrent dans leurs bagues. Pousse-le à fond et serre la molette, à gauche. Pour l'enlever : tiens-le, dévisse la molette, puis tire-le vers toi.
+3. **Lame arrêtée, mains loin du bras**, appuie sur « **C'est fait** » : il se règle tout seul. À chaque allumage, il va d'abord toucher son contact de départ. Le nom de la place est **rouge** tant qu'il faut l'y mettre, **vert** quand il y est.
+4. Garde la page ouverte : si le téléphone se tait, il s'arrête. Attends « Prêt ». **STOP** est sur la page du téléphone ; ce n'est pas un arrêt d'urgence : en cas de doute, débranche.
 5. Pousse le bois contre le guide et la **petite planche** du bras, puis son bout contre la butée, **sans taper**. Bride-le, coupe.
 
 - **La première fois à une place** : étalonne-la à la règle, lame arrêtée et scie débranchée, puis avec une coupe d'essai ([comment](../butee/#utilisation)). Elle garde sa mesure. À refaire si la lame ou la scie change. But : 0,3 mm, estimé.
 - **Une planche plus longue ne passe pas** : le bras barre la table. Enlève l'outil.
-- Enlève-le avant d'échanger la scie et la raboteuse, et avant de sortir l'aspirateur s'il gêne. Il dépasse de 6 cm devant la table.
+- Enlève-le avant d'échanger la scie et la raboteuse, et avant de sortir l'aspirateur s'il gêne. Il dépasse de 13 cm devant la table, repose-téléphone compris : attention en passant.
 
 **Danger :**
 
 - **Jamais le bras en mouvement quand la lame tourne.** L'outil ne le sait pas : c'est à toi de regarder.
+- **Dis toujours la vraie place** : une fausse, et la longueur est fausse. Lis le nom sur la table, trait contre trait.
 - **L'autre morceau reste libre.** Jamais une butée de chaque côté : coincé contre la lame, un morceau est projeté.
 - Coupe droite seulement : en biais, la longueur affichée est fausse.
+
+## Bloquer le bois sous la perceuse
+
+**Proposé, pas essayé.** Bouton **Brides perceuse**. Deux brides et un guide, serrés à la main, sans toucher au blocage de la colonne. Jusqu'à **7,5 cm** d'épaisseur.
+
+1. **Perceuse débranchée**, mèche au-dessus du trou à percer, moteur arrêté.
+2. Visse une tige à fond dans l'insert qui tombe **juste devant ton bois**, de chaque côté.
+3. Enfile la bride : son nez sur le bois, près de la mèche, mais **hors du passage du mandrin et de la poignée**.
+4. Sous le talon, glisse **une chute de la même épaisseur que ton bois**. Sans elle, la bride penche et ne serre pas.
+5. Rondelle, **molette**, serre à la main. Secoue le bois : il ne doit pas bouger.
+6. Descends la tête **à la main, moteur arrêté** : rien ne doit toucher.
+
+- **Le guide**, derrière, pour percer plusieurs trous à la même distance du bord : de **8 à 52 mm**. Plus loin du bord, enlève-le. Les brides suffisent.
+- Garde le côté long du bois **à gauche, contre le guide** : si la mèche accroche, il pousse dessus.
+- Petite pièce : toujours les deux brides, jamais tenue à la main. Trop petite pour elles : ton étau.
+- Une chute sous le bois, pour ne pas toucher la semelle : ajoute la même épaisseur sous les talons.
+- Pas de gants, manches serrées, lunettes.
+- **Enlève tout après**, tiges comprises : les longues planches passent là. Mets un bout de scotch sur les inserts.
 
 ## Couper une tige filetée
 
@@ -111,7 +130,7 @@ Un appui de 30 cm devant la table, avec une butée, pour les planches larges. Le
 
 - **Elle aide, elle ne remplace pas la bride** : avec elle, il faut environ **8 kg** au pire coin, devant près de la lame, au lieu de 1,4, calculé pour une planche raide de 2 m en 18 mm. Ne t'appuie jamais sur ce coin : il est près de la lame.
 - **Ton serre-joint tient juste ce qu'il faut** : 90 kg de serrage annoncés, mais près du bord de la table, il ne retient qu'environ 8 kg au bout de la languette. Ne t'appuie pas dessus, et resserre-le entre les deux passes.
-- **Serre toujours sous la bande vissée sous le bord, ou sous une traverse**, jamais à même le plateau : elle court tout du long, donc à n'importe quelle longueur. Devant une prise, il n'y a pas la place. Change la bande quand elle est marquée : quatre vis.
+- **À gauche, serre sous le long chevron du bord**, donc à n'importe quelle longueur. À droite, entre P12 et P13, tu pinces le plateau seul : une chute sous la mâchoire pour ne pas le marquer. Au-dessus d'une prise, regarde d'abord que la mâchoire passe.
 - **La même sert à droite et à gauche de la scie** : elle a une butée et une languette de chaque côté. Déplace-la, sans la retourner.
 - **C'est la partie gardée qui touche la butée, jamais la chute** : une chute prise entre la lame et une butée coince et part.
 - Enlève-la pour un bois plus long qu'elle, ou pour passer un chevron à la dégauchisseuse : il taperait dedans.
@@ -238,7 +257,7 @@ Avancée à **3,6 cm** derrière l'axe de la fraise, sa butée prolonge le guide
 - **Assez de force ? Oui pour nettoyer, d'après un calcul, pas un essai.** Kärcher donne 280 mbar et 75 l/s au plus pour un WD 6 P S proche. Avec un tuyau de 35 mm lisse dedans, le flexible de 2,20 m et le tuyau à main, il passerait encore **30 à 38 l/s** à l'arrivée de gauche, contre environ 50 sur l'aspirateur seul : environ un tiers de moins. L'air y va à 30 m/s ou plus, et les copeaux demandent environ 20 m/s. Un filtre sale, une fuite ou un tuyau écrasé font baisser ça vite : joints serrés, filtre propre.
 - **Débranche le tuyau avant de sortir une machine.** Celui de la scie reste en place : un **serflex sur V8**, juste sous la multiprise, l'empêche de tomber quand tu changes de machine, et un **sur V10**, en biais devant lui, le guide : entre les deux, il passe en diagonale au-dessus de la caisse à copeaux, puis descend à sa droite. Un **sur V12** fait pareil pour celui de l'affleureuse, qui monte ensuite en diagonale jusqu'à la planche percée. Serre jusqu'à ce qu'il tienne, **sans l'écraser**, et passe-les **entre le poteau et les câbles, jamais autour des câbles**. Le câble de la scie passe **au-dessus** de son tuyau, jamais dans le serflex. Laisse assez de tuyau au-dessus de V8 pour que la tête de la scie se lève.
 - Tuyau de 35 mm dedans, supposé. La place de la sortie de la scie est estimée. Rien n'est essayé.
-- **Leurs bouts tiennent dans une planche percée** de 350 × 135 mm, en contreplaqué de 15, vissée **contre le dos de la poutre de devant**, juste au-dessus de l'aspirateur : chacun dans un **manchon rigide**, un bout de tube PVC de 10 cm collé dedans, et dans une **deuxième plaque pareille, contre le devant de la poutre**, pour qu'il ne bascule pas : **tu branches le flexible de l'aspirateur dans le tube**, avec le même embout de 42 mm au bout, enfoncé de 3 cm, et rien ne bouge. Il monte devant l'aspirateur et se branche sous la poutre, sans dépasser du bord des tables. Ses deux virages sont serrés, environ 6 cm de rayon, **supposés** : essaie avec le tien avant de visser. Un embout droit et long le ferait ressortir : prends un coude. De gauche à droite : **scie et dégau, gauche, droite, affleureuse**. Écris-le au marqueur sur la plaque de devant, au-dessus de chaque bout, comme sur la vue. **Une autre, sans manchons, est 28 cm derrière** : les tuyaux vont droit de l'une à l'autre, et ne descendent qu'après. Elle est vissée au dos d'une lambourde de 474 mm posée en travers sur les deux poutres hautes de côté, une vis de 5 × 100 à chaque bout.
+- **Leurs bouts tiennent dans une planche percée** de 330 × 135 mm, en contreplaqué de 15, vissée **contre le dos de la poutre de devant**, juste au-dessus de l'aspirateur : chacun dans un **manchon rigide**, un bout de tube PVC de 10 cm collé dedans, et dans une **deuxième plaque pareille, contre le devant de la poutre**, pour qu'il ne bascule pas : **tu branches le flexible de l'aspirateur dans le tube**, avec le même embout de 42 mm au bout, enfoncé de 3 cm, et rien ne bouge. Il monte devant l'aspirateur et se branche sous la poutre, sans dépasser du bord des tables. Ses deux virages sont serrés, environ 6 cm de rayon, **supposés** : essaie avec le tien avant de visser. Un embout droit et long le ferait ressortir : prends un coude. De gauche à droite : **scie et dégau, gauche, droite, affleureuse**. Écris-le au marqueur sur la plaque de devant, au-dessus de chaque bout, comme sur la vue. **Une autre, sans manchons, est 28 cm derrière** : les tuyaux vont droit de l'une à l'autre, et ne descendent qu'après. Elle est vissée au dos d'une lambourde de 474 mm posée en travers sur les deux poutres hautes de côté, une vis de 5 × 100 à chaque bout.
 
 ## Le laser et la CNC à fraise
 
@@ -357,9 +376,9 @@ Poudre ABC, 2 kg, pendu **dehors, sur le côté de V15**, à droite de la rabote
   - **Avant de le rallumer, vérifie que chaque machine est sur arrêt** : celles à bouton à bascule repartiraient seules. Va voir la perceuse, l'affleureuse et l'aspirateur.
   - Il ne remplace **ni la fiche** à débrancher avant de toucher une lame, une mèche ou une fraise, **ni un arrêt d'urgence** : il est loin de la scie. L'arrivée, elle, reste sous tension : pour y toucher, coupe au tableau.
 
-- **Quatre prises simples, devant, sous le bord des plateaux** : le fond reste lisse. Toutes **en saillie, face à toi**, vissées sur le premier renfort : une au bout de gauche, à côté de l'interrupteur, une à gauche de la scie, contre P7, une au-dessus de l'aspirateur, contre P9, et une tout à droite, **plus bas et en retrait, à la hauteur de l'arrivée du tuyau à main**, sur sa planchette. Elles restent derrière le bord ; celle à gauche de la scie est 4 cm plus en arrière, comme son renfort.
+- **Quatre prises simples, devant, sous le bord des plateaux** : le fond reste lisse. Toutes **en saillie, face à toi**, vissées sur le devant de la poutre de niveau, ton idée : une au bout de gauche, à côté de l'interrupteur, une à gauche de la scie, contre V7, une à droite de la scie, contre V9, et une tout à droite, contre V15 ; **toutes à la même hauteur**. Elles restent derrière le bord.
   - **Une fiche droite dépasse d'environ 3 cm devant la table** : prends des fiches coudées, et débranche ce qui ne sert pas. Un cordon qui pend devant s'accroche : fais-le remonter tout de suite sur la table.
-  - Le câble arrive par derrière, passe **sous les renforts du plateau**, tenu par une attache sous chacun, et traverse **seulement le premier, celui de devant**, par un trou de 16 mm. À droite de la scie, la petite table n'a que ce renfort-là : le câble est cloué **sur le côté de P9**, trois attaches.
+  - Le câble arrive par derrière, passe **sous les renforts du plateau**, tenu par une attache sous chacun, puis traverse **la poutre de niveau**, par un trou de 16 mm, jusque dans la boîte. À droite de la scie, il n'y a pas de lambourde : le câble est cloué **sur le côté de P8**, trois attaches.
   - Il passe entre les renforts et la poutre de niveau, à environ 2 cm d'elle : **si tu baisses un plateau de plus d'1 cm, vérifie qu'il n'est pas pincé**, courant coupé au tableau.
 - **Deux multiprises de quatre, avec interrupteur**, collées face à face sur V8 et V10, de chaque côté de la scie. À gauche : la scie, dans la prise du bas, la perceuse, et les lampes de la perceuse et de la scie. À droite : l'affleureuse, sa lampe et l'aspirateur. Dégraisse et ponce le bois avant de coller ; la colle peut lâcher quand tu tires une fiche : tiens la multiprise de l’autre main. Le modèle proposé a aussi des trous de vis derrière, ce qui tient mieux.
 - **Un bout de papier collé en face de chaque prise**, sur le côté tourné vers toi, dit ce qui y est branché. De bas en haut, à gauche : scie, lampe perceuse, perceuse, lampe scie ; à droite : chargeur, aspirateur, affleureuse, lampe affleureuse. Colle le même sur la **fiche** : c'est elle que tu tires. Du ruban de masquage et un feutre suffisent, jamais sur les trous. **Avant de changer une lame, vérifie quand même que la machine ne démarre plus** : un papier peut être faux.

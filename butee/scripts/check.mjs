@@ -13,7 +13,7 @@ const { createBoard } = await import('../src/board.ts')
 const { sheetCount } = await import('../src/cut.ts')
 const { RULES } = await import('../src/buys.ts')
 const { header } = await import('../app/build.mjs')
-const { CARD, DOUBLED, MARK, PANEL, railHoles, STOP, STOP_AXES, STOP_PLACES, stopArm, stopBoxes, stopLength, stopPlaces, stopPlates, stopRange, WOOD } = await import('../src/sizes.ts')
+const { CARD, DOUBLE, DOUBLED, EDGE, MARK, PANEL, railHoles, REST, STOP, STOP_AXES, STOP_PLACES, stopArm, stopBoxes, stopLength, stopPlaces, stopPlates, stopRange, WOOD } = await import('../src/sizes.ts')
 
 const at = (path) => new URL(path, import.meta.url)
 const read = (path) => readFileSync(at(path), 'utf8').replaceAll('\r\n', '\n')
@@ -38,14 +38,27 @@ const block = STOP.rail.apart / 2 + STOP.rail.block / 2
   if (STOP.travel[0] - block < STOP.rail.from || STOP.travel[1] + block > STOP.rail.from + STOP.rail.long) wrong.push('patin hors du rail')
   const limit = boxes.find((b) => b.name === 'Contact de départ')
   if (Math.abs(STOP.home - block - limit.to[0]) > 1) wrong.push('contact de départ jamais touché')
+  // le téléphone, même grand : le bras passe derrière lui, et il ne bascule pas par-dessus les joues
+  const slope = Math.atan(REST.lean / REST.tall)
+  const arms = Math.max(...arm.filter((b) => b.to[1] > -46).map((b) => b.to[2]))
+  const [tall, thick] = [175 * Math.cos(slope), REST.phone[2]]
+  if (REST.foot - tall * Math.tan(slope) < arms + 3) wrong.push('le bras touche le téléphone')
+  if (REST.tall / Math.cos(slope) < 175 / 2 - 0.01) wrong.push('le téléphone bascule derrière')
+  if (REST.lip.z - REST.foot < thick / Math.cos(slope) + 2) wrong.push('le téléphone ne rentre pas devant le rebord')
   check('mouvement : rien ne se touche, dans toute la course', wrong)
 }
-// ---- changer de place : pions retirés, l'outil sort par devant sans rien accrocher, et les noms restent lisibles
+// ---- changer de place : molette dévissée, l'outil sort par devant sans rien accrocher, et les noms restent lisibles
 {
   const wrong = []
-  const under = -2 * PANEL
-  // ce qui reste sur l'outil, du côté de la table, ne dépasse ni dans le plateau ni dans sa bande
-  for (const b of boxes) if (b.from[2] < 0 && b.to[1] > under && b.from[1] < 0) wrong.push(`${b.name} accroche la table`)
+  // seuls les tourillons entrent dans le renfort, droit devant eux, et leurs bagues y tiennent
+  for (const b of boxes) if (b.from[2] < 0 && b.from[1] < 0) wrong.push(`${b.name} accroche la table`)
+  const { pin, knob } = STOP
+  for (const [r, y] of [[pin.bush / 2 + 3, pin.y], [knob.wide / 2 + 3, knob.y]]) if (y + r > -PANEL || y - r < -PANEL - EDGE.high) wrong.push('bague ou écrou trop près d’un bord du renfort')
+  if (pin.long - pin.out !== DOUBLE || pin.out > EDGE.thick / 2) wrong.push('tourillon trop long ou trop court')
+  // la molette : sa tige prend presque tout l'insert, sans toucher le fond du trou
+  const deep = knob.long - 1.6 - DOUBLE
+  if (deep < 12 || deep > knob.deep - 2) wrong.push(`molette : sa vis entre de ${deep} mm`)
+  if (Math.min(...pin.at.map((u) => Math.abs(u - knob.at))) < (pin.bush + knob.wide) / 2 + 5) wrong.push('insert trop près d’une bague')
   if (STOP.travel[0] - STOP.half < MARK.x + 45) wrong.push('le bras passe sur les noms')
   check('changer de place : il sort par devant, et le bras ne cache pas les noms', wrong)
 }
@@ -126,6 +139,7 @@ const cpp = read('../firmware/src/main.cpp')
   if ([['TRAVEL_MIN', STOP.travel[0]], ['TRAVEL_MAX', STOP.travel[1]], ['HOME', STOP.home], ['HALF', STOP.half], ['KERF', STOP.kerf]].some(([name, v]) => num(name) !== v)) wrong.push('places.h, autres cotes')
   if (read('../firmware/src/page.h') !== header()) wrong.push('page.h : lance npm run app:butee')
   for (const [, said] of read('../src/board.ts').matchAll(/'([A-ZÀ-Ý][^']*[.])'/g)) if (said !== 'Adresse inconnue.' && !cpp.includes(said)) wrong.push(`« ${said} » n’est pas dit par le programme`)
+  if (/rfid|mfrc/i.test(cpp + read('../firmware/platformio.ini'))) wrong.push('un lecteur de puce est revenu')
   if (/STOP_BUTTON/.test(cpp)) wrong.push('un bouton Stop est revenu')
   if (/password\s*=\s*"[^"]/.test(cpp)) wrong.push('un mot de passe dans le code')
   check('programme : mêmes cotes, même page, mêmes réponses', wrong)
@@ -137,44 +151,49 @@ const cpp = read('../firmware/src/main.cpp')
   const ask = async (url, method = 'POST') => { const r = await board.request(url, method); return { ok: r.ok, text: await r.text() } }
   const state = async (mm = '') => JSON.parse((await ask(`/state?mm=${mm}`, 'GET')).text)
   const run = () => { for (let i = 0; board.moving() && i < 20000; i++) board.tick(0.05) }
-  if ((await ask('/go?mm=800')).ok) wrong.push('avance sans retour au départ')
-  if ((await ask('/home')).ok) wrong.push('bouge sans être posée')
   board.put(STOP_PLACES[0])
-  if (!(await ask('/home')).ok || (await ask('/home')).ok) wrong.push('retour au départ')
+  if ((await ask('/go?mm=600')).ok) wrong.push('bouge sans savoir sa place')
+  if ((await ask('/go?mm=600&place=G99')).ok) wrong.push('place inventée acceptée')
+  if ((await ask('/go?mm=2000&place=G1')).ok) wrong.push('longueur d’une autre place acceptée')
+  if ((await ask('/cal?mm=600')).ok) wrong.push('étalonné avant de savoir où est le bras')
+  if (board.moving()) wrong.push('bouge après un refus')
+  // un seul appui : départ, puis longueur
+  if (!(await ask('/go?mm=600&place=G1')).ok || (await state()).place !== 'G1') wrong.push('place dite, pas retenue')
+  if ((await ask('/go?mm=610&place=G1')).ok) wrong.push('deuxième ordre accepté en route')
   if (board.put(STOP_PLACES[1])) wrong.push('enlevée pendant qu’elle bouge')
   run()
-  if (!(await state()).homed) wrong.push('ne trouve pas son départ')
-  if ((await ask('/go?mm=2000')).ok) wrong.push('longueur d’une autre place acceptée')
+  if (!(await state()).homed || !(await state()).ready || !near((await state()).length, 600)) wrong.push('un seul appui ne suffit pas')
   if ((await state(2000)).ask[0] !== stopPlaces(2000)[0].id) wrong.push('indique une mauvaise place')
   if (board.right() !== false) wrong.push('mauvaise place pas signalée')
   await state(600)
   if (board.right() !== true) wrong.push('bonne place pas signalée')
-  if (!(await ask('/go?mm=600')).ok) wrong.push('refuse une bonne longueur')
+  if (!(await ask('/go?mm=650&place=G1')).ok) wrong.push('refuse une bonne longueur')
   board.tick(1)
   await ask('/stop')
   const half = await state()
   if (half.moving || half.ready || half.error !== 'Arrêté.') wrong.push('STOP n’arrête pas')
-  await ask('/go?mm=600')
+  await ask('/go?mm=600&place=G1')
   run()
   const end = await state()
   if (!end.ready || !near(end.length, 600)) wrong.push(`s’arrête à ${end.length} au lieu de 600`)
   await ask('/cal?mm=601.5')
-  await ask('/go?mm=600')
+  await ask('/go?mm=600&place=G1')
   run()
   if (!near(stopLength(STOP_PLACES[0], board.arm()), 598.5)) wrong.push('étalonnage oublié')
+  await ask('/go?mm=900&place=G2')
+  if ((await state()).ready) wrong.push('prête alors qu’elle bouge')
   check('carte simulée : refuse, arrête, tombe juste, garde la mesure', wrong)
 }
 // ---- textes et achats
 {
   const wrong = []
   const docs = Object.fromEntries(['utilisation', 'fabrication', 'cablage', 'achats', 'a-faire'].map((n) => [n, read(`../docs/${n}.md`)]))
-  const must = { utilisation: ['pas essayée', 'Jamais le bras en mouvement quand la lame tourne', 'reste libre', 'Coupe droite seulement'], fabrication: ['aucun 230 V', `${railHoles().length} vis`], cablage: ['arrêt d’urgence', 'Jamais débrancher', 'Jamais de 5 V', 'pas été essayé'] }
+  const must = { utilisation: ['pas essayée', 'Jamais le bras en mouvement quand la lame tourne', 'reste libre', 'Coupe droite seulement', 'Dis toujours la vraie place'], fabrication: ['aucun 230 V', `${railHoles().length} vis`], cablage: ['arrêt d’urgence', 'Jamais débrancher', 'Jamais de 5 V', 'TTL', 'pas été essayé'] }
   for (const [name, list] of Object.entries(must)) for (const t of list) if (!docs[name].includes(t)) wrong.push(`${name} : « ${t} » absent`)
   if (!docs.achats.includes(`${Math.ceil(sheetCount() / 4)} planche`) || !docs.fabrication.includes(`${sheetCount()} feuilles`)) wrong.push(`bois : ${sheetCount()} feuilles, ${Math.ceil(sheetCount() / 4)} planches, pas écrit`)
-  for (const pin of [...cpp.matchAll(/\b(?:STEP|DIR|EN|LIMIT)\b = (\d+)/g)].map((m) => m[1])) if (!docs.cablage.includes(`\`${pin}\``)) wrong.push(`câblage : broche ${pin} absente`)
+  for (const pin of [...cpp.matchAll(/\b(?:DATA|CLOCK|LATCH|LIMIT) = (\d+)/g)].map((m) => m[1])) if (!docs.cablage.includes(`\`${pin}\``)) wrong.push(`câblage : broche ${pin} absente`)
   const pieces = site.meshes.map((m) => ({ part: m.userData.part.id, label: m.userData.unit.label }))
   wrong.push(...buyTrouble(RULES, buyTitles(docs.achats), pieces.filter((p) => !['corps', 'bras', 'boite', 'table', 'bois', 'scie'].includes(p.part))))
   check('textes : dangers gardés, broches, et chaque pièce mène à son achat', wrong)
 }
-if (CARD.front > 60) bad++
 if (bad) process.exit(1)

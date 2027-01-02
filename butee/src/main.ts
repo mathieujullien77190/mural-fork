@@ -25,13 +25,20 @@ const modules = await loadModules().catch((err: unknown) => {
   throw err
 })
 $('#status').hidden = true
-const board = createBoard()
+const board = createBoard(true) // départ déjà cherché, à la demande de l'utilisateur : le bras va droit à la longueur
 board.put(STOP_PLACES[0])
 let last = STOP_PLACES[0].id
-window.buteeBoard = board.request
-const scene = createScene($('#view'), takeFrom(modules), board)
-// la page de la vraie carte, sans copie
-$<HTMLIFrameElement>('#app').srcdoc = phone
+/** La vraie carte ne voit pas où est l'outil : la simulation montre l'erreur. */
+const warn = () => {
+  const [real, said] = [board.place(), board.said()]
+  $('#mismatch').textContent = real && said && real !== said ? `Le téléphone croit l’outil en ${said.id}, il est en ${real.id} : la longueur serait fausse.` : ''
+}
+window.buteeBoard = async (url, method) => {
+  const answer = await board.request(url, method)
+  warn()
+  return answer
+}
+const scene = createScene($('#view'), takeFrom(modules), board, phone) // la page de la vraie carte, sans copie
 
 // ---- l'outil, posé à la main
 const station = $<HTMLSelectElement>('#station')
@@ -46,8 +53,9 @@ station.addEventListener('change', () => {
 
 // ---- vue
 const ruler = measureButton($('#measure'), $('#result'), scene.measure)
+$('#see-phone').addEventListener('click', () => scene.phone())
 $('#close').addEventListener('click', () => scene.close())
-$('#below').addEventListener('click', () => scene.below())
+$('#fixing').addEventListener('click', () => scene.fixing())
 $('#whole').addEventListener('click', () => scene.whole())
 const pressed = (id: string, act: (on: boolean) => void) => $(id).addEventListener('click', () => {
   const on = $(id).getAttribute('aria-pressed') !== 'true'
@@ -123,6 +131,7 @@ const open = () => {
   scene.unlight()
   if (id !== '3d') ruler.off()
   $('#stage').classList.toggle('sim', id === 'simulation')
+  scene.power(id === 'simulation')
   // on simule l'outil monté
   if (id === 'simulation' && $('#explode').getAttribute('aria-pressed') === 'true') $('#explode').click()
   document.querySelectorAll('#tabs a').forEach((a) => (a.getAttribute('href') === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))

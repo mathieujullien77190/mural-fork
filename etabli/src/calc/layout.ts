@@ -4,7 +4,7 @@ export type P3 = [x: number, y: number, z: number]
 export interface Piece {
   /** Repère écrit sur le chevron, comme sur la table pour la scie : V debout, H couché, P sous un plateau, C coulisse, K cale. Vide pour du contreplaqué. */
   mark: string
-  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'plateaux' | 'fond' | 'cales' | 'bandes'
+  part: 'poteaux' | 'poutres' | 'coulisses' | 'traverses' | 'fleur' | 'plateaux' | 'fond' | 'cales' | 'bandes'
   /** Même nom : même pièce. */
   name: string
   from: P3
@@ -38,7 +38,7 @@ export const solidsOf = (p: Piece): Piece[] => {
   const { from, to, up } = p.bite
   return [{ ...p, to: [from, p.to[1], p.to[2]] }, { ...p, from: [to, p.from[1], p.from[2]] }, { ...p, from: [from, up, p.from[2]], to: [to, p.to[1], p.to[2]] }]
 }
-const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', plateaux: '', fond: '', cales: 'K', bandes: '' }
+const FAMILY: Record<Piece['part'], string> = { poteaux: 'V', poutres: 'H', coulisses: 'C', traverses: 'P', fleur: 'F', plateaux: '', fond: '', cales: 'K', bandes: '' }
 export interface Bolt {
   use: 'Châssis' | 'Niveau'
   length: number
@@ -136,14 +136,15 @@ export const THIN_DRAWER = { y: 635, face: 155, side: 137, mid: 63.5, load: 15 }
 export const BATTEN = { thin: 34, tall: 58, raw: [38, 63], screw: 60, long: 100 }
 
 /**
- * Renforts sous les plateaux, demande de l'utilisateur : trois lambourdes debout entre deux traverses, en travers, collées sous le contreplaqué. `rows` : leur milieu, depuis le devant ;
+ * Renforts sous les plateaux, demande de l'utilisateur : debout entre deux traverses, en travers, collés sous le contreplaqué. Le premier, à fleur du bord, est un chevron, de la taille des traverses, à sa demande : la butée automatique s'y enfile par devant. Un seul par table, d'un bout à l'autre, devant les traverses raccourcies, à sa demande ; à droite, deux, pour laisser passer le chevron d'appui. Les autres sont des lambourdes. `rows` : leur milieu, depuis le devant ;
  * `shift` : une rangée sur deux décalée, pour pouvoir visser à travers la traverse dans leur bout ; `drill` : la dernière rangée, de chaque côté de la perceuse, pour laisser passer la vis de son renfort.
  */
 /** Les deux renforts qui portent la perceuse : les mêmes que sous les plateaux, mais couchés, à sa demande, pour ne pas dépasser sous les traverses ; 15 mm plus bas, pour que sa semelle arrive au ras. */
 export const DRILL_BED = 'Renfort sous la perceuse'
 /** Chevron d'appui, `src/calc/props.ts`. `back`, `out` : du bout de derrière au bout de devant, le bord des tables à 0 ; `hold` : ce qui appuie sous la planche du dessus, derrière ; `sink` : ce qu'il entre dans les poutres de niveau, un tiers de leur hauteur, à la demande de l'utilisateur ; `play` : le jeu à gauche, à droite et dessus, à sa demande ; `perch` : le milieu du support où ils se rangent ; `bar` : la largeur des rehausseurs, à la demande de l'utilisateur ; `risers` : leurs milieux ; `beside` : du milieu du chevron à celui de la traverse de chaque côté, à la place d'une seule au milieu. */
 export const PROP = { back: -583, out: 1000, hold: 40, sink: 21, play: 0.5, bar: 600, risers: [600, 960], beside: 94, perch: -310 }
-export const STAY = { rows: [85, 280, 490], shift: 45, drill: 450 }
+export const STAY = { rows: [280, 490], shift: 45, drill: 450 }
+export const FRONT_STAY = 'Renfort à fleur'
 
 /** Contreplaqué des plateaux et chevrons dégauchis : les mêmes que la table pour la scie, à la demande de l'utilisateur. */
 export const PANEL = 15
@@ -157,10 +158,10 @@ export const LOCKNUT = 8
 /** Boulons du châssis tout faits, à la demande de l'utilisateur, au lieu de tiges à couper : M8 × 100, tête hexagonale (DIN 931), dont le bout seul est fileté. `head` : hauteur de tête. Le logement, plus profond, permet une seule longueur pour les deux épaisseurs de croisement. */
 export const BOLT = { length: 100, head: 5.3, thread: 22 }
 export const POCKET = { radius: 10, depth: 17 }
-/** Cales de la planche devant l'affleureuse : un bout de chevron, tenu contre la traverse voisine par deux boulons, les mêmes que ceux du châssis, à la demande de l'utilisateur. `long` : longueur de la cale ; `at` : les boulons, du bord des tables. */
-/** Bande de contreplaqué sous le bord de devant des plateaux, tout du long, entre les traverses, à la demande de l'utilisateur : les serre-joints appuient dessus, pas sur le plateau. Vissée sans colle, pour la changer, têtes à fleur. `screw` : jamais plus longue, elle percerait la table ; `edge` : des bords à ses vis. */
+/** Cales de la planche devant l'affleureuse : un bout de chevron, tenu contre la traverse voisine par deux boulons l'un au-dessus de l'autre, les mêmes que ceux du châssis, à la demande de l'utilisateur. `long` : longueur de la cale ; `at` : les boulons, du bord des tables, derrière le renfort à fleur, qui cacherait leur écrou. */
+/** Bande de contreplaqué sous la planche de devant l'affleureuse, entre ses cales : elle la raidit, là où il n'y a pas de renfort. Vissée sans colle, pour la changer, têtes à fleur. `screw` : jamais plus longue, elle percerait la table ; `edge` : des bords à ses vis. */
 export const BAND = { deep: 64, screw: 25, edge: 15 }
-export const WEDGE = { long: 80, at: [-20, -60] }
+export const WEDGE = { long: 94, at: -76 }
 /** Trous des réglages de niveau : à travers la poutre, puis sous la traverse ou la glissière, pour l'insert et le bout de la tige. `insert` : diamètre estimé, selon la notice de l'insert reçu. */
 export const LEVEL_HOLE = { beam: 8.5, insert: 10, deep: 38 }
 /** Creux de la clé au début d'un insert, sans filet : estimé, à mesurer sur ceux reçus. */
@@ -206,10 +207,10 @@ export const RANGE = { x: -750, long: 43, high: 111, thick: 27 }
 /** Haut des poteaux du fond, dessous de l'étagère. */
 export const BACK_POST = BACK.height - BACK.below - SHELF.lip - PANEL
 /**
- * Prises et interrupteur général, en saillie, devant, sous le bord des plateaux, à la demande de l'utilisateur : le fond reste lisse. Tous regardent vers l'avant, le dos vissé sur le premier renfort. Taille de la prise Lexman Surface, sur sa fiche.
- * `size` et `deep` : une boîte ; `gap` : entre deux boîtes côte à côte ; `lane` : hauteur du câble dans son trou, au milieu du renfort (`hole`, son rayon) ; `under` : sous les autres renforts, à sa demande ; `side`, `high` : le milieu de celle de droite, sur sa planchette, à la hauteur de l'arrivée de tuyau d'à côté, à sa demande ; `low` : son câble, contre le dessous des poutres de niveau.
+ * Prises et interrupteur général, en saillie, devant, sur la poutre de niveau, sous le bord des plateaux, à la demande de l'utilisateur : le fond reste lisse, et le chevron à fleur n'est pas coupé. Tous regardent vers l'avant. Taille de la prise Lexman Surface, sur sa fiche.
+ * `size` et `deep` : une boîte ; `gap` : entre deux boîtes côte à côte ; `lane` : hauteur du câble dans son trou, au milieu de la poutre (`hole`, son rayon) ; `mid` : le milieu des boîtes, au-dessus des poutres de côté ; `under` : sous les renforts, à sa demande. Toutes à la même hauteur, celle de droite contre V15, à sa demande.
  */
-export const SOCKETS = { size: 70, deep: 39, gap: 10, lane: -44, hole: 8, under: -80, side: 2212, high: -194, low: -175 }
+export const SOCKETS = { size: 70, deep: 39, gap: 10, lane: -136, mid: -128, hole: 8, under: -80 }
 /** Interrupteur général, bipolaire, en saillie comme les prises, à la demande de l'utilisateur : Schneider Mureva Styl MUR35033, taille de sa fiche technique. */
 export const MASTER = { size: 76, deep: 64 }
 /** Extincteur, à la demande de l'utilisateur, à droite de la raboteuse rangée : pendu dehors, sur le côté de V15. Lifebox à poudre de 2 kg, hauteur, diamètre et poids de sa fiche ; `top` : sa poignée, sous les tables ; `gap` : son support, pas décrit sur la fiche, supposé. */
@@ -366,22 +367,25 @@ export const layout = (s: Settings) => {
       if (w.cols === end) return [x, (x + next) / 2 - PROP.beside, (x + next) / 2 + PROP.beside]
       return next - x > 380 ? [x, (x + next) / 2] : [x]
     })
+    // un seul chevron par table, d'un bout à l'autre, devant les traverses, à la demande de l'utilisateur ; à droite, deux, de chaque côté du chevron d'appui
+    const [first, last] = [at[0], at[at.length - 1]].map((x) => [x - THIN / 2, x + THIN / 2])
+    const runs = w.cols === end ? [[first[0], at[1] + THIN / 2], [at[2] - THIN / 2, last[1]]] : [[first[0], last[1]]]
+    for (const [a, b] of runs) add('fleur', FRONT_STAY, [a, -PANEL - TALL, -THIN], [b, -PANEL, 0])
     for (const x of at) {
-      // au ras du bord de devant du plateau, à la demande de l'utilisateur
-      const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + BACK_GAP + 2], [x + THIN / 2, -PANEL, 0])
+      const behind = runs.some(([a, b]) => x > a && x < b)
+      // au ras du bord de devant du plateau, à la demande de l'utilisateur, ou contre le chevron à fleur
+      const t = add('traverses', 'Traverse', [x - THIN / 2, -PANEL - TALL, -s.depth + BACK_GAP + 2], [x + THIN / 2, -PANEL, behind ? -THIN : 0])
       for (const b of level[i]) bolts.push({ use: 'Niveau', length: LEVEL_ROD, grip: TALL + PLAY, over: WASHER, sunk: 0, at: [x, b.from[1], (b.from[2] + b.to[2]) / 2 + (b === level[i][1] ? LEVEL_SHIFT : 0)], dir: [0, 1, 0], through: [t, b] })
     }
-    at.slice(1).forEach((x, k) => add('bandes', 'Bande sous le plateau', [at[k] + THIN / 2, -2 * PANEL, -BAND.deep], [x - THIN / 2, -PANEL, 0]))
-    // la petite table du milieu (H5, H6) s'en passe, à la demande de l'utilisateur : ses traverses sont à 21 cm ; un seul, court, porte la prise à droite de la scie
-    if (w.cols === middle) stays.push({ what: 'Plateau, renfort', from: [at[0] + THIN / 2, -PANEL - BATTEN.tall, -STAY.rows[0] - BATTEN.thin / 2], to: [at[1] - THIN / 2, -PANEL, -STAY.rows[0] + BATTEN.thin / 2] })
+    // la petite table du milieu (H5, H6) s'en passe, à la demande de l'utilisateur : ses traverses sont à 21 cm
     if (w.cols !== middle) at.slice(1).forEach((x, k) => {
       if (x - at[k] - THIN < 150) return
       const drill = at[k] < drillX && x > drillX
       // elle se boulonne sur deux renforts, d'une traverse à l'autre
       if (drill) for (const z of [DRILL_CUT.back + 38, DRILL_CUT.back + DRILL_CUT.depth - 28]) stays.push({ what: DRILL_BED, from: [at[k] + THIN / 2, -DRILL_CUT.base - BATTEN.thin, z - BATTEN.tall / 2], to: [x - THIN / 2, -DRILL_CUT.base, z + BATTEN.tall / 2] })
       const beside = Math.abs(at[k] - (drillX + cut + THIN / 2)) < 1 || Math.abs(x - (drillX - cut - THIN / 2)) < 1
-      for (const row of drill ? STAY.rows.slice(0, 1) : beside ? [...STAY.rows.slice(0, 2), STAY.drill] : STAY.rows) {
-        // à droite, c'est la première travée qui est décalée : les boulons de la cale passent devant
+      for (const row of drill ? [] : beside ? [STAY.rows[0], STAY.drill] : STAY.rows) {
+        // à droite, c'est la première travée qui est décalée
         const z = -row - (w.cols === end ? Number(!k) : k % 2) * STAY.shift
         stays.push({ what: 'Plateau, renfort', from: [at[k] + THIN / 2, -PANEL - BATTEN.tall, z - BATTEN.thin / 2], to: [x - THIN / 2, -PANEL, z + BATTEN.thin / 2] })
       }
@@ -399,9 +403,9 @@ export const layout = (s: Settings) => {
     const beam = pieces.find((p) => p.name === 'Traverse' && Math.abs((k < 0 ? p.to[0] : p.from[0]) - face) < 0.01)!
     const grip = 2 * THIN - 2 * POCKET.depth
     crossings.push({ beam: cale, post: beam })
-    for (const z of WEDGE.at) bolts.push({ use: 'Châssis', length: BOLT.length, grip, over: WASHER, sunk: POCKET.depth, at: [face - k * (THIN - POCKET.depth), -PANEL - TALL / 2, z], dir: [k, 0, 0], through: [cale, beam] })
+    for (const [, up] of PAIR.profondeur) bolts.push({ use: 'Châssis', length: BOLT.length, grip, over: WASHER, sunk: POCKET.depth, at: [face - k * (THIN - POCKET.depth), -PANEL - TALL / 2 + up, WEDGE.at], dir: [k, 0, 0], through: [cale, beam] })
   }
-  // la même bande sous la planche devant l'affleureuse, entre ses deux cales, à la demande de l'utilisateur : elle part avec la planche
+  // une bande sous la planche devant l'affleureuse, entre ses deux cales, à la demande de l'utilisateur : elle part avec la planche
   add('bandes', 'Bande sous le plateau', [second[0] + THIN, -2 * PANEL, -BAND.deep], [second[1] - THIN, -PANEL, 0])
   // ---- fond : des morceaux les plus longs possible dans un panneau de 1600, joints au milieu d'un poteau ----
   const face = -s.depth // son devant, `BACK_GAP` derrière les plateaux
@@ -446,22 +450,17 @@ export const layout = (s: Settings) => {
   for (const [a, b] of strips) add('fond', 'Plaque arrière', [a, BACK_POST + PANEL, Z.derrière], [b, BACK.height - BACK.below + BACK.over, Z.derrière + PANEL])
   // au bout gauche de l'établi, un petit morceau ferme la fente entre le fond et cette bande ; à droite elle reste ouverte, pour la règle, à la demande de l'utilisateur
   for (const x of [left]) add('fond', 'Bout de l’étagère', [x, BACK_POST + PANEL, Z.derrière + PANEL], [x + PANEL, BACK.height - BACK.below, face - PANEL])
-  /** Descendues sous la bande, à la demande de l'utilisateur. Prises : contre une traverse (P1, P7, P9), le dos sur le premier renfort. L'interrupteur général tout à gauche, puis une seule prise de ce côté, à la demande de l'utilisateur. */
+  /** Sur le devant de la poutre de niveau, à la demande de l'utilisateur, à côté d'un poteau. L'interrupteur général tout à gauche, puis une seule prise de ce côté, à la demande de l'utilisateur. */
   const half1 = SOCKETS.size / 2
-  // celle de la petite table, au-dessus de l'aspirateur : à droite de son renfort, contre P9, à la demande de l'utilisateur
-  const p9 = stays.find((k) => Math.abs(k.from[0] - half - THIN) < 1)!.to[0]
-  const outlets = [left + THIN + MASTER.size / 2, left + THIN + MASTER.size + SOCKETS.gap + half1, -half - THIN - half1, p9 - half1].map((x, i) => {
-    const stay = stays.filter((k) => x > k.from[0] && x < k.to[0]).sort((p, q) => q.to[2] - p.to[2])[0]
+  // celle de la petite table, à gauche de l'aspirateur : entre V9 et la planche des tuyaux
+  const outlets = [left + THIN + MASTER.size / 2, left + THIN + MASTER.size + SOCKETS.gap + half1, -half - THIN - half1, half + THIN + 1 + half1, right - THIN - 1 - half1].map((x, i) => {
+    const stay: { what?: string; from: P3; to: P3 } = pieces.find((p) => p.name === 'Poutre de niveau' && x > p.from[0] && x < p.to[0] && p.to[2] > -200)!
     const z = stay.to[2]
     const { size, deep } = i ? SOCKETS : MASTER
-    return { x, stay, main: !i, from: [x - size / 2, -2 * PANEL - size, z] as P3, to: [x + size / 2, -2 * PANEL, z + deep] as P3 }
+    return { x, stay, main: !i, from: [x - size / 2, SOCKETS.mid - size / 2, z] as P3, to: [x + size / 2, SOCKETS.mid + size / 2, z + deep] as P3 }
   })
-  /** Celle de droite, à la demande de l'utilisateur : plus bas et en retrait, à la hauteur de l'arrivée de tuyau, sur une planchette en MDF, contre le devant de la poutre de niveau. */
-  const h5 = pieces.find((p) => p.name === 'Poutre de niveau' && p.from[0] < SOCKETS.side && p.to[0] > SOCKETS.side && p.to[2] > -200)!
-  const socketPlate = { what: 'Planchette de la prise de droite', from: [SOCKETS.side - 45, h5.to[1] - 127, h5.to[2]] as P3, to: [SOCKETS.side + 45, h5.to[1], h5.to[2] + PANEL] as P3 }
-  outlets.push({ x: SOCKETS.side, stay: socketPlate, main: false, from: [SOCKETS.side - half1, SOCKETS.high - half1, socketPlate.to[2]], to: [SOCKETS.side + half1, SOCKETS.high + half1, socketPlate.to[2] + SOCKETS.deep] })
-  /** Trous dans ces renforts : un par câble ; deux derrière l'interrupteur ; la prise de gauche est reliée à lui par le côté ; celle de droite a sa planchette. */
-  const pierced = outlets.filter((q, i) => i !== 1 && q.stay !== socketPlate).flatMap((o) => (o.main ? [-14, 14] : [0]).map((d) => ({ x: o.x + d, stay: o.stay })))
+  /** Trous dans ces poutres : un par câble ; deux derrière l'interrupteur ; la prise de gauche est reliée à lui par le côté. */
+  const pierced = outlets.filter((q, i) => i !== 1).flatMap((o) => (o.main ? [-14, 14] : [0]).map((d) => ({ x: o.x + d, stay: o.stay })))
   /** Extincteur : le milieu de son dessous. */
   const extinguisher: P3 = [right + EXTINGUISHER.gap + EXTINGUISHER.radius, EXTINGUISHER.top - EXTINGUISHER.high, Z.devant + TALL / 2]
   /** Lampes : où elles sont pincées, et vers où leur col part. */
@@ -529,7 +528,7 @@ export const layout = (s: Settings) => {
   const lows = pieces.filter((p) => p.name === LOW_SIDE).slice(-2)
   const store = {
     x: (end[0].x + THIN + end[1].x) / 2, y: STORE.top,
-    // elles s'arrêtent avant le tuyau de la prise de droite
+    // elles s'arrêtent avant le câble de la prise de droite
     guides: lows.map((beam, i) => {
       const x = i ? beam.to[0] - STORE.guide : beam.from[0]
       return { what: 'Glissière de la raboteuse rangée', from: [x, STORE.top, Z.derrière + 85] as P3, to: [x + STORE.guide, STORE.top + BATTEN.tall, -20] as P3 }
@@ -576,6 +575,6 @@ export const layout = (s: Settings) => {
     }
   })
   const vacuum = (half + second[0]) / 2
-  return { settings: s, joint, stays, prop, vacuum, chests, racks, separator, laser, rack, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, outlets, socketPlate, pierced, extinguisher, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
+  return { settings: s, joint, stays, prop, vacuum, chests, racks, separator, laser, rack, store, mill, bins, rails, pieces, bolts, crossings, floor, ground, left, right, bays, outlets, pierced, extinguisher, lamps, spans, slide, posts: pieces.filter((p) => p.part === 'poteaux'), rows: Z }
 }
 export type Layout = ReturnType<typeof layout>

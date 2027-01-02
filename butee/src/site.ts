@@ -8,10 +8,10 @@ export type { Part }
 export interface Unit { key: string; label: string }
 export const PARTS: Part[] = [
   ...TOOL,
-  { id: 'places', label: 'Places', group: 'Établi', info: 'Neuf, toutes à gauche de la scie, percées par-dessous dans les bandes : deux bagues, deux écrous à griffes, une puce. Rien ne se voit dessus.' },
+  { id: 'places', label: 'Places', group: 'Établi', info: 'Neuf, toutes à gauche de la scie, percées devant, dans le renfort à fleur du bord : deux bagues, un insert M8. Dessus, seulement le nom, au marqueur.' },
   { id: 'noms', label: 'Noms des places', group: 'Établi', info: 'G1 à G9, au marqueur sur la table, à gauche de chaque place : le bras ne passe jamais dessus.' },
   { id: 'bois', label: 'Planche d’exemple', group: 'Établi', info: 'Contre le guide de la scie et la petite planche, le bout contre la butée. Seulement pour voir.' },
-  { id: 'table', label: 'Tables', group: 'Établi', info: 'Seulement la partie à gauche de la scie. Cache-les pour voir les pions.' },
+  { id: 'table', label: 'Tables', group: 'Établi', info: 'Seulement la partie à gauche de la scie. Cache-les pour voir les tourillons.' },
   { id: 'scie', label: 'Scie à onglet', group: 'Établi', info: 'Ta Bosch GCM 12 GDL, la même que dans le projet Établi, sans son cadre ni son câble.' },
 ]
 
@@ -49,10 +49,10 @@ export const createSite = (take: TakeModule) => {
   return {
     /** Nom de la place de l'outil en vert, en rouge, ou au marqueur noir. */
     ink: (s: StopPlace | null, right: boolean | null) => names.forEach((m, i) => {
-      const color = STOP_PLACES[i] === s && right !== null ? (right ? INK.good : INK.bad) : INK.plain
+      const color = STOP_PLACES[Math.floor((i * STOP_PLACES.length) / names.length)] === s && right !== null ? (right ? INK.good : INK.bad) : INK.plain
       ;(m.material as THREE.MeshStandardMaterial).color.set(color)
     }),
-    group, meshes, tool, arm,
+    group, meshes, tool, arm, screen: stop.screen,
     /** L'outil à sa place, le bras en `u` ; `null` : enlevé. */
     pose: (s: StopPlace | null, u: number) => {
       arm.position.x = u
@@ -62,9 +62,9 @@ export const createSite = (take: TakeModule) => {
       plank.fit(s, u)
       tool.position.x = s.x
     },
-    /** Pions et molettes : 0 serrés, 1 descendus sous la patte. */
+    /** Molette : 0 serrée, 1 dévissée, encore dans son trou. */
     unlock: (k: number) => {
-      lock.position.y = -60 * k
+      lock.position.z = 22 * k
       stop.unscrew(k * 5)
     },
     /** Planche d'exemple : 0 posée, 1 levée et partie. */

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { block, hexagon, threadedRod } from '#lib/three'
-import { BOLT, NUT, PANEL, WASHER } from './calc/layout.ts'
+import { BOLT, NUT, PANEL, TALL, WASHER } from './calc/layout.ts'
 import { BLOCK_TOP, seat, VISE, viseParts } from './calc/rod-vise.ts'
 import { createClamp, CLAMP_NAME } from './outrigger.ts'
 import { paint, rod, slab, type Chunk } from './shapes.ts'
@@ -40,6 +40,6 @@ export const createRodVise = (pine: THREE.Material, fibre: THREE.Material, steel
     { what: `T2 · ${rest.what}, pour une tige longue`, object: of(vee(rest)) },
     { what: `Cale-tige : vis M8 × ${screw}, rondelles et écrous`, object: studs },
     { what: 'Exemple : tige filetée M8, trait en rouge', object: of(held, mark) },
-    ...clamps.map((dx) => ({ what: CLAMP_NAME, object: of(...Object.values(createClamp(x + dx, PANEL, -2 * PANEL))) })),
+    ...clamps.map((dx) => ({ what: CLAMP_NAME, object: of(...Object.values(createClamp(x + dx, PANEL, -PANEL - TALL))) })),
   ]
 }
